@@ -411,7 +411,12 @@ as_fn_error ()
     as_lineno=${as_lineno-"$3"} as_lineno_stack=as_lineno_stack=$as_lineno_stack
     $as_echo "$as_me:${as_lineno-$LINENO}: error: $2" >&$4
   fi
-  $as_echo "$as_me: error: $2" >&2
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：错误：$2" >&2
   as_fn_exit $as_status
 } # as_fn_error
 
@@ -482,7 +487,12 @@ as_cr_alnum=$as_cr_Letters$as_cr_digits
       s/-\n.*//
     ' >$as_me.lineno &&
   chmod +x "$as_me.lineno" ||
-    { $as_echo "$as_me: error: cannot create $as_me.lineno; rerun with a POSIX shell" >&2; as_fn_exit 1; }
+    { { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：错误：cannot create $as_me.lineno; rerun with a POSIX shell" >&2; as_fn_exit 1; }
 
   # If we had to re-execute with $CONFIG_SHELL, we're ensured to have
   # already done that, so ensure we don't try to do so again and fall
@@ -1237,9 +1247,19 @@ Try \`$0 --help' for more information"
 
   *)
     # FIXME: should be removed in autoconf 3.0.
-    $as_echo "$as_me: WARNING: you should use --build, --host, --target" >&2
+    { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：警告：you should use --build, --host, --target" >&2
     expr "x$ac_option" : ".*[^-._$as_cr_alnum]" >/dev/null &&
-      $as_echo "$as_me: WARNING: invalid host type: $ac_option" >&2
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：警告：invalid host type: $ac_option" >&2
     : "${build_alias=$ac_option} ${host_alias=$ac_option} ${target_alias=$ac_option}"
     ;;
 
@@ -1255,7 +1275,12 @@ if test -n "$ac_unrecognized_opts"; then
   case $enable_option_checking in
     no) ;;
     fatal) as_fn_error $? "unrecognized options: $ac_unrecognized_opts" ;;
-    *)     $as_echo "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2 ;;
+    *)     { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：警告：unrecognized options: $ac_unrecognized_opts" >&2 ;;
   esac
 fi
 
@@ -1536,7 +1561,12 @@ ac_abs_srcdir=$ac_abs_top_srcdir$ac_dir_suffix
       echo &&
       $SHELL "$ac_srcdir/configure" --help=recursive
     else
-      $as_echo "$as_me: WARNING: no configuration information is in $ac_dir" >&2
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：警告：no configuration information is in $ac_dir" >&2
     fi || ac_status=$?
     cd "$ac_pwd" || { ac_status=$?; break; }
   done
@@ -1759,8 +1789,13 @@ trap 'exit_status=$?
     case $ac_val in #(
     *${as_nl}*)
       case $ac_var in #(
-      *_cv_*) { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: cache variable $ac_var contains a newline" >&5
-$as_echo "$as_me: WARNING: cache variable $ac_var contains a newline" >&2;} ;;
+      *_cv_*) { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: cache variable $ac_var contains a newline" >&5
+$as_echo "$ac_cn_name：警告：cache variable $ac_var contains a newline" >&2;} ;;
       esac
       case $ac_var in #(
       _ | IFS | as_nl) ;; #(
@@ -1889,12 +1924,22 @@ for ac_site_file in "$ac_site_file1" "$ac_site_file2"
 do
   test "x$ac_site_file" = xNONE && continue
   if test /dev/null != "$ac_site_file" && test -r "$ac_site_file"; then
-    { $as_echo "$as_me:${as_lineno-$LINENO}: loading site script $ac_site_file" >&5
-$as_echo "$as_me: loading site script $ac_site_file" >&6;}
+    { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: loading site script $ac_site_file" >&5
+$as_echo "$ac_cn_name：加载站点脚本 $ac_site_file" >&6;}
     sed 's/^/| /' "$ac_site_file" >&5
     . "$ac_site_file" \
-      || { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+      || { { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "failed to load site script $ac_site_file
 See \`config.log' for more details" "$LINENO" 5; }
   fi
@@ -1904,16 +1949,26 @@ if test -r "$cache_file"; then
   # Some versions of bash will fail to source /dev/null (special files
   # actually), so we avoid doing that.  DJGPP emulates it as a regular file.
   if test /dev/null != "$cache_file" && test -f "$cache_file"; then
-    { $as_echo "$as_me:${as_lineno-$LINENO}: loading cache $cache_file" >&5
-$as_echo "$as_me: loading cache $cache_file" >&6;}
+    { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: loading cache $cache_file" >&5
+$as_echo "$ac_cn_name：loading cache $cache_file" >&6;}
     case $cache_file in
       [\\/]* | ?:[\\/]* ) . "$cache_file";;
       *)                      . "./$cache_file";;
     esac
   fi
 else
-  { $as_echo "$as_me:${as_lineno-$LINENO}: creating cache $cache_file" >&5
-$as_echo "$as_me: creating cache $cache_file" >&6;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: creating cache $cache_file" >&5
+$as_echo "$ac_cn_name：正在创建 cache $cache_file" >&6;}
   >$cache_file
 fi
 
@@ -1927,12 +1982,22 @@ for ac_var in $ac_precious_vars; do
   eval ac_new_val=\$ac_env_${ac_var}_value
   case $ac_old_set,$ac_new_set in
     set,)
-      { $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' was set to \`$ac_old_val' in the previous run" >&5
-$as_echo "$as_me: error: \`$ac_var' was set to \`$ac_old_val' in the previous run" >&2;}
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' was set to \`$ac_old_val' in the previous run" >&5
+$as_echo "$ac_cn_name：错误：\`$ac_var' was set to \`$ac_old_val' in the previous run" >&2;}
       ac_cache_corrupted=: ;;
     ,set)
-      { $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' was not set in the previous run" >&5
-$as_echo "$as_me: error: \`$ac_var' was not set in the previous run" >&2;}
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' was not set in the previous run" >&5
+$as_echo "$ac_cn_name：错误：\`$ac_var' was not set in the previous run" >&2;}
       ac_cache_corrupted=: ;;
     ,);;
     *)
@@ -1941,18 +2006,38 @@ $as_echo "$as_me: error: \`$ac_var' was not set in the previous run" >&2;}
 	ac_old_val_w=`echo x $ac_old_val`
 	ac_new_val_w=`echo x $ac_new_val`
 	if test "$ac_old_val_w" != "$ac_new_val_w"; then
-	  { $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' has changed since the previous run:" >&5
-$as_echo "$as_me: error: \`$ac_var' has changed since the previous run:" >&2;}
+	  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: \`$ac_var' has changed since the previous run:" >&5
+$as_echo "$ac_cn_name：错误：\`$ac_var' has changed since the previous run:" >&2;}
 	  ac_cache_corrupted=:
 	else
-	  { $as_echo "$as_me:${as_lineno-$LINENO}: warning: ignoring whitespace changes in \`$ac_var' since the previous run:" >&5
-$as_echo "$as_me: warning: ignoring whitespace changes in \`$ac_var' since the previous run:" >&2;}
+	  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: warning: ignoring whitespace changes in \`$ac_var' since the previous run:" >&5
+$as_echo "$ac_cn_name：warning: ignoring whitespace changes in \`$ac_var' since the previous run:" >&2;}
 	  eval $ac_var=\$ac_old_val
 	fi
-	{ $as_echo "$as_me:${as_lineno-$LINENO}:   former value:  \`$ac_old_val'" >&5
-$as_echo "$as_me:   former value:  \`$ac_old_val'" >&2;}
-	{ $as_echo "$as_me:${as_lineno-$LINENO}:   current value: \`$ac_new_val'" >&5
-$as_echo "$as_me:   current value: \`$ac_new_val'" >&2;}
+	{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}:   former value:  \`$ac_old_val'" >&5
+$as_echo "$ac_cn_name：  former value:  \`$ac_old_val'" >&2;}
+	{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}:   current value: \`$ac_new_val'" >&5
+$as_echo "$ac_cn_name：  current value: \`$ac_new_val'" >&2;}
       fi;;
   esac
   # Pass precious variables to config.status.
@@ -1968,10 +2053,20 @@ $as_echo "$as_me:   current value: \`$ac_new_val'" >&2;}
   fi
 done
 if $ac_cache_corrupted; then
-  { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
-  { $as_echo "$as_me:${as_lineno-$LINENO}: error: changes in the environment can compromise the build" >&5
-$as_echo "$as_me: error: changes in the environment can compromise the build" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: changes in the environment can compromise the build" >&5
+$as_echo "$ac_cn_name：错误：changes in the environment can compromise the build" >&2;}
   as_fn_error $? "run \`make distclean' and/or \`rm $cache_file' and start over" "$LINENO" 5
 fi
 ## -------------------- ##
@@ -1992,8 +2087,13 @@ ac_config_headers="$ac_config_headers config.h"
 
 
 if test "${enable_shared}" = "yes" ; then
-  { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: Shared libraries not supported for cross compiling, ignored" >&5
-$as_echo "$as_me: WARNING: Shared libraries not supported for cross compiling, ignored" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: Shared libraries not supported for cross compiling, ignored" >&5
+$as_echo "$ac_cn_name：警告：Shared libraries not supported for cross compiling, ignored" >&2;}
 fi
 
 ac_aux_dir=
@@ -2061,10 +2161,14 @@ fi
 # ./install, which can be erroneously created by make from ./install.sh.
 # Reject install programs that cannot install multiple files.
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for a BSD-compatible install" >&5
-$as_echo_n "checking for a BSD-compatible install... " >&6; }
+ac_cn_msg="检查 a BSD-compatible install…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if test -z "$INSTALL"; then
 if ${ac_cv_path_install+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
 for as_dir in $PATH
@@ -2129,7 +2233,20 @@ fi
   fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $INSTALL" >&5
-$as_echo "$INSTALL" >&6; }
+ac_cn_r="$INSTALL"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 # Use test -z because SunOS4 sh mishandles braces in ${var-val}.
 # It thinks the first close brace ends the variable substitution.
@@ -2145,9 +2262,13 @@ $SHELL "$ac_aux_dir/config.sub" sun4 >/dev/null 2>&1 ||
   as_fn_error $? "cannot run $SHELL $ac_aux_dir/config.sub" "$LINENO" 5
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking build system type" >&5
-$as_echo_n "checking build system type... " >&6; }
+ac_cn_msg="检查 build system type…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_build+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   ac_build_alias=$build_alias
 test "x$ac_build_alias" = x &&
@@ -2159,7 +2280,20 @@ ac_cv_build=`$SHELL "$ac_aux_dir/config.sub" $ac_build_alias` ||
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_build" >&5
-$as_echo "$ac_cv_build" >&6; }
+ac_cn_r="$ac_cv_build"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 case $ac_cv_build in
 *-*-*) ;;
 *) as_fn_error $? "invalid value of canonical build" "$LINENO" 5;;
@@ -2179,9 +2313,13 @@ case $build_os in *\ *) build_os=`echo "$build_os" | sed 's/ /-/g'`;; esac
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking host system type" >&5
-$as_echo_n "checking host system type... " >&6; }
+ac_cn_msg="检查 host system type…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_host+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test "x$host_alias" = x; then
   ac_cv_host=$ac_cv_build
@@ -2192,7 +2330,20 @@ fi
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_host" >&5
-$as_echo "$ac_cv_host" >&6; }
+ac_cn_r="$ac_cv_host"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 case $ac_cv_host in
 *-*-*) ;;
 *) as_fn_error $? "invalid value of canonical host" "$LINENO" 5;;
@@ -2212,9 +2363,13 @@ case $host_os in *\ *) host_os=`echo "$host_os" | sed 's/ /-/g'`;; esac
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking target system type" >&5
-$as_echo_n "checking target system type... " >&6; }
+ac_cn_msg="检查 target system type…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_target+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test "x$target_alias" = x; then
   ac_cv_target=$ac_cv_host
@@ -2225,7 +2380,20 @@ fi
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_target" >&5
-$as_echo "$ac_cv_target" >&6; }
+ac_cn_r="$ac_cv_target"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 case $ac_cv_target in
 *-*-*) ;;
 *) as_fn_error $? "invalid value of canonical target" "$LINENO" 5;;
@@ -2254,7 +2422,11 @@ test -n "$target_alias" &&
 am__api_version='1.15'
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether build environment is sane" >&5
-$as_echo_n "checking whether build environment is sane... " >&6; }
+ac_cn_msg="检查是否 build environment is sane…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 # Reject unsafe characters in $srcdir or the absolute working directory
 # name.  Accept space and tab only in the latter.
 am_lf='
@@ -2309,7 +2481,20 @@ else
 Check your system clock" "$LINENO" 5
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-$as_echo "yes" >&6; }
+ac_cn_r="yes"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 # If we didn't sleep, we still need to ensure time stamps of config.status and
 # generated files are strictly newer.
 am_sleep_pid=
@@ -2346,8 +2531,13 @@ if eval "$MISSING --is-lightweight"; then
   am_missing_run="$MISSING "
 else
   am_missing_run=
-  { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: 'missing' script is too old or missing" >&5
-$as_echo "$as_me: WARNING: 'missing' script is too old or missing" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: 'missing' script is too old or missing" >&5
+$as_echo "$ac_cn_name：警告：'missing' script is too old or missing" >&2;}
 fi
 
 if test x"${install_sh+set}" != xset; then
@@ -2368,9 +2558,13 @@ if test "$cross_compiling" != no; then
   # Extract the first word of "${ac_tool_prefix}strip", so it can be a program name with args.
 set dummy ${ac_tool_prefix}strip; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_STRIP+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$STRIP"; then
   ac_cv_prog_STRIP="$STRIP" # Let the user override the test.
@@ -2395,10 +2589,36 @@ fi
 STRIP=$ac_cv_prog_STRIP
 if test -n "$STRIP"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $STRIP" >&5
-$as_echo "$STRIP" >&6; }
+ac_cn_r="$STRIP"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -2408,9 +2628,13 @@ if test -z "$ac_cv_prog_STRIP"; then
   # Extract the first word of "strip", so it can be a program name with args.
 set dummy strip; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_STRIP+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_STRIP"; then
   ac_cv_prog_ac_ct_STRIP="$ac_ct_STRIP" # Let the user override the test.
@@ -2435,10 +2659,36 @@ fi
 ac_ct_STRIP=$ac_cv_prog_ac_ct_STRIP
 if test -n "$ac_ct_STRIP"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_STRIP" >&5
-$as_echo "$ac_ct_STRIP" >&6; }
+ac_cn_r="$ac_ct_STRIP"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
   if test "x$ac_ct_STRIP" = x; then
@@ -2446,8 +2696,13 @@ fi
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     STRIP=$ac_ct_STRIP
@@ -2460,10 +2715,14 @@ fi
 INSTALL_STRIP_PROGRAM="\$(install_sh) -c -s"
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for a thread-safe mkdir -p" >&5
-$as_echo_n "checking for a thread-safe mkdir -p... " >&6; }
+ac_cn_msg="检查 a thread-safe mkdir -p…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if test -z "$MKDIR_P"; then
   if ${ac_cv_path_mkdir+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
 for as_dir in $PATH$PATH_SEPARATOR/opt/sfw/bin
@@ -2499,16 +2758,33 @@ fi
   fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $MKDIR_P" >&5
-$as_echo "$MKDIR_P" >&6; }
+ac_cn_r="$MKDIR_P"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 for ac_prog in gawk mawk nawk awk
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
 set dummy $ac_prog; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_AWK+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$AWK"; then
   ac_cv_prog_AWK="$AWK" # Let the user override the test.
@@ -2533,10 +2809,36 @@ fi
 AWK=$ac_cv_prog_AWK
 if test -n "$AWK"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $AWK" >&5
-$as_echo "$AWK" >&6; }
+ac_cn_r="$AWK"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -2544,11 +2846,15 @@ fi
 done
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether ${MAKE-make} sets \$(MAKE)" >&5
-$as_echo_n "checking whether ${MAKE-make} sets \$(MAKE)... " >&6; }
+ac_cn_msg="检查是否 ${MAKE-make} sets \$(MAKE)…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 set x ${MAKE-make}
 ac_make=`$as_echo "$2" | sed 's/+/p/g; s/[^a-zA-Z0-9_]/_/g'`
 if eval \${ac_cv_prog_make_${ac_make}_set+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   cat >conftest.make <<\_ACEOF
 SHELL = /bin/sh
@@ -2566,11 +2872,37 @@ rm -f conftest.make
 fi
 if eval test \$ac_cv_prog_make_${ac_make}_set = yes; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-$as_echo "yes" >&6; }
+ac_cn_r="yes"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
   SET_MAKE=
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
   SET_MAKE="MAKE=${MAKE-make}"
 fi
 
@@ -2595,9 +2927,13 @@ case $enable_silent_rules in # (((
 esac
 am_make=${MAKE-make}
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether $am_make supports nested variables" >&5
-$as_echo_n "checking whether $am_make supports nested variables... " >&6; }
+ac_cn_msg="检查是否 $am_make supports nested variables…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_make_support_nested_variables+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if $as_echo 'TRUE=$(BAR$(V))
 BAR0=false
@@ -2612,7 +2948,20 @@ else
 fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_make_support_nested_variables" >&5
-$as_echo "$am_cv_make_support_nested_variables" >&6; }
+ac_cn_r="$am_cv_make_support_nested_variables"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test $am_cv_make_support_nested_variables = yes; then
     AM_V='$(V)'
   AM_DEFAULT_V='$(AM_DEFAULT_VERBOSITY)'
@@ -2730,7 +3079,11 @@ fi
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether to enable maintainer-specific portions of Makefiles" >&5
-$as_echo_n "checking whether to enable maintainer-specific portions of Makefiles... " >&6; }
+ac_cn_msg="检查是否启用 maintainer-specific portions of Makefiles…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
     # Check whether --enable-maintainer-mode was given.
 if test "${enable_maintainer_mode+set}" = set; then :
   enableval=$enable_maintainer_mode; USE_MAINTAINER_MODE=$enableval
@@ -2739,7 +3092,20 @@ else
 fi
 
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $USE_MAINTAINER_MODE" >&5
-$as_echo "$USE_MAINTAINER_MODE" >&6; }
+ac_cn_r="$USE_MAINTAINER_MODE"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
    if test $USE_MAINTAINER_MODE = yes; then
   MAINTAINER_MODE_TRUE=
   MAINTAINER_MODE_FALSE='#'
@@ -2763,9 +3129,13 @@ case $enable_silent_rules in # (((
 esac
 am_make=${MAKE-make}
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether $am_make supports nested variables" >&5
-$as_echo_n "checking whether $am_make supports nested variables... " >&6; }
+ac_cn_msg="检查是否 $am_make supports nested variables…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_make_support_nested_variables+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if $as_echo 'TRUE=$(BAR$(V))
 BAR0=false
@@ -2780,7 +3150,20 @@ else
 fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_make_support_nested_variables" >&5
-$as_echo "$am_cv_make_support_nested_variables" >&6; }
+ac_cn_r="$am_cv_make_support_nested_variables"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test $am_cv_make_support_nested_variables = yes; then
     AM_V='$(V)'
   AM_DEFAULT_V='$(AM_DEFAULT_VERBOSITY)'
@@ -3328,9 +3711,13 @@ if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}gcc", so it can be a program name with args.
 set dummy ${ac_tool_prefix}gcc; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$CC"; then
   ac_cv_prog_CC="$CC" # Let the user override the test.
@@ -3355,10 +3742,36 @@ fi
 CC=$ac_cv_prog_CC
 if test -n "$CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $CC" >&5
-$as_echo "$CC" >&6; }
+ac_cn_r="$CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -3368,9 +3781,13 @@ if test -z "$ac_cv_prog_CC"; then
   # Extract the first word of "gcc", so it can be a program name with args.
 set dummy gcc; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_CC"; then
   ac_cv_prog_ac_ct_CC="$ac_ct_CC" # Let the user override the test.
@@ -3395,10 +3812,36 @@ fi
 ac_ct_CC=$ac_cv_prog_ac_ct_CC
 if test -n "$ac_ct_CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_CC" >&5
-$as_echo "$ac_ct_CC" >&6; }
+ac_cn_r="$ac_ct_CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
   if test "x$ac_ct_CC" = x; then
@@ -3406,8 +3849,13 @@ fi
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     CC=$ac_ct_CC
@@ -3421,9 +3869,13 @@ if test -z "$CC"; then
     # Extract the first word of "${ac_tool_prefix}cc", so it can be a program name with args.
 set dummy ${ac_tool_prefix}cc; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$CC"; then
   ac_cv_prog_CC="$CC" # Let the user override the test.
@@ -3448,10 +3900,36 @@ fi
 CC=$ac_cv_prog_CC
 if test -n "$CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $CC" >&5
-$as_echo "$CC" >&6; }
+ac_cn_r="$CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -3461,9 +3939,13 @@ if test -z "$CC"; then
   # Extract the first word of "cc", so it can be a program name with args.
 set dummy cc; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$CC"; then
   ac_cv_prog_CC="$CC" # Let the user override the test.
@@ -3505,10 +3987,36 @@ fi
 CC=$ac_cv_prog_CC
 if test -n "$CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $CC" >&5
-$as_echo "$CC" >&6; }
+ac_cn_r="$CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -3520,9 +4028,13 @@ if test -z "$CC"; then
     # Extract the first word of "$ac_tool_prefix$ac_prog", so it can be a program name with args.
 set dummy $ac_tool_prefix$ac_prog; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$CC"; then
   ac_cv_prog_CC="$CC" # Let the user override the test.
@@ -3547,10 +4059,36 @@ fi
 CC=$ac_cv_prog_CC
 if test -n "$CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $CC" >&5
-$as_echo "$CC" >&6; }
+ac_cn_r="$CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -3564,9 +4102,13 @@ do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
 set dummy $ac_prog; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_CC+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_CC"; then
   ac_cv_prog_ac_ct_CC="$ac_ct_CC" # Let the user override the test.
@@ -3591,10 +4133,36 @@ fi
 ac_ct_CC=$ac_cv_prog_ac_ct_CC
 if test -n "$ac_ct_CC"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_CC" >&5
-$as_echo "$ac_ct_CC" >&6; }
+ac_cn_r="$ac_ct_CC"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -3606,8 +4174,13 @@ done
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     CC=$ac_ct_CC
@@ -3617,8 +4190,13 @@ fi
 fi
 
 
-test -z "$CC" && { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+test -z "$CC" && { { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "no acceptable C compiler found in \$PATH
 See \`config.log' for more details" "$LINENO" 5; }
 
@@ -3651,7 +4229,7 @@ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -3674,7 +4252,7 @@ $as_echo "$ac_try_echo"; } >&5
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -3687,7 +4265,11 @@ ac_clean_files="$ac_clean_files a.out a.out.dSYM a.exe b.out"
 # It will help us diagnose broken compilers, and finding out an intuition
 # of exeext.
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether the C compiler works" >&5
-$as_echo_n "checking whether the C compiler works... " >&6; }
+ac_cn_msg="检查是否 the C compiler works…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 ac_link_default=`$as_echo "$ac_link" | sed 's/ -o *conftest[^ ]*//'`
 
 # The possible output files:
@@ -3751,28 +4333,80 @@ else
 fi
 if test -z "$ac_file"; then :
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 $as_echo "$as_me: failed program was:" >&5
 sed 's/^/| /' conftest.$ac_ext >&5
 
-{ { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+{ { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error 77 "C compiler cannot create executables
 See \`config.log' for more details" "$LINENO" 5; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: yes" >&5
-$as_echo "yes" >&6; }
+ac_cn_r="yes"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for C compiler default output file name" >&5
-$as_echo_n "checking for C compiler default output file name... " >&6; }
+ac_cn_msg="检查 C compiler default output file name…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_file" >&5
-$as_echo "$ac_file" >&6; }
+ac_cn_r="$ac_file"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 ac_exeext=$ac_cv_exeext
 
 rm -f -r a.out a.out.dSYM a.exe conftest$ac_cv_exeext b.out
 ac_clean_files=$ac_clean_files_save
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for suffix of executables" >&5
-$as_echo_n "checking for suffix of executables... " >&6; }
+ac_cn_msg="检查 suffix of executables…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if { { ac_try="$ac_link"
 case "(($ac_try" in
   *\"* | *\`* | *\\*) ac_try_echo=\$ac_try;;
@@ -3798,14 +4432,32 @@ for ac_file in conftest.exe conftest conftest.*; do
   esac
 done
 else
-  { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+  { { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "cannot compute suffix of executables: cannot compile and link
 See \`config.log' for more details" "$LINENO" 5; }
 fi
 rm -f conftest conftest$ac_cv_exeext
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_exeext" >&5
-$as_echo "$ac_cv_exeext" >&6; }
+ac_cn_r="$ac_cv_exeext"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 rm -f conftest.$ac_ext
 EXEEXT=$ac_cv_exeext
@@ -3814,7 +4466,7 @@ cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 #include <stdio.h>
 int
-main ()
+main (void)
 {
 FILE *f = fopen ("conftest.out", "w");
  return ferror (f) || fclose (f) != 0;
@@ -3827,7 +4479,11 @@ ac_clean_files="$ac_clean_files conftest.out"
 # Check that the compiler produces executables we can run.  If not, either
 # the compiler is broken, or we cross compile.
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether we are cross compiling" >&5
-$as_echo_n "checking whether we are cross compiling... " >&6; }
+ac_cn_msg="检查是否 we are cross compiling…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if test "$cross_compiling" != yes; then
   { { ac_try="$ac_link"
 case "(($ac_try" in
@@ -3856,8 +4512,13 @@ $as_echo "$ac_try_echo"; } >&5
     if test "$cross_compiling" = maybe; then
 	cross_compiling=yes
     else
-	{ { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+	{ { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "cannot run C compiled programs.
 If you meant to cross compile, use \`--host'.
 See \`config.log' for more details" "$LINENO" 5; }
@@ -3865,7 +4526,20 @@ See \`config.log' for more details" "$LINENO" 5; }
   fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $cross_compiling" >&5
-$as_echo "$cross_compiling" >&6; }
+ac_cn_r="$cross_compiling"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 rm -f conftest.$ac_ext conftest$ac_cv_exeext conftest.out
 ac_clean_files=$ac_clean_files_save
@@ -3881,7 +4555,11 @@ else
   # Check that the compiler produces executables we can run.  If not, either
 # the compiler is broken, or we cross compile.
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether we are cross compiling" >&5
-$as_echo_n "checking whether we are cross compiling... " >&6; }
+ac_cn_msg="检查是否 we are cross compiling…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if test "$cross_compiling" != yes; then
   { { ac_try="$ac_link"
 case "(($ac_try" in
@@ -3910,8 +4588,13 @@ $as_echo "$ac_try_echo"; } >&5
     if test "$cross_compiling" = maybe; then
 	cross_compiling=yes
     else
-	{ { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+	{ { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "cannot run C compiled programs.
 If you meant to cross compile, use \`--host'.
 See \`config.log' for more details" "$LINENO" 5; }
@@ -3919,19 +4602,36 @@ See \`config.log' for more details" "$LINENO" 5; }
   fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $cross_compiling" >&5
-$as_echo "$cross_compiling" >&6; }
+ac_cn_r="$cross_compiling"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for suffix of object files" >&5
-$as_echo_n "checking for suffix of object files... " >&6; }
+ac_cn_msg="检查 suffix of object files…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_objext+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -3962,27 +4662,49 @@ else
   $as_echo "$as_me: failed program was:" >&5
 sed 's/^/| /' conftest.$ac_ext >&5
 
-{ { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+{ { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "cannot compute suffix of object files: cannot compile
 See \`config.log' for more details" "$LINENO" 5; }
 fi
 rm -f conftest.$ac_cv_objext conftest.$ac_ext
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_objext" >&5
-$as_echo "$ac_cv_objext" >&6; }
+ac_cn_r="$ac_cv_objext"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 OBJEXT=$ac_cv_objext
 ac_objext=$OBJEXT
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether we are using the GNU C compiler" >&5
-$as_echo_n "checking whether we are using the GNU C compiler... " >&6; }
+ac_cn_msg="检查是否 we are using the GNU C compiler…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_c_compiler_gnu+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 #ifndef __GNUC__
        choke me
@@ -4002,7 +4724,20 @@ ac_cv_c_compiler_gnu=$ac_compiler_gnu
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_c_compiler_gnu" >&5
-$as_echo "$ac_cv_c_compiler_gnu" >&6; }
+ac_cn_r="$ac_cv_c_compiler_gnu"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test $ac_compiler_gnu = yes; then
   GCC=yes
 else
@@ -4011,9 +4746,13 @@ fi
 ac_test_CFLAGS=${CFLAGS+set}
 ac_save_CFLAGS=$CFLAGS
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether $CC accepts -g" >&5
-$as_echo_n "checking whether $CC accepts -g... " >&6; }
+ac_cn_msg="检查是否 $CC accepts -g…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_cc_g+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   ac_save_c_werror_flag=$ac_c_werror_flag
    ac_c_werror_flag=yes
@@ -4023,7 +4762,7 @@ else
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -4038,7 +4777,7 @@ else
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -4054,7 +4793,7 @@ else
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -4072,7 +4811,20 @@ rm -f core conftest.err conftest.$ac_objext conftest.$ac_ext
    ac_c_werror_flag=$ac_save_c_werror_flag
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_prog_cc_g" >&5
-$as_echo "$ac_cv_prog_cc_g" >&6; }
+ac_cn_r="$ac_cv_prog_cc_g"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "$ac_test_CFLAGS" = set; then
   CFLAGS=$ac_save_CFLAGS
 elif test $ac_cv_prog_cc_g = yes; then
@@ -4089,9 +4841,13 @@ else
   fi
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $CC option to accept ISO C89" >&5
-$as_echo_n "checking for $CC option to accept ISO C89... " >&6; }
+ac_cn_msg="检查 $CC option to accept ISO C89…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_cc_c89+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   ac_cv_prog_cc_c89=no
 ac_save_CC=$CC
@@ -4103,9 +4859,7 @@ struct stat;
 /* Most of the following tests are stolen from RCS 5.7's src/conf.sh.  */
 struct buf { int x; };
 FILE * (*rcsopen) (struct buf *, struct stat *, int);
-static char *e (p, i)
-     char **p;
-     int i;
+static char *e (char **p, int i)
 {
   return p[i];
 }
@@ -4140,7 +4894,7 @@ int pairnames (int, char **, FILE *(*)(struct buf *, struct stat *, int), int, i
 int argc;
 char **argv;
 int
-main ()
+main (void)
 {
 return f (e, argv, 0) != argv[0]  ||  f (e, argv, 1) != argv[1];
   ;
@@ -4165,14 +4919,53 @@ fi
 case "x$ac_cv_prog_cc_c89" in
   x)
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: none needed" >&5
-$as_echo "none needed" >&6; } ;;
+ac_cn_r="none needed"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; } ;;
   xno)
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: unsupported" >&5
-$as_echo "unsupported" >&6; } ;;
+ac_cn_r="unsupported"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; } ;;
   *)
     CC="$CC $ac_cv_prog_cc_c89"
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_cv_prog_cc_c89" >&5
-$as_echo "$ac_cv_prog_cc_c89" >&6; } ;;
+ac_cn_r="$ac_cv_prog_cc_c89"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; } ;;
 esac
 if test "x$ac_cv_prog_cc_c89" != xno; then :
 
@@ -4190,15 +4983,19 @@ ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking whether $CC understands -c and -o together" >&5
-$as_echo_n "checking whether $CC understands -c and -o together... " >&6; }
+ac_cn_msg="检查是否 $CC understands -c and -o together…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_prog_cc_c_o+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -4227,7 +5024,20 @@ _ACEOF
   unset am_i
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_prog_cc_c_o" >&5
-$as_echo "$am_cv_prog_cc_c_o" >&6; }
+ac_cn_r="$am_cv_prog_cc_c_o"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "$am_cv_prog_cc_c_o" != yes; then
    # Losing compiler, so override with the script.
    # FIXME: It is wrong to rewrite CC.
@@ -4255,7 +5065,11 @@ am__doit:
 END
 # If we don't find an include directive, just comment out the code.
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for style of include used by $am_make" >&5
-$as_echo_n "checking for style of include used by $am_make... " >&6; }
+ac_cn_msg="检查 style of include used by $am_make…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 am__include="#"
 am__quote=
 _am_result=none
@@ -4283,7 +5097,20 @@ fi
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $_am_result" >&5
-$as_echo "$_am_result" >&6; }
+ac_cn_r="$_am_result"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 rm -f confinc confmf
 
 # Check whether --enable-dependency-tracking was given.
@@ -4309,9 +5136,13 @@ fi
 depcc="$CC"   am_compiler_list=
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking dependency style of $depcc" >&5
-$as_echo_n "checking dependency style of $depcc... " >&6; }
+ac_cn_msg="检查 dependency style of $depcc…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_CC_dependencies_compiler_type+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -z "$AMDEP_TRUE" && test -f "$am_depcomp"; then
   # We make a subdir and do the tests there.  Otherwise we can end up
@@ -4420,7 +5251,20 @@ fi
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_CC_dependencies_compiler_type" >&5
-$as_echo "$am_cv_CC_dependencies_compiler_type" >&6; }
+ac_cn_r="$am_cv_CC_dependencies_compiler_type"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 CCDEPMODE=depmode=$am_cv_CC_dependencies_compiler_type
 
  if
@@ -4444,9 +5288,13 @@ test "${CCASFLAGS+set}" = set || CCASFLAGS=$CFLAGS
 depcc="$CCAS"   am_compiler_list=
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking dependency style of $depcc" >&5
-$as_echo_n "checking dependency style of $depcc... " >&6; }
+ac_cn_msg="检查 dependency style of $depcc…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_CCAS_dependencies_compiler_type+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -z "$AMDEP_TRUE" && test -f "$am_depcomp"; then
   # We make a subdir and do the tests there.  Otherwise we can end up
@@ -4553,7 +5401,20 @@ fi
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_CCAS_dependencies_compiler_type" >&5
-$as_echo "$am_cv_CCAS_dependencies_compiler_type" >&6; }
+ac_cn_r="$am_cv_CCAS_dependencies_compiler_type"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 CCASDEPMODE=depmode=$am_cv_CCAS_dependencies_compiler_type
 
  if
@@ -4574,9 +5435,13 @@ if test -n "$ac_tool_prefix"; then
     # Extract the first word of "$ac_tool_prefix$ac_prog", so it can be a program name with args.
 set dummy $ac_tool_prefix$ac_prog; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_AR+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$AR"; then
   ac_cv_prog_AR="$AR" # Let the user override the test.
@@ -4601,10 +5466,36 @@ fi
 AR=$ac_cv_prog_AR
 if test -n "$AR"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $AR" >&5
-$as_echo "$AR" >&6; }
+ac_cn_r="$AR"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -4618,9 +5509,13 @@ do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
 set dummy $ac_prog; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_AR+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_AR"; then
   ac_cv_prog_ac_ct_AR="$ac_ct_AR" # Let the user override the test.
@@ -4645,10 +5540,36 @@ fi
 ac_ct_AR=$ac_cv_prog_ac_ct_AR
 if test -n "$ac_ct_AR"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_AR" >&5
-$as_echo "$ac_ct_AR" >&6; }
+ac_cn_r="$ac_ct_AR"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -4660,8 +5581,13 @@ done
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     AR=$ac_ct_AR
@@ -4671,9 +5597,13 @@ fi
 : ${AR=ar}
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking the archiver ($AR) interface" >&5
-$as_echo_n "checking the archiver ($AR) interface... " >&6; }
+ac_cn_msg="检查 the archiver ($AR) interface…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${am_cv_ar_interface+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   ac_ext=c
 ac_cpp='$CPP $CPPFLAGS'
@@ -4720,7 +5650,20 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $am_cv_ar_interface" >&5
-$as_echo "$am_cv_ar_interface" >&6; }
+ac_cn_r="$am_cv_ar_interface"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 case $am_cv_ar_interface in
 ar)
@@ -4745,9 +5688,13 @@ if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}ranlib", so it can be a program name with args.
 set dummy ${ac_tool_prefix}ranlib; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_RANLIB+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$RANLIB"; then
   ac_cv_prog_RANLIB="$RANLIB" # Let the user override the test.
@@ -4772,10 +5719,36 @@ fi
 RANLIB=$ac_cv_prog_RANLIB
 if test -n "$RANLIB"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $RANLIB" >&5
-$as_echo "$RANLIB" >&6; }
+ac_cn_r="$RANLIB"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -4785,9 +5758,13 @@ if test -z "$ac_cv_prog_RANLIB"; then
   # Extract the first word of "ranlib", so it can be a program name with args.
 set dummy ranlib; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_RANLIB+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_RANLIB"; then
   ac_cv_prog_ac_ct_RANLIB="$ac_ct_RANLIB" # Let the user override the test.
@@ -4812,10 +5789,36 @@ fi
 ac_ct_RANLIB=$ac_cv_prog_ac_ct_RANLIB
 if test -n "$ac_ct_RANLIB"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_RANLIB" >&5
-$as_echo "$ac_ct_RANLIB" >&6; }
+ac_cn_r="$ac_ct_RANLIB"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
   if test "x$ac_ct_RANLIB" = x; then
@@ -4823,8 +5826,13 @@ fi
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     RANLIB=$ac_ct_RANLIB
@@ -4837,9 +5845,13 @@ if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}objcopy", so it can be a program name with args.
 set dummy ${ac_tool_prefix}objcopy; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_OBJCOPY+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$OBJCOPY"; then
   ac_cv_prog_OBJCOPY="$OBJCOPY" # Let the user override the test.
@@ -4864,10 +5876,36 @@ fi
 OBJCOPY=$ac_cv_prog_OBJCOPY
 if test -n "$OBJCOPY"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $OBJCOPY" >&5
-$as_echo "$OBJCOPY" >&6; }
+ac_cn_r="$OBJCOPY"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -4877,9 +5915,13 @@ if test -z "$ac_cv_prog_OBJCOPY"; then
   # Extract the first word of "objcopy", so it can be a program name with args.
 set dummy objcopy; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_OBJCOPY+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_OBJCOPY"; then
   ac_cv_prog_ac_ct_OBJCOPY="$ac_ct_OBJCOPY" # Let the user override the test.
@@ -4904,10 +5946,36 @@ fi
 ac_ct_OBJCOPY=$ac_cv_prog_ac_ct_OBJCOPY
 if test -n "$ac_ct_OBJCOPY"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_OBJCOPY" >&5
-$as_echo "$ac_ct_OBJCOPY" >&6; }
+ac_cn_r="$ac_ct_OBJCOPY"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
   if test "x$ac_ct_OBJCOPY" = x; then
@@ -4915,8 +5983,13 @@ fi
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     OBJCOPY=$ac_ct_OBJCOPY
@@ -4929,9 +6002,13 @@ if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}objdump", so it can be a program name with args.
 set dummy ${ac_tool_prefix}objdump; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_OBJDUMP+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$OBJDUMP"; then
   ac_cv_prog_OBJDUMP="$OBJDUMP" # Let the user override the test.
@@ -4956,10 +6033,36 @@ fi
 OBJDUMP=$ac_cv_prog_OBJDUMP
 if test -n "$OBJDUMP"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $OBJDUMP" >&5
-$as_echo "$OBJDUMP" >&6; }
+ac_cn_r="$OBJDUMP"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
 
@@ -4969,9 +6072,13 @@ if test -z "$ac_cv_prog_OBJDUMP"; then
   # Extract the first word of "objdump", so it can be a program name with args.
 set dummy objdump; ac_word=$2
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-$as_echo_n "checking for $ac_word... " >&6; }
+ac_cn_msg="检查 $ac_word…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${ac_cv_prog_ac_ct_OBJDUMP+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
   if test -n "$ac_ct_OBJDUMP"; then
   ac_cv_prog_ac_ct_OBJDUMP="$ac_ct_OBJDUMP" # Let the user override the test.
@@ -4996,10 +6103,36 @@ fi
 ac_ct_OBJDUMP=$ac_cv_prog_ac_ct_OBJDUMP
 if test -n "$ac_ct_OBJDUMP"; then
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: $ac_ct_OBJDUMP" >&5
-$as_echo "$ac_ct_OBJDUMP" >&6; }
+ac_cn_r="$ac_ct_OBJDUMP"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 else
   { $as_echo "$as_me:${as_lineno-$LINENO}: result: no" >&5
-$as_echo "no" >&6; }
+ac_cn_r="no"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 fi
 
   if test "x$ac_ct_OBJDUMP" = x; then
@@ -5007,8 +6140,13 @@ fi
   else
     case $cross_compiling:$ac_tool_warned in
 yes:)
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-$as_echo "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
+$as_echo "$ac_cn_name：警告：using cross tools not prefixed with host triplet" >&2;}
 ac_tool_warned=yes ;;
 esac
     OBJDUMP=$ac_ct_OBJDUMP
@@ -5028,14 +6166,18 @@ ac_compile='$CC -c $CFLAGS $CPPFLAGS conftest.$ac_ext >&5'
 ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $LIBS >&5'
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking how to run the C preprocessor" >&5
-$as_echo_n "checking how to run the C preprocessor... " >&6; }
+ac_cn_msg="检查如何 run the C preprocessor…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 # On Suns, sometimes $CPP names a directory.
 if test -n "$CPP" && test -d "$CPP"; then
   CPP=
 fi
 if test -z "$CPP"; then
   if ${ac_cv_prog_CPP+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
       # Double quotes because CPP needs to be expanded
     for CPP in "$CC -E" "$CC -E -traditional-cpp" "/lib/cpp"
@@ -5098,7 +6240,20 @@ else
   ac_cv_prog_CPP=$CPP
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $CPP" >&5
-$as_echo "$CPP" >&6; }
+ac_cn_r="$CPP"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 ac_preproc_ok=false
 for ac_c_preproc_warn_flag in '' yes
 do
@@ -5147,8 +6302,13 @@ rm -f conftest.i conftest.err conftest.$ac_ext
 if $ac_preproc_ok; then :
 
 else
-  { { $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
-$as_echo "$as_me: error: in \`$ac_pwd':" >&2;}
+  { { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: error: in \`$ac_pwd':" >&5
+$as_echo "$ac_cn_name：错误：in \`$ac_pwd':" >&2;}
 as_fn_error $? "C preprocessor \"$CPP\" fails sanity check
 See \`config.log' for more details" "$LINENO" 5; }
 fi
@@ -5161,9 +6321,13 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking if target is ELF" >&5
-$as_echo_n "checking if target is ELF... " >&6; }
+ac_cn_msg="检查是否 target is ELF…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_is_elf+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
@@ -5172,7 +6336,7 @@ else
 #endif
 
 int
-main ()
+main (void)
 {
 
   ;
@@ -5188,7 +6352,20 @@ rm -f conftest.err conftest.i conftest.$ac_ext
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_is_elf" >&5
-$as_echo "$libc_cv_is_elf" >&6; }
+ac_cn_r="$libc_cv_is_elf"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "x${libc_cv_is_elf}" = "xyes"; then
 
 $as_echo "#define HAVE_ELF 1" >>confdefs.h
@@ -5196,9 +6373,13 @@ $as_echo "#define HAVE_ELF 1" >>confdefs.h
 fi
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for .previous assembler directive" >&5
-$as_echo_n "checking for .previous assembler directive... " >&6; }
+ac_cn_msg="检查 .previous assembler directive…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_asm_previous_directive+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     libc_cv_asm_previous_directive=no
   cat > conftest.s <<EOF
@@ -5216,7 +6397,20 @@ EOF
   rm -f conftest*
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_asm_previous_directive" >&5
-$as_echo "$libc_cv_asm_previous_directive" >&6; }
+ac_cn_r="$libc_cv_asm_previous_directive"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "x${libc_cv_asm_previous_directive}" = "xyes"; then
 
 $as_echo "#define HAVE_ASM_PREVIOUS_DIRECTIVE 1" >>confdefs.h
@@ -5224,9 +6418,13 @@ $as_echo "#define HAVE_ASM_PREVIOUS_DIRECTIVE 1" >>confdefs.h
 fi
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for .popsection assembler directive" >&5
-$as_echo_n "checking for .popsection assembler directive... " >&6; }
+ac_cn_msg="检查 .popsection assembler directive…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_asm_popsection_directive+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     libc_cv_asm_popsection_directive=no
   cat > conftest.s <<EOF
@@ -5244,7 +6442,20 @@ EOF
   rm -f conftest*
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_asm_popsection_directive" >&5
-$as_echo "$libc_cv_asm_popsection_directive" >&6; }
+ac_cn_r="$libc_cv_asm_popsection_directive"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "x${libc_cv_asm_popsection_directive}" = "xyes"; then
 
 $as_echo "#define HAVE_ASM_POPSECTION_DIRECTIVE 1" >>confdefs.h
@@ -5252,9 +6463,13 @@ $as_echo "#define HAVE_ASM_POPSECTION_DIRECTIVE 1" >>confdefs.h
 fi
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for section attributes" >&5
-$as_echo_n "checking for section attributes... " >&6; }
+ac_cn_msg="检查 section attributes…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_section_attributes+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     libc_cv_section_attributes=no
   cat > conftest.c <<EOF
@@ -5272,7 +6487,20 @@ EOF
   rm -f conftest*
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_section_attributes" >&5
-$as_echo "$libc_cv_section_attributes" >&6; }
+ac_cn_r="$libc_cv_section_attributes"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 if test "x${libc_cv_section_attributes}" = "xyes"; then
 
 $as_echo "#define HAVE_SECTION_ATTRIBUTES 1" >>confdefs.h
@@ -5280,9 +6508,13 @@ $as_echo "#define HAVE_SECTION_ATTRIBUTES 1" >>confdefs.h
 fi
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for symbol prefix" >&5
-$as_echo_n "checking for symbol prefix... " >&6; }
+ac_cn_msg="检查 symbol prefix…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_symbol_prefix+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     cat > conftest.c <<\EOF
 foo () { }
@@ -5308,7 +6540,20 @@ EOF
   rm -f conftest*
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_symbol_prefix" >&5
-$as_echo "$libc_cv_symbol_prefix" >&6; }
+ac_cn_r="$libc_cv_symbol_prefix"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 
 cat >>confdefs.h <<_ACEOF
 #define __SYMBOL_PREFIX "$libc_cv_symbol_prefix"
@@ -5380,7 +6625,11 @@ M68K_TARGET=m68k
 case "${target}" in
   fido-*-* | m68*-*-*)
     { $as_echo "$as_me:${as_lineno-$LINENO}: checking target cpu family" >&5
-$as_echo_n "checking target cpu family... " >&6; }
+ac_cn_msg="检查 target cpu family…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
     cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
@@ -5388,7 +6637,7 @@ $as_echo_n "checking target cpu family... " >&6; }
 #error we are not coldfire
 #endif
 int
-main ()
+main (void)
 {
 
   ;
@@ -5406,7 +6655,7 @@ rm -f conftest.err conftest.i conftest.$ac_ext
 #error we are not fido
 #endif
 int
-main ()
+main (void)
 {
 
   ;
@@ -5418,7 +6667,20 @@ if ac_fn_c_try_cpp "$LINENO"; then :
 fi
 rm -f conftest.err conftest.i conftest.$ac_ext
     { $as_echo "$as_me:${as_lineno-$LINENO}: result: $M68K_TARGET" >&5
-$as_echo "$M68K_TARGET" >&6; }
+ac_cn_r="$M68K_TARGET"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
     ;;
 esac
 
@@ -5599,9 +6861,13 @@ fi
 
 
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking for compiler search settings" >&5
-$as_echo_n "checking for compiler search settings... " >&6; }
+ac_cn_msg="检查 compiler search settings…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
 if ${libc_cv_compiler_isystem+:} false; then :
-  $as_echo_n "(cached) " >&6
+  $as_echo_n "（已缓存）" >&6
 else
     for subdir in include include-fixed; do
     if dir=`$CC -print-file-name=$subdir`; then :
@@ -5615,7 +6881,20 @@ fi
 
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: result: $libc_cv_compiler_isystem" >&5
-$as_echo "$libc_cv_compiler_isystem" >&6; }
+ac_cn_r="$libc_cv_compiler_isystem"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
 CC="$CC -nostdinc $libc_cv_compiler_isystem"
 
 host_makefile_frag_path=$host_makefile_frag
@@ -5695,8 +6974,13 @@ _ACEOF
     case $ac_val in #(
     *${as_nl}*)
       case $ac_var in #(
-      *_cv_*) { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: cache variable $ac_var contains a newline" >&5
-$as_echo "$as_me: WARNING: cache variable $ac_var contains a newline" >&2;} ;;
+      *_cv_*) { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: cache variable $ac_var contains a newline" >&5
+$as_echo "$ac_cn_name：警告：cache variable $ac_var contains a newline" >&2;} ;;
       esac
       case $ac_var in #(
       _ | IFS | as_nl) ;; #(
@@ -5733,8 +7017,13 @@ $as_echo "$as_me: WARNING: cache variable $ac_var contains a newline" >&2;} ;;
 if diff "$cache_file" confcache >/dev/null 2>&1; then :; else
   if test -w "$cache_file"; then
     if test "x$cache_file" != "x/dev/null"; then
-      { $as_echo "$as_me:${as_lineno-$LINENO}: updating cache $cache_file" >&5
-$as_echo "$as_me: updating cache $cache_file" >&6;}
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: updating cache $cache_file" >&5
+$as_echo "$ac_cn_name：updating cache $cache_file" >&6;}
       if test ! -f "$cache_file" || test -h "$cache_file"; then
 	cat confcache >"$cache_file"
       else
@@ -5748,8 +7037,13 @@ $as_echo "$as_me: updating cache $cache_file" >&6;}
       fi
     fi
   else
-    { $as_echo "$as_me:${as_lineno-$LINENO}: not updating unwritable cache $cache_file" >&5
-$as_echo "$as_me: not updating unwritable cache $cache_file" >&6;}
+    { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: not updating unwritable cache $cache_file" >&5
+$as_echo "$ac_cn_name：not updating unwritable cache $cache_file" >&6;}
   fi
 fi
 rm -f confcache
@@ -5782,13 +7076,30 @@ if test -z "${MAY_SUPPLY_SYSCALLS_TRUE}" && test -z "${MAY_SUPPLY_SYSCALLS_FALSE
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 { $as_echo "$as_me:${as_lineno-$LINENO}: checking that generated files are newer than configure" >&5
-$as_echo_n "checking that generated files are newer than configure... " >&6; }
+ac_cn_msg="检查 that generated files are newer than configure…… "
+case $ac_cn_msg in
+  *x86_64-pc-cygwin*) ac_cn_msg=$(printf '%s' "$ac_cn_msg" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+$as_echo_n "$ac_cn_msg" >&6; }
    if test -n "$am_sleep_pid"; then
      # Hide warnings about reused PIDs.
      wait $am_sleep_pid 2>/dev/null
    fi
    { $as_echo "$as_me:${as_lineno-$LINENO}: result: done" >&5
-$as_echo "done" >&6; }
+ac_cn_r="done"
+case $ac_cn_r in
+  yes) ac_cn_r=是 ;;
+  no) ac_cn_r=否 ;;
+  done) ac_cn_r=完成 ;;
+  "(cached) "*) ac_cn_r="（已缓存）${ac_cn_r#(cached) }" ;;
+  "no, using "*) ac_cn_r="否，使用 ${ac_cn_r#no, using }" ;;
+  "no, "*) ac_cn_r="否，${ac_cn_r#no, }" ;;
+  "yes, "*) ac_cn_r="是，${ac_cn_r#yes, }" ;;
+esac
+case $ac_cn_r in
+  *x86_64-pc-cygwin*) ac_cn_r=$(printf '%s' "$ac_cn_r" | sed 's/x86_64-pc-cygwin/x86_64-pc-riyue/g') ;;
+esac
+printf '%s\n' "$ac_cn_r" >&6; }
  if test -n "$EXEEXT"; then
   am__EXEEXT_TRUE=
   am__EXEEXT_FALSE='#'
@@ -6022,8 +7333,13 @@ fi
 ac_write_fail=0
 ac_clean_files_save=$ac_clean_files
 ac_clean_files="$ac_clean_files $CONFIG_STATUS"
+{ case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
 { $as_echo "$as_me:${as_lineno-$LINENO}: creating $CONFIG_STATUS" >&5
-$as_echo "$as_me: creating $CONFIG_STATUS" >&6;}
+$as_echo "$ac_cn_name：正在创建 $CONFIG_STATUS" >&6;}
 as_write_fail=0
 cat >$CONFIG_STATUS <<_ASEOF || as_write_fail=1
 #! $SHELL
@@ -6177,7 +7493,12 @@ as_fn_error ()
     as_lineno=${as_lineno-"$3"} as_lineno_stack=as_lineno_stack=$as_lineno_stack
     $as_echo "$as_me:${as_lineno-$LINENO}: error: $2" >&$4
   fi
-  $as_echo "$as_me: error: $2" >&2
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+$as_echo "$ac_cn_name：错误：$2" >&2
   as_fn_exit $as_status
 } # as_fn_error
 
@@ -7036,8 +8357,13 @@ do
 	`' by configure.'
     if test x"$ac_file" != x-; then
       configure_input="$ac_file.  $configure_input"
-      { $as_echo "$as_me:${as_lineno-$LINENO}: creating $ac_file" >&5
-$as_echo "$as_me: creating $ac_file" >&6;}
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: creating $ac_file" >&5
+$as_echo "$ac_cn_name：正在创建 $ac_file" >&6;}
     fi
     # Neutralize special characters interpreted by sed in replacement strings.
     case $configure_input in #(
@@ -7147,8 +8473,13 @@ ac_sed_dataroot='
 case `eval "sed -n \"\$ac_sed_dataroot\" $ac_file_inputs"` in
 *datarootdir*) ac_datarootdir_seen=yes;;
 *@datadir@*|*@docdir@*|*@infodir@*|*@localedir@*|*@mandir@*)
-  { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: $ac_file_inputs seems to ignore the --datarootdir setting" >&5
-$as_echo "$as_me: WARNING: $ac_file_inputs seems to ignore the --datarootdir setting" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: $ac_file_inputs seems to ignore the --datarootdir setting" >&5
+$as_echo "$ac_cn_name：警告：$ac_file_inputs seems to ignore the --datarootdir setting" >&2;}
 _ACEOF
 cat >>$CONFIG_STATUS <<_ACEOF || ac_write_fail=1
   ac_datarootdir_hack='
@@ -7197,9 +8528,14 @@ test -z "$ac_datarootdir_hack$ac_datarootdir_seen" &&
   { ac_out=`sed -n '/\${datarootdir}/p' "$ac_tmp/out"`; test -n "$ac_out"; } &&
   { ac_out=`sed -n '/^[	 ]*datarootdir[	 ]*:*=/p' \
       "$ac_tmp/out"`; test -z "$ac_out"; } &&
-  { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: $ac_file contains a reference to the variable \`datarootdir'
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: $ac_file contains a reference to the variable \`datarootdir'
 which seems to be undefined.  Please make sure it is defined" >&5
-$as_echo "$as_me: WARNING: $ac_file contains a reference to the variable \`datarootdir'
+$as_echo "$ac_cn_name：警告：$ac_file contains a reference to the variable \`datarootdir'
 which seems to be undefined.  Please make sure it is defined" >&2;}
 
   rm -f "$ac_tmp/stdin"
@@ -7220,8 +8556,13 @@ which seems to be undefined.  Please make sure it is defined" >&2;}
     } >"$ac_tmp/config.h" \
       || as_fn_error $? "could not create $ac_file" "$LINENO" 5
     if diff "$ac_file" "$ac_tmp/config.h" >/dev/null 2>&1; then
-      { $as_echo "$as_me:${as_lineno-$LINENO}: $ac_file is unchanged" >&5
-$as_echo "$as_me: $ac_file is unchanged" >&6;}
+      { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: $ac_file is unchanged" >&5
+$as_echo "$ac_cn_name：$ac_file is unchanged" >&6;}
     else
       rm -f "$ac_file"
       mv "$ac_tmp/config.h" "$ac_file" \
@@ -7268,8 +8609,13 @@ $as_echo X"$_am_arg" |
 	  s/.*/./; q'`/stamp-h$_am_stamp_count
  ;;
 
-  :C)  { $as_echo "$as_me:${as_lineno-$LINENO}: executing $ac_file commands" >&5
-$as_echo "$as_me: executing $ac_file commands" >&6;}
+  :C)  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: executing $ac_file commands" >&5
+$as_echo "$ac_cn_name：正在执行 $ac_file commands" >&6;}
  ;;
   esac
 
@@ -7418,7 +8764,12 @@ if test "$no_create" != yes; then
   $ac_cs_success || as_fn_exit 1
 fi
 if test -n "$ac_unrecognized_opts" && test "$enable_option_checking" != no; then
-  { $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: unrecognized options: $ac_unrecognized_opts" >&5
-$as_echo "$as_me: WARNING: unrecognized options: $ac_unrecognized_opts" >&2;}
+  { case $as_me in
+ configure) ac_cn_name=配置 ;;
+ config.status) ac_cn_name=配置状态 ;;
+ *) ac_cn_name=$as_me ;;
+ esac }
+{ $as_echo "$as_me:${as_lineno-$LINENO}: WARNING: unrecognized options: $ac_unrecognized_opts" >&5
+$as_echo "$ac_cn_name：警告：unrecognized options: $ac_unrecognized_opts" >&2;}
 fi
 
