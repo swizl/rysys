@@ -22,6 +22,8 @@ BEGIN {
 }
 
 {
+  # 平台三元组改名（显示层）：x86_64-pc-cygwin -> x86_64-pc-riyue
+  gsub(/x86_64-pc-cygwin/, "x86_64-pc-riyue")
   line = $0
 
   # 本工程脚本自己写入的阶段标记
