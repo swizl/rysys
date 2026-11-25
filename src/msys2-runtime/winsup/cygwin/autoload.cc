@@ -121,7 +121,7 @@ bool NO_COPY wsock_started;
 #define LoadDLLfuncEx3(name, dllname, notimp, err, no_resolve_on_fork) \
   LoadDLLprime (dllname, dll_func_load, no_resolve_on_fork) \
   __asm__ ("						\n\
-  .section	." #dllname "_autoload_text,\"wx\"	\n\
+  .section	.autold,\"wx\"	\n\
   .global	" #name "				\n\
   .global	_win32_" #name "			\n\
   .align	16					\n\

@@ -2,7 +2,7 @@
 #set -x
 input_file=$1
 output_file=$2
-tmp_file=/tmp/${output_file}.$$
+tmp_file=${output_file}.$$
 
 trap "rm -f ${tmp_file}" 0 1 2 15
 

@@ -320,13 +320,16 @@ add_custom_command(OUTPUT "${GEN}/msys.def" "${GEN}/sigfe.s"
   DEPENDS "${CS}/cygwin.din"
   COMMENT "Generating msys.def and sigfe.s")
 
-# linker script
-add_custom_command(OUTPUT "${GEN}/cygwin.sc"
-  COMMAND "${CMAKE_C_COMPILER}" ${CYGWIN_TARGET_FLAGS} -E -P -D__MSYS__ -x c
-          "${CS}/cygwin.sc.in" -o "${GEN}/cygwin.sc"
-  DEPENDS "${CS}/cygwin.sc.in"
-  COMMAND_EXPAND_LISTS
-  COMMENT "Generating cygwin.sc")
+# lld 不支持 GNU 链接脚本，cygwin.sc 不再参与链接。gendef 生成的 msys.def 需要
+# 转换一下才能交给 lld：
+#  - LIBRARY "...dll" BASE=0x... 里的 BASE 属性 lld 不认，改用 --image-base；
+#  - GNU ld 对 `导出名 = 内部名@N` 会做 stdcall 去装饰匹配，lld 不做此修正，
+#    因此这里去掉内部名上的 @N 装饰。
+add_custom_command(OUTPUT "${GEN}/msys-lld.def"
+  COMMAND "${BASH_EXECUTABLE}" -c
+          "sed -e 's/ BASE=0x[0-9a-fA-F]*//' -e 's/= \\([A-Za-z0-9_]*\\)@[0-9]*/= \\1/' '${GEN}/msys.def' > '${GEN}/msys-lld.def'"
+  DEPENDS "${GEN}/msys.def"
+  COMMENT "Generating msys-lld.def")
 
 # version.cc + winver.o via scripts/mkvers.sh
 set(_vers_cppflags "-I${GEN} -I${CS}/local_includes -I${CS} -I${CS}/include -DMSYS2_RUNTIME_COMMIT=${MSYS2_RUNTIME_COMMIT}")
@@ -374,19 +377,25 @@ add_dependencies(cygdll cygwin_generated)
 # ---------------------------------------------------------------------------
 # DLL 产物（文件名由 CYGWIN_CHINESE_NAMES 宏控制）
 # ---------------------------------------------------------------------------
-# Cygwin's GCC link driver injects --wrap=_Znwm etc. by default, which
-# redirects the DLL's own operator new to the libstdc++ wrappers (they read
-# user_data->cxx_malloc, not ready during dll_crt0_0).  Autotools suppresses
-# them with -mno-use-libstdc-wrappers; clang delegates linking to that driver
-# and rejects the flag itself, so link through the driver directly.
-set(CYGWIN_LINK_DRIVER "${MSYS2_ROOT}/usr/bin/x86_64-pc-cygwin-g++.exe")
+# 编译与链接全部使用 LLVM：clang 编译，lld 链接。
+# lld 不支持 GNU 链接脚本，cygwin.sc 的段布局改由 LLD 的默认 COFF 规则实现
+# （同名输入段自动合并）；源码侧配合改动见 autoload.cc（短段名 .autold）。
+set(CYGWIN_LD "${MSYS2_ROOT}/mingw64/bin/ld.lld.exe")
+file(GLOB _gcc_lib_dirs "${MSYS2_ROOT}/usr/lib/gcc/x86_64-pc-cygwin/*")
+list(SORT _gcc_lib_dirs)
+list(GET _gcc_lib_dirs -1 GCC_LIB_DIR)
+set(CYGWIN_CRT0 "${MSYS2_ROOT}/usr/lib/crt0.o")
 set(CYGWIN_LINK_FLAGS
-    -mno-use-libstdc-wrappers
-    -Wl,--gc-sections
-    -nostdlib
-    -Wl,--dynamicbase
-    -static
-    -Wl,--heap=0)
+    -Bstatic
+    --gc-sections
+    --dynamicbase
+    --heap 0
+    --image-base 0x180040000)
+# gcc 驱动链接共享库时会自动注入这些 --wrap；改用 lld 后需显式给出。
+set(CYGWIN_WRAP_FLAGS
+    --wrap=_Znwm --wrap=_Znam --wrap=_ZdlPv --wrap=_ZdaPv
+    --wrap=_ZnwmRKSt9nothrow_t --wrap=_ZnamRKSt9nothrow_t
+    --wrap=_ZdlPvRKSt9nothrow_t --wrap=_ZdaPvRKSt9nothrow_t)
 
 # The object list is far too long for a Windows command line, so feed it
 # through a response file.
@@ -394,18 +403,20 @@ file(GENERATE OUTPUT "${GEN}/objects.rsp"
      CONTENT "$<JOIN:$<TARGET_OBJECTS:cygdll>,\n>\n")
 
 add_custom_command(OUTPUT "${GEN}/${MSYS_DLL_FILE}" "${GEN}/${MSYS_IMPLIB_FILE}"
-  COMMAND "${CYGWIN_LINK_DRIVER}" ${CYGWIN_LINK_FLAGS}
-          "-Wl,-T${GEN}/cygwin.sc"
-          "-Wl,--out-implib,${GEN}/${MSYS_IMPLIB_FILE}"
+  COMMAND "${CYGWIN_LD}" ${CYGWIN_LINK_FLAGS} ${CYGWIN_WRAP_FLAGS}
+          --out-implib "${GEN}/${MSYS_IMPLIB_FILE}"
           -shared -o "${GEN}/${MSYS_DLL_FILE}"
-          -e dll_entry "${GEN}/msys.def"
+          -e dll_entry "${GEN}/msys-lld.def"
           "@${GEN}/objects.rsp"
           "${GEN}/winver.o"
           "${CYGSERVER_LIB}" "${NEWLIB_LIBM}" "${NEWLIB_LIBC}"
-          -lgcc -lkernel32 -lntdll
-          "-Wl,-Map,${GEN}/${MSYS_MAP_FILE}"
+          "-L${GCC_LIB_DIR}" -lgcc
+          "-L${MSYS2_ROOT}/usr/lib/w32api"
+          "-L${MSYS2_ROOT}/usr/lib"
+          -lkernel32 -lntdll
+          "--Map=${GEN}/${MSYS_MAP_FILE}"
   DEPENDS $<TARGET_OBJECTS:cygdll> cygdll
-          "${GEN}/winver.o" "${GEN}/msys.def" "${GEN}/cygwin.sc"
+          "${GEN}/winver.o" "${GEN}/msys-lld.def"
           "${CYGSERVER_LIB}" "${NEWLIB_LIBM}" "${NEWLIB_LIBC}"
   COMMAND_EXPAND_LISTS
   COMMENT "Linking ${MSYS_DLL_FILE}")
@@ -475,8 +486,9 @@ if(CYGWIN_BUILD_UTILS)
       -isystem ${TARGET_BUILD_DIR}/newlib/targ-include
       -isystem ${RUNTIME_SRC}/newlib/libc/include)
 
-  set(UTILS_LINK_DRIVER "${MSYS2_ROOT}/usr/bin/x86_64-pc-cygwin-g++.exe")
-  set(UTILS_LD_FLAGS -static -Wl,--enable-auto-import)
+  # 链接由 lld 直接完成（编译阶段全部为 clang）。
+  set(UTILS_LINK_DRIVER "${CYGWIN_LD}")
+  set(UTILS_LD_FLAGS -Bstatic --enable-auto-import)
 
   set(UTILS_OUTPUTS "")
   function(cygwin_utils_tool name)
@@ -516,8 +528,14 @@ if(CYGWIN_BUILD_UTILS)
       set(_ldflags ${UTILS_LD_FLAGS})
     endif()
     add_custom_command(OUTPUT "${UTILS_OUT}/${_outname}.exe"
-      COMMAND "${UTILS_LINK_DRIVER}" ${_ldflags} -o "${UTILS_OUT}/${_outname}.exe"
+      COMMAND "${UTILS_LINK_DRIVER}" ${_ldflags}
+              "${CYGWIN_CRT0}" "${GCC_LIB_DIR}/crtbegin.o"
+              -o "${UTILS_OUT}/${_outname}.exe"
               ${_objs} "${GEN}/${MSYS_IMPLIB_FILE}" -lnetapi32 ${T_LIBS}
+              "-L${GCC_LIB_DIR}" -lgcc -lgcc_eh "${GCC_LIB_DIR}/crtend.o"
+              "-L${MSYS2_ROOT}/usr/lib" -lmsys-2.0
+              "-L${MSYS2_ROOT}/usr/lib/w32api"
+              -ladvapi32 -lshell32 -luser32 -lkernel32 -lntdll
       DEPENDS ${_objs} "${GEN}/${MSYS_IMPLIB_FILE}" "${GEN}/${MSYS_DLL_FILE}"
       COMMENT "链接 ${_outname}.exe")
     set(UTILS_OUTPUTS "${UTILS_OUTPUTS}" "${UTILS_OUT}/${_outname}.exe" PARENT_SCOPE)
@@ -557,7 +575,7 @@ if(CYGWIN_BUILD_UTILS)
                       CXXFLAGS "-I${RUNTIME_SRC}/include"
                       LIBS -lpsapi -lntdll -lbfd -lintl -liconv -liberty
                            -lz -lsframe -lzstd
-                      LDFLAGS -Wl,--enable-auto-import)
+                      LDFLAGS -Bstatic --enable-auto-import)
   else()
     message(STATUS "libbfd.a 不可用，跳过 dumper")
   endif()

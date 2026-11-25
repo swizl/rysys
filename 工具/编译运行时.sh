@@ -1,11 +1,18 @@
-#! /bin/bash
+#!/bin/bash
+# 编译 msys2-runtime（Ninja + Clang）
+set -o pipefail
 export MSYSTEM=MSYS
-export PATH=/usr/bin:/bin
+export PATH=/usr/bin:/bin:/c/tools/msys64/mingw64/bin
 export LANG=zh_CN.UTF-8
 unset MAKEFLAGS
-cd /d/src/rysys/src/msys2-runtime || exit 9
 LOG=/d/src/rysys/工具/运行时编译.log
 : > "$LOG"
-echo "=== 开始编译（make -j4）===" >> "$LOG"
-make -j4 2>&1 >> "$LOG"
-echo "MAKE_RC=${PIPESTATUS[0]}" >> "$LOG"
+
+NINJA_BIN="C:/tools/msys64/tmp/rysys-tools/构建.exe"
+[ -x "$NINJA_BIN" ] || NINJA_BIN=ninja
+
+echo "=== 开始编译（ninja）===" >> "$LOG"
+"$NINJA_BIN" -C "D:/src/rysys/构建/中文" >> "$LOG" 2>&1
+rc=$?
+echo "BUILD_RC=$rc" >> "$LOG"
+exit $rc
