@@ -201,7 +201,7 @@ parse_options (const char *inbuf)
       if (export_settings)
 	{
 	  debug_printf ("%s", newbuf + 1);
-#ifdef __MSYS__
+#ifdef __日月系统__
 	  setenv ("MSYS", newbuf + 1, 1);
 #else
 	  setenv ("CYGWIN", newbuf + 1, 1);
@@ -781,9 +781,9 @@ static struct renv {
 } renv_arr[] = {
 	{ NL("COMMONPROGRAMFILES=") },		// 0
 	{ NL("COMSPEC=") },
-#ifdef __MSYS__
+#ifdef __日月系统__
 	{ NL("MSYSTEM=") },			// 2
-#endif /* __MSYS__ */
+#endif /* __日月系统__ */
 	{ NL("PATH=") },			// 2
 	{ NL("PROGRAMFILES=") },
 	{ NL("SYSTEMDRIVE=") },			// 4
@@ -796,7 +796,7 @@ static struct renv {
 
 /* Set of first characters of the above list of variables. */
 static const char idx_arr[] =
-#ifdef __MSYS__
+#ifdef __日月系统__
 	"CMPSTW";
 #else
 	"CPSTW";
@@ -804,7 +804,7 @@ static const char idx_arr[] =
 /* Index into renv_arr at which the variables with this specific character
    starts. */
 static const int start_at[] = {
-#ifdef __MSYS__
+#ifdef __日月系统__
 				0, 2, 3, 5, 7, 9
 #else
 				0, 2, 4, 6, 8
@@ -877,7 +877,7 @@ environ_init (char **envp, int envc)
       dumper_init ();
       if (envp_passed_in)
 	{
-#ifdef __MSYS__
+#ifdef __日月系统__
 	  p = getenv ("MSYS");
 #else
 	  p = getenv ("CYGWIN");
@@ -937,7 +937,7 @@ win32env_to_cygenv (PWCHAR rawenv, bool posify)
 		}
 	      sawTERM = 1;
 	    }
-#ifdef __MSYS__
+#ifdef __日月系统__
       else if (*newp == 'M' && strncmp (newp, "MSYS=", 5) == 0)
         parse_options (newp + 5);
 #else
@@ -1192,7 +1192,7 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
 
   int tl = 0;
   char **pass_dstp;
-#ifdef __MSYS__
+#ifdef __日月系统__
   char *msys2_env_conv_excl_env = NULL;
   size_t msys2_env_conv_excl_count = 0;
 #endif
@@ -1203,7 +1203,7 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
   for (srcp = envp, dstp = newenv, pass_dstp = pass_env; *srcp; srcp++)
     {
       bool calc_tl = !no_envblock;
-#ifdef __MSYS__
+#ifdef __日月系统__
       if (ascii_strncasematch(*srcp, "MSYS=", 5))
         {
           parse_options (*srcp + 5);
@@ -1349,7 +1349,7 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
 		  saw_PATH = true;
 		}
 	    }
-#ifdef __MSYS__
+#ifdef __日月系统__
 	  else if (!keep_posix && *rest) {
 	    char *win_arg = arg_heuristic_with_exclusions
 		   (*srcp, msys2_env_conv_excl_env, msys2_env_conv_excl_count);

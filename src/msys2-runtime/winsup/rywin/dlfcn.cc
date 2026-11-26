@@ -148,7 +148,7 @@ collect_basenames (pathfinder::basenamelist & basenames,
   /* If the basename starts with "lib", ... */
   if (!strncmp (basename, "lib", 3))
     {
-#ifdef __MSYS__
+#ifdef __日月系统__
       /* ... replace "lib" with "msys-", before ... */
       basenames.appendv ("msys-", 5, basename+3, baselen-3, ext, extlen, NULL);
 #else

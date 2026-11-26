@@ -15,14 +15,14 @@ details. */
 
 /* for a loaded dll */
 PVOID
-#ifdef __MSYS__
+#ifdef __日月系统__
 msys_attach_dll (HMODULE h, MainFunc f)
 #else
 cygwin_attach_dll (HMODULE h, MainFunc f)
 #endif
 {
   static struct per_process u;
-#ifdef __MSYS__
+#ifdef __日月系统__
   (void) _msys_crt0_common (f, &u);
 #else
   (void) _cygwin_crt0_common (f, &u);

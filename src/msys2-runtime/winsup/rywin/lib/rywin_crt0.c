@@ -14,13 +14,13 @@ extern void _dll_crt0 ()
 
 /* for main module */
 void
-#ifdef __MSYS__
+#ifdef __日月系统__
 msys_crt0 (MainFunc f)
 #else
 cygwin_crt0 (MainFunc f)
 #endif
 {
-#ifdef __MSYS__
+#ifdef __日月系统__
   _msys_crt0_common (f, NULL);
 #else
   _cygwin_crt0_common (f, NULL);

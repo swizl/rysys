@@ -997,7 +997,7 @@ handle_to_fn (HANDLE h, char *posix_fn)
       if (wcsncasecmp (w32, DEV_NAMED_PIPE, DEV_NAMED_PIPE_LEN) == 0)
 	{
 	  w32 += DEV_NAMED_PIPE_LEN;
-#ifdef __MSYS__
+#ifdef __日月系统__
 	  if (wcsncmp (w32, L"msys-", WCLEN (L"msys-")) != 0)
 	    return false;
 	  w32 += WCLEN (L"msys-");

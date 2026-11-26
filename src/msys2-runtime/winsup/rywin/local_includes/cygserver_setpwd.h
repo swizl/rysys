@@ -12,7 +12,7 @@ details. */
 #include <sys/types.h>
 #include "cygserver.h"
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 #define CYGWIN_LSA_KEY_PREFIX	L"L$MSYS_"
 #else
 #define CYGWIN_LSA_KEY_PREFIX	L"L$CYGWIN_"

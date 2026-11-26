@@ -510,7 +510,7 @@ details. */
    names include the CYGWIN_VERSION_SHARED_DATA version as well as this
    identifier. */
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 #define CYGWIN_VERSION_DLL_IDENTIFIER	"msys-2.0"
 #else
 #define CYGWIN_VERSION_DLL_IDENTIFIER	"cygwin1"
@@ -530,7 +530,7 @@ details. */
 
 /* Identifiers used in the Win32 registry. */
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 #define CYGWIN_INFO_CYGWIN_REGISTRY_NAME "MSYS"
 #else
 #define CYGWIN_INFO_CYGWIN_REGISTRY_NAME "Cygwin"

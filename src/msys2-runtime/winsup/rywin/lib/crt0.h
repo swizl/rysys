@@ -13,7 +13,7 @@ extern "C" {
 #include "winlean.h"
 struct per_process;
 typedef int (*MainFunc) (int argc, char *argv[], char **env);
-#ifdef __MSYS__
+#ifdef __日月系统__
 int _msys_crt0_common (MainFunc, struct per_process *);
 #else
 int _cygwin_crt0_common (MainFunc, struct per_process *);

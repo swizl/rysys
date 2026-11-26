@@ -220,7 +220,7 @@ init_cygheap::init_installation_root ()
 
   /* Strip off last path component ("\\cygwin1.dll") */
   PWCHAR w = wcsrchr (installation_root_buf, L'\\');
-#ifdef __MSYS__
+#ifdef __日月系统__
   /* Back two folders to get root as we have all stuff in usr subfolder */
   for (int i=1; i >=0; --i)
   {
@@ -233,7 +233,7 @@ init_cygheap::init_installation_root ()
   if (!w)
     api_fatal ("Can't initialize MSYS2 installation root dir.\n"
 	       "Invalid DLL path");
-#ifdef __MSYS__
+#ifdef __日月系统__
   }
 #endif
 
@@ -260,7 +260,7 @@ init_cygheap::init_installation_root ()
   RtlInitUnicodeString (&installation_root, installation_root_buf);
   RtlInitUnicodeString (&installation_dir, installation_dir_buf);
 
-#ifndef __MSYS__
+#ifndef __日月系统__
   for (int i = 1; i >= 0; --i)
     {
       reg_key r (i, KEY_WRITE, _WIDE (CYGWIN_INFO_INSTALLATIONS_NAME),

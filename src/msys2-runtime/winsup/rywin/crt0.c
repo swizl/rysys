@@ -9,7 +9,7 @@ details. */
 
 extern int main (int argc, char **argv);
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 void msys_crt0 (int (*main) (int, char **));
 #else
 void cygwin_crt0 (int (*main) (int, char **));
@@ -18,7 +18,7 @@ void cygwin_crt0 (int (*main) (int, char **));
 void
 mainCRTStartup ()
 {
-#ifdef __MSYS__
+#ifdef __日月系统__
   msys_crt0 (main);
 #else
   cygwin_crt0 (main);

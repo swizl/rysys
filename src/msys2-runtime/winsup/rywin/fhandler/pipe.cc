@@ -798,7 +798,7 @@ fhandler_pipe::close (int flag)
   return ret;
 }
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 #define PIPE_INTRO "\\\\.\\pipe\\msys-"
 #else
 #define PIPE_INTRO "\\\\.\\pipe\\cygwin-"

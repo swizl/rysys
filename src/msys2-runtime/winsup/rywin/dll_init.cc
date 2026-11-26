@@ -913,7 +913,7 @@ dll_dllcrt0_1 (VOID *x)
 }
 
 extern "C" void
-#ifdef __MSYS__
+#ifdef __日月系统__
 msys_detach_dll (dll *)
 #else
 cygwin_detach_dll (dll *)

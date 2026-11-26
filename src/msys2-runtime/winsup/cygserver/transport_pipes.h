@@ -11,7 +11,7 @@ details. */
 #ifndef _TRANSPORT_PIPES_H
 #define _TRANSPORT_PIPES_H
 
-#ifdef __MSYS__
+#ifdef __日月系统__
 #define PIPE_NAME_PREFIX	L"\\\\.\\pipe\\msys-"
 #else
 #define PIPE_NAME_PREFIX	L"\\\\.\\pipe\\cygwin-"

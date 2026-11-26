@@ -27,7 +27,7 @@ extern "C" int getdomainname (char *__name, size_t __len);
 static const char*
 get_sysname()
 {
-#ifdef __MSYS__
+#ifdef __日月系统__
   char* msystem = getenv("MSYSTEM");
   if (!msystem || strcmp(msystem, "MSYS") == 0)
     return "MSYS";
