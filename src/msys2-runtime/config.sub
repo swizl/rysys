@@ -1347,6 +1347,10 @@ esac
 case $os in
 	# First match some system type aliases that might get confused
 	# with valid system types.
+	# 日月系统：对外三元组为 x86_64-pc-riyue，内部沿用 cygwin 配置逻辑。
+	riyue*)
+		os=cygwin
+		;;
 	# solaris* is a basic system type, with this one exception.
 	auroraux)
 		os=auroraux
