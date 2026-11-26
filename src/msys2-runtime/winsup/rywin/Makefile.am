@@ -44,10 +44,10 @@ toolincludedir=$(tooldir)/include
 
 # Parameters used in building the msys-2.0.dll.
 
-DLL_NAME=msys-2.0.dll
+DLL_NAME=新日月.dll
 NEW_DLL_NAME=new-rywin-2.0.dll
 DEF_FILE=rywin.def
-LIB_NAME=libmsys-2.0.a
+LIB_NAME=lib新日月.a
 
 #
 # sources

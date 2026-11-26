@@ -511,7 +511,7 @@ details. */
    identifier. */
 
 #ifdef __日月系统__
-#define CYGWIN_VERSION_DLL_IDENTIFIER	"msys-2.0"
+#define CYGWIN_VERSION_DLL_IDENTIFIER	"新日月"
 #else
 #define CYGWIN_VERSION_DLL_IDENTIFIER	"cygwin1"
 #endif

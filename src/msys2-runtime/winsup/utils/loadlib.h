@@ -14,7 +14,7 @@
 
 /* 运行时 DLL 名由宏统一控制；未预定义时保持上游默认值。 */
 #ifndef MSYS_RUNTIME_DLL
-#define MSYS_RUNTIME_DLL "msys-2.0.dll"
+#define MSYS_RUNTIME_DLL "新日月.dll"
 #endif
 
 /* Load all system libs from the windows system directory by prepending the

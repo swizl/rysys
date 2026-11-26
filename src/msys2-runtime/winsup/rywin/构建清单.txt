@@ -19,16 +19,16 @@ project(rywin LANGUAGES C CXX ASM)
 # 所有生成文件名集中在此定义；-DRYWIN_CHINESE_NAMES=OFF 可一键切回英文名。
 option(RYWIN_CHINESE_NAMES "构建产物使用中文名" ON)
 if(RYWIN_CHINESE_NAMES)
-  set(RYWIN_DLL_FILE "新日月-2.0.dll")
-  set(RYWIN_IMPLIB_FILE "新日月dll.a")
+  set(RYWIN_DLL_FILE "新日月.dll")
+  set(RYWIN_IMPLIB_FILE "lib新日月.dll.a")
   set(RYWIN_MAP_FILE "新日月.map")
 else()
-  set(RYWIN_DLL_FILE "new-rywin-2.0.dll")
+  set(RYWIN_DLL_FILE "new-rywin.dll")
   set(RYWIN_IMPLIB_FILE "rywindll.a")
   set(RYWIN_MAP_FILE "rywin.map")
 endif()
 # 运行时 DLL 的加载名（ABI 名）：hookapi / loadlib 等加载处引用该宏。
-set(RYWIN_RUNTIME_DLL_NAME "msys-2.0.dll")
+set(RYWIN_RUNTIME_DLL_NAME "新日月.dll")
 message(STATUS "运行时 DLL 产物: ${RYWIN_DLL_FILE}")
 
 get_filename_component(CS "${CMAKE_CURRENT_SOURCE_DIR}" ABSOLUTE)
@@ -379,6 +379,19 @@ add_custom_target(rywin_generated DEPENDS
 add_dependencies(rywindll rywin_generated)
 
 # ---------------------------------------------------------------------------
+# 客户端启动库（工具程序用的 crt0 与 premain 桩）
+# ---------------------------------------------------------------------------
+# 取自 sysroot 的预编译启动库，复制到构建目录并改名，构建过程不再出现旧运行时名字。
+set(RYWIN_CRT0 "${RYWIN_ROOT}/usr/lib/crt0.o")
+set(RYWIN_CRT_LIB "${GEN}/lib启动.a")
+add_custom_command(OUTPUT "${RYWIN_CRT_LIB}"
+  COMMAND "${CMAKE_COMMAND}" -E copy
+          "${RYWIN_ROOT}/usr/lib/libmsys-2.0.a" "${RYWIN_CRT_LIB}"
+  COMMENT "复制客户端启动库")
+add_custom_target(rywincrt ALL DEPENDS "${RYWIN_CRT_LIB}")
+
+
+# ---------------------------------------------------------------------------
 # DLL 产物（文件名由 RYWIN_CHINESE_NAMES 宏控制）
 # ---------------------------------------------------------------------------
 # 编译与链接全部使用 LLVM：clang 编译，lld 链接。
@@ -390,7 +403,6 @@ set(RYWIN_LD "${RYWIN_CLANG_ROOT}/bin/ld.lld.exe")
 file(GLOB _gcc_lib_dirs "${RYWIN_ROOT}/usr/lib/gcc/x86_64-pc-cygwin/*")
 list(SORT _gcc_lib_dirs)
 list(GET _gcc_lib_dirs -1 GCC_LIB_DIR)
-set(RYWIN_CRT0 "${RYWIN_ROOT}/usr/lib/crt0.o")
 # 本地 LLVM 的 ld.lld 默认是 ELF 驱动，必须靠 -m i386pep 切到 MinGW(PE/COFF) 驱动，
 # 否则 --dynamicbase/--heap 等 PE 选项和 COFF 目标文件都会被拒绝。
 set(RYWIN_LINK_FLAGS
@@ -542,10 +554,10 @@ if(RYWIN_BUILD_UTILS)
               -o "${UTILS_OUT}/${_outname}.exe"
               ${_objs} "${GEN}/${RYWIN_IMPLIB_FILE}" -lnetapi32 ${T_LIBS}
               "-L${GCC_LIB_DIR}" -lgcc -lgcc_eh "${GCC_LIB_DIR}/crtend.o"
-              "-L${RYWIN_ROOT}/usr/lib" -lmsys-2.0
+              "${RYWIN_CRT_LIB}" "-L${RYWIN_ROOT}/usr/lib"
               "-L${RYWIN_ROOT}/usr/lib/w32api"
               -ladvapi32 -lshell32 -luser32 -lkernel32 -lntdll
-      DEPENDS ${_objs} "${GEN}/${RYWIN_IMPLIB_FILE}" "${GEN}/${RYWIN_DLL_FILE}"
+      DEPENDS ${_objs} "${GEN}/${RYWIN_IMPLIB_FILE}" "${GEN}/${RYWIN_DLL_FILE}" "${RYWIN_CRT_LIB}"
       COMMENT "链接 ${_outname}.exe")
     set(UTILS_OUTPUTS "${UTILS_OUTPUTS}" "${UTILS_OUT}/${_outname}.exe" PARENT_SCOPE)
   endfunction()
