@@ -379,7 +379,7 @@ cygheap_user::ontherange (homebodies what, struct passwd *pw)
 	 of the code mainly for this reason, so switching is easy. */
       pw = internal_getpwsid (sid ());
       if (pw && pw->pw_dir && *pw->pw_dir)
-	cygwin_conv_path (CCP_POSIX_TO_WIN_A, pw->pw_dir, homepath_env_buf,
+	rywin_conv_path (CCP_POSIX_TO_WIN_A, pw->pw_dir, homepath_env_buf,
 			  NT_MAX_PATH);
       /* First fallback: Windows path per Windows user DB. */
       else if (logsrv ())
@@ -410,7 +410,7 @@ cygheap_user::ontherange (homebodies what, struct passwd *pw)
 	sys_wcstombs (homepath_env_buf, NT_MAX_PATH, profile);
       /* Last fallback: Cygwin root dir. */
       if (!homepath_env_buf[0])
-	cygwin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE,
+	rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE,
 			  "/", homepath_env_buf, NT_MAX_PATH);
 
       if (homepath_env_buf[1] != ':')
@@ -809,7 +809,7 @@ fetch_windows_home (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid,
 	home_from_db = ui->usri3_home_dir;
     }
   if (home_from_db && *home_from_db)
-    home = (char *) cygwin_create_path (CCP_WIN_W_TO_POSIX, home_from_db);
+    home = (char *) rywin_create_path (CCP_WIN_W_TO_POSIX, home_from_db);
   else
     {
       /* The db fields are empty, so we have to evaluate the local profile
@@ -828,7 +828,7 @@ fetch_windows_home (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid,
       WCHAR sidstr[128];
 
       if (get_user_profile_directory (sid.string (sidstr), profile, MAX_PATH))
-	home = (char *) cygwin_create_path (CCP_WIN_W_TO_POSIX, profile);
+	home = (char *) rywin_create_path (CCP_WIN_W_TO_POSIX, profile);
     }
   return home;
 }
@@ -940,7 +940,7 @@ fetch_home_env (void)
       /* In the very early code path of `user_info::initialize ()`, the value
          of the environment variable `HOME` is still in its Windows form. */
       if (isdrive (home) || home[0] == '\\')
-	return (char *) cygwin_create_path (CCP_WIN_A_TO_POSIX, home);
+	return (char *) rywin_create_path (CCP_WIN_A_TO_POSIX, home);
       return strdup (home);
     }
 
@@ -958,7 +958,7 @@ fetch_home_env (void)
 	  // concatenate HOMEDRIVE and HOMEPATH
 	  q = stpncpy (p, home_drive, NT_MAX_PATH);
 	  strlcpy (q, home_path, NT_MAX_PATH - (q - p));
-	  return (char *) cygwin_create_path (CCP_WIN_A_TO_POSIX, p);
+	  return (char *) rywin_create_path (CCP_WIN_A_TO_POSIX, p);
 	}
     }
 
@@ -967,7 +967,7 @@ fetch_home_env (void)
      disconnected network share, hence this is the last fall back. */
   home = getenv ("USERPROFILE");
   if (home)
-    return (char *) cygwin_create_path (CCP_WIN_A_TO_POSIX, home);
+    return (char *) rywin_create_path (CCP_WIN_A_TO_POSIX, home);
 
   return NULL;
 }
@@ -1025,7 +1025,7 @@ cygheap_pwdgrp::get_home (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 		{
 		  if (isdrive (val) || *val == '\\')
 		    home = (char *)
-			   cygwin_create_path (CCP_WIN_W_TO_POSIX, val);
+			   rywin_create_path (CCP_WIN_W_TO_POSIX, val);
 		  else
 		    sys_wcstombs_alloc (&home, HEAP_NOTHEAP, val);
 		}
@@ -1128,7 +1128,7 @@ cygheap_pwdgrp::get_shell (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 		{
 		  if (isdrive (val) || *val == '\\')
 		    shell = (char *)
-			    cygwin_create_path (CCP_WIN_W_TO_POSIX, val);
+			    rywin_create_path (CCP_WIN_W_TO_POSIX, val);
 		  else
 		    sys_wcstombs_alloc (&shell, HEAP_NOTHEAP, val);
 		}

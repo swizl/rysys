@@ -288,7 +288,7 @@ enum_users (domlist_t *mach, const char *sep, const char *passed_home_path,
 	  if (passed_home_path[0] == '\0')
 	    {
 	      if (buffer[i].usri3_home_dir[0] != L'\0')
-		cygwin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE,
+		rywin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE,
 				  buffer[i].usri3_home_dir, homedir_psx,
 				  PATH_MAX);
 	      else
@@ -397,7 +397,7 @@ usage (FILE * stream)
 "Default is to print local accounts on stand-alone machines, domain accounts\n"
 "on domain controllers and domain member machines.\n"
 "\n", program_invocation_short_name,
-      (const char *) cygwin_internal (CW_GETNSSSEP));
+      (const char *) rywin_internal (CW_GETNSSSEP));
   exit (stream == stdout ? 0 : 1);
 }
 
@@ -448,14 +448,14 @@ main (int argc, char **argv)
   int print_current = 0;
   int print_builtin = 1;
   char *print_unix = NULL;
-  const char *nss_sep = (const char *) cygwin_internal (CW_GETNSSSEP);
+  const char *nss_sep = (const char *) rywin_internal (CW_GETNSSSEP);
   const char *sep_char = nss_sep;
   DWORD id_offset = 0x10000, off;
   int c, i;
   char *disp_username = NULL;
   char passed_home_path[PATH_MAX];
   int optional_args = 0;
-  uintptr_t nss_src = cygwin_internal (CW_GETNSS_PWD_SRC);
+  uintptr_t nss_src = rywin_internal (CW_GETNSS_PWD_SRC);
 
   passed_home_path[0] = '\0';
   if (!isatty (1))
@@ -470,17 +470,17 @@ main (int argc, char **argv)
   if (argc == 1)
     {
       int enums = ENUM_PRIMARY | ENUM_LOCAL | ENUM_BUILTIN;
-      uintptr_t ticket = cygwin_internal (CW_SETENT, FALSE, enums, NULL);
+      uintptr_t ticket = rywin_internal (CW_SETENT, FALSE, enums, NULL);
       if (ticket)
 	{
 	  struct passwd *pwd;
 
-	  while ((pwd = (struct passwd *) cygwin_internal (CW_GETENT, FALSE,
+	  while ((pwd = (struct passwd *) rywin_internal (CW_GETENT, FALSE,
 							   ticket)))
 	    printf ("%s:%s:%u:%u:%s:%s:%s\n", pwd->pw_name, pwd->pw_passwd,
 		    pwd->pw_uid, pwd->pw_gid, pwd->pw_gecos, pwd->pw_dir,
 		    pwd->pw_shell);
-	  cygwin_internal (CW_ENDENT, FALSE, ticket);
+	  rywin_internal (CW_ENDENT, FALSE, ticket);
 	}
       return 0;
     }
@@ -631,7 +631,7 @@ main (int argc, char **argv)
   const char *ppwd_sid = NULL;
   if (print_current)
     {
-      ppwd = (struct passwd *) cygwin_internal (CW_GETPWSID, TRUE,
+      ppwd = (struct passwd *) rywin_internal (CW_GETPWSID, TRUE,
 						curr_user.psid);
       if (ppwd)
 	ppwd_sid = strrchr (ppwd->pw_gecos, ',');
@@ -662,14 +662,14 @@ main (int argc, char **argv)
     *t++ = L'\0';
   if (enums)
     {
-      uintptr_t ticket = cygwin_internal (CW_SETENT, FALSE, enums,
+      uintptr_t ticket = rywin_internal (CW_SETENT, FALSE, enums,
                                           t > tdoms ? tdoms : NULL);
       if (ticket)
         {
           struct passwd *pwd;
 
           while ((pwd = (struct passwd *)
-                        cygwin_internal (CW_GETENT, FALSE, ticket)))
+                        rywin_internal (CW_GETENT, FALSE, ticket)))
             {
 	      p = NULL;
               if (disp_username
@@ -687,7 +687,7 @@ main (int argc, char **argv)
               if (ppwd && ppwd_sid && pwd_sid && !strcmp (pwd_sid, ppwd_sid))
                 got_curr_user = TRUE;
             }
-          cygwin_internal (CW_ENDENT, FALSE, ticket);
+          rywin_internal (CW_ENDENT, FALSE, ticket);
         }
     }
 

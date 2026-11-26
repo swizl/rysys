@@ -24,9 +24,9 @@
 #include "cygcheck.h"
 #include <getopt.h>
 #include <rywin/version.h>
-#define cygwin_internal cygwin_internal_dontuse
+#define rywin_internal cygwin_internal_dontuse
 #include <sys/cygwin.h>
-#undef cygwin_internal
+#undef rywin_internal
 #define _NOMNTENT_MACROS
 #include <mntent.h>
 #include "loadlib.h"
@@ -44,7 +44,7 @@
 #endif
 
 extern "C" {
-uintptr_t (*cygwin_internal) (cygwin_getinfo_types, ...);
+uintptr_t (*rywin_internal) (cygwin_getinfo_types, ...);
 WCHAR cygwin_dll_path[32768];
 };
 
@@ -3023,10 +3023,10 @@ load_cygwin (int& argc, char **&argv)
   if (!(h = LoadLibrary ("msys-2.0.dll")))
     return;
   GetModuleFileNameW (h, cygwin_dll_path, 32768);
-  if ((cygwin_internal = (uintptr_t (*) (cygwin_getinfo_types, ...))
-			 GetProcAddress (h, "cygwin_internal")))
+  if ((rywin_internal = (uintptr_t (*) (cygwin_getinfo_types, ...))
+			 GetProcAddress (h, "rywin_internal")))
     {
-      char **av = (char **) cygwin_internal (CW_ARGV);
+      char **av = (char **) rywin_internal (CW_ARGV);
       if (av && ((uintptr_t) av != (uintptr_t) -1))
 	{
 	  /* Copy cygwin's idea of the argument list into this Window
@@ -3039,7 +3039,7 @@ load_cygwin (int& argc, char **&argv)
 	}
 
 
-      char **envp = (char **) cygwin_internal (CW_ENVP);
+      char **envp = (char **) rywin_internal (CW_ENVP);
       if (envp && ((uintptr_t) envp != (uintptr_t) -1))
 	{
 	  /* Store path and revert to this value, otherwise path gets

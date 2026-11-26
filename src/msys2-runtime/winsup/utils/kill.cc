@@ -280,7 +280,7 @@ forcekill (pid_t pid, DWORD winpid, int sig, int wait)
   if (!winpid)
     {
       external_pinfo *p = (external_pinfo *)
-			  cygwin_internal (CW_GETPINFO_FULL, pid);
+			  rywin_internal (CW_GETPINFO_FULL, pid);
       if (!p)
 	{
 	  fprintf (stderr, "%s: %d: No such process\n", prog_name, pid);
@@ -421,7 +421,7 @@ out:
       if (winpids)
 	{
 	  dwpid = pid;
-	  pid = (pid_t) cygwin_internal (CW_WINPID_TO_CYGWIN_PID, dwpid);
+	  pid = (pid_t) rywin_internal (CW_WINPID_TO_CYGWIN_PID, dwpid);
 	}
       if (kill ((pid_t) pid, sig) == 0)
 	{

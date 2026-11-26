@@ -22,5 +22,5 @@ cygwin_premain0 (int argc __attribute__ ((unused)),
     {"", O_WRONLY | O_BINARY},
     {NULL, 0}
   };
-  cygwin_internal (CW_PERFILE, pf);
+  rywin_internal (CW_PERFILE, pf);
 }

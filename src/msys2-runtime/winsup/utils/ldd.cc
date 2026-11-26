@@ -109,7 +109,7 @@ print_version ()
 
 #define set_errno_and_return(x) \
   do {\
-    cygwin_internal (CW_SETERRNO, __FILE__, __LINE__ - 2);\
+    rywin_internal (CW_SETERRNO, __FILE__, __LINE__ - 2);\
     return (x);\
   } while (0)
 
@@ -225,7 +225,7 @@ struct dlls
 char *
 tocyg (wchar_t *win_fn)
 {
-  ssize_t cwlen = cygwin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, NULL, 0);
+  ssize_t cwlen = rywin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, NULL, 0);
   char *fn;
   if (cwlen <= 0)
     {
@@ -236,7 +236,7 @@ tocyg (wchar_t *win_fn)
   else
     {
       char *fn_cyg = (char *) malloc (cwlen + SLOP + 1);
-      if (cygwin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, fn_cyg, cwlen) == 0)
+      if (rywin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, fn_cyg, cwlen) == 0)
 	fn = fn_cyg;
       else
 	{
@@ -298,13 +298,13 @@ report (const char *in_fn, bool multiple)
   if (!fn)
     print_errno_error_and_return (in_fn);
 
-  ssize_t len = cygwin_conv_path (CCP_POSIX_TO_WIN_W, fn, NULL, 0);
+  ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, fn, NULL, 0);
   if (len <= 0)
     print_errno_error_and_return (fn);
 
   bool isdll;
   wchar_t fn_win[len + 1];
-  if (cygwin_conv_path (CCP_POSIX_TO_WIN_W, fn, fn_win, len))
+  if (rywin_conv_path (CCP_POSIX_TO_WIN_W, fn, fn_win, len))
     print_errno_error_and_return (fn);
 
   if (!fn || start_process (fn_win, isdll))
@@ -391,7 +391,7 @@ print_and_exit:
 	}
       if (!ContinueDebugEvent (ev.dwProcessId, ev.dwThreadId, cont))
 	{
-	  cygwin_internal (CW_SETERRNO, __FILE__, __LINE__ - 2);
+	  rywin_internal (CW_SETERRNO, __FILE__, __LINE__ - 2);
 	  print_errno_error_and_return (in_fn);
 	}
       if (exitnow)

@@ -245,7 +245,7 @@ main (int argc, char *argv[])
 	exit (1);
       }
 
-  (void) cygwin_internal (CW_LOCK_PINFO, 1000);
+  (void) rywin_internal (CW_LOCK_PINFO, 1000);
 
   if (query == CW_GETPINFO_FULL)
     {
@@ -270,7 +270,7 @@ main (int argc, char *argv[])
 	    }
 	}
 
-      drive_map = (void *) cygwin_internal (CW_ALLOC_DRIVE_MAP);
+      drive_map = (void *) rywin_internal (CW_ALLOC_DRIVE_MAP);
 
       /* Get system boot time to default process start time */
       status = NtQuerySystemInformation (SystemTimeOfDayInformation,
@@ -303,7 +303,7 @@ main (int argc, char *argv[])
     ps_print (ltitle, width);
 
   for (int pid = 0;
-       (p = (external_pinfo *) cygwin_internal (query, pid | CW_NEXTPID));
+       (p = (external_pinfo *) rywin_internal (query, pid | CW_NEXTPID));
        pid = p->pid)
     {
       if ((proc_id > 0) && (p->pid != proc_id))
@@ -366,7 +366,7 @@ main (int argc, char *argv[])
 	         an ordinary Win32 path.  The returned pointer points into
 		 the incoming buffer given as third argument. */
 	      if (win32path[0] == L'\\')
-		win32path = (wchar_t *) cygwin_internal (CW_MAP_DRIVE_MAP,
+		win32path = (wchar_t *) rywin_internal (CW_MAP_DRIVE_MAP,
 							 drive_map, win32path);
 	      wcstombs (pname, win32path, sizeof pname);
 	    }
@@ -404,7 +404,7 @@ main (int argc, char *argv[])
 		     (p->version >= EXTERNAL_PINFO_VERSION_32_BIT ?
 		      p->uid32 : p->uid));
 
-	  cmdline = (char *) cygwin_internal (CW_CMDLINE_ALLOC, p->pid);
+	  cmdline = (char *) rywin_internal (CW_CMDLINE_ALLOC, p->pid);
 	  if (cmdline) /* Replace \0 with spaces */
 	    {
 	      char *p = cmdline;
@@ -436,8 +436,8 @@ main (int argc, char *argv[])
       ps_print (output_buffer, width);
     }
   if (drive_map)
-    cygwin_internal (CW_FREE_DRIVE_MAP, drive_map);
-  (void) cygwin_internal (CW_UNLOCK_PINFO);
+    rywin_internal (CW_FREE_DRIVE_MAP, drive_map);
+  (void) rywin_internal (CW_UNLOCK_PINFO);
 
   return found_proc_id ? 0 : 1;
 }

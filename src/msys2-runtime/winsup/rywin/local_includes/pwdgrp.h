@@ -28,7 +28,7 @@ extern struct group *internal_getgrnam (const char *, cyg_ldap * = NULL);
 
 extern int internal_getgroups (int, gid_t *, cyg_ldap *);
 
-/* These functions are called from mkpasswd/mkgroup via cygwin_internal. */
+/* These functions are called from mkpasswd/mkgroup via rywin_internal. */
 void *setpwent_filtered (int enums, PCWSTR enum_tdoms);
 void *getpwent_filtered (void *gr);
 void endpwent_filtered (void *gr);

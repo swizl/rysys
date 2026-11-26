@@ -666,7 +666,7 @@ void
 attach_process (pid_t pid)
 {
   child_pid = pid < 0 ? (DWORD) -pid :
-        (DWORD) cygwin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
+        (DWORD) rywin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
 
   if (!DebugActiveProcess (child_pid))
     error (0, "couldn't attach to pid %d for debugging", child_pid);
@@ -780,7 +780,7 @@ GetFileNameFromHandle (HANDLE hFile, WCHAR pszFilename[MAX_PATH+1])
 
       /* NtQueryObject returns a native NT path.  (Try to) convert to Win32. */
       if (drive_map)
-        win32path = (PWCHAR) cygwin_internal (CW_MAP_DRIVE_MAP, drive_map,
+        win32path = (PWCHAR) rywin_internal (CW_MAP_DRIVE_MAP, drive_map,
                                               win32path);
       pszFilename[0] = L'\0';
       wcsncat (pszFilename, win32path, MAX_PATH);
@@ -798,9 +798,9 @@ cygwin_pid (DWORD winpid)
   static DWORD max_cygpid = 0;
 
   if (!max_cygpid)
-    max_cygpid = (DWORD) cygwin_internal (CW_MAX_CYGWIN_PID);
+    max_cygpid = (DWORD) rywin_internal (CW_MAX_CYGWIN_PID);
 
-  cygpid = (DWORD) cygwin_internal (CW_WINPID_TO_CYGWIN_PID, winpid);
+  cygpid = (DWORD) rywin_internal (CW_WINPID_TO_CYGWIN_PID, winpid);
 
   if (cygpid >= max_cygpid)
     snprintf (buf, sizeof (buf), "%lu", (ulong) winpid);
@@ -1082,10 +1082,10 @@ main (int argc, char **argv)
   if (ptr && strlen (ptr) > 0)
     prefix = ptr;
 
-  drive_map = (void *) cygwin_internal (CW_ALLOC_DRIVE_MAP);
+  drive_map = (void *) rywin_internal (CW_ALLOC_DRIVE_MAP);
   ret = doprofile (ofile, pid, argv + optind);
   if (drive_map)
-    cygwin_internal (CW_FREE_DRIVE_MAP, drive_map);
+    rywin_internal (CW_FREE_DRIVE_MAP, drive_map);
 
   if (ofile && ofile != stdout)
     fclose (ofile);

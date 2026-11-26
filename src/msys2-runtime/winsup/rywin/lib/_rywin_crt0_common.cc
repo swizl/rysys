@@ -79,7 +79,7 @@ _msys_crt0_common (MainFunc f, per_process *u)
 _cygwin_crt0_common (MainFunc f, per_process *u)
 #endif
 {
-  per_process *newu = (per_process *) cygwin_internal (CW_USER_DATA);
+  per_process *newu = (per_process *) rywin_internal (CW_USER_DATA);
   bool uwasnull;
 
   /* u is non-NULL if we are in a DLL, and NULL in the main exe.

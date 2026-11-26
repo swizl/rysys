@@ -1214,10 +1214,10 @@ path_conv::check (const char *src, unsigned opt,
 	{
 	  /* FIXME: Usually we don't set error to ENOENT if a file doesn't
 	     exist.  This is typically indicated by the fileattr content.
-	     So, why here?  The downside is that cygwin_conv_path just gets
+	     So, why here?  The downside is that rywin_conv_path just gets
 	     an error for these paths so it reports the error back to the
 	     application.  Unlike in all other cases of non-existant files,
-	     for which check doesn't set error, so cygwin_conv_path just
+	     for which check doesn't set error, so rywin_conv_path just
 	     returns the path, as intended. */
 	  error = ENOENT;
 	  return;
@@ -1698,12 +1698,12 @@ conv_path_list (const char *src, char *dst, size_t size,
       if (len)
 	{
 	  ++d;
-	  err = cygwin_conv_path (what, srcpath, d, size - (d - dst));
+	  err = rywin_conv_path (what, srcpath, d, size - (d - dst));
 	}
       else if ((what & CCP_CONVTYPE_MASK) == CCP_POSIX_TO_WIN_A)
 	{
 	  ++d;
-	  err = cygwin_conv_path (what, ".", d, size - (d - dst));
+	  err = rywin_conv_path (what, ".", d, size - (d - dst));
 	}
       else
 	{
@@ -4241,7 +4241,7 @@ arg_heuristic (char const * const arg)
   } while (0)
 
 extern "C" ssize_t
-cygwin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
+rywin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
 		  size_t size)
 {
   tmp_pathbuf tp;
@@ -4431,15 +4431,15 @@ cygwin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
 }
 
 extern "C" void *
-cygwin_create_path (cygwin_conv_path_t what, const void *from)
+rywin_create_path (cygwin_conv_path_t what, const void *from)
 {
   void *to;
-  ssize_t size = cygwin_conv_path (what, from, NULL, 0);
+  ssize_t size = rywin_conv_path (what, from, NULL, 0);
   if (size <= 0)
     to = NULL;
   else if (!(to = malloc (size)))
     to = NULL;
-  if (cygwin_conv_path (what, from, to, size) == -1)
+  if (rywin_conv_path (what, from, to, size) == -1)
     {
       free (to);
       to = NULL;
@@ -4537,7 +4537,7 @@ DOCTOOL-END
   */
 
 extern "C" int
-cygwin_posix_path_list_p (const char *path)
+rywin_posix_path_list_p (const char *path)
 {
   int posix_p = !(strchr (path, ';') || isdrive (path));
   return posix_p;
@@ -4596,7 +4596,7 @@ env_PATH_to_posix (const void *win32, void *posix, size_t size)
 }
 
 extern "C" ssize_t
-cygwin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
+rywin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
 		       size_t size)
 {
   int ret;
@@ -4647,7 +4647,7 @@ cygwin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
   return -1;
 }
 
-/* cygwin_split_path: Split a path into directory and file name parts.
+/* rywin_split_path: Split a path into directory and file name parts.
    Buffers DIR and FILE are assumed to be big enough.
 
    Examples (path -> `dir' / `file'):
@@ -4667,7 +4667,7 @@ cygwin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
  */
 
 extern "C" void
-cygwin_split_path (const char *path, char *dir, char *file)
+rywin_split_path (const char *path, char *dir, char *file)
 {
   int dir_started_p = 0;
 

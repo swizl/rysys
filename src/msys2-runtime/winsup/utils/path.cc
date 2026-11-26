@@ -384,7 +384,7 @@ from_fstab_line (mnt_t *m, char *line, bool user)
 #ifndef FSTAB_ONLY
   if (!read_flags (c, mount_flags))
 #else
-  if (cygwin_internal (CW_CVT_MNT_OPTS, &c, &mount_flags))
+  if (rywin_internal (CW_CVT_MNT_OPTS, &c, &mount_flags))
 #endif
     return false;
   if (user)

@@ -89,11 +89,11 @@ __report_error (const char *msg, ...)
   HANDLE errh = GetStdHandle (STD_ERROR_HANDLE);
   va_list args;
 
-  /* FIXME: cleanup further to avoid old use of cygwin_internal */
+  /* FIXME: cleanup further to avoid old use of rywin_internal */
   if (errh == INVALID_HANDLE_VALUE)
-    cygwin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
+    rywin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
 
-  posix_module = (char *) cygwin_create_path (CCP_WIN_W_TO_POSIX,
+  posix_module = (char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 					      global_progname);
 
   va_start (args, msg);
@@ -105,7 +105,7 @@ __report_error (const char *msg, ...)
   if (posix_module)
     free (posix_module);
 
-  cygwin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
+  rywin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
   /* not reached, but silences noreturn warning */
   abort ();
 #else

@@ -6,7 +6,7 @@
    Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
    details. */
 
-#define cygwin_internal cygwin_internal_dontuse
+#define rywin_internal cygwin_internal_dontuse
 #include <stdio.h>
 #include <assert.h>
 #define WIN32_NO_STATUS	/* Disable status codes in winnt.h since we include
@@ -17,7 +17,7 @@
 #include <psapi.h>
 #include <winternl.h>
 #include <ntstatus.h>
-#undef cygwin_internal
+#undef rywin_internal
 
 #undef DEBUGGING
 #ifdef DEBUGGING

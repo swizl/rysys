@@ -79,7 +79,7 @@ create_child_env (struct passwd *pw)
       /* For $PATH we must prepend /usr/bin to the converted POSIX path list */
       if (!wcsncasecmp (wep, L"PATH=", 5))
 	{
-	  size_t len = cygwin_conv_path_list (CCP_WIN_W_TO_POSIX,
+	  size_t len = rywin_conv_path_list (CCP_WIN_W_TO_POSIX,
 					      wep + 5, NULL, 0);
 	  posix_env[idx] = (char *) calloc (sizeof (PATH_PREFIX) + len,
 					    sizeof (char *));
@@ -90,7 +90,7 @@ create_child_env (struct passwd *pw)
 	      return NULL;
 	    }
 	  cp = stpcpy (posix_env[idx], PATH_PREFIX);
-	  cygwin_conv_path_list (CCP_WIN_W_TO_POSIX, wep + 5, cp, len);
+	  rywin_conv_path_list (CCP_WIN_W_TO_POSIX, wep + 5, cp, len);
 	}
       else
 	{

@@ -934,7 +934,7 @@ dll_crt0_1 (void *)
       if ((strchr (__argv[0], ':')) || (strchr (__argv[0], '\\')))
 	{
 	  char *new_argv0 = (char *) malloc (NT_MAX_PATH);
-	  cygwin_conv_path (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, __argv[0],
+	  rywin_conv_path (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, __argv[0],
 			    new_argv0, NT_MAX_PATH);
 	  __argv[0] = (char *) realloc (new_argv0, strlen (new_argv0) + 1);
 	}
@@ -1268,7 +1268,7 @@ _exit (int n)
   do_exit (((DWORD) n & 0xff) << 8);
 }
 
-extern "C" void cygwin_stackdump ();
+extern "C" void rywin_stackdump ();
 
 extern "C" void
 vapi_fatal (const char *fmt, va_list ap)

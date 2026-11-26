@@ -45,7 +45,7 @@ details. */
     6: Change in termios handling.
     7: Export scandir and alphasort.
     8: Export _ctype_, _sys_errlist, _sys_nerr.
-    9: Mount-related changes, new cygwin_umount export.
+    9: Mount-related changes, new rywin_umount export.
        Raw device support (tape, floppies).
    10: Fast math routine support added.
    11: Export seekdir, telldir.
@@ -53,13 +53,13 @@ details. */
    13: Export math funcs gamma and friends, also _j0, _j1, etc.
    14: Export snprintf and vnsprintf.
    15: Export glob
-   16: Export cygwin_stackdump
+   16: Export rywin_stackdump
    17: Export fast math stuff
    18: Stop exporting _strace_wm
    19: Export fchown, lchown, lacl
    20: regsub, inet_network
    21: incompatible change to stdio cr/lf and buffering
-   22: Export cygwin_logon_user, cygwin_set_impersonation_token.
+   22: Export rywin_logon_user, rywin_set_impersonation_token.
        geteuid, getegid return effective uid/gid.
        getuid, getgid return real uid/gid.
        seteuid, setegid set only effective uid/gid.
@@ -263,7 +263,7 @@ details. */
   180: Export getxattr, lgetxattr, fgetxattr, listxattr, llistxattr,
        flistxattr, setxattr, lsetxattr, fsetxattr, removexattr,
        lremovexattr, fremovexattr.
-  181: Export cygwin_conv_path, cygwin_create_path, cygwin_conv_path_list.
+  181: Export rywin_conv_path, rywin_create_path, rywin_conv_path_list.
   182: Export lockf.
   183: Export open_memstream, fmemopen.
   184: Export openat, faccessat, fchmodat, fchownat, fstatat, futimesat,
@@ -563,7 +563,7 @@ details. */
    %%% Cygwin shared id: cygwinS1
 
    This information can also be obtained through a call to
-   cygwin_internal (CW_GETVERSIONINFO). */
+   rywin_internal (CW_GETVERSIONINFO). */
 
 #define CYGWIN_VERSION_MAGIC(a, b) ((unsigned) ((((unsigned short) a) << 16) | (unsigned short) b))
 #define CYGWIN_VERSION_MAGIC_VERSION(a) ((unsigned) ((unsigned)a & 0xffff))

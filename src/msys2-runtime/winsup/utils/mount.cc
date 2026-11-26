@@ -157,7 +157,7 @@ do_mount_from_fstab (const char *where)
 	    char system_flags[MAX_PATH];
 
 	    exists = true;
-	    cygwin_internal (CW_GET_CYGDRIVE_INFO, user, system, user_flags,
+	    rywin_internal (CW_GET_CYGDRIVE_INFO, user, system, user_flags,
 			     system_flags);
 	    if ((*user && strcmp (user, m->posix) != 0)
 		|| (*system && strcmp (system, m->posix) != 0))
@@ -225,7 +225,7 @@ Display information about mounted filesystems, or mount a filesystem\n\
   -p, --show-cygdrive-prefix    show user and/or system cygdrive path prefix\n\
   -V, --version                 output version information and exit\n\n",
   progname);
-  if (!cygwin_internal (CW_LST_MNT_OPTS, &options))
+  if (!rywin_internal (CW_LST_MNT_OPTS, &options))
     fprintf (where, "Valid options are: %s\n\n", options);
   exit (where == stderr ? 1 : 0);
 }
@@ -325,7 +325,7 @@ main (int argc, char **argv)
 	return 1;
       }
 
-  if (cygwin_internal (CW_CVT_MNT_OPTS, &options, &flags))
+  if (rywin_internal (CW_CVT_MNT_OPTS, &options, &flags))
     {
       fprintf (stderr, "%s: invalid option - '%s'\n", progname, options);
       exit (1);
@@ -338,7 +338,7 @@ main (int argc, char **argv)
       exit (1);
     }
 
-  cygwin_internal (CW_SET_DOS_FILE_WARNING, false);
+  rywin_internal (CW_SET_DOS_FILE_WARNING, false);
 
   argc--;
   switch (do_what)
@@ -538,7 +538,7 @@ show_cygdrive_info ()
   char system[MAX_PATH];
   char user_flags[MAX_PATH];
   char system_flags[MAX_PATH];
-  cygwin_internal (CW_GET_CYGDRIVE_INFO, user, system, user_flags,
+  rywin_internal (CW_GET_CYGDRIVE_INFO, user, system, user_flags,
 		   system_flags);
 
   /* Display the user and system cygdrive path prefix, if necessary

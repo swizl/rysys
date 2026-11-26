@@ -447,9 +447,9 @@ find_key (int howmanyparts, REGSAM access, int option = 0)
 	}
       else if (argv[1])
 	{
-	  ssize_t len = cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
+	  ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
 	  wchar_t win32_path[len];
-	  cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
+	  rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
 	  rv = RegLoadKeyW (base, name, win32_path);
 	  if (rv != ERROR_SUCCESS)
 	    Fail (rv);
@@ -844,9 +844,9 @@ cmd_save ()
     usage ();
   /* REG_OPTION_BACKUP_RESTORE is necessary to save /HKLM/SECURITY */
   find_key (1, KEY_QUERY_VALUE, REG_OPTION_BACKUP_RESTORE);
-  ssize_t len = cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
+  ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
   wchar_t win32_path[len];
-  cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
+  rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
   DWORD rv = RegSaveKeyW (key, win32_path, NULL);
   if (rv != ERROR_SUCCESS)
     Fail (rv);
@@ -862,9 +862,9 @@ cmd_restore ()
     usage ();
   /* REG_OPTION_BACKUP_RESTORE is necessary to restore /HKLM/SECURITY */
   find_key (1, KEY_ALL_ACCESS, REG_OPTION_BACKUP_RESTORE);
-  ssize_t len = cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
+  ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
   wchar_t win32_path[len];
-  cygwin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
+  rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
   DWORD rv = RegRestoreKeyW (key, win32_path, restore_flags);
   if (rv != ERROR_SUCCESS)
     Fail (rv);

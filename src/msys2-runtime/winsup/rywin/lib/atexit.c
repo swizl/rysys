@@ -40,7 +40,7 @@ atexit (void (*fn) (void))
      __dso_handle.  So, check for the Cygwin version we're running under.
      Older version prior to 0.280 don't know CW_FIXED_ATEXIT and return -1.
      0.280 and later return 0. */
-  else if (cygwin_internal (CW_FIXED_ATEXIT) != 0)
+  else if (rywin_internal (CW_FIXED_ATEXIT) != 0)
     fixed_dso_handle = __dso_handle;
 
   return __cxa_atexit ((void (*)(void*))fn, NULL, fixed_dso_handle);

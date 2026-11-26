@@ -112,7 +112,7 @@ internal_getpwsid (cygpsid &sid, cyg_ldap *pldap)
   return NULL;
 }
 
-/* This function gets only called from mkpasswd via cygwin_internal. */
+/* This function gets only called from mkpasswd via rywin_internal. */
 struct passwd *
 internal_getpwsid_from_db (cygpsid &sid)
 {
@@ -343,7 +343,7 @@ pg_ent::setent (bool _group, int _enums, PCWSTR _enum_tdoms)
     }
   else
     {
-      /* This case is when called from mkpasswd/mkgroup via cygwin_internal. */
+      /* This case is when called from mkpasswd/mkgroup via rywin_internal. */
       enums = _enums;
       enum_tdoms = _enum_tdoms;
       from_files = false;

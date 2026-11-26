@@ -258,7 +258,7 @@ dtable::release (int fd)
 }
 
 extern "C" int
-cygwin_attach_handle_to_fd (char *name, int fd, HANDLE handle, mode_t bin,
+rywin_attach_handle_to_fd (char *name, int fd, HANDLE handle, mode_t bin,
 			    DWORD myaccess)
 {
   cygheap->fdtab.lock ();
@@ -1087,7 +1087,7 @@ handle_to_fn (HANDLE h, char *posix_fn)
 	  debug_printf ("remote drive");
 	}
 
-      cygwin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE, w32, posix_fn,
+      rywin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE, w32, posix_fn,
 			NT_MAX_PATH);
 
       debug_printf ("derived path '%W', posix '%s'", w32, posix_fn);

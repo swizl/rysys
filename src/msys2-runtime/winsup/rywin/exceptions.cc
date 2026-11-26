@@ -485,7 +485,7 @@ _cygtls::inside_kernel (CONTEXT *cx, bool inside_cygwin)
 
 /* Temporary (?) function for external callers to get a stack dump */
 extern "C" void
-cygwin_stackdump ()
+rywin_stackdump ()
 {
   CONTEXT c;
   c.ContextFlags = CONTEXT_FULL;
@@ -1477,7 +1477,7 @@ api_fatal_debug ()
     if (exec_prepared_command (dumper_command))
       return;
 
-  cygwin_stackdump();
+  rywin_stackdump();
 }
 
 /* Attempt to carefully handle SIGCONT when we are stopped. */

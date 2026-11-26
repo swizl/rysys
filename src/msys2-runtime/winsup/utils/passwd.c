@@ -127,7 +127,7 @@ GetPW (char *user, int print_win_name, LPWSTR *server, LPWSTR domain)
       return NULL;
     }
 
-  cygwin_internal (CW_EXTRACT_DOMAIN_AND_USER, pw, dom, usr_buf);
+  rywin_internal (CW_EXTRACT_DOMAIN_AND_USER, pw, dom, usr_buf);
   /* Hack to avoid problem with LookupAccountSid after impersonation
      using the simple NtCreateToken method. */
   if (strcasecmp (pw->pw_name, usr_buf) && strcasecmp (usr_buf, "SYSTEM"))
@@ -579,7 +579,7 @@ main (int argc, char **argv)
       strcpy (newpwd, getpass (text1));
       if (strcmp (newpwd, getpass (text2)))
 	eprint (0, "Password is not identical.");
-      else if (cygwin_internal (CW_SET_PRIV_KEY, newpwd, username))
+      else if (rywin_internal (CW_SET_PRIV_KEY, newpwd, username))
 	return eprint (0, "Storing password failed: %s", strerror (errno));
       return 0;
     }

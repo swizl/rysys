@@ -1735,7 +1735,7 @@ __set_locale_from_locale_alias (const char *locale, char *new_locale)
   return ret;
 }
 
-/* Can be called via cygwin_internal (CW_INTERNAL_SETLOCALE) for application
+/* Can be called via rywin_internal (CW_INTERNAL_SETLOCALE) for application
    which really (think they) know what they are doing. */
 extern "C" void
 internal_setlocale ()

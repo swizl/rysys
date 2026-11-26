@@ -287,28 +287,28 @@ extern "C" ssize_t env_PATH_to_posix (const void *, void *, size_t);
 ssize_t
 env_plist_to_posix (const void *win32, void *posix, size_t size)
 {
-  return cygwin_conv_path_list (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, win32,
+  return rywin_conv_path_list (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, win32,
 				posix, size);
 }
 
 ssize_t
 env_plist_to_win32 (const void *posix, void *win32, size_t size)
 {
-  return cygwin_conv_path_list (CCP_POSIX_TO_WIN_A | CCP_RELATIVE, posix,
+  return rywin_conv_path_list (CCP_POSIX_TO_WIN_A | CCP_RELATIVE, posix,
 				win32, size);
 }
 
 ssize_t
 env_path_to_posix (const void *win32, void *posix, size_t size)
 {
-  return cygwin_conv_path (CCP_WIN_A_TO_POSIX | CCP_ABSOLUTE, win32,
+  return rywin_conv_path (CCP_WIN_A_TO_POSIX | CCP_ABSOLUTE, win32,
 			   posix, size);
 }
 
 ssize_t
 env_path_to_win32 (const void *posix, void *win32, size_t size)
 {
-  return cygwin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE, posix,
+  return rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE, posix,
 			   win32, size);
 }
 

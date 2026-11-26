@@ -167,7 +167,7 @@ internal_getgrfull (fetch_acc_t &full_acc, cyg_ldap *pldap)
   return NULL;
 }
 
-/* This function gets only called from mkgroup via cygwin_internal. */
+/* This function gets only called from mkgroup via rywin_internal. */
 struct group *
 internal_getgrsid_from_db (cygpsid &sid)
 {

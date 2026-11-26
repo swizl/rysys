@@ -10,7 +10,7 @@ details. */
 
 #include <windows.h>
 #include <winternl.h>
-#define cygwin_internal cygwin_internal_dontuse
+#define rywin_internal cygwin_internal_dontuse
 #include <stdio.h>
 #include <fcntl.h>
 #include <io.h>
@@ -27,7 +27,7 @@ details. */
 #include "rywin/config.h"
 #include "gcc_seh.h"
 #include "path.h"
-#undef cygwin_internal
+#undef rywin_internal
 #include "loadlib.h"
 
 /* we *know* we're being built with GCC */
@@ -269,7 +269,7 @@ ctrl_c (DWORD)
 }
 
 extern "C" {
-uintptr_t (*cygwin_internal) (int, ...);
+uintptr_t (*rywin_internal) (int, ...);
 WCHAR cygwin_dll_path[32768];
 };
 
@@ -278,7 +278,7 @@ load_cygwin ()
 {
   static HMODULE h;
 
-  if (cygwin_internal)
+  if (rywin_internal)
     return 1;
 
   if (h)
@@ -290,7 +290,7 @@ load_cygwin ()
       return 0;
     }
   GetModuleFileNameW (h, cygwin_dll_path, 32768);
-  if (!(cygwin_internal = (uintptr_t (*) (int, ...)) GetProcAddress (h, "cygwin_internal")))
+  if (!(rywin_internal = (uintptr_t (*) (int, ...)) GetProcAddress (h, "rywin_internal")))
     {
       errno = ENOSYS;
       return 0;
@@ -304,7 +304,7 @@ load_cygwin ()
 static void
 attach_process (pid_t pid)
 {
-  child_pid = (DWORD) cygwin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
+  child_pid = (DWORD) rywin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
   if (!child_pid)
     child_pid = pid;
 
@@ -676,7 +676,7 @@ GetFileNameFromHandle(HANDLE hFile, WCHAR pszFilename[MAX_PATH+1])
 
       /* NtQueryObject returns a native NT path.  (Try to) convert to Win32. */
       if (drive_map)
-	win32path = (PWCHAR) cygwin_internal (CW_MAP_DRIVE_MAP, drive_map,
+	win32path = (PWCHAR) rywin_internal (CW_MAP_DRIVE_MAP, drive_map,
 					      win32path);
       pszFilename[0] = L'\0';
       wcsncat (pszFilename, win32path, MAX_PATH);
@@ -693,9 +693,9 @@ cygwin_pid (DWORD winpid)
   DWORD cygpid;
 
   if (!max_cygpid)
-    max_cygpid = (DWORD) cygwin_internal (CW_MAX_CYGWIN_PID);
+    max_cygpid = (DWORD) rywin_internal (CW_MAX_CYGWIN_PID);
 
-  cygpid = (DWORD) cygwin_internal (CW_WINPID_TO_CYGWIN_PID, winpid);
+  cygpid = (DWORD) rywin_internal (CW_WINPID_TO_CYGWIN_PID, winpid);
 
   if (cygpid >= max_cygpid)
     snprintf (buf, sizeof buf, "%lu", winpid);
@@ -730,7 +730,7 @@ proc_child (unsigned mask, FILE *ofile, pid_t pid)
 
       if (pid)
 	{
-	  (void) cygwin_internal (CW_STRACE_TOGGLE, pid);
+	  (void) rywin_internal (CW_STRACE_TOGGLE, pid);
 	  pid = 0;
 	}
 
@@ -832,13 +832,13 @@ proc_child (unsigned mask, FILE *ofile, pid_t pid)
 static void
 dotoggle (pid_t pid)
 {
-  child_pid = (DWORD) cygwin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
+  child_pid = (DWORD) rywin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
   if (!child_pid)
     {
       warn (0, "no such cygwin pid - %d", pid);
       child_pid = pid;
     }
-  if (cygwin_internal (CW_STRACE_TOGGLE, child_pid))
+  if (rywin_internal (CW_STRACE_TOGGLE, child_pid))
     error (0, "failed to toggle tracing for process %d<%d>", pid, child_pid);
 
   return;
@@ -1090,7 +1090,7 @@ main2 (int argc, char **argv)
 
   if (load_cygwin ())
     {
-      char **av = (char **) cygwin_internal (CW_ARGV);
+      char **av = (char **) rywin_internal (CW_ARGV);
       if (av && (uintptr_t) av != (uintptr_t) -1)
 	for (argc = 0, argv = av; *av; av++)
 	  argc++;
@@ -1211,10 +1211,10 @@ character #%d.\n", optarg, (int) (endptr - optarg), endptr);
     dotoggle (pid);
   else
     {
-      drive_map = (void *) cygwin_internal (CW_ALLOC_DRIVE_MAP);
+      drive_map = (void *) rywin_internal (CW_ALLOC_DRIVE_MAP);
       ret = dostrace (mask, ofile, pid, argv + optind);
       if (drive_map)
-	cygwin_internal (CW_FREE_DRIVE_MAP, drive_map);
+	rywin_internal (CW_FREE_DRIVE_MAP, drive_map);
     }
   if (ofile && ofile != stdout)
     fclose (ofile);
@@ -1225,7 +1225,7 @@ int
 main (int argc, char **argv)
 {
   /* Make sure to have room for the _cygtls area *and* to initialize it.
-     This is required to make sure cygwin_internal calls into Cygwin work
+     This is required to make sure rywin_internal calls into Cygwin work
      reliably.  This problem has been noticed under AllocationPreference
      registry setting to 0x100000 (TOP_DOWN). */
   char buf[__CYGTLS_PADSIZE__];

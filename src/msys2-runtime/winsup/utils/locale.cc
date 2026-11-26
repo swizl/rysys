@@ -174,13 +174,13 @@ print_locale (int verbose, loc_t *locale)
 
       dll = GetModuleHandleW (L"kernel32.dll");
       if (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
-	kernel32 = (const char *) cygwin_create_path (CCP_WIN_W_TO_POSIX,
+	kernel32 = (const char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 						      dllpathbuf);
       if (!kernel32)
 	kernel32 = "kernel32.dll";
       dll = GetModuleHandleW (L"cygwin1.dll");
       if (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
-	cygwin1 = (const char *) cygwin_create_path (CCP_WIN_W_TO_POSIX,
+	cygwin1 = (const char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 						     dllpathbuf);
       if (!cygwin1)
 	cygwin1 = "cygwin1.dll";

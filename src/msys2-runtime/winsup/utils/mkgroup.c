@@ -508,7 +508,7 @@ usage (FILE * stream)
 "Default is to print local groups on stand-alone machines, plus domain\n"
 "groups on domain controllers and domain member machines.\n"
 "\n", program_invocation_short_name,
-      (const char *) cygwin_internal (CW_GETNSSSEP));
+      (const char *) rywin_internal (CW_GETNSSSEP));
   exit (0);
 }
 
@@ -557,12 +557,12 @@ main (int argc, char **argv)
   int print_current = 0;
   int print_builtin = 1;
   char *print_unix = NULL;
-  const char *sep_char = (const char *) cygwin_internal (CW_GETNSSSEP);
+  const char *sep_char = (const char *) rywin_internal (CW_GETNSSSEP);
   DWORD id_offset = 0x10000, off;
   int c, i;
   char *disp_groupname = NULL;
   int optional_args = 0;
-  uintptr_t nss_src = cygwin_internal (CW_GETNSS_GRP_SRC);
+  uintptr_t nss_src = rywin_internal (CW_GETNSS_GRP_SRC);
 
   if (!isatty (1))
     setmode (1, O_BINARY);
@@ -576,15 +576,15 @@ main (int argc, char **argv)
   if (argc == 1)
     {
       int enums = ENUM_PRIMARY | ENUM_LOCAL | ENUM_BUILTIN;
-      uintptr_t ticket = cygwin_internal (CW_SETENT, TRUE, enums, NULL);
+      uintptr_t ticket = rywin_internal (CW_SETENT, TRUE, enums, NULL);
       if (ticket)
 	{
 	  struct group *grp;
 
-	  while ((grp = (struct group *) cygwin_internal (CW_GETENT, TRUE,
+	  while ((grp = (struct group *) rywin_internal (CW_GETENT, TRUE,
 							  ticket)))
 	    printf ("%s:%s:%u:\n", grp->gr_name, grp->gr_passwd, grp->gr_gid);
-	  cygwin_internal (CW_ENDENT, TRUE, ticket);
+	  rywin_internal (CW_ENDENT, TRUE, ticket);
 	}
       return 0;
     }
@@ -721,7 +721,7 @@ main (int argc, char **argv)
 
   struct group *pgrp = NULL;
   if (print_current)
-    pgrp = (struct group *) cygwin_internal (CW_GETGRSID, TRUE, curr_pgrp.psid);
+    pgrp = (struct group *) rywin_internal (CW_GETGRSID, TRUE, curr_pgrp.psid);
 
   int enums = ENUM_NONE;
   WCHAR tdoms[print_domlist * 258];
@@ -748,15 +748,15 @@ main (int argc, char **argv)
     *t++ = L'\0';
   if (enums)
     {
-      uintptr_t ticket = cygwin_internal (CW_SETENT, TRUE, enums,
+      uintptr_t ticket = rywin_internal (CW_SETENT, TRUE, enums,
 					  t > tdoms ? tdoms : NULL);
       if (ticket)
 	{
 	  struct group *grp;
-	  const char *nss_sep = (const char *) cygwin_internal (CW_GETNSSSEP);
+	  const char *nss_sep = (const char *) rywin_internal (CW_GETNSSSEP);
 
 	  while ((grp = (struct group *)
-			cygwin_internal (CW_GETENT, TRUE, ticket)))
+			rywin_internal (CW_GETENT, TRUE, ticket)))
 	    {
 	      if (disp_groupname
 		  && strcasecmp (disp_groupname, grp->gr_name) != 0
@@ -768,7 +768,7 @@ main (int argc, char **argv)
 	      if (pgrp && !strcmp (grp->gr_passwd, pgrp->gr_passwd))
 		got_curr_pgrp = TRUE;
 	    }
-	  cygwin_internal (CW_ENDENT, TRUE, ticket);
+	  rywin_internal (CW_ENDENT, TRUE, ticket);
 	}
     }
 

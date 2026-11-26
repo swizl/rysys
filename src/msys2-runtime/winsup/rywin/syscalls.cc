@@ -3525,11 +3525,11 @@ seteuid (uid_t uid)
      a restricted token.  This allows to restrict user rights temporarily
      like this:
 
-       cygwin_internal(CW_SET_EXTERNAL_TOKEN, restricted_token,
+       rywin_internal(CW_SET_EXTERNAL_TOKEN, restricted_token,
 		       CW_TOKEN_RESTRICTED);
        setuid (getuid ());
        [...do stuff with restricted rights...]
-       cygwin_internal(CW_SET_EXTERNAL_TOKEN, INVALID_HANDLE_VALUE,
+       rywin_internal(CW_SET_EXTERNAL_TOKEN, INVALID_HANDLE_VALUE,
 		       CW_TOKEN_RESTRICTED);
        setuid (getuid ());
 

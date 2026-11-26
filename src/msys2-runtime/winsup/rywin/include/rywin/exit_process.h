@@ -81,7 +81,7 @@ kill_via_console_helper (HANDLE process, wchar_t *function_name, int exit_code,
   }
   wchar_t wbuf[PATH_MAX];
 
-  if (cygwin_conv_path (CCP_POSIX_TO_WIN_W, name, wbuf, PATH_MAX)
+  if (rywin_conv_path (CCP_POSIX_TO_WIN_W, name, wbuf, PATH_MAX)
       || GetFileAttributesW (wbuf) == INVALID_FILE_ATTRIBUTES)
     return FALSE;
 
@@ -310,7 +310,7 @@ exit_process_tree (HANDLE main_process, int exit_code)
                 continue;
 
               /* We found a process to kill; is it an MSYS2 process? */
-              pid_t cyg_pid = cygwin_winpid_to_pid (entry.th32ProcessID);
+              pid_t cyg_pid = rywin_winpid_to_pid (entry.th32ProcessID);
               if (cyg_pid > -1)
                 {
                   if (cyg_pid == getpgid (cyg_pid))

@@ -39,7 +39,7 @@ win_copyin (struct thread *td, const void *client_src,
 {
   if (!ReadProcessMemory (td->client->handle (), client_src, server_tgt,
 			  len, NULL))
-    return cygwin_internal (CW_GET_ERRNO_FROM_WINERROR,
+    return rywin_internal (CW_GET_ERRNO_FROM_WINERROR,
 			    GetLastError (), EINVAL);
   return 0;
 }
@@ -54,7 +54,7 @@ win_copyout (struct thread *td, const void *server_src,
 {
   if (!WriteProcessMemory (td->client->handle (), client_tgt, server_src,
 			   len, NULL))
-    return cygwin_internal (CW_GET_ERRNO_FROM_WINERROR,
+    return rywin_internal (CW_GET_ERRNO_FROM_WINERROR,
 			    GetLastError (), EINVAL);
   return 0;
 }
@@ -201,7 +201,7 @@ ipcexit_creat_hookthread (struct thread *td)
       delete shs;
       log (LOG_CRIT, "failed to duplicate process handle, error = %u",
 		      GetLastError ());
-      return cygwin_internal (CW_GET_ERRNO_FROM_WINERROR,
+      return rywin_internal (CW_GET_ERRNO_FROM_WINERROR,
 			      GetLastError (), ENOMEM);
     }
   shs->ipcblk = *td->ipcblk;
@@ -210,7 +210,7 @@ ipcexit_creat_hookthread (struct thread *td)
     {
       delete shs;
       log (LOG_CRIT, "failed to create thread, error = %u", GetLastError ());
-      return cygwin_internal (CW_GET_ERRNO_FROM_WINERROR,
+      return rywin_internal (CW_GET_ERRNO_FROM_WINERROR,
 			      GetLastError (), ENOMEM);
     }
   ipcht_entry = new ipc_hookthread;
@@ -388,7 +388,7 @@ adjust_identity_info (struct proc *p)
   PTOKEN_USER user;
   if (!(user = (PTOKEN_USER)get_token_info (tok, TokenUser)))
     goto faulty;
-  p->uid = cygwin_internal (CW_GET_UID_FROM_SID, user->User.Sid);
+  p->uid = rywin_internal (CW_GET_UID_FROM_SID, user->User.Sid);
   free (user);
   if (p->uid == (uid_t)-1)
     log (LOG_WARNING, "WARNING: User not found in /etc/passwd! Using uid -1!");
@@ -397,7 +397,7 @@ adjust_identity_info (struct proc *p)
   PTOKEN_PRIMARY_GROUP pgrp;
   if (!(pgrp = (PTOKEN_PRIMARY_GROUP)get_token_info (tok, TokenPrimaryGroup)))
     goto faulty;
-  p->gid = cygwin_internal (CW_GET_GID_FROM_SID, pgrp->PrimaryGroup);
+  p->gid = rywin_internal (CW_GET_GID_FROM_SID, pgrp->PrimaryGroup);
   free (pgrp);
   if (p->gid == (gid_t)-1)
     log (LOG_WARNING,"WARNING: Group not found in /etc/group! Using gid -1!");
@@ -417,7 +417,7 @@ adjust_identity_info (struct proc *p)
   for (DWORD i = 0; i < gsids->GroupCount; ++i)
     {
       if (p->gidlist)
-	p->gidlist[i] = cygwin_internal (CW_GET_GID_FROM_SID,
+	p->gidlist[i] = rywin_internal (CW_GET_GID_FROM_SID,
 					 gsids->Groups[i].Sid);
       if (EqualSid (gsids->Groups[i].Sid, admininstrator_group_sid)
       	  && (gsids->Groups[i].Attributes & SE_GROUP_ENABLED))

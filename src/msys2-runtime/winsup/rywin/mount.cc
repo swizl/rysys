@@ -2011,26 +2011,26 @@ umount (const char *path)
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      return cygwin_umount (path, 0);
+      return rywin_umount (path, 0);
     }
   __except (EFAULT) {}
   __endtry
   return -1;
 }
 
-/* cygwin_umount: This is like umount but takes an additional flags
+/* rywin_umount: This is like umount but takes an additional flags
    parameter that specifies whether to umount from the user or system-wide
    registry area. */
 
 extern "C" int
-cygwin_umount (const char *path, unsigned flags)
+rywin_umount (const char *path, unsigned flags)
 {
   int res = -1;
 
   if (!(flags & MOUNT_CYGDRIVE))
     res = mount_table->del_item (path, flags & ~MOUNT_SYSTEM);
 
-  syscall_printf ("%R = cygwin_umount(%s, %d)", res,  path, flags);
+  syscall_printf ("%R = rywin_umount(%s, %d)", res,  path, flags);
   return res;
 }
 

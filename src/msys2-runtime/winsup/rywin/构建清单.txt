@@ -44,7 +44,9 @@ set(TARGET_BUILD_DIR "${RUNTIME_SRC}/x86_64-pc-riyue" CACHE PATH
     "Target build dir holding newlib/targ-include and newlib libs")
 set(NEWLIB_LIBC    "${TARGET_BUILD_DIR}/newlib/libc.a" CACHE FILEPATH "")
 set(NEWLIB_LIBM    "${TARGET_BUILD_DIR}/newlib/libm.a" CACHE FILEPATH "")
-set(CYGSERVER_LIB  "${TARGET_BUILD_DIR}/winsup/cygserver/libcygserver.a" CACHE FILEPATH "")
+set(_CYGSERVER_PREBUILT "${TARGET_BUILD_DIR}/winsup/cygserver/libcygserver.a")
+unset(CYGSERVER_LIB CACHE)
+set(CYGSERVER_LIB "${GEN}/libcygserver.a")
 
 option(RYWIN_DEBUGGING "Build DLL with DEBUGGING consistency checks" OFF)
 set(RYWIN_OPTIMIZE "-O2;-g;-gdwarf-4;-fno-integrated-as")
@@ -54,6 +56,7 @@ find_program(PERL_EXECUTABLE   perl    REQUIRED)
 find_program(PATCH_EXECUTABLE  patch   REQUIRED)
 find_program(WINDRES_EXECUTABLE windres HINTS "${RYWIN_ROOT}/usr/bin" REQUIRED)
 find_program(GIT_EXECUTABLE    git)
+find_program(OBJCOPY_EXECUTABLE objcopy REQUIRED)
 
 # ---------------------------------------------------------------------------
 # config.h  (generated from configure-time values instead of autoheader)
@@ -68,7 +71,9 @@ file(WRITE "${GEN}/config.h"
 
 ${_DEBUGGING_DEFINE}
 
-#define RYWIN_RUNTIME_DLL \"${RYWIN_RUNTIME_DLL_NAME}\"
+/* 加载名的窄字符串按系统 ANSI 代码页（GBK）编码，与 PE 导入表一致：
+   新日月.dll -> D0 C2 C8 D5 D4 C2 2E 64 6C 6C */
+#define RYWIN_RUNTIME_DLL \"\\xD0\\xC2\\xC8\\xD5\\xD4\\xC2.dll\"
 
 #define PACKAGE_BUGREPORT \"rywin@localhost\"
 #define PACKAGE_NAME \"日月\"
@@ -329,9 +334,11 @@ add_custom_command(OUTPUT "${GEN}/rywin.def" "${GEN}/sigfe.s"
 #  - LIBRARY "...dll" BASE=0x... 里的 BASE 属性 lld 不认，改用 --image-base；
 #  - GNU ld 对 `导出名 = 内部名@N` 会做 stdcall 去装饰匹配，lld 不做此修正，
 #    因此这里去掉内部名上的 @N 装饰。
+#  - LIBRARY 名会原样写进 PE 导入表；窄字符串导入名由系统按 ANSI 代码页（GBK）
+#    解释，故必须转成 GBK，否则中文 DLL 名在加载时变成非法文件名。
 add_custom_command(OUTPUT "${GEN}/rywin-lld.def"
   COMMAND "${BASH_EXECUTABLE}" -c
-          "sed -e 's/ BASE=0x[0-9a-fA-F]*//' -e 's/= \\([A-Za-z0-9_]*\\)@[0-9]*/= \\1/' '${GEN}/rywin.def' > '${GEN}/rywin-lld.def'"
+          "sed -e 's/ BASE=0x[0-9a-fA-F]*//' -e 's/= \\([A-Za-z0-9_]*\\)@[0-9]*/= \\1/' '${GEN}/rywin.def' | iconv -f UTF-8 -t GBK > '${GEN}/rywin-lld.def'"
   DEPENDS "${GEN}/rywin.def"
   COMMENT "Generating rywin-lld.def")
 
@@ -383,13 +390,25 @@ add_dependencies(rywindll rywin_generated)
 # ---------------------------------------------------------------------------
 # 取自 sysroot 的预编译启动库，复制到构建目录并改名，构建过程不再出现旧运行时名字。
 set(RYWIN_CRT0 "${RYWIN_ROOT}/usr/lib/crt0.o")
+set(_CRT_PREBUILT "${RYWIN_ROOT}/usr/lib/libmsys-2.0.a")
 set(RYWIN_CRT_LIB "${GEN}/lib启动.a")
 add_custom_command(OUTPUT "${RYWIN_CRT_LIB}"
-  COMMAND "${CMAKE_COMMAND}" -E copy
-          "${RYWIN_ROOT}/usr/lib/libmsys-2.0.a" "${RYWIN_CRT_LIB}"
-  COMMENT "复制客户端启动库")
+  COMMAND "${CMAKE_COMMAND}" -E copy "${_CRT_PREBUILT}" "${RYWIN_CRT_LIB}"
+  COMMAND "${OBJCOPY_EXECUTABLE}" --redefine-sym cygwin_internal=rywin_internal "${RYWIN_CRT_LIB}"
+  DEPENDS "${_CRT_PREBUILT}" "${CS}/构建清单.txt"
+  COMMENT "复制客户端启动库并重定义符号")
 add_custom_target(rywincrt ALL DEPENDS "${RYWIN_CRT_LIB}")
 
+# ---------------------------------------------------------------------------
+# 预编译 cygserver 库（符号重定义）
+# ---------------------------------------------------------------------------
+# 预编译的 libcygserver.a 仍引用旧运行时符号名，复制到构建目录后用 objcopy
+# 就地重定义，避免为改名重编 17 个 cygserver 源文件。
+add_custom_command(OUTPUT "${CYGSERVER_LIB}"
+  COMMAND "${CMAKE_COMMAND}" -E copy "${_CYGSERVER_PREBUILT}" "${CYGSERVER_LIB}"
+  COMMAND "${OBJCOPY_EXECUTABLE}" --redefine-sym cygwin_internal=rywin_internal "${CYGSERVER_LIB}"
+  DEPENDS "${_CYGSERVER_PREBUILT}" "${CS}/构建清单.txt"
+  COMMENT "复制并重定义 cygserver 库符号")
 
 # ---------------------------------------------------------------------------
 # DLL 产物（文件名由 RYWIN_CHINESE_NAMES 宏控制）

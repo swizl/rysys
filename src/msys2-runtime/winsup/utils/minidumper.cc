@@ -223,10 +223,10 @@ main (int argc, char **argv)
 
   if (argv && *(argv + optind) && *(argv + optind +1))
     {
-      ssize_t len = cygwin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,
+      ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,
                                       *(argv + optind), NULL, 0);
       char *win32_name = (char *) alloca (len);
-      cygwin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,  *(argv + optind),
+      rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,  *(argv + optind),
                         win32_name, len);
       if ((p = strrchr (win32_name, '\\')))
         p++;

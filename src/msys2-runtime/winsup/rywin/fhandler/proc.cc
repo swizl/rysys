@@ -2043,7 +2043,7 @@ format_proc_swaps (void *, char *&destbuf)
 	{
 	  total = (unsigned long long) spp->CurrentSize * wincap.page_size ();
 	  used = (unsigned long long) spp->TotalUsed * wincap.page_size ();
-	  cygwin_conv_path (CCP_WIN_W_TO_POSIX, spp->FileName.Buffer,
+	  rywin_conv_path (CCP_WIN_W_TO_POSIX, spp->FileName.Buffer,
 			    filename, NT_MAX_PATH);
 	  /* ensure space between fields for clarity */
 	  size_t tabo = strlen (filename) / 8;	/* offset tabs to space name */

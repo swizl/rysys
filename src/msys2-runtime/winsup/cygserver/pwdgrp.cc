@@ -37,7 +37,7 @@ client_request_pwdgrp::pwd_serve ()
   switch (_parameters.in.type)
     {
     case SID_arg:
-      pwd = (struct passwd *) cygwin_internal (CW_GETPWSID, 0,
+      pwd = (struct passwd *) rywin_internal (CW_GETPWSID, 0,
 					      &_parameters.in.arg.sid);
       break;
     case NAME_arg:
@@ -96,7 +96,7 @@ client_request_pwdgrp::grp_serve ()
   switch (_parameters.in.type)
     {
     case SID_arg:
-      grp = (struct group *) cygwin_internal (CW_GETGRSID, 0,
+      grp = (struct group *) rywin_internal (CW_GETGRSID, 0,
 					      &_parameters.in.arg.sid);
       break;
     case NAME_arg:

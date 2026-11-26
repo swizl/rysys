@@ -20,7 +20,7 @@ extern "C" {
 
 #define _CYGWIN_SIGNAL_STRING "cYgSiGw00f"
 
-/* Possible 'what' values in calls to cygwin_conv_path/cygwin_create_path. */
+/* Possible 'what' values in calls to rywin_conv_path/rywin_create_path. */
 enum
 {
   CCP_POSIX_TO_WIN_A = 0, /* from is char*, to is char*       */
@@ -40,7 +40,7 @@ enum
 };
 typedef unsigned int cygwin_conv_path_t;
 
-/* If size is 0, cygwin_conv_path returns the required buffer size in bytes.
+/* If size is 0, rywin_conv_path returns the required buffer size in bytes.
    Otherwise, it returns 0 on success, or -1 on error and errno is set to
    one of the below values:
 
@@ -50,15 +50,15 @@ typedef unsigned int cygwin_conv_path_t;
 		  of what == CCP_POSIX_TO_WIN_A, longer than MAX_PATH.
     ENOSPC        size is less than required for the conversion.
 */
-extern ssize_t cygwin_conv_path (cygwin_conv_path_t what, const void *from,
+extern ssize_t rywin_conv_path (cygwin_conv_path_t what, const void *from,
 				 void *to, size_t size);
 /* Same, but handles path lists separated by colon or semicolon. */
-extern ssize_t cygwin_conv_path_list (cygwin_conv_path_t what, const void *from,
+extern ssize_t rywin_conv_path_list (cygwin_conv_path_t what, const void *from,
 				 void *to, size_t size);
 /* Allocate a buffer for the conversion result using malloc(3), and return
    a pointer to it.  Returns NULL if something goes wrong with errno set
    to one of the above values, or to ENOMEM if malloc fails. */
-extern void *cygwin_create_path (cygwin_conv_path_t what, const void *from);
+extern void *rywin_create_path (cygwin_conv_path_t what, const void *from);
 
 extern char * arg_heuristic_with_exclusions (char const * const arg,
 					     char const * exclusions,
@@ -66,9 +66,9 @@ extern char * arg_heuristic_with_exclusions (char const * const arg,
 
 extern char * arg_heuristic (char const * const);
 
-extern pid_t cygwin_winpid_to_pid (int);
-extern int cygwin_posix_path_list_p (const char *);
-extern void cygwin_split_path (const char *, char *, char *);
+extern pid_t rywin_winpid_to_pid (int);
+extern int rywin_posix_path_list_p (const char *);
+extern void rywin_split_path (const char *, char *, char *);
 
 struct __cygwin_perfile
 {
@@ -237,7 +237,7 @@ enum nss_enum_t
 };
 
 #define CW_NEXTPID	0x80000000	/* or with pid to get next one */
-uintptr_t cygwin_internal (cygwin_getinfo_types, ...);
+uintptr_t rywin_internal (cygwin_getinfo_types, ...);
 
 /* Flags associated with process_state */
 enum
@@ -354,12 +354,12 @@ struct per_process
 #define per_process_overwrite offsetof (struct per_process, threadinterface)
 
 #ifdef _PATH_PASSWD
-extern HANDLE cygwin_logon_user (const struct passwd *, const char *);
+extern HANDLE rywin_logon_user (const struct passwd *, const char *);
 #endif
-extern void cygwin_set_impersonation_token (const HANDLE);
+extern void rywin_set_impersonation_token (const HANDLE);
 
 /* included if <windows.h> is included */
-extern int cygwin_attach_handle_to_fd (char *, int, HANDLE, mode_t, DWORD);
+extern int rywin_attach_handle_to_fd (char *, int, HANDLE, mode_t, DWORD);
 
 extern void cygwin_premain0 (int, char **, struct per_process *);
 extern void cygwin_premain1 (int, char **, struct per_process *);

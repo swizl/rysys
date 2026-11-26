@@ -1399,11 +1399,11 @@ pinfo::release ()
 /* DOCTOOL-START
 
 <sect1 id="func-cygwin-winpid-to-pid">
-  <title>cygwin_winpid_to_pid</title>
+  <title>rywin_winpid_to_pid</title>
 
   <funcsynopsis><funcprototype>
     <funcdef>extern "C" pid_t
-      <function>cygwin_winpid_to_pid</function>
+      <function>rywin_winpid_to_pid</function>
       </funcdef>
       <paramdef>int <parameter>winpid</parameter></paramdef>
   </funcprototype></funcsynopsis>
@@ -1412,11 +1412,11 @@ pinfo::release ()
 pid, if any.  Returns -1 if windows pid does not correspond to
 a cygwin pid.</para>
   <example>
-    <title>Example use of cygwin_winpid_to_pid</title>
+    <title>Example use of rywin_winpid_to_pid</title>
     <programlisting>
-      extern "C" cygwin_winpid_to_pid (int winpid);
+      extern "C" rywin_winpid_to_pid (int winpid);
       pid_t mypid;
-      mypid = cygwin_winpid_to_pid (windows_pid);
+      mypid = rywin_winpid_to_pid (windows_pid);
     </programlisting>
   </example>
 </sect1>
@@ -1424,7 +1424,7 @@ a cygwin pid.</para>
    DOCTOOL-END */
 
 extern "C" pid_t
-cygwin_winpid_to_pid (int winpid)
+rywin_winpid_to_pid (int winpid)
 {
   pinfo p (cygwin_pid (winpid));
   if (p)

@@ -110,7 +110,7 @@ main (int argc, char **argv)
     default:
       if (optind != argc - 1)
 	usage ();
-      if (cygwin_umount (argv[optind], flags | default_flag) != 0)
+      if (rywin_umount (argv[optind], flags | default_flag) != 0)
 	error (argv[optind]);
     }
 
@@ -130,7 +130,7 @@ remove_all_user_mounts ()
       if (strncmp (p->mnt_type, "user", 4) == 0 &&
 	  strstr (p->mnt_opts, "noumount") == NULL)
 	{
-	  if (cygwin_umount (p->mnt_dir, 0))
+	  if (rywin_umount (p->mnt_dir, 0))
 	    error (p->mnt_dir);
 
 	  /* We've modified the table so we need to start over. */

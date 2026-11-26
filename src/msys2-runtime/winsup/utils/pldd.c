@@ -141,7 +141,7 @@ main (int argc, char *argv[])
       TCHAR winname[MAX_PATH];
       char posixname[MAX_PATH];
       GetModuleFileNameEx (hProcess, hModules[i], winname, MAX_PATH);
-      cygwin_conv_path (CCP_WIN_W_TO_POSIX, winname, posixname, MAX_PATH);
+      rywin_conv_path (CCP_WIN_W_TO_POSIX, winname, posixname, MAX_PATH);
       printf ("%s\n", posixname);
     }
 

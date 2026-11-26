@@ -421,7 +421,7 @@ dladdr (const void *addr, Dl_info *info)
 
   /* Convert to a cygwin pathname */
   static_assert (sizeof (info->dli_fname) == PATH_MAX);
-  ssize_t conv = cygwin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE, fname,
+  ssize_t conv = rywin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE, fname,
 				   info->dli_fname, PATH_MAX);
   if (conv)
     return 0;

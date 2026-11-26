@@ -51,7 +51,7 @@ enum
 
 int mount (const char *, const char *, unsigned __flags);
 int umount (const char *);
-int cygwin_umount (const char *__path, unsigned __flags);
+int rywin_umount (const char *__path, unsigned __flags);
 
 #ifdef __cplusplus
 };

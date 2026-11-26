@@ -96,7 +96,7 @@ set_imp_token (HANDLE token, int type)
 }
 
 extern "C" void
-cygwin_set_impersonation_token (const HANDLE hToken)
+rywin_set_impersonation_token (const HANDLE hToken)
 {
   set_imp_token (hToken, CW_TOKEN_IMPERSONATION);
 }
@@ -136,7 +136,7 @@ extract_nt_dom_user (const struct passwd *pw, PWCHAR domain, PWCHAR user)
 }
 
 extern "C" HANDLE
-cygwin_logon_user (const struct passwd *pw, const char *password)
+rywin_logon_user (const struct passwd *pw, const char *password)
 {
   if (!pw || !password)
     {

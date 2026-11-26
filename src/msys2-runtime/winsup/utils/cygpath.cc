@@ -656,7 +656,7 @@ do_sysfolders (char option)
 	      NtClose (h);
 	    }
 	}
-      if (cygwin_conv_path (CCP_WIN_W_TO_POSIX | cygdrive_flag,
+      if (rywin_conv_path (CCP_WIN_W_TO_POSIX | cygdrive_flag,
 			    wbuf, buf, PATH_MAX))
 	fprintf (stderr, "%s: error converting \"%ls\" - %s\n",
 		 prog_name, wbuf, strerror (errno));
@@ -677,7 +677,7 @@ do_sysfolders (char option)
 static void
 report_mode (char *filename)
 {
-  switch (cygwin_internal (CW_GET_BINMODE, filename))
+  switch (rywin_internal (CW_GET_BINMODE, filename))
     {
     case O_BINARY:
       printf ("%s: binary\n", filename);
@@ -726,10 +726,10 @@ do_pathconv (char *filename)
       if (unix_flag)
 	{
 	  wide_path wpath (filename, false);
-	  err = cygwin_conv_path_list (conv_func, wpath, buf, len);
+	  err = rywin_conv_path_list (conv_func, wpath, buf, len);
 	}
       else
-	err = cygwin_conv_path_list (conv_func, filename, buf2, len);
+	err = rywin_conv_path_list (conv_func, filename, buf2, len);
       if (err)
 	{
 	  fprintf (stderr, "%s: error converting \"%s\" - %s\n",
@@ -760,10 +760,10 @@ do_pathconv (char *filename)
       if (unix_flag)
 	{
 	  wide_path wpath (filename);
-	  err = cygwin_conv_path (conv_func, wpath, (void *) buf, len);
+	  err = rywin_conv_path (conv_func, wpath, (void *) buf, len);
 	}
       else
-	err = cygwin_conv_path (conv_func, filename, (void *) buf2, len);
+	err = rywin_conv_path (conv_func, filename, (void *) buf2, len);
       if (err)
 	{
 	  fprintf (stderr, "%s: error converting \"%s\" - %s\n",

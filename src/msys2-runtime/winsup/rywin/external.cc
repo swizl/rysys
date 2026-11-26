@@ -205,7 +205,7 @@ exit_process (UINT status, bool useTerminateProcess)
 
 
 extern "C" uintptr_t
-cygwin_internal (cygwin_getinfo_types t, ...)
+rywin_internal (cygwin_getinfo_types t, ...)
 {
   va_list arg;
   uintptr_t res = (uintptr_t) -1;
@@ -682,7 +682,7 @@ cygwin_internal (cygwin_getinfo_types t, ...)
 	     is "sshd", it could also be "DOMAIN+sshd".  So what we do
 	     here is this:
 
-	     Sshd calls cygwin_internal (CW_CYGNAME_FROM_WINNAME,
+	     Sshd calls rywin_internal (CW_CYGNAME_FROM_WINNAME,
 					 "sshd",
 					 username_buffer,
 					 sizeof username_buffer);
