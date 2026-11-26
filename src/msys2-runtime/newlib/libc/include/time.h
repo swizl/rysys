@@ -149,9 +149,9 @@ extern __IMPORT char *_tzname[2];
 
 #include <sys/features.h>
 
-#ifdef __CYGWIN__
-#include <cygwin/time.h>
-#endif /*__CYGWIN__*/
+#ifdef __日月__
+#include <rywin/time.h>
+#endif /*__日月__*/
 
 #if defined(_POSIX_TIMERS)
 

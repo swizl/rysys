@@ -11,7 +11,7 @@ details. */
 #include "cygerrno.h"
 #include "pinfo.h"
 #include "perprocess.h"
-#include "cygwin_version.h"
+#include "rywin_version.h"
 #include "cygthread.h"
 #include "path.h"
 #include "fhandler.h"

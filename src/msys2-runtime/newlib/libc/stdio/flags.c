@@ -72,7 +72,7 @@ __sflags (struct _reent *ptr,
 	  m |= O_BINARY;
 #endif
 	  break;
-#ifdef __CYGWIN__
+#ifdef __日月__
 	case 't':
 	  m |= O_TEXT;
 	  break;

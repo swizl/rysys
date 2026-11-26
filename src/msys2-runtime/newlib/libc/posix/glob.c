@@ -30,7 +30,7 @@
  * SUCH DAMAGE.
  */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #define _NO_GLOB	/* Cygwin provides its own glob. */
 #endif
 

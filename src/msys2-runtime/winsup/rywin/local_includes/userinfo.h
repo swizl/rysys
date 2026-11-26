@@ -15,7 +15,7 @@ enum fetch_user_arg_type_t {
   FULL_acc_arg,
 };
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 
 struct fetch_acc_t {
   cygpsid sid;

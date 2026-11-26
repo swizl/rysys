@@ -17,8 +17,8 @@ details. */
 #include <getopt.h>
 #include <pwd.h>
 #include <grp.h>
-#include <cygwin/acl.h>
-#include <cygwin/version.h>
+#include <rywin/acl.h>
+#include <rywin/version.h>
 
 #ifndef BOOL
 #define BOOL int

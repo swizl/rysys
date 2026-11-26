@@ -93,7 +93,7 @@ typedef struct {
 __BEGIN_DECLS
 
 #undef DLLEXPORT
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 # define DLLEXPORT
 #else
 # define DLLEXPORT __declspec(dllimport)

@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_MTIO_H
 #define _SYS_MTIO_H
 
-#include <cygwin/mtio.h>
+#include <rywin/mtio.h>
 
 #endif /* _SYS_MTIO_H */

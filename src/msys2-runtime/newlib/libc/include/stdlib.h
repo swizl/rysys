@@ -22,8 +22,8 @@
 #include <alloca.h>
 #endif
 
-#ifdef __CYGWIN__
-#include <cygwin/stdlib.h>
+#ifdef __日月__
+#include <rywin/stdlib.h>
 #endif
 
 #if __GNU_VISIBLE
@@ -221,7 +221,7 @@ char *	ecvtbuf (double, int, int*, int*, char *);
 char *	fcvtbuf (double, int, int*, int*, char *);
 char *	ecvtf (float,int,int *,int *);
 #endif
-#if !defined (__CYGWIN__) || defined (_LIBC)
+#if !defined (__日月__) || defined (_LIBC)
 char *	__itoa (int, char *, int);
 char *	__utoa (unsigned, char *, int);
 # if __MISC_VISIBLE
@@ -276,7 +276,7 @@ unsigned long long strtoull (const char *__restrict __n, char **__restrict __end
 #endif
 unsigned long long _strtoull_r (struct _reent *, const char *__restrict __n, char **__restrict __end_PTR, int __base);
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 #if __MISC_VISIBLE
 void	cfree (void *);
 #endif
@@ -284,7 +284,7 @@ void	cfree (void *);
 int	unsetenv (const char *__string);
 #endif
 int	_unsetenv_r (struct _reent *, const char *__string);
-#endif /* !__CYGWIN__ */
+#endif /* !__日月__ */
 
 #if __POSIX_VISIBLE >= 200112
 int	posix_memalign (void **, size_t, size_t) __nonnull((1))
@@ -292,7 +292,7 @@ int	posix_memalign (void **, size_t, size_t) __nonnull((1))
 #endif
 
 char *	_dtoa_r (struct _reent *, double, int, int, int *, int*, char**);
-#ifndef __CYGWIN__
+#ifndef __日月__
 void *	_malloc_r (struct _reent *, size_t) _NOTHROW;
 void *	_calloc_r (struct _reent *, size_t, size_t) _NOTHROW;
 void	_free_r (struct _reent *, void *) _NOTHROW;

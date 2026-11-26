@@ -12,7 +12,7 @@ details. */
 #include <mntent.h>
 #include <windows.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <getopt.h>

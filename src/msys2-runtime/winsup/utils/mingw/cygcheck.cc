@@ -23,7 +23,7 @@
 #include "wide_path.h"
 #include "cygcheck.h"
 #include <getopt.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #define cygwin_internal cygwin_internal_dontuse
 #include <sys/cygwin.h>
 #undef cygwin_internal

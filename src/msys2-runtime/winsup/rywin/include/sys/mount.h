@@ -9,8 +9,8 @@ details. */
 #ifndef _SYS_MOUNT_H
 #define _SYS_MOUNT_H
 
-#ifdef __CYGWIN__	/* Build tweak for native Cygwin utils */
-#include <cygwin/bits.h>
+#ifdef __日月__	/* Build tweak for native Cygwin utils */
+#include <rywin/bits.h>
 #endif
 
 #define BLOCK_SIZE 1024

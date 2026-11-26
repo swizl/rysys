@@ -33,7 +33,7 @@
 #define LCMESSAGES_SIZE_MIN \
 		(offsetof(struct lc_messages_T, yesstr) / sizeof(char *))
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 static char empty[] = "";
 #endif
 
@@ -51,7 +51,7 @@ const struct lc_messages_T _C_messages_locale = {
 #endif
 };
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 static struct lc_messages_T _messages_locale;
 static int	_messages_using_locale;
 static char	*_messages_locale_buf;
@@ -65,7 +65,7 @@ __messages_load_locale (struct __locale_t *locale, const char *name,
   struct lc_messages_T me;
   char *bufp = NULL;
 
-#ifdef __CYGWIN__
+#ifdef __日月__
   extern int __set_lc_messages_from_win (const char *,
 					 const struct lc_messages_T *,
 					 struct lc_messages_T *, char **,

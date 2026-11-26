@@ -25,7 +25,7 @@ extern int *__errno (void);
    Use strerror instead. */
 extern __IMPORT const char * const _sys_errlist[];
 extern __IMPORT int _sys_nerr;
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern __IMPORT const char * const sys_errlist[];
 extern __IMPORT int sys_nerr;
 extern __IMPORT char *program_invocation_name;
@@ -128,7 +128,7 @@ extern __IMPORT char *program_invocation_short_name;
 #define ELIBEXEC 87	/* Attempting to exec a shared library */
 #endif
 #define ENOSYS 88	/* Function not implemented */
-#ifdef __CYGWIN__
+#ifdef __日月__
 #define ENMFILE 89      /* No more files */
 #endif
 #define ENOTEMPTY 90	/* Directory not empty */
@@ -176,7 +176,7 @@ extern __IMPORT char *program_invocation_short_name;
 #ifdef __LINUX_ERRNO_EXTENSIONS__
 #define ENOMEDIUM 135   /* No medium (in tape drive) */
 #endif
-#if defined(__CYGWIN__) && !defined(__INSIDE_CYGWIN__)
+#if defined(__日月__) && !defined(__日月内部__)
 #define ENOSHARE (_Pragma("GCC warning \"'ENOSHARE' is no longer used by Cygwin\"") 136)
 #define ECASECLASH (_Pragma("GCC warning \"'ECASECLASH' is no longer used by Cygwin\"") 137)
 #endif

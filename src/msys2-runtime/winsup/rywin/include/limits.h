@@ -10,7 +10,7 @@ details. */
 
 #include <features.h>
 #include <bits/wordsize.h>
-#include <cygwin/limits.h>
+#include <rywin/limits.h>
 
 #ifndef _MACH_MACHLIMITS_H_
 

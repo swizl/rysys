@@ -37,7 +37,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <getopt.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 struct conf_variable
 {

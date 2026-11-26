@@ -9,7 +9,7 @@ details. */
 #ifndef _ASM_SOCKET_H
 #define _ASM_SOCKET_H
 
-#include <cygwin/if.h>
+#include <rywin/if.h>
 
 #define IOCPARM_MASK    0x7f            /* parameters must be < 128 bytes */
 #define IOC_VOID        0x20000000      /* no parameters */

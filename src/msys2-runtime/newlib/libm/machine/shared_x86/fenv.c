@@ -394,7 +394,7 @@ fesetround (int round)
   return 0;
 }
 
-#if defined(__CYGWIN__)
+#if defined(__日月__)
 /*  Returns the currently selected precision, represented by one of the
    values of the defined precision macros.  */
 int

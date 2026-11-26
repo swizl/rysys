@@ -51,7 +51,7 @@
 #ifndef _ARPA_NAMESER_H_
 #define _ARPA_NAMESER_H_
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #define BSD 199903   /* Used inside the .h file */
 #endif
 

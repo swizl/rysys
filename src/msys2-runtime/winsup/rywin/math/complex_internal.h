@@ -42,7 +42,7 @@
  EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 /* Disable __IMPORT when defining __fdlib_version. */
 #define _LIBC
 #define _GNU_SOURCE

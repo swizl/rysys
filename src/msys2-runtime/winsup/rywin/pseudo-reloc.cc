@@ -15,7 +15,7 @@
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 */
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 # include "windows.h"
 # define NO_COPY
 #else
@@ -73,7 +73,7 @@ typedef struct {
 static void ATTRIBUTE_NORETURN
 __report_error (const char *msg, ...)
 {
-#ifdef __CYGWIN__
+#ifdef __日月__
   /* This function is used to print short error messages
    * to stderr, which may occur during DLL initialization
    * while fixing up 'pseudo' relocations. This early, we
@@ -340,7 +340,7 @@ do_pseudo_reloc (void * start, void * end, void * base)
 	  __write_memory ((void *) reloc_target, &reldata, 2);
 	  break;
 	case 32:
-#if defined (__CYGWIN__) && defined (__x86_64__)
+#if defined (__日月__) && defined (__x86_64__)
 	  if (reldata > (ptrdiff_t) __INT32_MAX__
 	      || reldata < -((ptrdiff_t) __INT32_MAX__) - 1)
 	    __report_error ("Invalid relocation.  Offset %p at address %p "
@@ -359,7 +359,7 @@ do_pseudo_reloc (void * start, void * end, void * base)
   auto_protect_for (NULL);
 }
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern "C" void
 _pei386_runtime_relocator (per_process *u)
 {

@@ -25,7 +25,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/cygwin.h>
-#include "cygwin/version.h"
+#include "rywin/version.h"
 #include "gcc_seh.h"
 typedef unsigned long ulong;
 typedef unsigned short ushort;

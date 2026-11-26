@@ -47,7 +47,7 @@ client_request_get_version::client_request_get_version ()
  * the first numbers match, that is).
  */
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 
 bool
 client_request_get_version::check_version () const
@@ -86,7 +86,7 @@ client_request_attach_tty::client_request_attach_tty (DWORD nmaster_pid,
 		   "from_master = %p, to_master = %p"),
 		  req.pid, req.master_pid, req.from_master, req.to_master);
 }
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
 /*
  * client_request_attach_tty::send ()
@@ -432,7 +432,7 @@ client_request::client_request (request_code_t const id,
 client_request::~client_request ()
 {}
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 int
 client_request::make_request ()
 {
@@ -521,4 +521,4 @@ cygserver_init ()
   if (!check_cygserver_available ())
     cygserver_running = CYGSERVER_UNAVAIL;
 }
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */

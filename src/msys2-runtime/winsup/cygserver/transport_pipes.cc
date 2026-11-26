@@ -29,14 +29,14 @@ details. */
 #include "transport.h"
 #include "transport_pipes.h"
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 #include "cygserver.h"
 #include "cygserver_ipc.h"
 #else
 #include "security.h"
 #endif
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #define SET_ERRNO(err)	set_errno (err)
 #else
 #define SET_ERRNO(err)	errno = (err)
@@ -48,7 +48,7 @@ enum
     WAIT_NAMED_PIPE_TIMEOUT = 10 // milliseconds
   };
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 
 transport_layer_pipes::transport_layer_pipes (const HANDLE hPipe)
   : _hPipe (hPipe),
@@ -60,7 +60,7 @@ transport_layer_pipes::transport_layer_pipes (const HANDLE hPipe)
   _pipe_name[0] = L'\0';
 }
 
-#endif /* !__INSIDE_CYGWIN__ */
+#endif /* !__日月内部__ */
 
 transport_layer_pipes::transport_layer_pipes ()
   : _hPipe (NULL),
@@ -79,7 +79,7 @@ transport_layer_pipes::~transport_layer_pipes ()
   close ();
 }
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 
 static HANDLE listen_pipe;
 static HANDLE connect_pipe;
@@ -158,7 +158,7 @@ transport_layer_pipes::accept (bool *const recoverable)
   return new transport_layer_pipes (accept_pipe);
 }
 
-#endif /* !__INSIDE_CYGWIN__ */
+#endif /* !__日月内部__ */
 
 void
 transport_layer_pipes::close ()
@@ -169,7 +169,7 @@ transport_layer_pipes::close ()
     {
       assert (_hPipe != INVALID_HANDLE_VALUE);
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 
       if (_is_accepted_endpoint)
 	{
@@ -180,12 +180,12 @@ transport_layer_pipes::close ()
       else
 	(void) CloseHandle (_hPipe);
 
-#else /* __INSIDE_CYGWIN__ */
+#else /* __日月内部__ */
 
       assert (!_is_accepted_endpoint);
       (void) ForceCloseHandle (_hPipe);
 
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
       _hPipe = NULL;
     }
@@ -266,7 +266,7 @@ transport_layer_pipes::connect ()
       if (_hPipe != INVALID_HANDLE_VALUE)
 	{
 	  assert (_hPipe);
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 	  ProtectHandle (_hPipe);
 #endif
 	  assume_cygserver = true;
@@ -306,7 +306,7 @@ transport_layer_pipes::connect ()
   return -1;
 }
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 
 bool
 transport_layer_pipes::impersonate_client ()
@@ -337,4 +337,4 @@ transport_layer_pipes::revert_to_self ()
   return true;
 }
 
-#endif /* !__INSIDE_CYGWIN__ */
+#endif /* !__日月内部__ */

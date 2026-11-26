@@ -17,7 +17,7 @@ extern "C"
 void error (int, int, const char *, ...);
 void error_at_line (int, int, const char *, unsigned int, const char *, ...);
 
-#ifdef  __INSIDE_CYGWIN__
+#ifdef  __日月内部__
 extern unsigned int error_message_count;
 extern int error_one_per_line;
 extern void (*error_print_progname) (void);

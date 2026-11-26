@@ -38,8 +38,8 @@ struct ifaddrs {
 	void		*ifa_data;
 };
 
-#ifdef __CYGWIN__
-#include <cygwin/if.h>
+#ifdef __日月__
+#include <rywin/if.h>
 /* On Cygwin the ifa_data member points to this structure, independent of
    the address family. */
 struct ifaddrs_hwdata {

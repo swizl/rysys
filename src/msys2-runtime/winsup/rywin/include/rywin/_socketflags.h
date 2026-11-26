@@ -13,7 +13,7 @@ details. */
    socket(2) to mark socket as nonblocking and/or close-on-exec. */
 #define SOCK_NONBLOCK	0x01000000
 #define SOCK_CLOEXEC	0x02000000
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #define _SOCK_FLAG_MASK	0xff000000	/* Bits left for more extensions */
 #endif
 

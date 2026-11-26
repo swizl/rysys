@@ -29,7 +29,7 @@ int     close (int __fildes);
 #if __POSIX_VISIBLE >= 202405
 int	posix_close (int __fildes, int __flag);
 #endif
-#if defined(__CYGWIN__) && (__BSD_VISIBLE || __GNU_VISIBLE)
+#if defined(__日月__) && (__BSD_VISIBLE || __GNU_VISIBLE)
 /* Available on FreeBSD (__BSD_VISIBLE) and Linux (__GNU_VISIBLE). */
 int     close_range (unsigned int __firstfd, unsigned int __lastfd, int __flags);
 /*      CLOSE_RANGE_UNSHARE (1 << 1) */ /* Linux-specific, not supported. */
@@ -162,7 +162,7 @@ int     linkat (int __dirfd1, const char *__path1, int __dirfd2, const char *__p
 #if __MISC_VISIBLE || __XSI_VISIBLE
 int	nice (int __nice_value);
 #endif
-#if !defined(__INSIDE_CYGWIN__)
+#if !defined(__日月内部__)
 off_t   lseek (int __fildes, off_t __offset, int __whence);
 #endif
 #if __MISC_VISIBLE || __XSI_VISIBLE >= 4
@@ -212,7 +212,7 @@ int     setpgid (pid_t __pid, pid_t __pgid);
 #if __SVID_VISIBLE || __XSI_VISIBLE >= 500
 int     setpgrp (void);
 #endif
-#if defined(__CYGWIN__) && __BSD_VISIBLE
+#if defined(__日月__) && __BSD_VISIBLE
 /* Stub for Linux libbsd compatibility. */
 #define initsetproctitle(c, a, e) setproctitle_init((c), (a), (e))
 static __inline void setproctitle_init (int _c, char *_a[], char *_e[]) {}
@@ -247,7 +247,7 @@ int     vhangup (void);
 #endif
 _READ_WRITE_RETURN_TYPE write (int __fd, const void *__buf, size_t __nbyte);
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 # define __UNISTD_GETOPT__
 # include <getopt.h>
 # undef __UNISTD_GETOPT__
@@ -282,7 +282,7 @@ int     _execve (const char *__path, char * const __argv[], char * const __envp[
 int     _getentropy (void *, size_t);
 #endif
 
-#if !defined(__INSIDE_CYGWIN__)
+#if !defined(__日月内部__)
 #if __POSIX_VISIBLE >= 200112 || __XSI_VISIBLE >= 500
 int     ftruncate (int __fd, off_t __length);
 #endif
@@ -536,7 +536,7 @@ int	unlinkat (int, const char *, int);
 #define _PC_REC_MIN_XFER_SIZE            18
 #define _PC_REC_XFER_ALIGN               19
 #define _PC_TIMESTAMP_RESOLUTION         20
-#ifdef __CYGWIN__
+#ifdef __日月__
 /* Ask for POSIX permission bits support. */
 #define _PC_POSIX_PERMISSIONS            90
 /* Ask for full POSIX permission support including uid/gid settings. */
@@ -549,7 +549,7 @@ int	unlinkat (int, const char *, int);
  */
 
 /* Only defined on Cygwin and RTEMS for now. */
-#if defined (__CYGWIN__) || defined(__rtems__)
+#if defined (__日月__) || defined(__rtems__)
 #define _CS_PATH                               0
 #define _CS_POSIX_V7_ILP32_OFF32_CFLAGS        1
 #define _CS_POSIX_V6_ILP32_OFF32_CFLAGS       _CS_POSIX_V7_ILP32_OFF32_CFLAGS

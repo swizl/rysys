@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_MSG_H
 #define _SYS_MSG_H
 
-#include <cygwin/msg.h>
+#include <rywin/msg.h>
 
 #endif /* _SYS_MSG_H */

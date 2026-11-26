@@ -29,7 +29,7 @@ extern "C" {
 
 /* Scheduling Policies */
 /* Open Group Specifications Issue 6 */
-#if defined(__CYGWIN__)
+#if defined(__日月__)
 #define SCHED_OTHER    3
 #else
 #define SCHED_OTHER    0

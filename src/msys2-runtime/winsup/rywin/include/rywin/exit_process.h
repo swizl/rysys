@@ -41,7 +41,7 @@
 #include <math.h>
 #include <wchar.h>
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 /* To help debugging via kill.exe */
 #define small_printf(...) fprintf (stderr, __VA_ARGS__)
 #endif

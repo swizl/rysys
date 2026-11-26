@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_SEM_H
 #define _SYS_SEM_H
 
-#include <cygwin/sem.h>
+#include <rywin/sem.h>
 
 #endif /* _SYS_SEM_H */

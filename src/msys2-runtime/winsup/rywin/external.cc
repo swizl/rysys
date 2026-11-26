@@ -12,7 +12,7 @@ details. */
 #include "sigproc.h"
 #include "pinfo.h"
 #include "shared_info.h"
-#include "cygwin_version.h"
+#include "rywin_version.h"
 #include "cygerrno.h"
 #include "path.h"
 #include "fhandler.h"

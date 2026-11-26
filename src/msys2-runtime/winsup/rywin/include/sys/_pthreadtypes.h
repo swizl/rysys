@@ -11,7 +11,7 @@ details. */
 
 #include <sys/cpuset.h>
 
-#if !defined(__INSIDE_CYGWIN__) || !defined(__cplusplus)
+#if !defined(__日月内部__) || !defined(__cplusplus)
 
 typedef struct __pthread_t {char __dummy;} *pthread_t;
 typedef struct __pthread_mutex_t {char __dummy;} *pthread_mutex_t;
@@ -55,6 +55,6 @@ typedef class pthread_rwlockattr *pthread_rwlockattr_t;
 
 /* semaphores types */
 typedef class semaphore *sem_t;
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
 #endif /* ! _SYS__PTHREADTYPES_H_ */

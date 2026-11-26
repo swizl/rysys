@@ -9,7 +9,7 @@ details. */
 #include "winsup.h"
 #include "perprocess.h"
 #include "tz_posixrules.h"
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <stdlib.h>
 #include <sys/_tz_structs.h>
 

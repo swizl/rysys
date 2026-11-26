@@ -10,7 +10,7 @@ details. */
 #define _CYGWIN_STDLIB_H
 
 #include <sys/cdefs.h>
-#include <cygwin/wait.h>
+#include <rywin/wait.h>
 
 #ifdef __cplusplus
 extern "C"

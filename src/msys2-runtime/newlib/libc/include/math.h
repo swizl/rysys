@@ -120,7 +120,7 @@ extern int finitef (float);
 extern int finitel (long double);
 extern int isinff (float);
 extern int isnanf (float);
-#ifdef __CYGWIN__ /* not implemented in newlib yet */
+#ifdef __日月__ /* not implemented in newlib yet */
 extern int isinfl (long double);
 extern int isnanl (long double);
 #endif
@@ -445,7 +445,7 @@ extern float hypotf (float, float);
    simply call the double functions.  On Cygwin the long double functions
    are implemented independently from newlib to be able to use optimized
    assembler functions despite using the Microsoft x86_64 ABI. */
-#if defined (_LDBL_EQ_DBL) || defined (__CYGWIN__) || \
+#if defined (_LDBL_EQ_DBL) || defined (__日月__) || \
 	defined(__aarch64__) || defined(__i386__) || defined(__x86_64__) || \
 	defined(__riscv)
 /* Reentrant ANSI C functions.  */
@@ -517,7 +517,7 @@ extern long double lgammal (long double);
 extern long double erfl (long double);
 extern long double erfcl (long double);
 #endif /* ! defined (_REENT_ONLY) */
-#else /* !_LDBL_EQ_DBL && !__CYGWIN__ */
+#else /* !_LDBL_EQ_DBL && !__日月__ */
 extern long double hypotl (long double, long double);
 extern long double sqrtl (long double);
 extern long double frexpl (long double, int *);
@@ -527,16 +527,16 @@ extern _LONG_DOUBLE rintl (_LONG_DOUBLE);
 extern long int lrintl (_LONG_DOUBLE);
 extern long long int llrintl (_LONG_DOUBLE);
 #endif /* __i386__ */
-#endif /* !_LDBL_EQ_DBL && !__CYGWIN__ */
+#endif /* !_LDBL_EQ_DBL && !__日月__ */
 
 #endif /* __ISO_C_VISIBLE >= 1999 */
 
 #if __MISC_VISIBLE
 extern double drem (double, double);
 extern float dremf (float, float);
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern float dreml (long double, long double);
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 extern double gamma_r (double, int *);
 extern double lgamma_r (double, int *);
 extern float gammaf_r (float, int *);
@@ -565,9 +565,9 @@ extern float jnf (int, float);
 #if __GNU_VISIBLE
 extern void sincos (double, double *, double *);
 extern void sincosf (float, float *, float *);
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern void sincosl (long double, long double *, long double *);
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 # ifndef exp10
 extern double exp10 (double);
 # endif
@@ -580,14 +580,14 @@ extern float exp10f (float);
 # ifndef pow10f
 extern float pow10f (float);
 # endif
-#ifdef __CYGWIN__
+#ifdef __日月__
 # ifndef exp10l
 extern float exp10l (float);
 # endif
 # ifndef pow10l
 extern float pow10l (float);
 # endif
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 #endif /* __GNU_VISIBLE */
 
 #if __MISC_VISIBLE || __XSI_VISIBLE

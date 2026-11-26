@@ -165,7 +165,7 @@ wcipncpy (wint_t *dst, const wint_t *src, size_t count)
 }
 #endif
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #ifdef __cplusplus
 extern size_t _sys_wcstombs (char *dst, size_t len, const wchar_t *src,
 			     size_t nwc, bool is_path);
@@ -236,6 +236,6 @@ sys_mbstouni_alloc (PUNICODE_STRING dst, int type, const char *src,
 }
 
 #endif /* __cplusplus */
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
 #endif /* _CYGWIN_WCHAR_H */

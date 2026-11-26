@@ -490,7 +490,7 @@
 
 #if defined(ALLOW_NEGATIVE_CTYPE_INDEX)
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 static const
 #endif
 char __ctype_cp[27][128 + 256] = {

@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_SHM_H
 #define _SYS_SHM_H
 
-#include <cygwin/shm.h>
+#include <rywin/shm.h>
 
 #endif /* _SYS_SHM_H */

@@ -19,7 +19,7 @@ details. */
 #include <limits.h>
 #include <sys/cygwin.h>
 #include <sys/ioctl.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <ntdef.h>
 #include <ntdll.h>
 

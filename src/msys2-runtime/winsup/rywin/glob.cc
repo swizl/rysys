@@ -30,7 +30,7 @@
  * SUCH DAMAGE.
  */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include "winsup.h"
 #endif
 
@@ -94,7 +94,7 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/glob.c,v 1.28 2010/05/12 17:44:00 gordon Ex
 
 #include "collate.h"
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #define Cchar(c)	(ignore_case_with_glob ? towlower (c) : (c))
 #endif
 
@@ -903,7 +903,7 @@ match(Char *name, Char *pat, Char *patend)
 				if ((*pat & M_MASK) == M_RNG) {
 					if (M_COLL_P(pat[1]))
 						len2 = M_COLL_CNT(*++pat);
-#ifdef __CYGWIN__
+#ifdef __日月__
 					if ((!__get_current_collate_locale ()->win_locale[0]) ?
 #else
 					if (__collate_load_error ?

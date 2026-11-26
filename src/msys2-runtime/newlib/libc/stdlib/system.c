@@ -52,7 +52,7 @@ Supporting OS subroutines required: <<_exit>>, <<_execve>>, <<_fork_r>>,
 #include <_syslist.h>
 #include <reent.h>
 
-#if defined (unix) || defined (__CYGWIN__)
+#if defined (unix) || defined (__日月__)
 static int do_system (struct _reent *ptr, const char *s);
 #endif
 
@@ -75,7 +75,7 @@ _system_r (struct _reent *ptr,
      For now we always return 0 and leave it to each target to explicitly
      handle otherwise (this can always be relaxed in the future).  */
 
-#if defined (unix) || defined (__CYGWIN__)
+#if defined (unix) || defined (__日月__)
   if (s == NULL)
     return 1;
   return do_system (ptr, s);
@@ -99,7 +99,7 @@ system (const char *s)
 
 #endif
 
-#if defined (unix) && !defined (__CYGWIN__) && !defined(__rtems__)
+#if defined (unix) && !defined (__日月__) && !defined(__rtems__)
 extern char **environ;
 
 /* Only deal with a pointer to environ, to work around subtle bugs with shared
@@ -137,7 +137,7 @@ do_system (struct _reent *ptr,
 }
 #endif
 
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 static int
 do_system (struct _reent *ptr,
      const char *s)

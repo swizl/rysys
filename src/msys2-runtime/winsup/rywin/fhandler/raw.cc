@@ -9,7 +9,7 @@
 #include "winsup.h"
 
 #include <unistd.h>
-#include <cygwin/rdevio.h>
+#include <rywin/rdevio.h>
 #include <sys/mtio.h>
 #include <sys/param.h>
 #include "cygerrno.h"

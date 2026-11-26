@@ -35,7 +35,7 @@
 #include <langinfo.h>
 #include <limits.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <windows.h>
 
 #define LOCALE_ALIAS		"/usr/share/locale/locale.alias"

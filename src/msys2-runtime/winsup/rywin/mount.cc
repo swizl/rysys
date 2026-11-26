@@ -11,7 +11,7 @@ details. */
 #include <mntent.h>
 #include <ctype.h>
 #include <winioctl.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include "cygerrno.h"
 #include "security.h"
 #include "path.h"

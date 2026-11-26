@@ -33,7 +33,7 @@
 #include <wchar.h>
 #include <locale.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <unistd.h>
 #include <libgen.h>
 

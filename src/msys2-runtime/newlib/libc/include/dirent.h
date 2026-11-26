@@ -68,7 +68,7 @@ int	 scandir(const char *, struct dirent ***,
 void	 _seekdir(DIR *, long);
 #endif
 #if __MISC_VISIBLE || __XSI_VISIBLE
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 void	 seekdir(DIR *, long);
 long	 telldir(DIR *);
 #endif

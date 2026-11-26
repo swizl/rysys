@@ -10,7 +10,7 @@ Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
 #include "winsup.h"
-#include "cygwin/version.h"
+#include "rywin/version.h"
 #include <stdlib.h>
 #include "cygerrno.h"
 #include "security.h"

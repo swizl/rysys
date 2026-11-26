@@ -18,7 +18,7 @@ details. */
 #define CYGWIN_LSA_KEY_PREFIX	L"L$CYGWIN_"
 #endif
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 class transport_layer_base;
 class process_cache;
 #endif
@@ -36,19 +36,19 @@ private:
     } in;
   } _parameters;
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
   client_request_setpwd ();
   virtual void serve (transport_layer_base *, process_cache *);
 #endif
 
 public:
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
   client_request_setpwd (PUNICODE_STRING);
 #endif
 };
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 unsigned long setlsapwd (const char *passwd, const char *username);
 #endif
 

@@ -7,7 +7,7 @@ Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
 #include "path.h"
-#include <cygwin/bits.h>
+#include <rywin/bits.h>
 #include <sys/mount.h>
 
 /* This file implements a test harness for the MinGW implementation of

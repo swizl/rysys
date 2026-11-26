@@ -49,7 +49,7 @@ __numeric_load_locale (struct __locale_t *locale, const char *name ,
   struct lc_numeric_T nm;
   char *bufp = NULL;
 
-#ifdef __CYGWIN__
+#ifdef __日月__
   extern int __set_lc_numeric_from_win (const char *,
 					const struct lc_numeric_T *,
 					struct lc_numeric_T *, char **,

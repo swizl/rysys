@@ -1,5 +1,5 @@
 #include <winver.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 #define STRINGIFY1(x) #x
 #define STRINGIFY(x) STRINGIFY1(x)

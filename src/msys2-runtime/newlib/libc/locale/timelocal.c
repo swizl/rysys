@@ -152,7 +152,7 @@ __time_load_locale (struct __locale_t *locale, const char *name,
   char *bufp = NULL;
 
 #ifdef __HAVE_LOCALE_INFO__
-#ifdef __CYGWIN__
+#ifdef __日月__
   extern int __set_lc_time_from_win (const char *, const struct lc_time_T *,
 				     struct lc_time_T *, char **, void *,
 				     const char *);

@@ -158,7 +158,7 @@
 #include <wchar.h>
 #include <wctype.h>
 
-#include "msys2_path_conv.h"
+#include "rywin_path_conv.h"
 
 typedef enum PATH_TYPE_E {
     NONE = 0,

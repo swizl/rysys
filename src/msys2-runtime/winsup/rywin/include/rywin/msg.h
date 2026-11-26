@@ -10,7 +10,7 @@ details. */
 #ifndef _CYGWIN_MSG_H
 #define _CYGWIN_MSG_H
 
-#include <cygwin/ipc.h>
+#include <rywin/ipc.h>
 
 #ifdef __cplusplus
 extern "C"

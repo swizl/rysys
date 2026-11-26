@@ -135,7 +135,7 @@ __utf8_wctomb (struct _reent *r,
 
 /* Cygwin defines its own doublebyte charset conversion functions 
    because the underlying OS requires wchar_t == UTF-16. */
-#ifndef __CYGWIN__
+#ifndef __日月__
 int
 __sjis_wctomb (struct _reent *r,
         char          *s,
@@ -255,7 +255,7 @@ __jis_wctomb (struct _reent *r,
   *s = (char)char2;
   return cnt + 1;
 }
-#endif /* !__CYGWIN__ */
+#endif /* !__日月__ */
 
 #ifdef _MB_EXTENDED_CHARSETS_ISO
 static int

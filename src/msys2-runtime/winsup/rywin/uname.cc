@@ -12,7 +12,7 @@ details. */
 #include <stdio.h>
 #include <sys/utsname.h>
 #include <netdb.h>
-#include "cygwin_version.h"
+#include "rywin_version.h"
 #include "cygtls.h"
 
 extern "C" int cygwin_gethostname (char *__name, size_t __len);
@@ -92,18 +92,18 @@ uname_x (struct utsname *name)
 #pragma GCC diagnostic ignored "-Wformat-truncation="
 #ifdef CYGPORT_RELEASE_INFO
       snprintf (name->release, _UTSNAME_LENGTH, "%s-%s.%s",
-		__XSTRING (CYGPORT_RELEASE_INFO), MSYS2_RUNTIME_COMMIT_SHORT, name->machine);
+		__XSTRING (CYGPORT_RELEASE_INFO), RYWIN_RUNTIME_COMMIT_SHORT, name->machine);
 #else
       extern const char *uname_dev_version;
       if (uname_dev_version && uname_dev_version[0])
 	snprintf (name->release, _UTSNAME_LENGTH, "%s-%s.%s",
-		  uname_dev_version, MSYS2_RUNTIME_COMMIT_SHORT, name->machine);
+		  uname_dev_version, RYWIN_RUNTIME_COMMIT_SHORT, name->machine);
       else
 	__small_sprintf (name->release, "%d.%d.%d-%s-api-%d.%s",
 			 cygwin_version.dll_major / 1000,
 			 cygwin_version.dll_major % 1000,
 			 cygwin_version.dll_minor,
-			 MSYS2_RUNTIME_COMMIT_SHORT,
+			 RYWIN_RUNTIME_COMMIT_SHORT,
 			 cygwin_version.api_minor,
 			 name->machine);
 #endif
@@ -154,7 +154,7 @@ uname (struct utsname *in_name)
 		       cygwin_version.api_minor,
 		       cygwin_version.shared_data,
 		       cygwin_version.mount_registry,
-		       MSYS2_RUNTIME_COMMIT_SHORT);
+		       RYWIN_RUNTIME_COMMIT_SHORT);
 
       /* Cygwin "version" aka build date */
       strcpy (name->version, cygwin_version.dll_build_date);

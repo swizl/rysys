@@ -99,7 +99,7 @@ typedef _ssize_t ssize_t;
 #define	__SNPT	0x0800		/* do not do fseek() optimisation */
 #define	__SOFF	0x1000		/* set iff _offset is in fact correct */
 #define	__SORD	0x2000		/* true => stream orientation (byte/wide) decided */
-#if defined(__CYGWIN__)
+#if defined(__日月__)
 #  define __SCLE  0x4000        /* convert line endings CR/LF <-> NL */
 #endif
 #define	__SL64	0x8000		/* is 64-bit offset large file */
@@ -390,7 +390,7 @@ int	vdprintf (int, const char *__restrict, __VALIST)
 #endif
 #if __ATFILE_VISIBLE
 int	renameat (int, const char *, int, const char *);
-# ifdef __CYGWIN__
+# ifdef __日月__
 int	renameat2 (int, const char *, int, const char *, unsigned int);
 # endif
 #endif
@@ -555,7 +555,7 @@ int	fputs_unlocked (const char *__restrict, FILE *__restrict);
 #endif
 
 #ifdef __LARGE64_FILES
-#if !defined(__CYGWIN__) || defined(_LIBC)
+#if !defined(__日月__) || defined(_LIBC)
 FILE *	fdopen64 (int, const char *);
 FILE *  fopen64 (const char *, const char *);
 FILE *  freopen64 (const char *, const char *, FILE *);
@@ -573,7 +573,7 @@ _off64_t _fseeko64_r (struct _reent *, FILE *, _off64_t, int);
 int     _fgetpos64_r (struct _reent *, FILE *, _fpos64_t *);
 int     _fsetpos64_r (struct _reent *, FILE *, const _fpos64_t *);
 FILE *  _tmpfile64_r (struct _reent *);
-#endif /* !__CYGWIN__ */
+#endif /* !__日月__ */
 #endif /* __LARGE64_FILES */
 
 /*

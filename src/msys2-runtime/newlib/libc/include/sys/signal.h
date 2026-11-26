@@ -19,8 +19,8 @@ extern "C" {
 typedef	__sigset_t	sigset_t;
 #endif
 
-#if defined(__CYGWIN__)
-#include <cygwin/signal.h>
+#if defined(__日月__)
+#include <rywin/signal.h>
 #else
 
 #if defined(_POSIX_REALTIME_SIGNALS) || __POSIX_VISIBLE >= 199309
@@ -126,7 +126,7 @@ struct sigaction
 	int sa_flags;
 };
 #endif /* defined(__rtems__) */
-#endif /* defined(__CYGWIN__) */
+#endif /* defined(__日月__) */
 
 #if __BSD_VISIBLE || __XSI_VISIBLE >= 4 || __POSIX_VISIBLE >= 200809
 /*
@@ -191,7 +191,7 @@ int sigpending (sigset_t *);
 int sigsuspend (const sigset_t *);
 int sigwait (const sigset_t *, int *);
 
-#if !defined(__CYGWIN__) && !defined(__rtems__)
+#if !defined(__日月__) && !defined(__rtems__)
 /* These depend upon the type of sigset_t, which right now 
    is always a long.. They're in the POSIX namespace, but
    are not ANSI. */
@@ -200,7 +200,7 @@ int sigwait (const sigset_t *, int *);
 #define sigemptyset(what)   (*(what) = 0, 0)
 #define sigfillset(what)    (*(what) = ~(0), 0)
 #define sigismember(what,sig) (((*(what)) & (1<<(sig))) != 0)
-#endif /* !__CYGWIN__ && !__rtems__ */
+#endif /* !__日月__ && !__rtems__ */
 #endif /* __POSIX_VISIBLE */
 
 /* There are two common sigpause variants, both of which take an int argument.
@@ -208,7 +208,7 @@ int sigwait (const sigset_t *, int *);
    which removes the given signal from the process's signal mask; otherwise
    you get the BSD version, which sets the process's signal mask to the given
    value. */
-#if __XSI_VISIBLE && !defined(__INSIDE_CYGWIN__)
+#if __XSI_VISIBLE && !defined(__日月内部__)
 # ifdef __GNUC__
 int sigpause (int) __asm__ (__ASMNAME ("__xpg_sigpause"));
 # else
@@ -374,7 +374,7 @@ int str2sig(const char *__restrict, int *__restrict);
 }
 #endif
 
-#if defined(__CYGWIN__)
+#if defined(__日月__)
 #if __XSI_VISIBLE >= 4 || __POSIX_VISIBLE >= 200809
 #include <sys/ucontext.h>
 #endif

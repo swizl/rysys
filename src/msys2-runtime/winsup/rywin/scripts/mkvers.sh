@@ -16,7 +16,7 @@ incfile="$1"; shift
 rcfile="$1"; shift
 windres="$1"; shift
 iflags=
-msys2_runtime_commit=
+rywin_runtime_commit=
 # Find header file locations
 while [ -n "$*" ]; do
   case "$1" in
@@ -27,8 +27,8 @@ while [ -n "$*" ]; do
     shift
     iflags="$iflags -I$1"
       ;;
-  -DMSYS2_RUNTIME_COMMIT=*)
-    msys2_runtime_commit="${1#*=}"
+  -DRYWIN_RUNTIME_COMMIT=*)
+    rywin_runtime_commit="${1#*=}"
     ;;
   esac
   shift
@@ -77,7 +77,7 @@ set -$- ''
 #
 cat <<EOF 1>&9
 #include "config.h"
-#include "cygwin_version.h"
+#include "rywin_version.h"
 
 #define strval(x) #x
 #define str(x) strval(x)
@@ -105,9 +105,9 @@ wv_cvs_tag="$cvs_tag"
 '"$cvs_tag"
 
 #
-# Look in the source directory containing the include/cygwin/version.h
+# Look in the source directory containing the include/rywin/version.h
 # and set dir accordingly.
-dir=$(echo $dir | sed -e 's%/include/cygwin.*$%%' -e 's%include/cygwin.*$%.%')
+dir=$(echo $dir | sed -e 's%/include/rywin.*$%%' -e 's%include/rywin.*$%.%')
 
 #
 # Scan the version.h file for strings that begin with CYGWIN_INFO or
@@ -160,7 +160,7 @@ cygwin_version_info cygwin_version =
 EOF
 
 #
-# Generate winver.o using cygwin/version.h information.
+# Generate winver.o using rywin/version.h information.
 # Turn the cygwin major number from some large number to something like 1.1.0.
 #
 eval $(sed -n 's/^.*dll \(m[ai][jn]or\): \([0-9]*\)[^0-9]*$/\1=\2/p' /tmp/mkvers.$$)
@@ -172,9 +172,9 @@ then
   cvs_tag="$(echo $wv_cvs_tag | sed -e 's/-branch.*//')"
   cygwin_ver="$cygwin_ver-$cvs_tag"
 fi
-if [ -n "$msys2_runtime_commit" ]
+if [ -n "$rywin_runtime_commit" ]
 then
-  cygwin_ver="$cygwin_ver-$msys2_runtime_commit"
+  cygwin_ver="$cygwin_ver-$rywin_runtime_commit"
 fi
 
 echo "Version $cygwin_ver"

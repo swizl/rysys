@@ -443,7 +443,7 @@ extern "C" {
 # define _POSIX_VERSION 199009L
 #endif
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 
 #if __POSIX_VISIBLE >= 202405
 #define _POSIX_VERSION				202405L
@@ -575,7 +575,7 @@ extern "C" {
  */
 #define __STDC_ISO_10646__ 201806L
 
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 
 #ifdef __cplusplus
 }

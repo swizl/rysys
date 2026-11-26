@@ -18,7 +18,7 @@ extern "C"
 {
 #endif
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
   typedef struct __sem_t {char __dummy;} *sem_t;
 #endif
 

@@ -18,7 +18,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "cygwin/version.h"
+#include "rywin/version.h"
 
 typedef unsigned short ushort;
 typedef uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h

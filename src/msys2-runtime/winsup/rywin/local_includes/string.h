@@ -25,7 +25,7 @@ strchrnul (const char *s, int c)
   return (char *) s;
 }
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 
 extern const char isalpha_array[];
 
@@ -80,7 +80,7 @@ int cygwin_strncasecmp (const char *, const char *, size_t);
 char *strlwr (char *);
 char *strupr (char *);
 
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
 char *strccpy (char *__restrict s1, const char **__restrict s2,
 			 char c);

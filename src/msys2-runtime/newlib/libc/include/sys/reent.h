@@ -148,7 +148,7 @@ struct __sbuf {
 /* Cygwin must use __sFILE64 for backward compatibility, even though
    it's not defining __LARGE64_FILES anymore.  To make sure that __sFILE
    is never defined, disable it here explicitely. */
-#ifndef __CYGWIN__
+#ifndef __日月__
 
 struct __sFILE {
   unsigned char *_p;	/* current position in (some) buffer */
@@ -201,7 +201,7 @@ struct __sFILE {
   int   _flags2;        /* for future use */
 };
 
-#endif /* !__CYGWIN__ */
+#endif /* !__日月__ */
 
 #ifdef __CUSTOM_FILE_IO__
 
@@ -214,8 +214,8 @@ struct __sFILE {
    sure the name is the same to satisfy C++ name mangling.  Overloading
    _fpos64_t just fixes a build problem.  The _seek64 function is
    actually never used without __LARGE64_FILES being defined. */
-#if defined (__LARGE64_FILES) || defined (__CYGWIN__)
-#ifdef __CYGWIN__
+#if defined (__LARGE64_FILES) || defined (__日月__)
+#ifdef __日月__
 #define _fpos64_t _fpos_t
 #endif
 
@@ -635,7 +635,7 @@ struct _reent
           _mbstate_t _wcrtomb_state;
           _mbstate_t _wcsrtombs_state;
 	  int _h_errno;
-#ifdef __CYGWIN__
+#ifdef __日月__
           _mbstate_t _c8rtomb_state;
           _mbstate_t _c16rtomb_state;
           _mbstate_t _c32rtomb_state;
@@ -758,7 +758,7 @@ struct _reent
 #define _REENT_MBSRTOWCS_STATE(ptr)((ptr)->_new._reent._mbsrtowcs_state)
 #define _REENT_WCRTOMB_STATE(ptr)((ptr)->_new._reent._wcrtomb_state)
 #define _REENT_WCSRTOMBS_STATE(ptr)((ptr)->_new._reent._wcsrtombs_state)
-#ifdef __CYGWIN__
+#ifdef __日月__
 #  define _REENT_C8RTOMB_STATE(ptr)((ptr)->_new._reent._c8rtomb_state)
 #  define _REENT_C16RTOMB_STATE(ptr)((ptr)->_new._reent._c16rtomb_state)
 #  define _REENT_C32RTOMB_STATE(ptr)((ptr)->_new._reent._c32rtomb_state)

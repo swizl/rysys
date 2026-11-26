@@ -25,7 +25,7 @@
 #include <elf/external.h>
 #include <sys/procfs.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <getopt.h>
 #include <stdarg.h>
 #include <errno.h>

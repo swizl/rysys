@@ -577,13 +577,13 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 #endif  /* HAVE_MORECORE */
 #endif  /* DARWIN */
 
-#define __INSIDE_CYGWIN__
+#define __日月内部__
 #ifndef LACKS_SYS_TYPES_H
 #include <sys/types.h>  /* For size_t */
 #endif  /* LACKS_SYS_TYPES_H */
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include "cygmalloc.h"
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 
 /* The maximum possible size_t value has all bits set */
 #define MAX_SIZE_T           (~(size_t)0)

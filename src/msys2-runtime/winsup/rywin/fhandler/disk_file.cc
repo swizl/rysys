@@ -10,7 +10,7 @@ details. */
 #include <winioctl.h>
 #include <lm.h>
 #include <stdlib.h>
-#include <cygwin/acl.h>
+#include <rywin/acl.h>
 #include <sys/statvfs.h>
 #include "cygerrno.h"
 #include "security.h"
@@ -26,7 +26,7 @@ details. */
 #include "ldap.h"
 #include <aio.h>
 #include <fcntl.h>
-#include <cygwin/fs.h>
+#include <rywin/fs.h>
 
 #define _LIBC
 #include <dirent.h>

@@ -95,7 +95,7 @@ _BEGIN_STD_C
 #endif
 
 #ifdef __i386__
-# if defined(__CYGWIN__) && !defined (_JBLEN)
+# if defined(__日月__) && !defined (_JBLEN)
 #  define _JBLEN (13 * 4)
 # elif defined(__unix__) || defined(__rtems__)
 #  define _JBLEN	9
@@ -108,7 +108,7 @@ _BEGIN_STD_C
 #endif
 
 #ifdef __x86_64__
-# ifdef __CYGWIN__
+# ifdef __日月__
 #  define _JBTYPE long
 #  define _JBLEN  32
 # else
@@ -449,7 +449,7 @@ typedef	int jmp_buf[_JBLEN];
 
 _END_STD_C
 
-#if (defined(__CYGWIN__) || defined(__rtems__)) && __POSIX_VISIBLE
+#if (defined(__日月__) || defined(__rtems__)) && __POSIX_VISIBLE
 #include <signal.h>
 
 #ifdef __cplusplus
@@ -467,7 +467,7 @@ typedef int sigjmp_buf[_JBLEN+1+(sizeof (sigset_t)/sizeof (int))];
 #define _SAVEMASK	_JBLEN
 #define _SIGMASK	(_JBLEN+1)
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 # define _CYGWIN_WORKING_SIGSETJMP
 #endif
 
@@ -477,7 +477,7 @@ typedef int sigjmp_buf[_JBLEN+1+(sizeof (sigset_t)/sizeof (int))];
 #define __SIGMASK_FUNC sigprocmask
 #endif
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 /* Per POSIX, siglongjmp has to be implemented as function.  Cygwin
    provides functions for both, siglongjmp and sigsetjmp since 2.2.0. */
 extern void siglongjmp (sigjmp_buf, int) __attribute__ ((__noreturn__));
@@ -520,7 +520,7 @@ extern int sigsetjmp (sigjmp_buf, int);
 /* POSIX _setjmp/_longjmp, maintained for XSI compatibility.  These
    are equivalent to sigsetjmp/siglongjmp when not saving the signal mask.
    New applications should use sigsetjmp/siglongjmp instead. */
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern void _longjmp (jmp_buf, int) __attribute__ ((__noreturn__));
 extern int _setjmp (jmp_buf);
 #else
@@ -531,4 +531,4 @@ extern int _setjmp (jmp_buf);
 #ifdef __cplusplus
 }
 #endif
-#endif /* (__CYGWIN__ or __rtems__) and __POSIX_VISIBLE */
+#endif /* (__日月__ or __rtems__) and __POSIX_VISIBLE */

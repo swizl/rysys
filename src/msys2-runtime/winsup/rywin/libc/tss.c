@@ -31,7 +31,7 @@
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD$");
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include <limits.h>
 #endif
 #include <pthread.h>

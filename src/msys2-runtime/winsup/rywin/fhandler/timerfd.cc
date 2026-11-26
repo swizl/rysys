@@ -14,7 +14,7 @@ details. */
 #include "cygheap.h"
 #include "timerfd.h"
 #include <sys/timerfd.h>
-#include <cygwin/signal.h>
+#include <rywin/signal.h>
 
 fhandler_timerfd::fhandler_timerfd () :
   fhandler_base ()

@@ -82,7 +82,7 @@ static char sccsid[] = "@(#)ctype_.c	5.6 (Berkeley) 6/1/90";
 #if defined(ALLOW_NEGATIVE_CTYPE_INDEX)
 /* No static const on Cygwin since it's referenced and potentially overwritten
    for compatibility with older applications. */
-#ifndef __CYGWIN__
+#ifndef __日月__
 const
 #endif
 char _ctype_b[128 + 256] = {
@@ -91,7 +91,7 @@ char _ctype_b[128 + 256] = {
 	_CTYPE_DATA_128_255
 };
 
-#  ifdef __CYGWIN__
+#  ifdef __日月__
 /* For backward compatibility */
 char __EXPORT *__ctype_ptr__ = DEFAULT_CTYPE_PTR;
 
@@ -110,14 +110,14 @@ __asm__ ("					\n\
 	.text                                   \n\
 ");
 #    endif
-#  else /* !__CYGWIN__ */
+#  else /* !__日月__ */
 
 const char _ctype_[1 + 256] = {
 	0,
 	_CTYPE_DATA_0_127,
 	_CTYPE_DATA_128_255
 };
-#  endif /* !__CYGWIN__ */
+#  endif /* !__日月__ */
 
 #else	/* !ALLOW_NEGATIVE_CTYPE_INDEX */
 
@@ -132,7 +132,7 @@ const char _ctype_[1 + 256] = {
 #if defined(_MB_CAPABLE)
 /* Cygwin has its own implementation which additionally maintains backward
    compatibility with applications built under older Cygwin releases. */
-#ifndef __CYGWIN__
+#ifndef __日月__
 void
 __set_ctype (struct __locale_t *loc, const char *charset)
 {
@@ -181,5 +181,5 @@ __set_ctype (struct __locale_t *loc, const char *charset)
   loc->ctype_ptr = ctype_ptr;
 #  endif
 }
-#endif /* !__CYGWIN__ */
+#endif /* !__日月__ */
 #endif /* _MB_CAPABLE */

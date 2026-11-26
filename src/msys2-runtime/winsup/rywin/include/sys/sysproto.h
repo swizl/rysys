@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_SYSPROTO_H
 #define _SYS_SYSPROTO_H
 
-#include <cygwin/sysproto.h>
+#include <rywin/sysproto.h>
 
 #endif /* _SYS_SYSPROTO_H */

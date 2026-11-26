@@ -17,9 +17,9 @@ if TARGET_X86_64
 COMMON_CFLAGS+=-mcmodel=small
 endif
 
-VERSION_CFLAGS = -DMSYS2_RUNTIME_COMMIT="\"@MSYS2_RUNTIME_COMMIT@\""
-VERSION_CFLAGS += -DMSYS2_RUNTIME_COMMIT_SHORT="\"@MSYS2_RUNTIME_COMMIT_SHORT@\""
-VERSION_CFLAGS += -DMSYS2_RUNTIME_COMMIT_HEX="@MSYS2_RUNTIME_COMMIT_HEX@"
+VERSION_CFLAGS = -DRYWIN_RUNTIME_COMMIT="\"@RYWIN_RUNTIME_COMMIT@\""
+VERSION_CFLAGS += -DRYWIN_RUNTIME_COMMIT_SHORT="\"@RYWIN_RUNTIME_COMMIT_SHORT@\""
+VERSION_CFLAGS += -DRYWIN_RUNTIME_COMMIT_HEX="@RYWIN_RUNTIME_COMMIT_HEX@"
 COMMON_CFLAGS += $(VERSION_CFLAGS)
 
 AM_CFLAGS=$(cflags_common) $(COMMON_CFLAGS)
@@ -45,8 +45,8 @@ toolincludedir=$(tooldir)/include
 # Parameters used in building the msys-2.0.dll.
 
 DLL_NAME=msys-2.0.dll
-NEW_DLL_NAME=new-msys-2.0.dll
-DEF_FILE=msys.def
+NEW_DLL_NAME=new-rywin-2.0.dll
+DEF_FILE=rywin.def
 LIB_NAME=libmsys-2.0.a
 
 #
@@ -69,10 +69,10 @@ TARGET_FILES= \
 endif
 
 LIB_FILES= \
-	lib/_cygwin_crt0_common.cc \
+	lib/_rywin_crt0_common.cc \
 	lib/atexit.c \
-	lib/cygwin_attach_dll.c \
-	lib/cygwin_crt0.c \
+	lib/rywin_attach_dll.c \
+	lib/rywin_crt0.c \
 	lib/dll_entry.c \
 	lib/dll_main.cc \
 	lib/dso_handle.c \
@@ -319,7 +319,7 @@ DLL_FILES= \
 	miscfuncs.cc \
 	mktemp.cc \
 	msg.cc \
-	msys2_path_conv.cc \
+	rywin_path_conv.cc \
 	mount.cc \
 	net.cc \
 	netdb.cc \
@@ -440,8 +440,8 @@ uname_version.c: .FORCE
 	$(AM_V_GEN)cd $(srcdir) && \
 	echo "const char *uname_dev_version = \
 	\"$$(git rev-parse --git-dir >/dev/null 2>&1 && \
-	     git describe --abbrev=12 --long --match 'cygwin*' --dirty | \
-	     sed -e 's/cygwin-//')\";" \
+	     git describe --abbrev=12 --long --match 'rywin*' --dirty | \
+	     sed -e 's/rywin-//')\";" \
 	     > $(abs_builddir)/uname_version-pre.c && \
 	if [ -f $(abs_builddir)/uname_version.c ] && \
 	   cmp $(abs_builddir)/uname_version.c \
@@ -453,7 +453,7 @@ uname_version.c: .FORCE
 
 # mkvers.sh creates version.cc in the first place, winver.o always
 # second, so version.cc is always older than winver.o
-version.cc: scripts/mkvers.sh include/cygwin/version.h winver.rc $(src_files)
+version.cc: scripts/mkvers.sh include/rywin/version.h winver.rc $(src_files)
 	@echo "Making version.cc and winver.o";\
 	export CC="$(CC)";\
 	/bin/sh $(word 1,$^) $(word 2,$^) $(word 3,$^) $(WINDRES) $(CFLAGS) $(VERSION_CFLAGS)
@@ -570,12 +570,12 @@ noinst_LIBRARIES = \
 toollib_LIBRARIES = \
 	libgmon.a
 
-CYGWIN_START=crt0.o
+RYWIN_START=crt0.o
 GMON_START=gcrt0.o
 INSTOBJS=automode.o binmode.o textmode.o textreadmode.o
 
 toollib_DATA = \
-	$(CYGWIN_START) \
+	$(RYWIN_START) \
 	$(GMON_START) \
 	$(INSTOBJS) \
 	$(LIB_NAME) \
@@ -600,7 +600,7 @@ $(LIBSERVER):
 # msys-2.0.dll and attempt to use it instead of the old one).
 
 # linker script
-LDSCRIPT=cygwin.sc
+LDSCRIPT=rywin.sc
 $(LDSCRIPT): $(LDSCRIPT).in
 	$(AM_V_GEN)$(CC) -E - -P < $^ -o $@
 
@@ -613,22 +613,22 @@ $(NEW_DLL_NAME): $(LDSCRIPT) libdll.a $(VERSION_OFILES) $(LIBSERVER)\
 	-Wl,--gc-sections -nostdlib -Wl,-T$(LDSCRIPT) \
 	-Wl,--dynamicbase -static \
 	$${SOURCE_DATE_EPOCH:+-Wl,--no-insert-timestamp} \
-	-Wl,--heap=0 -Wl,--out-implib,msysdll.a -shared -o $@ \
+	-Wl,--heap=0 -Wl,--out-implib,rywindll.a -shared -o $@ \
 	-e @DLL_ENTRY@ $(DEF_FILE) \
 	-Wl,-whole-archive libdll.a -Wl,-no-whole-archive \
 	$(VERSION_OFILES) \
 	$(LIBSERVER) \
 	$(newlib_build)/libm.a \
 	$(newlib_build)/libc.a \
-	-lgcc -lkernel32 -lntdll -Wl,-Map,msys.map
+	-lgcc -lkernel32 -lntdll -Wl,-Map,rywin.map
 	@$(MKDIR_P) ${target_builddir}/winsup/testsuite/testinst/usr/bin/
 	$(AM_V_at)$(INSTALL_PROGRAM) $(NEW_DLL_NAME) ${target_builddir}/winsup/testsuite/testinst/usr/bin/$(DLL_NAME)
 
 # msys-2.0 import library
 toolopts=--cpu=@target_cpu@ --ar=@AR@ --as=@AS@ --nm=@NM@ --objcopy=@OBJCOPY@
 
-$(DEF_FILE): scripts/gendef cygwin.din
-	$(AM_V_GEN)$(srcdir)/scripts/gendef --cpu=@target_cpu@ --output-def=$(DEF_FILE) $(srcdir)/cygwin.din
+$(DEF_FILE): scripts/gendef rywin.din
+	$(AM_V_GEN)$(srcdir)/scripts/gendef --cpu=@target_cpu@ --output-def=$(DEF_FILE) $(srcdir)/rywin.din
 
 sigfe.s: $(DEF_FILE) tlsoffsets
 	@[ -s $@ ] || \
@@ -637,7 +637,7 @@ sigfe.s: $(DEF_FILE) tlsoffsets
 
 LIBCOS=$(addsuffix .o,$(basename $(LIB_FILES)))
 $(LIB_NAME): $(DEF_FILE) $(LIBCOS) | $(NEW_DLL_NAME)
-	$(AM_V_GEN)$(srcdir)/scripts/mkimport $(toolopts) $(NEW_FUNCTIONS) $@ msysdll.a $(wordlist 2,99,$^)
+	$(AM_V_GEN)$(srcdir)/scripts/mkimport $(toolopts) $(NEW_FUNCTIONS) $@ rywindll.a $(wordlist 2,99,$^)
 
 # sublibs
 # import libraries for some subset of symbols indicated by given objects
@@ -694,7 +694,7 @@ all-local: $(LIB_NAME) $(SUBLIBS)
 clean-local:
 	-rm -f $(BUILT_SOURCES)
 	-rm -f $(DEF_FILE) sigfe.s
-	-rm -f cygwin.sc msysdll.a msys.map
+	-rm -f rywin.sc rywindll.a rywin.map
 	-rm -f $(NEW_DLL_NAME)
 	-rm -f $(LIB_NAME) $(SUBLIBS)
 	-rm -f version.cc
@@ -728,8 +728,8 @@ install-headers:
 	done ;
 
 install-ldif:
-	@$(MKDIR_P) $(DESTDIR)$(datarootdir)/cygwin
-	$(INSTALL_DATA) $(srcdir)/cygwin.ldif $(DESTDIR)$(datarootdir)/cygwin
+	@$(MKDIR_P) $(DESTDIR)$(datarootdir)/rywin
+	$(INSTALL_DATA) $(srcdir)/rywin.ldif $(DESTDIR)$(datarootdir)/rywin
 
 #
 # uninstall
@@ -750,7 +750,7 @@ uninstall-headers:
 	done ;
 
 uninstall-ldif:
-	rm -f $(DESTDIR)$(datarootdir)/cygwin/cygwin.ldif
+	rm -f $(DESTDIR)$(datarootdir)/rywin/rywin.ldif
 
 ctags: CTAGS
 tags:  CTAGS

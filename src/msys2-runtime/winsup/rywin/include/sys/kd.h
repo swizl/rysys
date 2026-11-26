@@ -13,6 +13,6 @@ details. */
 #ifndef _SYS_KD_H
 #define _SYS_KD_H
 
-#include <cygwin/kd.h>
+#include <rywin/kd.h>
 
 #endif /* _SYS_KD_H */

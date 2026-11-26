@@ -26,7 +26,7 @@ details. */
 #define SECURITY_WIN32
 #include <secext.h>
 #include "cygserver_setpwd.h"
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 /* OpenBSD 2.0 and later. */
 extern "C"

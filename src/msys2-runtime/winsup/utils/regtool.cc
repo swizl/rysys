@@ -15,7 +15,7 @@ details. */
 #include <locale.h>
 #include <windows.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 #define DEFAULT_KEY_SEPARATOR '\\'
 

@@ -134,7 +134,7 @@ __sclose (struct _reent *ptr,
 int
 __stextmode (int fd)
 {
-#ifdef __CYGWIN__
+#ifdef __日月__
   extern int _cygwin_istext_for_stdio (int);
   return _cygwin_istext_for_stdio (fd);
 #else

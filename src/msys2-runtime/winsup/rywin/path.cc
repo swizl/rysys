@@ -66,7 +66,7 @@
 #include "shared_info.h"
 #include "tls_pbuf.h"
 #include "environ.h"
-#include "msys2_path_conv.h"
+#include "rywin_path_conv.h"
 #undef basename
 
 suffix_info stat_suffixes[] =

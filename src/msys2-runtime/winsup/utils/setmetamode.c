@@ -14,8 +14,8 @@ details. */
 #include <string.h>
 #include <getopt.h>
 #include <sys/ioctl.h>
-#include <cygwin/kd.h>
-#include <cygwin/version.h>
+#include <rywin/kd.h>
+#include <rywin/version.h>
 
 static void __attribute__ ((__noreturn__))
 usage (FILE *stream)

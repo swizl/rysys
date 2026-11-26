@@ -14,7 +14,7 @@ details. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <windows.h>
 #define PSAPI_VERSION 1
 #include <psapi.h>

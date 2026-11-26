@@ -9,8 +9,8 @@ details. */
 #include "winsup.h"
 #include <stdlib.h>
 #include <sys/param.h>
-#include <cygwin/acl.h>
-#include <cygwin/kd.h>
+#include <rywin/acl.h>
+#include <rywin/kd.h>
 #include "cygerrno.h"
 #include "security.h"
 #include "path.h"

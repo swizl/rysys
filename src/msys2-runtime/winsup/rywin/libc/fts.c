@@ -38,7 +38,7 @@ static char sccsid[] = "@(#)fts.c	8.6 (Berkeley) 8/14/94";
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD: src/lib/libc/gen/fts.c,v 1.39 2013/02/11 02:00:16 svnexp Exp $");
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 #include "namespace.h"
 #endif
 #include <sys/param.h>
@@ -52,7 +52,7 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/fts.c,v 1.39 2013/02/11 02:00:16 svnexp Exp
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include "winsup.h"
 #include <sys/statfs.h>
 #define _open open
@@ -111,7 +111,7 @@ struct _fts_private {
  * links and directories this way, so we must punt for others.
  */
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 static const char *ufslike_filesystems[] = {
 	"ufs",
 	"zfs",
@@ -750,7 +750,7 @@ fts_build(FTS *sp, int type)
 	/* Read the directory, attaching each entry to the `link' pointer. */
 	doadjust = 0;
 	for (head = tail = NULL, nitems = 0; dirp && (dp = readdir(dirp));) {
-#ifdef __CYGWIN__
+#ifdef __日月__
 		dnamlen = strlen (dp->d_name);
 #else
 		dnamlen = dp->d_namlen;
@@ -1163,7 +1163,7 @@ static int
 fts_ufslinks(FTS *sp, const FTSENT *ent)
 {
 	struct _fts_private *priv;
-#ifndef __CYGWIN__
+#ifndef __日月__
 	const char **cpp;
 #endif
 
@@ -1177,7 +1177,7 @@ fts_ufslinks(FTS *sp, const FTSENT *ent)
 	if (priv->ftsp_dev != ent->fts_dev) {
 		if (statfs(ent->fts_path, &priv->ftsp_statfs) != -1) {
 			priv->ftsp_dev = ent->fts_dev;
-#ifdef __CYGWIN__
+#ifdef __日月__
 			/* The link count is reliable in Cygwin's directory
 			   stat structures, unless the link count is 1.
 			   This indicates a filesystem on which Cygwin

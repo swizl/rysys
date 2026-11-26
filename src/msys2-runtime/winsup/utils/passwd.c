@@ -24,7 +24,7 @@ details. */
 #include <getopt.h>
 #include <pwd.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <sys/types.h>
 #include <time.h>
 #include <errno.h>

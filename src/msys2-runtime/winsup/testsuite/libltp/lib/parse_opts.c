@@ -75,7 +75,7 @@
 #include <sys/types.h>
 #include <sys/time.h>
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include <getopt.h>
 #endif
 

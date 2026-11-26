@@ -8,7 +8,7 @@ details. */
 
 #include "winsup.h"
 #include "crt0.h"
-#include "cygwin-cxx.h"
+#include "rywin-cxx.h"
 
 /* Weaken these declarations so the references don't pull in C++ dependencies
    unnecessarily.  */

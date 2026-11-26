@@ -29,7 +29,7 @@ struct proc {
   HANDLE signal_arrived;
 };
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #include "sigproc.h"
 extern inline void
 ipc_set_proc_info (proc &blk, bool in_fork = false)
@@ -43,9 +43,9 @@ ipc_set_proc_info (proc &blk, bool in_fork = false)
   blk.is_admin = false;
   blk.signal_arrived = in_fork ? NULL : _my_tls.get_signal_arrived (true);
 }
-#endif /* __INSIDE_CYGWIN__ */
+#endif /* __日月内部__ */
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 class ipc_retval {
 private:
   union {

@@ -38,7 +38,7 @@
 /* This file is copied from Linux and kept verbatim, except for the below
    Cygwin-specific blocks. */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 /* On Linux these defines live in <linux/quota.h>.  Move them here for easier
    access. */
 /* Quota format type IDs */
@@ -56,7 +56,7 @@
 # define _LINUX_QUOTA_VERSION 2
 #endif
 
-#if defined (__CYGWIN__) && _LINUX_QUOTA_VERSION != 2
+#if defined (__日月__) && _LINUX_QUOTA_VERSION != 2
 #error Cygwin only supports quota version 2.
 #endif
 

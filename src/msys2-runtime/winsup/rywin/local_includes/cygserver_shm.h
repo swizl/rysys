@@ -14,12 +14,12 @@ details. */
 #ifndef _KERNEL
 #define _KERNEL 1
 #endif
-#include <cygwin/shm.h>
+#include <rywin/shm.h>
 
 #include "cygserver.h"
 #include "cygserver_ipc.h"
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 class transport_layer_base;
 class process_cache;
 #endif
@@ -61,14 +61,14 @@ private:
     } out;
   } _parameters;
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
   client_request_shm ();
   virtual void serve (transport_layer_base *, process_cache *);
 #endif
 
 public:
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
   client_request_shm (int, const void *, int);		// shmat
   client_request_shm (int, int, struct shmid_ds *);	// shmctl
   client_request_shm (const void *);			// shmdt
@@ -81,7 +81,7 @@ public:
   vm_object_t objval () const { return _parameters.out.obj; }
 };
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 void shminit ();
 int shmunload ();
 void shmexit_myhook (struct vmspace *vm);

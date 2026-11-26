@@ -58,7 +58,7 @@ struct passwd {
 struct passwd	*getpwuid (uid_t);
 struct passwd	*getpwnam (const char *);
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 #if __MISC_VISIBLE || __POSIX_VISIBLE
 int 		 getpwnam_r (const char *, struct passwd *,
 			char *, size_t , struct passwd **);
@@ -75,7 +75,7 @@ void		 endpwent (void);
 #if __BSD_VISIBLE
 int		 setpassent (int);
 #endif
-#endif /*!__INSIDE_CYGWIN__*/
+#endif /*!__日月内部__*/
 
 #ifdef __cplusplus
 }

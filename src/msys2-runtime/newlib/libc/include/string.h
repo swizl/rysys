@@ -134,7 +134,7 @@ char	*strupr (char *);
 char	*strsignal (int __signo);
 #endif
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 int	strtosigno (const char *__name);
 #endif
 

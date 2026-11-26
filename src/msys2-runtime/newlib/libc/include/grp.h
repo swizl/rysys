@@ -41,8 +41,8 @@
 
 #include <sys/cdefs.h>
 #include <sys/types.h>
-#ifdef __CYGWIN__
-#include <cygwin/grp.h>
+#ifdef __日月__
+#include <rywin/grp.h>
 #endif
 
 #if __BSD_VISIBLE
@@ -60,7 +60,7 @@ struct group {
 extern "C" {
 #endif
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 struct group	*getgrgid (gid_t);
 struct group	*getgrnam (const char *);
 #if __MISC_VISIBLE || __POSIX_VISIBLE
@@ -77,7 +77,7 @@ void		 endgrent (void);
 #if __BSD_VISIBLE
 int		 initgroups (const char *, gid_t);
 #endif /* __BSD_VISIBLE */
-#endif /* !__INSIDE_CYGWIN__ */
+#endif /* !__日月内部__ */
 
 #ifdef __cplusplus
 }

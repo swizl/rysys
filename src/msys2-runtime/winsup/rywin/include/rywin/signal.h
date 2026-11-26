@@ -143,7 +143,7 @@ struct _sigcommune
 };
 
 #define __SI_PAD_SIZE 32
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 # ifndef max
 #   define max(a,b) (((a) > (b)) ? (a) : (b))
 # endif /*max*/
@@ -153,7 +153,7 @@ struct _sigcommune
    aligning the elements to the end to avoid conflicts with other struct
    members. */
 # define __SI_CYG_PAD (__SI_PAD_SIZE - __uint32_size (void *))
-#endif /*__INSIDE_CYGWIN__*/
+#endif /*__日月内部__*/
 
 typedef struct
 {
@@ -191,14 +191,14 @@ typedef struct
     void *si_addr;			/* faulting address for core dumping
 					   signals */
     /* Cygwin internal fields */
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
     __extension__ struct
     {
       __uint32_t __pad2[__SI_CYG_PAD];	/* Locate at end of struct */
       void *si_cyg;			/* pointer to block containing
 					   cygwin-special info */
     };
-#endif /*__INSIDE_CYGWIN__*/
+#endif /*__日月内部__*/
   };
 } siginfo_t;
 
@@ -417,7 +417,7 @@ int sigqueue(pid_t, int, const union sigval);
 #if __BSD_VISIBLE || __XSI_VISIBLE >= 4 || __POSIX_VISIBLE >= 200809
 int siginterrupt (int, int);
 #endif
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 extern const char *sys_sigabbrev[];
 extern const char *sys_siglist[];
 #elif __BSD_VISIBLE

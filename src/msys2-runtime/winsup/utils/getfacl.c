@@ -17,7 +17,7 @@ details. */
 #include <sys/acl.h>
 #include <acl/libacl.h>
 #include <sys/stat.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <string.h>
 #include <errno.h>
 

@@ -9,7 +9,7 @@ details. */
 #ifndef _NETINET_IN_H
 #define _NETINET_IN_H
 
-#include <cygwin/in.h>
+#include <rywin/in.h>
 
 #ifdef __cplusplus
 extern "C"

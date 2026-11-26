@@ -28,7 +28,7 @@
  * $FreeBSD$
  */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include <errno.h>
 #endif
 
@@ -122,7 +122,7 @@ thrd_join(thrd_t thr, int *res)
 int
 thrd_sleep(const struct timespec *duration, struct timespec *remaining)
 {
-#ifdef __CYGWIN__
+#ifdef __日月__
 	/* Return value per POSIX:
 	    0 on successful sleep,
 	   -1 if a signal occurred,

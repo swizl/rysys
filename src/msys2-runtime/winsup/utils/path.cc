@@ -20,8 +20,8 @@ details. */
 #include <malloc.h>
 #include <wchar.h>
 #include "path.h"
-#include <cygwin/version.h>
-#include <cygwin/bits.h>
+#include <rywin/version.h>
+#include <rywin/bits.h>
 #include <sys/mount.h>
 #define _NOMNTENT_MACROS
 #include <mntent.h>

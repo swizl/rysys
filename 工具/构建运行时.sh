@@ -17,10 +17,10 @@ NINJA_BIN="C:/tools/msys64/tmp/rysys-tools/构建.exe"
 
 echo "=== 配置（cmake）===" >> "$LOG"
 "$CMAKE_BIN" -G Ninja \
-  -S "$SRC/winsup/cygwin" \
+  -S "$SRC/winsup/rywin" \
   -B "$BUILD" \
   -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" \
-  -DCMAKE_TOOLCHAIN_FILE="$SRC/winsup/cygwin/配置/工具链-clang-cygwin.cmake" \
+  -DCMAKE_TOOLCHAIN_FILE="$SRC/winsup/rywin/配置/工具链-clang-rywin.cmake" \
   >> "$LOG" 2>&1 || { echo "CONFIGURE_FAIL" >> "$LOG"; exit 2; }
 echo "=== CONFIGURE_OK ===" >> "$LOG"
 

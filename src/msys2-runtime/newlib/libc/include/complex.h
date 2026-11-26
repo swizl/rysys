@@ -153,7 +153,7 @@ long double creall(long double complex);
 #if __GNU_VISIBLE
 double complex clog10(double complex);
 float complex clog10f(float complex);
-# if defined(__CYGWIN__)
+# if defined(__日月__)
 long double complex clog10l(long double complex);
 # endif
 #endif

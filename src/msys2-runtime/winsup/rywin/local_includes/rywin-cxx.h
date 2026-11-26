@@ -1,4 +1,4 @@
-/* cygwin-cxx.h
+/* rywin-cxx.h
 
 This file is part of Cygwin.
 

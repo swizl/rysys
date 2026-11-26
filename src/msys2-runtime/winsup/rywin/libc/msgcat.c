@@ -36,7 +36,7 @@ __FBSDID("$FreeBSD$");
 
 #define _NLS_PRIVATE
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 #include "namespace.h"
 #endif
 #include <sys/types.h>
@@ -55,7 +55,7 @@ __FBSDID("$FreeBSD$");
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#ifndef __CYGWIN__
+#ifndef __日月__
 #include "un-namespace.h"
 
 #include "../locale/xlocale_private.h"
@@ -147,7 +147,7 @@ catopen(const char *name, int type)
 		lang = NULL;
 	else {
 		if (type == NL_CAT_LOCALE)
-#ifdef __CYGWIN__
+#ifdef __日月__
 			lang = __get_current_locale()->categories[LC_MESSAGES];
 #else
 			lang = querylocale(LC_MESSAGES_MASK, __get_locale());

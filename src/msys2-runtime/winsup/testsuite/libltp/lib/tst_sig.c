@@ -150,7 +150,7 @@ tst_sig(int fork_flag, void (*handler)(int), void (*cleanup)())
 #ifdef SIGPTRESCHED
                 case SIGPTRESCHED:
 #endif /* SIGPTRESCHED */
-#ifdef __CYGWIN__
+#ifdef __日月__
 		case SIGILL:
 		case SIGTRAP:
 		case SIGABRT:

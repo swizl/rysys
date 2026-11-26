@@ -163,14 +163,14 @@ int fedisableexcept (int __excepts);
 int fegetexcept (void);
 #endif /* __GNU_VISIBLE */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 
 #if __MISC_VISIBLE
 int fegetprec (void);
 int fesetprec (int __prec);
 #endif
 
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 
 #ifdef __cplusplus
 }

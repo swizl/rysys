@@ -27,7 +27,7 @@ create_server_transport ()
   return new transport_layer_pipes;
 }
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
 
 bool
 transport_layer_base::impersonate_client ()
@@ -41,7 +41,7 @@ transport_layer_base::revert_to_self ()
   return true;
 }
 
-#endif /* !__INSIDE_CYGWIN__ */
+#endif /* !__日月内部__ */
 
 transport_layer_base::~transport_layer_base ()
 {}

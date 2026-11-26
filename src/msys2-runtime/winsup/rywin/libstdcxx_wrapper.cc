@@ -33,7 +33,7 @@ extern void operator delete[] (void *, const std::nothrow_t &) noexcept (true)
 			__asm__ ("__wrap__ZdaPvRKSt9nothrow_t");
 
 #include "winsup.h"
-#include "cygwin-cxx.h"
+#include "rywin-cxx.h"
 #include "perprocess.h"
 
 extern void *

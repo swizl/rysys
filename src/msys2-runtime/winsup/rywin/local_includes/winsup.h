@@ -8,7 +8,7 @@ details. */
 
 #include "config.h"
 
-#define __INSIDE_CYGWIN__
+#define __日月内部__
 
 /* Use "static NO_COPY_RO" instead of "static const", if the datastructure
    should be R/O, but without the "const" qualifier.  Typically this is only

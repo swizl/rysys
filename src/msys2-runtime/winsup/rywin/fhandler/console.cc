@@ -14,7 +14,7 @@ details. */
 #include <ctype.h>
 #include <sys/param.h>
 #include <sys/cygwin.h>
-#include <cygwin/kd.h>
+#include <rywin/kd.h>
 #include <unistd.h>
 #include "cygerrno.h"
 #include "security.h"

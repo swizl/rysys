@@ -30,7 +30,7 @@
  *
  */
 
-#define __INSIDE_CYGWIN__
+#define __日月内部__
 #define _GNU_SOURCE
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD$");
@@ -45,7 +45,7 @@ __FBSDID("$FreeBSD$");
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#ifndef __CYGWIN__
+#ifndef __日月__
 #include "xlocale_private.h"
 #else
 #include "../locale/setlocale.h"

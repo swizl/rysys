@@ -21,7 +21,7 @@
 #include <ctype.h>
 #include <windows.h>
 #include <getopt.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 static char *prog_name;
 

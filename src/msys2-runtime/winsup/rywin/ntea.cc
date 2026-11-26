@@ -17,7 +17,7 @@ details. */
 #include "tls_pbuf.h"
 #include <stdlib.h>
 #include <attr/xattr.h>
-#include <cygwin/limits.h>
+#include <rywin/limits.h>
 
 /* On storage the `user.` prefix is not included but the terminating null byte
    is needed.*/

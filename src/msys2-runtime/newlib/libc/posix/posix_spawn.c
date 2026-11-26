@@ -280,7 +280,7 @@ process_file_actions(const posix_spawn_file_actions_t fa)
 	return (0);
 }
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 /* Cygwin's vfork does not follow BSD vfork semantics.  Rather it's equivalent
    to fork.  While that's POSIX compliant, the below FreeBSD implementation
    relying on BSD vfork semantics doesn't work as expected on Cygwin.  The

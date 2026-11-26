@@ -71,7 +71,7 @@ const struct lc_monetary_T _C_monetary_locale = {
 #endif
 };
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 static struct lc_monetary_T _monetary_locale;
 static int	_monetary_using_locale;
 static char	*_monetary_locale_buf;
@@ -93,7 +93,7 @@ __monetary_load_locale (struct __locale_t *locale, const char *name ,
   struct lc_monetary_T mo;
   char *bufp = NULL;
 
-#ifdef __CYGWIN__
+#ifdef __日月__
   extern int __set_lc_monetary_from_win (const char *,
 					 const struct lc_monetary_T *,
 					 struct lc_monetary_T *, char **,

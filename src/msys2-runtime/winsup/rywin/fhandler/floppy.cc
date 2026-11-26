@@ -12,9 +12,9 @@ details. */
 #include <unistd.h>
 #include <sys/param.h>
 #include <winioctl.h>
-#include <cygwin/rdevio.h>
-#include <cygwin/hdreg.h>
-#include <cygwin/fs.h>
+#include <rywin/rdevio.h>
+#include <rywin/hdreg.h>
+#include <rywin/fs.h>
 #include "cygerrno.h"
 #include "security.h"
 #include "path.h"

@@ -29,7 +29,7 @@ extern "C" void __set_ENOMEM ();
 # define MALLOC_FAILURE_ACTION	__set_ENOMEM ()
 # define USE_DL_PREFIX 1
 
-#elif defined (__INSIDE_CYGWIN__)
+#elif defined (__日月内部__)
 
 # define __malloc_lock() AcquireSRWLockExclusive (&mallock)
 # define __malloc_unlock() ReleaseSRWLockExclusive (&mallock)

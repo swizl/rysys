@@ -27,7 +27,7 @@ details. */
 #include <assert.h>
 #include "ntdll.h"
 
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include "cygerrno.h"
 #include "perprocess.h"
 #include "security.h"
@@ -43,7 +43,7 @@ details. */
 #include "tls_pbuf.h"
 #include "sync.h"
 #include "child_info.h"
-#include <cygwin/fs.h>  /* needed for RENAME_NOREPLACE */
+#include <rywin/fs.h>  /* needed for RENAME_NOREPLACE */
 #include <sys/reent.h>  /* needed for _fwalk_sglue() declaration */
 
 static int mknod_worker (path_conv &, mode_t, _major_t, _minor_t);

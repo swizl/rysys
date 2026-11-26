@@ -172,7 +172,7 @@ static struct _nl_item_t
 char *nl_langinfo_l (nl_item item, struct __locale_t *locale)
 {
    char *ret, *cs;
-#ifndef __CYGWIN__
+#ifndef __日月__
    char *s;
 #endif
    static char *csym = NULL;
@@ -193,13 +193,13 @@ char *nl_langinfo_l (nl_item item, struct __locale_t *locale)
 	case _NL_MONETARY_CODESET:
 		ret = (char *) __get_monetary_locale (locale)->codeset;
 		goto do_codeset;
-#ifdef __CYGWIN__
+#ifdef __日月__
 	case _NL_COLLATE_CODESET:
 		{
 		  ret = (char *) __get_collate_locale (locale)->codeset;
 		  goto do_codeset;
 		}
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 #endif /* __HAVE_LOCALE_INFO_EXTENDED__ */
 #endif /* __HAVE_LOCALE_INFO__ */
 	case CODESET:
@@ -207,7 +207,7 @@ char *nl_langinfo_l (nl_item item, struct __locale_t *locale)
 		ret = (char *) __locale_charset (locale);
 #endif
 do_codeset:
-#ifdef __CYGWIN__
+#ifdef __日月__
 		/* Convert charset to Linux compatible codeset string. */
 		if (ret[0] == 'A'/*SCII*/)
 		  ret = "ANSI_X3.4-1968";
@@ -251,7 +251,7 @@ do_codeset:
 		  }
 #elif !defined (_MB_CAPABLE)
 		ret = "US-ASCII";
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 		break;
 	case D_T_FMT:
 		ret = (char *) __get_time_locale (locale)->c_fmt;

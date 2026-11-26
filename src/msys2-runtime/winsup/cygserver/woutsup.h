@@ -8,7 +8,7 @@ details. */
 
 #define _MT_SAFE 1
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #error "woutsup.h is not for code being compiled inside the dll"
 #endif
 

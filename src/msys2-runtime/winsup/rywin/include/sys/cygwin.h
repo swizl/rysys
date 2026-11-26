@@ -344,7 +344,7 @@ struct per_process
   void *pseudo_reloc_end;
   void *image_base;
 
-#if defined (__INSIDE_CYGWIN__) && defined (__cplusplus)
+#if defined (__日月内部__) && defined (__cplusplus)
   MTinterface *threadinterface;
 #else
   void *threadinterface;
@@ -366,7 +366,7 @@ extern void cygwin_premain1 (int, char **, struct per_process *);
 extern void cygwin_premain2 (int, char **, struct per_process *);
 extern void cygwin_premain3 (int, char **, struct per_process *);
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include <sys/resource.h>
 
 #define TTY_CONSOLE	0x40000000
@@ -410,7 +410,7 @@ struct external_pinfo
   /* Only available if version >= EXTERNAL_PINFO_VERSION_32_LP */
   char *progname_long;
 };
-#endif /*__CYGWIN__*/
+#endif /*__日月__*/
 #endif /*WINVER*/
 
 #ifdef __cplusplus

@@ -11,8 +11,8 @@ details. */
 
 #include "tty.h"
 #include "mqueue_types.h"
-#include <cygwin/_socketflags.h>
-#include <cygwin/_ucred.h>
+#include <rywin/_socketflags.h>
+#include <rywin/_ucred.h>
 #include <sys/un.h>
 #include <sys/param.h>
 

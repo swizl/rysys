@@ -60,7 +60,7 @@ extern void mcount(void);
 #ifdef __MINGW32__
 #include <_bsd_types.h>
 #endif /* __MINGW32__*/
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include <winsup.h>
 #endif
 

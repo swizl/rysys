@@ -23,7 +23,7 @@ extern "C" {
 #define	_FNONBLOCK	0x4000	/* non blocking I/O (POSIX style) */
 #define	_FNDELAY	_FNONBLOCK	/* non blocking I/O (4.2 style) */
 #define	_FNOCTTY	0x8000	/* don't assign a ctty on this open */
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 #define	_FBINARY	0x10000
 #define	_FTEXT		0x20000
 #endif
@@ -32,7 +32,7 @@ extern "C" {
 #define	_FNOFOLLOW	0x100000
 #define	_FDIRECTORY	0x200000
 #define	_FEXECSRCH	0x400000
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 #define	_FTMPFILE	0x800000
 #define	_FNOATIME	0x1000000
 #define	_FPATH		0x2000000
@@ -74,7 +74,7 @@ extern "C" {
 #define O_DSYNC         _FSYNC
 #define O_RSYNC         _FSYNC
 
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 #define O_BINARY	_FBINARY
 #define O_TEXT		_FTEXT
 
@@ -183,7 +183,7 @@ extern "C" {
 
 /*#include <sys/stdtypes.h>*/
 
-#ifndef __CYGWIN__
+#ifndef __日月__
 /* file segment locking set data type - information passed to system by user */
 struct flock {
 	short	l_type;		/* F_RDLCK, F_WRLCK, or F_UNLCK */
@@ -193,7 +193,7 @@ struct flock {
 	short	l_pid;		/* returned with F_GETLK */
 	short	l_xxx;		/* reserved for future use */
 };
-#endif /* __CYGWIN__ */
+#endif /* __日月__ */
 
 #if __MISC_VISIBLE
 /* extended file segment locking set data type */

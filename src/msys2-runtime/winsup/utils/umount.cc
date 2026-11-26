@@ -13,7 +13,7 @@ details. */
 #include <stdlib.h>
 #include <errno.h>
 #include <getopt.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 static void remove_all_user_mounts ();
 

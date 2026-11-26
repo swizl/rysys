@@ -18,7 +18,7 @@ details. */
 #include "heap.h"
 #include "shared_info_magic.h"
 #include "registry.h"
-#include "cygwin_version.h"
+#include "rywin_version.h"
 #include "memory_layout.h"
 #include "spinlock.h"
 #include <alloca.h>

@@ -11,6 +11,6 @@ details. */
 #ifndef _SYS_IPC_H
 #define _SYS_IPC_H
 
-#include <cygwin/ipc.h>
+#include <rywin/ipc.h>
 
 #endif /* _SYS_IPC_H */

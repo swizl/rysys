@@ -1,4 +1,4 @@
-/* cygwin_version.h: shared info for cygwin
+/* rywin_version.h: shared info for rywin
 
 This file is part of Cygwin.
 
@@ -6,7 +6,7 @@ This software is a copyrighted work licensed under the terms of the
 Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 extern "C" {
 /* This is for programs that want to access the shared data. */

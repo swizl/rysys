@@ -12,7 +12,7 @@ extern __FILE __sf[3] _ATTRIBUTE ((weak));
 #endif
 
 struct _reent __ATTRIBUTE_IMPURE_DATA__ _impure_data = _REENT_INIT (_impure_data);
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern struct _reent reent_data __attribute__ ((alias("_impure_data")));
 #endif
 struct _reent *__ATTRIBUTE_IMPURE_PTR__ _impure_ptr = &_impure_data;

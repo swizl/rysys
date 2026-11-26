@@ -18,8 +18,8 @@ details. */
 #include <dirent.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
-#include <cygwin/fs.h>
-#include <cygwin/version.h>
+#include <rywin/fs.h>
+#include <rywin/version.h>
 
 int Ropt, Vopt, fopt;
 uint64_t add, del, set;

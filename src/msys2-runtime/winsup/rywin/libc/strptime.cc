@@ -29,7 +29,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include "winsup.h"
 #endif
 
@@ -38,7 +38,7 @@
 __RCSID("$NetBSD: strptime.c,v 1.28 2008/04/28 20:23:01 martin Exp $");
 #endif
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 #include "../locale/setlocale.h"
 #else
 #include "namespace.h"

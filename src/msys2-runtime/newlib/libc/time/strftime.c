@@ -1143,7 +1143,7 @@ recurse:
 		    tzset_called = 1;
 		  }
 
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 		/* Cygwin must check if the application has been built with or
 		   without the extra tm members for backward compatibility, and
 		   then use either that or the old method fetching from tzinfo.
@@ -1386,7 +1386,7 @@ recurse:
 		  tzset_called = 1;
 		}
 
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 	      /* Cygwin must check if the application has been built with or
 		 without the extra tm members for backward compatibility, and
 		 then use either that or the old method fetching from tzinfo.
@@ -1422,7 +1422,7 @@ recurse:
 		  _tzset_unlocked ();
 		  tzset_called = 1;
 		}
-#if defined (__CYGWIN__)
+#if defined (__日月__)
 	      /* See above. */
 	      extern const char *__cygwin_gettzname (const struct tm *tmp);
 	      tznam = __cygwin_gettzname (tim_p);

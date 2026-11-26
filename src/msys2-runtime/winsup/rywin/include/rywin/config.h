@@ -30,7 +30,7 @@ extern "C" {
    right at the beginning of struct cygtls and always has to be. */
 #define __CYGTLS_PADSIZE__ 12800	/* Must be 16-byte aligned */
 
-#if defined (_LIBC) || (defined (__INSIDE_CYGWIN__) && !defined (__cplusplus))
+#if defined (_LIBC) || (defined (__日月内部__) && !defined (__cplusplus))
 
 __attribute__((__gnu_inline__))
 extern inline struct _reent *__getreent (void)
@@ -43,7 +43,7 @@ extern inline struct _reent *__getreent (void)
 #endif
   return (struct _reent *) (ret - __CYGTLS_PADSIZE__);
 }
-#endif /* _LIBC || __INSIDE_CYGWIN__ */
+#endif /* _LIBC || __日月内部__ */
 
 #define _SYMSTR(x)	#x
 
@@ -66,7 +66,7 @@ extern inline struct _reent *__getreent (void)
 #define _USE_LONG_TIME_T 1
 #define _REENT_BACKWARD_BINARY_COMPAT 1
 
-#if defined(__INSIDE_CYGWIN__) || defined(_LIBC)
+#if defined(__日月内部__) || defined(_LIBC)
 #define __EXPORT __declspec(dllexport)
 #define __IMPORT
 #else

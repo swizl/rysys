@@ -14,7 +14,7 @@ details. */
 #include <locale.h>
 #include <assert.h>
 #include <sys/param.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include "pinfo.h"
 #include "perprocess.h"
 #include "path.h"

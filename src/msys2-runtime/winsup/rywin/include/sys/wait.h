@@ -11,7 +11,7 @@ details. */
 
 #include <sys/types.h>
 #include <sys/resource.h>
-#include <cygwin/wait.h>
+#include <rywin/wait.h>
 
 #ifdef __cplusplus
 extern "C" {

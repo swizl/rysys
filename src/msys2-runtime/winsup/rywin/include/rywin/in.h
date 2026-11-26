@@ -271,7 +271,7 @@ struct sockaddr_in
 #endif
 
 #ifdef AF_INET6
-#include <cygwin/in6.h>
+#include <rywin/in6.h>
 #endif
 #endif
 

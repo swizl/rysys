@@ -12,7 +12,7 @@ details. */
 #include <wchar.h>
 #include <locale.h>
 #include <getopt.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <windows.h>
 
 /* The auto-generated tzmap.h contains the mapping table from Windows timezone

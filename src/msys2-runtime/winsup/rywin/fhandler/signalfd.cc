@@ -13,7 +13,7 @@ details. */
 #include "dtable.h"
 #include "cygheap.h"
 #include "sigproc.h"
-#include <cygwin/signal.h>
+#include <rywin/signal.h>
 #include <sys/signalfd.h>
 
 fhandler_signalfd::fhandler_signalfd () :

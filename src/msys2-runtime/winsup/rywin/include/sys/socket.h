@@ -10,7 +10,7 @@ details. */
 #define _SYS_SOCKET_H
 
 #include <features.h>
-#include <cygwin/socket.h>
+#include <rywin/socket.h>
 
 #ifdef __cplusplus
 extern "C"

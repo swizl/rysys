@@ -58,7 +58,7 @@ __FBSDID("$FreeBSD$");
 #include <wctype.h>
 
 /* We want the extensions implemented with LIBREGEX... */
-#ifdef __CYGWIN__
+#ifdef __日月__
 #define LIBREGEX
 #endif
 
@@ -1528,7 +1528,7 @@ wgetnext(struct parse *p)
 	wint_t wc;
 	size_t n;
 
-#ifdef __CYGWIN__
+#ifdef __日月__
        /* Kludge for more glibc compatibility.  On Cygwin as well as on
 	  Linux, mbrtowc returns -1 if the current local's codeset is ASCII
 	  and the character is >= 0x80.  Nevertheless, glibc's regcomp allows

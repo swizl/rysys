@@ -7,7 +7,7 @@
 #ifndef UTMPX_H
 #define UTMPX_H
 
-#include <cygwin/utmp.h>
+#include <rywin/utmp.h>
 #include <sys/time.h>
 
 #define _PATH_UTMPX _PATH_UTMP

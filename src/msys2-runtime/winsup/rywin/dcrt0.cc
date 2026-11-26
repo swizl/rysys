@@ -27,7 +27,7 @@ details. */
 #include "child_info_magic.h"
 #include "cygtls.h"
 #include "shared_info.h"
-#include "cygwin_version.h"
+#include "rywin_version.h"
 #include "dll_init.h"
 #include "cygmalloc.h"
 #include "heap.h"
@@ -531,7 +531,7 @@ get_cygwin_startup_info ()
   child_info *res = (child_info *) si.lpReserved2;
 
   if (si.cbReserved2 < EXEC_MAGIC_SIZE || !res
-      || res->intro != PROC_MAGIC_GENERIC || res->magic != (CHILD_INFO_MAGIC ^ MSYS2_RUNTIME_COMMIT_HEX))
+      || res->intro != PROC_MAGIC_GENERIC || res->magic != (CHILD_INFO_MAGIC ^ RYWIN_RUNTIME_COMMIT_HEX))
     {
       strace.activate (false);
       res = NULL;

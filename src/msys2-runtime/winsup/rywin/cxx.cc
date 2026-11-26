@@ -9,7 +9,7 @@ details. */
 #if (__GNUC__ >= 3)
 
 #include "winsup.h"
-#include "cygwin-cxx.h"
+#include "rywin-cxx.h"
 
 /* These implementations of operators new and delete are used internally by
    the DLL, and are kept separate from the user's/libstdc++'s versions by

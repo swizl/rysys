@@ -45,9 +45,9 @@ struct sockaddr_storage {
 #endif
 
 #include <asm/socket.h>			/* arch-dependent defines	*/
-#include <cygwin/sockios.h>		/* the SIOCxxx I/O controls	*/
+#include <rywin/sockios.h>		/* the SIOCxxx I/O controls	*/
 #include <sys/uio.h>			/* iovec support		*/
-#include <cygwin/_ucred.h>		/* struct ucred			*/
+#include <rywin/_ucred.h>		/* struct ucred			*/
 
 struct linger {
   unsigned short	l_onoff;	/* Linger active	*/
@@ -105,7 +105,7 @@ struct cmsghdr
 #define	SCM_RIGHTS	0x01		/* descriptor passing (array of int) */
 #define	SCM_CREDENTIALS	0x02		/* credential passing (struct ucred) */
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 /* Definition of struct msghdr up to release 1.5.18 */
 struct OLD_msghdr
 {
@@ -127,7 +127,7 @@ struct OLD_msghdr
 #define SOCK_SEQPACKET	5		/* sequential packet socket	*/
 
 /* defines SOCK_NONBLOCK / SOCK_CLOEXEC */
-#include <cygwin/_socketflags.h>
+#include <rywin/_socketflags.h>
 
 /* Supported address families. */
 /*
@@ -136,7 +136,7 @@ struct OLD_msghdr
 #define AF_UNSPEC       0               /* unspecified */
 /* FIXME: This is for testing only, while developing the new
           fhandler_socket_unix class. */
-#if defined (__INSIDE_CYGWIN__) && defined (__WITH_AF_UNIX)
+#if defined (__日月内部__) && defined (__WITH_AF_UNIX)
 #define AF_UNIX         31
 #else
 #define AF_UNIX         1               /* local to host (pipes, portals) */
@@ -308,7 +308,7 @@ struct OLD_msghdr
 #endif
 
 /* Old WinSock1 values, needed internally */
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
 #define _WS1_IP_OPTIONS          1
 #define _WS1_IP_MULTICAST_IF     2
 #define _WS1_IP_MULTICAST_TTL    3

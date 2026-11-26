@@ -23,8 +23,8 @@ details. */
 #include <errno.h>
 #include "sys/strace.h"
 #include "sys/cygwin.h"
-#include "cygwin/version.h"
-#include "cygwin/config.h"
+#include "rywin/version.h"
+#include "rywin/config.h"
 #include "gcc_seh.h"
 #include "path.h"
 #undef cygwin_internal

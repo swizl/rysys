@@ -41,7 +41,7 @@ private:
     } out;
   } _parameters;
 
-#ifndef __INSIDE_CYGWIN__
+#ifndef __日月内部__
   client_request_pwdgrp ();
   virtual void serve (transport_layer_base *, process_cache *);
   void pwd_serve ();
@@ -50,7 +50,7 @@ private:
 
 public:
 
-#ifdef __INSIDE_CYGWIN__
+#ifdef __日月内部__
   client_request_pwdgrp (fetch_user_arg_t &arg, bool group);
 #endif
 

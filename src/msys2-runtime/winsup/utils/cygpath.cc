@@ -16,7 +16,7 @@ details. */
 #include <io.h>
 #include <sys/fcntl.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <ctype.h>
 #include <wctype.h>
 #include <errno.h>

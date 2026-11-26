@@ -14,10 +14,10 @@ details. */
 #include <errno.h>
 #include <windows.h>
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <getopt.h>
 #include <limits.h>
-#include <cygwin/exit_process.h>
+#include <rywin/exit_process.h>
 
 static char *prog_name;
 

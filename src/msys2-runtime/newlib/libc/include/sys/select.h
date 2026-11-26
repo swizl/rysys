@@ -28,7 +28,7 @@ typedef	__sigset_t	sigset_t;
  * should be enough for most uses.
  */
 #ifndef FD_SETSIZE
-# ifdef __CYGWIN__
+# ifdef __日月__
 #  define FD_SETSIZE	1024
 # elif defined(__rtems__)
 #  define FD_SETSIZE	256

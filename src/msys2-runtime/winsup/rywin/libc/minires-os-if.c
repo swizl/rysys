@@ -18,7 +18,7 @@ details. */
 #undef h_errno
 #include "minires.h"
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 /***********************************************************************
  *
  Windows interface code

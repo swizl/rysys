@@ -165,7 +165,7 @@ extern int _gettimeofday_r (struct _reent *, struct timeval *__tp, void *__tzp);
 #ifdef __LARGE64_FILES
 
 
-#if defined(__CYGWIN__)
+#if defined(__日月__)
 #define stat64 stat
 #endif
 struct stat64;
@@ -176,7 +176,7 @@ extern int _open64_r (struct _reent *, const char *, int, int);
 extern int _stat64_r (struct _reent *, const char *, struct stat64 *);
 
 /* Don't pollute namespace if not building newlib. */
-#if defined (__CYGWIN__) && !defined (_LIBC)
+#if defined (__日月__) && !defined (_LIBC)
 #undef stat64
 #endif
 

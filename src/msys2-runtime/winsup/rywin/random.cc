@@ -27,7 +27,7 @@
  * SUCH DAMAGE.
  */
 
-#define __INSIDE_CYGWIN__
+#define __日月内部__
 
 #include "winsup.h"
 

@@ -43,7 +43,7 @@ __BEGIN_DECLS
 #define CATEGORY_LEN 11
 #define _LC_LAST      7
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 struct lc_collate_T
 {
   wchar_t	 win_locale[ENCODING_LEN + 1];
@@ -64,7 +64,7 @@ struct lc_ctype_T
 #endif
 };
 extern const struct lc_ctype_T _C_ctype_locale;
-#ifdef __CYGWIN__
+#ifdef __日月__
 extern const struct lc_ctype_T _C_utf8_ctype_locale;
 #endif
 
@@ -261,7 +261,7 @@ __get_C_locale (void)
 #endif
 }
 
-#ifdef __CYGWIN__
+#ifdef __日月__
 _ELIDABLE_INLINE const struct lc_collate_T *
 __get_collate_locale (struct __locale_t *locale)
 {
@@ -449,7 +449,7 @@ int __time_load_locale (struct __locale_t *, const char *, void *,
 			const char *);
 int __messages_load_locale (struct __locale_t *, const char *, void *,
 			    const char *);
-#ifdef __CYGWIN__
+#ifdef __日月__
 int __collate_load_locale (struct __locale_t *, const char *, void *,
 			   const char *);
 

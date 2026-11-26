@@ -12,7 +12,7 @@ details. */
 #include "perprocess.h"
 #include "thread.h"
 #include <malloc.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 
 HANDLE NO_COPY hMainThread;
 HANDLE NO_COPY hProcToken;

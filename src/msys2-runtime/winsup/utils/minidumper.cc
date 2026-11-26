@@ -18,7 +18,7 @@
 */
 
 #include <sys/cygwin.h>
-#include <cygwin/version.h>
+#include <rywin/version.h>
 #include <getopt.h>
 #include <errno.h>
 #include <stdio.h>
