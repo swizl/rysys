@@ -384,12 +384,17 @@ add_dependencies(rywindll rywin_generated)
 # 编译与链接全部使用 LLVM：clang 编译，lld 链接。
 # lld 不支持 GNU 链接脚本，rywin.sc 的段布局改由 LLD 的默认 COFF 规则实现
 # （同名输入段自动合并）；源码侧配合改动见 autoload.cc（短段名 .autold）。
-set(RYWIN_LD "${RYWIN_ROOT}/mingw64/bin/ld.lld.exe")
+# 链接器用本地 LLVM 构建产出的 ld.lld，与 clang 同源同版本（23.0.0git）；
+# 不再使用 MSYS2 mingw64 自带的 lld 22。
+set(RYWIN_LD "${RYWIN_CLANG_ROOT}/bin/ld.lld.exe")
 file(GLOB _gcc_lib_dirs "${RYWIN_ROOT}/usr/lib/gcc/x86_64-pc-cygwin/*")
 list(SORT _gcc_lib_dirs)
 list(GET _gcc_lib_dirs -1 GCC_LIB_DIR)
 set(RYWIN_CRT0 "${RYWIN_ROOT}/usr/lib/crt0.o")
+# 本地 LLVM 的 ld.lld 默认是 ELF 驱动，必须靠 -m i386pep 切到 MinGW(PE/COFF) 驱动，
+# 否则 --dynamicbase/--heap 等 PE 选项和 COFF 目标文件都会被拒绝。
 set(RYWIN_LINK_FLAGS
+    -m i386pep
     -Bstatic
     --gc-sections
     --dynamicbase
@@ -492,7 +497,7 @@ if(RYWIN_BUILD_UTILS)
 
   # 链接由 lld 直接完成（编译阶段全部为 clang）。
   set(UTILS_LINK_DRIVER "${RYWIN_LD}")
-  set(UTILS_LD_FLAGS -Bstatic --enable-auto-import)
+  set(UTILS_LD_FLAGS -m i386pep -Bstatic --enable-auto-import)
 
   set(UTILS_OUTPUTS "")
   function(rywin_utils_tool name)
@@ -579,7 +584,7 @@ if(RYWIN_BUILD_UTILS)
                       CXXFLAGS "-I${RUNTIME_SRC}/include"
                       LIBS -lpsapi -lntdll -lbfd -lintl -liconv -liberty
                            -lz -lsframe -lzstd
-                      LDFLAGS -Bstatic --enable-auto-import)
+                      LDFLAGS -m i386pep -Bstatic --enable-auto-import)
   else()
     message(STATUS "libbfd.a 不可用，跳过 dumper")
   endif()
