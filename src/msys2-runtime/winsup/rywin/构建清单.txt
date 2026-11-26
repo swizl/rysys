@@ -40,7 +40,7 @@ set(GEN "${CMAKE_CURRENT_BINARY_DIR}")
 # ---------------------------------------------------------------------------
 # Reuse the newlib build tree produced by the autotools bootstrap.  Only
 # newlib libraries are taken from there; every winsup source is rebuilt here.
-set(TARGET_BUILD_DIR "${RUNTIME_SRC}/x86_64-pc-cygwin" CACHE PATH
+set(TARGET_BUILD_DIR "${RUNTIME_SRC}/x86_64-pc-riyue" CACHE PATH
     "Target build dir holding newlib/targ-include and newlib libs")
 set(NEWLIB_LIBC    "${TARGET_BUILD_DIR}/newlib/libc.a" CACHE FILEPATH "")
 set(NEWLIB_LIBM    "${TARGET_BUILD_DIR}/newlib/libm.a" CACHE FILEPATH "")
@@ -102,7 +102,7 @@ endif()
 if(NOT RYWIN_ROOT)
   set(RYWIN_ROOT "C:/tools/msys64")
 endif()
-set(RYWIN_TARGET_FLAGS "--target=x86_64-pc-cygwin" "--sysroot=${RYWIN_ROOT}")
+set(RYWIN_TARGET_FLAGS "--target=x86_64-pc-riyue" "--sysroot=${RYWIN_ROOT}")
 string(REPLACE ";" " " RYWIN_TARGET_FLAGS_STR "${RYWIN_TARGET_FLAGS}")
 # clang 22 emits LLVM-only pseudo-ops and COFF section forms that GNU as
 # rejects when -fno-integrated-as is in effect (.seh_startepilogue,
