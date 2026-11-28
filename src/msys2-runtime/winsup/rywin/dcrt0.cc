@@ -649,6 +649,11 @@ child_info_spawn::handle_spawn ()
       {
 	cygheap_fixup_in_child (true);
 	memory_init ();
+	/* The constructors above already allocated mmap records on the fresh
+	   cygheap; cygheap_fixup_in_child just replaced that heap with the
+	   parent's copy and recycled our record blocks, leaving stale lists
+	   behind which can later turn into a cycle.  Drop them. */
+	fixup_mmaps_after_exec ();
       }
 
   cygheap->pid = cygpid;

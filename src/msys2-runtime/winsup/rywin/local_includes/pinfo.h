@@ -328,6 +328,8 @@ public:
 
 /* For mmaps across fork(). */
 int fixup_mmaps_after_fork (HANDLE parent);
+/* For mmaps across spawn/exec (cygheap replaced by parent's copy). */
+void fixup_mmaps_after_exec ();
 /* for shm areas across fork (). */
 int fixup_shms_after_fork ();
 

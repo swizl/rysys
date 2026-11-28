@@ -1929,3 +1929,23 @@ fixup_mmaps_after_fork (HANDLE parent)
   debug_printf ("succeeded");
   return 0;
 }
+
+/* Call to clean up the mmap bookkeeping in an exec'ed or spawned child,
+   right after cygheap_fixup_in_child (true).  In this tree the global
+   constructors run before the child type is handled, so they have already
+   created mmap records (and mmapped_areas itself) on a fresh cygheap.
+   cygheap_fixup_in_child then replaces the whole cygheap with the parent's
+   copy and recycles our HEAP_MMAP blocks via _cfree.  The lists left in our
+   .bss describe mappings which don't exist in this address space, and their
+   record blocks may be reallocated later and linked into a list twice,
+   turning recs into a cycle and hanging try_map () forever.  There is
+   nothing to keep here - the address space is new and empty.  Drop the
+   lists without freeing anything (those blocks belong to the parent's
+   cygheap copy now). */
+void
+fixup_mmaps_after_exec ()
+{
+  LIST_WRITE_LOCK ();
+  mmapped_areas.lists.lh_first = NULL;
+  LIST_WRITE_UNLOCK ();
+}
