@@ -50,8 +50,8 @@ static BOOL get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch);
 static int exit_process_tree (HANDLE main_process, int exit_code);
 
 static BOOL
-kill_via_console_helper (HANDLE process, wchar_t *function_name, int exit_code,
-                         DWORD pid)
+kill_via_console_helper (HANDLE process, const wchar_t *function_name,
+                         int exit_code, DWORD pid)
 {
   BOOL is_wow;
   USHORT process_arch;
@@ -246,6 +246,7 @@ exit_process (HANDLE process, int exit_code)
               signo == SIGINT ? CTRL_C_EVENT : CTRL_BREAK_EVENT, pid))
         return 0;
       /* fall-through */
+      [[fallthrough]];
     case SIGTERM:
       if (kill_via_console_helper (process, L"ExitProcess", exit_code, pid))
         return 0;
