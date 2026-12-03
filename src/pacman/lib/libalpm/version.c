@@ -46,7 +46,7 @@ static void parseEVR(char *evr, const char **ep, const char **vp,
 
 	s = evr;
 	/* s points to epoch terminator */
-	while (*s && isdigit(*s)) s++;
+	while (*s && isdigit((unsigned char)*s)) s++;
 	/* se points to version terminator */
 	se = strrchr(s, '-');
 

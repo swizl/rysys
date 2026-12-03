@@ -246,7 +246,7 @@ char **wordsplit(const char *str)
 		return NULL;
 	}
 
-	for(c = str; isspace(*c); c++);
+	for(c = str; isspace((unsigned char)*c); c++);
 	while(*c) {
 		size_t wordlen = 0;
 
@@ -258,7 +258,7 @@ char **wordsplit(const char *str)
 		}
 
 		/* calculate word length and check for unbalanced quotes */
-		for(end = c; *end && !isspace(*end); end++) {
+		for(end = c; *end && !isspace((unsigned char)*end); end++) {
 			if(*end == '\'' || *end == '"') {
 				char quote = *end;
 				while(*(++end) && *end != quote) {
@@ -313,7 +313,7 @@ char **wordsplit(const char *str)
 		if(*end == '\0') {
 			break;
 		} else {
-			for(c = end + 1; isspace(*c); c++);
+			for(c = end + 1; isspace((unsigned char)*c); c++);
 		}
 	}
 
