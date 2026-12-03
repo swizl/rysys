@@ -77,7 +77,7 @@
 			changelog = malloc(大小(结构体 package_changelog));
 			如果(!changelog) {
 				pkg->handle->pm_errno = ALPM_ERR_MEMORY;
-				_alpm_archive_read_free(archive);
+				归档读取释放(archive);
 				close(fd);
 				返回 NULL;
 			}
@@ -87,7 +87,7 @@
 		}
 	}
 	/* we didn't find a changelog */
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	close(fd);
 	errno = ENOENT;
 
@@ -127,7 +127,7 @@
 {
 	整数 ret;
 	结构体 package_changelog *changelog = fp;
-	ret = _alpm_archive_read_free(changelog->archive);
+	ret = 归档读取释放(changelog->archive);
 	close(changelog->fd);
 	free(changelog);
 	返回 ret;
@@ -465,7 +465,7 @@
 		GOTO_ERR(handle, ALPM_ERR_LIBARCHIVE, error);
 	}
 
-	_alpm_archive_read_support_filter_all(mtree);
+	归档支持全部过滤(mtree);
 	archive_read_support_format_mtree(mtree);
 
 	/* TODO: split this into a function */
@@ -530,7 +530,7 @@
 	memcpy(&pkg->files, &filelist, 大小(alpm_filelist_t));
 
 	free(mtree_data);
-	_alpm_archive_read_free(mtree);
+	归档读取释放(mtree);
 	_alpm_log(handle, ALPM_LOG_DEBUG, "finished mtree reading for %s\n", pkg->filename);
 	返回 0;
 error:
@@ -541,7 +541,7 @@ error:
 	free(filelist.files);
 
 	free(mtree_data);
-	_alpm_archive_read_free(mtree);
+	归档读取释放(mtree);
 	返回 -1;
 }
 
@@ -679,7 +679,7 @@ alpm_pkg_t *_alpm_pkg_load_internal(alpm_handle_t *handle,
 		跳转 pkg_invalid;
 	}
 
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	close(fd);
 	返回 newpkg;
 
@@ -687,7 +687,7 @@ pkg_invalid:
 	handle->pm_errno = ALPM_ERR_PKG_INVALID;
 error:
 	_alpm_pkg_free(newpkg);
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	close(fd);
 
 	返回 NULL;

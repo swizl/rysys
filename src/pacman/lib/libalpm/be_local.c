@@ -264,13 +264,13 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
 		GOTO_ERR(pkg->handle, ALPM_ERR_LIBARCHIVE, error);
 	}
 
-	_alpm_archive_read_support_filter_all(mtree);
+	归档支持全部过滤(mtree);
 	archive_read_support_format_mtree(mtree);
 
-	如果(_alpm_archive_read_open_file(mtree, mtfile, ALPM_BUFFER_SIZE)) {
+	如果(归档打开文件(mtree, mtfile, ALPM_BUFFER_SIZE)) {
 		_alpm_log(pkg->handle, ALPM_LOG_ERROR, _("error while reading file %s: %s\n"),
 					mtfile, archive_error_string(mtree));
-		_alpm_archive_read_free(mtree);
+		归档读取释放(mtree);
 		GOTO_ERR(pkg->handle, ALPM_ERR_LIBARCHIVE, error);
 	}
 
@@ -318,7 +318,7 @@ error:
 静态 整数 _cache_mtree_close(常量 alpm_pkg_t UNUSED *pkg,
 		结构体 archive *mtree)
 {
-	返回 _alpm_archive_read_free(mtree);
+	返回 归档读取释放(mtree);
 }
 
 静态 整数 _cache_force_load(alpm_pkg_t *pkg)

@@ -22,28 +22,28 @@
 
 #include <stdint.h>
 
-静态 内联 整数 _alpm_archive_read_free(结构体 archive *archive)
+静态 内联 整数 归档读取释放(结构体 archive *archive)
 {
 	返回 archive_read_free(archive);
 }
 
-静态 内联 int64_t _alpm_archive_compressed_ftell(结构体 archive *archive)
+静态 内联 int64_t 归档压缩偏移(结构体 archive *archive)
 {
 	返回 archive_filter_bytes(archive, -1);
 }
 
-静态 内联 整数 _alpm_archive_read_open_file(结构体 archive *archive,
+静态 内联 整数 归档打开文件(结构体 archive *archive,
 		常量 字符 *filename, size_t block_size)
 {
 	返回 archive_read_open_filename(archive, filename, block_size);
 }
 
-静态 内联 整数 _alpm_archive_filter_code(结构体 archive *archive)
+静态 内联 整数 归档过滤码(结构体 archive *archive)
 {
 	返回 archive_filter_code(archive, 0);
 }
 
-静态 内联 整数 _alpm_archive_read_support_filter_all(结构体 archive *archive)
+静态 内联 整数 归档支持全部过滤(结构体 archive *archive)
 {
 	返回 archive_read_support_filter_all(archive);
 }

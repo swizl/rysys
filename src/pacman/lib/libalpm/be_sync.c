@@ -372,7 +372,7 @@ cleanup:
 {
 	整数 per_package;
 
-	开关(_alpm_archive_filter_code(archive)) {
+	开关(归档过滤码(archive)) {
 		情况 ARCHIVE_COMPRESSION_NONE:
 			per_package = 3015;
 			中断;
@@ -483,7 +483,7 @@ cleanup:
 			count, db->treename);
 
 cleanup:
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	如果(fd >= 0) {
 		close(fd);
 	}

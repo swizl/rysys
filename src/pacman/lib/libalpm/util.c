@@ -244,7 +244,7 @@ size_t _alpm_strip_newline(字符 *str, size_t len)
 		RET_ERR(handle, ALPM_ERR_LIBARCHIVE, -1);
 	}
 
-	_alpm_archive_read_support_filter_all(*archive);
+	归档支持全部过滤(*archive);
 	archive_read_support_format_all(*archive);
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "opening archive %s\n", path);
@@ -275,7 +275,7 @@ size_t _alpm_strip_newline(字符 *str, size_t len)
 	返回 fd;
 
 error:
-	_alpm_archive_read_free(*archive);
+	归档读取释放(*archive);
 	*archive = NULL;
 	如果(fd >= 0) {
 		close(fd);
@@ -402,7 +402,7 @@ error:
 
 cleanup:
 	umask(oldmask);
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	close(fd);
 	如果(cwdfd >= 0) {
 		如果(fchdir(cwdfd) != 0) {

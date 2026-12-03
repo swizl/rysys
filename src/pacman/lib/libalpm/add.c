@@ -514,7 +514,7 @@
 	如果(chdir(handle->root) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not change directory to %s (%s)\n"),
 				handle->root, strerror(errno));
-		_alpm_archive_read_free(archive);
+		归档读取释放(archive);
 		如果(cwdfd >= 0) {
 			close(cwdfd);
 		}
@@ -545,7 +545,7 @@
 				/* Using compressed size for calculations here, as newpkg->isize is not
 				 * exact when it comes to comparing to the ACTUAL uncompressed size
 				 * (missing metadata sizes) */
-				int64_t pos = _alpm_archive_compressed_ftell(archive);
+				int64_t pos = 归档压缩偏移(archive);
 				percent = (pos * 100) / newpkg->size;
 				如果(percent >= 100) {
 					percent = 100;
@@ -561,7 +561,7 @@
 		}
 	}
 
-	_alpm_archive_read_free(archive);
+	归档读取释放(archive);
 	close(fd);
 
 	/* restore the old cwd if we have it */
