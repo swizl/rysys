@@ -38,7 +38,7 @@
  *
  * @return 0 on success, 1 on failure
  */
-静态 整数 change_install_reason(alpm_list_t *targets)
+静态 整数 更改安装原因(alpm_list_t *targets)
 {
 	alpm_list_t *i;
 	alpm_db_t *db_local;
@@ -91,7 +91,7 @@
 	返回 ret;
 }
 
-静态 整数 check_db_missing_deps(alpm_list_t *pkglist)
+静态 整数 检查数据库缺失依赖(alpm_list_t *pkglist)
 {
 	alpm_list_t *data, *i;
 	整数 ret = 0;
@@ -110,7 +110,7 @@
 	返回 ret;
 }
 
-静态 整数 check_db_local_files(空)
+静态 整数 检查本地数据库文件(空)
 {
 	结构体 dirent *ent;
 	常量 字符 *dbpath;
@@ -148,7 +148,7 @@
 	返回 ret;
 }
 
-静态 整数 check_db_local_package_conflicts(alpm_list_t *pkglist)
+静态 整数 检查本地包冲突(alpm_list_t *pkglist)
 {
 	alpm_list_t *data, *i;
 	整数 ret = 0;
@@ -170,14 +170,14 @@
 	alpm_pkg_t *pkg;
 };
 
-静态 整数 fileitem_cmp(常量 空 *p1, 常量 空 *p2)
+静态 整数 文件项比较(常量 空 *p1, 常量 空 *p2)
 {
 	常量 结构体 fileitem * fi1 = p1;
 	常量 结构体 fileitem * fi2 = p2;
 	返回 strcmp(fi1->file->name, fi2->file->name);
 }
 
-静态 整数 check_db_local_filelist_conflicts(alpm_list_t *pkglist)
+静态 整数 检查本地文件列表冲突(alpm_list_t *pkglist)
 {
 	alpm_list_t *i;
 	整数 ret = 0;
@@ -218,12 +218,12 @@
 	}
 
 	/* now sort the list so we can find duplicates */
-	qsort(all_files, offset, 大小(结构体 fileitem), fileitem_cmp);
+	qsort(all_files, offset, 大小(结构体 fileitem), 文件项比较);
 
 	/* do a 'uniq' style check on the list */
 	循环(j = 0; j < offset; j++) {
 		结构体 fileitem *fileitem = all_files + j;
-		如果(prev_fileitem && fileitem_cmp(prev_fileitem, fileitem) == 0) {
+		如果(prev_fileitem && 文件项比较(prev_fileitem, fileitem) == 0) {
 			pm_printf(ALPM_LOG_ERROR, "file owned by '%s' and '%s': '%s'\n",
 					alpm_pkg_get_name(prev_fileitem->pkg),
 					alpm_pkg_get_name(fileitem->pkg),
@@ -242,21 +242,21 @@
  *
  * @return 0 on success, >=1 on failure
  */
-静态 整数 check_db_local(空) {
+静态 整数 检查本地数据库(空) {
 	整数 ret = 0;
 	alpm_db_t *db = NULL;
 	alpm_list_t *pkglist;
 
-	ret = check_db_local_files();
+	ret = 检查本地数据库文件();
 	如果(ret) {
 		返回 ret;
 	}
 
 	db = alpm_get_localdb(config->handle);
 	pkglist = alpm_db_get_pkgcache(db);
-	ret += check_db_missing_deps(pkglist);
-	ret += check_db_local_package_conflicts(pkglist);
-	ret += check_db_local_filelist_conflicts(pkglist);
+	ret += 检查数据库缺失依赖(pkglist);
+	ret += 检查本地包冲突(pkglist);
+	ret += 检查本地文件列表冲突(pkglist);
 
 	返回 ret;
 }
@@ -266,7 +266,7 @@
  *
  * @return 0 on success, >=1 on failure
  */
-静态 整数 check_db_sync(空) {
+静态 整数 检查同步数据库(空) {
 	整数 ret = 0;
 	alpm_list_t *i, *dblist, *pkglist, *syncpkglist = NULL;
 
@@ -275,7 +275,7 @@
 		pkglist = alpm_db_get_pkgcache(i->data);
 		syncpkglist = alpm_list_join(syncpkglist, alpm_list_copy(pkglist));
 	}
-	ret = check_db_missing_deps(syncpkglist);
+	ret = 检查数据库缺失依赖(syncpkglist);
 
 	alpm_list_free(syncpkglist);
 	返回 ret;
@@ -287,9 +287,9 @@
 
 	如果(config->op_q_check) {
 		如果(config->op_q_check == 1) {
-			ret = check_db_local();
+			ret = 检查本地数据库();
 		} 否则 {
-			ret = check_db_sync();
+			ret = 检查同步数据库();
 		}
 
 		如果(ret == 0 && !config->quiet) {
@@ -298,7 +298,7 @@
 	}
 
 	如果(config->flags & (ALPM_TRANS_FLAG_ALLDEPS | ALPM_TRANS_FLAG_ALLEXPLICIT)) {
-		ret = change_install_reason(targets);
+		ret = 更改安装原因(targets);
 	}
 
 	返回 ret;

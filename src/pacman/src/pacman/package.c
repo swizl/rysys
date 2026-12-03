@@ -86,7 +86,7 @@
  * that they align with the longest title. Storage for strings is stack
  * allocated and naively truncated to TITLE_MAXLEN characters.
  */
-静态 空 make_aligned_titles(空)
+静态 空 生成对齐标题(空)
 {
 	无符号 整数 i;
 	size_t maxlen = 0;
@@ -147,7 +147,7 @@
 /** Turn a depends list into a text list.
  * @param deps a list with items of type alpm_depend_t
  */
-静态 空 deplist_display(常量 字符 *title,
+静态 空 依赖列表显示(常量 字符 *title,
 		alpm_list_t *deps, 无符号 短整型 cols)
 {
 	alpm_list_t *i, *text = NULL;
@@ -162,7 +162,7 @@
 /** Turn a optdepends list into a text list.
  * @param optdeps a list with items of type alpm_depend_t
  */
-静态 空 optdeplist_display(alpm_pkg_t *pkg, 无符号 短整型 cols)
+静态 空 可选依赖显示(alpm_pkg_t *pkg, 无符号 短整型 cols)
 {
 	alpm_list_t *i, *text = NULL;
 	alpm_db_t *localdb = alpm_get_localdb(config->handle);
@@ -203,7 +203,7 @@
 	静态 整数 need_alignment = 1;
 	如果(need_alignment) {
 		need_alignment = 0;
-		make_aligned_titles();
+		生成对齐标题();
 	}
 
 	from = alpm_pkg_get_origin(pkg);
@@ -269,16 +269,16 @@
 	string_display(titles[T_URL], alpm_pkg_get_url(pkg), cols);
 	list_display(titles[T_LICENSES], alpm_pkg_get_licenses(pkg), cols);
 	list_display(titles[T_GROUPS], alpm_pkg_get_groups(pkg), cols);
-	deplist_display(titles[T_PROVIDES], alpm_pkg_get_provides(pkg), cols);
-	deplist_display(titles[T_DEPENDS_ON], alpm_pkg_get_depends(pkg), cols);
-	optdeplist_display(pkg, cols);
+	依赖列表显示(titles[T_PROVIDES], alpm_pkg_get_provides(pkg), cols);
+	依赖列表显示(titles[T_DEPENDS_ON], alpm_pkg_get_depends(pkg), cols);
+	可选依赖显示(pkg, cols);
 
 	如果(extra || from == ALPM_PKG_FROM_LOCALDB) {
 		list_display(titles[T_REQUIRED_BY], requiredby, cols);
 		list_display(titles[T_OPTIONAL_FOR], optionalfor, cols);
 	}
-	deplist_display(titles[T_CONFLICTS_WITH], alpm_pkg_get_conflicts(pkg), cols);
-	deplist_display(titles[T_REPLACES], alpm_pkg_get_replaces(pkg), cols);
+	依赖列表显示(titles[T_CONFLICTS_WITH], alpm_pkg_get_conflicts(pkg), cols);
+	依赖列表显示(titles[T_REPLACES], alpm_pkg_get_replaces(pkg), cols);
 
 	size = humanize_size(alpm_pkg_get_size(pkg), '\0', 2, &label);
 	如果(from == ALPM_PKG_FROM_SYNCDB) {
@@ -372,7 +372,7 @@
 	alpm_list_free(validation);
 }
 
-静态 常量 字符 *get_backup_file_status(常量 字符 *root,
+静态 常量 字符 *取备份文件状态(常量 字符 *root,
 		常量 alpm_backup_t *backup)
 {
 	字符 path[PATH_MAX];
@@ -427,7 +427,7 @@
 		如果(!backup->hash) {
 			继续;
 		}
-		value = get_backup_file_status(root, backup);
+		value = 取备份文件状态(root, backup);
 		needed = strlen(root) + strlen(backup->name) + 1 + strlen(value) + 1;
 		line = malloc(needed);
 		如果(!line) {

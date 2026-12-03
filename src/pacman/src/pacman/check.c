@@ -26,7 +26,7 @@
 #include "conf.h"
 #include "util.h"
 
-静态 整数 check_file_exists(常量 字符 *pkgname, 字符 *filepath, size_t rootlen,
+静态 整数 检查文件存在(常量 字符 *pkgname, 字符 *filepath, size_t rootlen,
 		结构体 stat *st)
 {
 	/* use lstat to prevent errors from symlinks */
@@ -48,7 +48,7 @@
 	返回 0;
 }
 
-静态 整数 check_file_type(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件类型(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 stat *st, 结构体 archive_entry *entry)
 {
 	mode_t archive_type = archive_entry_filetype(entry);
@@ -69,7 +69,7 @@
 	返回 0;
 }
 
-静态 整数 check_file_permissions(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件权限(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 stat *st, 结构体 archive_entry *entry)
 {
 	整数 errors = 0;
@@ -106,7 +106,7 @@
 	返回 (errors != 0 ? 1 : 0);
 }
 
-静态 整数 check_file_time(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件时间(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 stat *st, 结构体 archive_entry *entry, 整数 backup)
 {
 	如果(st->st_mtime != archive_entry_mtime(entry)) {
@@ -129,7 +129,7 @@
 	返回 0;
 }
 
-静态 整数 check_file_link(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件链接(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 stat *st, 结构体 archive_entry *entry)
 {
 	size_t length = st->st_size + 1;
@@ -153,7 +153,7 @@
 	返回 0;
 }
 
-静态 整数 check_file_size(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件大小(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 stat *st, 结构体 archive_entry *entry, 整数 backup)
 {
 	如果(st->st_size != archive_entry_size(entry)) {
@@ -177,7 +177,7 @@
 }
 
 #if ARCHIVE_VERSION_NUMBER >= 3005000
-静态 整数 check_file_cksum(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件校验和(常量 字符 *pkgname, 常量 字符 *filepath,
 		整数 backup, 常量 字符 *cksum_name, 常量 字符 *cksum_calc, 常量 字符 *cksum_mtree)
 {
 	如果(!cksum_calc) {
@@ -217,7 +217,7 @@
 }
 #endif
 
-静态 整数 check_file_sha256sum(常量 字符 *pkgname, 常量 字符 *filepath,
+静态 整数 检查文件SHA256(常量 字符 *pkgname, 常量 字符 *filepath,
 		结构体 archive_entry *entry, 整数 backup)
 {
 	整数 errors = 0;
@@ -225,7 +225,7 @@
 	字符 *cksum_calc = alpm_compute_sha256sum(filepath);
 	字符 *cksum_mtree = hex_representation(archive_entry_digest(entry,
 													ARCHIVE_ENTRY_DIGEST_SHA256), 32);
-	errors = check_file_cksum(pkgname, filepath, backup, "SHA256", cksum_calc,
+	errors = 检查文件校验和(pkgname, filepath, backup, "SHA256", cksum_calc,
 									cksum_mtree);
 	free(cksum_mtree);
 	free(cksum_calc);
@@ -267,7 +267,7 @@
 		}
 		strcpy(filepath + rootlen, path);
 
-		exists = check_file_exists(pkgname, filepath, rootlen, &st);
+		exists = 检查文件存在(pkgname, filepath, rootlen, &st);
 		如果(exists == 0) {
 			整数 expect_dir = path[plen - 1] == '/' ? 1 : 0;
 			整数 is_dir = S_ISDIR(st.st_mode) ? 1 : 0;
@@ -367,7 +367,7 @@
 
 		file_count++;
 
-		exists = check_file_exists(pkgname, filepath, rootlen, &st);
+		exists = 检查文件存在(pkgname, filepath, rootlen, &st);
 		如果(exists == 1) {
 			errors++;
 			继续;
@@ -383,15 +383,15 @@
 			继续;
 		}
 
-		如果(check_file_type(pkgname, filepath, &st, entry) == 1) {
+		如果(检查文件类型(pkgname, filepath, &st, entry) == 1) {
 			errors++;
 			继续;
 		}
 
-		file_errors += check_file_permissions(pkgname, filepath, &st, entry);
+		file_errors += 检查文件权限(pkgname, filepath, &st, entry);
 
 		如果(type == AE_IFLNK) {
-			file_errors += check_file_link(pkgname, filepath, &st, entry);
+			file_errors += 检查文件链接(pkgname, filepath, &st, entry);
 		}
 
 		/* the following checks are expected to fail if a backup file has been
@@ -407,12 +407,12 @@
 
 		如果(type != AE_IFDIR) {
 			/* file or symbolic link */
-			file_errors += check_file_time(pkgname, filepath, &st, entry, backup);
+			file_errors += 检查文件时间(pkgname, filepath, &st, entry, backup);
 		}
 
 		如果(type == AE_IFREG) {
-			file_errors += check_file_size(pkgname, filepath, &st, entry, backup);
-			file_errors += check_file_sha256sum(pkgname, filepath, entry, backup);
+			file_errors += 检查文件大小(pkgname, filepath, &st, entry, backup);
+			file_errors += 检查文件SHA256(pkgname, filepath, entry, backup);
 		}
 
 		如果(config->quiet && file_errors) {

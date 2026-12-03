@@ -27,7 +27,7 @@
 #include "conf.h"
 #include "package.h"
 
-静态 空 print_line_machinereadable(alpm_db_t *db, alpm_pkg_t *pkg, 字符 *filename)
+静态 空 打印机器可读行(alpm_db_t *db, alpm_pkg_t *pkg, 字符 *filename)
 {
 	/* Fields are repo, pkgname, pkgver, filename separated with \0 */
 	fputs(alpm_db_get_name(db), stdout);
@@ -40,16 +40,16 @@
 	fputs("\n", stdout);
 }
 
-静态 空 dump_pkg_machinereadable(alpm_db_t *db, alpm_pkg_t *pkg)
+静态 空 导出包机器可读(alpm_db_t *db, alpm_pkg_t *pkg)
 {
 	alpm_filelist_t *pkgfiles = alpm_pkg_get_files(pkg);
 	循环(size_t filenum = 0; filenum < pkgfiles->count; filenum++) {
 		常量 alpm_file_t *file = pkgfiles->files + filenum;
-		print_line_machinereadable(db, pkg, file->name);
+		打印机器可读行(db, pkg, file->name);
 	}
 }
 
-静态 空 print_owned_by(alpm_db_t *db, alpm_pkg_t *pkg, 字符 *filename)
+静态 空 打印属主(alpm_db_t *db, alpm_pkg_t *pkg, 字符 *filename)
 {
 	常量 colstr_t *colstr = &config->colstr;
 	printf(_("%s is owned by %s%s/%s%s %s%s%s\n"), filename,
@@ -58,7 +58,7 @@
 		alpm_pkg_get_version(pkg), colstr->nocolor);
 }
 
-静态 空 print_match(alpm_list_t *match, alpm_db_t *repo, alpm_pkg_t *pkg, 整数 exact_file)
+静态 空 打印匹配(alpm_list_t *match, alpm_db_t *repo, alpm_pkg_t *pkg, 整数 exact_file)
 {
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
 	常量 colstr_t *colstr = &config->colstr;
@@ -67,7 +67,7 @@
 		alpm_list_t *ml;
 		循环(ml = match; ml; ml = alpm_list_next(ml)) {
 			字符 *filename = ml->data;
-			print_line_machinereadable(repo, pkg, filename);
+			打印机器可读行(repo, pkg, filename);
 		}
 	} 否则 如果(config->quiet) {
 		printf("%s/%s\n", alpm_db_get_name(repo), alpm_pkg_get_name(pkg));
@@ -75,7 +75,7 @@
 		alpm_list_t *ml;
 		循环(ml = match; ml; ml = alpm_list_next(ml)) {
 			字符 *filename = ml->data;
-			print_owned_by(repo, pkg, filename);
+			打印属主(repo, pkg, filename);
 		}
 	} 否则 {
 		alpm_list_t *ml;
@@ -100,13 +100,13 @@
 	regex_t reg;
 };
 
-静态 空 filetarget_free(结构体 filetarget *ftarg) {
+静态 空 释放文件目标(结构体 filetarget *ftarg) {
 	regfree(&ftarg->reg);
 	/* do not free ftarg->targ as it is owned by the caller of files_search */
 	free(ftarg);
 }
 
-静态 整数 files_search(alpm_list_t *syncs, alpm_list_t *targets, 整数 regex) {
+静态 整数 文件搜索(alpm_list_t *syncs, alpm_list_t *targets, 整数 regex) {
 	整数 ret = 0;
 	alpm_list_t *t, *filetargs = NULL;
 
@@ -196,7 +196,7 @@
 				}
 
 				如果(match != NULL) {
-					print_match(match, repo, pkg, exact_file);
+					打印匹配(match, repo, pkg, exact_file);
 					alpm_list_free(match);
 				}
 			}
@@ -208,13 +208,13 @@
 	}
 
 cleanup:
-	alpm_list_free_inner(filetargs, (alpm_list_fn_free) filetarget_free);
+	alpm_list_free_inner(filetargs, (alpm_list_fn_free) 释放文件目标);
 	alpm_list_free(filetargs);
 
 	返回 ret;
 }
 
-静态 空 dump_file_list(alpm_pkg_t *pkg) {
+静态 空 导出文件列表(alpm_pkg_t *pkg) {
 	常量 字符 *pkgname;
 	alpm_filelist_t *pkgfiles;
 	size_t i;
@@ -236,7 +236,7 @@ cleanup:
 	fflush(stdout);
 }
 
-静态 整数 files_list(alpm_list_t *syncs, alpm_list_t *targets) {
+静态 整数 文件列表(alpm_list_t *syncs, alpm_list_t *targets) {
 	alpm_list_t *i, *j;
 	整数 ret = 0;
 
@@ -272,9 +272,9 @@ cleanup:
 				如果((pkg = alpm_db_get_pkg(db, targ)) != NULL) {
 					found = 1;
 					如果(config->op_f_machinereadable) {
-						dump_pkg_machinereadable(db, pkg);
+						导出包机器可读(db, pkg);
 					} 否则 {
-						dump_file_list(pkg);
+						导出文件列表(pkg);
 					}
 					中断;
 				}
@@ -294,9 +294,9 @@ cleanup:
 			循环(j = alpm_db_get_pkgcache(db); j; j = alpm_list_next(j)) {
 				alpm_pkg_t *pkg = j->data;
 				如果(config->op_f_machinereadable) {
-					dump_pkg_machinereadable(db, pkg);
+					导出包机器可读(db, pkg);
 				} 否则 {
-					dump_file_list(pkg);
+					导出文件列表(pkg);
 				}
 			}
 		}
@@ -328,7 +328,7 @@ cleanup:
 
 	/* get a listing of files in sync DBs */
 	如果(config->op_q_list) {
-		返回 files_list(files_dbs, targets);
+		返回 文件列表(files_dbs, targets);
 	}
 
 	如果(targets == NULL && !config->op_s_sync) {
@@ -337,5 +337,5 @@ cleanup:
 	}
 
 	/* search for a file */
-	返回 files_search(files_dbs, targets, config->op_f_regex);
+	返回 文件搜索(files_dbs, targets, config->op_f_regex);
 }

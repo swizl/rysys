@@ -98,16 +98,16 @@
 
 结构体 pacman_multibar_ui multibar_ui = {0};
 
-静态 整数 dload_progressbar_enabled(空);
-静态 空 init_total_progressbar(空);
-静态 空 update_bar_finalstats(结构体 pacman_progress_bar *bar);
-静态 空 draw_pacman_progress_bar(结构体 pacman_progress_bar *bar);
+静态 整数 下载进度条已启用(空);
+静态 空 初始化总进度条(空);
+静态 空 更新进度条最终统计(结构体 pacman_progress_bar *bar);
+静态 空 绘制进度条(结构体 pacman_progress_bar *bar);
 
 空 multibar_move_completed_up(bool value) {
 	multibar_ui.move_completed_up = value;
 }
 
-静态 int64_t get_time_ms(空)
+静态 int64_t 取毫秒时间(空)
 {
 #if defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && defined(CLOCK_MONOTONIC_COARSE)
 	结构体 timespec ts = {0, 0};
@@ -128,16 +128,16 @@
  * @param first_call 1 on first call for initialization purposes, 0 otherwise
  * @return number of milliseconds since last call
  */
-静态 int64_t get_update_timediff(整数 first_call)
+静态 int64_t 取更新时间差(整数 first_call)
 {
 	int64_t retval = 0;
 	静态 int64_t last_time = 0;
 
 	/* on first call, simply set the last time and return */
 	如果(first_call) {
-		last_time = get_time_ms();
+		last_time = 取毫秒时间();
 	} 否则 {
-		int64_t this_time = get_time_ms();
+		int64_t this_time = 取毫秒时间();
 		retval = this_time - last_time;
 
 		/* do not update last_time if interval was too short */
@@ -150,7 +150,7 @@
 }
 
 /* refactored from cb_trans_progress */
-静态 空 fill_progress(常量 整数 percent, 常量 整数 proglen)
+静态 空 填充进度(常量 整数 percent, 常量 整数 proglen)
 {
 	/* 8 = 1 space + 1 [ + 1 ] + 5 for percent */
 	常量 整数 hashlen = proglen > 8 ? proglen - 8 : 0;
@@ -194,7 +194,7 @@
 	fflush(stdout);
 }
 
-静态 空 flush_output_list(空) {
+静态 空 刷新输出列表(空) {
 	alpm_list_t *i = NULL;
 	fflush(stdout);
 	循环(i = output; i; i = i->next) {
@@ -204,7 +204,7 @@
 	FREELIST(output);
 }
 
-静态 整数 number_length(size_t n)
+静态 整数 数字长度(size_t n)
 {
 	整数 digits = 1;
 	当((n /= 10)) {
@@ -233,7 +233,7 @@
 		情况 ALPM_EVENT_HOOK_RUN_START:
 			{
 				alpm_event_hook_run_t *e = &event->hook_run;
-				整数 digits = number_length(e->total);
+				整数 digits = 数字长度(e->total);
 				printf("(%*zu/%*zu) %s\n", digits, e->position,
 						digits, e->total,
 						e->desc ? e->desc : e->name);
@@ -324,10 +324,10 @@
 			on_progress = 1;
 			list_total_pkgs = event->pkg_retrieve.num;
 			list_total = event->pkg_retrieve.total_size;
-			total_enabled = list_total && list_total_pkgs > 1 && dload_progressbar_enabled();
+			total_enabled = list_total && list_total_pkgs > 1 && 下载进度条已启用();
 
 			如果(total_enabled) {
-				init_total_progressbar();
+				初始化总进度条();
 			}
 			中断;
 		情况 ALPM_EVENT_DISKSPACE_START:
@@ -391,13 +391,13 @@
 		情况 ALPM_EVENT_PKG_RETRIEVE_FAILED:
 			console_cursor_move_end();
 			如果(total_enabled) {
-				update_bar_finalstats(totalbar);
-				draw_pacman_progress_bar(totalbar);
+				更新进度条最终统计(totalbar);
+				绘制进度条(totalbar);
 				free(totalbar);
 				printf("\n");
 			}
 			total_enabled = 0;
-			flush_output_list();
+			刷新输出列表();
 			on_progress = 0;
 			中断;
 		/* all the simple done events, with fallthrough for each */
@@ -580,7 +580,7 @@
 	}
 
 	如果(percent == 0) {
-		get_update_timediff(1);
+		取更新时间差(1);
 	} 否则 如果(percent == 100) {
 		/* no need for timediff update, but unconditionally continue unless we
 		 * already completed on a previous call */
@@ -591,7 +591,7 @@
 		如果(current != prevcurrent) {
 			/* update always */
 		} 否则 如果(has_pkgname || percent == prevpercent ||
-				get_update_timediff(0) < UPDATE_SPEED_MS) {
+				取更新时间差(0) < UPDATE_SPEED_MS) {
 			/* only update the progress bar when we have a package name, the
 			 * percentage has changed, and it has been long enough. */
 			返回;
@@ -643,7 +643,7 @@
 	}
 
 	/* find # of digits in package counts to scale output */
-	digits = number_length(howmany);
+	digits = 数字长度(howmany);
 
 	/* determine room left for non-digits text [not ( 1/12) part] */
 	textlen = infolen - 3 /* (/) */ - (2 * digits) - 1 /* space */;
@@ -697,24 +697,24 @@
 	free(wcstr);
 
 	/* call refactored fill progress function */
-	fill_progress(percent, cols - infolen);
+	填充进度(percent, cols - infolen);
 
 	如果(percent == 100) {
 		putchar('\n');
-		flush_output_list();
+		刷新输出列表();
 		on_progress = 0;
 	} 否则 {
 		on_progress = 1;
 	}
 }
 
-静态 整数 dload_progressbar_enabled(空)
+静态 整数 下载进度条已启用(空)
 {
 	返回 !config->noprogressbar && (getcols() != 0);
 }
 
 /* Goto the line that corresponds to num-th active download */
-静态 空 console_cursor_goto_bar(整数 num)
+静态 空 控制台光标定位进度条(整数 num)
 {
 	如果(num > multibar_ui.cursor_lineno) {
 		console_cursor_move_down(num - multibar_ui.cursor_lineno);
@@ -727,11 +727,11 @@
 /* Goto the line *after* the last active progress bar */
 空 console_cursor_move_end(空)
 {
-	console_cursor_goto_bar(multibar_ui.active_downloads_num);
+	控制台光标定位进度条(multibar_ui.active_downloads_num);
 }
 
 /* Returns true if element with the specified name is found, false otherwise */
-静态 bool find_bar_for_filename(常量 字符 *filename, 整数 *index, 结构体 pacman_progress_bar **bar)
+静态 bool 按文件名查找进度条(常量 字符 *filename, 整数 *index, 结构体 pacman_progress_bar **bar)
 {
 	整数 i = 0;
 	alpm_list_t *listitem = multibar_ui.active_downloads;
@@ -748,18 +748,18 @@
 	返回 false;
 }
 
-静态 空 init_total_progressbar(空)
+静态 空 初始化总进度条(空)
 {
 	totalbar = calloc(1, 大小(结构体 pacman_progress_bar));
 	assert(totalbar);
 	totalbar->filename = _("Total");
-	totalbar->init_time = get_time_ms();
+	totalbar->init_time = 取毫秒时间();
 	totalbar->total_size = list_total;
 	totalbar->howmany = list_total_pkgs;
 	totalbar->rate = 0.0;
 }
 
-静态 字符 *clean_filename(常量 字符 *filename)
+静态 字符 *清理文件名(常量 字符 *filename)
 {
 	字符 *p;
 	字符 *fname = strdup(filename);
@@ -771,7 +771,7 @@
 	返回 fname;
 }
 
-静态 空 draw_pacman_progress_bar(结构体 pacman_progress_bar *bar)
+静态 空 绘制进度条(结构体 pacman_progress_bar *bar)
 {
 	整数 infolen, len;
 	整数 filenamelen;
@@ -798,10 +798,10 @@
 	eta_m = eta_s / 60;
 	eta_s -= eta_m * 60;
 
-	fname = clean_filename(bar->filename);
+	fname = 清理文件名(bar->filename);
 
 	如果(bar->howmany > 0) {
-		短整型 digits = number_length(bar->howmany);
+		短整型 digits = 数字长度(bar->howmany);
 		// fname + digits +  ( /) + \0
 		size_t needed = strlen(fname) + (digits * 2) + 4 + 1;
 		字符 *name = malloc(needed);
@@ -872,16 +872,16 @@
 	free(fname);
 	free(wcfname);
 
-	fill_progress(file_percent, cols - infolen);
+	填充进度(file_percent, cols - infolen);
 	返回;
 }
 
-静态 空 dload_init_event(常量 字符 *filename, alpm_download_event_init_t *data)
+静态 空 下载初始化事件(常量 字符 *filename, alpm_download_event_init_t *data)
 {
 	(空)data;
-	字符 *cleaned_filename = clean_filename(filename);
+	字符 *cleaned_filename = 清理文件名(filename);
 
-	如果(!dload_progressbar_enabled()) {
+	如果(!下载进度条已启用()) {
 		printf(_(" %s downloading...\n"), cleaned_filename);
 		free(cleaned_filename);
 		返回;
@@ -890,7 +890,7 @@
 	结构体 pacman_progress_bar *bar = calloc(1, 大小(结构体 pacman_progress_bar));
 	assert(bar);
 	bar->filename = filename;
-	bar->init_time = get_time_ms();
+	bar->init_time = 取毫秒时间();
 	bar->rate = 0.0;
 	multibar_ui.active_downloads = alpm_list_add(multibar_ui.active_downloads, bar);
 
@@ -901,7 +901,7 @@
 
 	如果(total_enabled) {
 		/* redraw the total download progress bar */
-		draw_pacman_progress_bar(totalbar);
+		绘制进度条(totalbar);
 		printf("\n");
 		multibar_ui.cursor_lineno++;
 	}
@@ -912,12 +912,12 @@
 /* Update progress bar rate/eta stats.
  * Returns true if the bar redraw is required, false otherwise
  */
-静态 bool update_bar_stats(结构体 pacman_progress_bar *bar)
+静态 bool 更新进度条统计(结构体 pacman_progress_bar *bar)
 {
 	int64_t timediff;
 	off_t last_chunk_amount;
 	双精度 last_chunk_rate;
-	int64_t curr_time = get_time_ms();
+	int64_t curr_time = 取毫秒时间();
 
 	/* compute current average values */
 	timediff = curr_time - bar->sync_time;
@@ -942,14 +942,14 @@
 	返回 true;
 }
 
-静态 空 update_bar_finalstats(结构体 pacman_progress_bar *bar)
+静态 空 更新进度条最终统计(结构体 pacman_progress_bar *bar)
 {
 	int64_t timediff;
 
 	/* compute final values */
 	bar->xfered = bar->total_size;
 	bar->sync_xfered = bar->total_size;
-	timediff = get_time_ms() - bar->init_time;
+	timediff = 取毫秒时间() - bar->init_time;
 
 	/* if transfer was too fast, treat it as a 1ms transfer, for the sake
 	* of the rate calculation */
@@ -962,18 +962,18 @@
 }
 
 /* Handles download progress event */
-静态 空 dload_progress_event(常量 字符 *filename, alpm_download_event_progress_t *data)
+静态 空 下载进度事件(常量 字符 *filename, alpm_download_event_progress_t *data)
 {
 	整数 index;
 	结构体 pacman_progress_bar *bar;
 	bool ok;
 	off_t last_chunk_amount;
 
-	如果(!dload_progressbar_enabled()) {
+	如果(!下载进度条已启用()) {
 		返回;
 	}
 
-	ok = find_bar_for_filename(filename, &index, &bar);
+	ok = 按文件名查找进度条(filename, &index, &bar);
 	assert(ok);
 
 	/* Total size is received after the download starts. */
@@ -981,16 +981,16 @@
 	bar->xfered = data->downloaded;
 	bar->total_size = data->total;
 
-	如果(update_bar_stats(bar)) {
-		console_cursor_goto_bar(index);
-		draw_pacman_progress_bar(bar);
+	如果(更新进度条统计(bar)) {
+		控制台光标定位进度条(index);
+		绘制进度条(bar);
 	}
 
 	如果(total_enabled) {
 		totalbar->xfered += last_chunk_amount;
-		如果(update_bar_stats(totalbar)) {
+		如果(更新进度条统计(totalbar)) {
 			console_cursor_move_end();
-			draw_pacman_progress_bar(totalbar);
+			绘制进度条(totalbar);
 		}
 	}
 
@@ -998,14 +998,14 @@
 }
 
 /* download retried */
-静态 空 dload_retry_event(常量 字符 *filename, alpm_download_event_retry_t *data) {
-	如果(!dload_progressbar_enabled()) {
+静态 空 下载重试事件(常量 字符 *filename, alpm_download_event_retry_t *data) {
+	如果(!下载进度条已启用()) {
 		返回;
 	}
 
 	整数 index;
 	结构体 pacman_progress_bar *bar;
-	bool ok = find_bar_for_filename(filename, &index, &bar);
+	bool ok = 按文件名查找进度条(filename, &index, &bar);
 	assert(ok);
 
 	如果(!data->resume) {
@@ -1017,7 +1017,7 @@
 
 	bar->xfered = 0;
 	bar->total_size = 0;
-	bar->init_time = get_time_ms();
+	bar->init_time = 取毫秒时间();
 	bar->sync_time = 0;
 	bar->sync_xfered = 0;
 	bar->rate = 0.0;
@@ -1026,13 +1026,13 @@
 
 
 /* download completed */
-静态 空 dload_complete_event(常量 字符 *filename, alpm_download_event_completed_t *data)
+静态 空 下载完成事件(常量 字符 *filename, alpm_download_event_completed_t *data)
 {
 	整数 index;
 	结构体 pacman_progress_bar *bar;
 	bool ok;
 
-	如果(!dload_progressbar_enabled()) {
+	如果(!下载进度条已启用()) {
 		返回;
 	}
 
@@ -1040,7 +1040,7 @@
 		totalbar->downloaded++;
 	}
 
-	ok = find_bar_for_filename(filename, &index, &bar);
+	ok = 按文件名查找进度条(filename, &index, &bar);
 	assert(ok);
 	bar->completed = true;
 
@@ -1049,14 +1049,14 @@
 	bar->total_size = data->total;
 
 	如果(data->result == 1) {
-		console_cursor_goto_bar(index);
-		字符 *cleaned_filename = clean_filename(filename);
+		控制台光标定位进度条(index);
+		字符 *cleaned_filename = 清理文件名(filename);
 		printf(_(" %s is up to date"), cleaned_filename);
 		free(cleaned_filename);
 		/* The line contains text from previous status. Erase these leftovers. */
 		console_erase_line();
 	} 否则 如果(data->result == 0) {
-		update_bar_finalstats(bar);
+		更新进度条最终统计(bar);
 
 		如果(multibar_ui.move_completed_up && index != 0) {
 			/* If this item completed then move it to the top.
@@ -1067,16 +1067,16 @@
 			multibar_ui.active_downloads->data = bar;
 			baritem->data = former_topbar;
 
-			console_cursor_goto_bar(index);
-			draw_pacman_progress_bar(former_topbar);
+			控制台光标定位进度条(index);
+			绘制进度条(former_topbar);
 
 			index = 0;
 		}
 
-		console_cursor_goto_bar(index);
-		draw_pacman_progress_bar(bar);
+		控制台光标定位进度条(index);
+		绘制进度条(bar);
 	} 否则 {
-		console_cursor_goto_bar(index);
+		控制台光标定位进度条(index);
 		printf(_(" %s failed to download"), bar->filename);
 		console_erase_line();
 	}
@@ -1101,7 +1101,7 @@
 	}
 }
 
-静态 整数 strendswith(常量 字符 *haystack, 常量 字符 *needle)
+静态 整数 字符串以结尾(常量 字符 *haystack, 常量 字符 *needle)
 {
 	size_t hlen = strlen(haystack), nlen = strlen(needle);
 	返回 hlen >= nlen && strcmp(haystack + hlen - nlen, needle) == 0;
@@ -1113,18 +1113,18 @@
 	(空)ctx;
 
 	/* do not print signature files progress bar */
-	如果(strendswith(filename, ".sig")) {
+	如果(字符串以结尾(filename, ".sig")) {
 		返回;
 	}
 
 	如果(event == ALPM_DOWNLOAD_INIT) {
-		dload_init_event(filename, data);
+		下载初始化事件(filename, data);
 	} 否则 如果(event == ALPM_DOWNLOAD_PROGRESS) {
-		dload_progress_event(filename, data);
+		下载进度事件(filename, data);
 	} 否则 如果(event == ALPM_DOWNLOAD_RETRY) {
-		dload_retry_event(filename, data);
+		下载重试事件(filename, data);
 	} 否则 如果(event == ALPM_DOWNLOAD_COMPLETED) {
-		dload_complete_event(filename, data);
+		下载完成事件(filename, data);
 	} 否则 {
 		pm_printf(ALPM_LOG_ERROR, _("unknown callback event type %d for %s\n"),
 				event, filename);

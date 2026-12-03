@@ -29,7 +29,7 @@
 
 /** Write function that correctly handles EINTR.
  */
-静态 ssize_t xwrite(整数 fd, 常量 空 *buf, size_t count)
+静态 ssize_t 写入(整数 fd, 常量 空 *buf, size_t count)
 {
 	ssize_t ret;
 	做 {
@@ -38,7 +38,7 @@
 	返回 ret;
 }
 
-静态 空 _reset_handler(整数 signum)
+静态 空 重置处理器(整数 signum)
 {
 	结构体 sigaction new_action;
 	sigemptyset(&new_action.sa_mask);
@@ -51,18 +51,18 @@
  * in a consistent state.
  * @param signum the thrown signal
  */
-静态 空 soft_interrupt_handler(整数 signum)
+静态 空 软中断处理器(整数 signum)
 {
 	console_cursor_move_end();
 
 	如果(signum == SIGINT) {
 		常量 字符 msg[] = "\nInterrupt signal received\n";
-		xwrite(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
+		写入(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
 	} 否则 {
 		常量 字符 msg[] = "\nHangup signal received\n";
-		xwrite(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
+		写入(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
 	}
-	xwrite(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
+	写入(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
 		大小(CURSOR_SHOW_ANSICODE) - 1);
 	如果(alpm_trans_interrupt(config->handle) == 0) {
 		/* a transaction is being interrupted, don't exit pacman yet. */
@@ -70,14 +70,14 @@
 	}
 	alpm_unlock(config->handle);
 	/* output a newline to be sure we clear any line we may be on */
-	xwrite(STDOUT_FILENO, "\n", 1);
+	写入(STDOUT_FILENO, "\n", 1);
 	_Exit(128 + signum);
 }
 
 空 install_soft_interrupt_handler(空)
 {
 	结构体 sigaction new_action;
-	new_action.sa_handler = soft_interrupt_handler;
+	new_action.sa_handler = 软中断处理器;
 	new_action.sa_flags = SA_RESTART;
 	sigemptyset(&new_action.sa_mask);
 	sigaddset(&new_action.sa_mask, SIGINT);
@@ -89,22 +89,22 @@
 
 空 remove_soft_interrupt_handler(空)
 {
-	_reset_handler(SIGINT);
-	_reset_handler(SIGHUP);
+	重置处理器(SIGINT);
+	重置处理器(SIGHUP);
 }
 
-静态 空 segv_handler(整数 signum)
+静态 空 段错误处理器(整数 signum)
 {
 	sigset_t segvset;
 	常量 字符 msg[] = "\nerror: segmentation fault\n"
 		"Please submit a full bug report with --debug if appropriate.\n";
 	console_cursor_move_end();
-	xwrite(STDERR_FILENO, msg, 大小(msg) - 1);
-	xwrite(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
+	写入(STDERR_FILENO, msg, 大小(msg) - 1);
+	写入(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
 		大小(CURSOR_SHOW_ANSICODE) - 1);
 
 	/* restore the default handler */
-	_reset_handler(signum);
+	重置处理器(signum);
 	/* unblock SIGSEGV */
 	sigemptyset(&segvset);
 	sigaddset(&segvset, signum);
@@ -119,13 +119,13 @@
 空 install_segv_handler(空)
 {
 	结构体 sigaction new_action;
-	new_action.sa_handler = segv_handler;
+	new_action.sa_handler = 段错误处理器;
 	sigfillset(&new_action.sa_mask);
 	new_action.sa_flags = SA_RESTART;
 	sigaction(SIGSEGV, &new_action, NULL);
 }
 
-静态 空 winch_handler(整数 signum)
+静态 空 窗口变化处理器(整数 signum)
 {
 	(空)signum; /* suppress unused variable warnings */
 	columns_cache_reset();
@@ -134,7 +134,7 @@
 空 install_winch_handler(空)
 {
 	结构体 sigaction new_action;
-	new_action.sa_handler = winch_handler;
+	new_action.sa_handler = 窗口变化处理器;
 	sigemptyset(&new_action.sa_mask);
 	new_action.sa_flags = SA_RESTART;
 	sigaction(SIGWINCH, &new_action, NULL);

@@ -30,12 +30,12 @@
 #include "util.h"
 #include "conf.h"
 
-静态 整数 fnmatch_cmp(常量 空 *pattern, 常量 空 *string)
+静态 整数 文件名匹配比较(常量 空 *pattern, 常量 空 *string)
 {
 	返回 fnmatch(pattern, string, 0);
 }
 
-静态 整数 remove_target(常量 字符 *target)
+静态 整数 移除目标(常量 字符 *target)
 {
 	alpm_pkg_t *pkg;
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
@@ -97,7 +97,7 @@
 		如果(strncmp(target, "local/", 6) == 0) {
 			target += 6;
 		}
-		如果(remove_target(target) == -1) {
+		如果(移除目标(target) == -1) {
 			retval = 1;
 		}
 	}
@@ -134,7 +134,7 @@
 	整数 holdpkg = 0;
 	循环(i = alpm_trans_get_remove(config->handle); i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
-		如果(alpm_list_find(config->holdpkg, alpm_pkg_get_name(pkg), fnmatch_cmp)) {
+		如果(alpm_list_find(config->holdpkg, alpm_pkg_get_name(pkg), 文件名匹配比较)) {
 			pm_printf(ALPM_LOG_WARNING, _("%s is designated as a HoldPkg.\n"),
 							alpm_pkg_get_name(pkg));
 			holdpkg = 1;

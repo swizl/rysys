@@ -31,7 +31,7 @@
 #include "util.h"
 
 /* add targets to the created transaction */
-静态 整数 load_packages(alpm_list_t *targets, 整数 siglevel)
+静态 整数 加载包(alpm_list_t *targets, 整数 siglevel)
 {
 	alpm_list_t *i;
 	整数 retval = 0;
@@ -102,8 +102,8 @@
 	如果(!config->print) {
 		printf(_("loading packages...\n"));
 	}
-	retval |= load_packages(local_targets, alpm_option_get_local_file_siglevel(config->handle));
-	retval |= load_packages(fetched_files, alpm_option_get_remote_file_siglevel(config->handle));
+	retval |= 加载包(local_targets, alpm_option_get_local_file_siglevel(config->handle));
+	retval |= 加载包(fetched_files, alpm_option_get_remote_file_siglevel(config->handle));
 
 	如果(retval) {
 		跳转 fail_release;
