@@ -159,14 +159,8 @@
 	返回 msystem;
 }
 
-// wmain 是 CRT 约定的入口符号，必须保留原名；实际逻辑放在中文名的 主函数 里。
-静态 整数 主函数(整数 argc, wchar_t* argv[]);
-
-整数 wmain(整数 argc, wchar_t* argv[]) {
-	返回 主函数(argc, argv);
-}
-
-静态 整数 主函数(整数 argc, wchar_t* argv[]) {
+// CRT 约定的入口符号是 wmain，这里用别名把它指向中文函数 主函数。
+整数 主函数(整数 argc, wchar_t* argv[]) {
 	PROCESS_INFORMATION child;
 	整数 code;
 	size_t buflen;
@@ -286,3 +280,5 @@
 
 	返回 0;
 }
+
+整数 wmain(整数 argc, wchar_t* argv[]) __attribute__((alias("主函数")));
