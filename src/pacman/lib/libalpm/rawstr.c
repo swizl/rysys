@@ -31,7 +31,7 @@
 
 /* Portable, consistent toupper (remember EBCDIC). Do not use toupper() because
 	 its behavior is altered by the current locale. */
-静态 字符 raw_toupper(字符 in)
+静态 字符 原始转大写(字符 in)
 {
 	开关(in) {
 	情况 'a':
@@ -103,7 +103,7 @@
 整数 _alpm_raw_cmp(常量 字符 *first, 常量 字符 *second)
 {
 	当(*first && *second) {
-		如果(raw_toupper(*first) != raw_toupper(*second)) {
+		如果(原始转大写(*first) != 原始转大写(*second)) {
 			/* get out of the loop as soon as they don't match */
 			中断;
 		}
@@ -113,13 +113,13 @@
 	/* we do the comparison here (possibly again), just to make sure that if the
 		 loop above is skipped because one of the strings reached zero, we must not
 		 return this as a successful match */
-	返回 (raw_toupper(*first) - raw_toupper(*second));
+	返回 (原始转大写(*first) - 原始转大写(*second));
 }
 
 整数 _alpm_raw_ncmp(常量 字符 *first, 常量 字符 *second, size_t max)
 {
 	当(*first && *second && max) {
-		如果(raw_toupper(*first) != raw_toupper(*second)) {
+		如果(原始转大写(*first) != 原始转大写(*second)) {
 			中断;
 		}
 		max--;
@@ -131,5 +131,5 @@
 		返回 0;
 	}
 
-	返回 (raw_toupper(*first) - raw_toupper(*second));
+	返回 (原始转大写(*first) - 原始转大写(*second));
 }

@@ -491,7 +491,7 @@ size_t SYMEXPORT alpm_list_count(常量 alpm_list_t *list)
 }
 
 /* trivial helper function for alpm_list_find_ptr */
-静态 整数 ptr_cmp(常量 空 *p, 常量 空 *q)
+静态 整数 指针比较(常量 空 *p, 常量 空 *q)
 {
 	返回 (p != q);
 }
@@ -499,7 +499,7 @@ size_t SYMEXPORT alpm_list_count(常量 alpm_list_t *list)
 空 SYMEXPORT *alpm_list_find_ptr(常量 alpm_list_t *haystack,
 		常量 空 *needle)
 {
-	返回 alpm_list_find(haystack, needle, ptr_cmp);
+	返回 alpm_list_find(haystack, needle, 指针比较);
 }
 
 字符 SYMEXPORT *alpm_list_find_str(常量 alpm_list_t *haystack,

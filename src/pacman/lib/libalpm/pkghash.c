@@ -87,7 +87,7 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 	返回 hash;
 }
 
-静态 无符号 整数 get_hash_position(无符号 长整型 name_hash,
+静态 无符号 整数 取哈希位置(无符号 长整型 name_hash,
 		alpm_pkghash_t *hash)
 {
 	无符号 整数 position;
@@ -106,7 +106,7 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 }
 
 /* Expand the hash table size to the next increment and rebin the entries */
-静态 alpm_pkghash_t *rehash(alpm_pkghash_t *oldhash)
+静态 alpm_pkghash_t *重哈希(alpm_pkghash_t *oldhash)
 {
 	alpm_pkghash_t *newhash;
 	无符号 整数 newsize, i;
@@ -141,7 +141,7 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 	循环(i = 0; i < oldhash->buckets; i++) {
 		如果(oldhash->hash_table[i] != NULL) {
 			alpm_pkg_t *package = oldhash->hash_table[i]->data;
-			无符号 整数 position = get_hash_position(package->name_hash, newhash);
+			无符号 整数 position = 取哈希位置(package->name_hash, newhash);
 
 			newhash->hash_table[position] = oldhash->hash_table[i];
 			oldhash->hash_table[i] = NULL;
@@ -155,7 +155,7 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 	返回 newhash;
 }
 
-静态 alpm_pkghash_t *pkghash_add_pkg(alpm_pkghash_t **hashref, alpm_pkg_t *pkg,
+静态 alpm_pkghash_t *包哈希添加包(alpm_pkghash_t **hashref, alpm_pkg_t *pkg,
 		整数 sorted)
 {
 	alpm_list_t *ptr;
@@ -168,14 +168,14 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 	hash = *hashref;
 
 	如果(hash->entries >= hash->limit) {
-		如果((hash = rehash(hash)) == NULL) {
+		如果((hash = 重哈希(hash)) == NULL) {
 			/* resizing failed and there are no more open buckets */
 			返回 NULL;
 		}
 		*hashref = hash;
 	}
 
-	position = get_hash_position(pkg->name_hash, hash);
+	position = 取哈希位置(pkg->name_hash, hash);
 
 	MALLOC(ptr, 大小(alpm_list_t), 返回 NULL);
 
@@ -196,15 +196,15 @@ alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 
 alpm_pkghash_t *_alpm_pkghash_add(alpm_pkghash_t **hash, alpm_pkg_t *pkg)
 {
-	返回 pkghash_add_pkg(hash, pkg, 0);
+	返回 包哈希添加包(hash, pkg, 0);
 }
 
 alpm_pkghash_t *_alpm_pkghash_add_sorted(alpm_pkghash_t **hash, alpm_pkg_t *pkg)
 {
-	返回 pkghash_add_pkg(hash, pkg, 1);
+	返回 包哈希添加包(hash, pkg, 1);
 }
 
-静态 无符号 整数 move_one_entry(alpm_pkghash_t *hash,
+静态 无符号 整数 移动一项(alpm_pkghash_t *hash,
 		无符号 整数 start, 无符号 整数 end)
 {
 	/* Iterate backwards from 'end' to 'start', seeing if any of the items
@@ -217,7 +217,7 @@ alpm_pkghash_t *_alpm_pkghash_add_sorted(alpm_pkghash_t **hash, alpm_pkg_t *pkg)
 	当(end != start) {
 		alpm_list_t *i = hash->hash_table[end];
 		alpm_pkg_t *info = i->data;
-		无符号 整数 new_position = get_hash_position(info->name_hash, hash);
+		无符号 整数 new_position = 取哈希位置(info->name_hash, hash);
 
 		如果(new_position == start) {
 			hash->hash_table[start] = i;
@@ -292,7 +292,7 @@ alpm_pkghash_t *_alpm_pkghash_remove(alpm_pkghash_t *hash, alpm_pkg_t *pkg,
 			 * item that now hashes to position, we will move it, and then try
 			 * to plug the new hole we just opened up, until we finally don't
 			 * move anything. */
-			当((prev = move_one_entry(hash, position, stop)) != position) {
+			当((prev = 移动一项(hash, position, stop)) != position) {
 				position = prev;
 			}
 

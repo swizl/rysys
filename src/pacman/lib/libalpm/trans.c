@@ -66,7 +66,7 @@
 	返回 0;
 }
 
-静态 alpm_list_t *check_arch(alpm_handle_t *handle, alpm_list_t *pkgs)
+静态 alpm_list_t *检查架构(alpm_handle_t *handle, alpm_list_t *pkgs)
 {
 	alpm_list_t *i;
 	alpm_list_t *invalid = NULL;
@@ -124,7 +124,7 @@
 		返回 0;
 	}
 
-	alpm_list_t *invalid = check_arch(handle, trans->add);
+	alpm_list_t *invalid = 检查架构(handle, trans->add);
 	如果(invalid) {
 		如果(data) {
 			*data = invalid;
@@ -307,7 +307,7 @@
 /* A cheap grep for text files, returns 1 if a substring
  * was found in the text file fn, 0 if it wasn't
  */
-静态 整数 grep(常量 字符 *fn, 常量 字符 *needle)
+静态 整数 查找文本(常量 字符 *fn, 常量 字符 *needle)
 {
 	FILE *fp;
 	字符 *ptr;
@@ -348,7 +348,7 @@
 		返回 0;
 	}
 
-	如果(!is_archive && !grep(filepath, script)) {
+	如果(!is_archive && !查找文本(filepath, script)) {
 		/* script not found in scriptlet file; we can only short-circuit this early
 		 * if it is an actual scriptlet file and not an archive. */
 		返回 0;
@@ -389,7 +389,7 @@
 		跳转 cleanup;
 	}
 
-	如果(is_archive && !grep(scriptfn, script)) {
+	如果(is_archive && !查找文本(scriptfn, script)) {
 		/* script not found in extracted scriptlet file */
 		跳转 cleanup;
 	}

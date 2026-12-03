@@ -61,7 +61,7 @@ alpm_list_t *_alpm_filelist_difference(alpm_filelist_t *filesA,
 	返回 ret;
 }
 
-静态 整数 _alpm_filelist_pathcmp(常量 字符 *p1, 常量 字符 *p2)
+静态 整数 文件列表路径比较(常量 字符 *p1, 常量 字符 *p2)
 {
 	当(*p1 && *p1 == *p2) {
 		p1++;
@@ -91,7 +91,7 @@ alpm_list_t *_alpm_filelist_intersection(alpm_filelist_t *filesA,
 
 	当(ctrA < filesA->count && ctrB < filesB->count) {
 		常量 字符 *strA = arrA[ctrA].name, *strB = arrB[ctrB].name;
-		整数 cmp = _alpm_filelist_pathcmp(strA, strB);
+		整数 cmp = 文件列表路径比较(strA, strB);
 		如果(cmp < 0) {
 			ctrA++;
 		} 否则 如果(cmp > 0) {
@@ -111,7 +111,7 @@ alpm_list_t *_alpm_filelist_intersection(alpm_filelist_t *filesA,
 
 /* Helper function for comparing files list entries
  */
-静态 整数 _alpm_files_cmp(常量 空 *f1, 常量 空 *f2)
+静态 整数 文件比较(常量 空 *f1, 常量 空 *f2)
 {
 	常量 alpm_file_t *file1 = f1;
 	常量 alpm_file_t *file2 = f2;
@@ -130,7 +130,7 @@ alpm_file_t SYMEXPORT *alpm_filelist_contains(常量 alpm_filelist_t *filelist,
 	key.name = (字符 *)path;
 
 	返回 bsearch(&key, filelist->files, filelist->count,
-			大小(alpm_file_t), _alpm_files_cmp);
+			大小(alpm_file_t), 文件比较);
 }
 
 空 _alpm_filelist_sort(alpm_filelist_t *filelist)
@@ -140,7 +140,7 @@ alpm_file_t SYMEXPORT *alpm_filelist_contains(常量 alpm_filelist_t *filelist,
 		如果(strcmp(filelist->files[i - 1].name, filelist->files[i].name) > 0) {
 			/* filelist is not pre-sorted */
 			qsort(filelist->files, filelist->count,
-					大小(alpm_file_t), _alpm_files_cmp);
+					大小(alpm_file_t), 文件比较);
 			返回;
 		}
 	}

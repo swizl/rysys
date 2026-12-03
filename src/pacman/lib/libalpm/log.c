@@ -30,7 +30,7 @@
 #include "util.h"
 #include "alpm.h"
 
-静态 整数 _alpm_log_leader(FILE *f, 常量 字符 *prefix)
+静态 整数 日志前缀(FILE *f, 常量 字符 *prefix)
 {
 	time_t t = time(NULL);
 	结构体 tm *tm = localtime(&t);
@@ -86,7 +86,7 @@
 	}
 
 	如果(handle->logstream) {
-		如果(_alpm_log_leader(handle->logstream, prefix) < 0
+		如果(日志前缀(handle->logstream, prefix) < 0
 				|| vfprintf(handle->logstream, fmt, args) < 0) {
 			ret = -1;
 			handle->pm_errno = ALPM_ERR_SYSTEM;

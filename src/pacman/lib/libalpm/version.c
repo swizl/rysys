@@ -36,7 +36,7 @@
  * @retval *vp		pointer to version
  * @retval *rp		pointer to release
  */
-静态 空 parseEVR(字符 *evr, 常量 字符 **ep, 常量 字符 **vp,
+静态 空 解析EVR版本(字符 *evr, 常量 字符 **ep, 常量 字符 **vp,
 		常量 字符 **rp)
 {
 	常量 字符 *epoch;
@@ -80,7 +80,7 @@
  *        0: a and b are the same version
  *       -1: b is newer than a
  */
-静态 整数 rpmvercmp(常量 字符 *a, 常量 字符 *b)
+静态 整数 RPM版本比较(常量 字符 *a, 常量 字符 *b)
 {
 	字符 oldch1, oldch2;
 	字符 *str1, *str2;
@@ -243,14 +243,14 @@ cleanup:
 	full2 = strdup(b);
 
 	/* parseEVR modifies passed in version, so have to dupe it first */
-	parseEVR(full1, &epoch1, &ver1, &rel1);
-	parseEVR(full2, &epoch2, &ver2, &rel2);
+	解析EVR版本(full1, &epoch1, &ver1, &rel1);
+	解析EVR版本(full2, &epoch2, &ver2, &rel2);
 
-	ret = rpmvercmp(epoch1, epoch2);
+	ret = RPM版本比较(epoch1, epoch2);
 	如果(ret == 0) {
-		ret = rpmvercmp(ver1, ver2);
+		ret = RPM版本比较(ver1, ver2);
 		如果(ret == 0 && rel1 && rel2) {
-			ret = rpmvercmp(rel1, rel2);
+			ret = RPM版本比较(rel1, rel2);
 		}
 	}
 
