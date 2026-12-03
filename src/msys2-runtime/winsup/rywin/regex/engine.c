@@ -131,7 +131,7 @@ __FBSDID("$FreeBSD$");
 静态 空 at(结构体 match *m, 常量 字符 *title, 常量 字符 *start, 常量 字符 *stop, sopno startst, sopno stopst);
 #endif
 #ifdef REDEBUG
-静态 常量 字符 *pchar(整数 ch);
+静态 常量 字符 *打印字符(整数 ch);
 #endif
 
 #ifdef __cplusplus
@@ -1148,7 +1148,7 @@ print(结构体 match *m,
 
 	fprintf(d, "%s", caption);
 	如果 (ch != '\0')
-		fprintf(d, " %s", pchar(ch));
+		fprintf(d, " %s", 打印字符(ch));
 	循环 (i = 0; i < g->nstates; i++)
 		如果 (ISSET(st, i)) {
 			fprintf(d, "%s%lu", (first) ? "\t" : ", ", i);
@@ -1175,8 +1175,8 @@ at(	结构体 match *m,
 	如果 (!(m->eflags&REG_TRACE))
 		返回;
 
-	printf("%s %s-", title, pchar(*start));
-	printf("%s ", pchar(*stop));
+	printf("%s %s-", title, 打印字符(*start));
+	printf("%s ", 打印字符(*stop));
 	printf("%ld-%ld\n", (长整型)startst, (长整型)stopst);
 }
 
@@ -1194,7 +1194,7 @@ at(	结构体 match *m,
  * the non-debug compilation anyway, so it doesn't matter much.
  */
 静态 常量 字符 *		/* -> representation */
-pchar(整数 ch)
+打印字符(整数 ch)
 {
 	静态 字符 pbuf[10];
 

@@ -37,7 +37,7 @@ details. */
 #define PUTDOMAIN(d,p)\
  {int res = dn_comp(d, p, EndPtr - p, dnptrs, lastdnptr); p += res < 0 ? (int) strlen(d) : res; }
 
-静态 无符号 字符 * write_record(无符号 字符 * ptr, PDNS_RECORD rr,
+静态 无符号 字符 * 写记录(无符号 字符 * ptr, PDNS_RECORD rr,
 				    无符号 字符 * EndPtr,
 				    无符号 字符 ** dnptrs,
 				    无符号 字符 ** lastdnptr, 整数 debug)
@@ -182,7 +182,7 @@ details. */
  cygwin_query: implements res_nquery by calling DnsQuery
 
  ***********************************************************************/
-静态 整数 cygwin_query(res_state statp, 常量 字符 * DomName, 整数 Class, 整数 Type,
+静态 整数 查询系统DNS(res_state statp, 常量 字符 * DomName, 整数 Class, 整数 Type,
 			无符号 字符 * AnsPtr, 整数 AnsLength)
 {
   DNS_STATUS res;
@@ -286,7 +286,7 @@ details. */
     }
     section = rr->Flags.DW & 0x3;
 
-    ptr = write_record(ptr, rr, AnsPtr + AnsLength, dnptrs,
+    ptr = 写记录(ptr, rr, AnsPtr + AnsLength, dnptrs,
 		       &dnptrs[DIM(dnptrs) - 1], debug);
 
     counts[section]++;
@@ -318,7 +318,7 @@ done:
  what: 0 addresses ; 1 search list
 
 ***********************************************************************/
-静态 空 get_registry_dns_items(PUNICODE_STRING in, res_state statp,
+静态 空 取注册表DNS项(PUNICODE_STRING in, res_state statp,
 				   整数 what)
 {
   整数 debug = statp->options & RES_DEBUG;
@@ -361,7 +361,7 @@ done:
 
 ***********************************************************************/
 
-静态 空 get_registry_dns(res_state statp)
+静态 空 取注册表DNS(res_state statp)
 {
   NTSTATUS status;
   常量 PCWSTR keyName = L"Tcpip\\Parameters";
@@ -397,11 +397,11 @@ done:
     }
 
   如果 (statp->nscount == 0)
-    get_registry_dns_items(&uns, statp, 0);
+    取注册表DNS项(&uns, statp, 0);
   如果 (statp->nscount == 0)
-    get_registry_dns_items(&udns, statp, 0);
+    取注册表DNS项(&udns, statp, 0);
   如果 (statp->dnsrch[0] == NULL)
-    get_registry_dns_items(&usl, statp, 1);
+    取注册表DNS项(&usl, statp, 1);
 
   如果 (uns.Buffer)
     RtlFreeUnicodeString (&uns);
@@ -442,7 +442,7 @@ done:
   如果 (statp->use_os)
   {
     DPRINTF(debug, "using dnsapi.dll\n");
-    statp->os_query = (typeof(statp->os_query)) cygwin_query;
+    statp->os_query = (typeof(statp->os_query)) 查询系统DNS;
     /* We just need the search list. Avoid loading iphlpapi. */
     statp->nscount = -1;
   }
@@ -483,7 +483,7 @@ done:
   }
 
  use_registry:
-  get_registry_dns(statp);
+  取注册表DNS(statp);
 
   如果 (!statp->dnsrch[0]) {
     statp->defdname[大小(statp->defdname) - 1] = 0;

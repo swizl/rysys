@@ -213,7 +213,7 @@ Copyright 1984, 1995 by Stephen L. Moshier
 #define M 32768.0L
 #define MINV 3.0517578125e-5L
 
-静态 长整型 双精度 expx2l (长整型 双精度 x)
+静态 长整型 双精度 指数平方长双精度 (长整型 双精度 x)
 {
 	长整型 双精度 u, u1, m, f;
 
@@ -262,7 +262,7 @@ under:
 	}
 
 	/* Compute z = expl(a * a).  */
-	z = expx2l(a);
+	z = 指数平方长双精度(a);
 	y = 1.0L/x;
 
 	如果 (x < 8.0L)

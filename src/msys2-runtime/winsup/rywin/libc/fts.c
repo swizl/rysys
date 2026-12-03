@@ -65,17 +65,17 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/fts.c,v 1.39 2013/02/11 02:00:16 svnexp Exp
 #include "gen-private.h"
 #endif
 
-静态 FTSENT	*fts_alloc(FTS *, 常量 字符 *, size_t);
-静态 FTSENT	*fts_build(FTS *, 整数);
-静态 空	 fts_lfree(FTSENT *);
-静态 空	 fts_load(FTS *, FTSENT *);
-静态 size_t	 fts_maxarglen(字符 * 常量 *);
-静态 空	 fts_padjust(FTS *, FTSENT *);
-静态 整数	 fts_palloc(FTS *, size_t);
-静态 FTSENT	*fts_sort(FTS *, FTSENT *, size_t);
-静态 整数	 fts_stat(FTS *, FTSENT *, 整数);
-静态 整数	 fts_safe_changedir(FTS *, FTSENT *, 整数, 常量 字符 *);
-静态 整数	 fts_ufslinks(FTS *, 常量 FTSENT *);
+静态 FTSENT	*分配FTS项(FTS *, 常量 字符 *, size_t);
+静态 FTSENT	*构建FTS(FTS *, 整数);
+静态 空	 释放FTS列表(FTSENT *);
+静态 空	 加载FTS(FTS *, FTSENT *);
+静态 size_t	 最大参数长度(字符 * 常量 *);
+静态 空	 调整路径(FTS *, FTSENT *);
+静态 整数	 分配路径(FTS *, size_t);
+静态 FTSENT	*排序FTS(FTS *, FTSENT *, size_t);
+静态 整数	 取FTS状态(FTS *, FTSENT *, 整数);
+静态 整数	 安全切换目录(FTS *, FTSENT *, 整数, 常量 字符 *);
+静态 整数	 用户文件系统链接(FTS *, 常量 FTSENT *);
 
 #define	ISDOT(a)	(a[0] == '.' && (!a[1] || (a[1] == '.' && !a[2])))
 
@@ -164,11 +164,11 @@ fts_open(argv, options, compar)
 	 * Start out with 1K of path space, and enough, in any case,
 	 * to hold the user's paths.
 	 */
-	如果 (fts_palloc(sp, MAX(fts_maxarglen(argv), MAXPATHLEN)))
+	如果 (分配路径(sp, MAX(最大参数长度(argv), MAXPATHLEN)))
 		跳转 mem1;
 
 	/* Allocate/initialize root's parent. */
-	如果 ((parent = fts_alloc(sp, "", 0)) == NULL)
+	如果 ((parent = 分配FTS项(sp, "", 0)) == NULL)
 		跳转 mem2;
 	parent->fts_level = FTS_ROOTPARENTLEVEL;
 
@@ -180,11 +180,11 @@ fts_open(argv, options, compar)
 			跳转 mem3;
 		}
 
-		p = fts_alloc(sp, *argv, len);
+		p = 分配FTS项(sp, *argv, len);
 		p->fts_level = FTS_ROOTLEVEL;
 		p->fts_parent = parent;
 		p->fts_accpath = p->fts_name;
-		p->fts_info = fts_stat(sp, p, ISSET(FTS_COMFOLLOW));
+		p->fts_info = 取FTS状态(sp, p, ISSET(FTS_COMFOLLOW));
 
 		/* Command-line "." and ".." are real directories. */
 		如果 (p->fts_info == FTS_DOT)
@@ -208,14 +208,14 @@ fts_open(argv, options, compar)
 		}
 	}
 	如果 (compar && nitems > 1)
-		root = fts_sort(sp, root, nitems);
+		root = 排序FTS(sp, root, nitems);
 
 	/*
 	 * Allocate a dummy pointer and make fts_read think that we've just
 	 * finished the node before the root(s); set p->fts_info to FTS_INIT
 	 * so that everything about the "current" node is ignored.
 	 */
-	如果 ((sp->fts_cur = fts_alloc(sp, "", 0)) == NULL)
+	如果 ((sp->fts_cur = 分配FTS项(sp, "", 0)) == NULL)
 		跳转 mem3;
 	sp->fts_cur->fts_link = root;
 	sp->fts_cur->fts_info = FTS_INIT;
@@ -233,7 +233,7 @@ fts_open(argv, options, compar)
 
 	返回 (sp);
 
-mem3:	fts_lfree(root);
+mem3:	释放FTS列表(root);
 	free(parent);
 mem2:	free(sp->fts_path);
 mem1:	free(sp);
@@ -241,7 +241,7 @@ mem1:	free(sp);
 }
 
 静态 空
-fts_load(FTS *sp, FTSENT *p)
+加载FTS(FTS *sp, FTSENT *p)
 {
 	size_t len;
 	字符 *cp;
@@ -286,7 +286,7 @@ fts_close(FTS *sp)
 
 	/* Free up child linked list, sort array, path buffer. */
 	如果 (sp->fts_child)
-		fts_lfree(sp->fts_child);
+		释放FTS列表(sp->fts_child);
 	如果 (sp->fts_array)
 		free(sp->fts_array);
 	free(sp->fts_path);
@@ -339,7 +339,7 @@ fts_read(FTS *sp)
 
 	/* Any type of file may be re-visited; re-stat and re-turn. */
 	如果 (instr == FTS_AGAIN) {
-		p->fts_info = fts_stat(sp, p, 0);
+		p->fts_info = 取FTS状态(sp, p, 0);
 		返回 (p);
 	}
 
@@ -351,7 +351,7 @@ fts_read(FTS *sp)
 	 */
 	如果 (instr == FTS_FOLLOW &&
 	    (p->fts_info == FTS_SL || p->fts_info == FTS_SLNONE)) {
-		p->fts_info = fts_stat(sp, p, 1);
+		p->fts_info = 取FTS状态(sp, p, 1);
 		如果 (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
 			如果 ((p->fts_symfd = _open(".", O_RDONLY | O_CLOEXEC,
 			    0)) < 0) {
@@ -371,7 +371,7 @@ fts_read(FTS *sp)
 			如果 (p->fts_flags & FTS_SYMFOLLOW)
 				(空)_close(p->fts_symfd);
 			如果 (sp->fts_child) {
-				fts_lfree(sp->fts_child);
+				释放FTS列表(sp->fts_child);
 				sp->fts_child = NULL;
 			}
 			p->fts_info = FTS_DP;
@@ -381,7 +381,7 @@ fts_read(FTS *sp)
 		/* Rebuild if only read the names and now traversing. */
 		如果 (sp->fts_child != NULL && ISSET(FTS_NAMEONLY)) {
 			CLR(FTS_NAMEONLY);
-			fts_lfree(sp->fts_child);
+			释放FTS列表(sp->fts_child);
 			sp->fts_child = NULL;
 		}
 
@@ -398,7 +398,7 @@ fts_read(FTS *sp)
 		 * FTS_STOP or the fts_info field of the node.
 		 */
 		如果 (sp->fts_child != NULL) {
-			如果 (fts_safe_changedir(sp, p, -1, p->fts_accpath)) {
+			如果 (安全切换目录(sp, p, -1, p->fts_accpath)) {
 				p->fts_errno = errno;
 				p->fts_flags |= FTS_DONTCHDIR;
 				循环 (p = sp->fts_child; p != NULL;
@@ -406,7 +406,7 @@ fts_read(FTS *sp)
 					p->fts_accpath =
 					    p->fts_parent->fts_accpath;
 			}
-		} 否则 如果 ((sp->fts_child = fts_build(sp, BREAD)) == NULL) {
+		} 否则 如果 ((sp->fts_child = 构建FTS(sp, BREAD)) == NULL) {
 			如果 (ISSET(FTS_STOP))
 				返回 (NULL);
 			返回 (p);
@@ -430,7 +430,7 @@ next:	tmp = p;
 				SET(FTS_STOP);
 				返回 (NULL);
 			}
-			fts_load(sp, p);
+			加载FTS(sp, p);
 			返回 (sp->fts_cur = p);
 		}
 
@@ -442,7 +442,7 @@ next:	tmp = p;
 		如果 (p->fts_instr == FTS_SKIP)
 			跳转 next;
 		如果 (p->fts_instr == FTS_FOLLOW) {
-			p->fts_info = fts_stat(sp, p, 1);
+			p->fts_info = 取FTS状态(sp, p, 1);
 			如果 (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
 				如果 ((p->fts_symfd =
 				    _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0) {
@@ -497,7 +497,7 @@ name:		t = sp->fts_path + NAPPEND(p->fts_parent);
 		}
 		(空)_close(p->fts_symfd);
 	} 否则 如果 (!(p->fts_flags & FTS_DONTCHDIR) &&
-	    fts_safe_changedir(sp, p->fts_parent, -1, "..")) {
+	    安全切换目录(sp, p->fts_parent, -1, "..")) {
 		SET(FTS_STOP);
 		返回 (NULL);
 	}
@@ -562,7 +562,7 @@ fts_children(FTS *sp, 整数 instr)
 
 	/* Free up any previous child list. */
 	如果 (sp->fts_child != NULL)
-		fts_lfree(sp->fts_child);
+		释放FTS列表(sp->fts_child);
 
 	如果 (instr == FTS_NAMEONLY) {
 		SET(FTS_NAMEONLY);
@@ -579,11 +579,11 @@ fts_children(FTS *sp, 整数 instr)
 	 */
 	如果 (p->fts_level != FTS_ROOTLEVEL || p->fts_accpath[0] == '/' ||
 	    ISSET(FTS_NOCHDIR))
-		返回 (sp->fts_child = fts_build(sp, instr));
+		返回 (sp->fts_child = 构建FTS(sp, instr));
 
 	如果 ((fd = _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0)
 		返回 (NULL);
-	sp->fts_child = fts_build(sp, instr);
+	sp->fts_child = 构建FTS(sp, instr);
 	如果 (fchdir(fd)) {
 		(空)_close(fd);
 		返回 (NULL);
@@ -635,7 +635,7 @@ fts_set_clientptr(FTS *sp, 空 *clientptr)
  * been found, cutting the stat calls by about 2/3.
  */
 静态 FTSENT *
-fts_build(FTS *sp, 整数 type)
+构建FTS(FTS *sp, 整数 type)
 {
 	结构体 dirent *dp;
 	FTSENT *p, *head;
@@ -681,7 +681,7 @@ fts_build(FTS *sp, 整数 type)
 		/* Be quiet about nostat, GCC. */
 		nostat = 0;
 	} 否则 如果 (ISSET(FTS_NOSTAT) && ISSET(FTS_PHYSICAL)) {
-		如果 (fts_ufslinks(sp, cur))
+		如果 (用户文件系统链接(sp, cur))
 			nlinks = cur->fts_nlink - (ISSET(FTS_SEEDOT) ? 0 : 2);
 		否则
 			nlinks = -1;
@@ -713,7 +713,7 @@ fts_build(FTS *sp, 整数 type)
 	 */
 	cderrno = 0;
 	如果 (nlinks || type == BREAD) {
-		如果 (fts_safe_changedir(sp, cur, _dirfd(dirp), NULL)) {
+		如果 (安全切换目录(sp, cur, _dirfd(dirp), NULL)) {
 			如果 (nlinks && type == BREAD)
 				cur->fts_errno = errno;
 			cur->fts_flags |= FTS_DONTCHDIR;
@@ -758,11 +758,11 @@ fts_build(FTS *sp, 整数 type)
 		如果 (!ISSET(FTS_SEEDOT) && ISDOT(dp->d_name))
 			继续;
 
-		如果 ((p = fts_alloc(sp, dp->d_name, dnamlen)) == NULL)
+		如果 ((p = 分配FTS项(sp, dp->d_name, dnamlen)) == NULL)
 			跳转 mem1;
 		如果 (dnamlen >= maxlen) {	/* include space for NUL */
 			oldaddr = sp->fts_path;
-			如果 (fts_palloc(sp, dnamlen + len + 1)) {
+			如果 (分配路径(sp, dnamlen + len + 1)) {
 				/*
 				 * No more memory for path or structures.  Save
 				 * errno, free up the current structure and the
@@ -771,7 +771,7 @@ fts_build(FTS *sp, 整数 type)
 mem1:				saved_errno = errno;
 				如果 (p)
 					free(p);
-				fts_lfree(head);
+				释放FTS列表(head);
 				(空)closedir(dirp);
 				cur->fts_info = FTS_ERR;
 				SET(FTS_STOP);
@@ -820,7 +820,7 @@ mem1:				saved_errno = errno;
 			} 否则
 				p->fts_accpath = p->fts_name;
 			/* Stat it. */
-			p->fts_info = fts_stat(sp, p, 0);
+			p->fts_info = 取FTS状态(sp, p, 0);
 
 			/* Decrement link count if applicable. */
 			如果 (nlinks > 0 && (p->fts_info == FTS_D ||
@@ -846,7 +846,7 @@ mem1:				saved_errno = errno;
 	 * addresses for the rest of the tree and the dir list.
 	 */
 	如果 (doadjust)
-		fts_padjust(sp, head);
+		调整路径(sp, head);
 
 	/*
 	 * If not changing directories, reset the path back to original
@@ -865,7 +865,7 @@ mem1:				saved_errno = errno;
 	如果 (descend && (type == BCHILD || !nitems) &&
 	    (cur->fts_level == FTS_ROOTLEVEL ?
 	    FCHDIR(sp, sp->fts_rfd) :
-	    fts_safe_changedir(sp, cur->fts_parent, -1, ".."))) {
+	    安全切换目录(sp, cur->fts_parent, -1, ".."))) {
 		cur->fts_info = FTS_ERR;
 		SET(FTS_STOP);
 		返回 (NULL);
@@ -880,12 +880,12 @@ mem1:				saved_errno = errno;
 
 	/* Sort the entries. */
 	如果 (sp->fts_compar && nitems > 1)
-		head = fts_sort(sp, head, nitems);
+		head = 排序FTS(sp, head, nitems);
 	返回 (head);
 }
 
 静态 整数
-fts_stat(FTS *sp, FTSENT *p, 整数 follow)
+取FTS状态(FTS *sp, FTSENT *p, 整数 follow)
 {
 	FTSENT *t;
 	dev_t dev;
@@ -980,7 +980,7 @@ fts_compar(常量 空 *a, 常量 空 *b)
 }
 
 静态 FTSENT *
-fts_sort(FTS *sp, FTSENT *head, size_t nitems)
+排序FTS(FTS *sp, FTSENT *head, size_t nitems)
 {
 	FTSENT **ap, *p;
 
@@ -1009,7 +1009,7 @@ fts_sort(FTS *sp, FTSENT *head, size_t nitems)
 }
 
 静态 FTSENT *
-fts_alloc(FTS *sp, 常量 字符 *name, size_t namelen)
+分配FTS项(FTS *sp, 常量 字符 *name, size_t namelen)
 {
 	FTSENT *p;
 	size_t len;
@@ -1056,7 +1056,7 @@ fts_alloc(FTS *sp, 常量 字符 *name, size_t namelen)
 }
 
 静态 空
-fts_lfree(FTSENT *head)
+释放FTS列表(FTSENT *head)
 {
 	FTSENT *p;
 
@@ -1074,7 +1074,7 @@ fts_lfree(FTSENT *head)
  * plus 256 bytes so don't realloc the path 2 bytes at a time.
  */
 静态 整数
-fts_palloc(FTS *sp, size_t more)
+分配路径(FTS *sp, size_t more)
 {
 
 	sp->fts_pathlen += more + 256;
@@ -1087,7 +1087,7 @@ fts_palloc(FTS *sp, size_t more)
  * already returned.
  */
 静态 空
-fts_padjust(FTS *sp, FTSENT *head)
+调整路径(FTS *sp, FTSENT *head)
 {
 	FTSENT *p;
 	字符 *addr = sp->fts_path;
@@ -1111,7 +1111,7 @@ fts_padjust(FTS *sp, FTSENT *head)
 }
 
 静态 size_t
-fts_maxarglen(字符 * 常量 *argv)
+最大参数长度(字符 * 常量 *argv)
 {
 	size_t len, max;
 
@@ -1127,7 +1127,7 @@ fts_maxarglen(字符 * 常量 *argv)
  * Assumes p->fts_dev and p->fts_ino are filled in.
  */
 静态 整数
-fts_safe_changedir(FTS *sp, FTSENT *p, 整数 fd, 常量 字符 *path)
+安全切换目录(FTS *sp, FTSENT *p, 整数 fd, 常量 字符 *path)
 {
 	整数 ret, oerrno, newfd;
 	结构体 stat sb;
@@ -1160,7 +1160,7 @@ bail:
  * Check if the filesystem for "ent" has UFS-style links.
  */
 静态 整数
-fts_ufslinks(FTS *sp, 常量 FTSENT *ent)
+用户文件系统链接(FTS *sp, 常量 FTSENT *ent)
 {
 	结构体 _fts_private *priv;
 #ifndef __日月__

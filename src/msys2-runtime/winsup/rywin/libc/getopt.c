@@ -83,12 +83,12 @@
 #define	EMSG		""
 #endif
 
-静态 整数 getopt_internal(整数, 字符 * 常量 *, 常量 字符 *,
+静态 整数 内部取选项(整数, 字符 * 常量 *, 常量 字符 *,
 			   常量 结构体 option *, 整数 *, 整数);
-静态 整数 parse_long_options(字符 * 常量 *, 常量 字符 *,
+静态 整数 解析长选项(字符 * 常量 *, 常量 字符 *,
 			      常量 结构体 option *, 整数 *, 整数);
-静态 整数 gcd(整数, 整数);
-静态 空 permute_args(整数, 整数, 整数, 字符 * 常量 *);
+静态 整数 最大公约数(整数, 整数);
+静态 空 重排参数(整数, 整数, 整数, 字符 * 常量 *);
 
 静态 字符 *place = EMSG; /* option letter processing */
 
@@ -108,7 +108,7 @@
  * Compute the greatest common divisor of a and b.
  */
 静态 整数
-gcd(整数 a, 整数 b)
+最大公约数(整数 a, 整数 b)
 {
 	整数 c;
 
@@ -128,7 +128,7 @@ gcd(整数 a, 整数 b)
  * in each block).
  */
 静态 空
-permute_args(整数 panonopt_start, 整数 panonopt_end, 整数 opt_end,
+重排参数(整数 panonopt_start, 整数 panonopt_end, 整数 opt_end,
 	字符 * 常量 *nargv)
 {
 	整数 cstart, cyclelen, i, j, ncycle, nnonopts, nopts, pos;
@@ -139,7 +139,7 @@ permute_args(整数 panonopt_start, 整数 panonopt_end, 整数 opt_end,
 	 */
 	nnonopts = panonopt_end - panonopt_start;
 	nopts = opt_end - panonopt_end;
-	ncycle = gcd(nnonopts, nopts);
+	ncycle = 最大公约数(nnonopts, nopts);
 	cyclelen = (opt_end - panonopt_start) / ncycle;
 
 	循环 (i = 0; i < ncycle; i++) {
@@ -165,7 +165,7 @@ permute_args(整数 panonopt_start, 整数 panonopt_end, 整数 opt_end,
  * Returns -1 if short_too is set and the option does not match long_options.
  */
 静态 整数
-parse_long_options(字符 * 常量 *nargv, 常量 字符 *options,
+解析长选项(字符 * 常量 *nargv, 常量 字符 *options,
 	常量 结构体 option *long_options, 整数 *idx, 整数 short_too)
 {
 	字符 *current_argv, *has_equal;
@@ -293,7 +293,7 @@ parse_long_options(字符 * 常量 *nargv, 常量 字符 *options,
  *	Parse argc/argv argument vector.  Called by user level routines.
  */
 静态 整数
-getopt_internal(整数 nargc, 字符 * 常量 *nargv, 常量 字符 *options,
+内部取选项(整数 nargc, 字符 * 常量 *nargv, 常量 字符 *options,
 	常量 结构体 option *long_options, 整数 *idx, 整数 flags)
 {
 	字符 *oli;				/* option letter list index */
@@ -336,7 +336,7 @@ start:
 			place = EMSG;
 			如果 (nonopt_end != -1) {
 				/* do permutation, if we have to */
-				permute_args(nonopt_start, nonopt_end,
+				重排参数(nonopt_start, nonopt_end,
 				    optind, nargv);
 				optind -= nonopt_end - nonopt_start;
 			}
@@ -372,7 +372,7 @@ start:
 			如果 (nonopt_start == -1)
 				nonopt_start = optind;
 			否则 如果 (nonopt_end != -1) {
-				permute_args(nonopt_start, nonopt_end,
+				重排参数(nonopt_start, nonopt_end,
 				    optind, nargv);
 				nonopt_start = optind -
 				    (nonopt_end - nonopt_start);
@@ -396,7 +396,7 @@ start:
 			 * non-options, we have to permute.
 			 */
 			如果 (nonopt_end != -1) {
-				permute_args(nonopt_start, nonopt_end,
+				重排参数(nonopt_start, nonopt_end,
 				    optind, nargv);
 				optind -= nonopt_end - nonopt_start;
 			}
@@ -419,7 +419,7 @@ start:
 		否则 如果 (*place != ':' && strchr(options, *place) != NULL)
 			short_too = 1;		/* could be short option too */
 
-		optchar = parse_long_options(nargv, options, long_options,
+		optchar = 解析长选项(nargv, options, long_options,
 		    idx, short_too);
 		如果 (optchar != -1) {
 			place = EMSG;
@@ -456,7 +456,7 @@ start:
 			返回 (BADARG);
 		} 否则				/* white space */
 			place = nargv[optind];
-		optchar = parse_long_options(nargv, options, long_options,
+		optchar = 解析长选项(nargv, options, long_options,
 		    idx, 0);
 		place = EMSG;
 		返回 (optchar);
@@ -504,7 +504,7 @@ getopt(整数 nargc, 字符 * 常量 *nargv, 常量 字符 *options)
 	 * before dropping privileges it makes sense to keep things
 	 * as simple (and bug-free) as possible.
 	 */
-	返回 (getopt_internal(nargc, nargv, options, NULL, NULL, 0));
+	返回 (内部取选项(nargc, nargv, options, NULL, NULL, 0));
 }
 #endif /* REPLACE_GETOPT */
 
@@ -517,7 +517,7 @@ getopt_long(整数 nargc, 字符 * 常量 *nargv, 常量 字符 *options,
     常量 结构体 option *long_options, 整数 *idx)
 {
 
-	返回 (getopt_internal(nargc, nargv, options, long_options, idx,
+	返回 (内部取选项(nargc, nargv, options, long_options, idx,
 	    FLAG_PERMUTE));
 }
 
@@ -530,6 +530,6 @@ getopt_long_only(整数 nargc, 字符 * 常量 *nargv, 常量 字符 *options,
     常量 结构体 option *long_options, 整数 *idx)
 {
 
-	返回 (getopt_internal(nargc, nargv, options, long_options, idx,
+	返回 (内部取选项(nargc, nargv, options, long_options, idx,
 	    FLAG_PERMUTE|FLAG_LONGONLY));
 }

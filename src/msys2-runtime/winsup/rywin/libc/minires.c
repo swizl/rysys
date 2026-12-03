@@ -36,7 +36,7 @@ Put pointers in list[] to the beginning of each space or comma delimited
 word in "in", and put the lengths in sizes[] (counting the final 0).
 Return the number of words found
 ***********************************************************************/
-静态 整数 scanline(字符 * in, 字符 **list, 整数 * sizes, 整数 maxnum)
+静态 整数 扫描行(字符 * in, 字符 **list, 整数 * sizes, 整数 maxnum)
 {
   整数 i;
   字符 * startp;
@@ -65,7 +65,7 @@ Read the search string.
   整数 sizes[MAXDNSRCH+1];
   整数 i, j, debug = statp->options & RES_DEBUG;
 
-  i = scanline(string, words, sizes, MAXDNSRCH+1);
+  i = 扫描行(string, words, sizes, MAXDNSRCH+1);
   ptr = statp->defdname;
   循环 (j = 0; j < i; j++) {
     如果 (j < MAXDNSRCH
@@ -153,7 +153,7 @@ We only look for nameserver, domain, search and options
 #else
 #define MAXSIZE MAXDNSRCH + 1 /* Make unused one visible */
 #endif
-静态 空 get_resolv(res_state statp)
+静态 空 取解析配置(res_state statp)
 {
   FILE * fd;
   字符 *words[MAXSIZE + 1], line[4096], *ptr;
@@ -171,7 +171,7 @@ We only look for nameserver, domain, search and options
 
   当 ( fgets(line, 大小(line), fd) != 0) {
     DPRINTF(debug, _PATH_RESCONF " line: %s", line);
-    如果 ((i = scanline(line, words, sizes, DIM(words))) > 0) {
+    如果 ((i = 扫描行(line, words, sizes, DIM(words))) > 0) {
       如果 (!have_address
 	  && !strncasecmp("nameserver", words[0], sizes[0])) {
 	循环 ( j = 1; j < i ; j++) {
@@ -225,7 +225,7 @@ We only look for nameserver, domain, search and options
 
 ****************************************************************************/
 
-静态 整数 open_sock(结构体 sockaddr_in *CliAddr, 整数 debug)
+静态 整数 打开套接字(结构体 sockaddr_in *CliAddr, 整数 debug)
 {
   整数 fd;
 
@@ -300,7 +300,7 @@ We only look for nameserver, domain, search and options
   循环 (i = 0; i < (整数) DIM(statp->dnsrch); i++)  statp->dnsrch[i] = 0;
 
   /* resolv.conf (dns servers & search list)*/
-  get_resolv(statp);
+  取解析配置(statp);
   /* Get dns servers and search list from an os-specific routine, set os_query */
   get_dns_info(statp);
 
@@ -351,7 +351,7 @@ We only look for nameserver, domain, search and options
  get_tcp_buf()
 
  *****************************************************************/
-静态 整数 get_tcp_buf(整数 fd, 无符号 字符 *buf, 整数 size, 整数 debug)
+静态 整数 取TCP缓冲(整数 fd, 无符号 字符 *buf, 整数 size, 整数 debug)
 {
   整数 res;
   当 (size > 0) {
@@ -371,7 +371,7 @@ We only look for nameserver, domain, search and options
  get_tcp()
 
  *****************************************************************/
-静态 整数 get_tcp(结构体 sockaddr_in *CliAddr,
+静态 整数 取TCP(结构体 sockaddr_in *CliAddr,
 		   常量 无符号 字符 * MsgPtr, 整数 MsgLength,
 		   无符号 字符 * AnsPtr, 整数 AnsLength, 整数 debug)
 {
@@ -401,12 +401,12 @@ We only look for nameserver, domain, search and options
   }
 
   /* Read the answer length */
-  如果 (get_tcp_buf(fd, len_buf.buf, 大小(len_buf), debug))
+  如果 (取TCP缓冲(fd, len_buf.buf, 大小(len_buf), debug))
     跳转 done;
   ans_length = ntohs(len_buf.len);
 
   /* Read the answer */
-  如果 (get_tcp_buf(fd, AnsPtr, MIN(ans_length, AnsLength), debug))
+  如果 (取TCP缓冲(fd, AnsPtr, MIN(ans_length, AnsLength), debug))
     跳转 done;
   res = ans_length;
 
@@ -470,7 +470,7 @@ We only look for nameserver, domain, search and options
   /* Open a socket for this process */
   如果 (statp->sockfd == -1) {
     /* Create a non-blocking, close on exec socket and bind it (to any port) */
-    statp->sockfd = open_sock(& mySockAddr, debug);
+    statp->sockfd = 打开套接字(& mySockAddr, debug);
     如果 (statp->sockfd  < 0 ) {
       statp->res_h_errno = NETDB_INTERNAL;
       返回 -1;
@@ -573,7 +573,7 @@ We only look for nameserver, domain, search and options
 	如果 ((AnsPtr[3] & ERR_MASK) == NOERROR) {
 	  如果 ((AnsPtr[2] & TC) && (tcp == 0) && !(statp->options & RES_IGNTC)) {
 	    /* Truncated. Try TCP */
-	    rslt = get_tcp(&statp->nsaddr_list[wServ], MsgPtr, MsgLength,
+	    rslt = 取TCP(&statp->nsaddr_list[wServ], MsgPtr, MsgLength,
 			   AnsPtr, AnsLength, statp->options & RES_DEBUG);
 	    继续 /* Tcp loop */;
 	  }

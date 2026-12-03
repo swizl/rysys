@@ -112,7 +112,7 @@ __FBSDID("$FreeBSD$");
 				  errno = e;					\
 				}
 
-静态 nl_catd load_msgcat(常量 字符 *, 常量 字符 *, 常量 字符 *);
+静态 nl_catd 加载消息目录(常量 字符 *, 常量 字符 *, 常量 字符 *);
 
 结构体 catentry {
 	SLIST_ENTRY(catentry)	 list;
@@ -184,7 +184,7 @@ catopen(常量 字符 *name, 整数 type)
 
 	/* is it absolute path ? if yes, load immediately */
 	如果 (strchr(name, '/') != NULL)
-		返回 (load_msgcat(name, name, lang));
+		返回 (加载消息目录(name, name, lang));
 
 	/* sanity checking */
 	如果 ((plang = cptr1 = strdup(lang)) == NULL)
@@ -265,7 +265,7 @@ catopen(常量 字符 *name, 整数 type)
 			如果 (stat(path, &sbuf) == 0) {
 				free(plang);
 				free(base);
-				返回 (load_msgcat(path, name, lang));
+				返回 (加载消息目录(path, name, lang));
 			}
 		} 否则 {
 			tmpptr = (字符 *)name;
@@ -348,7 +348,7 @@ notfound:
 }
 
 静态 空
-catfree(结构体 catentry *np)
+释放消息目录(结构体 catentry *np)
 {
 
 	如果 (np->catd != NULL && np->catd != NLERR) {
@@ -379,7 +379,7 @@ catclose(nl_catd catd)
 		如果 (catd == np->catd) {
 			np->refcount--;
 			如果 (np->refcount == 0)
-				catfree(np);
+				释放消息目录(np);
 			中断;
 		}
 	}
@@ -392,7 +392,7 @@ catclose(nl_catd catd)
  */
 
 静态 nl_catd
-load_msgcat(常量 字符 *path, 常量 字符 *name, 常量 字符 *lang)
+加载消息目录(常量 字符 *path, 常量 字符 *name, 常量 字符 *lang)
 {
 	结构体 stat st;
 	nl_catd	catd;

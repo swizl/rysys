@@ -103,12 +103,12 @@ __FBSDID("$FreeBSD$");
 	groups++;						\
 } while (0)
 
-静态 空 __setup_vars(整数, 字符 *, 字符 *, 字符 *, 字符 **);
-静态 整数 __calc_left_pad(整数, 字符 *);
-静态 字符 *__format_grouped_double(双精度, 整数 *, 整数, 整数, 整数);
+静态 空 设置变量(整数, 字符 *, 字符 *, 字符 *, 字符 **);
+静态 整数 计算左填充(整数, 字符 *);
+静态 字符 *格式化分组双精度(双精度, 整数 *, 整数, 整数, 整数);
 
 静态 ssize_t
-vstrfmon_l(字符 * __restrict s, size_t maxsize, locale_t loc,
+格式化货币(字符 * __restrict s, size_t maxsize, locale_t loc,
 		常量 字符 * __restrict format, va_list ap)
 {
 	字符		*dst;		/* output destination pointer */
@@ -264,23 +264,23 @@ vstrfmon_l(字符 * __restrict s, size_t maxsize, locale_t loc,
 
 		/* fill left_prec with amount of padding chars */
 		如果 (left_prec >= 0) {
-			pad_size = __calc_left_pad((flags ^ IS_NEGATIVE),
+			pad_size = 计算左填充((flags ^ IS_NEGATIVE),
 							currency_symbol) -
-				   __calc_left_pad(flags, currency_symbol);
+				   计算左填充(flags, currency_symbol);
 			如果 (pad_size < 0)
 				pad_size = 0;
 		}
 
 		如果 (asciivalue != NULL)
 			free(asciivalue);
-		asciivalue = __format_grouped_double(value, &flags,
+		asciivalue = 格式化分组双精度(value, &flags,
 				left_prec, right_prec, pad_char);
 		如果 (asciivalue == NULL)
 			跳转 end_error;		/* errno already set     */
 						/* to ENOMEM by malloc() */
 
 		/* set some variables for later use */
-		__setup_vars(flags, &cs_precedes, &sep_by_space,
+		设置变量(flags, &cs_precedes, &sep_by_space,
 				&sign_posn, &signstr);
 
 		/*
@@ -421,7 +421,7 @@ strfmon_l(字符 * __restrict s, size_t maxsize, locale_t loc, 常量 字符 * _
 	size_t ret;
 	va_list ap;
 	va_start(ap, format);
-	ret = vstrfmon_l(s, maxsize, loc, format, ap);
+	ret = 格式化货币(s, maxsize, loc, format, ap);
 	va_end(ap);
 	返回 ret;
 }
@@ -433,14 +433,14 @@ strfmon(字符 * __restrict s, size_t maxsize, 常量 字符 * __restrict format
 	size_t ret;
 	va_list ap;
 	va_start(ap, format);
-	ret = vstrfmon_l(s, maxsize, __get_locale(), format, ap);
+	ret = 格式化货币(s, maxsize, __get_locale(), format, ap);
 	va_end(ap);
 	返回 ret;
 }
 
 
 静态 空
-__setup_vars(整数 flags, 字符 *cs_precedes, 字符 *sep_by_space,
+设置变量(整数 flags, 字符 *cs_precedes, 字符 *sep_by_space,
 		字符 *sign_posn, 字符 **signstr) {
 
 	结构体 lconv *lc = localeconv();
@@ -479,12 +479,12 @@ __setup_vars(整数 flags, 字符 *cs_precedes, 字符 *sep_by_space,
 }
 
 静态 整数
-__calc_left_pad(整数 flags, 字符 *cur_symb) {
+计算左填充(整数 flags, 字符 *cur_symb) {
 
 	字符 cs_precedes, sep_by_space, sign_posn, *signstr;
 	整数 left_chars = 0;
 
-	__setup_vars(flags, &cs_precedes, &sep_by_space, &sign_posn, &signstr);
+	设置变量(flags, &cs_precedes, &sep_by_space, &sign_posn, &signstr);
 
 	如果 (cs_precedes != 0) {
 		left_chars += strlen(cur_symb);
@@ -505,7 +505,7 @@ __calc_left_pad(整数 flags, 字符 *cur_symb) {
 }
 
 静态 整数
-get_groups(整数 size, 字符 *grouping) {
+取分组(整数 size, 字符 *grouping) {
 
 	整数	chars = 0;
 
@@ -529,7 +529,7 @@ get_groups(整数 size, 字符 *grouping) {
 
 /* convert double to ASCII */
 静态 字符 *
-__format_grouped_double(双精度 value, 整数 *flags,
+格式化分组双精度(双精度 value, 整数 *flags,
 			整数 left_prec, 整数 right_prec, 整数 pad_char) {
 
 	字符		*rslt;
@@ -572,7 +572,7 @@ __format_grouped_double(双精度 value, 整数 *flags,
 	}
 
 	如果 (*flags & NEED_GROUPING)
-		left_prec += get_groups(left_prec, grouping);
+		left_prec += 取分组(left_prec, grouping);
 
 	/* convert to string */
 	avalue_size = asprintf(&avalue, "%*.*f", left_prec + right_prec + 1,

@@ -64,7 +64,7 @@ __FBSDID("$FreeBSD$");
 静态 整数 nope __unused = 0;	/* for use in asserts; shuts lint up */
 
 静态 __inline size_t
-xmbrtowc(wint_t *wi, 常量 字符 *s, size_t n, mbstate_t *mbs, wint_t dummy)
+扩展多字节转宽(wint_t *wi, 常量 字符 *s, size_t n, mbstate_t *mbs, wint_t dummy)
 {
 	size_t nr;
 	wint_t wc;
@@ -84,7 +84,7 @@ xmbrtowc(wint_t *wi, 常量 字符 *s, size_t n, mbstate_t *mbs, wint_t dummy)
 }
 
 静态 __inline size_t
-xmbrtowc_dummy(wint_t *wi,
+伪扩展多字节转宽(wint_t *wi,
 		常量 字符 *s,
 		size_t n __unused,
 		mbstate_t *mbs __unused,
@@ -119,7 +119,7 @@ xmbrtowc_dummy(wint_t *wi,
 #define	BACK(dst, src, n)	((dst) |= ((unsigned long)(src)&(here)) >> (n))
 #define	ISSETBACK(v, n)	(((v) & ((unsigned long)here >> (n))) != 0)
 /* no multibyte support */
-#define	XMBRTOWC	xmbrtowc_dummy
+#define	XMBRTOWC	伪扩展多字节转宽
 #define	ZAPSTATE(mbs)	((void)(mbs))
 /* function names */
 #define SNAMES			/* engine.c looks after details */
@@ -173,7 +173,7 @@ xmbrtowc_dummy(wint_t *wi,
 #define	BACK(dst, src, n)	((dst)[here-(n)] |= (src)[here])
 #define	ISSETBACK(v, n)	((v)[here - (n)])
 /* no multibyte support */
-#define	XMBRTOWC	xmbrtowc_dummy
+#define	XMBRTOWC	伪扩展多字节转宽
 #define	ZAPSTATE(mbs)	((void)(mbs))
 /* function names */
 #define	LNAMES			/* flag */
@@ -184,7 +184,7 @@ xmbrtowc_dummy(wint_t *wi,
 #undef	LNAMES
 #undef	XMBRTOWC
 #undef	ZAPSTATE
-#define	XMBRTOWC	xmbrtowc
+#define	XMBRTOWC	扩展多字节转宽
 #define	ZAPSTATE(mbs)	memset((mbs), 0, sizeof(*(mbs)))
 #define	MNAMES
 

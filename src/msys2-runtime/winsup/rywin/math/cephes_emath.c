@@ -117,7 +117,7 @@
 /* Multiply significand of e-type number b
 by 16-bit quantity a, e-type result to c. */
 
-静态 空 __m16m(短整型 无符号 整数 a,
+静态 空 扩展精度乘法(短整型 无符号 整数 a,
 		   短整型 无符号 整数 *  __restrict__ b,
 		   短整型 无符号 整数 *  __restrict__ c)
 {
@@ -198,7 +198,7 @@ is permitted to have its high guard word nonzero.  */
 			tquot = 0xffff;
 		*/
 		/* Multiply denominator by trial quotient digit. */
-		__m16m(tquot, den, tprod);
+		扩展精度乘法(tquot, den, tprod);
 		/* The quotient digit may have been overestimated. */
 		如果 (__ecmpm(tprod, num) > 0)
 		{
@@ -258,7 +258,7 @@ is permitted to have its high guard word nonzero.  */
 		}
 		否则
 		{
-			__m16m(*p--, b, pprod);
+			扩展精度乘法(*p--, b, pprod);
 			__eaddm(pprod, equot);
 		}
 		j |= *q;

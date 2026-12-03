@@ -71,7 +71,7 @@
 空	moncontrol __P((整数));
 
 静态 空 *
-fake_sbrk(整数 size)
+模拟扩展堆(整数 size)
 {
     空 *rv = malloc(size);
     如果 (rv)
@@ -106,7 +106,7 @@ monstartup (size_t lowpc, size_t highpc)
 		p->tolimit = MAXARCS;
 	p->tossize = p->tolimit * 大小(结构体 tostruct);
 
-	cp = fake_sbrk(p->kcountsize + p->fromssize + p->tossize);
+	cp = 模拟扩展堆(p->kcountsize + p->fromssize + p->tossize);
 	如果 (cp == (字符 *)MINUS_ONE_P) {
 		ERR("monstartup: out of memory\n");
 		返回;

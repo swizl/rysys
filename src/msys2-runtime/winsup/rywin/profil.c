@@ -30,7 +30,7 @@
 /* Get the pc for thread THR */
 
 静态 size_t
-get_thrpc (HANDLE thr)
+取线程程序计数 (HANDLE thr)
 {
   CONTEXT ctx;
   size_t pc;
@@ -55,7 +55,7 @@ get_thrpc (HANDLE thr)
 /* Display cell of profile buffer */
 #if 0
 静态 空
-print_prof (结构体 profinfo *p)
+打印剖析 (结构体 profinfo *p)
 {
   printf ("profthr %x\ttarget thr %x\n", p->profthr, p->targthr);
   printf ("pc: %x - %x\n", p->lowpc, p->highpc);
@@ -68,14 +68,14 @@ print_prof (结构体 profinfo *p)
    in the profile buffer ARG.  Then all other pthreads' pc's are sampled.  */
 
 静态 空
-profthr_byhandle (HANDLE thr)
+按句柄剖析线程 (HANDLE thr)
 {
   size_t pc;
 
   /* Sample the pc of the thread indicated by thr; bail if anything amiss. */
   如果 (thr == INVALID_HANDLE_VALUE)
     返回;
-  pc = get_thrpc (thr);
+  pc = 取线程程序计数 (thr);
   如果 (pc == -1)
     返回;
 
@@ -88,20 +88,20 @@ profthr_byhandle (HANDLE thr)
 }
 
 静态 空 CALLBACK
-profthr_func (LPVOID arg)
+剖析线程函数 (LPVOID arg)
 {
   结构体 profinfo *p = (结构体 profinfo *) arg;
 
   循环 (;;)
     {
       /* Record profiling sample for main thread. */
-      profthr_byhandle (p->targthr);
+      按句柄剖析线程 (p->targthr);
 
       /* Record profiling samples for other pthreads, if any. */
-      rywin_internal (CW_CYGHEAP_PROFTHR_ALL, profthr_byhandle);
+      rywin_internal (CW_CYGHEAP_PROFTHR_ALL, 按句柄剖析线程);
 
 #if 0
-      print_prof (p);
+      打印剖析 (p);
 #endif
       /* Check quit condition, WAIT_OBJECT_0 or WAIT_TIMEOUT */
       如果 (WaitForSingleObject (p->quitevt, SLEEPTIME) == WAIT_OBJECT_0)
@@ -112,7 +112,7 @@ profthr_func (LPVOID arg)
 /* Stop profiling to the profiling buffer pointed to by P. */
 
 静态 整数
-profile_off (结构体 profinfo *p)
+关闭剖析 (结构体 profinfo *p)
 {
   如果 (p->profthr)
     {
@@ -129,7 +129,7 @@ profile_off (结构体 profinfo *p)
 /* Create a timer thread and pass it a pointer P to the profiling buffer. */
 
 静态 整数
-profile_on (结构体 profinfo *p)
+开启剖析 (结构体 profinfo *p)
 {
   DWORD thrid;
 
@@ -153,7 +153,7 @@ profile_on (结构体 profinfo *p)
       返回 -1;
     }
 
-  p->profthr = CreateThread (0, 0, (DWORD (*)(LPVOID)) profthr_func,
+  p->profthr = CreateThread (0, 0, (DWORD (*)(LPVOID)) 剖析线程函数,
                              (空 *) p, 0, &thrid);
 
   如果 (!p->profthr)
@@ -185,7 +185,7 @@ profile_on (结构体 profinfo *p)
  * are aggregated.  We calculate buffer's size from other data in prof.
  */
 静态 空
-profile_child (空)
+子进程剖析 (空)
 {
   /* Bail if this was a fork after profiling turned off or was never on. */
   如果 (!prof.targthr)
@@ -196,7 +196,7 @@ profile_child (空)
   memset ((字符 *) prof.counter, 0, size);
 
   /* Replace stale HANDLEs in prof and create profiling thread. */
-  profile_on (&prof);
+  开启剖析 (&prof);
 }
 
 /*
@@ -223,7 +223,7 @@ profile_ctl (结构体 profinfo * p, 字符 *samples, size_t size,
       返回 -1;
     }
 
-  profile_off (p);
+  关闭剖析 (p);
   如果 (scale)
     {
       memset (samples, 0, size);
@@ -235,9 +235,9 @@ profile_ctl (结构体 profinfo * p, 字符 *samples, size_t size,
       prof.scale = scale;
 
       /* Set up callback to restart profiling in child after fork. */
-      pthread_atfork (NULL, NULL, profile_child);
+      pthread_atfork (NULL, NULL, 子进程剖析);
 
-      返回 profile_on (p);
+      返回 开启剖析 (p);
     }
   返回 0;
 }

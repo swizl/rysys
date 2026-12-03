@@ -228,11 +228,11 @@ Relative error spread =  8.8e-4
 };
 #endif
 
-静态 长整型 双精度 stirf (长整型 双精度);
+静态 长整型 双精度 斯特林近似 (长整型 双精度);
 
 /* Gamma function computed by Stirling's formula.  */
 
-静态 长整型 双精度 stirf(长整型 双精度 x)
+静态 长整型 双精度 斯特林近似(长整型 双精度 x)
 {
 	长整型 双精度 y, w, v;
 
@@ -318,7 +318,7 @@ gsing:
 				z = q - p;
 			}
 			z = q * sinl(PIL * z);
-			z = fabsl(z) * stirf(q);
+			z = fabsl(z) * 斯特林近似(q);
 			如果 (z <= PIL/MAXNUML)
 			{
 goverf:
@@ -334,7 +334,7 @@ goverf:
 		}
 		否则
 		{
-			z = stirf(x);
+			z = 斯特林近似(x);
 		}
 		返回 (*sgngaml * z);
 	}

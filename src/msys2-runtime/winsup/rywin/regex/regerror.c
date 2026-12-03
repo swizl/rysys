@@ -56,7 +56,7 @@ __FBSDID("$FreeBSD$");
 #endif
 
 /* === regerror.c === */
-静态 常量 字符 *regatoi(常量 regex_t *preg, 字符 *localbuf);
+静态 常量 字符 *正则错误转整数(常量 regex_t *preg, 字符 *localbuf);
 
 #ifdef __cplusplus
 }
@@ -126,7 +126,7 @@ regerror(整数 errcode,
 	字符 convbuf[50];
 
 	如果 (errcode == REG_ATOI)
-		s = regatoi(preg, convbuf);
+		s = 正则错误转整数(preg, convbuf);
 	否则 {
 		循环 (r = rerrs; r->code != 0; r++)
 			如果 (r->code == target)
@@ -161,7 +161,7 @@ regerror(整数 errcode,
  == static char *regatoi(const regex_t *preg, char *localbuf);
  */
 静态 常量 字符 *
-regatoi(常量 regex_t *preg, 字符 *localbuf)
+正则错误转整数(常量 regex_t *preg, 字符 *localbuf)
 {
 	结构体 rerr *r;
 

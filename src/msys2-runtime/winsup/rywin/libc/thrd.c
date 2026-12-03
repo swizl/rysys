@@ -47,7 +47,7 @@ __FBSDID("$FreeBSD$");
 };
 
 静态 空 *
-thrd_entry(空 *arg)
+线程入口(空 *arg)
 {
 	结构体 thrd_param tp;
 
@@ -70,7 +70,7 @@ thrd_create(thrd_t *thr, thrd_start_t func, 空 *arg)
 		返回 (thrd_nomem);
 	tp->func = func;
 	tp->arg = arg;
-	如果 (pthread_create(thr, NULL, thrd_entry, tp) != 0) {
+	如果 (pthread_create(thr, NULL, 线程入口, tp) != 0) {
 		free(tp);
 		返回 (thrd_error);
 	}

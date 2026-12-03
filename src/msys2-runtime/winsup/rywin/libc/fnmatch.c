@@ -72,7 +72,7 @@ __FBSDID("$FreeBSD: head/lib/libc/gen/fnmatch.c 288309 2015-09-27 12:52:18Z jill
 #define RANGE_NOMATCH   0
 #define RANGE_ERROR     (-1)
 
-静态 整数 rangematch(常量 wint_t *, wint_t *, 整数, wint_t **, mbstate_t *);
+静态 整数 范围匹配(常量 wint_t *, wint_t *, 整数, wint_t **, mbstate_t *);
 
 整数
 fnmatch(常量 字符 *in_pattern, 常量 字符 *in_string, 整数 flags)
@@ -168,7 +168,7 @@ fnmatch(常量 字符 *in_pattern, 常量 字符 *in_string, 整数 flags)
 			    ((flags & FNM_PATHNAME) && *(string - 1) == '/')))
 				跳转 backtrack;
 
-			整数 ret = rangematch(pattern, sc, flags, &newp,
+			整数 ret = 范围匹配(pattern, sc, flags, &newp,
 					     &patmbs);
 			开关 (ret) {
 			情况 RANGE_ERROR:
@@ -225,7 +225,7 @@ fnmatch(常量 字符 *in_pattern, 常量 字符 *in_string, 整数 flags)
    expression found.  cptr_p is set to the next character which needs
    checking. */
 静态 内联 wint_t
-check_classes_expr(常量 wint_t **cptr_p, wint_t *classbuf, size_t classbufsize)
+检查字符类表达式(常量 wint_t **cptr_p, wint_t *classbuf, size_t classbufsize)
 {
 	常量 wint_t *ctype = NULL;
 	常量 wint_t *cptr = *cptr_p;
@@ -253,7 +253,7 @@ check_classes_expr(常量 wint_t **cptr_p, wint_t *classbuf, size_t classbufsize
 }
 
 静态 整数
-rangematch(常量 wint_t *pattern, wint_t *test, 整数 flags, wint_t **newp,
+范围匹配(常量 wint_t *pattern, wint_t *test, 整数 flags, wint_t **newp,
     mbstate_t *patmbs)
 {
 	整数 negate, ok;
@@ -299,7 +299,7 @@ rangematch(常量 wint_t *pattern, wint_t *test, 整数 flags, wint_t **newp,
 			返回 (RANGE_NOMATCH);
 		} 否则 如果 (*pattern == '\\' && !(flags & FNM_NOESCAPE))
 			pattern++;
-		开关 (ctype = check_classes_expr (&pattern, wclass, 64)) {
+		开关 (ctype = 检查字符类表达式 (&pattern, wclass, 64)) {
 		情况 ':':
 			/* No worries, char classes are ASCII-only */
 			wcitoascii (cclass, wclass);
@@ -332,7 +332,7 @@ rangematch(常量 wint_t *pattern, wint_t *test, 整数 flags, wint_t **newp,
 				如果 (*pattern != EOS)
 					pattern++;
 			常量 wint_t *orig_pattern = pattern;
-			开关 (ctype = check_classes_expr (&pattern, wclass2,
+			开关 (ctype = 检查字符类表达式 (&pattern, wclass2,
 							    64)) {
 			情况 '.':
 				如果 (!is_unicode_coll_elem (wclass2))

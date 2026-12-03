@@ -124,52 +124,52 @@ __FBSDID("$FreeBSD$");
 #endif
 
 /* === regcomp.c === */
-静态 bool p_ere_exp(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_str(结构体 parse *p);
-静态 整数 p_branch_eat_delim(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_branch_ins_offset(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_branch_fix_tail(结构体 parse *p, 结构体 branchc *bc);
-静态 bool p_branch_empty(结构体 parse *p, 结构体 branchc *bc);
-静态 bool p_branch_do(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_bre_pre_parse(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_bre_post_parse(结构体 parse *p, 结构体 branchc *bc);
-静态 空 p_re(结构体 parse *p, 整数 end1, 整数 end2);
-静态 bool p_simp_re(结构体 parse *p, 结构体 branchc *bc);
-静态 整数 p_count(结构体 parse *p);
-静态 空 p_bracket(结构体 parse *p);
-静态 整数 p_range_cmp(wint_t c1, wint_t c2);
-静态 空 p_b_term(结构体 parse *p, cset *cs);
-静态 整数 p_b_pseudoclass(结构体 parse *p, 字符 c);
-静态 空 p_b_cclass(结构体 parse *p, cset *cs);
-静态 空 p_b_cclass_named(结构体 parse *p, cset *cs, 常量 字符[]);
-静态 空 p_b_eclass(结构体 parse *p, cset *cs);
-静态 wint_t p_b_symbol(结构体 parse *p);
-静态 wint_t p_b_coll_elem(结构体 parse *p, wint_t endc);
-静态 bool may_escape(结构体 parse *p, 常量 wint_t ch);
-静态 wint_t othercase(wint_t ch);
-静态 空 bothcases(结构体 parse *p, wint_t ch);
+静态 bool 解析扩展正则表达式(结构体 parse *p, 结构体 branchc *bc);
+静态 空 解析字符串(结构体 parse *p);
+静态 整数 分支吃定界符(结构体 parse *p, 结构体 branchc *bc);
+静态 空 分支插入偏移(结构体 parse *p, 结构体 branchc *bc);
+静态 空 分支修尾(结构体 parse *p, 结构体 branchc *bc);
+静态 bool 空分支(结构体 parse *p, 结构体 branchc *bc);
+静态 bool 执行分支(结构体 parse *p, 结构体 branchc *bc);
+静态 空 基本正则预解析(结构体 parse *p, 结构体 branchc *bc);
+静态 空 基本正则后解析(结构体 parse *p, 结构体 branchc *bc);
+静态 空 解析正则(结构体 parse *p, 整数 end1, 整数 end2);
+静态 bool 解析简单正则(结构体 parse *p, 结构体 branchc *bc);
+静态 整数 解析计数(结构体 parse *p);
+静态 空 解析括号(结构体 parse *p);
+静态 整数 范围比较(wint_t c1, wint_t c2);
+静态 空 解析括号项(结构体 parse *p, cset *cs);
+静态 整数 解析伪类(结构体 parse *p, 字符 c);
+静态 空 解析字符类(结构体 parse *p, cset *cs);
+静态 空 解析命名字符类(结构体 parse *p, cset *cs, 常量 字符[]);
+静态 空 解析等价类(结构体 parse *p, cset *cs);
+静态 wint_t 解析符号(结构体 parse *p);
+静态 wint_t 解析排序元素(结构体 parse *p, wint_t endc);
+静态 bool 是否可转义(结构体 parse *p, 常量 wint_t ch);
+静态 wint_t 另一大小写(wint_t ch);
+静态 空 双大小写(结构体 parse *p, wint_t ch);
 静态 空 ordinary(结构体 parse *p, wint_t ch);
-静态 空 nonnewline(结构体 parse *p);
+静态 空 非换行(结构体 parse *p);
 静态 空 repeat(结构体 parse *p, sopno start, 整数 from, 整数 to);
-静态 整数 seterr(结构体 parse *p, 整数 e);
-静态 cset *allocset(结构体 parse *p);
-静态 空 freeset(结构体 parse *p, cset *cs);
-静态 空 CHadd(结构体 parse *p, cset *cs, wint_t ch);
-静态 空 CHaddrange(结构体 parse *p, cset *cs, wint_t min, wint_t max);
-静态 空 CHaddtype(结构体 parse *p, cset *cs, wctype_t wct);
+静态 整数 设置错误(结构体 parse *p, 整数 e);
+静态 cset *分配集合(结构体 parse *p);
+静态 空 释放集合(结构体 parse *p, cset *cs);
+静态 空 添加字符(结构体 parse *p, cset *cs, wint_t ch);
+静态 空 添加字符范围(结构体 parse *p, cset *cs, wint_t min, wint_t max);
+静态 空 添加字符类型(结构体 parse *p, cset *cs, wctype_t wct);
 静态 wint_t singleton(cset *cs);
-静态 sopno dupl(结构体 parse *p, sopno start, sopno finish);
-静态 空 doemit(结构体 parse *p, sop op, size_t opnd);
-静态 空 doinsert(结构体 parse *p, sop op, size_t opnd, sopno pos);
-静态 空 dofwd(结构体 parse *p, sopno pos, sop value);
-静态 整数 enlarge(结构体 parse *p, sopno size);
-静态 空 stripsnug(结构体 parse *p, 结构体 re_guts *g);
-静态 空 findmust(结构体 parse *p, 结构体 re_guts *g);
-静态 整数 altoffset(sop *scan, 整数 offset);
-静态 空 computejumps(结构体 parse *p, 结构体 re_guts *g);
-静态 空 computematchjumps(结构体 parse *p, 结构体 re_guts *g);
-静态 sopno pluscount(结构体 parse *p, 结构体 re_guts *g);
-静态 wint_t wgetnext(结构体 parse *p);
+静态 sopno 复制(结构体 parse *p, sopno start, sopno finish);
+静态 空 发出(结构体 parse *p, sop op, size_t opnd);
+静态 空 插入(结构体 parse *p, sop op, size_t opnd, sopno pos);
+静态 空 前向(结构体 parse *p, sopno pos, sop value);
+静态 整数 扩大(结构体 parse *p, sopno size);
+静态 空 去除多余(结构体 parse *p, 结构体 re_guts *g);
+静态 空 查找必备(结构体 parse *p, 结构体 re_guts *g);
+静态 整数 备选偏移(sop *scan, 整数 offset);
+静态 空 计算跳转(结构体 parse *p, 结构体 re_guts *g);
+静态 空 计算匹配跳转(结构体 parse *p, 结构体 re_guts *g);
+静态 sopno 加计数(结构体 parse *p, 结构体 re_guts *g);
+静态 wint_t 取下一个宽字符(结构体 parse *p);
 
 #ifdef __cplusplus
 }
@@ -196,15 +196,15 @@ __FBSDID("$FreeBSD$");
 #define	NEXT2()	(p->next += 2)
 #define	NEXTn(n)	(p->next += (n))
 #define	GETNEXT()	(*p->next++)
-#define	WGETNEXT()	wgetnext(p)
-#define	SETERROR(e)	seterr(p, (e))
+#define	WGETNEXT()	取下一个宽字符(p)
+#define	SETERROR(e)	设置错误(p, (e))
 #define	REQUIRE(co, e)	((co) || SETERROR(e))
 #define	MUSTSEE(c, e)	(REQUIRE(MORE() && PEEK() == (c), e))
 #define	MUSTEAT(c, e)	(REQUIRE(MORE() && GETNEXT() == (c), e))
 #define	MUSTNOTSEE(c, e)	(REQUIRE(!MORE() || PEEK() != (c), e))
-#define	EMIT(op, sopnd)	doemit(p, (sop)(op), (size_t)(sopnd))
-#define	INSERT(op, pos)	doinsert(p, (sop)(op), HERE()-(pos)+1, pos)
-#define	AHEAD(pos)		dofwd(p, pos, HERE()-(pos))
+#define	EMIT(op, sopnd)	发出(p, (sop)(op), (size_t)(sopnd))
+#define	INSERT(op, pos)	插入(p, (sop)(op), HERE()-(pos)+1, pos)
+#define	AHEAD(pos)		前向(p, pos, HERE()-(pos))
 #define	ASTERN(sop, pos)	EMIT(sop, HERE()-pos)
 #define	HERE()		(p->slen)
 #define	THERE()		(p->slen - 1)
@@ -215,7 +215,7 @@ __FBSDID("$FreeBSD$");
 #define MIN(a,b)	((a)<(b)?(a):(b))
 
 静态 整数				/* 0 success, otherwise REG_something */
-regcomp_internal(regex_t * __restrict preg,
+内部正则编译(regex_t * __restrict preg,
 	常量 字符 * __restrict pattern,
 	整数 cflags, 整数 pflags)
 {
@@ -293,14 +293,14 @@ regcomp_internal(regex_t * __restrict preg,
 #endif
 	如果 (cflags & REG_EXTENDED) {
 		p->bre = false;
-		p->parse_expr = p_ere_exp;
+		p->parse_expr = 解析扩展正则表达式;
 		p->pre_parse = NULL;
 		p->post_parse = NULL;
 	} 否则 {
 		p->bre = true;
-		p->parse_expr = p_simp_re;
-		p->pre_parse = p_bre_pre_parse;
-		p->post_parse = p_bre_post_parse;
+		p->parse_expr = 解析简单正则;
+		p->pre_parse = 基本正则预解析;
+		p->post_parse = 基本正则后解析;
 	}
 	g->sets = NULL;
 	g->ncsets = 0;
@@ -320,27 +320,27 @@ regcomp_internal(regex_t * __restrict preg,
 	EMIT(OEND, 0);
 	g->firststate = THERE();
 	如果 (cflags & REG_NOSPEC)
-		p_str(p);
+		解析字符串(p);
 	否则
-		p_re(p, OUT, OUT);
+		解析正则(p, OUT, OUT);
 	EMIT(OEND, 0);
 	g->laststate = THERE();
 
 	/* tidy up loose ends and fill things in */
-	stripsnug(p, g);
-	findmust(p, g);
+	去除多余(p, g);
+	查找必备(p, g);
 	/* only use Boyer-Moore algorithm if the pattern is bigger
 	 * than three characters
 	 */
 	如果(g->mlen > 3) {
-		computejumps(p, g);
-		computematchjumps(p, g);
+		计算跳转(p, g);
+		计算匹配跳转(p, g);
 		如果(g->matchjump == NULL && g->charjump != NULL) {
 			free(&g->charjump[CHAR_MIN]);
 			g->charjump = NULL;
 		}
 	}
-	g->nplus = pluscount(p, g);
+	g->nplus = 加计数(p, g);
 	g->magic = MAGIC2;
 	preg->re_nsub = g->nsub;
 	preg->re_g = g;
@@ -375,7 +375,7 @@ regcomp(regex_t * __restrict preg,
 	整数 cflags)
 {
 
-	返回 (regcomp_internal(preg, pattern, cflags, 0));
+	返回 (内部正则编译(preg, pattern, cflags, 0));
 }
 
 #ifndef LIBREGEX
@@ -388,7 +388,7 @@ freebsd12_regcomp(regex_t * __restrict preg,
 	整数 cflags, 整数 pflags)
 {
 
-	返回 (regcomp_internal(preg, pattern, cflags, PFLAG_LEGACY_ESC));
+	返回 (内部正则编译(preg, pattern, cflags, PFLAG_LEGACY_ESC));
 }
 
 __sym_compat(regcomp, freebsd12_regcomp, FBSD_1.0);
@@ -400,7 +400,7 @@ __sym_compat(regcomp, freebsd12_regcomp, FBSD_1.0);
  == static bool p_ere_exp(struct parse *p);
  */
 静态 bool
-p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
+解析扩展正则表达式(结构体 parse *p, 结构体 branchc *bc)
 {
 	字符 c;
 	wint_t wc;
@@ -431,7 +431,7 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 			p->pbegin[subno] = HERE();
 		EMIT(OLPAREN, subno);
 		如果 (!SEE(')'))
-			p_re(p, ')', IGN);
+			解析正则(p, ')', IGN);
 		如果 (subno < NPAREN) {
 			p->pend[subno] = HERE();
 			assert(p->pend[subno] != 0);
@@ -473,12 +473,12 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 		中断;
 	情况 '.':
 		如果 (p->g->cflags&REG_NEWLINE)
-			nonnewline(p);
+			非换行(p);
 		否则
 			EMIT(OANY, 0);
 		中断;
 	情况 '[':
-		p_bracket(p);
+		解析括号(p);
 		中断;
 	情况 '\\':
 		(空)REQUIRE(MORE(), REG_EESCAPE);
@@ -503,7 +503,7 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 			情况 'w':
 			情况 'S':
 			情况 's':
-				p_b_pseudoclass(p, wc);
+				解析伪类(p, wc);
 				中断;
 			情况 '1':
 			情况 '2':
@@ -522,7 +522,7 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 					assert(p->pbegin[i] != 0);
 					assert(OP(p->strip[p->pbegin[i]]) == OLPAREN);
 					assert(OP(p->strip[p->pend[i]]) == ORPAREN);
-					(空) dupl(p, p->pbegin[i]+1, p->pend[i]);
+					(空) 复制(p, p->pbegin[i]+1, p->pend[i]);
 					EMIT(O_BACK, i);
 				} 否则
 					SETERROR(REG_ESUBREG);
@@ -544,7 +544,7 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 			EMIT(OEOW, 0);
 			中断;
 		默认:
-			如果 (may_escape(p, wc))
+			如果 (是否可转义(p, wc))
 				ordinary(p, wc);
 			否则
 				SETERROR(REG_EESCAPE);
@@ -594,10 +594,10 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
 		ASTERN(O_CH, THERETHERE());
 		中断;
 	情况 '{':
-		count = p_count(p);
+		count = 解析计数(p);
 		如果 (EAT(',')) {
 			如果 (isdigit((uch)PEEK())) {
-				count2 = p_count(p);
+				count2 = 解析计数(p);
 				(空)REQUIRE(count <= count2, REG_BADBR);
 			} 否则		/* single number with comma */
 				count2 = INFINITY;
@@ -628,7 +628,7 @@ p_ere_exp(结构体 parse *p, 结构体 branchc *bc)
  == static void p_str(struct parse *p);
  */
 静态 空
-p_str(结构体 parse *p)
+解析字符串(结构体 parse *p)
 {
 	(空)REQUIRE(MORE(), REG_EMPTY);
 	当 (MORE())
@@ -640,7 +640,7 @@ p_str(结构体 parse *p)
  * parsing, return the number of delimiters that we ate.
  */
 静态 整数
-p_branch_eat_delim(结构体 parse *p, 结构体 branchc *bc)
+分支吃定界符(结构体 parse *p, 结构体 branchc *bc)
 {
 	整数 nskip;
 
@@ -656,7 +656,7 @@ p_branch_eat_delim(结构体 parse *p, 结构体 branchc *bc)
  * bogus 'next' offset, since we still have more to parse
  */
 静态 空
-p_branch_ins_offset(结构体 parse *p, 结构体 branchc *bc)
+分支插入偏移(结构体 parse *p, 结构体 branchc *bc)
 {
 
 	如果 (bc->nbranch == 0) {
@@ -678,7 +678,7 @@ p_branch_ins_offset(结构体 parse *p, 结构体 branchc *bc)
  * This is to correct the bogus placeholder offset that we use.
  */
 静态 空
-p_branch_fix_tail(结构体 parse *p, 结构体 branchc *bc)
+分支修尾(结构体 parse *p, 结构体 branchc *bc)
 {
 
 	/* Fix bogus offset at the tail if we actually have branches */
@@ -695,7 +695,7 @@ p_branch_fix_tail(结构体 parse *p, 结构体 branchc *bc)
  * or not.
  */
 静态 bool
-p_branch_empty(结构体 parse *p, 结构体 branchc *bc)
+空分支(结构体 parse *p, 结构体 branchc *bc)
 {
 
 	(空)bc;
@@ -709,27 +709,27 @@ p_branch_empty(结构体 parse *p, 结构体 branchc *bc)
  * delimiters until we either run out of pattern or need to parse more pattern.
  */
 静态 bool
-p_branch_do(结构体 parse *p, 结构体 branchc *bc)
+执行分支(结构体 parse *p, 结构体 branchc *bc)
 {
 	整数 ate = 0;
 
-	ate = p_branch_eat_delim(p, bc);
+	ate = 分支吃定界符(p, bc);
 	如果 (ate == 0)
 		返回 (false);
-	否则 如果 ((ate > 1 || (bc->outer && !MORE())) && !p_branch_empty(p, bc))
+	否则 如果 ((ate > 1 || (bc->outer && !MORE())) && !空分支(p, bc))
 		/*
 		 * Halt parsing only if we have an empty branch and p_branch_empty
 		 * indicates that we must not continue. In the future, this will not
 		 * necessarily be an error.
 		 */
 		返回 (false);
-	p_branch_ins_offset(p, bc);
+	分支插入偏移(p, bc);
 
 	返回 (true);
 }
 
 静态 空
-p_bre_pre_parse(结构体 parse *p, 结构体 branchc *bc)
+基本正则预解析(结构体 parse *p, 结构体 branchc *bc)
 {
 
 	(空) bc;
@@ -746,7 +746,7 @@ p_bre_pre_parse(结构体 parse *p, 结构体 branchc *bc)
 }
 
 静态 空
-p_bre_post_parse(结构体 parse *p, 结构体 branchc *bc)
+基本正则后解析(结构体 parse *p, 结构体 branchc *bc)
 {
 
 	/* Expression is terminating due to EOL token */
@@ -768,7 +768,7 @@ p_bre_post_parse(结构体 parse *p, 结构体 branchc *bc)
  * The amount of lookahead needed to avoid this kludge is excessive.
  */
 静态 空
-p_re(结构体 parse *p,
+解析正则(结构体 parse *p,
 	整数 end1,	/* first terminating character */
 	整数 end2)	/* second terminating character; ignored for EREs */
 {
@@ -794,7 +794,7 @@ p_re(结构体 parse *p,
 			p->post_parse(p, &bc);
 		(空) REQUIRE(p->gnuext || HERE() != bc.start, REG_EMPTY);
 #ifdef LIBREGEX
-		如果 (HERE() == bc.start && !p_branch_empty(p, &bc))
+		如果 (HERE() == bc.start && !空分支(p, &bc))
 			中断;
 #endif
 		如果 (!p->allowbranch)
@@ -806,12 +806,12 @@ p_re(结构体 parse *p,
 		 * encountered an empty branch or the end of the string
 		 * immediately following a branch delimiter.
 		 */
-		如果 (!p_branch_do(p, &bc))
+		如果 (!执行分支(p, &bc))
 			中断;
 	}
 #undef SEE_END
 	如果 (p->allowbranch)
-		p_branch_fix_tail(p, &bc);
+		分支修尾(p, &bc);
 	assert(!MORE() || SEE(end1));
 }
 
@@ -820,7 +820,7 @@ p_re(结构体 parse *p,
  == static bool p_simp_re(struct parse *p, struct branchc *bc);
  */
 静态 bool			/* was the simple RE an unbackslashed $? */
-p_simp_re(结构体 parse *p, 结构体 branchc *bc)
+解析简单正则(结构体 parse *p, 结构体 branchc *bc)
 {
 	整数 c;
 	整数 cc;			/* convenient/control character */
@@ -862,7 +862,7 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 			情况 BACKSL|'w':
 			情况 BACKSL|'S':
 			情况 BACKSL|'s':
-				p_b_pseudoclass(p, cc);
+				解析伪类(p, cc);
 				中断;
 			默认:
 				handled = false;
@@ -874,12 +874,12 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 		开关 (c) {
 		情况 '.':
 			如果 (p->g->cflags&REG_NEWLINE)
-				nonnewline(p);
+				非换行(p);
 			否则
 				EMIT(OANY, 0);
 			中断;
 		情况 '[':
-			p_bracket(p);
+			解析括号(p);
 			中断;
 		情况 BACKSL|'<':
 			EMIT(OBOW, 0);
@@ -898,7 +898,7 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 			EMIT(OLPAREN, subno);
 			/* the MORE here is an error heuristic */
 			如果 (MORE() && !SEETWO('\\', ')'))
-				p_re(p, '\\', ')');
+				解析正则(p, '\\', ')');
 			如果 (subno < NPAREN) {
 				p->pend[subno] = HERE();
 				assert(p->pend[subno] != 0);
@@ -926,7 +926,7 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 				assert(p->pbegin[i] != 0);
 				assert(OP(p->strip[p->pbegin[i]]) == OLPAREN);
 				assert(OP(p->strip[p->pend[i]]) == ORPAREN);
-				(空) dupl(p, p->pbegin[i]+1, p->pend[i]);
+				(空) 复制(p, p->pbegin[i]+1, p->pend[i]);
 				EMIT(O_BACK, i);
 			} 否则
 				SETERROR(REG_ESUBREG);
@@ -945,7 +945,7 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 				返回 (false);	/* Definitely not $... */
 			p->next--;
 			wc = WGETNEXT();
-			如果 ((c & BACKSL) == 0 || may_escape(p, wc))
+			如果 ((c & BACKSL) == 0 || 是否可转义(p, wc))
 				ordinary(p, wc);
 			否则
 				SETERROR(REG_EESCAPE);
@@ -968,10 +968,10 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
 		ASTERN(O_PLUS, pos);
 #endif
 	} 否则 如果 (EATTWO('\\', '{')) {
-		count = p_count(p);
+		count = 解析计数(p);
 		如果 (EAT(',')) {
 			如果 (MORE() && isdigit((uch)PEEK())) {
-				count2 = p_count(p);
+				count2 = 解析计数(p);
 				(空)REQUIRE(count <= count2, REG_BADBR);
 			} 否则		/* single number with comma */
 				count2 = INFINITY;
@@ -995,7 +995,7 @@ p_simp_re(结构体 parse *p, 结构体 branchc *bc)
  == static int p_count(struct parse *p);
  */
 静态 整数			/* the value */
-p_count(结构体 parse *p)
+解析计数(结构体 parse *p)
 {
 	整数 count = 0;
 	整数 ndigits = 0;
@@ -1014,7 +1014,7 @@ p_count(结构体 parse *p)
  == static void p_bracket(struct parse *p);
  */
 静态 空
-p_bracket(结构体 parse *p)
+解析括号(结构体 parse *p)
 {
 	cset *cs;
 	wint_t ch;
@@ -1033,7 +1033,7 @@ p_bracket(结构体 parse *p)
 		}
 	}
 
-	如果 ((cs = allocset(p)) == NULL)
+	如果 ((cs = 分配集合(p)) == NULL)
 		返回;
 
 	如果 (p->g->cflags&REG_ICASE)
@@ -1041,13 +1041,13 @@ p_bracket(结构体 parse *p)
 	如果 (EAT('^'))
 		cs->invert = 1;
 	如果 (EAT(']'))
-		CHadd(p, cs, ']');
+		添加字符(p, cs, ']');
 	否则 如果 (EAT('-'))
-		CHadd(p, cs, '-');
+		添加字符(p, cs, '-');
 	当 (MORE() && PEEK() != ']' && !SEETWO('-', ']'))
-		p_b_term(p, cs);
+		解析括号项(p, cs);
 	如果 (EAT('-'))
-		CHadd(p, cs, '-');
+		添加字符(p, cs, '-');
 	(空)MUSTEAT(']', REG_EBRACK);
 
 	如果 (p->error != 0)	/* don't mess things up further */
@@ -1058,13 +1058,13 @@ p_bracket(结构体 parse *p)
 
 	如果 ((ch = singleton(cs)) != OUT) {	/* optimize singleton sets */
 		ordinary(p, ch);
-		freeset(p, cs);
+		释放集合(p, cs);
 	} 否则
 		EMIT(OANYOF, (整数)(cs - p->g->sets));
 }
 
 静态 整数
-p_range_cmp(wint_t c1, wint_t c2)
+范围比较(wint_t c1, wint_t c2)
 {
 #if 1//ndef LIBREGEX
 	返回 __wcollate_range_cmp(c1, c2);
@@ -1085,7 +1085,7 @@ p_range_cmp(wint_t c1, wint_t c2)
  == static void p_b_term(struct parse *p, cset *cs);
  */
 静态 空
-p_b_term(结构体 parse *p, cset *cs)
+解析括号项(结构体 parse *p, cset *cs)
 {
 	字符 c;
 	wint_t start, finish;
@@ -1113,7 +1113,7 @@ p_b_term(结构体 parse *p, cset *cs)
 		(空)REQUIRE(MORE(), REG_EBRACK);
 		c = PEEK();
 		(空)REQUIRE(c != '-' && c != ']', REG_ECTYPE);
-		p_b_cclass(p, cs);
+		解析字符类(p, cs);
 		(空)REQUIRE(MORE(), REG_EBRACK);
 		(空)REQUIRE(EATTWO(':', ']'), REG_ECTYPE);
 		中断;
@@ -1122,37 +1122,37 @@ p_b_term(结构体 parse *p, cset *cs)
 		(空)REQUIRE(MORE(), REG_EBRACK);
 		c = PEEK();
 		(空)REQUIRE(c != '-' && c != ']', REG_ECOLLATE);
-		p_b_eclass(p, cs);
+		解析等价类(p, cs);
 		(空)REQUIRE(MORE(), REG_EBRACK);
 		(空)REQUIRE(EATTWO('=', ']'), REG_ECOLLATE);
 		中断;
 	默认:		/* symbol, ordinary character, or range */
-		start = p_b_symbol(p);
+		start = 解析符号(p);
 		如果 (SEE('-') && MORE2() && PEEK2() != ']') {
 			/* range */
 			NEXT();
 			如果 (EAT('-'))
 				finish = '-';
 			否则
-				finish = p_b_symbol(p);
+				finish = 解析符号(p);
 		} 否则
 			finish = start;
 		如果 (start == finish)
-			CHadd(p, cs, start);
+			添加字符(p, cs, start);
 		否则 {
 #ifndef LIBREGEX
 			如果 (table->__collate_load_error || MB_CUR_MAX > 1) {
 #else
 			如果 (MB_CUR_MAX > 1) {
 #endif
-				(空)REQUIRE(p_range_cmp(start, finish) <= 0, REG_ERANGE);
-				CHaddrange(p, cs, start, finish);
+				(空)REQUIRE(范围比较(start, finish) <= 0, REG_ERANGE);
+				添加字符范围(p, cs, start, finish);
 			} 否则 {
-				(空)REQUIRE(p_range_cmp(start, finish) <= 0, REG_ERANGE);
+				(空)REQUIRE(范围比较(start, finish) <= 0, REG_ERANGE);
 				循环 (i = 0; i <= UCHAR_MAX; i++) {
-					如果 (p_range_cmp(start, i) <= 0 &&
-					    p_range_cmp(i, finish) <= 0 )
-						CHadd(p, cs, i);
+					如果 (范围比较(start, i) <= 0 &&
+					    范围比较(i, finish) <= 0 )
+						添加字符(p, cs, i);
 				}
 			}
 		}
@@ -1165,10 +1165,10 @@ p_b_term(结构体 parse *p, cset *cs)
  == static int p_b_pseudoclass(struct parse *p, char c)
  */
 静态 整数
-p_b_pseudoclass(结构体 parse *p, 字符 c) {
+解析伪类(结构体 parse *p, 字符 c) {
 	cset *cs;
 
-	如果 ((cs = allocset(p)) == NULL)
+	如果 ((cs = 分配集合(p)) == NULL)
 		返回(0);
 
 	如果 (p->g->cflags&REG_ICASE)
@@ -1179,13 +1179,13 @@ p_b_pseudoclass(结构体 parse *p, 字符 c) {
 		cs->invert = 1;
 		fallthrough;
 	情况 'w':
-		p_b_cclass_named(p, cs, "alnum");
+		解析命名字符类(p, cs, "alnum");
 		中断;
 	情况 'S':
 		cs->invert = 1;
 		fallthrough;
 	情况 's':
-		p_b_cclass_named(p, cs, "space");
+		解析命名字符类(p, cs, "space");
 		中断;
 	默认:
 		返回(0);
@@ -1200,7 +1200,7 @@ p_b_pseudoclass(结构体 parse *p, 字符 c) {
  == static void p_b_cclass(struct parse *p, cset *cs);
  */
 静态 空
-p_b_cclass(结构体 parse *p, cset *cs)
+解析字符类(结构体 parse *p, cset *cs)
 {
 	常量 字符 *sp = p->next;
 	size_t len;
@@ -1216,21 +1216,21 @@ p_b_cclass(结构体 parse *p, cset *cs)
 	memcpy(clname, sp, len);
 	clname[len] = '\0';
 
-	p_b_cclass_named(p, cs, clname);
+	解析命名字符类(p, cs, clname);
 }
 /*
  - p_b_cclass_named - deal with a named character class
  == static void p_b_cclass_named(struct parse *p, cset *cs, const char []);
  */
 静态 空
-p_b_cclass_named(结构体 parse *p, cset *cs, 常量 字符 clname[]) {
+解析命名字符类(结构体 parse *p, cset *cs, 常量 字符 clname[]) {
 	wctype_t wct;
 
 	如果 ((wct = wctype(clname)) == 0) {
 		SETERROR(REG_ECTYPE);
 		返回;
 	}
-	CHaddtype(p, cs, wct);
+	添加字符类型(p, cs, wct);
 }
 
 /*
@@ -1240,12 +1240,12 @@ p_b_cclass_named(结构体 parse *p, cset *cs, 常量 字符 clname[]) {
  * This implementation is incomplete. xxx
  */
 静态 空
-p_b_eclass(结构体 parse *p, cset *cs)
+解析等价类(结构体 parse *p, cset *cs)
 {
 	wint_t c;
 
-	c = p_b_coll_elem(p, '=');
-	CHadd(p, cs, c);
+	c = 解析排序元素(p, '=');
+	添加字符(p, cs, c);
 }
 
 /*
@@ -1253,7 +1253,7 @@ p_b_eclass(结构体 parse *p, cset *cs)
  == static wint_t p_b_symbol(struct parse *p);
  */
 静态 wint_t			/* value of symbol */
-p_b_symbol(结构体 parse *p)
+解析符号(结构体 parse *p)
 {
 	wint_t value;
 
@@ -1262,7 +1262,7 @@ p_b_symbol(结构体 parse *p)
 		返回(WGETNEXT());
 
 	/* collating symbol */
-	value = p_b_coll_elem(p, '.');
+	value = 解析排序元素(p, '.');
 	(空)REQUIRE(EATTWO('.', ']'), REG_ECOLLATE);
 	返回(value);
 }
@@ -1272,7 +1272,7 @@ p_b_symbol(结构体 parse *p)
  == static wint_t p_b_coll_elem(struct parse *p, wint_t endc);
  */
 静态 wint_t			/* value of collating element */
-p_b_coll_elem(结构体 parse *p,
+解析排序元素(结构体 parse *p,
 	wint_t endc)		/* name ended by endc,']' */
 {
 	常量 字符 *sp = p->next;
@@ -1306,7 +1306,7 @@ p_b_coll_elem(结构体 parse *p,
  == static int may_escape(struct parse *p, const wint_t ch)
  */
 静态 bool
-may_escape(结构体 parse *p, 常量 wint_t ch)
+是否可转义(结构体 parse *p, 常量 wint_t ch)
 {
 
 	如果 ((p->pflags & PFLAG_LEGACY_ESC) != 0)
@@ -1355,7 +1355,7 @@ may_escape(结构体 parse *p, 常量 wint_t ch)
  == static wint_t othercase(wint_t ch);
  */
 静态 wint_t			/* if no counterpart, return ch */
-othercase(wint_t ch)
+另一大小写(wint_t ch)
 {
 	assert(iswalpha(ch));
 	如果 (iswupper(ch))
@@ -1373,7 +1373,7 @@ othercase(wint_t ch)
  * Boy, is this implementation ever a kludge...
  */
 静态 空
-bothcases(结构体 parse *p, wint_t ch)
+双大小写(结构体 parse *p, wint_t ch)
 {
 	常量 字符 *oldnext = p->next;
 	常量 字符 *oldend = p->end;
@@ -1381,7 +1381,7 @@ bothcases(结构体 parse *p, wint_t ch)
 	size_t n;
 	mbstate_t mbs;
 
-	assert(othercase(ch) != ch);	/* p_bracket() would recurse */
+	assert(另一大小写(ch) != ch);	/* p_bracket() would recurse */
 	p->next = bracket;
 	memset(&mbs, 0, 大小(mbs));
 	n = wirtomb(bracket, ch, &mbs);
@@ -1389,7 +1389,7 @@ bothcases(结构体 parse *p, wint_t ch)
 	bracket[n] = ']';
 	bracket[n + 1] = '\0';
 	p->end = bracket+n+1;
-	p_bracket(p);
+	解析括号(p);
 	assert(p->next == p->end);
 	p->next = oldnext;
 	p->end = oldend;
@@ -1404,8 +1404,8 @@ ordinary(结构体 parse *p, wint_t ch)
 {
 	cset *cs;
 
-	如果 ((p->g->cflags&REG_ICASE) && iswalpha(ch) && othercase(ch) != ch)
-		bothcases(p, ch);
+	如果 ((p->g->cflags&REG_ICASE) && iswalpha(ch) && 另一大小写(ch) != ch)
+		双大小写(p, ch);
 	否则 如果 ((ch & OPDMASK) == ch)
 		EMIT(OCHAR, ch);
 	否则 {
@@ -1413,9 +1413,9 @@ ordinary(结构体 parse *p, wint_t ch)
 		 * Kludge: character is too big to fit into an OCHAR operand.
 		 * Emit a singleton set.
 		 */
-		如果 ((cs = allocset(p)) == NULL)
+		如果 ((cs = 分配集合(p)) == NULL)
 			返回;
-		CHadd(p, cs, ch);
+		添加字符(p, cs, ch);
 		EMIT(OANYOF, (整数)(cs - p->g->sets));
 	}
 }
@@ -1427,7 +1427,7 @@ ordinary(结构体 parse *p, wint_t ch)
  * Boy, is this implementation ever a kludge...
  */
 静态 空
-nonnewline(结构体 parse *p)
+非换行(结构体 parse *p)
 {
 	常量 字符 *oldnext = p->next;
 	常量 字符 *oldend = p->end;
@@ -1439,7 +1439,7 @@ nonnewline(结构体 parse *p)
 	bracket[1] = '\n';
 	bracket[2] = ']';
 	bracket[3] = '\0';
-	p_bracket(p);
+	解析括号(p);
 	assert(p->next == bracket+3);
 	p->next = oldnext;
 	p->end = oldend;
@@ -1494,7 +1494,7 @@ repeat(结构体 parse *p,
 		EMIT(OOR2, 0);			/* offset very wrong... */
 		AHEAD(THERE());			/* ...so fix it */
 		ASTERN(O_CH, THERETHERE());
-		copy = dupl(p, start+1, finish+1);
+		copy = 复制(p, start+1, finish+1);
 		assert(copy == finish+4);
 		repeat(p, copy, 1, to-1);
 		中断;
@@ -1503,11 +1503,11 @@ repeat(结构体 parse *p,
 		ASTERN(O_PLUS, start);
 		中断;
 	情况 REP(N, N):			/* as xx{m-1,n-1} */
-		copy = dupl(p, start, finish);
+		copy = 复制(p, start, finish);
 		repeat(p, copy, from-1, to-1);
 		中断;
 	情况 REP(N, INF):		/* as xx{n-1,INF} */
-		copy = dupl(p, start, finish);
+		copy = 复制(p, start, finish);
 		repeat(p, copy, from-1, to);
 		中断;
 	默认:			/* "can't happen" */
@@ -1522,7 +1522,7 @@ repeat(结构体 parse *p,
  - character can't be converted. Returns the number of bytes consumed.
  */
 静态 wint_t
-wgetnext(结构体 parse *p)
+取下一个宽字符(结构体 parse *p)
 {
 	mbstate_t mbs;
 	wint_t wc;
@@ -1557,7 +1557,7 @@ wgetnext(结构体 parse *p)
  == static int seterr(struct parse *p, int e);
  */
 静态 整数			/* useless but makes type checking happy */
-seterr(结构体 parse *p, 整数 e)
+设置错误(结构体 parse *p, 整数 e)
 {
 	如果 (p->error == 0)	/* keep earliest error condition */
 		p->error = e;
@@ -1571,7 +1571,7 @@ seterr(结构体 parse *p, 整数 e)
  == static cset *allocset(struct parse *p);
  */
 静态 cset *
-allocset(结构体 parse *p)
+分配集合(结构体 parse *p)
 {
 	cset *cs, *ncs;
 
@@ -1592,7 +1592,7 @@ allocset(结构体 parse *p)
  == static void freeset(struct parse *p, cset *cs);
  */
 静态 空
-freeset(结构体 parse *p, cset *cs)
+释放集合(结构体 parse *p, cset *cs)
 {
 	cset *top = &p->g->sets[p->g->ncsets];
 
@@ -1631,7 +1631,7 @@ singleton(cset *cs)
  - CHadd - add character to character set.
  */
 静态 空
-CHadd(结构体 parse *p, cset *cs, wint_t ch)
+添加字符(结构体 parse *p, cset *cs, wint_t ch)
 {
 	wint_t nch, *newwides;
 	assert(ch >= 0);
@@ -1659,12 +1659,12 @@ CHadd(结构体 parse *p, cset *cs, wint_t ch)
  - CHaddrange - add all characters in the range [min,max] to a character set.
  */
 静态 空
-CHaddrange(结构体 parse *p, cset *cs, wint_t min, wint_t max)
+添加字符范围(结构体 parse *p, cset *cs, wint_t min, wint_t max)
 {
 	crange *newranges;
 
 	循环 (; min < NC && min <= max; min++)
-		CHadd(p, cs, min);
+		添加字符(p, cs, min);
 	newranges = reallocarray(cs->ranges, cs->nranges + 1,
 	    大小(*cs->ranges));
 	如果 (newranges == NULL) {
@@ -1681,14 +1681,14 @@ CHaddrange(结构体 parse *p, cset *cs, wint_t min, wint_t max)
  - CHaddtype - add all characters of a certain type to a character set.
  */
 静态 空
-CHaddtype(结构体 parse *p, cset *cs, wctype_t wct)
+添加字符类型(结构体 parse *p, cset *cs, wctype_t wct)
 {
 	wint_t i;
 	wctype_t *newtypes;
 
 	循环 (i = 0; i < NC; i++)
 		如果 (iswctype(i, wct))
-			CHadd(p, cs, i);
+			添加字符(p, cs, i);
 	newtypes = reallocarray(cs->types, cs->ntypes + 1,
 	    大小(*cs->types));
 	如果 (newtypes == NULL) {
@@ -1704,7 +1704,7 @@ CHaddtype(结构体 parse *p, cset *cs, wctype_t wct)
  == static sopno dupl(struct parse *p, sopno start, sopno finish);
  */
 静态 sopno			/* start of duplicate */
-dupl(结构体 parse *p,
+复制(结构体 parse *p,
 	sopno start,		/* from here */
 	sopno finish)		/* to this less one */
 {
@@ -1714,7 +1714,7 @@ dupl(结构体 parse *p,
 	assert(finish >= start);
 	如果 (len == 0)
 		返回(ret);
-	如果 (!enlarge(p, p->ssize + len)) /* this many unexpected additions */
+	如果 (!扩大(p, p->ssize + len)) /* this many unexpected additions */
 		返回(ret);
 	(空) memcpy((字符 *)(p->strip + p->slen),
 		(字符 *)(p->strip + start), (size_t)len*大小(sop));
@@ -1731,7 +1731,7 @@ dupl(结构体 parse *p,
  * some changes to the data structures.  Maybe later.
  */
 静态 空
-doemit(结构体 parse *p, sop op, size_t opnd)
+发出(结构体 parse *p, sop op, size_t opnd)
 {
 	/* avoid making error situations worse */
 	如果 (p->error != 0)
@@ -1742,7 +1742,7 @@ doemit(结构体 parse *p, sop op, size_t opnd)
 
 	/* deal with undersized strip */
 	如果 (p->slen >= p->ssize)
-		如果 (!enlarge(p, (p->ssize+1) / 2 * 3))	/* +50% */
+		如果 (!扩大(p, (p->ssize+1) / 2 * 3))	/* +50% */
 			返回;
 
 	/* finally, it's all reduced to the easy case */
@@ -1754,7 +1754,7 @@ doemit(结构体 parse *p, sop op, size_t opnd)
  == static void doinsert(struct parse *p, sop op, size_t opnd, sopno pos);
  */
 静态 空
-doinsert(结构体 parse *p, sop op, size_t opnd, sopno pos)
+插入(结构体 parse *p, sop op, size_t opnd, sopno pos)
 {
 	sopno sn;
 	sop s;
@@ -1790,7 +1790,7 @@ doinsert(结构体 parse *p, sop op, size_t opnd, sopno pos)
  == static void dofwd(struct parse *p, sopno pos, sop value);
  */
 静态 空
-dofwd(结构体 parse *p, sopno pos, sop value)
+前向(结构体 parse *p, sopno pos, sop value)
 {
 	/* avoid making error situations worse */
 	如果 (p->error != 0)
@@ -1805,7 +1805,7 @@ dofwd(结构体 parse *p, sopno pos, sop value)
  == static int enlarge(struct parse *p, sopno size);
  */
 静态 整数
-enlarge(结构体 parse *p, sopno size)
+扩大(结构体 parse *p, sopno size)
 {
 	sop *sp;
 
@@ -1827,7 +1827,7 @@ enlarge(结构体 parse *p, sopno size)
  == static void stripsnug(struct parse *p, struct re_guts *g);
  */
 静态 空
-stripsnug(结构体 parse *p, 结构体 re_guts *g)
+去除多余(结构体 parse *p, 结构体 re_guts *g)
 {
 	g->nstates = p->slen;
 	g->strip = reallocarray((字符 *)p->strip, p->slen, 大小(sop));
@@ -1848,7 +1848,7 @@ stripsnug(结构体 parse *p, 结构体 re_guts *g)
  * Note that must and mlen got initialized during setup.
  */
 静态 空
-findmust(结构体 parse *p, 结构体 re_guts *g)
+查找必备(结构体 parse *p, 结构体 re_guts *g)
 {
 	sop *scan;
 	sop *start = NULL;
@@ -1898,7 +1898,7 @@ findmust(结构体 parse *p, 结构体 re_guts *g)
 			中断;
 		情况 OQUEST_:		/* things that must be skipped */
 		情况 OCH_:
-			offset = altoffset(scan, offset);
+			offset = 备选偏移(scan, offset);
 			scan--;
 			做 {
 				scan += OPND(s);
@@ -2026,7 +2026,7 @@ findmust(结构体 parse *p, 结构体 re_guts *g)
  * re paths.
  */
 静态 整数
-altoffset(sop *scan, 整数 offset)
+备选偏移(sop *scan, 整数 offset)
 {
 	整数 largest;
 	整数 try;
@@ -2048,7 +2048,7 @@ altoffset(sop *scan, 整数 offset)
 			中断;
 		情况 OQUEST_:
 		情况 OCH_:
-			try = altoffset(scan, try);
+			try = 备选偏移(scan, try);
 			如果 (try == -1)
 				返回 -1;
 			scan--;
@@ -2103,7 +2103,7 @@ altoffset(sop *scan, 整数 offset)
  * the value of the character from the text that was mismatched.
  */
 静态 空
-computejumps(结构体 parse *p, 结构体 re_guts *g)
+计算跳转(结构体 parse *p, 结构体 re_guts *g)
 {
 	整数 ch;
 	整数 mindex;
@@ -2147,7 +2147,7 @@ computejumps(结构体 parse *p, 结构体 re_guts *g)
  * the search algorithm works.
  */
 静态 空
-computematchjumps(结构体 parse *p, 结构体 re_guts *g)
+计算匹配跳转(结构体 parse *p, 结构体 re_guts *g)
 {
 	整数 mindex;		/* General "must" iterator */
 	整数 suffix;		/* Keeps track of matching suffix */
@@ -2223,7 +2223,7 @@ computematchjumps(结构体 parse *p, 结构体 re_guts *g)
  == static sopno pluscount(struct parse *p, struct re_guts *g);
  */
 静态 sopno			/* nesting depth */
-pluscount(结构体 parse *p, 结构体 re_guts *g)
+加计数(结构体 parse *p, 结构体 re_guts *g)
 {
 	sop *scan;
 	sop s;
