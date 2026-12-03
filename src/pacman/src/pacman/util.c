@@ -72,7 +72,7 @@
 #define PRINT_FORMAT_LIST(temp, format, func, extract) \
 	if(strstr(temp, format)) { \
 		alpm_list_t *lst = func(pkg); \
-		char *cl = concat_list(lst, (formatfn)extract); \
+		char *cl = 连接列表(lst, (formatfn)extract); \
 		string = strreplace(temp, format, cl); \
 		free(cl); \
 		free(temp); \
@@ -180,7 +180,7 @@
 }
 
 /* discard unhandled input on the terminal's input buffer */
-静态 整数 flush_term_input(整数 fd)
+静态 整数 刷新终端输入(整数 fd)
 {
 #ifdef HAVE_TCFLUSH
 	如果(isatty(fd)) {
@@ -197,7 +197,7 @@
 	cached_columns = -1;
 }
 
-静态 整数 getcols_fd(整数 fd)
+静态 整数 取终端列数(整数 fd)
 {
 	整数 width = -1;
 
@@ -243,7 +243,7 @@
 	}
 
 	如果(c < 0) {
-		c = getcols_fd(STDOUT_FILENO);
+		c = 取终端列数(STDOUT_FILENO);
 	}
 
 	如果(c < 0) {
@@ -416,7 +416,7 @@
 
 类型定义 字符 *(*formatfn)(空*);
 
-静态 字符 *concat_list(alpm_list_t *lst, formatfn fn)
+静态 字符 *连接列表(alpm_list_t *lst, formatfn fn)
 {
 	字符 *output = NULL, *tmp = NULL;
 
@@ -447,7 +447,7 @@
 	返回 output;
 }
 
-静态 size_t string_length(常量 字符 *s)
+静态 size_t 字符串显示宽度(常量 字符 *s)
 {
 	size_t len;
 	wchar_t *wcstr;
@@ -496,18 +496,18 @@
 	返回 len;
 }
 
-静态 空 add_table_cell(alpm_list_t **row, 字符 *label, 整数 mode)
+静态 空 添加表格单元格(alpm_list_t **row, 字符 *label, 整数 mode)
 {
 	结构体 table_cell_t *cell = malloc(大小(结构体 table_cell_t));
 
 	cell->label = label;
 	cell->mode = mode;
-	cell->len = string_length(label);
+	cell->len = 字符串显示宽度(label);
 
 	*row = alpm_list_add(*row, cell);
 }
 
-静态 空 table_free_cell(空 *ptr)
+静态 空 释放表格单元格(空 *ptr)
 {
 	结构体 table_cell_t *cell = ptr;
 
@@ -519,14 +519,14 @@
 	}
 }
 
-静态 空 table_free(alpm_list_t *headers, alpm_list_t *rows)
+静态 空 释放表格(alpm_list_t *headers, alpm_list_t *rows)
 {
 	alpm_list_t *i;
 
-	alpm_list_free_inner(headers, table_free_cell);
+	alpm_list_free_inner(headers, 释放表格单元格);
 
 	循环(i = rows; i; i = alpm_list_next(i)) {
-		alpm_list_free_inner(i->data, table_free_cell);
+		alpm_list_free_inner(i->data, 释放表格单元格);
 		alpm_list_free(i->data);
 	}
 
@@ -534,7 +534,7 @@
 	alpm_list_free(rows);
 }
 
-静态 空 add_transaction_sizes_row(alpm_list_t **rows, 字符 *label, off_t size)
+静态 空 添加事务大小行(alpm_list_t **rows, 字符 *label, off_t size)
 {
 	alpm_list_t *row = NULL;
 	字符 *str;
@@ -542,8 +542,8 @@
 	双精度 s = humanize_size(size, 'M', 2, &units);
 	pm_asprintf(&str, "%.2f %s", s, units);
 
-	add_table_cell(&row, label, CELL_TITLE);
-	add_table_cell(&row, str, CELL_RIGHT_ALIGN | CELL_FREE);
+	添加表格单元格(&row, label, CELL_TITLE);
+	添加表格单元格(&row, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
 	*rows = alpm_list_add(*rows, row);
 }
@@ -557,13 +557,13 @@
 		printf(_("None"));
 	} 否则 {
 		/* compute the length of title + a space */
-		size_t len = string_length(title) + 1;
+		size_t len = 字符串显示宽度(title) + 1;
 		indentprint(string, (无符号 短整型)len, cols);
 	}
 	printf("\n");
 }
 
-静态 空 table_print_line(常量 alpm_list_t *line, 短整型 col_padding,
+静态 空 打印表格行(常量 alpm_list_t *line, 短整型 col_padding,
 		size_t colcount, 常量 size_t *widths, 常量 整数 *has_data)
 {
 	size_t i;
@@ -581,7 +581,7 @@
 		}
 
 		/* calculate cell width, adjusting for multi-byte character strings */
-		cell_width = (整数)widths[i] - string_length(str) + strlen(str);
+		cell_width = (整数)widths[i] - 字符串显示宽度(str) + strlen(str);
 		cell_width = cell->mode & CELL_RIGHT_ALIGN ? cell_width : -cell_width;
 
 		如果(need_padding) {
@@ -612,7 +612,7 @@
  *
  * @return the total width of the table; 0 on failure
  */
-静态 size_t table_calc_widths(常量 alpm_list_t *header,
+静态 size_t 计算表格宽度(常量 alpm_list_t *header,
 		常量 alpm_list_t *rows, 短整型 padding, size_t totalcols,
 		size_t **widths, 整数 **has_data)
 {
@@ -683,7 +683,7 @@
  * @param cols the number of columns available in the terminal
  * @return -1 if not enough terminal cols available, else 0
  */
-静态 整数 table_display(常量 alpm_list_t *header,
+静态 整数 显示表格(常量 alpm_list_t *header,
 		常量 alpm_list_t *rows, 无符号 短整型 cols)
 {
 	常量 无符号 短整型 padding = 2;
@@ -701,7 +701,7 @@
 	first = header ? header : rows->data;
 
 	totalcols = alpm_list_count(first);
-	totalwidth = table_calc_widths(first, rows, padding, totalcols,
+	totalwidth = 计算表格宽度(first, rows, padding, totalcols,
 			&widths, &has_data);
 	/* return -1 if terminal is not wide enough */
 	如果(cols && totalwidth > cols) {
@@ -716,12 +716,12 @@
 	}
 
 	如果(header) {
-		table_print_line(header, padding, totalcols, widths, has_data);
+		打印表格行(header, padding, totalcols, widths, has_data);
 		printf("\n");
 	}
 
 	循环(i = rows; i; i = alpm_list_next(i)) {
-		table_print_line(i->data, padding, totalcols, widths, has_data);
+		打印表格行(i->data, padding, totalcols, widths, has_data);
 	}
 
 cleanup:
@@ -737,7 +737,7 @@ cleanup:
 	size_t len = 0;
 
 	如果(title) {
-		len = string_length(title) + 1;
+		len = 字符串显示宽度(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
 
@@ -747,10 +747,10 @@ cleanup:
 		size_t cols = len;
 		常量 字符 *str = list->data;
 		fputs(str, stdout);
-		cols += string_length(str);
+		cols += 字符串显示宽度(str);
 		循环(i = alpm_list_next(list); i; i = alpm_list_next(i)) {
 			str = i->data;
-			size_t s = string_length(str);
+			size_t s = 字符串显示宽度(str);
 			/* wrap only if we have enough usable column space */
 			如果(maxcols > len && cols + s + 2 >= maxcols) {
 				size_t j;
@@ -777,7 +777,7 @@ cleanup:
 	无符号 短整型 len = 0;
 
 	如果(title) {
-		len = (无符号 短整型)string_length(title) + 1;
+		len = (无符号 短整型)字符串显示宽度(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
 
@@ -806,7 +806,7 @@ cleanup:
 	无符号 短整型 len = 0;
 
 	如果(title) {
-		len = (无符号 短整型)string_length(title) + 1;
+		len = (无符号 短整型)字符串显示宽度(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
 	如果(siglist->count == 0) {
@@ -877,24 +877,24 @@ cleanup:
 }
 
 /* creates a header row for use with table_display */
-静态 alpm_list_t *create_verbose_header(size_t count)
+静态 alpm_list_t *创建详细标题(size_t count)
 {
 	alpm_list_t *ret = NULL;
 
 	字符 *header;
 	pm_asprintf(&header, "%s (%zu)", _("Package"), count);
 
-	add_table_cell(&ret, header, CELL_TITLE | CELL_FREE);
-	add_table_cell(&ret, _("Old Version"), CELL_TITLE);
-	add_table_cell(&ret, _("New Version"), CELL_TITLE);
-	add_table_cell(&ret, _("Net Change"), CELL_TITLE);
-	add_table_cell(&ret, _("Download Size"), CELL_TITLE);
+	添加表格单元格(&ret, header, CELL_TITLE | CELL_FREE);
+	添加表格单元格(&ret, _("Old Version"), CELL_TITLE);
+	添加表格单元格(&ret, _("New Version"), CELL_TITLE);
+	添加表格单元格(&ret, _("Net Change"), CELL_TITLE);
+	添加表格单元格(&ret, _("Download Size"), CELL_TITLE);
 
 	返回 ret;
 }
 
 /* returns package info as list of strings */
-静态 alpm_list_t *create_verbose_row(pm_target_t *target)
+静态 alpm_list_t *创建详细行(pm_target_t *target)
 {
 	字符 *str;
 	off_t size = 0;
@@ -913,23 +913,23 @@ cleanup:
 	} 否则 {
 		pm_asprintf(&str, "%s", alpm_pkg_get_name(target->remove));
 	}
-	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
+	添加表格单元格(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	/* old and new versions */
 	pm_asprintf(&str, "%s",
 			target->remove != NULL ? alpm_pkg_get_version(target->remove) : "");
-	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
+	添加表格单元格(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	pm_asprintf(&str, "%s",
 			target->install != NULL ? alpm_pkg_get_version(target->install) : "");
-	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
+	添加表格单元格(&ret, str, CELL_NORMAL | CELL_FREE);
 
 	/* and size */
 	size -= target->remove ? alpm_pkg_get_isize(target->remove) : 0;
 	size += target->install ? alpm_pkg_get_isize(target->install) : 0;
 	human_size = humanize_size(size, 'M', 2, &label);
 	pm_asprintf(&str, "%.2f %s", human_size, label);
-	add_table_cell(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
+	添加表格单元格(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
 	size = target->install ? alpm_pkg_download_size(target->install) : 0;
 	如果(size != 0) {
@@ -938,13 +938,13 @@ cleanup:
 	} 否则 {
 		str = NULL;
 	}
-	add_table_cell(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
+	添加表格单元格(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
 	返回 ret;
 }
 
 /* prepare a list of pkgs to display */
-静态 空 _display_targets(alpm_list_t *targets, 整数 verbose)
+静态 空 显示目标(alpm_list_t *targets, 整数 verbose)
 {
 	字符 *str;
 	off_t isize = 0, rsize = 0, dlsize = 0;
@@ -974,7 +974,7 @@ cleanup:
 		pm_target_t *target = i->data;
 
 		如果(verbose) {
-			rows = alpm_list_add(rows, create_verbose_row(target));
+			rows = alpm_list_add(rows, 创建详细行(target));
 		}
 
 		如果(target->install) {
@@ -996,8 +996,8 @@ cleanup:
 
 	cols = getcols();
 	如果(verbose) {
-		header = create_verbose_header(alpm_list_count(targets));
-		如果(table_display(header, rows, cols) != 0) {
+		header = 创建详细标题(alpm_list_count(targets));
+		如果(显示表格(header, rows, cols) != 0) {
 			/* fallback to list display if table wouldn't fit */
 			list_display(str, names, cols);
 		}
@@ -1006,31 +1006,31 @@ cleanup:
 	}
 	printf("\n");
 
-	table_free(header, rows);
+	释放表格(header, rows);
 	FREELIST(names);
 	free(str);
 	rows = NULL;
 
 	如果(dlsize > 0 || config->op_s_downloadonly) {
-		add_transaction_sizes_row(&rows, _("Total Download Size:"), dlsize);
+		添加事务大小行(&rows, _("Total Download Size:"), dlsize);
 	}
 	如果(!config->op_s_downloadonly) {
 		如果(isize > 0) {
-			add_transaction_sizes_row(&rows, _("Total Installed Size:"), isize);
+			添加事务大小行(&rows, _("Total Installed Size:"), isize);
 		}
 		如果(rsize > 0 && isize == 0) {
-			add_transaction_sizes_row(&rows, _("Total Removed Size:"), rsize);
+			添加事务大小行(&rows, _("Total Removed Size:"), rsize);
 		}
 		/* only show this net value if different from raw installed size */
 		如果(isize > 0 && rsize > 0) {
-			add_transaction_sizes_row(&rows, _("Net Upgrade Size:"), isize - rsize);
+			添加事务大小行(&rows, _("Net Upgrade Size:"), isize - rsize);
 		}
 	}
-	table_display(NULL, rows, cols);
-	table_free(NULL, rows);
+	显示表格(NULL, rows, cols);
+	释放表格(NULL, rows);
 }
 
-静态 整数 target_cmp(常量 空 *p1, 常量 空 *p2)
+静态 整数 目标比较(常量 空 *p1, 常量 空 *p2)
 {
 	常量 pm_target_t *targ1 = p1;
 	常量 pm_target_t *targ2 = p2;
@@ -1045,7 +1045,7 @@ cleanup:
 	返回 strcmp(name1, name2);
 }
 
-静态 整数 pkg_cmp(常量 空 *p1, 常量 空 *p2)
+静态 整数 包比较(常量 空 *p1, 常量 空 *p2)
 {
 	/* explicit cast due to (un)necessary removal of const */
 	alpm_pkg_t *pkg1 = (alpm_pkg_t *)p1;
@@ -1064,7 +1064,7 @@ cleanup:
 		如果(!targ) 返回;
 		targ->install = pkg;
 		targ->remove = alpm_db_get_pkg(db_local, alpm_pkg_get_name(pkg));
-		如果(alpm_list_find(config->explicit_adds, pkg, pkg_cmp)) {
+		如果(alpm_list_find(config->explicit_adds, pkg, 包比较)) {
 			targ->is_explicit = 1;
 		}
 		targets = alpm_list_add(targets, targ);
@@ -1074,18 +1074,18 @@ cleanup:
 		pm_target_t *targ = calloc(1, 大小(pm_target_t));
 		如果(!targ) 返回;
 		targ->remove = pkg;
-		如果(alpm_list_find(config->explicit_removes, pkg, pkg_cmp)) {
+		如果(alpm_list_find(config->explicit_removes, pkg, 包比较)) {
 			targ->is_explicit = 1;
 		}
 		targets = alpm_list_add(targets, targ);
 	}
 
-	targets = alpm_list_msort(targets, alpm_list_count(targets), target_cmp);
-	_display_targets(targets, config->verbosepkglists);
+	targets = alpm_list_msort(targets, alpm_list_count(targets), 目标比较);
+	显示目标(targets, config->verbosepkglists);
 	FREELIST(targets);
 }
 
-静态 off_t pkg_get_size(alpm_pkg_t *pkg)
+静态 off_t 取包大小(alpm_pkg_t *pkg)
 {
 	开关(config->op) {
 		情况 PM_OP_SYNC:
@@ -1097,7 +1097,7 @@ cleanup:
 	}
 }
 
-静态 字符 *pkg_get_location(alpm_pkg_t *pkg)
+静态 字符 *取包位置(alpm_pkg_t *pkg)
 {
 	alpm_list_t *servers;
 	字符 *string = NULL;
@@ -1141,7 +1141,7 @@ cleanup:
 
 /* a pow() implementation that is specialized for an integer base and small,
  * positive-only integer exponents. */
-静态 双精度 simple_pow(整数 base, 整数 exp)
+静态 双精度 简单幂(整数 base, 整数 exp)
 {
 	双精度 result = 1.0;
 	循环(; exp > 0; exp--) {
@@ -1187,7 +1187,7 @@ cleanup:
 
 	/* do not display negative zeroes */
 	如果(precision >= 0 && val < 0.0 &&
-			val > (-0.5 / simple_pow(10, precision))) {
+			val > (-0.5 / 简单幂(10, precision))) {
 		val = 0.0;
 	}
 
@@ -1245,7 +1245,7 @@ cleanup:
 		PRINT_FORMAT_STRING(temp, "%m", alpm_pkg_get_md5sum)
 		/* %l : location */
 		如果(strstr(temp, "%l")) {
-			字符 *pkgloc = pkg_get_location(pkg);
+			字符 *pkgloc = 取包位置(pkg);
 			string = strreplace(temp, "%l", pkgloc);
 			free(pkgloc);
 			free(temp);
@@ -1265,7 +1265,7 @@ cleanup:
 		/* %s : size */
 		如果(strstr(temp, "%s")) {
 			字符 *size;
-			pm_asprintf(&size, "%jd", (intmax_t)pkg_get_size(pkg));
+			pm_asprintf(&size, "%jd", (intmax_t)取包大小(pkg));
 			string = strreplace(temp, "%s", size);
 			free(size);
 			free(temp);
@@ -1305,7 +1305,7 @@ cleanup:
  * @param d2 the second depend structure
  * @return -1, 0, or 1 if first is <, ==, or > second
  */
-静态 整数 depend_cmp(常量 空 *d1, 常量 空 *d2)
+静态 整数 依赖比较(常量 空 *d1, 常量 空 *d2)
 {
 	常量 alpm_depend_t *dep1 = d1;
 	常量 alpm_depend_t *dep2 = d2;
@@ -1337,7 +1337,7 @@ cleanup:
 	返回 ret;
 }
 
-静态 字符 *make_optstring(alpm_depend_t *optdep)
+静态 字符 *生成可选字符串(alpm_depend_t *optdep)
 {
 	alpm_db_t *localdb = alpm_get_localdb(config->handle);
 	字符 *optstring = alpm_dep_compute_string(optdep);
@@ -1360,12 +1360,12 @@ cleanup:
 
 	old = alpm_pkg_get_optdepends(oldpkg);
 	new = alpm_pkg_get_optdepends(newpkg);
-	optdeps = alpm_list_diff(new, old, depend_cmp);
+	optdeps = alpm_list_diff(new, old, 依赖比较);
 
 	/* turn optdepends list into a text list */
 	循环(i = optdeps; i; i = alpm_list_next(i)) {
 		alpm_depend_t *optdep = i->data;
-		optstrings = alpm_list_add(optstrings, make_optstring(optdep));
+		optstrings = alpm_list_add(optstrings, 生成可选字符串(optdep));
 	}
 
 	如果(optstrings) {
@@ -1387,7 +1387,7 @@ cleanup:
 	/* turn optdepends list into a text list */
 	循环(i = optdeps; i; i = alpm_list_next(i)) {
 		alpm_depend_t *optdep = i->data;
-		optstrings = alpm_list_add(optstrings, make_optstring(optdep));
+		optstrings = alpm_list_add(optstrings, 生成可选字符串(optdep));
 	}
 
 	如果(optstrings) {
@@ -1399,7 +1399,7 @@ cleanup:
 	FREELIST(optstrings);
 }
 
-静态 空 display_repo_list(常量 字符 *dbname, alpm_list_t *list,
+静态 空 显示仓库列表(常量 字符 *dbname, alpm_list_t *list,
 		无符号 短整型 cols)
 {
 	常量 字符 *prefix = "  ";
@@ -1426,7 +1426,7 @@ cleanup:
 			dbname = alpm_db_get_name(db);
 		}
 		如果(strcmp(alpm_db_get_name(db), dbname) != 0) {
-			display_repo_list(dbname, list, cols);
+			显示仓库列表(dbname, list, cols);
 			FREELIST(list);
 			dbname = alpm_db_get_name(db);
 		}
@@ -1435,11 +1435,11 @@ cleanup:
 		list = alpm_list_add(list, string);
 		nth++;
 	}
-	display_repo_list(dbname, list, cols);
+	显示仓库列表(dbname, list, cols);
 	FREELIST(list);
 }
 
-静态 整数 parseindex(字符 *s, 整数 *val, 整数 min, 整数 max)
+静态 整数 解析索引(字符 *s, 整数 *val, 整数 min, 整数 max)
 {
 	字符 *endptr = NULL;
 	整数 n = strtol(s, &endptr, 10);
@@ -1458,7 +1458,7 @@ cleanup:
 	}
 }
 
-静态 整数 multiselect_parse(字符 *array, 整数 count, 字符 *response)
+静态 整数 多选解析(字符 *array, 整数 count, 字符 *response)
 {
 	字符 *str, *saveptr;
 
@@ -1495,14 +1495,14 @@ cleanup:
 			}
 		}
 
-		如果(parseindex(starts, &start, 1, count) != 0) {
+		如果(解析索引(starts, &start, 1, count) != 0) {
 			返回 -1;
 		}
 
 		如果(!ends) {
 			array[start - 1] = include;
 		} 否则 {
-			如果(parseindex(ends, &end, start, count) != 0) {
+			如果(解析索引(ends, &end, start, count) != 0) {
 				返回 -1;
 			}
 			做 {
@@ -1579,7 +1579,7 @@ cleanup:
 			中断;
 		}
 
-		flush_term_input(fileno(stdin));
+		刷新终端输入(fileno(stdin));
 
 		如果(safe_fgets_stdin(response, response_len)) {
 			常量 size_t response_incr = 64;
@@ -1606,7 +1606,7 @@ cleanup:
 
 			len = strtrim(response);
 			如果(len > 0) {
-				如果(multiselect_parse(array, count, response) == -1) {
+				如果(多选解析(array, count, response) == -1) {
 					/* only loop if user gave an invalid answer */
 					继续;
 				}
@@ -1646,13 +1646,13 @@ cleanup:
 			中断;
 		}
 
-		flush_term_input(fileno(stdin));
+		刷新终端输入(fileno(stdin));
 
 		如果(safe_fgets_stdin(response, 大小(response))) {
 			size_t len = strtrim(response);
 			如果(len > 0) {
 				整数 n;
-				如果(parseindex(response, &n, 1, count) != 0) {
+				如果(解析索引(response, &n, 1, count) != 0) {
 					继续;
 				}
 				返回 (n - 1);
@@ -1666,7 +1666,7 @@ cleanup:
 
 #define CMP(x, y) ((x) < (y) ? -1 : ((x) > (y) ? 1 : 0))
 
-静态 整数 mbscasecmp(常量 字符 *s1, 常量 字符 *s2)
+静态 整数 多字节不区分大小写比较(常量 字符 *s1, 常量 字符 *s2)
 {
 	size_t len1 = strlen(s1), len2 = strlen(s2);
 	wchar_t c1, c2;
@@ -1700,7 +1700,7 @@ cleanup:
 
 /* presents a prompt and gets a Y/N answer */
 属性((format(printf, 2, 0)))
-静态 整数 question(短整型 preset, 常量 字符 *format, va_list args)
+静态 整数 询问(短整型 preset, 常量 字符 *format, va_list args)
 {
 	字符 response[32];
 	FILE *stream;
@@ -1734,7 +1734,7 @@ cleanup:
 		返回 preset;
 	}
 
-	flush_term_input(fd_in);
+	刷新终端输入(fd_in);
 
 	如果(safe_fgets_stdin(response, 大小(response))) {
 		size_t len = strtrim(response);
@@ -1748,9 +1748,9 @@ cleanup:
 			fprintf(stream, "%s\n", response);
 		}
 
-		如果(mbscasecmp(response, _("Y")) == 0 || mbscasecmp(response, _("YES")) == 0) {
+		如果(多字节不区分大小写比较(response, _("Y")) == 0 || 多字节不区分大小写比较(response, _("YES")) == 0) {
 			返回 1;
-		} 否则 如果(mbscasecmp(response, _("N")) == 0 || mbscasecmp(response, _("NO")) == 0) {
+		} 否则 如果(多字节不区分大小写比较(response, _("N")) == 0 || 多字节不区分大小写比较(response, _("NO")) == 0) {
 			返回 0;
 		}
 	}
@@ -1763,7 +1763,7 @@ cleanup:
 	va_list args;
 
 	va_start(args, format);
-	ret = question(1, format, args);
+	ret = 询问(1, format, args);
 	va_end(args);
 
 	返回 ret;
@@ -1775,7 +1775,7 @@ cleanup:
 	va_list args;
 
 	va_start(args, format);
-	ret = question(0, format, args);
+	ret = 询问(0, format, args);
 	va_end(args);
 
 	返回 ret;

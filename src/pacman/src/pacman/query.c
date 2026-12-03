@@ -39,7 +39,7 @@
 #define LOCAL_PREFIX "local/"
 
 /* check if filename exists in PATH */
-静态 整数 search_path(字符 **filename, 结构体 stat *bufptr)
+静态 整数 搜索路径(字符 **filename, 结构体 stat *bufptr)
 {
 	字符 *envpath, *envpathsplit, *path, *fullname;
 	size_t flen;
@@ -80,7 +80,7 @@
 	返回 -1;
 }
 
-静态 空 print_query_fileowner(常量 字符 *filename, alpm_pkg_t *info)
+静态 空 打印查询文件属主(常量 字符 *filename, alpm_pkg_t *info)
 {
 	如果(!config->quiet) {
 		常量 colstr_t *colstr = &config->colstr;
@@ -98,7 +98,7 @@
  * NULL
  * @return the resolved path
  */
-静态 字符 *lrealpath(常量 字符 *path, 字符 *resolved_path)
+静态 字符 *真实路径(常量 字符 *path, 字符 *resolved_path)
 {
 	常量 字符 *bname = mbasename(path);
 	字符 *rpath = NULL, *dname = NULL;
@@ -135,7 +135,7 @@ cleanup:
 	返回 (success ? resolved_path : NULL);
 }
 
-静态 整数 query_fileowner(alpm_list_t *targets)
+静态 整数 查询文件属主(alpm_list_t *targets)
 {
 	整数 ret = 0;
 	常量 字符 *root = alpm_option_get_root(config->handle);
@@ -182,12 +182,12 @@ cleanup:
 		如果(lstat(filename, &buf) == -1) {
 			is_missing = 1;
 			/* if it is not a path but a program name, then check in PATH */
-			如果 ((strchr(filename, '/') == NULL) && (search_path(&filename, &buf) == 0)) {
+			如果 ((strchr(filename, '/') == NULL) && (搜索路径(&filename, &buf) == 0)) {
 				is_missing = 0;
 			}
 		}
 
-		如果(!lrealpath(filename, rpath)) {
+		如果(!真实路径(filename, rpath)) {
 			/* Can't canonicalize path, try to proceed anyway */
 			strcpy(rpath, filename);
 		}
@@ -211,7 +211,7 @@ cleanup:
 
 		循环(i = packages; i && (!found || is_dir); i = alpm_list_next(i)) {
 			如果(alpm_filelist_contains(alpm_pkg_get_files(i->data), rel_path)) {
-				print_query_fileowner(rpath, i->data);
+				打印查询文件属主(rpath, i->data);
 				found = 1;
 			}
 		}
@@ -230,7 +230,7 @@ targcleanup:
 }
 
 /* search the local database for a matching package */
-静态 整数 query_search(alpm_list_t *targets)
+静态 整数 查询搜索(alpm_list_t *targets)
 {
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
 	整数 ret = dump_pkg_search(db_local, targets, 0);
@@ -244,7 +244,7 @@ targcleanup:
 
 }
 
-静态 无符号 短整型 pkg_get_locality(alpm_pkg_t *pkg)
+静态 无符号 短整型 取包本地性(alpm_pkg_t *pkg)
 {
 	常量 字符 *pkgname = alpm_pkg_get_name(pkg);
 	alpm_list_t *j;
@@ -258,7 +258,7 @@ targcleanup:
 	返回 PKG_LOCALITY_FOREIGN;
 }
 
-静态 整数 is_unrequired(alpm_pkg_t *pkg, 无符号 短整型 level)
+静态 整数 是否非必需(alpm_pkg_t *pkg, 无符号 短整型 level)
 {
 	alpm_list_t *requiredby = alpm_pkg_compute_requiredby(pkg);
 	如果(requiredby == NULL) {
@@ -273,7 +273,7 @@ targcleanup:
 	返回 0;
 }
 
-静态 整数 filter(alpm_pkg_t *pkg)
+静态 整数 过滤(alpm_pkg_t *pkg)
 {
 	/* check if this package was explicitly installed */
 	如果(config->op_q_explicit &&
@@ -286,11 +286,11 @@ targcleanup:
 		返回 0;
 	}
 	/* check if this pkg is or isn't in a sync DB */
-	如果(config->op_q_locality && config->op_q_locality != pkg_get_locality(pkg)) {
+	如果(config->op_q_locality && config->op_q_locality != 取包本地性(pkg)) {
 		返回 0;
 	}
 	/* check if this pkg is unrequired */
-	如果(config->op_q_unrequired && !is_unrequired(pkg, config->op_q_unrequired)) {
+	如果(config->op_q_unrequired && !是否非必需(pkg, config->op_q_unrequired)) {
 		返回 0;
 	}
 	/* check if this pkg is outdated */
@@ -301,7 +301,7 @@ targcleanup:
 	返回 1;
 }
 
-静态 整数 display(alpm_pkg_t *pkg)
+静态 整数 显示(alpm_pkg_t *pkg)
 {
 	整数 ret = 0;
 
@@ -349,7 +349,7 @@ targcleanup:
 	返回 ret;
 }
 
-静态 整数 query_group(alpm_list_t *targets)
+静态 整数 查询组(alpm_list_t *targets)
 {
 	alpm_list_t *i, *j;
 	常量 字符 *grpname = NULL;
@@ -363,7 +363,7 @@ targcleanup:
 
 			循环(p = grp->packages; p; p = alpm_list_next(p)) {
 				alpm_pkg_t *pkg = p->data;
-				如果(!filter(pkg)) {
+				如果(!过滤(pkg)) {
 					继续;
 				}
 				printf("%s %s\n", grp->name, alpm_pkg_get_name(pkg));
@@ -377,7 +377,7 @@ targcleanup:
 			如果(grp) {
 				常量 alpm_list_t *p;
 				循环(p = grp->packages; p; p = alpm_list_next(p)) {
-					如果(!filter(p->data)) {
+					如果(!过滤(p->data)) {
 						继续;
 					}
 					如果(!config->quiet) {
@@ -408,13 +408,13 @@ targcleanup:
 
 	/* search for a package */
 	如果(config->op_q_search) {
-		ret = query_search(targets);
+		ret = 查询搜索(targets);
 		返回 ret;
 	}
 
 	/* looking for groups */
 	如果(config->group) {
-		ret = query_group(targets);
+		ret = 查询组(targets);
 		返回 ret;
 	}
 
@@ -437,8 +437,8 @@ targcleanup:
 
 		循环(i = alpm_db_get_pkgcache(db_local); i; i = alpm_list_next(i)) {
 			pkg = i->data;
-			如果(filter(pkg)) {
-				整数 value = display(pkg);
+			如果(过滤(pkg)) {
+				整数 value = 显示(pkg);
 				如果(value != 0) {
 					ret = 1;
 				}
@@ -455,7 +455,7 @@ targcleanup:
 
 	/* determine the owner of a file */
 	如果(config->op_q_owns) {
-		ret = query_fileowner(targets);
+		ret = 查询文件属主(targets);
 		返回 ret;
 	}
 
@@ -499,8 +499,8 @@ targcleanup:
 			继续;
 		}
 
-		如果(filter(pkg)) {
-			整数 value = display(pkg);
+		如果(过滤(pkg)) {
+			整数 value = 显示(pkg);
 			如果(value != 0) {
 				ret = 1;
 			}

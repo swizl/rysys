@@ -38,7 +38,7 @@
 #include "callback.h"
 #include "conf.h"
 
-静态 整数 unlink_verbose(常量 字符 *pathname, 整数 ignore_missing)
+静态 整数 详细删除(常量 字符 *pathname, 整数 ignore_missing)
 {
 	整数 ret = unlink(pathname);
 	如果(ret) {
@@ -52,7 +52,7 @@
 	返回 ret;
 }
 
-静态 整数 sync_cleandb(常量 字符 *dbpath)
+静态 整数 清理同步数据库(常量 字符 *dbpath)
 {
 	DIR *dir;
 	结构体 dirent *ent;
@@ -112,7 +112,7 @@
 		} 否则 如果(len > 10 && strcmp(dname + len - 10, ".files.sig") == 0) {
 			dbname = strndup(dname, len - 10);
 		} 否则 {
-			ret += unlink_verbose(path, 0);
+			ret += 详细删除(path, 0);
 			继续;
 		}
 
@@ -123,7 +123,7 @@
 
 		/* We have a file that doesn't match any syncdb. */
 		如果(!found) {
-			ret += unlink_verbose(path, 0);
+			ret += 详细删除(path, 0);
 		}
 
 		free(dbname);
@@ -132,7 +132,7 @@
 	返回 ret;
 }
 
-静态 整数 sync_cleandb_all(空)
+静态 整数 清理全部同步数据库(空)
 {
 	常量 字符 *dbpath;
 	字符 *syncdbpath;
@@ -149,13 +149,13 @@
 		ret += 1;
 		返回 ret;
 	}
-	ret += sync_cleandb(syncdbpath);
+	ret += 清理同步数据库(syncdbpath);
 	free(syncdbpath);
 
 	返回 ret;
 }
 
-静态 整数 sync_cleancache(整数 level)
+静态 整数 清理缓存(整数 level)
 {
 	alpm_list_t *i;
 	alpm_list_t *sync_dbs = alpm_get_syncdbs(config->handle);
@@ -253,7 +253,7 @@
 
 			/* short circuit for removing all files from cache */
 			如果(level > 1) {
-				ret += unlink_verbose(path, 0);
+				ret += 详细删除(path, 0);
 				继续;
 			}
 
@@ -299,11 +299,11 @@
 
 			如果(delete) {
 				size_t pathlen = strlen(path);
-				ret += unlink_verbose(path, 0);
+				ret += 详细删除(path, 0);
 				/* unlink a signature file if present too */
 				如果(PATH_MAX - 5 >= pathlen) {
 					strcpy(path + pathlen, ".sig");
-					ret += unlink_verbose(path, 1);
+					ret += 详细删除(path, 1);
 				}
 			}
 		}
@@ -315,7 +315,7 @@
 }
 
 /* search the sync dbs for a matching package */
-静态 整数 sync_search(alpm_list_t *syncs, alpm_list_t *targets)
+静态 整数 同步搜索(alpm_list_t *syncs, alpm_list_t *targets)
 {
 	alpm_list_t *i;
 	整数 found = 0;
@@ -336,7 +336,7 @@
 	返回 (found == 0);
 }
 
-静态 整数 sync_group(整数 level, alpm_list_t *syncs, alpm_list_t *targets)
+静态 整数 同步组(整数 level, alpm_list_t *syncs, alpm_list_t *targets)
 {
 	alpm_list_t *i, *j, *k, *s = NULL;
 	整数 ret = 0;
@@ -396,7 +396,7 @@
 	返回 ret;
 }
 
-静态 整数 sync_info(alpm_list_t *syncs, alpm_list_t *targets)
+静态 整数 同步信息(alpm_list_t *syncs, alpm_list_t *targets)
 {
 	alpm_list_t *i, *j, *k;
 	整数 ret = 0;
@@ -462,7 +462,7 @@
 	返回 ret;
 }
 
-静态 整数 sync_list(alpm_list_t *syncs, alpm_list_t *targets)
+静态 整数 同步列表(alpm_list_t *syncs, alpm_list_t *targets)
 {
 	alpm_list_t *i, *j, *ls = NULL;
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
@@ -520,7 +520,7 @@
 	返回 ret;
 }
 
-静态 alpm_db_t *get_db(常量 字符 *dbname)
+静态 alpm_db_t *取数据库(常量 字符 *dbname)
 {
 	alpm_list_t *i;
 	循环(i = alpm_get_syncdbs(config->handle); i; i = i->next) {
@@ -532,7 +532,7 @@
 	返回 NULL;
 }
 
-静态 整数 process_pkg(alpm_pkg_t *pkg)
+静态 整数 处理包(alpm_pkg_t *pkg)
 {
 	整数 ret = alpm_add_pkg(config->handle, pkg);
 
@@ -545,7 +545,7 @@
 	返回 0;
 }
 
-静态 整数 group_exists(alpm_list_t *dbs, 常量 字符 *name)
+静态 整数 组存在(alpm_list_t *dbs, 常量 字符 *name)
 {
 	alpm_list_t *i;
 	循环(i = dbs; i; i = i->next) {
@@ -559,7 +559,7 @@
 	返回 0;
 }
 
-静态 整数 process_group(alpm_list_t *dbs, 常量 字符 *group, 整数 error)
+静态 整数 处理组(alpm_list_t *dbs, 常量 字符 *group, 整数 error)
 {
 	整数 ret = 0;
 	alpm_list_t *i;
@@ -567,7 +567,7 @@
 	整数 count = alpm_list_count(pkgs);
 
 	如果(!count) {
-		如果(group_exists(dbs, group)) {
+		如果(组存在(dbs, group)) {
 			返回 0;
 		}
 
@@ -606,7 +606,7 @@
 				继续;
 			}
 
-			如果(process_pkg(pkg) == 1) {
+			如果(处理包(pkg) == 1) {
 				ret = 1;
 				free(array);
 				跳转 cleanup;
@@ -617,7 +617,7 @@
 		循环(i = pkgs; i; i = alpm_list_next(i)) {
 			alpm_pkg_t *pkg = i->data;
 
-			如果(process_pkg(pkg) == 1) {
+			如果(处理包(pkg) == 1) {
 				ret = 1;
 				跳转 cleanup;
 			}
@@ -629,7 +629,7 @@ cleanup:
 	返回 ret;
 }
 
-静态 整数 process_targname(alpm_list_t *dblist, 常量 字符 *targname,
+静态 整数 处理目标名(alpm_list_t *dblist, 常量 字符 *targname,
 		整数 error)
 {
 	alpm_pkg_t *pkg = alpm_find_dbs_satisfier(config->handle, dblist, targname);
@@ -641,13 +641,13 @@ cleanup:
 	}
 
 	如果(pkg) {
-		返回 process_pkg(pkg);
+		返回 处理包(pkg);
 	}
 	/* fallback on group */
-	返回 process_group(dblist, targname, error);
+	返回 处理组(dblist, targname, error);
 }
 
-静态 整数 process_target(常量 字符 *target, 整数 error)
+静态 整数 处理目标(常量 字符 *target, 整数 error)
 {
 	/* process targets */
 	字符 *targstring = strdup(target);
@@ -663,7 +663,7 @@ cleanup:
 		*targname = '\0';
 		targname++;
 		dbname = targstring;
-		db = get_db(dbname);
+		db = 取数据库(dbname);
 		如果(!db) {
 			pm_printf(ALPM_LOG_ERROR, _("database not found: %s\n"),
 					dbname);
@@ -677,7 +677,7 @@ cleanup:
 		alpm_db_set_usage(db, usage|ALPM_DB_USAGE_INSTALL);
 
 		dblist = alpm_list_add(NULL, db);
-		ret = process_targname(dblist, targname, error);
+		ret = 处理目标名(dblist, targname, error);
 		alpm_list_free(dblist);
 
 		/* restore old usage so we don't possibly disturb later
@@ -686,7 +686,7 @@ cleanup:
 	} 否则 {
 		targname = targstring;
 		dblist = alpm_get_syncdbs(config->handle);
-		ret = process_targname(dblist, targname, error);
+		ret = 处理目标名(dblist, targname, error);
 	}
 
 cleanup:
@@ -699,7 +699,7 @@ cleanup:
 	返回 ret;
 }
 
-静态 整数 sync_trans(alpm_list_t *targets)
+静态 整数 同步事务(alpm_list_t *targets)
 {
 	整数 retval = 0;
 	alpm_list_t *i;
@@ -712,7 +712,7 @@ cleanup:
 	/* process targets */
 	循环(i = targets; i; i = alpm_list_next(i)) {
 		常量 字符 *targ = i->data;
-		如果(process_target(targ, retval) == 1) {
+		如果(处理目标(targ, retval) == 1) {
 			retval = 1;
 		}
 	}
@@ -738,7 +738,7 @@ cleanup:
 	返回 sync_prepare_execute();
 }
 
-静态 空 print_broken_dep(alpm_depmissing_t *miss)
+静态 空 打印损坏依赖(alpm_depmissing_t *miss)
 {
 	字符 *depstring = alpm_dep_compute_string(miss->depend);
 	alpm_list_t *trans_add = alpm_trans_get_add(config->handle);
@@ -779,7 +779,7 @@ cleanup:
 				中断;
 			情况 ALPM_ERR_UNSATISFIED_DEPS:
 				循环(i = data; i; i = alpm_list_next(i)) {
-					print_broken_dep(i->data);
+					打印损坏依赖(i->data);
 					alpm_depmissing_free(i->data);
 				}
 				中断;
@@ -909,8 +909,8 @@ cleanup:
 			返回 1;
 		}
 
-		ret += sync_cleancache(config->op_s_clean);
-		ret += sync_cleandb_all();
+		ret += 清理缓存(config->op_s_clean);
+		ret += 清理全部同步数据库();
 
 		如果(trans_release() == -1) {
 			ret++;
@@ -941,22 +941,22 @@ cleanup:
 
 	/* search for a package */
 	如果(config->op_s_search) {
-		返回 sync_search(sync_dbs, targets);
+		返回 同步搜索(sync_dbs, targets);
 	}
 
 	/* look for groups */
 	如果(config->group) {
-		返回 sync_group(config->group, sync_dbs, targets);
+		返回 同步组(config->group, sync_dbs, targets);
 	}
 
 	/* get package info */
 	如果(config->op_s_info) {
-		返回 sync_info(sync_dbs, targets);
+		返回 同步信息(sync_dbs, targets);
 	}
 
 	/* get a listing of files in sync DBs */
 	如果(config->op_q_list) {
-		返回 sync_list(sync_dbs, targets);
+		返回 同步列表(sync_dbs, targets);
 	}
 
 	如果(targets == NULL) {
@@ -972,5 +972,5 @@ cleanup:
 		}
 	}
 
-	返回 sync_trans(targets);
+	返回 同步事务(targets);
 }
