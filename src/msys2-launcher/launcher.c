@@ -281,4 +281,4 @@
 	返回 0;
 }
 
-整数 wmain(整数 argc, wchar_t* argv[]) __attribute__((alias("主函数")));
+整数 wmain(整数 argc, wchar_t* argv[]) 属性((别名("主函数")));
