@@ -1,12 +1,12 @@
 #include "winsup.h"
-extern "C" {
+外部 "C" {
 #include <ctype.h>
 #include "../locale/setlocale.h"
 #include <stdlib.h>
 #include <wctype.h>
 
-extern char *__ctype_ptr__;
-extern char _ctype_b[128 + 256];
+外部 字符 *__ctype_ptr__;
+外部 字符 _ctype_b[128 + 256];
 
 /* Called from newlib's setlocale().  What we do here is to copy the
    128 bytes of charset specific ctype data into the array at _ctype_b.
@@ -14,44 +14,44 @@ extern char _ctype_b[128 + 256];
    application, that's the only backward compatible way to do it.
    Setlocale is usually only called once in an application, so this isn't
    time-critical anyway. */
-extern int __iso_8859_index (const char *charset_ext);	/* Newlib */
-extern int __cp_index (const char *charset_ext);	/* Newlib */
-extern const char __ctype_cp[27][128 + 256];		/* Newlib */
-extern const char __ctype_iso[15][128 + 256];		/* Newlib */
+外部 整数 __iso_8859_index (常量 字符 *charset_ext);	/* Newlib */
+外部 整数 __cp_index (常量 字符 *charset_ext);	/* Newlib */
+外部 常量 字符 __ctype_cp[27][128 + 256];		/* Newlib */
+外部 常量 字符 __ctype_iso[15][128 + 256];		/* Newlib */
 
-void
-__set_ctype (struct __locale_t *loc, const char *charset)
+空
+__set_ctype (结构体 __locale_t *loc, 常量 字符 *charset)
 {
-  int idx;
-  char *ctype_ptr = NULL;
+  整数 idx;
+  字符 *ctype_ptr = NULL;
 
-  switch (*charset)
+  开关 (*charset)
     {
-    case 'I':
+    情况 'I':
       idx = __iso_8859_index (charset + 9);
       /* Our ctype table has a leading ISO-8859-1 element. */
-      if (idx < 0)
+      如果 (idx < 0)
 	idx = 0;
-      else
+      否则
 	++idx;
-      ctype_ptr = (char *) __ctype_iso[idx];
-      break;
-    case 'C':
+      ctype_ptr = (字符 *) __ctype_iso[idx];
+      中断;
+    情况 'C':
       idx = __cp_index (charset + 2);
-      if (idx < 0)
-	break;
-      ctype_ptr = (char *) __ctype_cp[idx];
-      break;
-    default:
-      break;
+      如果 (idx < 0)
+	中断;
+      ctype_ptr = (字符 *) __ctype_cp[idx];
+      中断;
+    默认:
+      中断;
     }
-  if (!ctype_ptr)
+  如果 (!ctype_ptr)
     {
-      ctype_ptr = (char *) _ctype_b;
+      ctype_ptr = (字符 *) _ctype_b;
     }
   loc->ctype_ptr = ctype_ptr + 127;
   /* For backward compatibilty */
-  if (loc == __get_global_locale ())
+  如果 (loc == __get_global_locale ())
     __ctype_ptr__ = loc->ctype_ptr;
 }
 

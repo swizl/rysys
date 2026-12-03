@@ -21,84 +21,84 @@ details. */
 #include "cpuid.h"
 #include "clock.h"
 
-static long
-get_page_size (int in)
+静态 长整型
+get_page_size (整数 in)
 {
-  return wincap.allocation_granularity ();
+  返回 wincap.allocation_granularity ();
 }
 
-static bool
+静态 布尔类型
 __nt_query_system (PSYSTEM_BASIC_INFORMATION psbi)
 {
   NTSTATUS status;
 
   status = NtQuerySystemInformation (SystemBasicInformation, (PVOID) psbi,
-				     sizeof *psbi, NULL);
-  return NT_SUCCESS (status);
+				     大小 *psbi, NULL);
+  返回 NT_SUCCESS (status);
 }
 
 #define add_size(p,s) ((p) = ((__typeof__(p))((PBYTE)(p)+(s))))
 
-static long
-get_nproc_values (int in)
+静态 长整型
+get_nproc_values (整数 in)
 {
   tmp_pathbuf tp;
   PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX lpi, plpi;
   DWORD lpi_size = NT_MAX_PATH;
-  long cnt = 0;
+  长整型 cnt = 0;
 
   lpi = (PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX) tp.c_get ();
-  if (!GetLogicalProcessorInformationEx (RelationGroup, lpi, &lpi_size))
-    return -1;
+  如果 (!GetLogicalProcessorInformationEx (RelationGroup, lpi, &lpi_size))
+    返回 -1;
   plpi = lpi;
-  for (DWORD size = lpi_size; size > 0;
+  循环 (DWORD size = lpi_size; size > 0;
        size -= plpi->Size, add_size (plpi, plpi->Size))
-    if (plpi->Relationship == RelationGroup)
+    如果 (plpi->Relationship == RelationGroup)
       {
-	for (WORD i = 0; i < plpi->Group.MaximumGroupCount; ++i)
-	  switch (in)
+	循环 (WORD i = 0; i < plpi->Group.MaximumGroupCount; ++i)
+	  开关 (in)
 	    {
-	    case _SC_NPROCESSORS_CONF:
+	    情况 _SC_NPROCESSORS_CONF:
 	      cnt += plpi->Group.GroupInfo[0].MaximumProcessorCount;
-	      break;
-	    case _SC_NPROCESSORS_ONLN:
+	      中断;
+	    情况 _SC_NPROCESSORS_ONLN:
 	      cnt += plpi->Group.GroupInfo[0].ActiveProcessorCount;
-	      break;
+	      中断;
 	    }
       }
-  return cnt;
+  返回 cnt;
 }
 
-static long
-get_phys_pages (int in)
+静态 长整型
+get_phys_pages (整数 in)
 {
   SYSTEM_BASIC_INFORMATION sbi;
 
-  if (!__nt_query_system (&sbi))
-    return -1;
-  return sbi.NumberOfPhysicalPages
+  如果 (!__nt_query_system (&sbi))
+    返回 -1;
+  返回 sbi.NumberOfPhysicalPages
 	 / (wincap.allocation_granularity () / wincap.page_size ());
 }
 
-static long
-get_avphys (int in)
+静态 长整型
+get_avphys (整数 in)
 {
   NTSTATUS status;
   SYSTEM_PERFORMANCE_INFORMATION spi;
 
   status = NtQuerySystemInformation (SystemPerformanceInformation,
-				     (PVOID) &spi, sizeof spi, NULL);
-  if (!NT_SUCCESS (status))
+				     (PVOID) &spi, 大小 spi, NULL);
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
       debug_printf ("NtQuerySystemInformation: status %y, %E", status);
-      return -1;
+      返回 -1;
     }
-  return spi.AvailablePages
+  返回 spi.AvailablePages
 	 / (wincap.allocation_granularity () / wincap.page_size ());
 }
 
-enum cache_level
+枚举 cache_level
 {
   LevelNone,
   Level1I,
@@ -108,7 +108,7 @@ enum cache_level
   Level4
 };
 
-struct cpuid2_cache_desc
+结构体 cpuid2_cache_desc
 {
   uint8_t	desc;
   cache_level	level;
@@ -117,7 +117,7 @@ struct cpuid2_cache_desc
   uint32_t	linesize;
 };
 
-static const cpuid2_cache_desc cpuid2_cache_descriptor[] =
+静态 常量 cpuid2_cache_desc cpuid2_cache_descriptor[] =
 {
   { 0x06, Level1I,     8,  4, 32 },
   { 0x08, Level1I,    16,  4, 32 },
@@ -189,299 +189,299 @@ static const cpuid2_cache_desc cpuid2_cache_descriptor[] =
   { 0xec, Level3,  24576, 24, 64 },
 };
 
-static int
-cpuid2_cache_desc_compar (const void *key, const void *memb)
+静态 整数
+cpuid2_cache_desc_compar (常量 空 *key, 常量 空 *memb)
 {
   cpuid2_cache_desc *ckey = (cpuid2_cache_desc *) key;
   cpuid2_cache_desc *cmemb = (cpuid2_cache_desc *) memb;
-  return ckey->desc - cmemb->desc;
+  返回 ckey->desc - cmemb->desc;
 }
 
-static long
-get_cpu_cache_intel_cpuid2 (int in)
+静态 长整型
+get_cpu_cache_intel_cpuid2 (整数 in)
 {
   uint32_t reg[4];
-  long ret = 0;
-  int num;
+  长整型 ret = 0;
+  整数 num;
 
   cpuid (reg, reg + 1, reg + 2, reg + 3, 0x00000002);
   num = reg[0] & 0xff;
-  for (int i = 0; i < num; ++i)
+  循环 (整数 i = 0; i < num; ++i)
     {
       cpuid (reg, reg + 1, reg + 2, reg + 3, 0x00000002);
-      for (int r = 0; r < 4; ++r)
+      循环 (整数 r = 0; r < 4; ++r)
 	{
-	  if (reg[r] & 0x80000000)
-	    continue;
-	  for (int b = (r == 0) ? 1 : 0; b < 4; ++b)
+	  如果 (reg[r] & 0x80000000)
+	    继续;
+	  循环 (整数 b = (r == 0) ? 1 : 0; b < 4; ++b)
 	    {
 	      cpuid2_cache_desc key, *cdp;
 
 	      key.desc = ((uint8_t *) &reg[r])[b];
 	      cdp = (cpuid2_cache_desc *)
 			bsearch (&key, cpuid2_cache_descriptor,
-				 sizeof cpuid2_cache_descriptor
-				 / sizeof *cpuid2_cache_descriptor,
-				 sizeof *cpuid2_cache_descriptor,
+				 大小 cpuid2_cache_descriptor
+				 / 大小 *cpuid2_cache_descriptor,
+				 大小 *cpuid2_cache_descriptor,
 				 cpuid2_cache_desc_compar);
-	      if (!cdp)
-		continue;
-	      switch (in)
+	      如果 (!cdp)
+		继续;
+	      开关 (in)
 		{
-		case _SC_LEVEL1_ICACHE_SIZE:
-		  if (cdp->level == Level1I)
+		情况 _SC_LEVEL1_ICACHE_SIZE:
+		  如果 (cdp->level == Level1I)
 		    ret += cdp->size * 1024;
-		  break;
-		case _SC_LEVEL1_ICACHE_ASSOC:
-		  if (cdp->level == Level1I)
-		    return cdp->assoc;
-		  break;
-		case _SC_LEVEL1_ICACHE_LINESIZE:
-		  if (cdp->level == Level1I)
-		    return cdp->linesize;
-		  break;
-		case _SC_LEVEL1_DCACHE_SIZE:
-		  if (cdp->level == Level1D)
+		  中断;
+		情况 _SC_LEVEL1_ICACHE_ASSOC:
+		  如果 (cdp->level == Level1I)
+		    返回 cdp->assoc;
+		  中断;
+		情况 _SC_LEVEL1_ICACHE_LINESIZE:
+		  如果 (cdp->level == Level1I)
+		    返回 cdp->linesize;
+		  中断;
+		情况 _SC_LEVEL1_DCACHE_SIZE:
+		  如果 (cdp->level == Level1D)
 		    ret += cdp->size * 1024;
-		  break;
-		case _SC_LEVEL1_DCACHE_ASSOC:
-		  if (cdp->level == Level1D)
-		    return cdp->assoc;
-		  break;
-		case _SC_LEVEL1_DCACHE_LINESIZE:
-		  if (cdp->level == Level1D)
-		    return cdp->linesize;
-		  break;
-		case _SC_LEVEL2_CACHE_SIZE:
-		  if (cdp->level == Level2)
+		  中断;
+		情况 _SC_LEVEL1_DCACHE_ASSOC:
+		  如果 (cdp->level == Level1D)
+		    返回 cdp->assoc;
+		  中断;
+		情况 _SC_LEVEL1_DCACHE_LINESIZE:
+		  如果 (cdp->level == Level1D)
+		    返回 cdp->linesize;
+		  中断;
+		情况 _SC_LEVEL2_CACHE_SIZE:
+		  如果 (cdp->level == Level2)
 		    ret += cdp->size * 1024;
-		  break;
-		case _SC_LEVEL2_CACHE_ASSOC:
-		  if (cdp->level == Level2)
-		    return cdp->assoc;
-		  break;
-		case _SC_LEVEL2_CACHE_LINESIZE:
-		  if (cdp->level == Level2)
-		    return cdp->linesize;
-		  break;
-		case _SC_LEVEL3_CACHE_SIZE:
-		  if (cdp->level == Level3)
+		  中断;
+		情况 _SC_LEVEL2_CACHE_ASSOC:
+		  如果 (cdp->level == Level2)
+		    返回 cdp->assoc;
+		  中断;
+		情况 _SC_LEVEL2_CACHE_LINESIZE:
+		  如果 (cdp->level == Level2)
+		    返回 cdp->linesize;
+		  中断;
+		情况 _SC_LEVEL3_CACHE_SIZE:
+		  如果 (cdp->level == Level3)
 		    ret += cdp->size * 1024;
-		  break;
-		case _SC_LEVEL3_CACHE_ASSOC:
-		  if (cdp->level == Level3)
-		    return cdp->assoc;
-		  break;
-		case _SC_LEVEL3_CACHE_LINESIZE:
-		  if (cdp->level == Level3)
-		    return cdp->linesize;
-		  break;
+		  中断;
+		情况 _SC_LEVEL3_CACHE_ASSOC:
+		  如果 (cdp->level == Level3)
+		    返回 cdp->assoc;
+		  中断;
+		情况 _SC_LEVEL3_CACHE_LINESIZE:
+		  如果 (cdp->level == Level3)
+		    返回 cdp->linesize;
+		  中断;
 		}
 	    }
 	}
     }
-  return ret;
+  返回 ret;
 }
 
-static long
-get_cpu_cache_intel_cpuid4 (int in)
+静态 长整型
+get_cpu_cache_intel_cpuid4 (整数 in)
 {
   uint32_t eax, ebx, ecx, edx;
-  long ret = 0;
+  长整型 ret = 0;
 
-  for (int idx = 0; ; ++idx)
+  循环 (整数 idx = 0; ; ++idx)
     {
       uint32_t cache_type, cur_level, assoc, part, linesize, sets;
 
       cpuid (&eax, &ebx, &ecx, &edx, 0x00000004, idx);
-      if ((cache_type = (eax & 0x1f))== 0)
-	break;
+      如果 ((cache_type = (eax & 0x1f))== 0)
+	中断;
       cur_level = ((eax >> 5) & 0x7);
       assoc = ((ebx >> 22) & 0x3ff) + 1;
       part = ((ebx >> 12) & 0x3ff) + 1;
       linesize = (ebx & 0xfff) + 1;
       sets = ecx + 1;
-      switch (in)
+      开关 (in)
 	{
-	case _SC_LEVEL1_ICACHE_SIZE:
-	  if (cur_level == 1 && cache_type == 2)
+	情况 _SC_LEVEL1_ICACHE_SIZE:
+	  如果 (cur_level == 1 && cache_type == 2)
 	    ret += assoc * part * linesize * sets;
-	  break;
-	case _SC_LEVEL1_ICACHE_ASSOC:
-	  if (cur_level == 1 && cache_type == 2)
-	    return assoc;
-	  break;
-	case _SC_LEVEL1_ICACHE_LINESIZE:
-	  if (cur_level == 1 && cache_type == 2)
-	    return linesize;
-	  break;
-	case _SC_LEVEL1_DCACHE_SIZE:
-	  if (cur_level == 1 && cache_type == 1)
+	  中断;
+	情况 _SC_LEVEL1_ICACHE_ASSOC:
+	  如果 (cur_level == 1 && cache_type == 2)
+	    返回 assoc;
+	  中断;
+	情况 _SC_LEVEL1_ICACHE_LINESIZE:
+	  如果 (cur_level == 1 && cache_type == 2)
+	    返回 linesize;
+	  中断;
+	情况 _SC_LEVEL1_DCACHE_SIZE:
+	  如果 (cur_level == 1 && cache_type == 1)
 	    ret += assoc * part * linesize * sets;
-	  break;
-	case _SC_LEVEL1_DCACHE_ASSOC:
-	  if (cur_level == 1 && cache_type == 1)
-	    return assoc;
-	  break;
-	case _SC_LEVEL1_DCACHE_LINESIZE:
-	  if (cur_level == 1 && cache_type == 1)
-	    return linesize;
-	  break;
-	case _SC_LEVEL2_CACHE_SIZE:
-	  if (cur_level == 2)
+	  中断;
+	情况 _SC_LEVEL1_DCACHE_ASSOC:
+	  如果 (cur_level == 1 && cache_type == 1)
+	    返回 assoc;
+	  中断;
+	情况 _SC_LEVEL1_DCACHE_LINESIZE:
+	  如果 (cur_level == 1 && cache_type == 1)
+	    返回 linesize;
+	  中断;
+	情况 _SC_LEVEL2_CACHE_SIZE:
+	  如果 (cur_level == 2)
 	    ret += assoc * part * linesize * sets;
-	  break;
-	case _SC_LEVEL2_CACHE_ASSOC:
-	  if (cur_level == 2)
-	    return assoc;
-	  break;
-	case _SC_LEVEL2_CACHE_LINESIZE:
-	  if (cur_level == 2)
-	    return linesize;
-	  break;
-	case _SC_LEVEL3_CACHE_SIZE:
-	  if (cur_level == 3)
+	  中断;
+	情况 _SC_LEVEL2_CACHE_ASSOC:
+	  如果 (cur_level == 2)
+	    返回 assoc;
+	  中断;
+	情况 _SC_LEVEL2_CACHE_LINESIZE:
+	  如果 (cur_level == 2)
+	    返回 linesize;
+	  中断;
+	情况 _SC_LEVEL3_CACHE_SIZE:
+	  如果 (cur_level == 3)
 	    ret += assoc * part * linesize * sets;
-	  break;
-	case _SC_LEVEL3_CACHE_ASSOC:
-	  if (cur_level == 3)
-	    return assoc;
-	  break;
-	case _SC_LEVEL3_CACHE_LINESIZE:
-	  if (cur_level == 3)
-	    return linesize;
-	  break;
+	  中断;
+	情况 _SC_LEVEL3_CACHE_ASSOC:
+	  如果 (cur_level == 3)
+	    返回 assoc;
+	  中断;
+	情况 _SC_LEVEL3_CACHE_LINESIZE:
+	  如果 (cur_level == 3)
+	    返回 linesize;
+	  中断;
 	}
     }
-  return ret;
+  返回 ret;
 }
 
 /* Also called from format_proc_cpuinfo */
-long
-get_cpu_cache_intel (int in, uint32_t maxf)
+长整型
+get_cpu_cache_intel (整数 in, uint32_t maxf)
 {
-  long ret = 0;
+  长整型 ret = 0;
 
-  switch (in)
+  开关 (in)
     {
-    case _SC_LEVEL1_ICACHE_SIZE:
-    case _SC_LEVEL1_ICACHE_ASSOC:
-    case _SC_LEVEL1_ICACHE_LINESIZE:
-    case _SC_LEVEL1_DCACHE_SIZE:
-    case _SC_LEVEL1_DCACHE_ASSOC:
-    case _SC_LEVEL1_DCACHE_LINESIZE:
-    case _SC_LEVEL2_CACHE_SIZE:
-    case _SC_LEVEL2_CACHE_ASSOC:
-    case _SC_LEVEL2_CACHE_LINESIZE:
-    case _SC_LEVEL3_CACHE_SIZE:
-    case _SC_LEVEL3_CACHE_ASSOC:
-    case _SC_LEVEL3_CACHE_LINESIZE:
-      if (maxf >= 4)
+    情况 _SC_LEVEL1_ICACHE_SIZE:
+    情况 _SC_LEVEL1_ICACHE_ASSOC:
+    情况 _SC_LEVEL1_ICACHE_LINESIZE:
+    情况 _SC_LEVEL1_DCACHE_SIZE:
+    情况 _SC_LEVEL1_DCACHE_ASSOC:
+    情况 _SC_LEVEL1_DCACHE_LINESIZE:
+    情况 _SC_LEVEL2_CACHE_SIZE:
+    情况 _SC_LEVEL2_CACHE_ASSOC:
+    情况 _SC_LEVEL2_CACHE_LINESIZE:
+    情况 _SC_LEVEL3_CACHE_SIZE:
+    情况 _SC_LEVEL3_CACHE_ASSOC:
+    情况 _SC_LEVEL3_CACHE_LINESIZE:
+      如果 (maxf >= 4)
 	ret = get_cpu_cache_intel_cpuid4 (in);
-      else if (maxf >= 2)
+      否则 如果 (maxf >= 2)
 	ret = get_cpu_cache_intel_cpuid2 (in);
-      break;
-    default:
-      break;
+      中断;
+    默认:
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
-static const long assoc[16] = {  0,  1,  2,  2,  4,  4,   8,      8,
+静态 常量 长整型 assoc[16] = {  0,  1,  2,  2,  4,  4,   8,      8,
 				16, 16, 32, 48, 64, 96, 128, 0x8000 };
 
 /* Also called from format_proc_cpuinfo */
-long
-get_cpu_cache_amd (int in, uint32_t maxe)
+长整型
+get_cpu_cache_amd (整数 in, uint32_t maxe)
 {
   uint32_t eax, ebx, ecx, edx;
-  long ret = 0;
+  长整型 ret = 0;
 
-  if (in >= _SC_LEVEL1_ICACHE_SIZE && in <= _SC_LEVEL1_DCACHE_LINESIZE
+  如果 (in >= _SC_LEVEL1_ICACHE_SIZE && in <= _SC_LEVEL1_DCACHE_LINESIZE
       && maxe >= 0x80000005)
     cpuid (&eax, &ebx, &ecx, &edx, 0x80000005);
-  else if (in >= _SC_LEVEL2_CACHE_SIZE && in <= _SC_LEVEL3_CACHE_LINESIZE
+  否则 如果 (in >= _SC_LEVEL2_CACHE_SIZE && in <= _SC_LEVEL3_CACHE_LINESIZE
 	   && maxe >= 0x80000006)
     cpuid (&eax, &ebx, &ecx, &edx, 0x80000006);
-  else
-    return 0;
+  否则
+    返回 0;
 
-  switch (in)
+  开关 (in)
     {
-    case _SC_LEVEL1_ICACHE_SIZE:
+    情况 _SC_LEVEL1_ICACHE_SIZE:
       ret = (edx & 0xff000000) >> 14;
-      break;
-    case _SC_LEVEL1_ICACHE_ASSOC:
+      中断;
+    情况 _SC_LEVEL1_ICACHE_ASSOC:
       ret = (edx & 0xff0000) >> 16;
-      if (ret == 0xff)
+      如果 (ret == 0xff)
 	ret = 0x8000;
-      break;
-    case _SC_LEVEL1_ICACHE_LINESIZE:
+      中断;
+    情况 _SC_LEVEL1_ICACHE_LINESIZE:
       ret = (edx & 0xff);
-      break;
-    case _SC_LEVEL1_DCACHE_SIZE:
+      中断;
+    情况 _SC_LEVEL1_DCACHE_SIZE:
       ret = (ecx & 0xff000000) >> 14;
-      break;
-    case _SC_LEVEL1_DCACHE_ASSOC:
+      中断;
+    情况 _SC_LEVEL1_DCACHE_ASSOC:
       ret = (ecx & 0xff0000) >> 16;
-      if (ret == 0xff)
+      如果 (ret == 0xff)
 	ret = 0x8000;
-      break;
-    case _SC_LEVEL1_DCACHE_LINESIZE:
+      中断;
+    情况 _SC_LEVEL1_DCACHE_LINESIZE:
       ret = (ecx & 0xff);
-      break;
-    case _SC_LEVEL2_CACHE_SIZE:
+      中断;
+    情况 _SC_LEVEL2_CACHE_SIZE:
       ret = (ecx & 0xffff0000) >> 6;
-      break;
-    case _SC_LEVEL2_CACHE_ASSOC:
+      中断;
+    情况 _SC_LEVEL2_CACHE_ASSOC:
       ret = assoc[(ecx & 0xf000) >> 12];
-      break;
-    case _SC_LEVEL2_CACHE_LINESIZE:
+      中断;
+    情况 _SC_LEVEL2_CACHE_LINESIZE:
       ret = (ecx & 0xff);
-      break;
-    case _SC_LEVEL3_CACHE_SIZE:
-      ret = (long) ((edx & 0xfffc0000) >> 18) * 512 * 1024;
-      break;
-    case _SC_LEVEL3_CACHE_ASSOC:
+      中断;
+    情况 _SC_LEVEL3_CACHE_SIZE:
+      ret = (长整型) ((edx & 0xfffc0000) >> 18) * 512 * 1024;
+      中断;
+    情况 _SC_LEVEL3_CACHE_ASSOC:
       ret = assoc[(edx & 0xf000) >> 12];
-      break;
-    case _SC_LEVEL3_CACHE_LINESIZE:
+      中断;
+    情况 _SC_LEVEL3_CACHE_LINESIZE:
       ret = (edx & 0xff);
-      break;
-    default:
-      break;
+      中断;
+    默认:
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
-static long
-get_cpu_cache (int in)
+静态 长整型
+get_cpu_cache (整数 in)
 {
   uint32_t maxf, vendor_id[4];
   cpuid (&maxf, &vendor_id[0], &vendor_id[2], &vendor_id[1], 0x00000000);
 
   vendor_id[3] = 0;
-  if (!strcmp ((char*) vendor_id, "GenuineIntel"))
-    return get_cpu_cache_intel (in, maxf & 0xffff);
-  else if (!strcmp ((char*)vendor_id, "AuthenticAMD")
-           || !strcmp((char*)vendor_id, "HygonGenuine"))
+  如果 (!strcmp ((字符*) vendor_id, "GenuineIntel"))
+    返回 get_cpu_cache_intel (in, maxf & 0xffff);
+  否则 如果 (!strcmp ((字符*)vendor_id, "AuthenticAMD")
+           || !strcmp((字符*)vendor_id, "HygonGenuine"))
     {
       uint32_t maxe = 0, unused;
       cpuid (&maxe, &unused, &unused, &unused, 0x80000000);
-      return get_cpu_cache_amd (in, maxe);
+      返回 get_cpu_cache_amd (in, maxe);
     }
-  return 0;
+  返回 0;
 }
 
-enum sc_type { cons, func };
+枚举 sc_type { cons, func };
 
-static struct
+静态 结构体
 {
   sc_type type;
-  union
+  联合体
     {
-      long c;
-      long (*f)(int);
+      长整型 c;
+      长整型 (*f)(整数);
     };
 } sca[] =
 {
@@ -633,30 +633,30 @@ static struct
 /* sysconf: POSIX 4.8.1.1 */
 /* Allows a portable app to determine quantities of resources or
    presence of an option at execution time. */
-long int
-sysconf (int in)
+长整型 整数
+sysconf (整数 in)
 {
-  if (in >= SC_MIN && in <= SC_MAX)
+  如果 (in >= SC_MIN && in <= SC_MAX)
     {
-      switch (sca[in].type)
+      开关 (sca[in].type)
 	{
-	case cons:
-	  return sca[in].c;
-	case func:
-	  return sca[in].f (in);
+	情况 cons:
+	  返回 sca[in].c;
+	情况 func:
+	  返回 sca[in].f (in);
 	}
     }
   /* Unimplemented sysconf name or invalid option value. */
   set_errno (EINVAL);
-  return -1L;
+  返回 -1L;
 }
 
 #define ls(s)	sizeof(s),s
 
-static struct
+静态 结构体
 {
   size_t l;
-  const char *s;
+  常量 字符 *s;
 } csa[] =
 {
   {ls ("/bin:/usr/bin")},		/* _CS_PATH */
@@ -689,100 +689,100 @@ static struct
 #define CS_MIN _CS_PATH
 #define CS_MAX _CS_LFS_LINTFLAGS
 
-extern "C" size_t
-confstr (int in, char *buf, size_t len)
+外部 "C" size_t
+confstr (整数 in, 字符 *buf, size_t len)
 {
-  if (in >= CS_MIN && in <= CS_MAX)
+  如果 (in >= CS_MIN && in <= CS_MAX)
     {
-      if (csa[in].l && len)
+      如果 (csa[in].l && len)
 	{
 	  buf[0] = 0;
 	  strncat (buf, csa[in].s, MIN (len, csa[in].l) - 1);
 	}
-      return csa[in].l;
+      返回 csa[in].l;
     }
   /* Invalid option value. */
   set_errno (EINVAL);
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-get_nprocs_conf (void)
+外部 "C" 整数
+get_nprocs_conf (空)
 {
-  return get_nproc_values (_SC_NPROCESSORS_CONF);
+  返回 get_nproc_values (_SC_NPROCESSORS_CONF);
 }
 
-extern "C" int
-get_nprocs (void)
+外部 "C" 整数
+get_nprocs (空)
 {
-  return get_nproc_values (_SC_NPROCESSORS_ONLN);
+  返回 get_nproc_values (_SC_NPROCESSORS_ONLN);
 }
 
-extern "C" long
-get_phys_pages (void)
+外部 "C" 长整型
+get_phys_pages (空)
 {
-  return get_phys_pages (_SC_PHYS_PAGES);
+  返回 get_phys_pages (_SC_PHYS_PAGES);
 }
 
-extern "C" long
-get_avphys_pages (void)
+外部 "C" 长整型
+get_avphys_pages (空)
 {
-  return get_avphys (_SC_AVPHYS_PAGES);
+  返回 get_avphys (_SC_AVPHYS_PAGES);
 }
 
-extern "C" int
-sysinfo (struct sysinfo *info)
+外部 "C" 整数
+sysinfo (结构体 sysinfo *info)
 {
-  unsigned long long uptime = 0ULL, totalram = 0ULL, freeram = 0ULL,
+  无符号 长整型 长整型 uptime = 0ULL, totalram = 0ULL, freeram = 0ULL,
 		totalswap = 0ULL, freeswap = 0ULL;
   MEMORYSTATUSEX memory_status;
   PSYSTEM_PAGEFILE_INFORMATION spi = NULL;
   ULONG sizeof_spi = 512;
   PSYSTEM_TIMEOFDAY_INFORMATION stodi = NULL;
-  const ULONG sizeof_stodi = sizeof (SYSTEM_TIMEOFDAY_INFORMATION);
+  常量 ULONG sizeof_stodi = 大小 (SYSTEM_TIMEOFDAY_INFORMATION);
   NTSTATUS status = STATUS_SUCCESS;
   winpids pids ((DWORD) 0);
 
-  if (!info)
+  如果 (!info)
     {
       set_errno (EFAULT);
-      return -1;
+      返回 -1;
     }
 
   stodi = (PSYSTEM_TIMEOFDAY_INFORMATION) malloc (sizeof_stodi);
   status = NtQuerySystemInformation (SystemTimeOfDayInformation, (PVOID) stodi,
 				     sizeof_stodi, NULL);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     uptime = (stodi->CurrentTime.QuadPart - stodi->BootTime.QuadPart)
 	     / NS100PERSEC;
-  else
+  否则
     debug_printf ("NtQuerySystemInformation(SystemTimeOfDayInformation), "
 		  "status %y", status);
 
-  if (stodi)
+  如果 (stodi)
     free (stodi);
 
-  memory_status.dwLength = sizeof (MEMORYSTATUSEX);
+  memory_status.dwLength = 大小 (MEMORYSTATUSEX);
   GlobalMemoryStatusEx (&memory_status);
   totalram = memory_status.ullTotalPhys / wincap.page_size ();
   freeram = memory_status.ullAvailPhys / wincap.page_size ();
 
   spi = (PSYSTEM_PAGEFILE_INFORMATION) malloc (sizeof_spi);
-  if (spi)
+  如果 (spi)
     {
       status = NtQuerySystemInformation (SystemPagefileInformation, (PVOID) spi,
 					 sizeof_spi, &sizeof_spi);
-      if (status == STATUS_INFO_LENGTH_MISMATCH)
+      如果 (status == STATUS_INFO_LENGTH_MISMATCH)
 	{
 	  free (spi);
 	  spi = (PSYSTEM_PAGEFILE_INFORMATION) malloc (sizeof_spi);
-	  if (spi)
+	  如果 (spi)
 	    status = NtQuerySystemInformation (SystemPagefileInformation,
 					       (PVOID) spi, sizeof_spi,
 					       &sizeof_spi);
 	}
     }
-  if (!spi || !NT_SUCCESS (status))
+  如果 (!spi || !NT_SUCCESS (status))
     {
       debug_printf ("NtQuerySystemInformation(SystemPagefileInformation), "
 		    "status %y", status);
@@ -791,28 +791,28 @@ sysinfo (struct sysinfo *info)
       freeswap = (memory_status.ullAvailPageFile - memory_status.ullTotalPhys)
 		 / wincap.page_size ();
     }
-  else
+  否则
     {
       PSYSTEM_PAGEFILE_INFORMATION spp = spi;
-      do
+      做
 	{
 	  totalswap += spp->CurrentSize;
 	  freeswap += spp->CurrentSize - spp->TotalUsed;
 	}
-      while (spp->NextEntryOffset
+      当 (spp->NextEntryOffset
 	     && (spp = (PSYSTEM_PAGEFILE_INFORMATION)
-			   ((char *) spp + spp->NextEntryOffset)));
+			   ((字符 *) spp + spp->NextEntryOffset)));
     }
-  if (spi)
+  如果 (spi)
     free (spi);
 
-  info->uptime = (long) uptime;
-  info->totalram = (unsigned long) totalram;
-  info->freeram = (unsigned long) freeram;
-  info->totalswap = (unsigned long) totalswap;
-  info->freeswap = (unsigned long) freeswap;
-  info->procs = (unsigned short) pids.npids;
-  info->mem_unit = (unsigned int) wincap.page_size ();
+  info->uptime = (长整型) uptime;
+  info->totalram = (无符号 长整型) totalram;
+  info->freeram = (无符号 长整型) freeram;
+  info->totalswap = (无符号 长整型) totalswap;
+  info->freeswap = (无符号 长整型) freeswap;
+  info->procs = (无符号 短整型) pids.npids;
+  info->mem_unit = (无符号 整数) wincap.page_size ();
 
   /* FIXME: unsupported */
   info->loads[0] = 0UL;
@@ -823,5 +823,5 @@ sysinfo (struct sysinfo *info)
   info->totalhigh = 0UL;
   info->freehigh = 0UL;
 
-  return 0;
+  返回 0;
 }

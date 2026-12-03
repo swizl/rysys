@@ -15,7 +15,7 @@ details. */
 #include "tls_pbuf.h"
 
 /* not yet prototyped in w32api */
-extern "C" HRESULT SetThreadDescription (HANDLE hThread, PCWSTR lpThreadDescription);
+外部 "C" HRESULT SetThreadDescription (HANDLE hThread, PCWSTR lpThreadDescription);
 
 /* Get handle count of an object. */
 ULONG
@@ -25,27 +25,27 @@ get_obj_handle_count (HANDLE h)
   NTSTATUS status;
   ULONG hdl_cnt = 0;
 
-  status = NtQueryObject (h, ObjectBasicInformation, &obi, sizeof obi, NULL);
-  if (!NT_SUCCESS (status))
+  status = NtQueryObject (h, ObjectBasicInformation, &obi, 大小 obi, NULL);
+  如果 (!NT_SUCCESS (status))
     debug_printf ("NtQueryObject: %y", status);
-  else
+  否则
     hdl_cnt = obi.HandleCount;
-  return hdl_cnt;
+  返回 hdl_cnt;
 }
 
-static char __attribute__ ((noinline))
-dummytest (volatile char *p)
+静态 字符 属性 ((noinline))
+dummytest (易变 字符 *p)
 {
-  return *p;
+  返回 *p;
 }
 
 ssize_t
-check_iovec (const struct iovec *iov, int iovcnt, bool forwrite)
+check_iovec (常量 结构体 iovec *iov, 整数 iovcnt, 布尔类型 forwrite)
 {
-  if (iovcnt < 0 || iovcnt > IOV_MAX)
+  如果 (iovcnt < 0 || iovcnt > IOV_MAX)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   __try
@@ -53,40 +53,40 @@ check_iovec (const struct iovec *iov, int iovcnt, bool forwrite)
 
       size_t tot = 0;
 
-      while (iovcnt > 0)
+      当 (iovcnt > 0)
 	{
-	  if (iov->iov_len > SSIZE_MAX || (tot += iov->iov_len) > SSIZE_MAX)
+	  如果 (iov->iov_len > SSIZE_MAX || (tot += iov->iov_len) > SSIZE_MAX)
 	    {
 	      set_errno (EINVAL);
 	      __leave;
 	    }
 
-	  volatile char *p = ((char *) iov->iov_base) + iov->iov_len - 1;
-	  if (!iov->iov_len)
+	  易变 字符 *p = ((字符 *) iov->iov_base) + iov->iov_len - 1;
+	  如果 (!iov->iov_len)
 	    /* nothing to do */;
-	  else if (!forwrite)
+	  否则 如果 (!forwrite)
 	    *p  = dummytest (p);
-	  else
+	  否则
 	    dummytest (p);
 
 	  iov++;
 	  iovcnt--;
 	}
 
-      if (tot <= SSIZE_MAX)
-	return (ssize_t) tot;
+      如果 (tot <= SSIZE_MAX)
+	返回 (ssize_t) tot;
 
       set_errno (EINVAL);
     }
   __except (EFAULT)
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Try hard to schedule another thread.
    Remember not to call this in a lock condition or you'll potentially
    suffer starvation.  */
-void
+空
 yield ()
 {
   /* MSDN implies that Sleep will force scheduling of other threads.
@@ -126,174 +126,174 @@ yield ()
 */
 
 /* *_PRIORITY_CLASS -> 0...5 */
-constexpr int
+常量表达式 整数
 winprio_to_level (DWORD prio)
 {
-  switch (prio)
+  开关 (prio)
     {
-      case IDLE_PRIORITY_CLASS:		return 0;
-      case BELOW_NORMAL_PRIORITY_CLASS:	return 1;
-      default:				return 2;
-      case ABOVE_NORMAL_PRIORITY_CLASS:	return 3;
-      case HIGH_PRIORITY_CLASS:		return 4;
-      case REALTIME_PRIORITY_CLASS:	return 5;
+      情况 IDLE_PRIORITY_CLASS:		返回 0;
+      情况 BELOW_NORMAL_PRIORITY_CLASS:	返回 1;
+      默认:				返回 2;
+      情况 ABOVE_NORMAL_PRIORITY_CLASS:	返回 3;
+      情况 HIGH_PRIORITY_CLASS:		返回 4;
+      情况 REALTIME_PRIORITY_CLASS:	返回 5;
     }
 }
 
 /* 0...5 -> *_PRIORITY_CLASS */
-constexpr DWORD
-level_to_winprio (int level)
+常量表达式 DWORD
+level_to_winprio (整数 level)
 {
-  switch (level)
+  开关 (level)
     {
-      case 0:  return IDLE_PRIORITY_CLASS;
-      case 1:  return BELOW_NORMAL_PRIORITY_CLASS;
-      default: return NORMAL_PRIORITY_CLASS;
-      case 3:  return ABOVE_NORMAL_PRIORITY_CLASS;
-      case 4:  return HIGH_PRIORITY_CLASS;
-      case 5:  return REALTIME_PRIORITY_CLASS;
+      情况 0:  返回 IDLE_PRIORITY_CLASS;
+      情况 1:  返回 BELOW_NORMAL_PRIORITY_CLASS;
+      默认: 返回 NORMAL_PRIORITY_CLASS;
+      情况 3:  返回 ABOVE_NORMAL_PRIORITY_CLASS;
+      情况 4:  返回 HIGH_PRIORITY_CLASS;
+      情况 5:  返回 REALTIME_PRIORITY_CLASS;
     }
 }
 
 /* *_PRIORITY_CLASS -> nice value */
-constexpr int
-winprio_to_nice_impl (DWORD prio, bool batch = false)
+常量表达式 整数
+winprio_to_nice_impl (DWORD prio, 布尔类型 batch = 假)
 {
-  int level = winprio_to_level (prio);
-  if (batch && level < 5)
+  整数 level = winprio_to_level (prio);
+  如果 (batch && level < 5)
     level++;
-  return (level < 5 ? NZERO - 1 - 3 - level * 8 : -NZERO);
+  返回 (level < 5 ? NZERO - 1 - 3 - level * 8 : -NZERO);
 }
 
 /* nice value -> *_PRIORITY_CLASS */
-constexpr DWORD
-nice_to_winprio_impl (int nice, bool batch = false)
+常量表达式 DWORD
+nice_to_winprio_impl (整数 nice, 布尔类型 batch = 假)
 {
-  int level = (nice > -NZERO ? (NZERO - 1 - nice) / 8 : 5);
-  if (batch && level > 0)
+  整数 level = (nice > -NZERO ? (NZERO - 1 - nice) / 8 : 5);
+  如果 (batch && level > 0)
     level--;
-  return level_to_winprio (level);
+  返回 level_to_winprio (level);
 }
 
 /* *_PRIORITY_CLASS -> sched_priority */
-constexpr int
+常量表达式 整数
 winprio_to_schedprio_impl (DWORD prio)
 {
-  int level = winprio_to_level (prio);
-  return (level < 5 ? 3 + level * 6 : 32);
+  整数 level = winprio_to_level (prio);
+  返回 (level < 5 ? 3 + level * 6 : 32);
 }
 
 /* sched_priority -> *_PRIORITY_CLASS */
-constexpr DWORD
-schedprio_to_winprio_impl (int schedprio)
+常量表达式 DWORD
+schedprio_to_winprio_impl (整数 schedprio)
 {
-  int level = (schedprio <= 1 ? 0 : (schedprio < 32 ? (schedprio - 1) / 6 : 5));
-  return level_to_winprio (level);
+  整数 level = (schedprio <= 1 ? 0 : (schedprio < 32 ? (schedprio - 1) / 6 : 5));
+  返回 level_to_winprio (level);
 }
 
 /* Check consistency at compile time. */
-constexpr bool
+常量表达式 布尔类型
 check_nice_schedprio_winprio_mapping ()
 {
-  for (int nice = -NZERO; nice < NZERO; nice++)
-    for (int batch = 0; batch <= 1; batch++) {
+  循环 (整数 nice = -NZERO; nice < NZERO; nice++)
+    循环 (整数 batch = 0; batch <= 1; batch++) {
       DWORD prio = nice_to_winprio_impl (nice, !!batch);
-      int nice2 = winprio_to_nice_impl (prio, !!batch);
+      整数 nice2 = winprio_to_nice_impl (prio, !!batch);
       DWORD prio2 = nice_to_winprio_impl (nice2, !!batch);
-      if (prio != prio2)
-	return false;
+      如果 (prio != prio2)
+	返回 假;
     }
-  for (int schedprio = 1; schedprio <= 32; schedprio++)
+  循环 (整数 schedprio = 1; schedprio <= 32; schedprio++)
     {
       DWORD prio = schedprio_to_winprio_impl (schedprio);
-      int schedprio2 = winprio_to_schedprio_impl (prio);
+      整数 schedprio2 = winprio_to_schedprio_impl (prio);
       DWORD prio2 = schedprio_to_winprio_impl (schedprio2);
-      if (prio != prio2)
-	return false;
+      如果 (prio != prio2)
+	返回 假;
     }
-  return true;
+  返回 真;
 }
 
-static_assert (check_nice_schedprio_winprio_mapping());
-static_assert (nice_to_winprio_impl(NZERO-1, false) == IDLE_PRIORITY_CLASS);
-static_assert (nice_to_winprio_impl(0, true) == BELOW_NORMAL_PRIORITY_CLASS);
-static_assert (winprio_to_nice_impl(BELOW_NORMAL_PRIORITY_CLASS, true) == 0);
-static_assert (nice_to_winprio_impl(0, false) == NORMAL_PRIORITY_CLASS);
-static_assert (winprio_to_nice_impl(NORMAL_PRIORITY_CLASS, false) == 0);
-static_assert (nice_to_winprio_impl(-NZERO, false) == REALTIME_PRIORITY_CLASS);
-static_assert (schedprio_to_winprio_impl(1) == IDLE_PRIORITY_CLASS);
-static_assert (schedprio_to_winprio_impl(15) == NORMAL_PRIORITY_CLASS);
-static_assert (winprio_to_schedprio_impl(NORMAL_PRIORITY_CLASS) == 15);
-static_assert (schedprio_to_winprio_impl(32) == REALTIME_PRIORITY_CLASS);
+断言 (check_nice_schedprio_winprio_mapping());
+断言 (nice_to_winprio_impl(NZERO-1, 假) == IDLE_PRIORITY_CLASS);
+断言 (nice_to_winprio_impl(0, 真) == BELOW_NORMAL_PRIORITY_CLASS);
+断言 (winprio_to_nice_impl(BELOW_NORMAL_PRIORITY_CLASS, 真) == 0);
+断言 (nice_to_winprio_impl(0, 假) == NORMAL_PRIORITY_CLASS);
+断言 (winprio_to_nice_impl(NORMAL_PRIORITY_CLASS, 假) == 0);
+断言 (nice_to_winprio_impl(-NZERO, 假) == REALTIME_PRIORITY_CLASS);
+断言 (schedprio_to_winprio_impl(1) == IDLE_PRIORITY_CLASS);
+断言 (schedprio_to_winprio_impl(15) == NORMAL_PRIORITY_CLASS);
+断言 (winprio_to_schedprio_impl(NORMAL_PRIORITY_CLASS) == 15);
+断言 (schedprio_to_winprio_impl(32) == REALTIME_PRIORITY_CLASS);
 
 /* Get a default value for the nice factor. */
-int
-winprio_to_nice (DWORD prio, bool batch /* = false */)
+整数
+winprio_to_nice (DWORD prio, 布尔类型 batch /* = false */)
 {
-  return winprio_to_nice_impl (prio, batch);
+  返回 winprio_to_nice_impl (prio, batch);
 }
 
 /* Get a Win32 priority matching the incoming nice factor.  The incoming
    nice is limited to the interval [-NZERO,NZERO-1]. */
 DWORD
-nice_to_winprio (int &nice, bool batch /* = false */)
+nice_to_winprio (整数 &nice, 布尔类型 batch /* = false */)
 {
-  if (nice < -NZERO)
+  如果 (nice < -NZERO)
     nice = -NZERO;
-  else if (nice > NZERO - 1)
+  否则 如果 (nice > NZERO - 1)
     nice = NZERO - 1;
 
-  return nice_to_winprio_impl (nice, batch);
+  返回 nice_to_winprio_impl (nice, batch);
 }
 
 /* Get a default sched_priority from a Win32 priority. */
-int
+整数
 winprio_to_schedprio (DWORD prio)
 {
-  return winprio_to_schedprio_impl (prio);
+  返回 winprio_to_schedprio_impl (prio);
 }
 
 /* Get a Win32 priority matching the sched_priority. */
 DWORD
-schedprio_to_winprio (int schedprio)
+schedprio_to_winprio (整数 schedprio)
 {
-  return schedprio_to_winprio_impl (schedprio);
+  返回 schedprio_to_winprio_impl (schedprio);
 }
 
 /* Set Win32 priority or return false on failure.  Also return
    false and revert to the original priority if a different (lower)
    priority is set instead.  Always revert to original priority if
    set==false. */
-bool
-set_and_check_winprio (HANDLE proc, DWORD prio, bool set /* = true */)
+布尔类型
+set_and_check_winprio (HANDLE proc, DWORD prio, 布尔类型 set /* = true */)
 {
   DWORD prev_prio = GetPriorityClass (proc);
-  if (!prev_prio)
-    return false;
-  if (prev_prio == prio)
-    return true;
+  如果 (!prev_prio)
+    返回 假;
+  如果 (prev_prio == prio)
+    返回 真;
 
-  if (!SetPriorityClass (proc, prio))
-    return false;
+  如果 (!SetPriorityClass (proc, prio))
+    返回 假;
 
   /* Windows silently sets a lower priority (HIGH_PRIORITY_CLASS) if
      the new priority (REALTIME_PRIORITY_CLASS) requires administrator
      privileges. */
   DWORD curr_prio = GetPriorityClass (proc);
-  bool ret = (curr_prio == prio);
+  布尔类型 ret = (curr_prio == prio);
 
-  if (set)
+  如果 (set)
     {
-      if (ret)
+      如果 (ret)
 	debug_printf ("Changed priority from 0x%x to 0x%x", prev_prio, curr_prio);
-      else
+      否则
 	debug_printf ("Failed to set priority 0x%x, revert from 0x%x to 0x%x",
 	  prio, curr_prio, prev_prio);
     }
-  if (!(set && ret))
+  如果 (!(set && ret))
     SetPriorityClass (proc, prev_prio);
 
-  return ret;
+  返回 ret;
 }
 
 /* Minimal overlapped pipe I/O implementation for signal and commune stuff. */
@@ -301,11 +301,11 @@ set_and_check_winprio (HANDLE proc, DWORD prio, bool set /* = true */)
 BOOL
 CreatePipeOverlapped (PHANDLE hr, PHANDLE hw, LPSECURITY_ATTRIBUTES sa)
 {
-  int ret = fhandler_pipe::create (sa, hr, hw, 0, NULL,
+  整数 ret = fhandler_pipe::create (sa, hr, hw, 0, NULL,
 				   FILE_FLAG_OVERLAPPED);
-  if (ret)
+  如果 (ret)
     SetLastError (ret);
-  return ret == 0;
+  返回 ret == 0;
 }
 
 BOOL
@@ -315,17 +315,17 @@ ReadPipeOverlapped (HANDLE h, PVOID buf, DWORD len, LPDWORD ret_len,
   OVERLAPPED ov;
   BOOL ret;
 
-  memset (&ov, 0, sizeof ov);
+  memset (&ov, 0, 大小 ov);
   ov.hEvent = CreateEvent (NULL, TRUE, FALSE, NULL);
   ret = ReadFile (h, buf, len, NULL, &ov);
-  if (ret || GetLastError () == ERROR_IO_PENDING)
+  如果 (ret || GetLastError () == ERROR_IO_PENDING)
     {
-      if (!ret && WaitForSingleObject (ov.hEvent, timeout) != WAIT_OBJECT_0)
+      如果 (!ret && WaitForSingleObject (ov.hEvent, timeout) != WAIT_OBJECT_0)
 	CancelIo (h);
       ret = GetOverlappedResult (h, &ov, ret_len, FALSE);
     }
   CloseHandle (ov.hEvent);
-  return ret;
+  返回 ret;
 }
 
 BOOL
@@ -335,20 +335,20 @@ WritePipeOverlapped (HANDLE h, LPCVOID buf, DWORD len, LPDWORD ret_len,
   OVERLAPPED ov;
   BOOL ret;
 
-  memset (&ov, 0, sizeof ov);
+  memset (&ov, 0, 大小 ov);
   ov.hEvent = CreateEvent (NULL, TRUE, FALSE, NULL);
   ret = WriteFile (h, buf, len, NULL, &ov);
-  if (ret || GetLastError () == ERROR_IO_PENDING)
+  如果 (ret || GetLastError () == ERROR_IO_PENDING)
     {
-      if (!ret && WaitForSingleObject (ov.hEvent, timeout) != WAIT_OBJECT_0)
+      如果 (!ret && WaitForSingleObject (ov.hEvent, timeout) != WAIT_OBJECT_0)
 	CancelIo (h);
       ret = GetOverlappedResult (h, &ov, ret_len, FALSE);
     }
   CloseHandle (ov.hEvent);
-  return ret;
+  返回 ret;
 }
 
-bool
+布尔类型
 NT_readline::init (POBJECT_ATTRIBUTES attr, PCHAR in_buf, ULONG in_buflen)
 {
   NTSTATUS status;
@@ -358,18 +358,18 @@ NT_readline::init (POBJECT_ATTRIBUTES attr, PCHAR in_buf, ULONG in_buflen)
                        FILE_SHARE_VALID_FLAGS,
                        FILE_SYNCHRONOUS_IO_NONALERT
                        | FILE_OPEN_FOR_BACKUP_INTENT);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       paranoid_printf ("NtOpenFile(%S) failed, status %y",
 		       attr->ObjectName, status);
-      return false;
+      返回 假;
     }
   buf = in_buf;
   buflen = in_buflen;
   got = end = buf;
   len = 0;
   line = 1;
-  return true;
+  返回 真;
 }
 
 PCHAR
@@ -377,14 +377,14 @@ NT_readline::gets ()
 {
   IO_STATUS_BLOCK io;
 
-  while (true)
+  当 (真)
     {
       /* len == 0 indicates we have to read from the file. */
-      if (!len)
+      如果 (!len)
 	{
-	  if (!NT_SUCCESS (NtReadFile (fh, NULL, NULL, NULL, &io, got,
+	  如果 (!NT_SUCCESS (NtReadFile (fh, NULL, NULL, NULL, &io, got,
 				       (buflen - 2) - (got - buf), NULL, NULL)))
-	    return NULL;
+	    返回 NULL;
 	  len = io.Information;
 	  /* Set end marker. */
 	  got[len] = got[len + 1] = '\0';
@@ -393,24 +393,24 @@ NT_readline::gets ()
 	  /* Reset got to start reading at the start of the buffer again. */
 	  got = end = buf;
 	}
-      else
+      否则
 	{
 	  got = end + 1;
 	  ++line;
 	}
       /* Still some valid full line? */
-      if (got < buf + len)
+      如果 (got < buf + len)
 	{
-	  if ((end = strchr (got, '\n')))
+	  如果 ((end = strchr (got, '\n')))
 	    {
 	      end[end[-1] == '\r' ? -1 : 0] = '\0';
-	      return got;
+	      返回 got;
 	    }
 	  /* Last line missing a \n at EOF? */
-	  if (len < buflen - 2)
+	  如果 (len < buflen - 2)
 	    {
 	      len = 0;
-	      return got;
+	      返回 got;
 	    }
 	}
       /* We have to read once more.  Move remaining bytes to the start of
@@ -429,19 +429,19 @@ NT_readline::gets ()
    Will return 0 for the NULL string and at least 1 otherwise. */
 
 size_t
-string_split_delimited (char * string, char delimiter)
+string_split_delimited (字符 * string, 字符 delimiter)
 {
-  if ( string == NULL )
-      return 0;
+  如果 ( string == NULL )
+      返回 0;
   size_t count = 1;
   string = strchr ( string, delimiter );
-  while (string)
+  当 (string)
     {
       *string = '\0';
       ++count;
       string = strchr ( string + 1, delimiter );
     }
-  return count;
+  返回 count;
 }
 
 /* Signal the thread name to any attached debugger
@@ -451,11 +451,11 @@ string_split_delimited (char * string, char delimiter)
 
 #define MS_VC_EXCEPTION 0x406D1388
 
-static void
-SetThreadNameExc (DWORD dwThreadID, const char* threadName)
+静态 空
+SetThreadNameExc (DWORD dwThreadID, 常量 字符* threadName)
 {
-  if (!IsDebuggerPresent ())
-    return;
+  如果 (!IsDebuggerPresent ())
+    返回;
 
   ULONG_PTR info[] =
     {
@@ -466,27 +466,27 @@ SetThreadNameExc (DWORD dwThreadID, const char* threadName)
 
   __try
     {
-      RaiseException (MS_VC_EXCEPTION, 0, sizeof (info) / sizeof (ULONG_PTR),
+      RaiseException (MS_VC_EXCEPTION, 0, 大小 (info) / 大小 (ULONG_PTR),
 		      info);
     }
   __except (NO_ERROR)
   __endtry
 }
 
-void
-SetThreadName (DWORD dwThreadID, const char* threadName)
+空
+SetThreadName (DWORD dwThreadID, 常量 字符* threadName)
 {
   HANDLE hThread = OpenThread (THREAD_SET_LIMITED_INFORMATION, FALSE, dwThreadID);
-  if (hThread)
+  如果 (hThread)
     {
       /* SetThreadDescription only exists in a wide-char version, so we must
 	 convert threadname to wide-char.  The encoding of threadName is
 	 unclear, so use UTF8 until we know better. */
-      int bufsize = MultiByteToWideChar (CP_UTF8, 0, threadName, -1, NULL, 0);
+      整数 bufsize = MultiByteToWideChar (CP_UTF8, 0, threadName, -1, NULL, 0);
       WCHAR buf[bufsize];
       bufsize = MultiByteToWideChar (CP_UTF8, 0, threadName, -1, buf, bufsize);
       HRESULT hr = SetThreadDescription (hThread, buf);
-      if (IS_ERROR (hr))
+      如果 (IS_ERROR (hr))
 	{
 	  debug_printf ("SetThreadDescription() failed. %08x %08x\n",
 			GetLastError (), hr);
@@ -501,16 +501,16 @@ SetThreadName (DWORD dwThreadID, const char* threadName)
 
 #define add_size(p,s) ((p) = ((__typeof__(p))((PBYTE)(p)+(s))))
 
-static WORD num_cpu_per_group = 0;
-static WORD group_count = 0;
+静态 WORD num_cpu_per_group = 0;
+静态 WORD group_count = 0;
 
 WORD
-__get_cpus_per_group (void)
+__get_cpus_per_group (空)
 {
   tmp_pathbuf tp;
 
-  if (num_cpu_per_group)
-    return num_cpu_per_group;
+  如果 (num_cpu_per_group)
+    返回 num_cpu_per_group;
 
   num_cpu_per_group = 64;
   group_count = 1;
@@ -521,9 +521,9 @@ __get_cpus_per_group (void)
 
   /* Fake a SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX group info block if
      GetLogicalProcessorInformationEx fails for some reason. */
-  if (!GetLogicalProcessorInformationEx (RelationGroup, lpi, &lpi_size))
+  如果 (!GetLogicalProcessorInformationEx (RelationGroup, lpi, &lpi_size))
     {
-      lpi_size = sizeof *lpi;
+      lpi_size = 大小 *lpi;
       lpi->Relationship = RelationGroup;
       lpi->Size = lpi_size;
       lpi->Group.MaximumGroupCount = 1;
@@ -535,9 +535,9 @@ __get_cpus_per_group (void)
     }
 
   PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX plpi = lpi;
-  for (DWORD size = lpi_size; size > 0;
+  循环 (DWORD size = lpi_size; size > 0;
        size -= plpi->Size, add_size (plpi, plpi->Size))
-    if (plpi->Relationship == RelationGroup)
+    如果 (plpi->Relationship == RelationGroup)
       {
         /* There are systems with a MaximumProcessorCount not reflecting the
 	   actually available CPUs.  The ActiveProcessorCount is correct
@@ -547,16 +547,16 @@ __get_cpus_per_group (void)
 
 	/* Follow that lead to get the group count. */
 	group_count = plpi->Group.ActiveGroupCount;
-        break;
+        中断;
       }
 
-  return num_cpu_per_group;
+  返回 num_cpu_per_group;
 }
 
 WORD
-__get_group_count (void)
+__get_group_count (空)
 {
-  if (group_count == 0)
-    (void) __get_cpus_per_group (); // caller should have called this first
-  return group_count;
+  如果 (group_count == 0)
+    (空) __get_cpus_per_group (); // caller should have called this first
+  返回 group_count;
 }

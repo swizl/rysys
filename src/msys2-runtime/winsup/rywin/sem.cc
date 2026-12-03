@@ -18,11 +18,11 @@ details. */
  * client_request_sem Constructors
  */
 
-client_request_sem::client_request_sem (int semid,
-					int semnum,
-					int cmd,
-					union semun *arg)
-  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, sizeof (_parameters))
+client_request_sem::client_request_sem (整数 semid,
+					整数 semnum,
+					整数 cmd,
+					联合体 semun *arg)
+  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, 大小 (_parameters))
 {
   _parameters.in.semop = SEMOP_semctl;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -32,13 +32,13 @@ client_request_sem::client_request_sem (int semid,
    _parameters.in.ctlargs.cmd = cmd;
    _parameters.in.ctlargs.arg = arg;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
 client_request_sem::client_request_sem (key_t key,
-					int nsems,
-					int semflg)
-  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, sizeof (_parameters))
+					整数 nsems,
+					整数 semflg)
+  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, 大小 (_parameters))
 {
   _parameters.in.semop = SEMOP_semget;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -47,13 +47,13 @@ client_request_sem::client_request_sem (key_t key,
   _parameters.in.getargs.nsems = nsems;
   _parameters.in.getargs.semflg = semflg;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
-client_request_sem::client_request_sem (int semid,
-					struct sembuf *sops,
+client_request_sem::client_request_sem (整数 semid,
+					结构体 sembuf *sops,
 					size_t nsops)
-  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, sizeof (_parameters))
+  : client_request (CYGSERVER_REQUEST_SEM, &_parameters, 大小 (_parameters))
 {
   _parameters.in.semop = SEMOP_semop;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -62,23 +62,23 @@ client_request_sem::client_request_sem (int semid,
   _parameters.in.opargs.sops = sops;
   _parameters.in.opargs.nsops = nsops;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
 /*
  * XSI semaphore API.  These are exported by the DLL.
  */
 
-extern "C" int
-semctl (int semid, int semnum, int cmd, ...)
+外部 "C" 整数
+semctl (整数 semid, 整数 semnum, 整数 cmd, ...)
 {
-  union semun arg = {0};
-  if (cmd == IPC_STAT || cmd == IPC_SET || cmd == IPC_INFO || cmd == SEM_INFO
+  联合体 semun arg = {0};
+  如果 (cmd == IPC_STAT || cmd == IPC_SET || cmd == IPC_INFO || cmd == SEM_INFO
       || cmd == GETALL || cmd == SETALL || cmd == SETVAL)
     {
       va_list ap;
       va_start (ap, cmd);
-      arg = va_arg (ap, union semun);
+      arg = va_arg (ap, 联合体 semun);
       va_end (ap);
     }
   syscall_printf ("semctl (semid = %d, semnum = %d, cmd = %d, arg = %p)",
@@ -86,51 +86,51 @@ semctl (int semid, int semnum, int cmd, ...)
   __try
     {
       client_request_sem request (semid, semnum, cmd, &arg);
-      if (request.make_request () == -1 || request.retval () == -1)
+      如果 (request.make_request () == -1 || request.retval () == -1)
 	{
 	  syscall_printf ("-1 [%d] = semctl ()", request.error_code ());
 	  set_errno (request.error_code ());
 	  __leave;
 	}
-      return request.retval ();
+      返回 request.retval ();
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-semget (key_t key, int nsems, int semflg)
+外部 "C" 整数
+semget (key_t key, 整数 nsems, 整数 semflg)
 {
   syscall_printf ("semget (key = %U, nsems = %d, semflg = %y)",
 		  key, nsems, semflg);
   client_request_sem request (key, nsems, semflg);
-  if (request.make_request () == -1 || request.retval () == -1)
+  如果 (request.make_request () == -1 || request.retval () == -1)
     {
       syscall_printf ("-1 [%d] = semget ()", request.error_code ());
       set_errno (request.error_code ());
-      return -1;
+      返回 -1;
     }
-  return request.retval ();
+  返回 request.retval ();
 }
 
-extern "C" int
-semop (int semid, struct sembuf *sops, size_t nsops)
+外部 "C" 整数
+semop (整数 semid, 结构体 sembuf *sops, size_t nsops)
 {
   syscall_printf ("semop (semid = %d, sops = %p, nsops = %ld)",
 		  semid, sops, nsops);
   __try
     {
       client_request_sem request (semid, sops, nsops);
-      if (request.make_request () == -1 || request.retval () == -1)
+      如果 (request.make_request () == -1 || request.retval () == -1)
 	{
 	  syscall_printf ("-1 [%d] = semop ()", request.error_code ());
 	  set_errno (request.error_code ());
 	  __leave;
 	}
-      return request.retval ();
+      返回 request.retval ();
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }

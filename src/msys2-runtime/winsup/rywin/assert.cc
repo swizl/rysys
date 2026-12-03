@@ -14,15 +14,15 @@ details. */
 /* This function is called when the assert macro fails.  This will
    override the function of the same name in newlib.  */
 
-extern "C" void
-__assert (const char *file, int line, const char *failedexpr)
+外部 "C" 空
+__assert (常量 字符 *file, 整数 line, 常量 字符 *failedexpr)
 {
   __assert_func (file, line, NULL, failedexpr);
 }
 
-extern "C" void
-__assert_func (const char *file, int line, const char *func,
-	       const char *failedexpr)
+外部 "C" 空
+__assert_func (常量 字符 *file, 整数 line, 常量 字符 *func,
+	       常量 字符 *failedexpr)
 {
   HANDLE h;
 
@@ -31,17 +31,17 @@ __assert_func (const char *file, int line, const char *func,
 
   h = CreateFile ("CONOUT$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
 		  &sec_none_nih, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-  if (h == INVALID_HANDLE_VALUE)
+  如果 (h == INVALID_HANDLE_VALUE)
     {
       PWCHAR buf = (PWCHAR) alloca ((100 + strlen (failedexpr))
-				    * sizeof (WCHAR));
+				    * 大小 (WCHAR));
       __small_swprintf (buf,
 			L"Failed assertion\n\t%s\nat line %d of file %s%s%s",
 			failedexpr, line, file,
 			func ? "\nin function " : "", func ? func : "");
       MessageBoxW (NULL, buf, NULL, MB_OK | MB_ICONERROR | MB_TASKMODAL);
     }
-  else
+  否则
     {
       CloseHandle (h);
       small_printf ("assertion \"%s\" failed: file \"%s\", line %d%s%s\n",

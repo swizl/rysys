@@ -26,31 +26,31 @@ details. */
 		     ExitProcess (1); \
 		   }
 
-class strace NO_COPY strace;
+类 strace NO_COPY strace;
 
 #ifndef NOSTRACE
 
-void
-strace::activate (bool isfork)
+空
+strace::activate (布尔类型 isfork)
 {
-  if (!_active && being_debugged ())
+  如果 (!_active && being_debugged ())
     {
-      char buf[30];
+      字符 buf[30];
       __small_sprintf (buf, "cYg%8x %lx %d",
 		       _STRACE_INTERFACE_ACTIVATE_ADDR, &_active, isfork);
       OutputDebugString (buf);
-      if (_active)
+      如果 (_active)
 	{
-	  char pidbuf[80];
+	  字符 pidbuf[80];
 	  PWCHAR progname;
-	  if (myself)
+	  如果 (myself)
 	    {
 	      __small_sprintf (pidbuf, "(pid %d, ppid %d, windows pid %u)",
 			       myself->pid, myself->ppid ?: 1,
 			       GetCurrentProcessId ());
 	      progname = myself->progname;
 	    }
-	  else
+	  否则
 	    {
 	      __small_sprintf (pidbuf, "(windows pid %u)",
 			       GetCurrentProcessId ());
@@ -64,10 +64,10 @@ strace::activate (bool isfork)
     }
 }
 
-void
+空
 strace::dll_info ()
 {
-  if (active ())
+  如果 (active ())
     {
       prntf (1, NULL, "App version:  %d.%d, api: %d.%d",
 	     user_data->dll_major, user_data->dll_minor,
@@ -79,145 +79,145 @@ strace::dll_info ()
     }
 }
 
-int
+整数
 strace::microseconds ()
 {
-  static LONGLONG process_start NO_COPY;
+  静态 LONGLONG process_start NO_COPY;
   clk_monotonic_t *clk = (clk_monotonic_t *) get_clock (CLOCK_MONOTONIC);
 
-  if (!process_start)
+  如果 (!process_start)
     process_start = clk->strace_usecs ();
-  return (int) (clk->strace_usecs () - process_start);
+  返回 (整数) (clk->strace_usecs () - process_start);
 }
 
-static int
-getfunc (char *in_dst, const char *func)
+静态 整数
+getfunc (字符 *in_dst, 常量 字符 *func)
 {
-  const char *p;
-  const char *pe;
-  char *dst = in_dst;
-  for (p = func; (pe = strchr (p, '(')); p = pe + 1)
-    if (isalnum ((int)pe[-1]) || pe[-1] == '_')
-      break;
-    else if (isspace ((int)pe[-1]))
+  常量 字符 *p;
+  常量 字符 *pe;
+  字符 *dst = in_dst;
+  循环 (p = func; (pe = strchr (p, '(')); p = pe + 1)
+    如果 (isalnum ((整数)pe[-1]) || pe[-1] == '_')
+      中断;
+    否则 如果 (isspace ((整数)pe[-1]))
       {
 	pe--;
-	break;
+	中断;
       }
-  if (!pe)
+  如果 (!pe)
     pe = strchr (func, '\0');
-  for (p = pe; p > func; p--)
-    if (p != pe && *p == ' ')
+  循环 (p = pe; p > func; p--)
+    如果 (p != pe && *p == ' ')
       {
 	p++;
-	break;
+	中断;
       }
-  if (*p == '*')
+  如果 (*p == '*')
     p++;
-  while (p < pe)
+  当 (p < pe)
     *dst++ = *p++;
 
   *dst++ = ':';
   *dst++ = ' ';
   *dst = '\0';
 
-  return dst - in_dst;
+  返回 dst - in_dst;
 }
 
-static char *
-mypid (char *buf)
+静态 字符 *
+mypid (字符 *buf)
 {
-  if (myself && myself->pid)
+  如果 (myself && myself->pid)
     __small_sprintf (buf, "%d", myself->pid);
-  else
+  否则
     __small_sprintf (buf, "(%d)", GetCurrentProcessId ());
-  return buf;
+  返回 buf;
 }
 
 /* sprintf analog for use by output routines. */
-int
-strace::vsprntf (char *buf, const char *func, const char *infmt, va_list ap)
+整数
+strace::vsprntf (字符 *buf, 常量 字符 *func, 常量 字符 *infmt, va_list ap)
 {
-  int count;
-  char fmt[80];
-  static NO_COPY bool nonewline = false;
+  整数 count;
+  字符 fmt[80];
+  静态 NO_COPY 布尔类型 nonewline = 假;
   DWORD err = GetLastError ();
-  const char *tn = mythreadname ();
+  常量 字符 *tn = mythreadname ();
 
-  int microsec = microseconds ();
+  整数 microsec = microseconds ();
   lmicrosec = microsec;
 
   __small_sprintf (fmt, "%7d [%s] %s ", microsec, tn, "%W %s%s");
 
   SetLastError (err);
 
-  if (nonewline)
+  如果 (nonewline)
     count = 0;
-  else
+  否则
     {
       PWCHAR pn = NULL;
       WCHAR progname[NAME_MAX];
-      if (cygwin_finished_initializing && program_invocation_short_name)
+      如果 (cygwin_finished_initializing && program_invocation_short_name)
 	{
-	  char *p = strrchr (program_invocation_short_name, '/');
-	  if (p)
+	  字符 *p = strrchr (program_invocation_short_name, '/');
+	  如果 (p)
 	    ++p;
-	  else
+	  否则
 	    p = program_invocation_short_name;
-	  char *pe = strrchr (p, '.');
-	  if (!pe || !ascii_strcasematch (pe, ".exe"))
+	  字符 *pe = strrchr (p, '.');
+	  如果 (!pe || !ascii_strcasematch (pe, ".exe"))
 	    pe = strrchr (p, '\0');
 	  sys_mbstowcs (pn = progname, NAME_MAX, p, pe - p);
 	}
-      else
+      否则
 	{
 	  PWCHAR p = wcsrchr (global_progname, L'\\');
 	  ++p;
 	  PWCHAR pe = wcsrchr (p, '.');
-	  if (!pe || wcscasecmp (pe, L".exe"))
+	  如果 (!pe || wcscasecmp (pe, L".exe"))
 	    pe = wcsrchr (p, L'\0');
 	  pe = wcpncpy (progname, p, pe - p);
 	  *pe = L'\0';
 	  pn = progname;
 	}
-      char tmpbuf[20];
+      字符 tmpbuf[20];
       count = __small_sprintf (buf, fmt, pn, mypid (tmpbuf),
 			       execing ? "!" : "");
-      if (func)
+      如果 (func)
 	count += getfunc (buf + count, func);
     }
 
   count += __small_vsprintf (buf + count, infmt, ap);
-  char *p;
-  for (p = buf + count; p > buf; p--)
-    switch (p[-1])
+  字符 *p;
+  循环 (p = buf + count; p > buf; p--)
+    开关 (p[-1])
       {
-	case '\n':
+	情况 '\n':
 	  p[-1] = '\0';
-	  break;
-	case '\b':
+	  中断;
+	情况 '\b':
 	  *--p = '\0';
-	   nonewline = true;
-	  goto done;
-	default:
-	  goto addnl;
+	   nonewline = 真;
+	  跳转 done;
+	默认:
+	  跳转 addnl;
       }
 
 addnl:
   *p++ = '\n';
   *p = '\0';
-  nonewline = false;
+  nonewline = 假;
 
 done:
-  return p - buf;
+  返回 p - buf;
 }
 
 /* Write to strace file or strace queue. */
-void
-strace::write (unsigned category, const char *buf, int count)
+空
+strace::write (无符号 category, 常量 字符 *buf, 整数 count)
 {
 # define PREFIX (3 + 8 + 1 + 8 + 1)
-  char outbuf[PREFIX + 1 + count + 1];
+  字符 outbuf[PREFIX + 1 + count + 1];
 # define outstuff (outbuf + 12)
   __small_sprintf (outstuff, "%x %s", category, buf);
   __small_sprintf (outbuf, "cYg%08x", strlen (outstuff) + 1);
@@ -227,53 +227,53 @@ strace::write (unsigned category, const char *buf, int count)
 #undef PREFIX
 }
 
-void
+空
 strace::write_childpid (pid_t pid)
 {
-  char buf[30];
+  字符 buf[30];
 
-  if (!attached () || !being_debugged ())
-    return;
+  如果 (!attached () || !being_debugged ())
+    返回;
   __small_sprintf (buf, "cYg%8x %x", _STRACE_CHILD_PID, pid);
   OutputDebugString (buf);
 }
 
 /* Printf function used when tracing system calls.
    Warning: DO NOT SET ERRNO HERE! */
-static NO_COPY muto strace_buf_guard;
-static NO_COPY char *buf;
+静态 NO_COPY muto strace_buf_guard;
+静态 NO_COPY 字符 *buf;
 
-void
-strace::vprntf (unsigned category, const char *func, const char *fmt, va_list ap)
+空
+strace::vprntf (无符号 category, 常量 字符 *func, 常量 字符 *fmt, va_list ap)
 {
   DWORD err = GetLastError ();
-  int len;
+  整数 len;
 
   strace_buf_guard.init ("smallprint_buf")->acquire ();
   /* Creating buffer on Windows process heap to drop stack pressure and
      keeping our .bss small. */
-  if (!buf)
-    buf = (char *) HeapAlloc (GetProcessHeap (), 0, NT_MAX_PATH);
-  if (!buf)
-    return;
+  如果 (!buf)
+    buf = (字符 *) HeapAlloc (GetProcessHeap (), 0, NT_MAX_PATH);
+  如果 (!buf)
+    返回;
   PROTECT (buf);
   SetLastError (err);
 
   len = vsprntf (buf, func, fmt, ap);
   CHECK (buf);
-  if (category & _STRACE_SYSTEM)
+  如果 (category & _STRACE_SYSTEM)
     {
       DWORD done;
       WriteFile (GetStdHandle (STD_ERROR_HANDLE), buf, len, &done, 0);
       FlushFileBuffers (GetStdHandle (STD_ERROR_HANDLE));
       /* Make sure that the message shows up on the screen, too, since this is
 	 a serious error. */
-      if (GetFileType (GetStdHandle (STD_ERROR_HANDLE)) != FILE_TYPE_CHAR)
+      如果 (GetFileType (GetStdHandle (STD_ERROR_HANDLE)) != FILE_TYPE_CHAR)
 	{
 	  HANDLE h = CreateFile ("CONOUT$", GENERIC_READ | GENERIC_WRITE,
 				 FILE_SHARE_READ | FILE_SHARE_WRITE,
 				 &sec_none, OPEN_EXISTING, 0, 0);
-	  if (h != INVALID_HANDLE_VALUE)
+	  如果 (h != INVALID_HANDLE_VALUE)
 	    {
 	      WriteFile (h, buf, len, &done, 0);
 	      CloseHandle (h);
@@ -282,15 +282,15 @@ strace::vprntf (unsigned category, const char *func, const char *fmt, va_list ap
     }
 
 #ifndef NOSTRACE
-  if (active ())
+  如果 (active ())
     write (category, buf, len);
 #endif
   strace_buf_guard.release ();
   SetLastError (err);
 }
 
-void
-strace::prntf (unsigned category, const char *func, const char *fmt, ...)
+空
+strace::prntf (无符号 category, 常量 字符 *func, 常量 字符 *fmt, ...)
 {
   va_list ap;
 
@@ -299,12 +299,12 @@ strace::prntf (unsigned category, const char *func, const char *fmt, ...)
   va_end (ap);
 }
 
-extern "C" void
-strace_printf (unsigned category, const char *func, const char *fmt, ...)
+外部 "C" 空
+strace_printf (无符号 category, 常量 字符 *func, 常量 字符 *fmt, ...)
 {
   va_list ap;
 
-  if ((category & _STRACE_SYSTEM) || strace.active ())
+  如果 ((category & _STRACE_SYSTEM) || strace.active ())
     {
       va_start (ap, fmt);
       strace.vprntf (category, func, fmt, ap);
@@ -312,10 +312,10 @@ strace_printf (unsigned category, const char *func, const char *fmt, ...)
     }
 }
 
-static NO_COPY struct tab
+静态 NO_COPY 结构体 tab
 {
-  int v;
-  const char *n;
+  整数 v;
+  常量 字符 *n;
 }
 ta[] =
 {
@@ -470,19 +470,19 @@ ta[] =
   {  WM_ASYNCIO, "ASYNCIO"  },
   {  0, 0  }};
 
-void
-strace::wm (int message, int word, int lon)
+空
+strace::wm (整数 message, 整数 word, 整数 lon)
 {
-  if (active ())
+  如果 (active ())
     {
-      int i;
+      整数 i;
 
-      for (i = 0; ta[i].n; i++)
+      循环 (i = 0; ta[i].n; i++)
 	{
-	  if (ta[i].v == message)
+	  如果 (ta[i].v == message)
 	    {
 	      prntf (_STRACE_WM, NULL, "wndproc %d %s %d %d", message, ta[i].n, word, lon);
-	      return;
+	      返回;
 	    }
 	}
       prntf (_STRACE_WM, NULL, "wndproc %d unknown  %d %d", message, word, lon);

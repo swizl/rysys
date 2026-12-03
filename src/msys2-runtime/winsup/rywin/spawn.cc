@@ -36,10 +36,10 @@ details. */
 
    Returns (possibly NULL) suffix */
 
-static const char *
-perhaps_suffix (const char *prog, path_conv& buf, int& err, unsigned opt)
+静态 常量 字符 *
+perhaps_suffix (常量 字符 *prog, path_conv& buf, 整数& err, 无符号 opt)
 {
-  const char *ext;
+  常量 字符 *ext;
 
   err = 0;
   debug_printf ("prog '%s'", prog);
@@ -47,23 +47,23 @@ perhaps_suffix (const char *prog, path_conv& buf, int& err, unsigned opt)
 	     PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP | PC_NULLEMPTY | PC_POSIX,
 	     stat_suffixes);
 
-  if (buf.isdir ())
+  如果 (buf.isdir ())
     {
       err = EACCES;
       ext = NULL;
     }
-  else if (!buf.exists ())
+  否则 如果 (!buf.exists ())
     {
       err = ENOENT;
       ext = NULL;
     }
-  else if (buf.known_suffix ())
+  否则 如果 (buf.known_suffix ())
     ext = buf.get_win32 () + (buf.known_suffix () - buf.get_win32 ());
-  else
+  否则
     ext = strchr (buf.get_win32 (), '\0');
 
-  debug_printf ("buf %s, suffix found '%s'", (char *) buf.get_win32 (), ext);
-  return ext;
+  debug_printf ("buf %s, suffix found '%s'", (字符 *) buf.get_win32 (), ext);
+  返回 ext;
 }
 
 /* Find an executable name, possibly by appending known executable suffixes
@@ -77,73 +77,73 @@ perhaps_suffix (const char *prog, path_conv& buf, int& err, unsigned opt)
    If the file is not found and !FE_NNF then the POSIX version of name is
    placed in buf and returned.  Otherwise the contents of buf is undefined
    and NULL is returned.  */
-const char *
-find_exec (const char *name, path_conv& buf, const char *search,
-	   unsigned opt, const char **known_suffix)
+常量 字符 *
+find_exec (常量 字符 *name, path_conv& buf, 常量 字符 *search,
+	   无符号 opt, 常量 字符 **known_suffix)
 {
-  const char *suffix = "";
-  const char *retval = NULL;
+  常量 字符 *suffix = "";
+  常量 字符 *retval = NULL;
   tmp_pathbuf tp;
-  char *tmp_path;
-  char *tmp = tp.c_get ();
-  bool has_slash = !!strpbrk (name, "/\\");
-  int err = 0;
-  bool eopath = false;
+  字符 *tmp_path;
+  字符 *tmp = tp.c_get ();
+  布尔类型 has_slash = !!strpbrk (name, "/\\");
+  整数 err = 0;
+  布尔类型 eopath = 假;
 
   debug_printf ("find_exec (%s)", name);
 
   /* Check to see if file can be opened as is first. */
-  if ((has_slash || opt & FE_CWD)
+  如果 ((has_slash || opt & FE_CWD)
       && (suffix = perhaps_suffix (name, buf, err, opt)) != NULL)
     {
       /* Overwrite potential symlink target with original path.
 	 See comment preceeding this method. */
       tmp_path = tmp;
-      if (!has_slash)
+      如果 (!has_slash)
 	tmp_path = stpcpy (tmp, "./");
       stpcpy (tmp_path, name);
       buf.set_posix (tmp);
       retval = buf.get_posix ();
-      goto out;
+      跳转 out;
     }
 
-  const char *path;
+  常量 字符 *path;
   /* If it starts with a slash, it's a PATH-like pathlist.  Otherwise it's
      the name of an environment variable. */
-  if (strchr (search, '/'))
+  如果 (strchr (search, '/'))
     *stpncpy (tmp, search, NT_MAX_PATH - 1) = '\0';
-  else if (has_slash || isdrive (name))
-    goto errout;
+  否则 如果 (has_slash || isdrive (name))
+    跳转 errout;
   /* Search the current directory when PATH is absent. This feature is
      added for Linux compatibility, but it is deprecated. POSIX notes
      that a conforming application shall use an explicit path name to
      specify the current working directory. */
-  else if (!(path = getenv (search)) || !*path)
+  否则 如果 (!(path = getenv (search)) || !*path)
     strcpy (tmp, ".");
-  else
+  否则
     *stpncpy (tmp, path, NT_MAX_PATH - 1) = '\0';
 
   path = tmp;
   debug_printf ("searchpath %s", path);
 
   tmp_path = tp.c_get ();
-  do
+  做
     {
-      char *eotmp = strccpy (tmp_path, &path, ':');
-      if (*path)
+      字符 *eotmp = strccpy (tmp_path, &path, ':');
+      如果 (*path)
 	path++;
-      else
-	eopath = true;
+      否则
+	eopath = 真;
       /* An empty path or '.' means the current directory, but we've
 	 already tried that.  */
-      if ((opt & FE_CWD) && (tmp_path[0] == '\0'
+      如果 ((opt & FE_CWD) && (tmp_path[0] == '\0'
 			     || (tmp_path[0] == '.' && tmp_path[1] == '\0')))
-	continue;
+	继续;
       /* An empty path means the current directory. This feature is
 	 added for Linux compatibility, but it is deprecated. POSIX
 	 notes that a conforming application shall use an explicit
 	 pathname to specify the current working directory. */
-      else if (tmp_path[0] == '\0')
+      否则 如果 (tmp_path[0] == '\0')
 	eotmp = stpcpy (tmp_path, ".");
 
       *eotmp++ = '/';
@@ -151,96 +151,96 @@ find_exec (const char *name, path_conv& buf, const char *search,
 
       debug_printf ("trying %s", tmp_path);
 
-      int err1;
+      整数 err1;
 
-      if ((suffix = perhaps_suffix (tmp_path, buf, err1, opt)) != NULL)
+      如果 ((suffix = perhaps_suffix (tmp_path, buf, err1, opt)) != NULL)
 	{
-	  if (buf.has_acls () && check_file_access (buf, X_OK, true))
-	    continue;
+	  如果 (buf.has_acls () && check_file_access (buf, X_OK, 真))
+	    继续;
 	  /* Overwrite potential symlink target with original path.
 	     See comment preceeding this method. */
 	  buf.set_posix (tmp_path);
 	  retval = buf.get_posix ();
-	  goto out;
+	  跳转 out;
 	}
 
     }
-  while (!eopath);
+  当 (!eopath);
 
  errout:
   /* Couldn't find anything in the given path.
      Take the appropriate action based on FE_NNF. */
-  if (!(opt & FE_NNF))
+  如果 (!(opt & FE_NNF))
     {
       buf.check (name, PC_SYM_FOLLOW | PC_POSIX);
       retval = buf.get_posix ();
     }
 
  out:
-  debug_printf ("%s = find_exec (%s)", (char *) buf.get_posix (), name);
-  if (known_suffix)
+  debug_printf ("%s = find_exec (%s)", (字符 *) buf.get_posix (), name);
+  如果 (known_suffix)
     *known_suffix = suffix ?: strchr (buf.get_win32 (), '\0');
-  if (!retval && err)
+  如果 (!retval && err)
     set_errno (err);
-  return retval;
+  返回 retval;
 }
 
 /* Utility for child_info_spawn::worker.  */
 
-static HANDLE
-handle (int fd, bool writing)
+静态 HANDLE
+handle (整数 fd, 布尔类型 writing)
 {
   HANDLE h;
   cygheap_fdget cfd (fd);
 
-  if (cfd < 0)
+  如果 (cfd < 0)
     h = INVALID_HANDLE_VALUE;
-  else if (cfd->close_on_exec ())
+  否则 如果 (cfd->close_on_exec ())
     h = INVALID_HANDLE_VALUE;
-  else if (!writing)
+  否则 如果 (!writing)
     h = cfd->get_handle_nat ();
-  else
+  否则
     h = cfd->get_output_handle_nat ();
 
-  return h;
+  返回 h;
 }
 
-int
-iscmd (const char *argv0, const char *what)
+整数
+iscmd (常量 字符 *argv0, 常量 字符 *what)
 {
-  int n;
+  整数 n;
   n = strlen (argv0) - strlen (what);
-  if (n >= 2 && argv0[1] != ':')
-    return 0;
-  return n >= 0 && strcasematch (argv0 + n, what) &&
+  如果 (n >= 2 && argv0[1] != ':')
+    返回 0;
+  返回 n >= 0 && strcasematch (argv0 + n, what) &&
 	 (n == 0 || isdirsep (argv0[n - 1]));
 }
 
 #define ILLEGAL_SIG_FUNC_PTR ((_sig_func_ptr) (-2))
-struct system_call_handle
+结构体 system_call_handle
 {
   _sig_func_ptr oldint;
   _sig_func_ptr oldquit;
   sigset_t oldmask;
   __pthread_cleanup_handler cleanup_handler;
 
-  bool is_system_call ()
+  布尔类型 is_system_call ()
   {
-    return oldint != ILLEGAL_SIG_FUNC_PTR;
+    返回 oldint != ILLEGAL_SIG_FUNC_PTR;
   }
-  system_call_handle (bool issystem)
+  system_call_handle (布尔类型 issystem)
   {
-    if (!issystem)
+    如果 (!issystem)
       oldint = ILLEGAL_SIG_FUNC_PTR;
-    else
+    否则
       {
 	sig_send (NULL, __SIGHOLD);
 	oldint = NULL;
       }
   }
-  void arm()
+  空 arm()
   {
-    if (is_system_call ())
+    如果 (is_system_call ())
       {
 	sigset_t child_block;
 	oldint = signal (SIGINT,  SIG_IGN);
@@ -250,19 +250,19 @@ struct system_call_handle
 	sigprocmask (SIG_BLOCK, &child_block, &oldmask);
 	sig_send (NULL, __SIGNOHOLD);
 
-	cleanup_handler = { system_call_handle::cleanup, this, NULL };
+	cleanup_handler = { system_call_handle::cleanup, 这个, NULL };
 	_pthread_cleanup_push (&cleanup_handler);
       }
   }
   ~system_call_handle ()
   {
-    if (is_system_call ())
+    如果 (is_system_call ())
       _pthread_cleanup_pop (1);
   }
-  static void cleanup (void *arg)
+  静态 空 cleanup (空 *arg)
   {
 # define this_ ((system_call_handle *) arg)
-    if (this_->is_system_call ())
+    如果 (this_->is_system_call ())
       {
 	signal (SIGINT, this_->oldint);
 	signal (SIGQUIT, this_->oldquit);
@@ -274,68 +274,68 @@ struct system_call_handle
 
 child_info_spawn NO_COPY ch_spawn;
 
-extern "C" void __posix_spawn_sem_release (void *sem, int error);
+外部 "C" 空 __posix_spawn_sem_release (空 *sem, 整数 error);
 
-extern DWORD mutex_timeout; /* defined in fhandler_termios.cc */
+外部 DWORD mutex_timeout; /* defined in fhandler_termios.cc */
 
-int
-child_info_spawn::worker (const char *prog_arg, const char *const *argv,
-			  const char *const envp[], int mode,
-			  int in__stdin, int in__stdout)
+整数
+child_info_spawn::worker (常量 字符 *prog_arg, 常量 字符 *常量 *argv,
+			  常量 字符 *常量 envp[], 整数 mode,
+			  整数 in__stdin, 整数 in__stdout)
 {
-  bool rc;
-  int res = -1;
+  布尔类型 rc;
+  整数 res = -1;
 
   /* Environment variable MSYS2_ARG_CONV_EXCL contains a list
      of ';' separated argument prefixes to pass un-modified.
      A value of * means don't convert any arguments. */
-  char* msys2_arg_conv_excl_env = getenv("MSYS2_ARG_CONV_EXCL");
-  char* msys2_arg_conv_excl = NULL;
+  字符* msys2_arg_conv_excl_env = getenv("MSYS2_ARG_CONV_EXCL");
+  字符* msys2_arg_conv_excl = NULL;
   size_t msys2_arg_conv_excl_count = 0;
-  if (msys2_arg_conv_excl_env)
+  如果 (msys2_arg_conv_excl_env)
     {
-      msys2_arg_conv_excl = (char*)alloca (strlen(msys2_arg_conv_excl_env)+1);
+      msys2_arg_conv_excl = (字符*)alloca (strlen(msys2_arg_conv_excl_env)+1);
       strcpy (msys2_arg_conv_excl, msys2_arg_conv_excl_env);
       msys2_arg_conv_excl_count = string_split_delimited (msys2_arg_conv_excl, ';');
     }
 
   /* Check if we have been called from exec{lv}p or spawn{lv}p and mask
      mode to keep only the spawn mode. */
-  bool p_type_exec = !!(mode & _P_PATH_TYPE_EXEC);
+  布尔类型 p_type_exec = !!(mode & _P_PATH_TYPE_EXEC);
   mode = _P_MODE (mode);
 
-  if (prog_arg == NULL)
+  如果 (prog_arg == NULL)
     {
       syscall_printf ("prog_arg is NULL");
       set_errno (EFAULT);	/* As on Linux. */
-      return -1;
+      返回 -1;
     }
-  if (!prog_arg[0])
+  如果 (!prog_arg[0])
     {
       syscall_printf ("prog_arg is empty");
       set_errno (ENOENT);	/* Per POSIX */
-      return -1;
+      返回 -1;
     }
 
   syscall_printf ("mode = %d, prog_arg = %.9500s", mode, prog_arg);
 
   /* FIXME: This is no error condition on Linux. */
-  if (argv == NULL)
+  如果 (argv == NULL)
     {
       syscall_printf ("argv is NULL");
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   av newargv;
   linebuf cmd;
   PWCHAR envblock = NULL;
   path_conv real_path;
-  bool reset_sendsig = false;
+  布尔类型 reset_sendsig = 假;
 
   tmp_pathbuf tp;
   PWCHAR runpath = tp.w_get ();
-  int c_flags;
+  整数 c_flags;
 
   STARTUPINFOW si = {};
 
@@ -346,9 +346,9 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
   __try
     {
       child_info_types chtype;
-      if (mode == _P_OVERLAY)
+      如果 (mode == _P_OVERLAY)
 	chtype = _CH_EXEC;
-      else
+      否则
 	chtype = _CH_SPAWN;
 
       moreinfo = cygheap_exec_info::alloc ();
@@ -356,13 +356,13 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
       /* CreateProcess takes one long string that is the command line (sigh).
 	 We need to quote any argument that has whitespace or embedded "'s.  */
 
-      int ac;
-      for (ac = 0; argv[ac]; ac++)
+      整数 ac;
+      循环 (ac = 0; argv[ac]; ac++)
 	;
 
-      int err;
-      const char *ext;
-      if ((ext = perhaps_suffix (prog_arg, real_path, err, FE_NADA)) == NULL)
+      整数 err;
+      常量 字符 *ext;
+      如果 ((ext = perhaps_suffix (prog_arg, real_path, err, FE_NADA)) == NULL)
 	{
 	  set_errno (err);
 	  res = -1;
@@ -371,10 +371,10 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 
       res = newargv.setup (prog_arg, real_path, ext, ac, argv, p_type_exec);
 
-      if (res)
+      如果 (res)
 	__leave;
 
-      if (!real_path.iscygexec () && ::cygheap->cwd.get_error ())
+      如果 (!real_path.iscygexec () && ::cygheap->cwd.get_error ())
 	{
 	  small_printf ("Error: Current working directory %s.\n"
 			"Can't start native Windows application from here.\n\n",
@@ -384,18 +384,18 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	  __leave;
 	}
 
-      if (real_path.iscygexec ())
+      如果 (real_path.iscygexec ())
 	{
 	  moreinfo->argc = newargv.argc;
 	  moreinfo->argv = newargv;
 	}
-      else
+      否则
 	{
-	  for (int i = 0; i < newargv.argc; i++)
+	  循环 (整数 i = 0; i < newargv.argc; i++)
 	    {
 	      //convert argv to win32
-	      int newargvlen = strlen (newargv[i]);
-	      char *tmpbuf = (char *)malloc (newargvlen + 1);
+	      整数 newargvlen = strlen (newargv[i]);
+	      字符 *tmpbuf = (字符 *)malloc (newargvlen + 1);
 	      memcpy (tmpbuf, newargv[i], newargvlen + 1);
 	      tmpbuf = arg_heuristic_with_exclusions(tmpbuf, msys2_arg_conv_excl, msys2_arg_conv_excl_count);
 	      debug_printf("newargv[%d] = %s", i, newargv[i]);
@@ -403,7 +403,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	      free (tmpbuf);
 	    }
 	}
-      if ((wincmdln || !real_path.iscygexec ())
+      如果 ((wincmdln || !real_path.iscygexec ())
 	   && !cmd.fromargv (newargv, real_path.get_win32 (),
 			     real_path.iscygexec ()))
 	{
@@ -412,12 +412,12 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	}
 
 
-      if (mode != _P_OVERLAY || !real_path.iscygexec ()
+      如果 (mode != _P_OVERLAY || !real_path.iscygexec ()
 	  || !DuplicateHandle (GetCurrentProcess (), myself.shared_handle (),
 			       GetCurrentProcess (), &moreinfo->myself_pinfo,
 			       0, TRUE, DUPLICATE_SAME_ACCESS))
 	moreinfo->myself_pinfo = NULL;
-      else
+      否则
 	VerifyHandle (moreinfo->myself_pinfo);
 
       PROCESS_INFORMATION pi;
@@ -437,7 +437,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	 get the default error mode instead of inheriting the mode Cygwin
 	 uses.  This allows things like Windows Error Reporting/JIT debugging
 	 to work with processes launched from a Cygwin shell. */
-      if (winjitdebug && !real_path.iscygexec ())
+      如果 (winjitdebug && !real_path.iscygexec ())
 	c_flags |= CREATE_DEFAULT_ERROR_MODE;
 
       /* We're adding the CREATE_BREAKAWAY_FROM_JOB flag here to workaround
@@ -460,10 +460,10 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
       JOBOBJECT_BASIC_LIMIT_INFORMATION jobinfo;
       BOOL is_in_job;
 
-      if (IsProcessInJob (GetCurrentProcess (), NULL, &is_in_job)
+      如果 (IsProcessInJob (GetCurrentProcess (), NULL, &is_in_job)
 	  && is_in_job
 	  && QueryInformationJobObject (NULL, JobObjectBasicLimitInformation,
-				     &jobinfo, sizeof jobinfo, NULL)
+				     &jobinfo, 大小 jobinfo, NULL)
 	  && (jobinfo.LimitFlags & (JOB_OBJECT_LIMIT_BREAKAWAY_OK
 				    | JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK)))
 	{
@@ -471,54 +471,54 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	  c_flags |= CREATE_BREAKAWAY_FROM_JOB;
 	}
 
-      if (mode == _P_DETACH)
+      如果 (mode == _P_DETACH)
 	c_flags |= DETACHED_PROCESS;
-      else
+      否则
 	fhandler_console::need_invisible ();
 
-      if (mode != _P_OVERLAY)
+      如果 (mode != _P_OVERLAY)
 	myself->exec_sendsig = NULL;
-      else
+      否则
 	{
 	  /* Reset sendsig so that any process which wants to send a signal
 	     to this pid will wait for the new process to become active.
 	     Save the old value in case the exec fails.  */
-	  if (!myself->exec_sendsig)
+	  如果 (!myself->exec_sendsig)
 	    {
 	      myself->exec_sendsig = myself->sendsig;
 	      myself->exec_dwProcessId = myself->dwProcessId;
 	      myself->sendsig = NULL;
-	      reset_sendsig = true;
+	      reset_sendsig = 真;
 	    }
 	}
 
-      USHORT len = real_path.get_nt_native_path ()->Length / sizeof (WCHAR);
-      if (RtlEqualUnicodePathPrefix (real_path.get_nt_native_path (),
+      USHORT len = real_path.get_nt_native_path ()->Length / 大小 (WCHAR);
+      如果 (RtlEqualUnicodePathPrefix (real_path.get_nt_native_path (),
 				     &ro_u_natp, FALSE))
 	{
 	  runpath = real_path.get_wide_win32_path (runpath);
 	  /* If the executable path length is < MAX_PATH, make sure the long
 	     path win32 prefix is removed from the path to make subsequent
 	     not long path aware native Win32 child processes happy. */
-	  if (len < MAX_PATH + 4)
+	  如果 (len < MAX_PATH + 4)
 	    {
-	      if (runpath[5] == ':')
+	      如果 (runpath[5] == ':')
 		runpath += 4;
-	      else if (len < MAX_PATH + 6)
+	      否则 如果 (len < MAX_PATH + 6)
 		*(runpath += 6) = L'\\';
 	    }
 	}
-      else if (len < NT_MAX_PATH - ro_u_globalroot.Length / sizeof (WCHAR))
+      否则 如果 (len < NT_MAX_PATH - ro_u_globalroot.Length / 大小 (WCHAR))
 	{
 	  UNICODE_STRING rpath;
 
 	  RtlInitEmptyUnicodeString (&rpath, runpath,
-				     (NT_MAX_PATH - 1) * sizeof (WCHAR));
+				     (NT_MAX_PATH - 1) * 大小 (WCHAR));
 	  RtlCopyUnicodeString (&rpath, &ro_u_globalroot);
 	  RtlAppendUnicodeStringToString (&rpath,
 					  real_path.get_nt_native_path ());
 	}
-      else
+      否则
 	{
 	  set_errno (ENAMETOOLONG);
 	  res = -1;
@@ -527,21 +527,21 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 
       cygbench ("spawn-worker");
 
-      if (!real_path.iscygexec())
+      如果 (!real_path.iscygexec())
 	::cygheap->fdtab.set_file_pointers_for_exec ();
 
       /* If we switch the user, merge the user's Windows environment. */
-      bool switch_user = ::cygheap->user.issetuid ()
+      布尔类型 switch_user = ::cygheap->user.issetuid ()
 			 && (::cygheap->user.saved_uid
 			     != ::cygheap->user.real_uid);
-      bool keep_posix = (iscmd (argv[0], "strace.exe")
-			|| iscmd (argv[0], "strace")) ? true : real_path.iscygexec ();
+      布尔类型 keep_posix = (iscmd (argv[0], "strace.exe")
+			|| iscmd (argv[0], "strace")) ? 真 : real_path.iscygexec ();
       moreinfo->envp = build_env (envp, envblock, moreinfo->envc,
 				  real_path.iscygexec (),
 				  switch_user ? ::cygheap->user.primary_token ()
 					      : NULL,
 				  keep_posix);
-      if (!moreinfo->envp || !envblock)
+      如果 (!moreinfo->envp || !envblock)
 	{
 	  set_errno (E2BIG);
 	  res = -1;
@@ -552,14 +552,14 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
       __stdout = in__stdout;
       record_children ();
 
-      si.lpReserved2 = (LPBYTE) this;
-      si.cbReserved2 = sizeof (*this);
+      si.lpReserved2 = (LPBYTE) 这个;
+      si.cbReserved2 = 大小 (*这个);
 
       /* Depends on set call above.
 	 Some file types might need extra effort in the parent after CreateProcess
 	 and before copying the datastructures to the child.  So we have to start
 	 the child in suspend state, unfortunately, to avoid a race condition. */
-      if (!newargv.win16_exe
+      如果 (!newargv.win16_exe
 	  && (!iscygwin () || mode != _P_OVERLAY
 	      || ::cygheap->fdtab.need_fixup_before ()))
 	c_flags |= CREATE_SUSPENDED;
@@ -573,14 +573,14 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	 they ignore it explicitely.  CREATE_NEW_PROCESS_GROUP does that for us. */
       pid_t ctty_pgid =
 	::cygheap->ctty ? ::cygheap->ctty->tc_getpgid () : 0;
-      if (!iscygwin () && ctty_pgid && ctty_pgid != myself->pgid)
+      如果 (!iscygwin () && ctty_pgid && ctty_pgid != myself->pgid)
 	c_flags |= CREATE_NEW_PROCESS_GROUP;
 
-      if (mode == _P_DETACH)
+      如果 (mode == _P_DETACH)
 	/* all set */;
-      else if (mode != _P_OVERLAY || !my_wr_proc_pipe)
+      否则 如果 (mode != _P_OVERLAY || !my_wr_proc_pipe)
 	prefork ();
-      else
+      否则
 	wr_proc_pipe = my_wr_proc_pipe;
 
       /* Don't allow child to inherit these handles if it's not a Cygwin program.
@@ -590,47 +590,47 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	 the same "execed" process.
 	 FIXME: Someday, make it so that parent is never created when starting
 	 non-Cygwin processes. */
-      if (!iscygwin ())
+      如果 (!iscygwin ())
 	{
 	  SetHandleInformation (wr_proc_pipe, HANDLE_FLAG_INHERIT, 0);
 	  SetHandleInformation (parent, HANDLE_FLAG_INHERIT, 0);
 	}
       /* FIXME: racy */
-      if (mode != _P_OVERLAY)
+      如果 (mode != _P_OVERLAY)
 	SetHandleInformation (my_wr_proc_pipe, HANDLE_FLAG_INHERIT, 0);
       parent_winpid = GetCurrentProcessId ();
 
       PSECURITY_ATTRIBUTES sa = (PSECURITY_ATTRIBUTES) alloca (1024);
-      if (!sec_user_nih (sa, cygheap->user.sid (),
+      如果 (!sec_user_nih (sa, cygheap->user.sid (),
 			 well_known_authenticated_users_sid,
 			 PROCESS_QUERY_LIMITED_INFORMATION))
 	sa = &sec_none_nih;
 
-      if (!real_path.iscygexec () && mode == _P_OVERLAY)
+      如果 (!real_path.iscygexec () && mode == _P_OVERLAY)
 	{
 	  LONG pidflags = PID_NOTCYGWIN;
-	  if (c_flags & CREATE_NEW_PROCESS_GROUP)
+	  如果 (c_flags & CREATE_NEW_PROCESS_GROUP)
 	    pidflags |= PID_NEW_PG;
 	  InterlockedOr ((LONG *) &myself->process_state, pidflags);
 	}
 
-      int fileno_stdin = in__stdin < 0 ? 0 : in__stdin;
-      int fileno_stdout = in__stdout < 0 ? 1 : in__stdout;
-      int fileno_stderr = 2;
+      整数 fileno_stdin = in__stdin < 0 ? 0 : in__stdin;
+      整数 fileno_stdout = in__stdout < 0 ? 1 : in__stdout;
+      整数 fileno_stderr = 2;
 
-      bool no_pcon = mode != _P_OVERLAY && mode != _P_WAIT;
-      term_spawn_worker.setup (iscygwin (), handle (fileno_stdin, false),
+      布尔类型 no_pcon = mode != _P_OVERLAY && mode != _P_WAIT;
+      term_spawn_worker.setup (iscygwin (), handle (fileno_stdin, 假),
 			       real_path, no_pcon, reset_sendsig, envblock);
 
       /* Set up needed handles for stdio */
       si.dwFlags = STARTF_USESTDHANDLES;
-      si.hStdInput = handle (fileno_stdin, false);
-      si.hStdOutput = handle (fileno_stdout, true);
-      si.hStdError = handle (fileno_stderr, true);
+      si.hStdInput = handle (fileno_stdin, 假);
+      si.hStdOutput = handle (fileno_stdout, 真);
+      si.hStdError = handle (fileno_stderr, 真);
 
-      si.cb = sizeof (si);
+      si.cb = 大小 (si);
 
-      if (!iscygwin ())
+      如果 (!iscygwin ())
 	init_console_handler (CTTY_IS_VALID (myself->ctty));
 
     loop:
@@ -645,8 +645,8 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 
       cygheap->lock ();
       refresh_cygheap ();
-      wchar_t wcmd[(size_t) cmd];
-      if (!::cygheap->user.issetuid ()
+      宽字符 wcmd[(size_t) cmd];
+      如果 (!::cygheap->user.issetuid ()
 	  || (::cygheap->user.saved_uid == ::cygheap->user.real_uid
 	      && ::cygheap->user.saved_gid == ::cygheap->user.real_gid
 	      && !::cygheap->user.groups.issetgroups ()
@@ -663,10 +663,10 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 			       &si,
 			       &pi);
 	}
-      else
+      否则
 	{
 	  /* Give access to myself */
-	  if (mode == _P_OVERLAY)
+	  如果 (mode == _P_OVERLAY)
 	    myself.set_acl();
 
 	  HWINSTA hwst = NULL;
@@ -674,7 +674,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	  HDESK hdsk = NULL;
 	  HDESK hdsk_orig = GetThreadDesktop (GetCurrentThreadId ());
 	  /* Don't create WindowStation and Desktop for restricted child. */
-	  if (!::cygheap->user.setuid_to_restricted)
+	  如果 (!::cygheap->user.setuid_to_restricted)
 	    {
 	      PSECURITY_ATTRIBUTES sa;
 	      WCHAR sid[128];
@@ -688,14 +688,14 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 		 It just fills up the system with window stations. */
 	      hwst = CreateWindowStationW (::cygheap->user.get_windows_id (sid),
 					   0, GENERIC_READ | GENERIC_WRITE, sa);
-	      if (!hwst)
+	      如果 (!hwst)
 		system_printf ("CreateWindowStation failed, %E");
-	      else if (!SetProcessWindowStation (hwst))
+	      否则 如果 (!SetProcessWindowStation (hwst))
 		system_printf ("SetProcessWindowStation failed, %E");
-	      else if (!(hdsk = CreateDesktopW (L"Default", NULL, NULL, 0,
+	      否则 如果 (!(hdsk = CreateDesktopW (L"Default", NULL, NULL, 0,
 						GENERIC_ALL, sa)))
 		system_printf ("CreateDesktop failed, %E");
-	      else
+	      否则
 		{
 		  wcpcpy (wcpcpy (wstname, sid), L"\\Default");
 		  si.lpDesktop = wstname;
@@ -714,31 +714,31 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 			       NULL,
 			       &si,
 			       &pi);
-	  if (hwst)
+	  如果 (hwst)
 	    {
 	      SetProcessWindowStation (hwst_orig);
 	      CloseWindowStation (hwst);
 	    }
-	  if (hdsk)
+	  如果 (hdsk)
 	    {
 	      SetThreadDesktop (hdsk_orig);
 	      CloseDesktop (hdsk);
 	    }
 	}
 
-      if (mode != _P_OVERLAY)
+      如果 (mode != _P_OVERLAY)
 	SetHandleInformation (my_wr_proc_pipe, HANDLE_FLAG_INHERIT,
 			      HANDLE_FLAG_INHERIT);
 
       /* Set errno now so that debugging messages from it appear before our
 	 final debugging message [this is a general rule for debugging
 	 messages].  */
-      if (!rc)
+      如果 (!rc)
 	{
 	  __seterrno ();
 	  syscall_printf ("CreateProcess failed, %E");
 	  /* If this was a failed exec, restore the saved sendsig. */
-	  if (reset_sendsig)
+	  如果 (reset_sendsig)
 	    {
 	      myself->sendsig = myself->exec_sendsig;
 	      myself->exec_sendsig = NULL;
@@ -750,15 +750,15 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	     since the handle will be closed otherwise.  Don't need to do
 	     this for 'parent' since it will be closed in every case.
 	     See FIXME above. */
-	  if (!iscygwin () && mode == _P_OVERLAY)
+	  如果 (!iscygwin () && mode == _P_OVERLAY)
 	    SetHandleInformation (wr_proc_pipe, HANDLE_FLAG_INHERIT,
 				  HANDLE_FLAG_INHERIT);
-	  if (wr_proc_pipe == my_wr_proc_pipe)
+	  如果 (wr_proc_pipe == my_wr_proc_pipe)
 	    wr_proc_pipe = NULL; /* We still own it: don't nuke in destructor */
 
 	  /* Restore impersonation. In case of _P_OVERLAY this isn't
 	     allowed since it would overwrite child data. */
-	  if (mode != _P_OVERLAY)
+	  如果 (mode != _P_OVERLAY)
 	    ::cygheap->user.reimpersonate ();
 
 	  res = -1;
@@ -767,34 +767,34 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	}
 
       /* The CREATE_SUSPENDED case is handled below */
-      if (iscygwin () && !(c_flags & CREATE_SUSPENDED))
+      如果 (iscygwin () && !(c_flags & CREATE_SUSPENDED))
 	strace.write_childpid (pi.dwProcessId);
 
       /* Fixup the parent data structures if needed and resume the child's
 	 main thread. */
-      if (::cygheap->fdtab.need_fixup_before ())
+      如果 (::cygheap->fdtab.need_fixup_before ())
 	::cygheap->fdtab.fixup_before_exec (pi.dwProcessId);
 
       /* Print the original program name here so the user can see that too.  */
       syscall_printf ("pid %d, prog_arg %s, cmd line %.9500s)",
-		      rc ? cygpid : (unsigned int) -1, prog_arg, (const char *) cmd);
+		      rc ? cygpid : (无符号 整数) -1, prog_arg, (常量 字符 *) cmd);
 
       /* Name the handle similarly to proc_subproc. */
       ProtectHandle1 (pi.hProcess, childhProc);
 
       /* Start the child running for non-cygwin process*/
-      if (!iscygwin () && (c_flags & CREATE_SUSPENDED))
+      如果 (!iscygwin () && (c_flags & CREATE_SUSPENDED))
 	{
 	  /* Inject a non-inheritable wr_proc_pipe handle into child so that we
 	     can accurately track when the child exits without keeping this
 	     process waiting around for it to exit.  */
 	  DuplicateHandle (GetCurrentProcess (), wr_proc_pipe, pi.hProcess,
-			   NULL, 0, false, DUPLICATE_SAME_ACCESS);
+			   NULL, 0, 假, DUPLICATE_SAME_ACCESS);
 	  ResumeThread (pi.hThread);
 	  term_spawn_worker.wait_for_resume_if_necessary (pi);
 	}
 
-      if (mode == _P_OVERLAY)
+      如果 (mode == _P_OVERLAY)
 	{
 	  myself->dwProcessId = pi.dwProcessId;
 	  strace.execing = 1;
@@ -804,7 +804,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	     process. For Cygwin processes we also have to create a reference
 	     in the child. */
 	  myself.create_winpid_symlink ();
-	  if (real_path.iscygexec ())
+	  如果 (real_path.iscygexec ())
 	    DuplicateHandle (GetCurrentProcess (),
 			     myself.shared_winpid_handle (),
 			     pi.hProcess, NULL, 0, 0, DUPLICATE_SAME_ACCESS);
@@ -812,7 +812,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	  real_path.get_wide_win32_path (myself->progname); // FIXME: race?
 	  sigproc_printf ("new process name %W", myself->progname);
 	}
-      else
+      否则
 	{
 	  myself->set_has_pgid_children ();
 	  ProtectHandle (pi.hThread);
@@ -820,10 +820,10 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 		       PID_IN_USE |
 		       (real_path.iscygexec () ? 0 : PID_NOTCYGWIN) |
 		       ((c_flags & CREATE_NEW_PROCESS_GROUP) ? PID_NEW_PG : 0));
-	  if (!child)
+	  如果 (!child)
 	    {
 	      syscall_printf ("pinfo failed");
-	      if (get_errno () != ENOMEM)
+	      如果 (get_errno () != ENOMEM)
 		set_errno (EAGAIN);
 	      res = -1;
 	      cygheap->unlock ();
@@ -840,7 +840,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	     not available. */
 	  DuplicateHandle (GetCurrentProcess (), child.shared_handle (),
 			   pi.hProcess, NULL, 0, 0, DUPLICATE_SAME_ACCESS);
-	  if (!real_path.iscygexec ())
+	  如果 (!real_path.iscygexec ())
 	    {
 	      /* If the child process is not a Cygwin process, we have to
 		 create a new winpid symlink and induce it into the child
@@ -853,9 +853,9 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	  child->start_time = time (NULL); /* Register child's starting time. */
 	  child->nice = myself->nice;
 	  child->sched_policy = myself->sched_policy;
-	  child->sched_reset_on_fork = false;
+	  child->sched_reset_on_fork = 假;
 	  postfork (child);
-	  if (mode != _P_DETACH
+	  如果 (mode != _P_DETACH
 	      && (!child.remember () || !child.attach ()))
 	    {
 	      /* FIXME: Child in strange state now */
@@ -868,7 +868,7 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	}
 
       /* Start the child running for cygwin process*/
-      if (iscygwin () && (c_flags & CREATE_SUSPENDED))
+      如果 (iscygwin () && (c_flags & CREATE_SUSPENDED))
 	{
 	  ResumeThread (pi.hThread);
 	  strace.write_childpid (pi.dwProcessId);
@@ -877,40 +877,40 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 
       sigproc_printf ("spawned windows pid %d", pi.dwProcessId);
 
-      bool synced;
-      if ((mode == _P_DETACH || mode == _P_NOWAIT) && !iscygwin ())
-	synced = false;
-      else
+      布尔类型 synced;
+      如果 ((mode == _P_DETACH || mode == _P_NOWAIT) && !iscygwin ())
+	synced = 假;
+      否则
 	/* Just mark a non-cygwin process as 'synced'.  We will still eventually
 	   wait for it to exit in maybe_set_exit_code_from_windows(). */
-	synced = iscygwin () ? sync (pi.dwProcessId, pi.hProcess, INFINITE) : true;
+	synced = iscygwin () ? sync (pi.dwProcessId, pi.hProcess, INFINITE) : 真;
       cygheap->unlock ();
 
-      switch (mode)
+      开关 (mode)
 	{
-	case _P_OVERLAY:
+	情况 _P_OVERLAY:
 	  myself.hProcess = pi.hProcess;
-	  if (!synced)
+	  如果 (!synced)
 	    {
-	      if (!proc_retry (pi.hProcess))
+	      如果 (!proc_retry (pi.hProcess))
 		{
-		  goto loop;
+		  跳转 loop;
 		}
-	      close_all_files (true);
+	      close_all_files (真);
 	    }
-	  else
+	  否则
 	    {
 	      close_all_files (iscygwin ());
-	      if (!my_wr_proc_pipe
+	      如果 (!my_wr_proc_pipe
 		  && WaitForSingleObject (pi.hProcess, 0) == WAIT_TIMEOUT)
 		wait_for_myself ();
 	    }
-	  if (sem)
+	  如果 (sem)
 	    __posix_spawn_sem_release (sem, 0);
-	  if (term_spawn_worker.need_cleanup ())
+	  如果 (term_spawn_worker.need_cleanup ())
 	    {
 	      LONG prev_sigExeced = sigExeced;
-	      while (cygwait (pi.hProcess, 100) != WAIT_OBJECT_0)
+	      当 (cygwait (pi.hProcess, 100) != WAIT_OBJECT_0)
 		/* If child process does not exit in predetermined time
 		   period, the process does not seem to be terminated by
 		   the signal sigExeced. Therefore, clear sigExeced here. */
@@ -922,50 +922,50 @@ child_info_spawn::worker (const char *prog_arg, const char *const *argv,
 	     init_console_handler(false) locks until returning from
 	     ctrl_c_handler(). This insures that setting sigExeced
 	     on Ctrl-C key has been completed. */
-	  init_console_handler (false);
+	  init_console_handler (假);
 	  fhandler_termios::atexit_func ();
 	  myself.exit (EXITCODE_NOSET);
-	  break;
-	case _P_WAIT:
-	case _P_SYSTEM:
+	  中断;
+	情况 _P_WAIT:
+	情况 _P_SYSTEM:
 	  system_call.arm ();
-	  if (waitpid (cygpid, &res, 0) != cygpid)
+	  如果 (waitpid (cygpid, &res, 0) != cygpid)
 	    res = -1;
 	  term_spawn_worker.cleanup ();
-	  break;
-	case _P_DETACH:
+	  中断;
+	情况 _P_DETACH:
 	  res = 0;	/* Lost all memory of this child. */
-	  break;
-	case _P_NOWAIT:
-	case _P_NOWAITO:
-	case _P_VFORK:
+	  中断;
+	情况 _P_NOWAIT:
+	情况 _P_NOWAITO:
+	情况 _P_VFORK:
 	  res = cygpid;
-	  break;
-	default:
-	  break;
+	  中断;
+	默认:
+	  中断;
 	}
     }
   __except (NO_ERROR)
     {
-      if (get_errno () == ENOMEM)
+      如果 (get_errno () == ENOMEM)
 	set_errno (E2BIG);
-      else
+      否则
 	set_errno (EFAULT);
       res = -1;
     }
   __endtry
   term_spawn_worker.cleanup ();
-  this->cleanup ();
-  if (envblock)
+  这个->cleanup ();
+  如果 (envblock)
     free (envblock);
 
-  return (int) res;
+  返回 (整数) res;
 }
 
-extern "C" int
-cwait (int *result, int pid, int)
+外部 "C" 整数
+cwait (整数 *result, 整数 pid, 整数)
 {
-  return waitpid (pid, result, 0);
+  返回 waitpid (pid, result, 0);
 }
 
 /*
@@ -973,41 +973,41 @@ cwait (int *result, int pid, int)
 * Doesn't search the path.
 */
 
-extern "C" int
-spawnve (int mode, const char *path, const char *const *argv,
-       const char *const *envp)
+外部 "C" 整数
+spawnve (整数 mode, 常量 字符 *path, 常量 字符 *常量 *argv,
+       常量 字符 *常量 *envp)
 {
-  static char *const empty_env[] = { NULL };
+  静态 字符 *常量 empty_env[] = { NULL };
 
-  int ret;
+  整数 ret;
 
   syscall_printf ("spawnve (%s, %s, %p)", path, argv[0], envp);
 
-  if (!envp)
+  如果 (!envp)
     envp = empty_env;
 
   child_info_spawn ch_spawn_local (_CH_NADA);
-  switch (_P_MODE (mode))
+  开关 (_P_MODE (mode))
     {
-    case _P_OVERLAY:
+    情况 _P_OVERLAY:
       ch_spawn.worker (path, argv, envp, mode);
       /* Errno should be set by worker.  */
       ret = -1;
-      break;
-    case _P_VFORK:
-    case _P_NOWAIT:
-    case _P_NOWAITO:
-    case _P_WAIT:
-    case _P_DETACH:
-    case _P_SYSTEM:
+      中断;
+    情况 _P_VFORK:
+    情况 _P_NOWAIT:
+    情况 _P_NOWAITO:
+    情况 _P_WAIT:
+    情况 _P_DETACH:
+    情况 _P_SYSTEM:
       ret = ch_spawn_local.worker (path, argv, envp, mode);
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
       ret = -1;
-      break;
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
 /*
@@ -1015,142 +1015,142 @@ spawnve (int mode, const char *path, const char *const *argv,
 * Most of these based on (and copied from) newlib/libc/posix/execXX.c
 */
 
-extern "C" int
-spawnl (int mode, const char *path, const char *arg0, ...)
+外部 "C" 整数
+spawnl (整数 mode, 常量 字符 *path, 常量 字符 *arg0, ...)
 {
-  int i;
+  整数 i;
   va_list args;
-  const char *argv[256];
+  常量 字符 *argv[256];
 
   va_start (args, arg0);
   argv[0] = arg0;
   i = 1;
 
-  do
-      argv[i] = va_arg (args, const char *);
-  while (argv[i++] != NULL);
+  做
+      argv[i] = va_arg (args, 常量 字符 *);
+  当 (argv[i++] != NULL);
 
   va_end (args);
 
-  return spawnve (mode, path, (char * const  *) argv, environ);
+  返回 spawnve (mode, path, (字符 * 常量  *) argv, environ);
 }
 
-extern "C" int
-spawnle (int mode, const char *path, const char *arg0, ...)
+外部 "C" 整数
+spawnle (整数 mode, 常量 字符 *path, 常量 字符 *arg0, ...)
 {
-  int i;
+  整数 i;
   va_list args;
-  const char * const *envp;
-  const char *argv[256];
+  常量 字符 * 常量 *envp;
+  常量 字符 *argv[256];
 
   va_start (args, arg0);
   argv[0] = arg0;
   i = 1;
 
-  do
-    argv[i] = va_arg (args, const char *);
-  while (argv[i++] != NULL);
+  做
+    argv[i] = va_arg (args, 常量 字符 *);
+  当 (argv[i++] != NULL);
 
-  envp = va_arg (args, const char * const *);
+  envp = va_arg (args, 常量 字符 * 常量 *);
   va_end (args);
 
-  return spawnve (mode, path, (char * const *) argv, (char * const *) envp);
+  返回 spawnve (mode, path, (字符 * 常量 *) argv, (字符 * 常量 *) envp);
 }
 
-extern "C" int
-spawnlp (int mode, const char *file, const char *arg0, ...)
+外部 "C" 整数
+spawnlp (整数 mode, 常量 字符 *file, 常量 字符 *arg0, ...)
 {
-  int i;
+  整数 i;
   va_list args;
-  const char *argv[256];
+  常量 字符 *argv[256];
   path_conv buf;
 
   va_start (args, arg0);
   argv[0] = arg0;
   i = 1;
 
-  do
-      argv[i] = va_arg (args, const char *);
-  while (argv[i++] != NULL);
+  做
+      argv[i] = va_arg (args, 常量 字符 *);
+  当 (argv[i++] != NULL);
 
   va_end (args);
 
-  return spawnve (mode | _P_PATH_TYPE_EXEC, find_exec (file, buf),
-		  (char * const *) argv, environ);
+  返回 spawnve (mode | _P_PATH_TYPE_EXEC, find_exec (file, buf),
+		  (字符 * 常量 *) argv, environ);
 }
 
-extern "C" int
-spawnlpe (int mode, const char *file, const char *arg0, ...)
+外部 "C" 整数
+spawnlpe (整数 mode, 常量 字符 *file, 常量 字符 *arg0, ...)
 {
-  int i;
+  整数 i;
   va_list args;
-  const char * const *envp;
-  const char *argv[256];
+  常量 字符 * 常量 *envp;
+  常量 字符 *argv[256];
   path_conv buf;
 
   va_start (args, arg0);
   argv[0] = arg0;
   i = 1;
 
-  do
-    argv[i] = va_arg (args, const char *);
-  while (argv[i++] != NULL);
+  做
+    argv[i] = va_arg (args, 常量 字符 *);
+  当 (argv[i++] != NULL);
 
-  envp = va_arg (args, const char * const *);
+  envp = va_arg (args, 常量 字符 * 常量 *);
   va_end (args);
 
-  return spawnve (mode | _P_PATH_TYPE_EXEC, find_exec (file, buf),
-		  (char * const *) argv, envp);
+  返回 spawnve (mode | _P_PATH_TYPE_EXEC, find_exec (file, buf),
+		  (字符 * 常量 *) argv, envp);
 }
 
-extern "C" int
-spawnv (int mode, const char *path, const char * const *argv)
+外部 "C" 整数
+spawnv (整数 mode, 常量 字符 *path, 常量 字符 * 常量 *argv)
 {
-  return spawnve (mode, path, argv, environ);
+  返回 spawnve (mode, path, argv, environ);
 }
 
-extern "C" int
-spawnvp (int mode, const char *file, const char * const *argv)
+外部 "C" 整数
+spawnvp (整数 mode, 常量 字符 *file, 常量 字符 * 常量 *argv)
 {
   path_conv buf;
-  return spawnve (mode | _P_PATH_TYPE_EXEC,
+  返回 spawnve (mode | _P_PATH_TYPE_EXEC,
 		  find_exec (file, buf, "PATH", FE_NNF) ?: "",
 		  argv, environ);
 }
 
-extern "C" int
-spawnvpe (int mode, const char *file, const char * const *argv,
-	  const char * const *envp)
+外部 "C" 整数
+spawnvpe (整数 mode, 常量 字符 *file, 常量 字符 * 常量 *argv,
+	  常量 字符 * 常量 *envp)
 {
   path_conv buf;
-  return spawnve (mode | _P_PATH_TYPE_EXEC,
+  返回 spawnve (mode | _P_PATH_TYPE_EXEC,
 		  find_exec (file, buf, "PATH", FE_NNF) ?: "",
 		  argv, envp);
 }
 
-int
-av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
-	   int ac_in, const char *const *av_in, bool p_type_exec)
+整数
+av::setup (常量 字符 *prog_arg, path_conv& real_path, 常量 字符 *ext,
+	   整数 ac_in, 常量 字符 *常量 *av_in, 布尔类型 p_type_exec)
 {
-  const char *p;
-  bool exeext = ascii_strcasematch (ext, ".exe");
-  new (this) av (ac_in, av_in);
-  if (!argc)
+  常量 字符 *p;
+  布尔类型 exeext = ascii_strcasematch (ext, ".exe");
+  新建 (这个) av (ac_in, av_in);
+  如果 (!argc)
     {
       set_errno (E2BIG);
-      return -1;
+      返回 -1;
     }
-  if ((exeext && real_path.iscygexec ()) || ascii_strcasematch (ext, ".bat")
+  如果 ((exeext && real_path.iscygexec ()) || ascii_strcasematch (ext, ".bat")
       || (!*ext && ((p = ext - 4) > real_path.get_win32 ())
 	  && (ascii_strcasematch (p, ".bat") || ascii_strcasematch (p, ".cmd")
 	      || ascii_strcasematch (p, ".btm"))))
     /* no extra checks needed */;
-  else
-    while (1)
+  否则
+    当 (1)
       {
-	char *pgm = NULL;
-	char *arg1 = NULL;
-	char *ptr, *buf;
+	字符 *pgm = NULL;
+	字符 *arg1 = NULL;
+	字符 *ptr, *buf;
 	OBJECT_ATTRIBUTES attr;
 	IO_STATUS_BLOCK io;
 	HANDLE h;
@@ -1163,82 +1163,82 @@ av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
 			     FILE_SYNCHRONOUS_IO_NONALERT
 			     | FILE_OPEN_FOR_BACKUP_INTENT
 			     | FILE_NON_DIRECTORY_FILE);
-	if (status == STATUS_IO_REPARSE_TAG_NOT_HANDLED)
+	如果 (status == STATUS_IO_REPARSE_TAG_NOT_HANDLED)
 	  {
 	    /* This is most likely an app execution alias (such as the
 	       Windows Store version of Python, i.e. not a Cygwin program */
-	    real_path.set_cygexec (false);
-	    break;
+	    real_path.set_cygexec (假);
+	    中断;
 	  }
-	if (!NT_SUCCESS (status))
+	如果 (!NT_SUCCESS (status))
 	  {
 	    /* File is not readable?  Doesn't mean it's not executable.
 	       Test for executability and if so, just assume the file is
 	       a cygwin executable and go ahead. */
-	    if (status == STATUS_ACCESS_DENIED && real_path.has_acls ()
-		&& check_file_access (real_path, X_OK, true) == 0)
+	    如果 (status == STATUS_ACCESS_DENIED && real_path.has_acls ()
+		&& check_file_access (real_path, X_OK, 真) == 0)
 	      {
-		real_path.set_cygexec (true);
-		break;
+		real_path.set_cygexec (真);
+		中断;
 	      }
 	    SetLastError (RtlNtStatusToDosError (status));
-	    goto err;
+	    跳转 err;
 	  }
-	if (!GetFileSizeEx (h, &size))
+	如果 (!GetFileSizeEx (h, &size))
 	  {
 	    NtClose (h);
-	    goto err;
+	    跳转 err;
 	  }
-	if (size.QuadPart > (LONGLONG) wincap.allocation_granularity ())
+	如果 (size.QuadPart > (LONGLONG) wincap.allocation_granularity ())
 	  size.LowPart = wincap.allocation_granularity ();
 
 	HANDLE hm = CreateFileMapping (h, &sec_none_nih, PAGE_READONLY,
 				       0, 0, NULL);
 	NtClose (h);
-	if (!hm)
+	如果 (!hm)
 	  {
 	    /* ERROR_FILE_INVALID indicates very likely an empty file. */
-	    if (GetLastError () == ERROR_FILE_INVALID)
+	    如果 (GetLastError () == ERROR_FILE_INVALID)
 	      {
 		debug_printf ("zero length file, treat as script.");
-		goto just_shell;
+		跳转 just_shell;
 	      }
-	    goto err;
+	    跳转 err;
 	  }
 	/* Try to map the first 64K of the image.  That's enough for the local
 	   tests, and it's enough for hook_or_detect_cygwin to compute the IAT
 	   address. */
-	buf = (char *) MapViewOfFile (hm, FILE_MAP_READ, 0, 0, size.LowPart);
-	if (!buf)
+	buf = (字符 *) MapViewOfFile (hm, FILE_MAP_READ, 0, 0, size.LowPart);
+	如果 (!buf)
 	  {
 	    CloseHandle (hm);
-	    goto err;
+	    跳转 err;
 	  }
 
 	{
 	  __try
 	    {
-	      if (buf[0] == 'M' && buf[1] == 'Z')
+	      如果 (buf[0] == 'M' && buf[1] == 'Z')
 		{
 		  WORD subsys;
-		  unsigned off = (unsigned char) buf[0x18] | (((unsigned char) buf[0x19]) << 8);
-		  win16_exe = off < sizeof (IMAGE_DOS_HEADER);
-		  if (!win16_exe)
+		  无符号 off = (无符号 字符) buf[0x18] | (((无符号 字符) buf[0x19]) << 8);
+		  win16_exe = off < 大小 (IMAGE_DOS_HEADER);
+		  如果 (!win16_exe)
 		    real_path.set_cygexec (hook_or_detect_cygwin (buf, NULL,
 								  subsys, hm));
-		  else
-		    real_path.set_cygexec (false);
+		  否则
+		    real_path.set_cygexec (假);
 		  UnmapViewOfFile (buf);
 		  CloseHandle (hm);
-		  break;
+		  中断;
 		}
 	    }
 	  __except (NO_ERROR)
 	    {
 	      UnmapViewOfFile (buf);
 	      CloseHandle (hm);
-	      real_path.set_cygexec (false);
-	      break;
+	      real_path.set_cygexec (假);
+	      中断;
 	    }
 	  __endtry
 	}
@@ -1247,19 +1247,19 @@ av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
 	debug_printf ("%s is possibly a script", real_path.get_win32 ());
 
 	ptr = buf;
-	if (*ptr++ == '#' && *ptr++ == '!')
+	如果 (*ptr++ == '#' && *ptr++ == '!')
 	  {
 	    ptr += strspn (ptr, " \t");
 	    size_t len = strcspn (ptr, "\r\n");
-	    while (ptr[len - 1] == ' ' || ptr[len - 1] == '\t')
+	    当 (ptr[len - 1] == ' ' || ptr[len - 1] == '\t')
 	      len--;
-	    if (len)
+	    如果 (len)
 	      {
-		char *namebuf = (char *) alloca (len + 1);
+		字符 *namebuf = (字符 *) alloca (len + 1);
 		memcpy (namebuf, ptr, len);
 		namebuf[len] = '\0';
-		for (ptr = pgm = namebuf; *ptr; ptr++)
-		  if (!arg1 && (*ptr == ' ' || *ptr == '\t'))
+		循环 (ptr = pgm = namebuf; *ptr; ptr++)
+		  如果 (!arg1 && (*ptr == ' ' || *ptr == '\t'))
 		    {
 		      /* Null terminate the initial command and step over any
 			 additional white space.  If we've hit the end of the
@@ -1267,10 +1267,10 @@ av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
 			 argument. Position the current pointer on the last known
 			 white space. */
 		      *ptr = '\0';
-		      char *newptr = ptr + 1;
+		      字符 *newptr = ptr + 1;
 		      newptr += strspn (newptr, " \t");
-		      if (!*newptr)
-			break;
+		      如果 (!*newptr)
+			中断;
 		      arg1 = newptr;
 		      ptr = newptr - 1;
 		    }
@@ -1280,21 +1280,21 @@ av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
   just_shell:
 	/* Check if script is executable.  Otherwise we start non-executable
 	   scripts successfully, which is incorrect behaviour. */
-	if (real_path.has_acls ()
-	    && check_file_access (real_path, X_OK, true) < 0)
-	  return -1;	/* errno is already set. */
+	如果 (real_path.has_acls ()
+	    && check_file_access (real_path, X_OK, 真) < 0)
+	  返回 -1;	/* errno is already set. */
 
-	if (!pgm)
+	如果 (!pgm)
 	  {
-	    if (!p_type_exec)
+	    如果 (!p_type_exec)
 	      {
 		/* Not called from exec[lv]p.  Don't try to treat as script. */
 		debug_printf ("%s is not a valid executable",
 			      real_path.get_win32 ());
 		set_errno (ENOEXEC);
-		return -1;
+		返回 -1;
 	      }
-	    pgm = (char *) "/bin/sh";
+	    pgm = (字符 *) "/bin/sh";
 	    arg1 = NULL;
 	  }
 
@@ -1306,19 +1306,19 @@ av::setup (const char *prog_arg, path_conv& real_path, const char *ext,
 	 * pgm	interpreter name
 	 * arg1	optional string
 	 */
-	if (arg1)
+	如果 (arg1)
 	  unshift (arg1);
 
 	find_exec (pgm, real_path, "PATH", FE_NADA, &ext);
 	unshift (real_path.get_posix ());
       }
-  if (real_path.iscygexec ())
+  如果 (real_path.iscygexec ())
     dup_all ();
-  return 0;
+  返回 0;
 
 err:
   __seterrno ();
-  return -1;
+  返回 -1;
 }
 
 /* The following __posix_spawn_* functions are called from newlib's posix_spawn
@@ -1329,21 +1329,21 @@ err:
 
 /* Create an inheritable semaphore.  Set it to 0 (== non-signalled), so the
    parent can wait on the semaphore immediately. */
-extern "C" int
-__posix_spawn_sem_create (void **semp)
+外部 "C" 整数
+__posix_spawn_sem_create (空 **semp)
 {
   HANDLE sem;
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
 
-  if (!semp)
-    return EINVAL;
+  如果 (!semp)
+    返回 EINVAL;
   InitializeObjectAttributes (&attr, NULL, OBJ_INHERIT, NULL, NULL);
   status = NtCreateSemaphore (&sem, SEMAPHORE_ALL_ACCESS, &attr, 0, INT_MAX);
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
   *semp = sem;
-  return 0;
+  返回 0;
 }
 
 /* Signal the semaphore.  "error" should be 0 if all went fine and the
@@ -1352,70 +1352,70 @@ __posix_spawn_sem_create (void **semp)
    the error code + 1.  Thus, after WFMO in__posix_spawn_sem_wait_and_close,
    querying the value of the semaphore returns either 0 if all went well,
    or a value > 0 equivalent to the POSIX error code. */
-extern "C" void
-__posix_spawn_sem_release (void *sem, int error)
+外部 "C" 空
+__posix_spawn_sem_release (空 *sem, 整数 error)
 {
   ReleaseSemaphore (sem, error + 1, NULL);
 }
 
 /* Helper to check the semaphore value. */
-static inline int
-__posix_spawn_sem_query (void *sem)
+静态 内联 整数
+__posix_spawn_sem_query (空 *sem)
 {
   SEMAPHORE_BASIC_INFORMATION sbi;
 
-  NtQuerySemaphore (sem, SemaphoreBasicInformation, &sbi, sizeof sbi, NULL);
-  return sbi.CurrentCount;
+  NtQuerySemaphore (sem, SemaphoreBasicInformation, &sbi, 大小 sbi, NULL);
+  返回 sbi.CurrentCount;
 }
 
 /* Called from parent to wait for fork/exec completion.  We're waiting for
    the semaphore as well as the child's process handle, so even if the
    child crashes without signalling the semaphore, we won't wait infinitely. */
-extern "C" int
-__posix_spawn_sem_wait_and_close (void *sem, void *proc)
+外部 "C" 整数
+__posix_spawn_sem_wait_and_close (空 *sem, 空 *proc)
 {
-  int ret = 0;
+  整数 ret = 0;
   HANDLE w4[2] = { sem, proc };
 
-  switch (WaitForMultipleObjects (2, w4, FALSE, INFINITE))
+  开关 (WaitForMultipleObjects (2, w4, FALSE, INFINITE))
     {
-    case WAIT_OBJECT_0:
+    情况 WAIT_OBJECT_0:
       ret = __posix_spawn_sem_query (sem);
-      break;
-    case WAIT_OBJECT_0 + 1:
+      中断;
+    情况 WAIT_OBJECT_0 + 1:
       /* If we return here due to the child process dying, the semaphore is
 	 very likely not signalled.  Check this here and return a valid error
 	 code. */
       ret = __posix_spawn_sem_query (sem);
-      if (ret == 0)
+      如果 (ret == 0)
 	ret = ECHILD;
-      break;
-    default:
+      中断;
+    默认:
       ret = geterrno_from_win_error ();
-      break;
+      中断;
     }
 
   CloseHandle (sem);
-  return ret;
+  返回 ret;
 }
 
 /* Replacement for execve/execvpe, called from forked child in newlib's
    posix_spawn.  The relevant difference is the additional semaphore
    so the worker method (which is not supposed to return on success)
    can signal the semaphore after sync'ing with the exec'd child. */
-extern "C" int
-__posix_spawn_execvpe (const char *path, char * const *argv, char *const *envp,
-		       HANDLE sem, int use_env_path)
+外部 "C" 整数
+__posix_spawn_execvpe (常量 字符 *path, 字符 * 常量 *argv, 字符 *常量 *envp,
+		       HANDLE sem, 整数 use_env_path)
 {
   path_conv buf;
 
-  static char *const empty_env[] = { NULL };
-  if (!envp)
+  静态 字符 *常量 empty_env[] = { NULL };
+  如果 (!envp)
     envp = empty_env;
   ch_spawn.set_sem (sem);
   ch_spawn.worker (use_env_path ? (find_exec (path, buf, "PATH", FE_NNF) ?: "")
 				: path,
 		   argv, envp, _P_OVERLAY);
   __posix_spawn_sem_release (sem, errno);
-  return -1;
+  返回 -1;
 }

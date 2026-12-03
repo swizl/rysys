@@ -34,122 +34,122 @@ details. */
 /*
  * Global variables
  */
-struct sigaction *global_sigs;
+结构体 sigaction *global_sigs;
 
-const char *__sp_fn ;
-int __sp_ln;
+常量 字符 *__sp_fn ;
+整数 __sp_ln;
 
-bool no_thread_exit_protect::flag;
+布尔类型 no_thread_exit_protect::flag;
 
 /* Flag to sig_send that signal goes to current process but no wait is
    required. */
-char NO_COPY myself_nowait_dummy[1] = {'0'};
+字符 NO_COPY myself_nowait_dummy[1] = {'0'};
 
 /* All my children info.  Avoid expensive constructor ops at DLL
    startup.
 
    This class can allocate memory.  But there's no need to free it
    because only one instance of the class is created per process. */
-class child_procs {
-    static const int _NPROCS = 1024;
-    static const int _NPROCS_2 = 4095;
-    int _count;
-    uint8_t _procs[_NPROCS * sizeof (pinfo)] __attribute__ ((__aligned__));
+类 child_procs {
+    静态 常量 整数 _NPROCS = 1024;
+    静态 常量 整数 _NPROCS_2 = 4095;
+    整数 _count;
+    uint8_t _procs[_NPROCS * 大小 (pinfo)] 属性 ((__aligned__));
     pinfo *_procs_2;
-  public:
-    int count () const { return _count; }
-    int add_one () { return ++_count; }
-    int del_one () { return --_count; }
-    int reset () { return _count = 0; }
-    pinfo &operator[] (int idx)
+  公开:
+    整数 count () 常量 { 返回 _count; }
+    整数 add_one () { 返回 ++_count; }
+    整数 del_one () { 返回 --_count; }
+    整数 reset () { 返回 _count = 0; }
+    pinfo &运算符[] (整数 idx)
     {
-      if (idx >= _NPROCS)
+      如果 (idx >= _NPROCS)
 	{
-	  if (!_procs_2)
+	  如果 (!_procs_2)
 	    {
 	      /* Use HeapAlloc to avoid propagating this memory area
 		 to the child processes. */
 	      _procs_2 = (pinfo *) HeapAlloc (GetProcessHeap (),
 					      HEAP_GENERATE_EXCEPTIONS
 					      | HEAP_ZERO_MEMORY,
-					      (_NPROCS_2 + 1) * sizeof (pinfo));
+					      (_NPROCS_2 + 1) * 大小 (pinfo));
 	    }
-	  return _procs_2[idx - _NPROCS];
+	  返回 _procs_2[idx - _NPROCS];
 	}
-      return ((pinfo *) _procs)[idx];
+      返回 ((pinfo *) _procs)[idx];
     }
-    int max_child_procs () const { return _NPROCS + _NPROCS_2; }
+    整数 max_child_procs () 常量 { 返回 _NPROCS + _NPROCS_2; }
 };
-static NO_COPY child_procs chld_procs;
+静态 NO_COPY child_procs chld_procs;
 
 /* Start of queue for waiting threads. */
-static NO_COPY waitq waitq_head;
+静态 NO_COPY waitq waitq_head;
 
 /* Controls access to subproc stuff. */
-static NO_COPY muto sync_proc_subproc;
+静态 NO_COPY muto sync_proc_subproc;
 
 _cygtls NO_COPY *_sig_tls;
 
-static NO_COPY HANDLE my_sendsig;
-static NO_COPY HANDLE my_readsig;
+静态 NO_COPY HANDLE my_sendsig;
+静态 NO_COPY HANDLE my_readsig;
 
 /* Used in select if a signalfd is part of the read descriptor set */
 HANDLE NO_COPY my_pendingsigs_evt;
 
 /* Used by sig_send() with __SIGFLUSHFAST */
-static NO_COPY HANDLE sigflush_evt;
-static NO_COPY HANDLE sigflush_done_evt;
+静态 NO_COPY HANDLE sigflush_evt;
+静态 NO_COPY HANDLE sigflush_done_evt;
 
 /* Function declarations */
-static int checkstate (waitq *);
-static __inline__ bool get_proc_lock (DWORD, DWORD);
-static int remove_proc (int);
-static bool stopped_or_terminated (waitq *, _pinfo *);
-static void wait_sig (VOID *arg);
+静态 整数 checkstate (waitq *);
+静态 __inline__ 布尔类型 get_proc_lock (DWORD, DWORD);
+静态 整数 remove_proc (整数);
+静态 布尔类型 stopped_or_terminated (waitq *, _pinfo *);
+静态 空 wait_sig (VOID *arg);
 
 /* wait_sig bookkeeping */
 
-class pending_signals
+类 pending_signals
 {
   sigpacket sigs[SIGQUEUE_MAX];
   sigpacket start;
-  int queue_left;
+  整数 queue_left;
   SRWLOCK queue_lock;
-  bool retry;
-  void lock () { AcquireSRWLockExclusive (&queue_lock); }
-  void unlock () { ReleaseSRWLockExclusive (&queue_lock); }
+  布尔类型 retry;
+  空 lock () { AcquireSRWLockExclusive (&queue_lock); }
+  空 unlock () { ReleaseSRWLockExclusive (&queue_lock); }
 
-public:
+公开:
   pending_signals (): queue_left (SIGQUEUE_MAX), queue_lock (SRWLOCK_INIT) {}
-  void add (sigpacket&);
-  bool pending () {retry = !!start.next; return retry;}
-  void clear (int sig, bool need_lock);
-  void clear (_cygtls *tls);
-  friend void sig_dispatch_pending (bool);
-  friend void wait_sig (VOID *arg);
-  friend sigset_t sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls);
+  空 add (sigpacket&);
+  布尔类型 pending () {retry = !!start.next; 返回 retry;}
+  空 clear (整数 sig, 布尔类型 need_lock);
+  空 clear (_cygtls *tls);
+  友元 空 sig_dispatch_pending (布尔类型);
+  友元 空 wait_sig (VOID *arg);
+  友元 sigset_t sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls);
 };
 
-static NO_COPY pending_signals sigq;
+静态 NO_COPY pending_signals sigq;
 
 /* Functions */
-void
+空
 sigalloc ()
 {
   cygheap->sigs = global_sigs =
-    (struct sigaction *) ccalloc_abort (HEAP_SIGS, _NSIG, sizeof (struct sigaction));
+    (结构体 sigaction *) ccalloc_abort (HEAP_SIGS, _NSIG, 大小 (结构体 sigaction));
   global_sigs[SIGSTOP].sa_flags = SA_RESTART | SA_NODEFER;
 }
 
-void
+空
 signal_fixup_after_exec ()
 {
   global_sigs = cygheap->sigs;
   /* Set up child's signal handlers */
-  for (int i = 0; i < _NSIG; i++)
+  循环 (整数 i = 0; i < _NSIG; i++)
     {
       global_sigs[i].sa_mask = 0;
-      if (global_sigs[i].sa_handler != SIG_IGN)
+      如果 (global_sigs[i].sa_handler != SIG_IGN)
 	{
 	  global_sigs[i].sa_handler = SIG_DFL;
 	  global_sigs[i].sa_flags &= ~ SA_SIGINFO;
@@ -162,68 +162,68 @@ signal_fixup_after_exec ()
  * Attempt to handle case where process is exiting as we try to grab
  * the mutex.
  */
-static bool
+静态 布尔类型
 get_proc_lock (DWORD what, DWORD val)
 {
-  if (!cygwin_finished_initializing)
-    return true;
-  static NO_COPY int lastwhat = -1;
-  if (!sync_proc_subproc)
+  如果 (!cygwin_finished_initializing)
+    返回 真;
+  静态 NO_COPY 整数 lastwhat = -1;
+  如果 (!sync_proc_subproc)
     {
       sigproc_printf ("sync_proc_subproc is NULL");
-      return false;
+      返回 假;
     }
-  if (sync_proc_subproc.acquire (WPSP))
+  如果 (sync_proc_subproc.acquire (WPSP))
     {
       lastwhat = what;
-      return true;
+      返回 真;
     }
   system_printf ("Couldn't acquire %s for(%d,%d), last %d, %E",
 		 sync_proc_subproc.name, what, val, lastwhat);
-  return false;
+  返回 假;
 }
 
-static bool
+静态 布尔类型
 proc_can_be_signalled (_pinfo *p)
 {
-  if (!(p->exitcode & EXITCODE_SET))
+  如果 (!(p->exitcode & EXITCODE_SET))
     {
-      if (ISSTATE (p, PID_INITIALIZING) ||
+      如果 (ISSTATE (p, PID_INITIALIZING) ||
 	  (((p)->process_state & (PID_ACTIVE | PID_IN_USE)) ==
 	   (PID_ACTIVE | PID_IN_USE)))
-	return true;
+	返回 真;
     }
 
   set_errno (ESRCH);
-  return false;
+  返回 假;
 }
 
-bool
+布尔类型
 pid_exists (pid_t pid)
 {
   pinfo p (pid);
-  return p && p->exists ();
+  返回 p && p->exists ();
 }
 
 /* Return true if this is one of our children, false otherwise.  */
-static inline bool
-mychild (int pid)
+静态 内联 布尔类型
+mychild (整数 pid)
 {
-  for (int i = 0; i < chld_procs.count (); i++)
-    if (chld_procs[i]->pid == pid)
-      return true;
-  return false;
+  循环 (整数 i = 0; i < chld_procs.count (); i++)
+    如果 (chld_procs[i]->pid == pid)
+      返回 真;
+  返回 假;
 }
 
 /* Handle all subprocess requests
  */
-int
+整数
 proc_subproc (DWORD what, uintptr_t val)
 {
-  int slot;
-  int rc = 1;
-  int potential_match;
-  int clearing;
+  整数 slot;
+  整数 rc = 1;
+  整数 potential_match;
+  整数 clearing;
   waitq *w;
 
 #define wval	 ((waitq *) val)
@@ -231,62 +231,62 @@ proc_subproc (DWORD what, uintptr_t val)
 
   sigproc_printf ("args: %x, %d", what, val);
 
-  if (!get_proc_lock (what, val))	// Serialize access to this function
+  如果 (!get_proc_lock (what, val))	// Serialize access to this function
     {
       system_printf ("couldn't get proc lock. what %d, val %d", what, val);
-      goto out1;
+      跳转 out1;
     }
 
-  switch (what)
+  开关 (what)
     {
     /* Add a new subprocess to the children arrays.
      * (usually called from the main thread)
      */
-    case PROC_ADD_CHILD:
+    情况 PROC_ADD_CHILD:
       /* Filled up process table? */
-      if (chld_procs.count () >= chld_procs.max_child_procs ())
+      如果 (chld_procs.count () >= chld_procs.max_child_procs ())
 	{
 	  sigproc_printf ("proc table overflow: hit %d processes, pid %d\n",
 			  chld_procs.count (), vchild->pid);
 	  rc = 0;
 	  set_errno (EAGAIN);
-	  break;
+	  中断;
 	}
 
-      if (vchild != myself)
+      如果 (vchild != myself)
 	{
 	  vchild->uid = myself->uid;
 	  vchild->gid = myself->gid;
 	  vchild->pgid = myself->pgid;
 	  vchild->sid = myself->sid;
 	  vchild->ctty = myself->ctty;
-	  vchild->cygstarted = true;
+	  vchild->cygstarted = 真;
 	  InterlockedOr ((LONG *)&vchild->process_state, PID_INITIALIZING);
 	  vchild->ppid = myself->pid;	/* always set last */
 	}
-      break;
+      中断;
 
-    case PROC_ATTACH_CHILD:
+    情况 PROC_ATTACH_CHILD:
       slot = chld_procs.count ();
       chld_procs[slot] = vchild;
       rc = chld_procs[slot].wait ();
-      if (rc)
+      如果 (rc)
 	{
 	  sigproc_printf ("added pid %d to proc table, slot %d", vchild->pid,
 			  slot);
 	  chld_procs.add_one ();
 	}
-      break;
+      中断;
 
     /* Handle a wait4() operation.  Allocates an event for the calling
      * thread which is signaled when the appropriate pid exits or stops.
      * (usually called from the main thread)
      */
-    case PROC_WAIT:
+    情况 PROC_WAIT:
       wval->ev = NULL;		// Don't know event flag yet
 
-      if (wval->pid != -1 && wval->pid && !mychild (wval->pid))
-	goto out;		// invalid pid.  flag no such child
+      如果 (wval->pid != -1 && wval->pid && !mychild (wval->pid))
+	跳转 out;		// invalid pid.  flag no such child
 
       wval->status = 0;		// Don't know status yet
       sigproc_printf ("wval->pid %d, wval->options %d", wval->pid, wval->options);
@@ -294,7 +294,7 @@ proc_subproc (DWORD what, uintptr_t val)
       /* If the first time for this thread, create a new event, otherwise
        * reset the event.
        */
-      if ((wval->ev = wval->thread_ev) == NULL)
+      如果 ((wval->ev = wval->thread_ev) == NULL)
 	{
 	  wval->ev = wval->thread_ev = CreateEvent (&sec_none_nih, TRUE, FALSE,
 						    NULL);
@@ -305,26 +305,26 @@ proc_subproc (DWORD what, uintptr_t val)
       w = waitq_head.next;
       waitq_head.next = wval;	/* Add at the beginning. */
       wval->next = w;		/* Link in rest of the list. */
-      clearing = false;
-      goto scan_wait;
+      clearing = 假;
+      跳转 scan_wait;
 
-    case PROC_EXEC_CLEANUP:
+    情况 PROC_EXEC_CLEANUP:
       /* Cleanup backwards to eliminate redundant copying of chld_procs
 	 array members inside remove_proc. */
-      while (chld_procs.count ())
+      当 (chld_procs.count ())
 	remove_proc (chld_procs.count () - 1);
-      for (w = &waitq_head; w->next != NULL; w = w->next)
+      循环 (w = &waitq_head; w->next != NULL; w = w->next)
 	CloseHandle (w->next->ev);
-      break;
+      中断;
 
     /* Clear all waiting threads.  Called from exceptions.cc prior to
        the main thread's dispatch to a signal handler function.
        (called from wait_sig thread) */
-    case PROC_CLEARWAIT:
+    情况 PROC_CLEARWAIT:
       /* Clear all "wait"ing threads. */
-      if (val)
+      如果 (val)
 	sigproc_printf ("clear waiting threads");
-      else
+      否则
 	sigproc_printf ("looking for processes to reap, count %d",
 			chld_procs.count ());
       clearing = val;
@@ -332,67 +332,67 @@ proc_subproc (DWORD what, uintptr_t val)
     scan_wait:
       /* Scan the linked list of wait()ing threads.  If a wait's parameters
 	 match this pid, then activate it.  */
-      for (w = &waitq_head; w->next != NULL; w = w->next)
+      循环 (w = &waitq_head; w->next != NULL; w = w->next)
 	{
-	  if ((potential_match = checkstate (w)) > 0)
+	  如果 ((potential_match = checkstate (w)) > 0)
 	    sigproc_printf ("released waiting thread");
-	  else if (!clearing && !(w->next->options & WNOHANG) && potential_match < 0)
+	  否则 如果 (!clearing && !(w->next->options & WNOHANG) && potential_match < 0)
 	    sigproc_printf ("only found non-terminated children");
-	  else if (potential_match <= 0)		// nothing matched
+	  否则 如果 (potential_match <= 0)		// nothing matched
 	    {
 	      sigproc_printf ("waiting thread found no children");
 	      HANDLE oldw = w->next->ev;
 	      w->next->pid = 0;
-	      if (clearing)
+	      如果 (clearing)
 		w->next->status = -1;		/* flag that a signal was received */
-	      else if (!potential_match || !(w->next->options & WNOHANG))
+	      否则 如果 (!potential_match || !(w->next->options & WNOHANG))
 		w->next->ev = NULL;
-	      if (!SetEvent (oldw))
+	      如果 (!SetEvent (oldw))
 		system_printf ("couldn't wake up wait event %p, %E", oldw);
 	      w->next = w->next->next;
 	    }
-	  if (w->next == NULL)
-	    break;
+	  如果 (w->next == NULL)
+	    中断;
 	}
 
-      if (!clearing)
+      如果 (!clearing)
 	sigproc_printf ("finished processing terminated/stopped child");
-      else
+      否则
 	{
 	  waitq_head.next = NULL;
 	  sigproc_printf ("finished clearing");
 	}
 
-      if (global_sigs[SIGCHLD].sa_handler == (void *) SIG_IGN)
-	for (int i = 0; i < chld_procs.count (); i += remove_proc (i))
-	  continue;
+      如果 (global_sigs[SIGCHLD].sa_handler == (空 *) SIG_IGN)
+	循环 (整数 i = 0; i < chld_procs.count (); i += remove_proc (i))
+	  继续;
   }
 
 out:
   sync_proc_subproc.release ();	// Release the lock
 out1:
   sigproc_printf ("returning %d", rc);
-  return rc;
+  返回 rc;
 #undef wval
 #undef vchild
 }
 
 // FIXME: This is inelegant
-void
+空
 _cygtls::remove_wq (DWORD wait)
 {
-  if (wq.thread_ev)
+  如果 (wq.thread_ev)
     {
-      if (exit_state < ES_FINAL && waitq_head.next && sync_proc_subproc
+      如果 (exit_state < ES_FINAL && waitq_head.next && sync_proc_subproc
 	  && sync_proc_subproc.acquire (wait))
 	{
 	  ForceCloseHandle1 (wq.thread_ev, wq_ev);
 	  wq.thread_ev = NULL;
-	  for (waitq *w = &waitq_head; w->next != NULL; w = w->next)
-	    if (w->next == &wq)
+	  循环 (waitq *w = &waitq_head; w->next != NULL; w = w->next)
+	    如果 (w->next == &wq)
 	      {
 		w->next = wq.next;
-		break;
+		中断;
 	      }
 	  sync_proc_subproc.release ();
 	}
@@ -405,31 +405,31 @@ _cygtls::remove_wq (DWORD wait)
    Also called by spawn_guts to disassociate any subprocesses from this
    process.  Subprocesses will then know to clean up after themselves and
    will not become chld_procs.  */
-void
+空
 proc_terminate ()
 {
   sigproc_printf ("child_procs count %d", chld_procs.count ());
-  if (chld_procs.count ())
+  如果 (chld_procs.count ())
     {
       sync_proc_subproc.acquire (WPSP);
 
       proc_subproc (PROC_CLEARWAIT, 1);
 
       /* Clean out proc processes from the pid list. */
-      for (int i = 0; i < chld_procs.count (); i++)
+      循环 (整数 i = 0; i < chld_procs.count (); i++)
 	{
 	  /* If we've execed then the execed process will handle setting ppid
 	     to 1 iff it is a Cygwin process.  */
-	  if (!have_execed || !have_execed_cygwin)
+	  如果 (!have_execed || !have_execed_cygwin)
 	    chld_procs[i]->ppid = 1;
-	  if (chld_procs[i].wait_thread)
+	  如果 (chld_procs[i].wait_thread)
 	    chld_procs[i].wait_thread->terminate_thread ();
 	  /* Release memory associated with this process unless it is 'myself'.
 	     'myself' is only in the chld_procs table when we've execed.  We
 	     reach here when the next process has finished initializing but we
 	     still can't free the memory used by 'myself' since it is used
 	     later on during cygwin tear down.  */
-	  if (chld_procs[i] != myself)
+	  如果 (chld_procs[i] != myself)
 	    chld_procs[i].release ();
 	}
       chld_procs.reset ();
@@ -439,51 +439,51 @@ proc_terminate ()
 }
 
 /* Clear pending signal */
-void
-sig_clear (int sig, bool need_lock)
+空
+sig_clear (整数 sig, 布尔类型 need_lock)
 {
   sigq.clear (sig, need_lock);
 }
 
 /* Clear pending signals of specific si_signo.
    Called from sigpacket::process(). */
-void
-pending_signals::clear (int sig, bool need_lock)
+空
+pending_signals::clear (整数 sig, 布尔类型 need_lock)
 {
   sigpacket *q = &start;
 
-  if (!sig)
-    return;
+  如果 (!sig)
+    返回;
 
-  if (need_lock)
+  如果 (need_lock)
     lock ();
-  while ((q = q->next))
-    if (q->si.si_signo == sig)
+  当 ((q = q->next))
+    如果 (q->si.si_signo == sig)
       {
 	q->si.si_signo = 0;
 	q->prev->next = q->next;
-	if (q->next)
+	如果 (q->next)
 	  q->next->prev = q->prev;
 	queue_left++;
       }
-  if (need_lock)
+  如果 (need_lock)
     unlock ();
 }
 
 /* Clear pending signals of specific thread.  Called under TLS lock from
    _cygtls::remove_pending_sigs. */
-void
+空
 pending_signals::clear (_cygtls *tls)
 {
   sigpacket *q = &start;
 
   lock ();
-  while ((q = q->next))
-    if (q->sigtls == tls)
+  当 ((q = q->next))
+    如果 (q->sigtls == tls)
       {
 	q->si.si_signo = 0;
 	q->prev->next = q->next;
-	if (q->next)
+	如果 (q->next)
 	  q->next->prev = q->prev;
 	queue_left++;
       }
@@ -491,44 +491,44 @@ pending_signals::clear (_cygtls *tls)
 }
 
 /* Clear pending signals of specific thread.  Called from _cygtls::remove */
-void
+空
 _cygtls::remove_pending_sigs ()
 {
-  sigq.clear (this);
+  sigq.clear (这个);
 }
 
-extern "C" int
+外部 "C" 整数
 sigpending (sigset_t *mask)
 {
   sigset_t outset = sig_send (myself, __SIGPENDING, &_my_tls);
-  if (outset == SIG_BAD_MASK)
-    return -1;
+  如果 (outset == SIG_BAD_MASK)
+    返回 -1;
   *mask = outset;
-  return 0;
+  返回 0;
 }
 
 /* Force the wait_sig thread to wake up and scan for pending signals */
-void
-sig_dispatch_pending (bool fast)
+空
+sig_dispatch_pending (布尔类型 fast)
 {
   /* Non-atomically test for any signals pending and wake up wait_sig if any are
      found.  It's ok if there's a race here since the next call to this function
      should catch it.  */
-  if (sigq.pending () && &_my_tls != _sig_tls)
+  如果 (sigq.pending () && &_my_tls != _sig_tls)
     sig_send (myself, fast ? __SIGFLUSHFAST : __SIGFLUSH);
 }
 
 /* Signal thread initialization.  Called from dll_crt0_1.
    This routine starts the signal handling thread.  */
-void
+空
 sigproc_init ()
 {
-  char char_sa_buf[1024];
+  字符 char_sa_buf[1024];
   PSECURITY_ATTRIBUTES sa = sec_user_nih ((PSECURITY_ATTRIBUTES) char_sa_buf, cygheap->user.sid());
   DWORD err = fhandler_pipe::create (sa, &my_readsig, &my_sendsig,
-				     PIPE_DEPTH * sizeof (sigpacket), "sigwait",
+				     PIPE_DEPTH * 大小 (sigpacket), "sigwait",
 				     PIPE_ADD_PID);
-  if (err)
+  如果 (err)
     {
       SetLastError (err);
       api_fatal ("couldn't create signal pipe, %E");
@@ -538,23 +538,23 @@ sigproc_init ()
   my_pendingsigs_evt = CreateEvent (NULL, TRUE, FALSE, NULL);
   sigflush_evt = CreateEvent (NULL, FALSE, FALSE, NULL);
   sigflush_done_evt = CreateEvent (NULL, FALSE, FALSE, NULL);
-  if (!my_pendingsigs_evt)
+  如果 (!my_pendingsigs_evt)
     api_fatal ("couldn't create pending signal event, %E");
 
   /* sync_proc_subproc is used by proc_subproc.  It serializes
      access to the children and proc arrays.  */
   sync_proc_subproc.init ("sync_proc_subproc");
-  new cygthread ((LPVOID_THREAD_START_ROUTINE) wait_sig, cygself, "sig");
+  新建 cygthread ((LPVOID_THREAD_START_ROUTINE) wait_sig, cygself, "sig");
 }
 
 /* Exit the current thread very carefully.
    See cgf-000017 in DevNotes for more details on why this is
    necessary.  */
-void
+空
 exit_thread (DWORD res)
 {
 # undef ExitThread
-  if (no_thread_exit_protect ())
+  如果 (no_thread_exit_protect ())
     ExitThread (res);
   sigfillset (&_my_tls.sigmask);	/* No signals wanted */
 
@@ -567,7 +567,7 @@ exit_thread (DWORD res)
 #if 0
   lock_process for_now;			/* May block indefinitely when exiting. */
   HANDLE h;
-  if (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
+  如果 (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
                         GetCurrentProcess (), &h,
                         0, FALSE, DUPLICATE_SAME_ACCESS))
     {
@@ -588,12 +588,12 @@ exit_thread (DWORD res)
 }
 
 sigset_t
-sig_send (_pinfo *p, int sig, _cygtls *tls)
+sig_send (_pinfo *p, 整数 sig, _cygtls *tls)
 {
   siginfo_t si = {};
   si.si_signo = sig;
   si.si_code = SI_KERNEL;
-  return sig_send (p, si, tls);
+  返回 sig_send (p, si, tls);
 }
 
 /* Send a signal to another process by raising its signal semaphore.
@@ -603,29 +603,29 @@ sig_send (_pinfo *p, int sig, _cygtls *tls)
 sigset_t
 sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
 {
-  int rc = 1;
-  bool its_me;
+  整数 rc = 1;
+  布尔类型 its_me;
   HANDLE sendsig;
   HANDLE mtx;
   sigpacket pack;
-  bool communing = si.si_signo == __SIGCOMMUNE;
+  布尔类型 communing = si.si_signo == __SIGCOMMUNE;
 
   pack.wakeup = NULL;
-  bool wait_for_completion = false;
-  if (!(its_me = p == NULL || p == myself || p == myself_nowait))
+  布尔类型 wait_for_completion = 假;
+  如果 (!(its_me = p == NULL || p == myself || p == myself_nowait))
     {
       /* It is possible that the process is not yet ready to receive messages
        * or that it has exited.  Detect this.
        */
-      if (!proc_can_be_signalled (p))	/* Is the process accepting messages? */
+      如果 (!proc_can_be_signalled (p))	/* Is the process accepting messages? */
 	{
 	  sigproc_printf ("invalid pid %d(%x), signal %d",
 			  p->pid, p->process_state, si.si_signo);
-	  goto out;
+	  跳转 out;
 	}
-      wait_for_completion = false;
+      wait_for_completion = 假;
     }
-  else
+  否则
     {
       wait_for_completion = p != myself_nowait;
       p = myself;
@@ -634,58 +634,58 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
   /* If myself is the stub process, send signal to the child process
      rather than myself. The fact that myself->dwProcessId is not equal
      to the current process id indicates myself is the stub process. */
-  if (its_me && myself->dwProcessId != GetCurrentProcessId ())
+  如果 (its_me && myself->dwProcessId != GetCurrentProcessId ())
     {
-      wait_for_completion = false;
-      its_me = false;
+      wait_for_completion = 假;
+      its_me = 假;
     }
 
-  if (its_me)
+  如果 (its_me)
     sendsig = my_sendsig;
-  else
+  否则
     {
       HANDLE dupsig;
       DWORD dwProcessId;
-      if (!ISSTATE (p, PID_NOTCYGWIN))
+      如果 (!ISSTATE (p, PID_NOTCYGWIN))
 	{
 	  DWORD t0 = GetTickCount ();
-	  while (GetTickCount () - t0 < 100 && !p->sendsig)
+	  当 (GetTickCount () - t0 < 100 && !p->sendsig)
 	    yield ();
 	}
-      if (p->sendsig)
+      如果 (p->sendsig)
 	{
 	  dupsig = p->sendsig;
 	  dwProcessId = p->dwProcessId;
 	}
-      else
+      否则
 	{
 	  dupsig = p->exec_sendsig;
 	  dwProcessId = p->exec_dwProcessId;
 	}
-      if (!dupsig)
+      如果 (!dupsig)
 	{
 	  set_errno (EAGAIN);
 	  sigproc_printf ("sendsig handle never materialized");
-	  goto out;
+	  跳转 out;
 	}
-      HANDLE hp = OpenProcess (PROCESS_DUP_HANDLE, false, dwProcessId);
-      if (!hp)
+      HANDLE hp = OpenProcess (PROCESS_DUP_HANDLE, 假, dwProcessId);
+      如果 (!hp)
 	{
 	  __seterrno ();
 	  sigproc_printf ("OpenProcess failed, %E");
-	  goto out;
+	  跳转 out;
 	}
       VerifyHandle (hp);
-      if (!DuplicateHandle (hp, dupsig, GetCurrentProcess (), &sendsig, 0,
-			    false, DUPLICATE_SAME_ACCESS) || !sendsig)
+      如果 (!DuplicateHandle (hp, dupsig, GetCurrentProcess (), &sendsig, 0,
+			    假, DUPLICATE_SAME_ACCESS) || !sendsig)
 	{
 	  __seterrno ();
 	  sigproc_printf ("DuplicateHandle failed, %E");
 	  CloseHandle (hp);
-	  goto out;
+	  跳转 out;
 	}
       VerifyHandle (sendsig);
-      if (!communing)
+      如果 (!communing)
 	{
 	  CloseHandle (hp);
 	  DWORD flag = PIPE_NOWAIT;
@@ -696,24 +696,24 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
 	  BOOL res = SetNamedPipeHandleState (sendsig, &flag, NULL, NULL);
 	  sigproc_printf ("%d = SetNamedPipeHandleState (%y, PIPE_NOWAIT, NULL, NULL)", res, sendsig);
 	}
-      else
+      否则
 	{
 	  si._si_commune._si_process_handle = hp;
 
 	  HANDLE& tome = si._si_commune._si_write_handle;
 	  HANDLE& fromthem = si._si_commune._si_read_handle;
-	  if (!CreatePipeOverlapped (&fromthem, &tome, &sec_all_nih))
+	  如果 (!CreatePipeOverlapped (&fromthem, &tome, &sec_all_nih))
 	    {
 	      sigproc_printf ("CreatePipe for __SIGCOMMUNE failed, %E");
 	      __seterrno ();
-	      goto out;
+	      跳转 out;
 	    }
-	  if (!DuplicateHandle (GetCurrentProcess (), tome, hp, &tome, 0, false,
+	  如果 (!DuplicateHandle (GetCurrentProcess (), tome, hp, &tome, 0, 假,
 				DUPLICATE_SAME_ACCESS | DUPLICATE_CLOSE_SOURCE))
 	    {
 	      sigproc_printf ("DuplicateHandle for __SIGCOMMUNE failed, %E");
 	      __seterrno ();
-	      goto out;
+	      跳转 out;
 	    }
 	}
     }
@@ -722,56 +722,56 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
 		  si.si_signo, its_me);
 
   sigset_t pending;
-  if (!its_me)
+  如果 (!its_me)
     pack.mask = NULL;
-  else if (si.si_signo == __SIGPENDING || si.si_signo == __SIGPENDINGALL)
+  否则 如果 (si.si_signo == __SIGPENDING || si.si_signo == __SIGPENDINGALL)
     pack.mask = &pending;
-  else if (si.si_signo == __SIGFLUSH || si.si_signo > 0)
+  否则 如果 (si.si_signo == __SIGFLUSH || si.si_signo > 0)
     {
       threadlist_t *tl_entry = cygheap->find_tls (tls ? tls : _main_tls);
       pack.mask = tls ? &tls->sigmask : &_main_tls->sigmask;
       cygheap->unlock_tls (tl_entry);
     }
-  else
+  否则
     pack.mask = NULL;
 
   pack.si = si;
-  if (!pack.si.si_pid)
+  如果 (!pack.si.si_pid)
     pack.si.si_pid = myself->pid;
-  if (!pack.si.si_uid)
+  如果 (!pack.si.si_uid)
     pack.si.si_uid = myself->uid;
   pack.pid = myself->pid;
   pack.sigtls = tls;
-  if (wait_for_completion)
+  如果 (wait_for_completion)
     {
       pack.wakeup = CreateEvent (&sec_none_nih, FALSE, FALSE, NULL);
       sigproc_printf ("wakeup %p", pack.wakeup);
       ProtectHandle (pack.wakeup);
     }
 
-  char *leader;
+  字符 *leader;
   size_t packsize;
-  if (!communing || !(si._si_commune._si_code & PICOM_EXTRASTR))
+  如果 (!communing || !(si._si_commune._si_code & PICOM_EXTRASTR))
     {
-      leader = (char *) &pack;
-      packsize = sizeof (pack);
+      leader = (字符 *) &pack;
+      packsize = 大小 (pack);
     }
-  else
+  否则
     {
       size_t n = strlen (si._si_commune._si_str);
-      packsize = sizeof (pack) + sizeof (n) + n;
-      char *p = leader = (char *) alloca (packsize);
-      memcpy (p, &pack, sizeof (pack)); p += sizeof (pack);
-      memcpy (p, &n, sizeof (n)); p += sizeof (n);
+      packsize = 大小 (pack) + 大小 (n) + n;
+      字符 *p = leader = (字符 *) alloca (packsize);
+      memcpy (p, &pack, 大小 (pack)); p += 大小 (pack);
+      memcpy (p, &n, 大小 (n)); p += 大小 (n);
       memcpy (p, si._si_commune._si_str, n); p += n;
     }
 
-  char mtx_name[MAX_PATH];
+  字符 mtx_name[MAX_PATH];
   shared_name (mtx_name, "sig_send", p->pid);
   mtx = CreateMutex (&sec_none_nih, FALSE, mtx_name);
   WaitForSingleObject (mtx, INFINITE);
 
-  if (its_me && (si.si_signo == __SIGFLUSHFAST || si.si_signo == __SIGFLUSH))
+  如果 (its_me && (si.si_signo == __SIGFLUSHFAST || si.si_signo == __SIGFLUSH))
     {
       /* Currently, __SIGFLUSH is automatically processed in wait_sig() by
 	 itself if pending signals exist. Therefore, sending __SIGFLUSH* is
@@ -781,12 +781,12 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
       IO_STATUS_BLOCK io;
       FILE_PIPE_LOCAL_INFORMATION fpli;
       fpli.WriteQuotaAvailable = 0;
-      NtQueryInformationFile (my_sendsig, &io, &fpli, sizeof (fpli),
+      NtQueryInformationFile (my_sendsig, &io, &fpli, 大小 (fpli),
 			      FilePipeLocalInformation);
-      int pkts_in_pipe =
-	PIPE_DEPTH - fpli.WriteQuotaAvailable / sizeof (sigpacket);
-      if (sigq.queue_left < pkts_in_pipe + 2
-	  || fpli.WriteQuotaAvailable < sizeof (sigpacket))
+      整数 pkts_in_pipe =
+	PIPE_DEPTH - fpli.WriteQuotaAvailable / 大小 (sigpacket);
+      如果 (sigq.queue_left < pkts_in_pipe + 2
+	  || fpli.WriteQuotaAvailable < 大小 (sigpacket))
 	{
 	  ReleaseMutex (mtx);
 	  CloseHandle (mtx);
@@ -794,7 +794,7 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
 	  SetEvent (sigflush_evt);
 	  WaitForSingleObject (sigflush_done_evt, INFINITE);
 	  rc = 0;
-	  goto out;
+	  跳转 out;
 	}
     }
 
@@ -802,11 +802,11 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
   BOOL res;
   /* Try multiple times to send if packsize != nb since that probably
      means that the pipe buffer is full.  */
-  for (int i = 0; i < 100; i++)
+  循环 (整数 i = 0; i < 100; i++)
     {
       res = WriteFile (sendsig, leader, packsize, &nb, NULL);
-      if (!res || packsize == nb)
-	break;
+      如果 (!res || packsize == nb)
+	中断;
       ReleaseMutex (mtx);
       Sleep (10);
       WaitForSingleObject (mtx, INFINITE);
@@ -815,23 +815,23 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
   ReleaseMutex (mtx);
   CloseHandle (mtx);
 
-  if (!res)
+  如果 (!res)
     {
       /* Couldn't send to the pipe.  This probably means that the
 	 process is exiting.  */
-      if (!its_me)
+      如果 (!its_me)
 	{
 	  sigproc_printf ("WriteFile for pipe %p failed, %E", sendsig);
 	  ForceCloseHandle (sendsig);
 	}
-      else if (!p->exec_sendsig && !exit_state)
+      否则 如果 (!p->exec_sendsig && !exit_state)
 	system_printf ("error sending signal %d, pid %u, pipe handle %p, nb %u, packsize %u, %E",
 		       si.si_signo, p->pid, sendsig, nb, packsize);
-      if (GetLastError () == ERROR_BROKEN_PIPE)
+      如果 (GetLastError () == ERROR_BROKEN_PIPE)
 	set_errno (ESRCH);
-      else
+      否则
 	__seterrno ();
-      goto out;
+      跳转 out;
     }
 
 
@@ -841,70 +841,70 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
      If it was a signal to this process, wait for a dispatched signal.
      Otherwise just wait for the wait_sig to signal that it has finished
      processing the signal.  */
-  if (wait_for_completion)
+  如果 (wait_for_completion)
     {
       sigproc_printf ("Waiting for pack.wakeup %p", pack.wakeup);
       rc = WaitForSingleObject (pack.wakeup, WSSC);
       ForceCloseHandle (pack.wakeup);
     }
-  else
+  否则
     {
       rc = WAIT_OBJECT_0;
       sigproc_printf ("Not waiting for sigcomplete.  its_me %d signal %d",
 		      its_me, si.si_signo);
-      if (!its_me)
+      如果 (!its_me)
 	ForceCloseHandle (sendsig);
     }
 
   pack.wakeup = NULL;
-  if (rc == WAIT_OBJECT_0)
+  如果 (rc == WAIT_OBJECT_0)
     rc = 0;		// Successful exit
-  else
+  否则
     {
       set_errno (ENOSYS);
       rc = -1;
     }
 
 out:
-  if (communing && rc)
+  如果 (communing && rc)
     {
-      if (si._si_commune._si_process_handle)
+      如果 (si._si_commune._si_process_handle)
 	CloseHandle (si._si_commune._si_process_handle);
-      if (si._si_commune._si_read_handle)
+      如果 (si._si_commune._si_read_handle)
 	CloseHandle (si._si_commune._si_read_handle);
     }
-  if (pack.wakeup)
+  如果 (pack.wakeup)
     ForceCloseHandle (pack.wakeup);
 
   /* Handle signals here if it was not handled yet */
-  if (wait_for_completion && pack.si.si_signo != __SIGFLUSHFAST)
+  如果 (wait_for_completion && pack.si.si_signo != __SIGFLUSHFAST)
     _my_tls.call_signal_handler ();
 
-  if (si.si_signo != __SIGPENDING && si.si_signo != __SIGPENDINGALL)
+  如果 (si.si_signo != __SIGPENDING && si.si_signo != __SIGPENDINGALL)
     /* nothing */;
-  else if (!rc)
+  否则 如果 (!rc)
     rc = pending;
-  else
+  否则
     rc = SIG_BAD_MASK;
   sigproc_printf ("returning %p from sending signal %d", rc, si.si_signo);
-  return rc;
+  返回 rc;
 }
 
-int child_info::retry_count = 0;
+整数 child_info::retry_count = 0;
 
 /* Initialize some of the memory block passed to child processes
    by fork/spawn/exec. */
-child_info::child_info (unsigned in_cb, child_info_types chtype,
-			bool need_subproc_ready):
+child_info::child_info (无符号 in_cb, child_info_types chtype,
+			布尔类型 need_subproc_ready):
   msv_count (0), cb (in_cb), intro (PROC_MAGIC_GENERIC),
   magic (CHILD_INFO_MAGIC ^ RYWIN_RUNTIME_COMMIT_HEX), type (chtype), cygheap (::cygheap),
   cygheap_max (::cygheap_max), flag (0), retry (child_info::retry_count),
   rd_proc_pipe (NULL), wr_proc_pipe (NULL), subproc_ready (NULL),
   sigmask (_my_tls.sigmask)
 {
-  fhandler_union_cb = sizeof (fhandler_union);
+  fhandler_union_cb = 大小 (fhandler_union);
   user_h = cygwin_user_h;
-  if (strace.active ())
+  如果 (strace.active ())
     {
       NTSTATUS status;
       ULONG DebugFlags;
@@ -916,11 +916,11 @@ child_info::child_info (unsigned in_cb, child_info_types chtype,
 	 with the -f flag set to "don't follow fork". */
       status = NtQueryInformationProcess (GetCurrentProcess (),
 					  ProcessDebugFlags, &DebugFlags,
-					  sizeof (DebugFlags), NULL);
-      if (NT_SUCCESS (status) && DebugFlags)
+					  大小 (DebugFlags), NULL);
+      如果 (NT_SUCCESS (status) && DebugFlags)
 	flag |= _CI_STRACED;
     }
-  if (need_subproc_ready)
+  如果 (need_subproc_ready)
     {
       subproc_ready = CreateEvent (&sec_all, FALSE, FALSE, NULL);
       flag |= _CI_ISCYGWIN;
@@ -932,10 +932,10 @@ child_info::child_info (unsigned in_cb, child_info_types chtype,
   parent = NULL;
   DWORD perms = PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ
 		| PROCESS_VM_OPERATION | SYNCHRONIZE;
-  if (type == _CH_FORK)
+  如果 (type == _CH_FORK)
     perms |= PROCESS_DUP_HANDLE;
 
-  if (!DuplicateHandle (GetCurrentProcess (), GetCurrentProcess (),
+  如果 (!DuplicateHandle (GetCurrentProcess (), GetCurrentProcess (),
 			GetCurrentProcess (), &parent, perms, TRUE, 0))
     system_printf ("couldn't create handle to myself for child, %E");
 }
@@ -946,26 +946,26 @@ child_info::~child_info ()
 }
 
 child_info_fork::child_info_fork () :
-  child_info (sizeof *this, _CH_FORK, true),
+  child_info (大小 *这个, _CH_FORK, 真),
   forker_finished (NULL)
 {
 }
 
 child_info_spawn::child_info_spawn (child_info_types chtype) :
-  child_info (sizeof *this, chtype, false), hExeced (NULL), ev (NULL),
+  child_info (大小 *这个, chtype, 假), hExeced (NULL), ev (NULL),
   sem (NULL), moreinfo (NULL)
 {
 }
 
-child_info_spawn::child_info_spawn (child_info_types chtype, bool need_subproc_ready) :
-  child_info (sizeof *this, chtype, need_subproc_ready)
+child_info_spawn::child_info_spawn (child_info_types chtype, 布尔类型 need_subproc_ready) :
+  child_info (大小 *这个, chtype, need_subproc_ready)
 {
-  if (type == _CH_EXEC)
+  如果 (type == _CH_EXEC)
     {
       hExeced = NULL;
-      if (my_wr_proc_pipe)
+      如果 (my_wr_proc_pipe)
 	ev = NULL;
-      else if (!(ev = CreateEvent (&sec_none_nih, false, false, NULL)))
+      否则 如果 (!(ev = CreateEvent (&sec_none_nih, 假, 假, NULL)))
 	api_fatal ("couldn't create signalling event for exec, %E");
 
       get_proc_lock (PROC_EXECING, 0);
@@ -978,70 +978,70 @@ cygheap_exec_info::alloc ()
 {
   cygheap_exec_info *res =
     (cygheap_exec_info *) ccalloc_abort (HEAP_1_EXEC, 1,
-					 sizeof (cygheap_exec_info)
+					 大小 (cygheap_exec_info)
 					 + (chld_procs.count ()
-					    * sizeof (children[0])));
-  return res;
+					    * 大小 (children[0])));
+  返回 res;
 }
 
-void
+空
 child_info_spawn::wait_for_myself ()
 {
   postfork (myself);
-  if (myself.remember ())
+  如果 (myself.remember ())
     myself.attach ();
   WaitForSingleObject (ev, INFINITE);
 }
 
-void
+空
 child_info::cleanup ()
 {
-  if (subproc_ready)
+  如果 (subproc_ready)
     {
       CloseHandle (subproc_ready);
       subproc_ready = NULL;
     }
-  if (parent)
+  如果 (parent)
     {
       CloseHandle (parent);
       parent = NULL;
     }
-  if (rd_proc_pipe)
+  如果 (rd_proc_pipe)
     {
       ForceCloseHandle (rd_proc_pipe);
       rd_proc_pipe = NULL;
     }
-  if (wr_proc_pipe)
+  如果 (wr_proc_pipe)
     {
       ForceCloseHandle (wr_proc_pipe);
       wr_proc_pipe = NULL;
     }
 }
 
-void
+空
 child_info_spawn::cleanup ()
 {
-  if (moreinfo)
+  如果 (moreinfo)
     {
-      if (moreinfo->envp)
+      如果 (moreinfo->envp)
 	{
-	  for (char **e = moreinfo->envp; *e; e++)
+	  循环 (字符 **e = moreinfo->envp; *e; e++)
 	    cfree (*e);
 	  cfree (moreinfo->envp);
 	}
-      if (type != _CH_SPAWN && moreinfo->myself_pinfo)
+      如果 (type != _CH_SPAWN && moreinfo->myself_pinfo)
 	CloseHandle (moreinfo->myself_pinfo);
       cfree (moreinfo);
     }
   moreinfo = NULL;
-  if (ev)
+  如果 (ev)
     {
       CloseHandle (ev);
       ev = NULL;
     }
-  if (type == _CH_EXEC)
+  如果 (type == _CH_EXEC)
     {
-      if (iscygwin () && hExeced)
+      如果 (iscygwin () && hExeced)
 	proc_subproc (PROC_EXEC_CLEANUP, 0);
       sync_proc_subproc.release ();
     }
@@ -1052,86 +1052,86 @@ child_info_spawn::cleanup ()
 /* Record any non-reaped subprocesses to be passed to about-to-be-execed
    process.  FIXME: There is a race here if the process exits while we
    are recording it.  */
-inline void
+内联 空
 cygheap_exec_info::record_children ()
 {
-  for (nchildren = 0; nchildren < chld_procs.count (); nchildren++)
+  循环 (nchildren = 0; nchildren < chld_procs.count (); nchildren++)
     {
       children[nchildren].pid = chld_procs[nchildren]->pid;
       children[nchildren].p = chld_procs[nchildren];
       /* Set inheritance of required child handles for reattach_children
 	 in the about-to-be-execed process. */
-      children[nchildren].p.set_inheritance (true);
+      children[nchildren].p.set_inheritance (真);
     }
 }
 
-void
+空
 child_info_spawn::record_children ()
 {
-  if (type == _CH_EXEC && iscygwin ())
+  如果 (type == _CH_EXEC && iscygwin ())
     moreinfo->record_children ();
 }
 
 /* Reattach non-reaped subprocesses passed in from the cygwin process
    which previously operated under this pid.  FIXME: Is there a race here
    if the process exits during cygwin's exec handoff?  */
-inline void
+内联 空
 cygheap_exec_info::reattach_children (HANDLE parent)
 {
-  for (int i = 0; i < nchildren; i++)
+  循环 (整数 i = 0; i < nchildren; i++)
     {
       pinfo p (parent, children[i].p, children[i].pid);
-      if (!p)
+      如果 (!p)
 	debug_only_printf ("couldn't reattach child %d from previous process", children[i].pid);
-      else if (!p.attach ())
+      否则 如果 (!p.attach ())
 	debug_only_printf ("attach of child process %d failed", children[i].pid);
-      else
+      否则
 	debug_only_printf ("reattached pid %d<%u>, process handle %p, rd_proc_pipe %p->%p",
 			   p->pid, p->dwProcessId, p.hProcess,
 			   children[i].p.rd_proc_pipe, p.rd_proc_pipe);
     }
 }
 
-void
+空
 child_info_spawn::reattach_children ()
 {
   moreinfo->reattach_children (parent);
 }
 
-void
-child_info::ready (bool execed)
+空
+child_info::ready (布尔类型 execed)
 {
-  if (!subproc_ready)
+  如果 (!subproc_ready)
     {
       sigproc_printf ("subproc_ready not set");
-      return;
+      返回;
     }
 
-  if (dynamically_loaded)
+  如果 (dynamically_loaded)
     sigproc_printf ("not really ready");
-  else if (!SetEvent (subproc_ready))
+  否则 如果 (!SetEvent (subproc_ready))
     api_fatal ("SetEvent failed, %E");
-  else
+  否则
     sigproc_printf ("signalled %p that I was ready", subproc_ready);
 
-  if (execed)
+  如果 (execed)
     {
       CloseHandle (subproc_ready);
       subproc_ready = NULL;
     }
 }
 
-bool
+布尔类型
 child_info::sync (pid_t pid, HANDLE& hProcess, DWORD howlong)
 {
-  bool res;
+  布尔类型 res;
   HANDLE w4[2];
-  unsigned n = 0;
-  unsigned nsubproc_ready;
+  无符号 n = 0;
+  无符号 nsubproc_ready;
 
-  if (!subproc_ready)
+  如果 (!subproc_ready)
     nsubproc_ready = WAIT_OBJECT_0 + 3;
-  else
+  否则
     {
       w4[n++] = subproc_ready;
       nsubproc_ready = 0;
@@ -1141,23 +1141,23 @@ child_info::sync (pid_t pid, HANDLE& hProcess, DWORD howlong)
   sigproc_printf ("n %d, waiting for subproc_ready(%p) and child process(%p)", n, w4[0], w4[1]);
   DWORD x = WaitForMultipleObjects (n, w4, FALSE, howlong);
   x -= WAIT_OBJECT_0;
-  if (x >= n)
+  如果 (x >= n)
     {
       system_printf ("wait failed, pid %u, %E", pid);
-      res = false;
+      res = 假;
     }
-  else
+  否则
     {
-      if (x != nsubproc_ready)
+      如果 (x != nsubproc_ready)
 	{
-	  res = false;
+	  res = 假;
 	  GetExitCodeProcess (hProcess, &exit_code);
 	}
-      else
+      否则
 	{
-	  res = true;
+	  res = 真;
 	  exit_code = STILL_ACTIVE;
-	  if (type == _CH_EXEC && my_wr_proc_pipe)
+	  如果 (type == _CH_EXEC && my_wr_proc_pipe)
 	    {
 	      ForceCloseHandle1 (hProcess, childhProc);
 	      hProcess = NULL;
@@ -1166,90 +1166,90 @@ child_info::sync (pid_t pid, HANDLE& hProcess, DWORD howlong)
       sigproc_printf ("pid %u, WFMO returned %d, exit_code %y, res %d", pid, x,
 		      exit_code, res);
     }
-  return res;
+  返回 res;
 }
 
 DWORD
 child_info::proc_retry (HANDLE h)
 {
-  if (!exit_code)
-    return EXITCODE_OK;
+  如果 (!exit_code)
+    返回 EXITCODE_OK;
   sigproc_printf ("exit_code %y", exit_code);
-  switch ((NTSTATUS) exit_code)
+  开关 ((NTSTATUS) exit_code)
     {
-    case STILL_ACTIVE:	/* shouldn't happen */
+    情况 STILL_ACTIVE:	/* shouldn't happen */
       sigproc_printf ("STILL_ACTIVE?  How'd we get here?");
-      break;
-    case STATUS_DLL_NOT_FOUND:
-    case STATUS_ACCESS_VIOLATION:
-    case STATUS_ILLEGAL_INSTRUCTION:
-    case STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION: /* pseudo-reloc.c specific */
-      return exit_code;
-    case STATUS_CONTROL_C_EXIT:
-      if (saw_ctrl_c ())
-	return EXITCODE_OK;
+      中断;
+    情况 STATUS_DLL_NOT_FOUND:
+    情况 STATUS_ACCESS_VIOLATION:
+    情况 STATUS_ILLEGAL_INSTRUCTION:
+    情况 STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION: /* pseudo-reloc.c specific */
+      返回 exit_code;
+    情况 STATUS_CONTROL_C_EXIT:
+      如果 (saw_ctrl_c ())
+	返回 EXITCODE_OK;
       fallthrough;
-    case STATUS_DLL_INIT_FAILED:
-    case STATUS_DLL_INIT_FAILED_LOGOFF:
-    case EXITCODE_RETRY:
-      if (retry-- > 0)
+    情况 STATUS_DLL_INIT_FAILED:
+    情况 STATUS_DLL_INIT_FAILED_LOGOFF:
+    情况 EXITCODE_RETRY:
+      如果 (retry-- > 0)
 	exit_code = 0;
-      break;
-    case EXITCODE_FORK_FAILED: /* windows prevented us from forking */
-      break;
+      中断;
+    情况 EXITCODE_FORK_FAILED: /* windows prevented us from forking */
+      中断;
 
     /* Count down non-recognized exit codes more quickly since they aren't
        due to known conditions.  */
-    default:
-      if (!iscygwin () && (exit_code & 0xffff0000) != 0xc0000000)
-	break;
-      if ((retry -= 2) < 0)
+    默认:
+      如果 (!iscygwin () && (exit_code & 0xffff0000) != 0xc0000000)
+	中断;
+      如果 ((retry -= 2) < 0)
 	retry = 0;
-      else
+      否则
 	exit_code = 0;
     }
-  if (!exit_code)
+  如果 (!exit_code)
     ForceCloseHandle1 (h, childhProc);
-  return exit_code;
+  返回 exit_code;
 }
 
-bool
-child_info_fork::abort (const char *fmt, ...)
+布尔类型
+child_info_fork::abort (常量 字符 *fmt, ...)
 {
-  if (fmt)
+  如果 (fmt)
     {
       va_list ap;
       va_start (ap, fmt);
-      if (silentfail ())
+      如果 (silentfail ())
 	strace_vprintf (DEBUG, fmt, ap);
-      else
+      否则
 	strace_vprintf (SYSTEM, fmt, ap);
       TerminateProcess (GetCurrentProcess (), EXITCODE_FORK_FAILED);
     }
-  if (retry > 0)
+  如果 (retry > 0)
     TerminateProcess (GetCurrentProcess (), EXITCODE_RETRY);
-  return false;
+  返回 假;
 }
 
 /* Check the state of all of our children to see if any are stopped or
  * terminated.
  */
-static int
+静态 整数
 checkstate (waitq *parent_w)
 {
-  int potential_match = 0;
+  整数 potential_match = 0;
 
   sigproc_printf ("child_procs count %d", chld_procs.count ());
 
   /* Check already dead processes first to see if they match the criteria
    * given in w->next.  */
-  int res;
-  for (int i = 0; i < chld_procs.count (); i++)
-    if ((res = stopped_or_terminated (parent_w, chld_procs[i])))
+  整数 res;
+  循环 (整数 i = 0; i < chld_procs.count (); i++)
+    如果 ((res = stopped_or_terminated (parent_w, chld_procs[i])))
       {
 	remove_proc (i);
 	potential_match = 1;
-	goto out;
+	跳转 out;
       }
 
   sigproc_printf ("no matching terminated children found");
@@ -1257,38 +1257,38 @@ checkstate (waitq *parent_w)
 
 out:
   sigproc_printf ("returning %d", potential_match);
-  return potential_match;
+  返回 potential_match;
 }
 
 /* Remove a proc from chld_procs by swapping it with the last child in the list.
    Also releases shared memory of exited processes.  */
-static int
-remove_proc (int ci)
+静态 整数
+remove_proc (整数 ci)
 {
-  if (have_execed)
+  如果 (have_execed)
     {
-      if (_my_tls._ctinfo != chld_procs[ci].wait_thread)
+      如果 (_my_tls._ctinfo != chld_procs[ci].wait_thread)
 	chld_procs[ci].wait_thread->terminate_thread ();
     }
-  else if (chld_procs[ci] && chld_procs[ci]->exists ())
-    return 1;
+  否则 如果 (chld_procs[ci] && chld_procs[ci]->exists ())
+    返回 1;
 
   sigproc_printf ("removing chld_procs[%d], pid %d, child_procs count %d",
 		  ci, chld_procs[ci]->pid, chld_procs.count ());
-  if (chld_procs[ci] != myself)
+  如果 (chld_procs[ci] != myself)
     chld_procs[ci].release ();
-  if (ci < chld_procs.del_one ())
+  如果 (ci < chld_procs.del_one ())
     {
       /* Wait for proc_waiter thread to make a copy of this element before
 	 moving it or it may become confused.  The chances are very high that
 	 the proc_waiter thread has already done this by the time we
 	 get here.  */
-      if (!have_execed && !exit_state)
-	while (!chld_procs[chld_procs.count ()].waiter_ready)
+      如果 (!have_execed && !exit_state)
+	当 (!chld_procs[chld_procs.count ()].waiter_ready)
 	  yield ();
       chld_procs[ci] = chld_procs[chld_procs.count ()];
     }
-  return 0;
+  返回 0;
 }
 
 /* Check status of child process vs. waitq member.
@@ -1297,45 +1297,45 @@ remove_proc (int ci)
    child is the subprocess being considered.
 
    Returns non-zero if waiting thread released.  */
-static bool
+静态 布尔类型
 stopped_or_terminated (waitq *parent_w, _pinfo *child)
 {
-  int might_match;
+  整数 might_match;
   waitq *w = parent_w->next;
 
   sigproc_printf ("considering pid %d, pgid %d, w->pid %d", child->pid, child->pgid, w->pid);
-  if (w->pid == -1)
+  如果 (w->pid == -1)
     might_match = 1;
-  else if (w->pid == 0)
+  否则 如果 (w->pid == 0)
     might_match = child->pgid == myself->pgid;
-  else if (w->pid < 0)
+  否则 如果 (w->pid < 0)
     might_match = child->pgid == -w->pid;
-  else
+  否则
     might_match = (w->pid == child->pid);
 
-  if (!might_match)
-    return false;
+  如果 (!might_match)
+    返回 假;
 
-  int terminated;
+  整数 terminated;
 
-  if (!((terminated = (child->process_state == PID_EXITED))
+  如果 (!((terminated = (child->process_state == PID_EXITED))
 	|| ((w->options & WCONTINUED) && child->stopsig == SIGCONT)
 	|| ((w->options & WUNTRACED) && child->stopsig && child->stopsig != SIGCONT)))
-    return false;
+    返回 假;
 
   parent_w->next = w->next;	/* successful wait.  remove from wait queue */
   w->pid = child->pid;
 
-  if (!terminated)
+  如果 (!terminated)
     {
       sigproc_printf ("stopped child, stop signal %d", child->stopsig);
-      if (child->stopsig == SIGCONT)
+      如果 (child->stopsig == SIGCONT)
 	w->status = __W_CONTINUED;
-      else
+      否则
 	w->status = (child->stopsig << 8) | 0x7f;
       child->stopsig = 0;
     }
-  else
+  否则
     {
       child->process_state = PID_REAPED;
       w->status = (__uint16_t) child->exitcode;
@@ -1343,88 +1343,88 @@ stopped_or_terminated (waitq *parent_w, _pinfo *child)
       add_rusage (&myself->rusage_children, &child->rusage_children);
       add_rusage (&myself->rusage_children, &child->rusage_self);
 
-      if (w->rusage)
+      如果 (w->rusage)
 	{
-	  add_rusage ((struct rusage *) w->rusage, &child->rusage_children);
-	  add_rusage ((struct rusage *) w->rusage, &child->rusage_self);
+	  add_rusage ((结构体 rusage *) w->rusage, &child->rusage_children);
+	  add_rusage ((结构体 rusage *) w->rusage, &child->rusage_self);
 	}
     }
 
-  if (!SetEvent (w->ev))	/* wake up wait4 () immediately */
+  如果 (!SetEvent (w->ev))	/* wake up wait4 () immediately */
     system_printf ("couldn't wake up wait event %p, %E", w->ev);
-  return true;
+  返回 真;
 }
 
-static void
+静态 空
 talktome (siginfo_t *si)
 {
-  unsigned size = sizeof (*si);
+  无符号 size = 大小 (*si);
   sigproc_printf ("pid %d wants some information", si->si_pid);
-  if (si->_si_commune._si_code & PICOM_EXTRASTR)
+  如果 (si->_si_commune._si_code & PICOM_EXTRASTR)
     {
       size_t n;
       DWORD nb;
-      if (!ReadFile (my_readsig, &n, sizeof (n), &nb, NULL) || nb != sizeof (n))
-	return;
+      如果 (!ReadFile (my_readsig, &n, 大小 (n), &nb, NULL) || nb != 大小 (n))
+	返回;
       siginfo_t *newsi = (siginfo_t *) alloca (size += n + 1);
       *newsi = *si;
-      newsi->_si_commune._si_str = (char *) (newsi + 1);
-      if (!ReadFile (my_readsig, newsi->_si_commune._si_str, n, &nb, NULL) || nb != n)
-	return;
+      newsi->_si_commune._si_str = (字符 *) (newsi + 1);
+      如果 (!ReadFile (my_readsig, newsi->_si_commune._si_str, n, &nb, NULL) || nb != n)
+	返回;
       newsi->_si_commune._si_str[n] = '\0';
       si = newsi;
     }
 
   pinfo pi (si->si_pid);
-  if (pi)
-    new cygthread (commune_process, size, si, "commune");
+  如果 (pi)
+    新建 cygthread (commune_process, size, si, "commune");
 }
 
-static inline bool
-is_sigsys (int sig)
+静态 内联 布尔类型
+is_sigsys (整数 sig)
 {
-  return sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT;
+  返回 sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT;
 }
 
-static inline bool
-is_sigrt (int sig)
+静态 内联 布尔类型
+is_sigrt (整数 sig)
 {
-  return sig >= SIGRTMIN && sig <= SIGRTMAX;
+  返回 sig >= SIGRTMIN && sig <= SIGRTMAX;
 }
 
-static inline bool
-is_sigsysrt (int sig)
+静态 内联 布尔类型
+is_sigsysrt (整数 sig)
 {
-  return is_sigsys (sig) || is_sigrt (sig);
+  返回 is_sigsys (sig) || is_sigrt (sig);
 }
 
 /* Add a packet to the end of the queue to process signals
    in the order they are issued except for SIGRT*.
    Should only be called from signal thread.  */
-void
+空
 pending_signals::add (sigpacket& pack)
 {
   sigpacket *se = NULL, *q = &start;
-  bool queue_once = !is_sigsysrt (pack.si.si_signo)
+  布尔类型 queue_once = !is_sigsysrt (pack.si.si_signo)
     && !(global_sigs[pack.si.si_signo].sa_flags & SA_SIGINFO);
 
   lock ();
-  if (pack.si.si_signo != SIGKILL)
-    while (q->next)
+  如果 (pack.si.si_signo != SIGKILL)
+    当 (q->next)
       {
 	/* Linux man signal(7) says:
 	   "If different real-time signals are sent to a process, they are
 	   delivered starting with the lowest-numbered signal." */
-	if (is_sigrt (q->next->si.si_signo) && is_sigrt (pack.si.si_signo)
+	如果 (is_sigrt (q->next->si.si_signo) && is_sigrt (pack.si.si_signo)
 	    && q->next->si.si_signo > pack.si.si_signo)
-	  break;
+	  中断;
 	/* Linux man signal(7) says:
 	   "If both standard and real-time signals are pending for a process,
 	   POSIX leaves it unspecified which is delivered first.  Linux, like
 	   many other implementations, gives priority to standard signals in
 	   this case." */
-	if (is_sigrt (q->next->si.si_signo) && !is_sigrt (pack.si.si_signo))
-	  break;
+	如果 (is_sigrt (q->next->si.si_signo) && !is_sigrt (pack.si.si_signo))
+	  中断;
 	q = q->next;
 	/* Linux man signal(7) says:
 	   "if multiple instances of a standard signal are delivered while
@@ -1436,25 +1436,25 @@ pending_signals::add (sigpacket& pack)
 	   generating function that supports the specification of an
 	   application-defined value (when sig is already pending) shall
 	   be queued in FIFO order until delivered or accepted;" */
-	if (queue_once && q->si.si_signo == pack.si.si_signo)
+	如果 (queue_once && q->si.si_signo == pack.si.si_signo)
 	  {
 	    unlock ();
-	    return;
+	    返回;
 	  }
       }
 
   assert (queue_left > 0);
-  for (int i = 0; i < SIGQUEUE_MAX; i++)
-    if (sigs[i].si.si_signo == 0)
+  循环 (整数 i = 0; i < SIGQUEUE_MAX; i++)
+    如果 (sigs[i].si.si_signo == 0)
       {
 	se = sigs + i;
 	*se = pack;
-	break;
+	中断;
       }
   assert (se != NULL);
   queue_left--;
 
-  if (q->next)
+  如果 (q->next)
     q->next->prev = se;
   se->next = q->next;
   se->prev = q;
@@ -1464,11 +1464,11 @@ pending_signals::add (sigpacket& pack)
 
 /* Process signals by waiting for signal data to arrive in a pipe.
    Set a completion event if one was specified. */
-static void
+静态 空
 wait_sig (VOID *)
 {
   _sig_tls = &_my_tls;
-  bool sig_held = false;
+  布尔类型 sig_held = 假;
 
   sigproc_printf ("entering ReadFile loop, my_readsig %p, my_sendsig %p",
 		  my_readsig, my_sendsig);
@@ -1481,82 +1481,82 @@ wait_sig (VOID *)
      unsigned wraps correctly. Pending a signal for more than 49
      days makes no sense. */
   DWORD t0 = GetTickCount ();
-  for (;;)
+  循环 (;;)
     {
       DWORD nb;
       sigpacket pack = {};
-      if (sigq.retry || sigq.queue_left == 0)
+      如果 (sigq.retry || sigq.queue_left == 0)
 	pack.si.si_signo = __SIGFLUSH;
-      else if (sigq.start.next
+      否则 如果 (sigq.start.next
 	       && PeekNamedPipe (my_readsig, NULL, 0, NULL, &nb, NULL) && !nb)
 	{
 	  yield ();
-	  if (sig_held || GetTickCount () - t0 > 10)
+	  如果 (sig_held || GetTickCount () - t0 > 10)
 	    WaitForSingleObject (sigflush_evt, 1);
 	  pack.si.si_signo = __SIGFLUSH;
 	}
-      else if (!ReadFile (my_readsig, &pack, sizeof (pack), &nb, NULL))
+      否则 如果 (!ReadFile (my_readsig, &pack, 大小 (pack), &nb, NULL))
 	Sleep (INFINITE);	/* Assume were exiting.  Never exit this thread */
-      else if (nb != sizeof (pack) || !pack.si.si_signo)
+      否则 如果 (nb != 大小 (pack) || !pack.si.si_signo)
 	{
 	  system_printf ("garbled signal pipe data nb %u, sig %d", nb, pack.si.si_signo);
-	  continue;
+	  继续;
 	}
-      if (pack.si.si_signo != __SIGFLUSH)
+      如果 (pack.si.si_signo != __SIGFLUSH)
 	t0 = GetTickCount ();
 
-      sigq.retry = false;
+      sigq.retry = 假;
       /* Don't process signals when we start exiting */
-      if (exit_state > ES_EXIT_STARTING && pack.si.si_signo > 0)
-	goto skip_process_signal;
+      如果 (exit_state > ES_EXIT_STARTING && pack.si.si_signo > 0)
+	跳转 skip_process_signal;
 
       sigset_t dummy_mask;
       threadlist_t *tl_entry;
-      if (!pack.mask)
+      如果 (!pack.mask)
 	{
 	  /* There's a short time at process startup of a forked process,
 	     when _main_tls points to the system-allocated stack, not to
 	     the parent thread. In that case find_tls fails, and we fetch
 	     the sigmask from the child_info passed from the parent. */
-	  if (cygwin_finished_initializing)
+	  如果 (cygwin_finished_initializing)
 	    {
 	      tl_entry = cygheap->find_tls (_main_tls);
 	      dummy_mask = _main_tls->sigmask;
 	      cygheap->unlock_tls (tl_entry);
 	    }
-	  else if (child_proc_info)
+	  否则 如果 (child_proc_info)
 	    dummy_mask = child_proc_info->sigmask;
-	  else
+	  否则
 	    dummy_mask = 0;
 	  pack.mask = &dummy_mask;
 	}
 
       sigpacket *q;
       q = &sigq.start;
-      bool clearwait;
-      clearwait = false;
-      switch (pack.si.si_signo)
+      布尔类型 clearwait;
+      clearwait = 假;
+      开关 (pack.si.si_signo)
 	{
-	case __SIGCOMMUNE:
+	情况 __SIGCOMMUNE:
 	  talktome (&pack.si);
-	  break;
-	case __SIGSTRACE:
-	  strace.activate (false);
-	  break;
-	case __SIGPENDINGALL:
+	  中断;
+	情况 __SIGSTRACE:
+	  strace.activate (假);
+	  中断;
+	情况 __SIGPENDINGALL:
 	  {
-	    unsigned bit;
-	    bool issig_wait;
+	    无符号 bit;
+	    布尔类型 issig_wait;
 
 	    *pack.mask = 0;
 	    sigq.lock ();
-	    while ((q = q->next))
+	    当 ((q = q->next))
 	      {
 		_cygtls *sigtls = q->sigtls ?: _main_tls;
-		if (sigtls->sigmask & (bit = SIGTOMASK (q->si.si_signo)))
+		如果 (sigtls->sigmask & (bit = SIGTOMASK (q->si.si_signo)))
 		  {
 		    tl_entry = cygheap->find_tls (q->si.si_signo, issig_wait);
-		    if (tl_entry)
+		    如果 (tl_entry)
 		      {
 			*pack.mask |= bit;
 			cygheap->unlock_tls (tl_entry);
@@ -1565,34 +1565,34 @@ wait_sig (VOID *)
 	      }
 	    sigq.unlock ();
 	  }
-	  break;
-	case __SIGPENDING:
+	  中断;
+	情况 __SIGPENDING:
 	  {
-	    unsigned bit;
+	    无符号 bit;
 
 	    *pack.mask = 0;
 	    tl_entry = cygheap->find_tls (pack.sigtls);
 	    sigq.lock ();
-	    while ((q = q->next))
+	    当 ((q = q->next))
 	      {
 		/* Skip thread-specific signals for other threads. */
-		if (q->sigtls && pack.sigtls != q->sigtls)
-		  continue;
-		if (pack.sigtls->sigmask & (bit = SIGTOMASK (q->si.si_signo)))
+		如果 (q->sigtls && pack.sigtls != q->sigtls)
+		  继续;
+		如果 (pack.sigtls->sigmask & (bit = SIGTOMASK (q->si.si_signo)))
 		  *pack.mask |= bit;
 	      }
 	    sigq.unlock ();
 	    cygheap->unlock_tls (tl_entry);
 	  }
-	  break;
-	case __SIGHOLD:
-	  sig_held = true;
-	  break;
-	case __SIGSETPGRP:
+	  中断;
+	情况 __SIGHOLD:
+	  sig_held = 真;
+	  中断;
+	情况 __SIGSETPGRP:
 	  init_console_handler (::cygheap->ctty
 				&& ::cygheap->ctty->is_console ());
-	  break;
-	case __SIGTHREADEXIT:
+	  中断;
+	情况 __SIGTHREADEXIT:
 	  {
 	    /* Serialize thread exit as the thread exit code can be interpreted
 	       as the process exit code in some cases when racing with
@@ -1605,7 +1605,7 @@ wait_sig (VOID *)
 	    DWORD res = WaitForSingleObject (h, 5000);
 	    lock_process::force_release (pack.sigtls);
 	    ForceCloseHandle1 (h, exit_thread);
-	    if (res != WAIT_OBJECT_0)
+	    如果 (res != WAIT_OBJECT_0)
 	      {
 #ifdef DEBUGGING
 		try_to_debug();
@@ -1613,40 +1613,40 @@ wait_sig (VOID *)
 		system_printf ("WaitForSingleObject(%p) for thread exit returned %u", h, res);
 	      }
 	  }
-	  break;
-	default:	/* Normal (positive) signal */
-	  if (pack.si.si_signo < 0)
-	    sig_clear (-pack.si.si_signo, true);
-	  else
+	  中断;
+	默认:	/* Normal (positive) signal */
+	  如果 (pack.si.si_signo < 0)
+	    sig_clear (-pack.si.si_signo, 真);
+	  否则
 	    sigq.add (pack);
 	  fallthrough;
-	case __SIGNOHOLD:
-	  sig_held = false;
+	情况 __SIGNOHOLD:
+	  sig_held = 假;
 	  fallthrough;
-	case __SIGFLUSH:
-	case __SIGFLUSHFAST:
-	  if (!sig_held)
+	情况 __SIGFLUSH:
+	情况 __SIGFLUSHFAST:
+	  如果 (!sig_held)
 	    {
 	      /* Check the queue for signals.  There will always be at least one
 		 thing on the queue if this was a valid signal.  */
 	      sigq.lock ();
-	      while ((q = q->next))
+	      当 ((q = q->next))
 		{
-		  if (q->si.si_signo && q->process () > 0)
+		  如果 (q->si.si_signo && q->process () > 0)
 		    {
 		      q->si.si_signo = 0;
 		      q->prev->next = q->next;
-		      if (q->next)
+		      如果 (q->next)
 			q->next->prev = q->prev;
 		      sigq.queue_left++;
 		    }
-		  else if (is_sigsysrt (q->si.si_signo)
+		  否则 如果 (is_sigsysrt (q->si.si_signo)
 		       || ((global_sigs[q->si.si_signo].sa_flags & SA_SIGINFO)
 			   && NOTSTATE (myself, PID_STOPPED)))
 		    /* Stop processing further to prevent the signals from
 		       being processed in a disorderd manner if the signal
 		       is a realtime signal or SA_SIGINFO is set. */
-		    break;
+		    中断;
 		}
 	      sigq.unlock ();
 	      /* At least one signal still queued?  The event is used in select
@@ -1655,20 +1655,20 @@ wait_sig (VOID *)
 		 pending signal.  This method wakes up all threads hanging in
 		 select and having a signalfd, as soon as a pending signal is
 		 available, but it's certainly better than constant polling. */
-	      if (sigq.start.next)
+	      如果 (sigq.start.next)
 		SetEvent (my_pendingsigs_evt);
-	      else
+	      否则
 		ResetEvent (my_pendingsigs_evt);
-	      if (pack.si.si_signo == SIGCHLD)
-		clearwait = true;
+	      如果 (pack.si.si_signo == SIGCHLD)
+		clearwait = 真;
 	    }
-	  break;
+	  中断;
 	}
-      if (clearwait && !have_execed)
+      如果 (clearwait && !have_execed)
 	proc_subproc (PROC_CLEARWAIT, 0);
 skip_process_signal:
       SetEvent (sigflush_done_evt);
-      if (pack.wakeup)
+      如果 (pack.wakeup)
 	{
 	  sigproc_printf ("signalling pack.wakeup %p", pack.wakeup);
 	  SetEvent (pack.wakeup);

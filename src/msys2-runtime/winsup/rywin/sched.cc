@@ -20,7 +20,7 @@
 
 /* Win32 priority to UNIX priority Mapping. */
 
-extern "C"
+外部 "C"
 {
 
 /* We support prio values from 1 to 32.  This is marginally in line with Linux
@@ -28,60 +28,60 @@ extern "C"
    values. */
 
 /* max priority for policy */
-int
-sched_get_priority_max (int policy)
+整数
+sched_get_priority_max (整数 policy)
 {
-  switch (policy)
+  开关 (policy)
     {
-    case SCHED_OTHER:
-    case SCHED_BATCH:
-    case SCHED_IDLE:
-      return 0;
-    case SCHED_FIFO:
-    case SCHED_RR:
-      return 32;
+    情况 SCHED_OTHER:
+    情况 SCHED_BATCH:
+    情况 SCHED_IDLE:
+      返回 0;
+    情况 SCHED_FIFO:
+    情况 SCHED_RR:
+      返回 32;
     }
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* min priority for policy */
-int
-sched_get_priority_min (int policy)
+整数
+sched_get_priority_min (整数 policy)
 {
-  switch (policy)
+  开关 (policy)
     {
-    case SCHED_OTHER:
-    case SCHED_BATCH:
-    case SCHED_IDLE:
-      return 0;
-    case SCHED_FIFO:
-    case SCHED_RR:
-      return 1;
+    情况 SCHED_OTHER:
+    情况 SCHED_BATCH:
+    情况 SCHED_IDLE:
+      返回 0;
+    情况 SCHED_FIFO:
+    情况 SCHED_RR:
+      返回 1;
     }
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* Check a scheduler parameter struct for valid settings */
-bool
-valid_sched_parameters (const struct sched_param *param)
+布尔类型
+valid_sched_parameters (常量 结构体 sched_param *param)
 {
-  return param->sched_priority >= 1 && param->sched_priority <= 32;
+  返回 param->sched_priority >= 1 && param->sched_priority <= 32;
 }
 
 /* get sched params for process
 
    Note, we're never returning EPERM, always ESRCH. This is by design.
    Walking the pid values is a known hole in some OSes. */
-int
-sched_getparam (pid_t pid, struct sched_param *param)
+整数
+sched_getparam (pid_t pid, 结构体 sched_param *param)
 {
   pid_t localpid;
-  if (!param || pid < 0)
+  如果 (!param || pid < 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   localpid = pid ? pid : getpid ();
@@ -91,111 +91,111 @@ sched_getparam (pid_t pid, struct sched_param *param)
   pinfo p (localpid);
 
   /* get the class */
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
 
-  if (p->sched_policy == SCHED_OTHER || p->sched_policy == SCHED_BATCH
+  如果 (p->sched_policy == SCHED_OTHER || p->sched_policy == SCHED_BATCH
       || p->sched_policy == SCHED_IDLE)
     {
       /* No realtime policy. */
       param->sched_priority = 0;
-      return 0;
+      返回 0;
     }
 
   process = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
 			 p->dwProcessId);
-  if (!process)
+  如果 (!process)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
   pclass = GetPriorityClass (process);
   CloseHandle (process);
-  if (!pclass)
+  如果 (!pclass)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
   /* calculate the unix priority. */
   param->sched_priority = winprio_to_schedprio (pclass);
-  return 0;
+  返回 0;
 }
 
 /* get the scheduler for pid
 */
-int
+整数
 sched_getscheduler (pid_t pid)
 {
-  if (pid < 0)
+  如果 (pid < 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   pinfo p (pid ? pid : getpid ());
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
-  return p->sched_policy | (p->sched_reset_on_fork ? SCHED_RESET_ON_FORK : 0);
+  返回 p->sched_policy | (p->sched_reset_on_fork ? SCHED_RESET_ON_FORK : 0);
 }
 
 /* get the time quantum for pid */
-int
-sched_rr_get_interval (pid_t pid, struct timespec *interval)
+整数
+sched_rr_get_interval (pid_t pid, 结构体 timespec *interval)
 {
-  static const char quantable[2][2][3] =
+  静态 常量 字符 quantable[2][2][3] =
     {{{12, 24, 36}, { 6, 12, 18}},
      {{36, 36, 36}, {18, 18, 18}}};
   /* FIXME: Clocktickinterval can be 15 ms for multi-processor system. */
-  static const int clocktickinterval = 10;
-  static const int quantapertick = 3;
+  静态 常量 整数 clocktickinterval = 10;
+  静态 常量 整数 quantapertick = 3;
 
   HWND forwin;
   DWORD forprocid;
   DWORD vfindex, slindex, qindex, prisep;
-  long nsec;
+  长整型 nsec;
 
   forwin = GetForegroundWindow ();
-  if (!forwin)
+  如果 (!forwin)
     GetWindowThreadProcessId (forwin, &forprocid);
-  else
+  否则
     forprocid = 0;
 
   reg_key reg (HKEY_LOCAL_MACHINE, KEY_READ, L"SYSTEM", L"CurrentControlSet",
 	       L"Control", L"PriorityControl", NULL);
-  if (reg.error ())
+  如果 (reg.error ())
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
   prisep = reg.get_dword (L"Win32PrioritySeparation", 2);
   pinfo pi (pid ? pid : myself->pid);
-  if (!pi)
+  如果 (!pi)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
 
-  if (pi->dwProcessId == forprocid)
+  如果 (pi->dwProcessId == forprocid)
     {
       qindex = prisep & 3;
       qindex = qindex == 3 ? 2 : qindex;
     }
-  else
+  否则
     qindex = 0;
   vfindex = ((prisep >> 2) & 3) % 3;
-  if (vfindex == 0)
+  如果 (vfindex == 0)
     vfindex = wincap.is_server () || (prisep & 3) == 0 ? 1 : 0;
-  else
+  否则
     vfindex -= 1;
   slindex = ((prisep >> 4) & 3) % 3;
-  if (slindex == 0)
+  如果 (slindex == 0)
     slindex = wincap.is_server () ? 1 : 0;
-  else
+  否则
     slindex -= 1;
 
   nsec = quantable[vfindex][slindex][qindex] / quantapertick
@@ -203,71 +203,71 @@ sched_rr_get_interval (pid_t pid, struct timespec *interval)
   interval->tv_sec = nsec / NSPERSEC;
   interval->tv_nsec = nsec % NSPERSEC;
 
-  return 0;
+  返回 0;
 }
 
 /* set the scheduling parameters */
-static int
-sched_setparam_pinfo (pinfo & p, const struct sched_param *param)
+静态 整数
+sched_setparam_pinfo (pinfo & p, 常量 结构体 sched_param *param)
 {
-  int pri = param->sched_priority;
+  整数 pri = param->sched_priority;
 
   /* calculate our desired priority class.  We only reserve a small area
      (31/32) for realtime priority. */
   DWORD pclass;
-  bool batch = (p->sched_policy == SCHED_BATCH);
-  if ((p->sched_policy == SCHED_OTHER || batch) && pri == 0)
+  布尔类型 batch = (p->sched_policy == SCHED_BATCH);
+  如果 ((p->sched_policy == SCHED_OTHER || batch) && pri == 0)
     /* No realtime policy, reapply the nice value. */
     pclass = nice_to_winprio (p->nice, batch);
-  else if (p->sched_policy == SCHED_IDLE && pri == 0)
+  否则 如果 (p->sched_policy == SCHED_IDLE && pri == 0)
     /* Idle policy, ignore the nice value. */
     pclass = IDLE_PRIORITY_CLASS;
-  else if ((p->sched_policy == SCHED_FIFO || p->sched_policy == SCHED_RR)
+  否则 如果 ((p->sched_policy == SCHED_FIFO || p->sched_policy == SCHED_RR)
            && valid_sched_parameters (param))
     /* Realtime policy, apply requested priority. */
     pclass = schedprio_to_winprio (param->sched_priority);
-  else
+  否则
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   HANDLE process = OpenProcess (PROCESS_SET_INFORMATION |
 				PROCESS_QUERY_LIMITED_INFORMATION,
 				FALSE, p->dwProcessId);
-  if (!process)
+  如果 (!process)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
-  if (!set_and_check_winprio (process, pclass))
+  如果 (!set_and_check_winprio (process, pclass))
     {
       CloseHandle (process);
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
   CloseHandle (process);
 
-  return 0;
+  返回 0;
 }
 
-int
-sched_setparam (pid_t pid, const struct sched_param *param)
+整数
+sched_setparam (pid_t pid, 常量 结构体 sched_param *param)
 {
-  if (!(pid >= 0 && param && (param->sched_priority == 0 ||
+  如果 (!(pid >= 0 && param && (param->sched_priority == 0 ||
       valid_sched_parameters(param))))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   pinfo p (pid ? pid : getpid ());
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
 
-  return sched_setparam_pinfo (p, param);
+  返回 sched_setparam_pinfo (p, param);
 }
 
 /* POSIX thread priorities loosely compare to Windows thread base priorities.
@@ -295,277 +295,277 @@ sched_setparam (pid_t pid, const struct sched_param *param)
      ...multiplied by 2 to stretch the priorities over the entire range 1 - 32.
 */
 
-static int
+静态 整数
 sched_base_prio_from_win_prio_class (DWORD pclass)
 {
-  int base;
+  整数 base;
 
-  switch (pclass)
+  开关 (pclass)
     {
-    case IDLE_PRIORITY_CLASS:
+    情况 IDLE_PRIORITY_CLASS:
       base = 4;
-      break;
-    case BELOW_NORMAL_PRIORITY_CLASS:
+      中断;
+    情况 BELOW_NORMAL_PRIORITY_CLASS:
       base = 6;
-      break;
-    case NORMAL_PRIORITY_CLASS:
-    default:
+      中断;
+    情况 NORMAL_PRIORITY_CLASS:
+    默认:
       base = 8;
-      break;
-    case ABOVE_NORMAL_PRIORITY_CLASS:
+      中断;
+    情况 ABOVE_NORMAL_PRIORITY_CLASS:
       base = 10;
-      break;
-    case HIGH_PRIORITY_CLASS:
-    case REALTIME_PRIORITY_CLASS: /* See above note 1 */
+      中断;
+    情况 HIGH_PRIORITY_CLASS:
+    情况 REALTIME_PRIORITY_CLASS: /* See above note 1 */
       base = 13;
-      break;
+      中断;
     }
-  return base;
+  返回 base;
 }
 
-int
+整数
 sched_get_thread_priority (HANDLE thread)
 {
-  int tprio;
+  整数 tprio;
   DWORD pclass;
-  int priority;
+  整数 priority;
 
   tprio = GetThreadPriority (thread);
   pclass = GetPriorityClass (GetCurrentProcess ());
-  switch (tprio)
+  开关 (tprio)
     {
-    case THREAD_PRIORITY_ERROR_RETURN:
+    情况 THREAD_PRIORITY_ERROR_RETURN:
       priority = sched_base_prio_from_win_prio_class (pclass);
-      break;
-    case THREAD_PRIORITY_IDLE:
+      中断;
+    情况 THREAD_PRIORITY_IDLE:
       priority = 1;
-      break;
-    case THREAD_PRIORITY_TIME_CRITICAL:
+      中断;
+    情况 THREAD_PRIORITY_TIME_CRITICAL:
       priority = 15;
-      break;
-    default:
+      中断;
+    默认:
       priority = tprio + sched_base_prio_from_win_prio_class (pclass);
-      break;
+      中断;
     }
-  return priority << 1; /* See above note 3 */
+  返回 priority << 1; /* See above note 3 */
 }
 
-int
-sched_set_thread_priority (HANDLE thread, int priority)
+整数
+sched_set_thread_priority (HANDLE thread, 整数 priority)
 {
   DWORD pclass;
-  int tprio;
+  整数 tprio;
 
   pclass = GetPriorityClass (GetCurrentProcess ());
-  if (!pclass)
-    return EPERM;
-  if (priority < 1 || priority > 32)
-    return EINVAL;
+  如果 (!pclass)
+    返回 EPERM;
+  如果 (priority < 1 || priority > 32)
+    返回 EINVAL;
 
   priority >>= 1; /* See above note 3 */
-  if (priority < 1)
+  如果 (priority < 1)
     priority = 1;
-  else if (priority > 15)
+  否则 如果 (priority > 15)
     priority = 15;
 
-  if (priority == 1)
+  如果 (priority == 1)
     tprio = THREAD_PRIORITY_IDLE;
-  else if (priority == 15)
+  否则 如果 (priority == 15)
     tprio = THREAD_PRIORITY_TIME_CRITICAL;
-  else
+  否则
     {
       tprio = priority - sched_base_prio_from_win_prio_class (pclass);
       /* Intermediate values only allowed in REALTIME_PRIORITY_CLASS. */
-      if (pclass != REALTIME_PRIORITY_CLASS)
+      如果 (pclass != REALTIME_PRIORITY_CLASS)
 	{
-	  if (tprio < THREAD_PRIORITY_LOWEST)
+	  如果 (tprio < THREAD_PRIORITY_LOWEST)
 	    tprio = THREAD_PRIORITY_LOWEST;
-	  else if (tprio > THREAD_PRIORITY_HIGHEST)
+	  否则 如果 (tprio > THREAD_PRIORITY_HIGHEST)
 	    tprio = THREAD_PRIORITY_HIGHEST;
 	}
     }
-  if (!SetThreadPriority (thread, tprio))
+  如果 (!SetThreadPriority (thread, tprio))
     /* invalid handle, no access are the only expected errors. */
-    return EPERM;
-  return 0;
+    返回 EPERM;
+  返回 0;
 }
 
 /* set the scheduler */
-int
-sched_setscheduler (pid_t pid, int policy,
-		    const struct sched_param *param)
+整数
+sched_setscheduler (pid_t pid, 整数 policy,
+		    常量 结构体 sched_param *param)
 {
-  int new_policy = policy & ~SCHED_RESET_ON_FORK;
-  if (!(pid >= 0 && param &&
+  整数 new_policy = policy & ~SCHED_RESET_ON_FORK;
+  如果 (!(pid >= 0 && param &&
       (((new_policy == SCHED_OTHER || new_policy == SCHED_BATCH
       || new_policy == SCHED_IDLE) && param->sched_priority == 0)
       || ((new_policy == SCHED_FIFO || new_policy == SCHED_RR)
       && valid_sched_parameters(param)))))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   pinfo p ((pid ? pid : getpid ()), PID_MAP_RW);
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
 
-  int prev_policy = p->sched_policy;
+  整数 prev_policy = p->sched_policy;
   p->sched_policy = new_policy;
-  if (sched_setparam_pinfo (p, param))
+  如果 (sched_setparam_pinfo (p, param))
     {
       p->sched_policy = prev_policy;
-      return -1;
+      返回 -1;
     }
 
   p->sched_reset_on_fork = !!(policy & SCHED_RESET_ON_FORK);
-  return 0;
+  返回 0;
 }
 
 /* yield the cpu */
-int
+整数
 sched_yield ()
 {
   SwitchToThread ();
-  return 0;
+  返回 0;
 }
 
-int
+整数
 sched_getcpu ()
 {
   PROCESSOR_NUMBER pnum;
 
   GetCurrentProcessorNumberEx (&pnum);
-  return pnum.Group * __get_cpus_per_group () + pnum.Number;
+  返回 pnum.Group * __get_cpus_per_group () + pnum.Number;
 }
 
 /* construct an affinity mask with just the 'count' lower-order bits set */
-static __cpu_mask
-groupmask (int count)
+静态 __cpu_mask
+groupmask (整数 count)
 {
-  if (count >= (int) (NBBY * sizeof (__cpu_mask)))
-    return ~(__cpu_mask) 0;
-  else
-    return ((__cpu_mask) 1 << count) - 1;
+  如果 (count >= (整数) (NBBY * 大小 (__cpu_mask)))
+    返回 ~(__cpu_mask) 0;
+  否则
+    返回 ((__cpu_mask) 1 << count) - 1;
 }
 
 /* return the affinity mask of the indicated group from the given cpu set */
-static __cpu_mask
-getgroup (size_t sizeof_set, const cpu_set_t *set, int groupnum)
+静态 __cpu_mask
+getgroup (size_t sizeof_set, 常量 cpu_set_t *set, 整数 groupnum)
 {
-  int groupsize = __get_cpus_per_group ();
-  int bitindex = groupnum * groupsize;
+  整数 groupsize = __get_cpus_per_group ();
+  整数 bitindex = groupnum * groupsize;
 
-  int setsize = NBBY * sizeof_set; // bit size of whole cpu set
-  if (bitindex + groupsize > setsize)
-    return (__cpu_mask) 0;
+  整数 setsize = NBBY * sizeof_set; // bit size of whole cpu set
+  如果 (bitindex + groupsize > setsize)
+    返回 (__cpu_mask) 0;
 
-  int wordsize = NBBY * sizeof (cpu_set_t);
-  int wordindex = bitindex / wordsize;
+  整数 wordsize = NBBY * 大小 (cpu_set_t);
+  整数 wordindex = bitindex / wordsize;
 
   __cpu_mask result = set->__bits[wordindex];
-  int offset = bitindex % wordsize;
-  if (offset)
+  整数 offset = bitindex % wordsize;
+  如果 (offset)
     {
       result >>= offset;
       offset = wordsize - offset;
     }
-  else
+  否则
     offset = wordsize;
 
-  if (offset < groupsize)
+  如果 (offset < groupsize)
     result |= (set->__bits[wordindex + 1] << offset);
-  if (groupsize < wordsize)
+  如果 (groupsize < wordsize)
     result &= groupmask (groupsize);
 
-  return result;
+  返回 result;
 }
 
 /* set the given affinity mask for indicated group within the given cpu set */
-static __cpu_mask
-setgroup (size_t sizeof_set, cpu_set_t *set, int groupnum, __cpu_mask aff)
+静态 __cpu_mask
+setgroup (size_t sizeof_set, cpu_set_t *set, 整数 groupnum, __cpu_mask aff)
 {
-  int groupsize = __get_cpus_per_group ();
-  int bitindex = groupnum * groupsize;
+  整数 groupsize = __get_cpus_per_group ();
+  整数 bitindex = groupnum * groupsize;
 
-  int setsize = NBBY * sizeof_set; // bit size of whole cpu set
-  if (bitindex + groupsize > setsize)
-    return (__cpu_mask) 0;
+  整数 setsize = NBBY * sizeof_set; // bit size of whole cpu set
+  如果 (bitindex + groupsize > setsize)
+    返回 (__cpu_mask) 0;
 
-  int wordsize = NBBY * sizeof (cpu_set_t);
-  int wordindex = bitindex / wordsize;
-  int offset = bitindex % wordsize;
+  整数 wordsize = NBBY * 大小 (cpu_set_t);
+  整数 wordindex = bitindex / wordsize;
+  整数 offset = bitindex % wordsize;
   __cpu_mask mask = groupmask (groupsize);
   aff &= mask;
 
   set->__bits[wordindex] &= ~(mask << offset);
   set->__bits[wordindex] |= aff << offset;
 
-  if ((bitindex + groupsize - 1) / wordsize != wordindex)
+  如果 ((bitindex + groupsize - 1) / wordsize != wordindex)
     {
       offset = wordsize - offset;
       set->__bits[wordindex + 1] &= ~(mask >> offset);
       set->__bits[wordindex + 1] |= aff >> offset;
     }
 
-  return aff;
+  返回 aff;
 }
 
 /* figure out which processor group the set bits indicate; can only be one */
-static int
-whichgroup (size_t sizeof_set, const cpu_set_t *set)
+静态 整数
+whichgroup (size_t sizeof_set, 常量 cpu_set_t *set)
 {
-  int res = -1;
-  int maxgroup = min (__get_group_count (),
+  整数 res = -1;
+  整数 maxgroup = min (__get_group_count (),
                       (NBBY * sizeof_set) / __get_cpus_per_group ());
 
-  for (int i = 0; i < maxgroup; ++i)
-    if (getgroup (sizeof_set, set, i))
+  循环 (整数 i = 0; i < maxgroup; ++i)
+    如果 (getgroup (sizeof_set, set, i))
       {
-	if (res >= 0)
-	  return -1; // error return if more than one group indicated
-	else
+	如果 (res >= 0)
+	  返回 -1; // error return if more than one group indicated
+	否则
 	  res = i; // remember first group found
       }
 
-  return res;
+  返回 res;
 }
 
-int
+整数
 sched_get_thread_affinity (HANDLE thread, size_t sizeof_set, cpu_set_t *set)
 {
   GROUP_AFFINITY ga;
-  int status = 0;
+  整数 status = 0;
 
-  if (thread)
+  如果 (thread)
     {
       memset (set, 0, sizeof_set);
-      if (!GetThreadGroupAffinity (thread, &ga))
+      如果 (!GetThreadGroupAffinity (thread, &ga))
 	{
 	  status = geterrno_from_win_error (GetLastError (), EPERM);
-	  goto done;
+	  跳转 done;
 	}
       setgroup (sizeof_set, set, ga.Group, ga.Mask);
     }
-  else
+  否则
     status = ESRCH;
 
 done:
-  return status;
+  返回 status;
 }
 
-int
+整数
 __sched_getaffinity_sys (pid_t pid, size_t sizeof_set, cpu_set_t *set)
 {
   /* Emulate Linux raw sched_getaffinity syscall for benefit of taskset(1) */
   HANDLE process = 0;
-  int status = 0;
+  整数 status = 0;
 
   pinfo p (pid ? pid : getpid ());
-  if (p)
+  如果 (p)
     {
       process = pid && pid != myself->pid ?
                 OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
@@ -575,16 +575,16 @@ __sched_getaffinity_sys (pid_t pid, size_t sizeof_set, cpu_set_t *set)
       USHORT groupcount = __CPU_GROUPMAX;
       USHORT grouparray[__CPU_GROUPMAX];
 
-      if (!GetProcessAffinityMask (process, &procmask, &sysmask))
+      如果 (!GetProcessAffinityMask (process, &procmask, &sysmask))
         {
           status = geterrno_from_win_error (GetLastError (), EPERM);
-          goto done;
+          跳转 done;
         }
       memset (set, 0, sizeof_set);
-      if (!GetProcessGroupAffinity (process, &groupcount, grouparray))
+      如果 (!GetProcessGroupAffinity (process, &groupcount, grouparray))
 	{
 	  status = geterrno_from_win_error (GetLastError (), EPERM);
-	  goto done;
+	  跳转 done;
 	}
 
       KAFFINITY fullmask = groupmask (__get_cpus_per_group ());
@@ -593,99 +593,99 @@ __sched_getaffinity_sys (pid_t pid, size_t sizeof_set, cpu_set_t *set)
         each thread's current group and mask in our thread overhead, updating
         them on sched_set_thread_affinity() calls. We could then assemble the
         total mask here by looping through all threads. */
-      if (groupcount > 1)
+      如果 (groupcount > 1)
 	procmask = fullmask;
-      for (int i = 0; i < groupcount; i++)
+      循环 (整数 i = 0; i < groupcount; i++)
 	setgroup (sizeof_set, set, grouparray[i], fullmask & procmask);
     }
-  else
+  否则
     status = ESRCH;
 
 done:
-  if (process && process != GetCurrentProcess ())
+  如果 (process && process != GetCurrentProcess ())
     CloseHandle (process);
 
-  if (status)
+  如果 (status)
     {
       set_errno (status);
-      return -1;
+      返回 -1;
     }
 
   /* On successful return, we would ordinarily return 0, but instead we
      emulate the behavior of the raw sched_getaffinity syscall on Linux. */
-  return min (sizeof_set, sizeof (cpu_set_t));
+  返回 min (sizeof_set, 大小 (cpu_set_t));
 }
 
-int
+整数
 sched_getaffinity (pid_t pid, size_t sizeof_set, cpu_set_t *set)
 {
   /* Emulate the Linux glibc interface of sched_getaffinity() by calling
      the raw syscall emulation and mapping positive results to 0. */
-  int status = __sched_getaffinity_sys (pid, sizeof_set, set);
-  return status > 0 ? 0 : status;
+  整数 status = __sched_getaffinity_sys (pid, sizeof_set, set);
+  返回 status > 0 ? 0 : status;
 }
 
-int
-sched_set_thread_affinity (HANDLE thread, size_t sizeof_set, const cpu_set_t *set)
+整数
+sched_set_thread_affinity (HANDLE thread, size_t sizeof_set, 常量 cpu_set_t *set)
 {
   GROUP_AFFINITY ga;
-  int group = whichgroup (sizeof_set, set);
-  int status = 0;
+  整数 group = whichgroup (sizeof_set, set);
+  整数 status = 0;
 
-  if (thread)
+  如果 (thread)
     {
-      if (group < 0)
+      如果 (group < 0)
 	{
 	  status = EINVAL;
-	  goto done;
+	  跳转 done;
 	}
-      memset (&ga, 0, sizeof (ga));
+      memset (&ga, 0, 大小 (ga));
       ga.Mask = getgroup (sizeof_set, set, group);
       ga.Group = group;
-      if (!SetThreadGroupAffinity (thread, &ga, NULL))
+      如果 (!SetThreadGroupAffinity (thread, &ga, NULL))
 	{
 	  status = geterrno_from_win_error (GetLastError (), EPERM);
-	  goto done;
+	  跳转 done;
 	}
     }
-  else
+  否则
     status = ESRCH;
 
 done:
-  return status;
+  返回 status;
 }
 
-int
-sched_setaffinity (pid_t pid, size_t sizeof_set, const cpu_set_t *set)
+整数
+sched_setaffinity (pid_t pid, size_t sizeof_set, 常量 cpu_set_t *set)
 {
   USHORT groupcount = __CPU_GROUPMAX;
   USHORT grouparray[__CPU_GROUPMAX];
-  int group = whichgroup (sizeof_set, set);
+  整数 group = whichgroup (sizeof_set, set);
   HANDLE process = 0;
-  int status = 0;
+  整数 status = 0;
 
   pinfo p (pid ? pid : getpid ());
-  if (p)
+  如果 (p)
     {
       process = pid && pid != myself->pid ?
 		OpenProcess (PROCESS_SET_INFORMATION |
 			     PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
 			     p->dwProcessId) : GetCurrentProcess ();
-      if (!GetProcessGroupAffinity (process, &groupcount, grouparray))
+      如果 (!GetProcessGroupAffinity (process, &groupcount, grouparray))
 	{
 	  status = geterrno_from_win_error (GetLastError (), EPERM);
-	  goto done;
+	  跳转 done;
 	}
-      if (group < 0)
+      如果 (group < 0)
 	{
 	  status = EINVAL;
-	  goto done;
+	  跳转 done;
 	}
-      if (groupcount == 1 && grouparray[0] == group)
+      如果 (groupcount == 1 && grouparray[0] == group)
 	{
-	  if (!SetProcessAffinityMask (process, getgroup (sizeof_set, set, group)))
+	  如果 (!SetProcessAffinityMask (process, getgroup (sizeof_set, set, group)))
 	    status = geterrno_from_win_error (GetLastError (), EPERM);
-	  goto done;
+	  跳转 done;
 	}
 
       /* If we get here, the user is trying to add the process to another
@@ -694,31 +694,31 @@ sched_setaffinity (pid_t pid, size_t sizeof_set, const cpu_set_t *set)
 	 process' threads to the new group(s) one by one.  Here, we bail.
       */
       status = EINVAL;
-      goto done;
+      跳转 done;
     }
-  else
+  否则
     status = ESRCH;
 
 done:
-  if (process && process != GetCurrentProcess ())
+  如果 (process && process != GetCurrentProcess ())
     CloseHandle (process);
 
-  if (status)
+  如果 (status)
     {
       set_errno (status);
-      return -1;
+      返回 -1;
     }
 
-  return 0;
+  返回 0;
 }
 
 cpu_set_t *
-__cpuset_alloc (int num)
+__cpuset_alloc (整数 num)
 {
-  return (cpu_set_t *) malloc (CPU_ALLOC_SIZE(num));
+  返回 (cpu_set_t *) malloc (CPU_ALLOC_SIZE(num));
 }
 
-void
+空
 __cpuset_free (cpu_set_t *set)
 {
   free (set);

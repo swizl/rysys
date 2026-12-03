@@ -22,8 +22,8 @@ details. */
 #define PFQI_SIZE (sizeof (FILE_QUOTA_INFORMATION) + SECURITY_MAX_SID_SIZE)
 
 /* Modelled after the Linux quotactl function. */
-extern "C" int
-quotactl (int cmd, const char *special, int id, caddr_t addr)
+外部 "C" 整数
+quotactl (整数 cmd, 常量 字符 *special, 整数 id, caddr_t addr)
 {
   ACCESS_MASK access = FILE_READ_DATA;
   PSID sid = NO_SID;
@@ -35,75 +35,75 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
   HANDLE fh;
   IO_STATUS_BLOCK io;
   FILE_FS_CONTROL_INFORMATION ffci;
-  int ret = 0;
+  整数 ret = 0;
 
   uint32_t subcmd = (uint32_t) cmd >> SUBCMDSHIFT;
   uint32_t type = (uint32_t) cmd & SUBCMDMASK;
 
-  if (type != USRQUOTA && type != GRPQUOTA)
+  如果 (type != USRQUOTA && type != GRPQUOTA)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  switch (subcmd)
+  开关 (subcmd)
     {
-    case Q_SYNC:
-      if (!special)
-	return 0;
+    情况 Q_SYNC:
+      如果 (!special)
+	返回 0;
       access |= FILE_WRITE_DATA;
-      break;
-    case Q_QUOTAON:
-      if (id < QFMT_VFS_OLD || id > QFMT_VFS_V1)
+      中断;
+    情况 Q_QUOTAON:
+      如果 (id < QFMT_VFS_OLD || id > QFMT_VFS_V1)
 	{
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
       fallthrough;
-    case Q_QUOTAOFF:
-    case Q_SETINFO:
+    情况 Q_QUOTAOFF:
+    情况 Q_SETINFO:
       access |= FILE_WRITE_DATA;
-      break;
-    case Q_GETFMT:
-    case Q_GETINFO:
-      break;
-    case Q_SETQUOTA:
+      中断;
+    情况 Q_GETFMT:
+    情况 Q_GETINFO:
+      中断;
+    情况 Q_SETQUOTA:
       access |= FILE_WRITE_DATA;
       fallthrough;
-    case Q_GETQUOTA:
+    情况 Q_GETQUOTA:
       /* Windows feature: Default limits.  Get or set them with id == -1. */
-      if (id != -1)
+      如果 (id != -1)
 	{
-	  if (type == USRQUOTA)
+	  如果 (type == USRQUOTA)
 	    sid = sidfromuid (id, NULL);
-	  else
+	  否则
 	    sid = sidfromgid (id, NULL);
-	  if (sid == NO_SID)
+	  如果 (sid == NO_SID)
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
 	}
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   /* Check path */
   pc.check (special, PC_SYM_FOLLOW, stat_suffixes);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return -1;
+      返回 -1;
     }
-  if (!pc.exists ())
+  如果 (!pc.exists ())
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
-  if (!S_ISBLK (pc.dev.mode ()))
+  如果 (!S_ISBLK (pc.dev.mode ()))
     {
       set_errno (ENOTBLK);
-      return -1;
+      返回 -1;
     }
   pc.get_object_attr (attr, sec_none_nih);
   /* For the following functions to work, we must attach the virtual path to
@@ -117,30 +117,30 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 
   /* Open filesystem */
   status = NtOpenFile (&fh, access, &attr, &io, FILE_SHARE_VALID_FLAGS, 0);
-  if (NT_SUCCESS (status))
-    switch (subcmd)
+  如果 (NT_SUCCESS (status))
+    开关 (subcmd)
       {
-      case Q_SYNC:
+      情况 Q_SYNC:
 	/* No sync, just report success. */
 	status = STATUS_SUCCESS;
-	break;
-      case Q_QUOTAON:
-      case Q_QUOTAOFF:
+	中断;
+      情况 Q_QUOTAON:
+      情况 Q_QUOTAOFF:
 	/* Ignore filename in addr. */
-	status = NtQueryVolumeInformationFile (fh, &io, &ffci, sizeof ffci,
+	status = NtQueryVolumeInformationFile (fh, &io, &ffci, 大小 ffci,
 					       FileFsControlInformation);
-	if (!NT_SUCCESS (status))
-	  break;
+	如果 (!NT_SUCCESS (status))
+	  中断;
 	ffci.FileSystemControlFlags &= ~FILE_VC_QUOTA_ENFORCE
 				       & ~FILE_VC_QUOTA_TRACK
 				       & ~FILE_VC_QUOTAS_INCOMPLETE
 				       & ~FILE_VC_QUOTAS_REBUILDING;
-	if (subcmd == Q_QUOTAON)
+	如果 (subcmd == Q_QUOTAON)
 	  ffci.FileSystemControlFlags |= FILE_VC_QUOTA_ENFORCE;
-	status = NtSetVolumeInformationFile (fh, &io, &ffci, sizeof ffci,
+	status = NtSetVolumeInformationFile (fh, &io, &ffci, 大小 ffci,
 					     FileFsControlInformation);
-	break;
-      case Q_GETFMT:
+	中断;
+      情况 Q_GETFMT:
 	__try
 	  {
 	    uint32_t *retval = (uint32_t *) addr;
@@ -151,15 +151,15 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	__except (EFAULT)
 	  {
 	    ret = -1;
-	    break;
+	    中断;
 	  }
 	__endtry
 	status = STATUS_SUCCESS;
-	break;
-      case Q_GETINFO:
+	中断;
+      情况 Q_GETINFO:
 	__try
 	  {
-	    struct dqinfo *dqi = (struct dqinfo *) addr;
+	    结构体 dqinfo *dqi = (结构体 dqinfo *) addr;
 
 	    dqi->dqi_bgrace = dqi->dqi_igrace = UINT64_MAX;
 	    dqi->dqi_flags = 0;
@@ -168,33 +168,33 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	__except (EFAULT)
 	  {
 	    ret = -1;
-	    break;
+	    中断;
 	  }
 	__endtry
 	status = STATUS_SUCCESS;
-	break;
-      case Q_SETINFO:
+	中断;
+      情况 Q_SETINFO:
 	/* No settings possible, just report success. */
 	status = STATUS_SUCCESS;
-	break;
-      case Q_GETQUOTA:
+	中断;
+      情况 Q_GETQUOTA:
 	/* Windows feature: Default limits.  Get or set them with id == -1. */
-	if (id == -1)
+	如果 (id == -1)
 	  {
-	    status = NtQueryVolumeInformationFile (fh, &io, &ffci, sizeof ffci,
+	    status = NtQueryVolumeInformationFile (fh, &io, &ffci, 大小 ffci,
 						   FileFsControlInformation);
-	    if (!NT_SUCCESS (status))
-	      break;
+	    如果 (!NT_SUCCESS (status))
+	      中断;
 	    __try
 	      {
-		struct dqblk *dq = (struct dqblk *) addr;
+		结构体 dqblk *dq = (结构体 dqblk *) addr;
 
 		dq->dqb_bhardlimit = (uint64_t) ffci.DefaultQuotaLimit.QuadPart;
-		if (dq->dqb_bhardlimit != UINT64_MAX)
+		如果 (dq->dqb_bhardlimit != UINT64_MAX)
 		  dq->dqb_bhardlimit /= BLOCK_SIZE;
 		dq->dqb_bsoftlimit =
 				(uint64_t) ffci.DefaultQuotaThreshold.QuadPart;
-		if (dq->dqb_bsoftlimit != UINT64_MAX)
+		如果 (dq->dqb_bsoftlimit != UINT64_MAX)
 		  dq->dqb_bsoftlimit /= BLOCK_SIZE;
 		dq->dqb_curspace = 0;
 		dq->dqb_ihardlimit = UINT64_MAX;
@@ -207,11 +207,11 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	    __except (EFAULT)
 	      {
 		ret = -1;
-		break;
+		中断;
 	      }
 	    __endtry
 	  }
-	else
+	否则
 	  {
 	    PFILE_GET_QUOTA_INFORMATION pgqi = (PFILE_GET_QUOTA_INFORMATION)
 					       alloca (PGQI_SIZE);
@@ -224,20 +224,20 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	    status = NtQueryQuotaInformationFile (fh, &io, pfqi, PFQI_SIZE,
 						  TRUE, pgqi, PGQI_SIZE,
 						  NULL, TRUE);
-	    if (!NT_SUCCESS (status))
-	      break;
+	    如果 (!NT_SUCCESS (status))
+	      中断;
 	    __try
 	      {
-		struct dqblk *dq = (struct dqblk *) addr;
+		结构体 dqblk *dq = (结构体 dqblk *) addr;
 
 		dq->dqb_bhardlimit = (uint64_t) pfqi->QuotaLimit.QuadPart;
-		if (dq->dqb_bhardlimit != UINT64_MAX)
+		如果 (dq->dqb_bhardlimit != UINT64_MAX)
 		  dq->dqb_bhardlimit /= BLOCK_SIZE;
 		dq->dqb_bsoftlimit = (uint64_t) pfqi->QuotaThreshold.QuadPart;
-		if (dq->dqb_bsoftlimit != UINT64_MAX)
+		如果 (dq->dqb_bsoftlimit != UINT64_MAX)
 		  dq->dqb_bsoftlimit /= BLOCK_SIZE;
 		dq->dqb_curspace = (uint64_t) pfqi->QuotaUsed.QuadPart;
-		if (dq->dqb_curspace != UINT64_MAX)
+		如果 (dq->dqb_curspace != UINT64_MAX)
 		  dq->dqb_curspace /= BLOCK_SIZE;
 		dq->dqb_ihardlimit = UINT64_MAX;
 		dq->dqb_isoftlimit = UINT64_MAX;
@@ -249,42 +249,42 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	    __except (EFAULT)
 	      {
 		ret = -1;
-		break;
+		中断;
 	      }
 	    __endtry
 	  }
-	break;
-      case Q_SETQUOTA:
+	中断;
+      情况 Q_SETQUOTA:
 	/* Windows feature: Default limits.  Get or set them with id == -1. */
-	if (id == -1)
+	如果 (id == -1)
 	  {
-	    status = NtQueryVolumeInformationFile (fh, &io, &ffci, sizeof ffci,
+	    status = NtQueryVolumeInformationFile (fh, &io, &ffci, 大小 ffci,
 						   FileFsControlInformation);
-	    if (!NT_SUCCESS (status))
-	      break;
+	    如果 (!NT_SUCCESS (status))
+	      中断;
 	    __try
 	      {
-		struct dqblk *dq = (struct dqblk *) addr;
+		结构体 dqblk *dq = (结构体 dqblk *) addr;
 
-		if (!(dq->dqb_valid & QIF_BLIMITS))
-		  break;
+		如果 (!(dq->dqb_valid & QIF_BLIMITS))
+		  中断;
 		ffci.DefaultQuotaLimit.QuadPart = dq->dqb_bhardlimit;
-		if (ffci.DefaultQuotaLimit.QuadPart != -1)
+		如果 (ffci.DefaultQuotaLimit.QuadPart != -1)
 		  ffci.DefaultQuotaLimit.QuadPart *= BLOCK_SIZE;
 		ffci.DefaultQuotaThreshold.QuadPart = dq->dqb_bsoftlimit;
-		if (ffci.DefaultQuotaThreshold.QuadPart != -1)
+		如果 (ffci.DefaultQuotaThreshold.QuadPart != -1)
 		  ffci.DefaultQuotaThreshold.QuadPart *= BLOCK_SIZE;
 	      }
 	    __except (EFAULT)
 	      {
 	        ret = -1;
-		break;
+		中断;
 	      }
 	    __endtry
-	    status = NtSetVolumeInformationFile (fh, &io, &ffci, sizeof ffci,
+	    status = NtSetVolumeInformationFile (fh, &io, &ffci, 大小 ffci,
 						 FileFsControlInformation);
 	  }
-	else
+	否则
 	  {
 	    PFILE_GET_QUOTA_INFORMATION pgqi = (PFILE_GET_QUOTA_INFORMATION)
 					       alloca (PGQI_SIZE);
@@ -297,35 +297,35 @@ quotactl (int cmd, const char *special, int id, caddr_t addr)
 	    status = NtQueryQuotaInformationFile (fh, &io, pfqi, PFQI_SIZE,
 						  TRUE, pgqi, PGQI_SIZE,
 						  NULL, TRUE);
-	    if (!NT_SUCCESS (status))
-	      break;
+	    如果 (!NT_SUCCESS (status))
+	      中断;
 	    __try
 	      {
-		struct dqblk *dq = (struct dqblk *) addr;
+		结构体 dqblk *dq = (结构体 dqblk *) addr;
 
-		if (!(dq->dqb_valid & QIF_BLIMITS))
-		  break;
+		如果 (!(dq->dqb_valid & QIF_BLIMITS))
+		  中断;
 		pfqi->QuotaLimit.QuadPart = dq->dqb_bhardlimit;
-		if (pfqi->QuotaLimit.QuadPart != -1)
+		如果 (pfqi->QuotaLimit.QuadPart != -1)
 		  pfqi->QuotaLimit.QuadPart *= BLOCK_SIZE;
 		pfqi->QuotaThreshold.QuadPart = dq->dqb_bsoftlimit;
-		if (pfqi->QuotaThreshold.QuadPart != -1)
+		如果 (pfqi->QuotaThreshold.QuadPart != -1)
 		  pfqi->QuotaThreshold.QuadPart *= BLOCK_SIZE;
 	      }
 	    __except (EFAULT)
 	      {
 		ret = -1;
-		break;
+		中断;
 	      }
 	    __endtry
 	    status = NtSetQuotaInformationFile (fh, &io, pfqi, PFQI_SIZE);
 	  }
-	break;
+	中断;
       }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
       ret = -1;
     }
-  return ret;
+  返回 ret;
 }

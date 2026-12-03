@@ -32,9 +32,9 @@ CreateEventW (LPSECURITY_ATTRIBUTES lpEventAttributes, BOOL bManualReset,
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (lpEventAttributes && lpEventAttributes->bInheritHandle)
+  如果 (lpEventAttributes && lpEventAttributes->bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_OPENIF | OBJ_CASE_INSENSITIVE;
@@ -47,14 +47,14 @@ CreateEventW (LPSECURITY_ATTRIBUTES lpEventAttributes, BOOL bManualReset,
 			  bManualReset ? NotificationEvent
 				       : SynchronizationEvent,
 			  bInitialState);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
   SetLastError (status == STATUS_OBJECT_NAME_EXISTS
 		? ERROR_ALREADY_EXISTS : ERROR_SUCCESS);
-  return evt;
+  返回 evt;
 }
 
 HANDLE
@@ -63,12 +63,12 @@ CreateEventA (LPSECURITY_ATTRIBUTES lpEventAttributes, BOOL bManualReset,
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return CreateEventW (lpEventAttributes, bManualReset, bInitialState,
+  返回 CreateEventW (lpEventAttributes, bManualReset, bInitialState,
 		       lpName ? name : NULL);
 }
 
@@ -81,9 +81,9 @@ OpenEventW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (bInheritHandle)
+  如果 (bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_CASE_INSENSITIVE;
@@ -92,12 +92,12 @@ OpenEventW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
 			      lpName ? get_shared_parent_dir () : NULL,
 			      NULL);
   status = NtOpenEvent (&evt, dwDesiredAccess, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
-  return evt;
+  返回 evt;
 }
 
 HANDLE
@@ -105,12 +105,12 @@ OpenEventA (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return OpenEventW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
+  返回 OpenEventW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
 }
 
 /* Implement CreateMutex/OpenMutex so that named objects are always created in
@@ -126,9 +126,9 @@ CreateMutexW (LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner,
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (lpMutexAttributes && lpMutexAttributes->bInheritHandle)
+  如果 (lpMutexAttributes && lpMutexAttributes->bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_OPENIF | OBJ_CASE_INSENSITIVE;
@@ -138,14 +138,14 @@ CreateMutexW (LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner,
 			      lpMutexAttributes
 			      ? lpMutexAttributes->lpSecurityDescriptor : NULL);
   status = NtCreateMutant (&mtx, MUTEX_ALL_ACCESS, &attr, bInitialOwner);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
   SetLastError (status == STATUS_OBJECT_NAME_EXISTS
 		? ERROR_ALREADY_EXISTS : ERROR_SUCCESS);
-  return mtx;
+  返回 mtx;
 }
 
 HANDLE
@@ -154,12 +154,12 @@ CreateMutexA (LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner,
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return CreateMutexW (lpMutexAttributes, bInitialOwner, lpName ? name : NULL);
+  返回 CreateMutexW (lpMutexAttributes, bInitialOwner, lpName ? name : NULL);
 }
 
 HANDLE
@@ -171,9 +171,9 @@ OpenMutexW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (bInheritHandle)
+  如果 (bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_CASE_INSENSITIVE;
@@ -182,12 +182,12 @@ OpenMutexW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
 			      lpName ? get_shared_parent_dir () : NULL,
 			      NULL);
   status = NtOpenMutant (&mtx, dwDesiredAccess, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
-  return mtx;
+  返回 mtx;
 }
 
 HANDLE
@@ -195,12 +195,12 @@ OpenMutexA (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return OpenMutexW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
+  返回 OpenMutexW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
 }
 
 /* Implement CreateSemaphore/OpenSemaphore so that named objects are always
@@ -216,9 +216,9 @@ CreateSemaphoreW (LPSECURITY_ATTRIBUTES lpSemaphoreAttributes,
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (lpSemaphoreAttributes && lpSemaphoreAttributes->bInheritHandle)
+  如果 (lpSemaphoreAttributes && lpSemaphoreAttributes->bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_OPENIF | OBJ_CASE_INSENSITIVE;
@@ -230,14 +230,14 @@ CreateSemaphoreW (LPSECURITY_ATTRIBUTES lpSemaphoreAttributes,
 			      : NULL);
   status = NtCreateSemaphore (&sem, SEMAPHORE_ALL_ACCESS, &attr,
 			      lInitialCount, lMaximumCount);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
   SetLastError (status == STATUS_OBJECT_NAME_EXISTS
 		? ERROR_ALREADY_EXISTS : ERROR_SUCCESS);
-  return sem;
+  返回 sem;
 }
 
 HANDLE
@@ -246,12 +246,12 @@ CreateSemaphoreA (LPSECURITY_ATTRIBUTES lpSemaphoreAttributes,
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return CreateSemaphoreW (lpSemaphoreAttributes, lInitialCount, lMaximumCount,
+  返回 CreateSemaphoreW (lpSemaphoreAttributes, lInitialCount, lMaximumCount,
 			   lpName ? name : NULL);
 }
 
@@ -264,9 +264,9 @@ OpenSemaphoreW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (bInheritHandle)
+  如果 (bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_CASE_INSENSITIVE;
@@ -275,12 +275,12 @@ OpenSemaphoreW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
 			      lpName ? get_shared_parent_dir () : NULL,
 			      NULL);
   status = NtOpenSemaphore (&sem, dwDesiredAccess, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
-  return sem;
+  返回 sem;
 }
 
 HANDLE
@@ -288,12 +288,12 @@ OpenSemaphoreA (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return OpenSemaphoreW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
+  返回 OpenSemaphoreW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
 }
 
 /* Implement CreateFileMapping/OpenFileMapping so that named objects are always
@@ -321,15 +321,15 @@ CreateFileMappingW (HANDLE hFile, LPSECURITY_ATTRIBUTES lpAttributes,
 			  HighPart : (LONG) dwMaximumSizeHigh }};
   PLARGE_INTEGER psize = size.QuadPart ? &size : NULL;
 
-  if (prot & (PAGE_READWRITE | PAGE_WRITECOPY
+  如果 (prot & (PAGE_READWRITE | PAGE_WRITECOPY
 	      | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))
     access |= SECTION_MAP_WRITE;
-  if (prot & (PAGE_EXECUTE | PAGE_EXECUTE_READ
+  如果 (prot & (PAGE_EXECUTE | PAGE_EXECUTE_READ
 	      | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))
     access |= SECTION_MAP_EXECUTE;
-  if (lpAttributes && lpAttributes->bInheritHandle)
+  如果 (lpAttributes && lpAttributes->bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_OPENIF | OBJ_CASE_INSENSITIVE;
@@ -339,19 +339,19 @@ CreateFileMappingW (HANDLE hFile, LPSECURITY_ATTRIBUTES lpAttributes,
 			      lpAttributes
 			      ? lpAttributes->lpSecurityDescriptor
 			      : NULL);
-  if (!(attribs & (SEC_RESERVE | SEC_COMMIT)))
+  如果 (!(attribs & (SEC_RESERVE | SEC_COMMIT)))
     attribs |= SEC_COMMIT;
-  if (hFile == INVALID_HANDLE_VALUE)
+  如果 (hFile == INVALID_HANDLE_VALUE)
     hFile = NULL;
   status = NtCreateSection (&sect, access, &attr, psize, prot, attribs, hFile);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
   SetLastError (status == STATUS_OBJECT_NAME_EXISTS
 		? ERROR_ALREADY_EXISTS : ERROR_SUCCESS);
-  return sect;
+  返回 sect;
 }
 
 HANDLE
@@ -361,12 +361,12 @@ CreateFileMappingA (HANDLE hFile, LPSECURITY_ATTRIBUTES lpAttributes,
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return CreateFileMappingW (hFile, lpAttributes, flProtect, dwMaximumSizeHigh,
+  返回 CreateFileMappingW (hFile, lpAttributes, flProtect, dwMaximumSizeHigh,
 			     dwMaximumSizeLow, lpName ? name : NULL);
 }
 
@@ -379,9 +379,9 @@ OpenFileMappingW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
   NTSTATUS status;
   ULONG flags = 0;
 
-  if (bInheritHandle)
+  如果 (bInheritHandle)
     flags |= OBJ_INHERIT;
-  if (lpName)
+  如果 (lpName)
     {
       RtlInitUnicodeString (&uname, lpName);
       flags |= OBJ_CASE_INSENSITIVE;
@@ -390,12 +390,12 @@ OpenFileMappingW (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCWSTR lpName)
 			      lpName ? get_shared_parent_dir () : NULL,
 			      NULL);
   status = NtOpenSection (&sect, dwDesiredAccess, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return NULL;
+      返回 NULL;
     }
-  return sect;
+  返回 sect;
 }
 
 HANDLE
@@ -403,56 +403,56 @@ OpenFileMappingA (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
 {
   WCHAR name[MAX_PATH];
 
-  if (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
+  如果 (lpName && !sys_mbstowcs (name, MAX_PATH, lpName))
     {
       SetLastError (ERROR_FILENAME_EXCED_RANGE);
-      return NULL;
+      返回 NULL;
     }
-  return OpenFileMappingW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
+  返回 OpenFileMappingW (dwDesiredAccess, bInheritHandle, lpName ? name : NULL);
 }
 
 /* The external functions below wrap Windows functions of the same name
    and provide a Windows interface to Cygwin functionality.  */
 
 /* Construct a unicode version of the Cygwin command line from __argv) */
-static UNICODE_STRING *
+静态 UNICODE_STRING *
 ucmd ()
 {
-  static UNICODE_STRING wcmd;
+  静态 UNICODE_STRING wcmd;
   tmp_pathbuf tp;
 
-  if (!wcmd.Buffer)
+  如果 (!wcmd.Buffer)
     {
       linebuf cmd;
-      char *win_progname = tp.c_get ();
+      字符 *win_progname = tp.c_get ();
       sys_wcstombs (win_progname, NT_MAX_PATH, global_progname);
       av newargv (__argc, __argv);
-      if (newargv.argc)
+      如果 (newargv.argc)
 	{
-	  cmd.fromargv (newargv, win_progname, true);
+	  cmd.fromargv (newargv, win_progname, 真);
 	  RtlInitUnicodeString (&wcmd, cmd);
 	}
     }
-  return &wcmd;
+  返回 &wcmd;
 }
 
 /* Cygwin replacement for GetCommandLineW.  Returns a concatenated wide string
    representing the argv list, constructed using roughly the same mechanism as
    child_info_spawn::worker */
-extern "C" LPWSTR
-cygwin_GetCommandLineW (void)
+外部 "C" LPWSTR
+cygwin_GetCommandLineW (空)
 {
-  return ucmd ()->Buffer;
+  返回 ucmd ()->Buffer;
 }
 
 /* Cygwin replacement for GetCommandLineA.  Returns a concatenated string
    representing the argv list, constructed using roughly the same mechanism
    as child_info_spawn::worker */
-extern "C" LPSTR
-cygwin_GetCommandLineA (void)
+外部 "C" LPSTR
+cygwin_GetCommandLineA (空)
 {
-  static ANSI_STRING cmd;
-  if (!cmd.Buffer)
+  静态 ANSI_STRING cmd;
+  如果 (!cmd.Buffer)
     RtlUnicodeStringToAnsiString (&cmd, ucmd (), TRUE);
-  return cmd.Buffer;
+  返回 cmd.Buffer;
 }

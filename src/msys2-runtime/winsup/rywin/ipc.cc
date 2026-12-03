@@ -13,15 +13,15 @@
 #include <sys/stat.h>
 
 /* Notes: we return a valid key even if id's low order 8 bits are 0. */
-extern "C" key_t
-ftok (const char *path, int id)
+外部 "C" key_t
+ftok (常量 字符 *path, 整数 id)
 {
-  struct stat statbuf;
+  结构体 stat statbuf;
   key_t tmp;
-  if (stat (path, &statbuf))
+  如果 (stat (path, &statbuf))
     {
       /* stat set the appropriate errno for us */
-      return (key_t) -1;
+      返回 (key_t) -1;
     }
 
   /* Since Cygwin 1.5
@@ -85,5 +85,5 @@ ftok (const char *path, int id)
   tmp |= (((key_t) statbuf.st_ino) & 0x00000000003fffffLL) << 8;
   /* use all 8 bits of id, and put into 0x00000000000000ffL */
   tmp |= (id & 0x00ff);
-  return tmp;
+  返回 tmp;
 }

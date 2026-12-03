@@ -160,7 +160,7 @@
 
 #include "rywin_path_conv.h"
 
-typedef enum PATH_TYPE_E {
+类型定义 枚举 PATH_TYPE_E {
     NONE = 0,
     SIMPLE_WINDOWS_PATH,
     ESCAPE_WINDOWS_PATH,
@@ -173,145 +173,145 @@ typedef enum PATH_TYPE_E {
     URL
 } path_type;
 
-int is_special_posix_path(const char* from, const char* to, char** dst, const char* dstend);
-void posix_to_win32_path(const char* from, const char* to, char** dst, const char* dstend);
+整数 is_special_posix_path(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
+空 posix_to_win32_path(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 
 
-path_type find_path_start_and_type(const char** src, int recurse, const char* end);
-void copy_to_dst(const char* from, const char* to, char** dst, const char* dstend);
-void convert_path(const char** from, const char* to, path_type type, char** dst, const char* dstend);
+path_type find_path_start_and_type(常量 字符** src, 整数 recurse, 常量 字符* end);
+空 copy_to_dst(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
+空 convert_path(常量 字符** from, 常量 字符* to, path_type type, 字符** dst, 常量 字符* dstend);
 
 //Transformations
 //SIMPLE_WINDOWS_PATH converter. Copy as is. Hold C:\Something\like\this
-void swp_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 swp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //ESCAPE_WINDOWS_PATH converter. Turn backslashes to slashes and skip first /. Hold /C:\Somethind\like\this
-void ewp_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 ewp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //WINDOWS_PATH_LIST converter. Copy as is. Hold /something/like/this;
-void wpl_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 wpl_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //UNC convert converter. Copy as is. Hold //somethig/like/this
-void unc_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 unc_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //ESCAPED_PATH converter. Turn backslashes to slashes and skip first /. Hold //something\like\this
-void ep_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 ep_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //ROOTED_PATH converter. Prepend root dir to front. Hold /something/like/this
-void rp_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 rp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //URL converter. Copy as is.
-void url_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 url_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 //POSIX_PATH_LIST. Hold x::x/y:z
-void ppl_convert(const char** from, const char* to, char** dst, const char* dstend);
+空 ppl_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend);
 
 
-void find_end_of_posix_list(const char** to, int* in_string) {
-    for (; **to != '\0' && (!in_string || **to != *in_string); ++*to) {
+空 find_end_of_posix_list(常量 字符** to, 整数* in_string) {
+    循环 (; **to != '\0' && (!in_string || **to != *in_string); ++*to) {
     }
 
-    if (**to == *in_string) {
+    如果 (**to == *in_string) {
         *in_string = 0;
     }
 }
 
-void find_end_of_rooted_path(const char** from, const char** to, int* in_string) {
-    for (const char* it = *from; *it != '\0' && it != *to; ++it)
-        if (*it == '.' && *(it + 1) == '.' && *(it - 1) == '/') {
+空 find_end_of_rooted_path(常量 字符** from, 常量 字符** to, 整数* in_string) {
+    循环 (常量 字符* it = *from; *it != '\0' && it != *to; ++it)
+        如果 (*it == '.' && *(it + 1) == '.' && *(it - 1) == '/') {
             *to = it - 1;
-            return;
+            返回;
         }
 
-    for (; **to != '\0'; ++*to) {
-        if (*in_string == 0 && **to == ' ') {
-            return;
+    循环 (; **to != '\0'; ++*to) {
+        如果 (*in_string == 0 && **to == ' ') {
+            返回;
         }
 
-        if (**to == *in_string) {
+        如果 (**to == *in_string) {
             *in_string = 0;
-            return;
+            返回;
         }
 
-        if (**to == '/') {
-            if (*(*to - 1) == ' ') {
+        如果 (**to == '/') {
+            如果 (*(*to - 1) == ' ') {
                 *to -= 1;
-                return;
+                返回;
             }
         }
     }
 }
 
-void sub_convert(const char** from, const char** to, char** dst, const char* dstend, int* in_string) {
-    const char* copy_from = *from;
-    path_type type = find_path_start_and_type(from, false, *to);
+空 sub_convert(常量 字符** from, 常量 字符** to, 字符** dst, 常量 字符* dstend, 整数* in_string) {
+    常量 字符* copy_from = *from;
+    path_type type = find_path_start_and_type(from, 假, *to);
     debug_printf("found type %d for path %s", type, copy_from);
 
-    if (type == POSIX_PATH_LIST) {
+    如果 (type == POSIX_PATH_LIST) {
         find_end_of_posix_list(to, in_string);
     }
 
-    if (type == ROOTED_PATH) {
+    如果 (type == ROOTED_PATH) {
         find_end_of_rooted_path(from, to, in_string);
     }
 
     copy_to_dst(copy_from, *from, dst, dstend);
 
-    if (type != NONE) {
+    如果 (type != NONE) {
         convert_path(from, *to, type, dst, dstend);
     }
 
-    if (*dst != dstend) {
+    如果 (*dst != dstend) {
         **dst = **to;
         *dst += 1;
     }
 }
 
-const char* convert(char *dst, size_t dstlen, const char *src) {
-    if (dst == NULL || dstlen == 0 || src == NULL) {
-        return dst;
+常量 字符* convert(字符 *dst, size_t dstlen, 常量 字符 *src) {
+    如果 (dst == NULL || dstlen == 0 || src == NULL) {
+        返回 dst;
     }
 
-    int need_convert = false;
-    for (const char* it = src; *it != '\0'; ++it) {
-        if (*it == '\\' || *it == '/') {
-            need_convert = true;
-            break;
+    整数 need_convert = 假;
+    循环 (常量 字符* it = src; *it != '\0'; ++it) {
+        如果 (*it == '\\' || *it == '/') {
+            need_convert = 真;
+            中断;
         }
-        if (isspace(*it)) {
-            need_convert = false;
-            break;
+        如果 (isspace(*it)) {
+            need_convert = 假;
+            中断;
         }
     }
 
-    char* dstit = dst;
-    char* dstend = dst + dstlen;
-    if (!need_convert) {
+    字符* dstit = dst;
+    字符* dstend = dst + dstlen;
+    如果 (!need_convert) {
         copy_to_dst(src, NULL, &dstit, dstend);
         *dstit = '\0';
-        return dst;
+        返回 dst;
     }
     *dstend = '\0';
 
-    const char* srcit = src;
-    const char* srcbeg = src;
+    常量 字符* srcit = src;
+    常量 字符* srcbeg = src;
 
-    int in_string = false;
+    整数 in_string = 假;
 
-    for (; *srcit != '\0'; ++srcit) {
-        if (*srcit == '\'' || *srcit == '"') {
-            if (in_string == *srcit) {
-                if (*(srcit + 1) != in_string) {
+    循环 (; *srcit != '\0'; ++srcit) {
+        如果 (*srcit == '\'' || *srcit == '"') {
+            如果 (in_string == *srcit) {
+                如果 (*(srcit + 1) != in_string) {
                     in_string = 0;
                 }
-            } else {
+            } 否则 {
                 in_string = *srcit;
             }
-            continue;
+            继续;
         }
     }
 
     sub_convert(&srcbeg, &srcit, &dstit, dstend, &in_string);
-    if (!*srcit) {
+    如果 (!*srcit) {
       *dstit = '\0';
-      return dst;
+      返回 dst;
     }
     srcbeg = srcit + 1;
-    for (; *srcit != '\0'; ++srcit) {
-      continue;
+    循环 (; *srcit != '\0'; ++srcit) {
+      继续;
     }
     copy_to_dst(srcbeg, srcit, &dstit, dstend);
     *dstit = '\0';
@@ -322,385 +322,385 @@ const char* convert(char *dst, size_t dstlen, const char *src) {
         *dstit = '\0';
     }*/
 
-    return dst;
+    返回 dst;
 }
 
-void copy_to_dst(const char* from, const char* to, char** dst, const char* dstend) {
-    for (; (*from != '\0') && (from != to) && (*dst != dstend); ++from, ++(*dst)) {
+空 copy_to_dst(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    循环 (; (*from != '\0') && (from != to) && (*dst != dstend); ++from, ++(*dst)) {
         **dst = *from;
     }
 }
 
-const char** move(const char** p, int count) {
+常量 字符** move(常量 字符** p, 整数 count) {
     *p += count;
-    return p;
+    返回 p;
 }
 
-path_type find_path_start_and_type(const char** src, int recurse, const char* end) {
-    const char* it = *src;
+path_type find_path_start_and_type(常量 字符** src, 整数 recurse, 常量 字符* end) {
+    常量 字符* it = *src;
 
-    if (*it == '\0' || it == end) return NONE;
+    如果 (*it == '\0' || it == end) 返回 NONE;
 
     /*
      * Skip path mangling when environment indicates it.
      */
-    const char *no_pathconv = getenv ("MSYS_NO_PATHCONV");
+    常量 字符 *no_pathconv = getenv ("MSYS_NO_PATHCONV");
 
-    if (no_pathconv) {
+    如果 (no_pathconv) {
         *src = end;
-        return NONE;
+        返回 NONE;
     }
 
     /* Let's not convert ~/.file to ~C:\msys64\.file */
-    if (*it == '~') {
+    如果 (*it == '~') {
 skip_p2w:
         *src = end;
-        return NONE;
+        返回 NONE;
     }
 
     /*
      * Prevent Git's :file.txt and :/message syntax from beeing modified.
      */
-    if (*it == ':')
-        goto skip_p2w;
+    如果 (*it == ':')
+        跳转 skip_p2w;
 
-    while (it != end && *it) {
-        switch (*it) {
-        case '`':
-        case '\'':
-        case '*':
-        case '?':
-        case '[':
-        case ']':
-            goto skip_p2w;
-        case '/':
-            if (it + 1 < end && it[1] == '~')
-                goto skip_p2w;
-            break;
-        case ':':
+    当 (it != end && *it) {
+        开关 (*it) {
+        情况 '`':
+        情况 '\'':
+        情况 '*':
+        情况 '?':
+        情况 '[':
+        情况 ']':
+            跳转 skip_p2w;
+        情况 '/':
+            如果 (it + 1 < end && it[1] == '~')
+                跳转 skip_p2w;
+            中断;
+        情况 ':':
             // Avoid mangling IPv6 addresses
-            if (it + 1 < end && it[1] == ':')
-                goto skip_p2w;
+            如果 (it + 1 < end && it[1] == ':')
+                跳转 skip_p2w;
 
             // Leave Git's <rev>:./name syntax alone
-            if (it + 1 < end && it[1] == '.') {
-                if (it + 2 < end && it[2] == '/')
-                    goto skip_p2w;
-                if (it + 3 < end && it[2] == '.' && it[3] == '/')
-                    goto skip_p2w;
+            如果 (it + 1 < end && it[1] == '.') {
+                如果 (it + 2 < end && it[2] == '/')
+                    跳转 skip_p2w;
+                如果 (it + 3 < end && it[2] == '.' && it[3] == '/')
+                    跳转 skip_p2w;
             }
-            break;
-        case '@':
+            中断;
+        情况 '@':
             // Paths do not contain '@@'
-            if (it + 1 < end && it[1] == '@')
-                goto skip_p2w;
+            如果 (it + 1 < end && it[1] == '@')
+                跳转 skip_p2w;
         }
         ++it;
     }
     it = *src;
 
-    while (!isalnum(*it) && !(0x80 & *it) && *it != '/' && *it != '\\' && *it != ':' && *it != '-' && *it != '.') {
-        recurse = true;
+    当 (!isalnum(*it) && !(0x80 & *it) && *it != '/' && *it != '\\' && *it != ':' && *it != '-' && *it != '.') {
+        recurse = 真;
         it = ++*src;
-        if (it == end || *it == '\0') return NONE;
+        如果 (it == end || *it == '\0') 返回 NONE;
     }
 
     path_type result = NONE;
 
-    if (it + 1 == end) {
-        switch (*it) {
-        case '/':   return ROOTED_PATH ;
-        default:    return SIMPLE_WINDOWS_PATH;
+    如果 (it + 1 == end) {
+        开关 (*it) {
+        情况 '/':   返回 ROOTED_PATH ;
+        默认:    返回 SIMPLE_WINDOWS_PATH;
         }
     }
 
-    if (isalpha(*it) && *(it + 1) == ':') {
-        if (*(it + 2) == '\\') {
-            return SIMPLE_WINDOWS_PATH;
+    如果 (isalpha(*it) && *(it + 1) == ':') {
+        如果 (*(it + 2) == '\\') {
+            返回 SIMPLE_WINDOWS_PATH;
         }
 
-        if (*(it + 2) == '/' && memchr(it + 2, ':', end - (it + 2)) == NULL) {
-            return SIMPLE_WINDOWS_PATH;
+        如果 (*(it + 2) == '/' && memchr(it + 2, ':', end - (it + 2)) == NULL) {
+            返回 SIMPLE_WINDOWS_PATH;
         }
 
-        if (*(it + 2) == '/' && memchr(it + 2, ';', end - (it + 2))) {
-            return WINDOWS_PATH_LIST;
+        如果 (*(it + 2) == '/' && memchr(it + 2, ';', end - (it + 2))) {
+            返回 WINDOWS_PATH_LIST;
         }
     }
 
-    if (*it == '.' && (*(it + 1) == '.' || *(it + 1) == '/') && memchr(it + 2, ':', end - (it + 2)) == NULL) {
-        return RELATIVE_PATH;
+    如果 (*it == '.' && (*(it + 1) == '.' || *(it + 1) == '/') && memchr(it + 2, ':', end - (it + 2)) == NULL) {
+        返回 RELATIVE_PATH;
     }
 
-    if (*it == '/') {
+    如果 (*it == '/') {
         it += 1;
 
-        if (isalpha(*it) && *(it + 1) == ':') {
-            return ESCAPE_WINDOWS_PATH;
+        如果 (isalpha(*it) && *(it + 1) == ':') {
+            返回 ESCAPE_WINDOWS_PATH;
         }
 
-        if (*it == '.' && *(it + 1) == '.') {
-            return SIMPLE_WINDOWS_PATH;
+        如果 (*it == '.' && *(it + 1) == '.') {
+            返回 SIMPLE_WINDOWS_PATH;
         }
 
-        if (*it == '/') {
+        如果 (*it == '/') {
             it += 1;
-            switch(*it) {
-              case ':': return URL;
-              case '/': return ESCAPED_PATH;
+            开关(*it) {
+              情况 ':': 返回 URL;
+              情况 '/': 返回 ESCAPED_PATH;
             }
-            if (memchr(it, '/', end - it))
-              return UNC;
-            else
-              return ESCAPED_PATH;
+            如果 (memchr(it, '/', end - it))
+              返回 UNC;
+            否则
+              返回 ESCAPED_PATH;
         }
 
-        for (; *it != '\0' && it != end; ++it) {
-            switch(*it) {
-                case ':': {char ch = *(it + 1); if (ch == '/' || ch == ':' || ch == '.') return POSIX_PATH_LIST;} return WINDOWS_PATH_LIST;
-                case ';': return WINDOWS_PATH_LIST;
+        循环 (; *it != '\0' && it != end; ++it) {
+            开关(*it) {
+                情况 ':': {字符 ch = *(it + 1); 如果 (ch == '/' || ch == ':' || ch == '.') 返回 POSIX_PATH_LIST;} 返回 WINDOWS_PATH_LIST;
+                情况 ';': 返回 WINDOWS_PATH_LIST;
             }
         }
 
-        if (result != NONE) {
-            return result;
+        如果 (result != NONE) {
+            返回 result;
         }
 
-        return ROOTED_PATH;
+        返回 ROOTED_PATH;
     }
 
-    int starts_with_minus = 0;
-    int starts_with_minus_alpha = 0;
-    int only_dots = *it == '.';
-    int has_slashes = 0;
-    if (*it == '-') {
+    整数 starts_with_minus = 0;
+    整数 starts_with_minus_alpha = 0;
+    整数 only_dots = *it == '.';
+    整数 has_slashes = 0;
+    如果 (*it == '-') {
       starts_with_minus = 1;
       it += 1;
-      if (isalpha(*it)) {
+      如果 (isalpha(*it)) {
         it += 1;
         starts_with_minus_alpha = 1;
-        if (memchr(it, ';', end - it)) {
-        	return WINDOWS_PATH_LIST;
+        如果 (memchr(it, ';', end - it)) {
+        	返回 WINDOWS_PATH_LIST;
         }
       }
     }
 
-    for (const char* it2 = it; *it2 != '\0' && it2 != end; ++it2) {
-        char ch = *it2;
-        if (starts_with_minus_alpha) {
-            if (isalpha(ch) && (*(it2+1) == ':') && (*(it2+2) == '/')) {
-                return SIMPLE_WINDOWS_PATH;
+    循环 (常量 字符* it2 = it; *it2 != '\0' && it2 != end; ++it2) {
+        字符 ch = *it2;
+        如果 (starts_with_minus_alpha) {
+            如果 (isalpha(ch) && (*(it2+1) == ':') && (*(it2+2) == '/')) {
+                返回 SIMPLE_WINDOWS_PATH;
             }
-            if (ch == '/'&& memchr(it2, ',', end - it2) == NULL) {
+            如果 (ch == '/'&& memchr(it2, ',', end - it2) == NULL) {
                 *src = it2;
-                return find_path_start_and_type(src, true, end);
+                返回 find_path_start_and_type(src, 真, end);
             }
             starts_with_minus_alpha = 0;
         }
-        if (ch == '\'' || ch == '"')
-            starts_with_minus = false;
-        if ((ch == '=') || (ch == ':' && starts_with_minus) || ((ch == '\'' || ch == '"') && result == NONE)) {
+        如果 (ch == '\'' || ch == '"')
+            starts_with_minus = 假;
+        如果 ((ch == '=') || (ch == ':' && starts_with_minus) || ((ch == '\'' || ch == '"') && result == NONE)) {
             *src = it2 + 1;
-            return find_path_start_and_type(src, true, end);
+            返回 find_path_start_and_type(src, 真, end);
         }
 
-        if (ch == ',' && starts_with_minus) {
+        如果 (ch == ',' && starts_with_minus) {
             *src = it2 + 1;
-            return find_path_start_and_type(src, true, end);
+            返回 find_path_start_and_type(src, 真, end);
         }
 
-        if (ch == ':' && it2 + 1 != end) {
+        如果 (ch == ':' && it2 + 1 != end) {
             it2 += 1;
             ch = *it2;
-            if (ch == '/' || ch == ':' || ch == '.') {
-                if (ch == '/' && *(it2 + 1) == '/') {
-                    return URL;
-                } else {
-                    if (!only_dots && !has_slashes)
-                        goto skip_p2w;
-                    return POSIX_PATH_LIST;
+            如果 (ch == '/' || ch == ':' || ch == '.') {
+                如果 (ch == '/' && *(it2 + 1) == '/') {
+                    返回 URL;
+                } 否则 {
+                    如果 (!only_dots && !has_slashes)
+                        跳转 skip_p2w;
+                    返回 POSIX_PATH_LIST;
                 }
-            } else if (memchr(it2, '=', end - it2) == NULL) {
-                return SIMPLE_WINDOWS_PATH;
+            } 否则 如果 (memchr(it2, '=', end - it2) == NULL) {
+                返回 SIMPLE_WINDOWS_PATH;
             }
-        } else if (ch != '.') {
+        } 否则 如果 (ch != '.') {
             only_dots = 0;
-            if (ch == '/' || ch == '\\')
+            如果 (ch == '/' || ch == '\\')
                 has_slashes = 1;
         }
     }
 
-    if (result != NONE) {
+    如果 (result != NONE) {
         *src = it;
-        return result;
+        返回 result;
     }
 
-    return SIMPLE_WINDOWS_PATH;
+    返回 SIMPLE_WINDOWS_PATH;
 }
 
-void convert_path(const char** from, const char* to, path_type type, char** dst, const char* dstend) {
-    switch(type) {
-        case SIMPLE_WINDOWS_PATH: swp_convert(from, to, dst, dstend); break;
-        case ESCAPE_WINDOWS_PATH: ewp_convert(from, to, dst, dstend); break;
-        case WINDOWS_PATH_LIST: wpl_convert(from, to, dst, dstend); break;
-        case RELATIVE_PATH: swp_convert(from, to, dst, dstend); break;
-        case UNC: unc_convert(from, to, dst, dstend); break;
-        case ESCAPED_PATH: ep_convert(from, to, dst, dstend); break;
-        case ROOTED_PATH: rp_convert(from, to, dst, dstend); break;
-        case URL: url_convert(from, to, dst, dstend); break;
-        case POSIX_PATH_LIST: ppl_convert(from, to, dst, dstend); break;
-        case NONE: // prevent warnings;
-        default:
-                return;
+空 convert_path(常量 字符** from, 常量 字符* to, path_type type, 字符** dst, 常量 字符* dstend) {
+    开关(type) {
+        情况 SIMPLE_WINDOWS_PATH: swp_convert(from, to, dst, dstend); 中断;
+        情况 ESCAPE_WINDOWS_PATH: ewp_convert(from, to, dst, dstend); 中断;
+        情况 WINDOWS_PATH_LIST: wpl_convert(from, to, dst, dstend); 中断;
+        情况 RELATIVE_PATH: swp_convert(from, to, dst, dstend); 中断;
+        情况 UNC: unc_convert(from, to, dst, dstend); 中断;
+        情况 ESCAPED_PATH: ep_convert(from, to, dst, dstend); 中断;
+        情况 ROOTED_PATH: rp_convert(from, to, dst, dstend); 中断;
+        情况 URL: url_convert(from, to, dst, dstend); 中断;
+        情况 POSIX_PATH_LIST: ppl_convert(from, to, dst, dstend); 中断;
+        情况 NONE: // prevent warnings;
+        默认:
+                返回;
     }
 }
 
-void swp_convert(const char** from, const char* to, char** dst, const char* dstend) {
+空 swp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
     copy_to_dst(*from, to, dst, dstend);
 }
 
-void ewp_convert(const char** from, const char* to, char** dst, const char* dstend) {
+空 ewp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
     *from += 1;
     unc_convert(from, to, dst, dstend);
 }
 
-void wpl_convert(const char** from, const char* to, char** dst, const char* dstend) {
+空 wpl_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
     swp_convert(from, to, dst, dstend);
 }
 
-void unc_convert(const char** from, const char* to, char** dst, const char* dstend) {
-    const char* it = *from;
-    for (; (*it != '\0' && it != to) && (*dst != dstend); ++it, ++(*dst)) {
-        if (*it == '\\') {
+空 unc_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    常量 字符* it = *from;
+    循环 (; (*it != '\0' && it != to) && (*dst != dstend); ++it, ++(*dst)) {
+        如果 (*it == '\\') {
             **dst = '/';
-        } else {
+        } 否则 {
             **dst = *it;
         }
     }
 }
 
-void ep_convert(const char** from, const char* to, char** dst, const char* dstend) {
+空 ep_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
     ewp_convert(from, to, dst, dstend);
 }
 
-void rp_convert(const char** from, const char* to, char** dst, const char* dstend) {
-    const char* it = *from;
-    const char* real_to = to;
+空 rp_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    常量 字符* it = *from;
+    常量 字符* real_to = to;
 
-    if (*real_to == '\0')  {
+    如果 (*real_to == '\0')  {
         real_to -= 1;
-        if (*real_to != '\'' && *real_to != '"') {
+        如果 (*real_to != '\'' && *real_to != '"') {
             real_to += 1;
         }
     }
 
-    if (!is_special_posix_path(*from, real_to, dst, dstend)) {
+    如果 (!is_special_posix_path(*from, real_to, dst, dstend)) {
         posix_to_win32_path(it, real_to, dst, dstend);
     }
 
-    if (*dst != dstend && real_to != to) {
+    如果 (*dst != dstend && real_to != to) {
         **dst = *real_to;
         *dst += 1;
     }
 }
 
-void url_convert(const char** from, const char* to, char** dst, const char* dstend) {
+空 url_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
     unc_convert(from, to, dst, dstend);
 }
 
-void subp_convert(const char** from, const char* end, int is_url, char** dst, const char* dstend) {
-    const char* begin = *from;
+空 subp_convert(常量 字符** from, 常量 字符* end, 整数 is_url, 字符** dst, 常量 字符* dstend) {
+    常量 字符* begin = *from;
     path_type type = is_url ? URL : find_path_start_and_type(from, 0, end);
     copy_to_dst(begin, *from, dst, dstend);
 
-    if (type == NONE) {
-        return;
+    如果 (type == NONE) {
+        返回;
     }
 
-    char* start = *dst;
+    字符* start = *dst;
     convert_path(from, end, type, dst, dstend);
 
-    if (!is_url) {
-        for (; start != *dst; ++start) {
-            if (*start == '/') {
+    如果 (!is_url) {
+        循环 (; start != *dst; ++start) {
+            如果 (*start == '/') {
                 *start = '\\';
             }
         }
     }
 }
 
-void ppl_convert(const char** from, const char* to, char** dst, const char* dstend) {
-    const char *orig_dst = *dst;
-    const char* it = *from;
-    const char* beg = it;
-    int prev_was_simc = 0;
-    int is_url = 0;
-    for (; (*it != '\0' && it != to) && (*dst != dstend); ++it) {
-        if (*it == ':') {
-            if (prev_was_simc) {
-                continue;
+空 ppl_convert(常量 字符** from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    常量 字符 *orig_dst = *dst;
+    常量 字符* it = *from;
+    常量 字符* beg = it;
+    整数 prev_was_simc = 0;
+    整数 is_url = 0;
+    循环 (; (*it != '\0' && it != to) && (*dst != dstend); ++it) {
+        如果 (*it == ':') {
+            如果 (prev_was_simc) {
+                继续;
             }
-            if (*(it + 1) == '/' && *(it + 2) == '/' && isalpha(*beg)) {
+            如果 (*(it + 1) == '/' && *(it + 2) == '/' && isalpha(*beg)) {
                 is_url = 1;
                 /* double-check: protocol must be alnum (or +) */
-                for (const char *p = beg; p != it; ++p)
-                    if (!isalnum(*p) && *p != '+') {
+                循环 (常量 字符 *p = beg; p != it; ++p)
+                    如果 (!isalnum(*p) && *p != '+') {
                         is_url = 0;
-                        break;
+                        中断;
                     }
-                if (is_url)
-                    continue;
+                如果 (is_url)
+                    继续;
             }
             prev_was_simc = 1;
             subp_convert(&beg, it, is_url, dst, dstend);
             is_url = 0;
 
-            if (*dst == dstend) {
+            如果 (*dst == dstend) {
                 system_printf("Path cut off during conversion: %s\n", orig_dst);
-                break;
+                中断;
             }
 
             **dst = ';';
             *dst += 1;
         }
 
-        if (*it != ':' && prev_was_simc) {
+        如果 (*it != ':' && prev_was_simc) {
             prev_was_simc = 0;
             beg = it;
         }
     }
 
-    if (!prev_was_simc) {
+    如果 (!prev_was_simc) {
         subp_convert(&beg, it, is_url, dst, dstend);
     }
 }
 
-int is_special_posix_path(const char* from, const char* to, char** dst, const char* dstend) {
-    const char dev_null[] = "/dev/null";
+整数 is_special_posix_path(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    常量 字符 dev_null[] = "/dev/null";
 
-    if ((to - from) == (sizeof(dev_null) - 1) && strncmp(from, "/dev/null", to - from) == 0) {
+    如果 ((to - from) == (大小(dev_null) - 1) && strncmp(from, "/dev/null", to - from) == 0) {
         copy_to_dst("nul", NULL, dst, dstend);
-        return true;
+        返回 真;
     }
-    return false;
+    返回 假;
 }
 
-void posix_to_win32_path(const char* from, const char* to, char** dst, const char* dstend) {
-    if ( from != to ) {
+空 posix_to_win32_path(常量 字符* from, 常量 字符* to, 字符** dst, 常量 字符* dstend) {
+    如果 ( from != to ) {
         tmp_pathbuf tp;
-        char *one_path = tp.c_get();
+        字符 *one_path = tp.c_get();
         strncpy(one_path, from, to-from);
         one_path[to-from] = '\0';
 
         path_conv conv (one_path, PC_NOFULL);
-        if (conv.error)
+        如果 (conv.error)
         {
           set_errno(conv.error);
           copy_to_dst(one_path, NULL, dst, dstend);
-        } else {
-          char* win32_path = tp.c_get();
+        } 否则 {
+          字符* win32_path = tp.c_get();
           stpcpy (win32_path, conv.get_win32 ());
-          for (; (*win32_path != '\0') && (*dst != dstend); ++win32_path, ++(*dst)) {
+          循环 (; (*win32_path != '\0') && (*dst != dstend); ++win32_path, ++(*dst)) {
              **dst = (*win32_path == '\\') ? '/' : *win32_path;
           }
         }

@@ -31,33 +31,33 @@ details. */
 #include <iptypes.h>
 
 child_info *get_cygwin_startup_info ();
-static void exit_process (UINT, bool) __attribute__((noreturn));
+静态 空 exit_process (UINT, 布尔类型) 属性((noreturn));
 
-static winpids pids;
+静态 winpids pids;
 
-static external_pinfo *
-fillout_pinfo (pid_t pid, int winpid)
+静态 external_pinfo *
+fillout_pinfo (pid_t pid, 整数 winpid)
 {
   BOOL nextpid;
-  static external_pinfo ep;
-  static char ep_progname_long_buf[NT_MAX_PATH];
+  静态 external_pinfo ep;
+  静态 字符 ep_progname_long_buf[NT_MAX_PATH];
 
-  if ((nextpid = !!(pid & CW_NEXTPID)))
+  如果 ((nextpid = !!(pid & CW_NEXTPID)))
     pid ^= CW_NEXTPID;
 
 
-  static unsigned int i;
-  if (!pids.npids || !nextpid)
+  静态 无符号 整数 i;
+  如果 (!pids.npids || !nextpid)
     {
       pids.set (winpid);
       i = 0;
     }
 
-  if (!pid)
+  如果 (!pid)
     i = 0;
 
-  memset (&ep, 0, sizeof ep);
-  while (i < pids.npids)
+  memset (&ep, 0, 大小 ep);
+  当 (i < pids.npids)
     {
       DWORD thispid = pids.winpid (i);
       _pinfo *p = pids[i];
@@ -66,17 +66,17 @@ fillout_pinfo (pid_t pid, int winpid)
       /* Native Windows process not started from Cygwin have no procinfo
 	 attached.  They don't have a real Cygwin PID either.  We fake a
 	 Cygwin PID beyond MAX_PID. */
-      if (!p)
+      如果 (!p)
 	{
-	  if (!nextpid && thispid + MAX_PID != (DWORD) pid)
-	    continue;
+	  如果 (!nextpid && thispid + MAX_PID != (DWORD) pid)
+	    继续;
 	  ep.pid = thispid + MAX_PID;
 	  ep.dwProcessId = thispid;
 	  ep.process_state = PID_IN_USE;
 	  ep.ctty = CTTY_UNINITIALIZED;
-	  break;
+	  中断;
 	}
-      else if (nextpid || p->pid == pid)
+      否则 如果 (nextpid || p->pid == pid)
 	{
 	  ep.ctty = (!CTTY_IS_VALID (p->ctty) || iscons_dev (p->ctty))
 		    ? p->ctty : device::minor (p->ctty);
@@ -103,63 +103,63 @@ fillout_pinfo (pid_t pid, int winpid)
 
 	  ep.progname_long = ep_progname_long_buf;
 	  mount_table->conv_to_posix_path (p->progname, ep.progname_long, 0);
-	  break;
+	  中断;
 	}
     }
 
-  if (!ep.pid)
+  如果 (!ep.pid)
     {
       i = 0;
       pids.reset ();
-      return NULL;
+      返回 NULL;
     }
-  return &ep;
+  返回 &ep;
 }
 
-static inline uintptr_t
-get_cygdrive_info (char *user, char *system, char *user_flags,
-		   char *system_flags)
+静态 内联 uintptr_t
+get_cygdrive_info (字符 *user, 字符 *system, 字符 *user_flags,
+		   字符 *system_flags)
 {
-  int res = mount_table->get_cygdrive_info (user, system, user_flags,
+  整数 res = mount_table->get_cygdrive_info (user, system, user_flags,
 					    system_flags);
-  return (res == ERROR_SUCCESS) ? 1 : 0;
+  返回 (res == ERROR_SUCCESS) ? 1 : 0;
 }
 
-static bool
-check_ntsec (const char *filename)
+静态 布尔类型
+check_ntsec (常量 字符 *filename)
 {
-  if (!filename)
-    return true;
+  如果 (!filename)
+    返回 真;
   path_conv pc (filename);
-  return pc.has_acls ();
+  返回 pc.has_acls ();
 }
 
 /* Copy cygwin environment variables to the Windows environment. */
-static PWCHAR
-create_winenv (const char * const *env)
+静态 PWCHAR
+create_winenv (常量 字符 * 常量 *env)
 {
-  int unused_envc;
+  整数 unused_envc;
   PWCHAR envblock = NULL;
-  char **envp = build_env (env ?: environ, envblock, unused_envc, false,
-			   NULL, true);
+  字符 **envp = build_env (env ?: environ, envblock, unused_envc, 假,
+			   NULL, 真);
   PWCHAR p = envblock;
 
-  if (envp)
+  如果 (envp)
     {
-      for (char **e = envp; *e; e++)
+      循环 (字符 **e = envp; *e; e++)
 	cfree (*e);
       cfree (envp);
     }
   /* If we got an env block, just return pointer to win env. */
-  if (env)
-    return envblock;
+  如果 (env)
+    返回 envblock;
   /* Otherwise sync win env of current process with its posix env. */
-  if (!p)
-    return NULL;
-  while (*p)
+  如果 (!p)
+    返回 NULL;
+  当 (*p)
     {
       PWCHAR eq = wcschr (p, L'=');
-      if (eq)
+      如果 (eq)
 	{
 	  *eq = L'\0';
 	  SetEnvironmentVariableW (p, ++eq);
@@ -168,7 +168,7 @@ create_winenv (const char * const *env)
       p = wcschr (p, L'\0') + 1;
     }
   free (envblock);
-  return NULL;
+  返回 NULL;
 }
 
 /*
@@ -186,178 +186,178 @@ create_winenv (const char * const *env)
  * calling ExitProcess or TerminateProcess, even through this wrapper,
  * skips much of the cygwin process cleanup code.
  */
-static void
-exit_process (UINT status, bool useTerminateProcess)
+静态 空
+exit_process (UINT status, 布尔类型 useTerminateProcess)
 {
   pid_t pid = getpid ();
   external_pinfo *ep = fillout_pinfo (pid, 1);
   DWORD dwpid = ep ? ep->dwProcessId : pid;
   pinfo p (pid, PID_MAP_RW);
-  if (ep)
+  如果 (ep)
     pid = ep->pid;
-  if ((dwpid == GetCurrentProcessId()) && (p->pid == pid))
+  如果 ((dwpid == GetCurrentProcessId()) && (p->pid == pid))
     p.set_exit_code ((DWORD)status);
-  if (useTerminateProcess)
+  如果 (useTerminateProcess)
     TerminateProcess (GetCurrentProcess(), status);
   /* avoid 'else' clause to silence warning */
   ExitProcess (status);
 }
 
 
-extern "C" uintptr_t
+外部 "C" uintptr_t
 rywin_internal (cygwin_getinfo_types t, ...)
 {
   va_list arg;
   uintptr_t res = (uintptr_t) -1;
   va_start (arg, t);
 
-  switch (t)
+  开关 (t)
     {
-      case CW_LOCK_PINFO:
+      情况 CW_LOCK_PINFO:
 	res = 1;
-	break;
+	中断;
 
-      case CW_UNLOCK_PINFO:
+      情况 CW_UNLOCK_PINFO:
 	res = 1;
-	break;
+	中断;
 
-      case CW_GETTHREADNAME:
+      情况 CW_GETTHREADNAME:
 	res = (uintptr_t) cygthread::name (va_arg (arg, DWORD));
-	break;
+	中断;
 
-      case CW_SETTHREADNAME:
+      情况 CW_SETTHREADNAME:
 	{
 	  set_errno (ENOSYS);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_GETPINFO:
+      情况 CW_GETPINFO:
 	res = (uintptr_t) fillout_pinfo (va_arg (arg, DWORD), 0);
-	break;
+	中断;
 
-      case CW_GETVERSIONINFO:
+      情况 CW_GETVERSIONINFO:
 	res = (uintptr_t) cygwin_version_strings;
-	break;
+	中断;
 
-      case CW_READ_V1_MOUNT_TABLES:
+      情况 CW_READ_V1_MOUNT_TABLES:
 	set_errno (ENOSYS);
 	res = 1;
-	break;
+	中断;
 
-      case CW_USER_DATA:
+      情况 CW_USER_DATA:
 	res = (uintptr_t) &__cygwin_user_data;
-	break;
+	中断;
 
-      case CW_PERFILE:
-	perfile_table = va_arg (arg, struct __cygwin_perfile *);
+      情况 CW_PERFILE:
+	perfile_table = va_arg (arg, 结构体 __cygwin_perfile *);
 	res = 0;
-	break;
+	中断;
 
-      case CW_GET_CYGDRIVE_PREFIXES:
+      情况 CW_GET_CYGDRIVE_PREFIXES:
 	{
-	  char *user = va_arg (arg, char *);
-	  char *system = va_arg (arg, char *);
+	  字符 *user = va_arg (arg, 字符 *);
+	  字符 *system = va_arg (arg, 字符 *);
 	  res = get_cygdrive_info (user, system, NULL, NULL);
 	}
-	break;
+	中断;
 
-      case CW_GETPINFO_FULL:
+      情况 CW_GETPINFO_FULL:
 	res = (uintptr_t) fillout_pinfo (va_arg (arg, pid_t), 1);
-	break;
+	中断;
 
-      case CW_INIT_EXCEPTIONS:
+      情况 CW_INIT_EXCEPTIONS:
 	/* noop */ /* init_exceptions (va_arg (arg, exception_list *)); */
 	res = 0;
-	break;
+	中断;
 
-      case CW_GET_CYGDRIVE_INFO:
+      情况 CW_GET_CYGDRIVE_INFO:
 	{
-	  char *user = va_arg (arg, char *);
-	  char *system = va_arg (arg, char *);
-	  char *user_flags = va_arg (arg, char *);
-	  char *system_flags = va_arg (arg, char *);
+	  字符 *user = va_arg (arg, 字符 *);
+	  字符 *system = va_arg (arg, 字符 *);
+	  字符 *user_flags = va_arg (arg, 字符 *);
+	  字符 *system_flags = va_arg (arg, 字符 *);
 	  res = get_cygdrive_info (user, system, user_flags, system_flags);
 	}
-	break;
+	中断;
 
-      case CW_SET_CYGWIN_REGISTRY_NAME:
-      case CW_GET_CYGWIN_REGISTRY_NAME:
+      情况 CW_SET_CYGWIN_REGISTRY_NAME:
+      情况 CW_GET_CYGWIN_REGISTRY_NAME:
 	res = 0;
-	break;
+	中断;
 
-      case CW_STRACE_TOGGLE:
+      情况 CW_STRACE_TOGGLE:
 	{
 	  pid_t pid = va_arg (arg, pid_t);
 	  pinfo p (pid);
-	  if (p)
+	  如果 (p)
 	    {
 	      sig_send (p, __SIGSTRACE);
 	      res = 0;
 	    }
-	  else
+	  否则
 	    {
 	      set_errno (ESRCH);
 	      res = (uintptr_t) -1;
 	    }
 	}
-	break;
+	中断;
 
-      case CW_STRACE_ACTIVE:
+      情况 CW_STRACE_ACTIVE:
 	{
 	  res = strace.active ();
 	}
-	break;
+	中断;
 
-      case CW_CYGWIN_PID_TO_WINPID:
+      情况 CW_CYGWIN_PID_TO_WINPID:
 	{
 	  pinfo p (va_arg (arg, pid_t));
 	  res = p ? p->dwProcessId : 0;
 	}
-	break;
+	中断;
 
-      case CW_WINPID_TO_CYGWIN_PID:
+      情况 CW_WINPID_TO_CYGWIN_PID:
 	{
 	  DWORD winpid = va_arg (arg, DWORD);
 	  pid_t pid = cygwin_pid (winpid);
 	  res = pid ?: winpid + MAX_PID;
 	}
-	break;
+	中断;
 
-      case CW_MAX_CYGWIN_PID:
+      情况 CW_MAX_CYGWIN_PID:
 	res = MAX_PID;
-	break;
+	中断;
 
-      case CW_EXTRACT_DOMAIN_AND_USER:
+      情况 CW_EXTRACT_DOMAIN_AND_USER:
 	{
 	  WCHAR nt_domain[MAX_DOMAIN_NAME_LEN + 1];
 	  WCHAR nt_user[UNLEN + 1];
 
-	  struct passwd *pw = va_arg (arg, struct passwd *);
-	  char *domain = va_arg (arg, char *);
-	  char *user = va_arg (arg, char *);
+	  结构体 passwd *pw = va_arg (arg, 结构体 passwd *);
+	  字符 *domain = va_arg (arg, 字符 *);
+	  字符 *user = va_arg (arg, 字符 *);
 	  extract_nt_dom_user (pw, nt_domain, nt_user);
-	  if (domain)
+	  如果 (domain)
 	    sys_wcstombs (domain, MAX_DOMAIN_NAME_LEN + 1, nt_domain);
-	  if (user)
+	  如果 (user)
 	    sys_wcstombs (user, UNLEN + 1, nt_user);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_CMDLINE_ALLOC:
+      情况 CW_CMDLINE_ALLOC:
 	{
 	  size_t n;
-	  char *cmdline_cheap;
-	  char *cmdline = NULL;
+	  字符 *cmdline_cheap;
+	  字符 *cmdline = NULL;
 
 	  pid_t pid = va_arg (arg, pid_t);
 	  pinfo p (pid);
 	  cmdline_cheap = (p ? p->cmdline (n) : NULL);
-	  if (cmdline_cheap)
+	  如果 (cmdline_cheap)
 	    {
-	      cmdline = (char *) malloc (n + 1);
-	      if (cmdline)
+	      cmdline = (字符 *) malloc (n + 1);
+	      如果 (cmdline)
 		{
 		  memcpy (cmdline, cmdline_cheap, n);
 		  cmdline[n] = '\0';
@@ -366,313 +366,313 @@ rywin_internal (cygwin_getinfo_types t, ...)
 	    }
 	  res = (uintptr_t) cmdline;
 	}
-	break;
+	中断;
 
-      case CW_CHECK_NTSEC:
+      情况 CW_CHECK_NTSEC:
 	{
-	  char *filename = va_arg (arg, char *);
+	  字符 *filename = va_arg (arg, 字符 *);
 	  res = check_ntsec (filename);
 	}
-	break;
+	中断;
 
-      case CW_GET_ERRNO_FROM_WINERROR:
+      情况 CW_GET_ERRNO_FROM_WINERROR:
 	{
-	  int error = va_arg (arg, int);
-	  int deferrno = va_arg (arg, int);
+	  整数 error = va_arg (arg, 整数);
+	  整数 deferrno = va_arg (arg, 整数);
 	  res = geterrno_from_win_error (error, deferrno);
 	}
-	break;
+	中断;
 
-      case CW_GET_POSIX_SECURITY_ATTRIBUTE:
+      情况 CW_GET_POSIX_SECURITY_ATTRIBUTE:
 	{
 	  path_conv dummy;
 	  security_descriptor sd;
-	  int attribute = va_arg (arg, int);
+	  整数 attribute = va_arg (arg, 整数);
 	  PSECURITY_ATTRIBUTES psa = va_arg (arg, PSECURITY_ATTRIBUTES);
-	  void *sd_buf = va_arg (arg, void *);
+	  空 *sd_buf = va_arg (arg, 空 *);
 	  DWORD sd_buf_size = va_arg (arg, DWORD);
 	  set_security_attribute (dummy, attribute, psa, sd);
-	  if (!psa->lpSecurityDescriptor)
+	  如果 (!psa->lpSecurityDescriptor)
 	    res = sd.size ();
-	  else
+	  否则
 	    {
 	      psa->lpSecurityDescriptor = sd_buf;
 	      res = sd.copy (sd_buf, sd_buf_size);
 	    }
 	}
-	break;
+	中断;
 
-      case CW_GET_SHMLBA:
+      情况 CW_GET_SHMLBA:
 	{
 	  res = wincap.allocation_granularity ();
 	}
-	break;
+	中断;
 
-      case CW_GET_UID_FROM_SID:
+      情况 CW_GET_UID_FROM_SID:
 	{
 	  cygpsid psid = va_arg (arg, PSID);
 	  res = psid.get_uid (NULL);
 	}
-	break;
+	中断;
 
-      case CW_GET_GID_FROM_SID:
+      情况 CW_GET_GID_FROM_SID:
 	{
 	  cygpsid psid = va_arg (arg, PSID);
 	  res = psid.get_gid (NULL);
 	}
-	break;
+	中断;
 
-      case CW_GET_BINMODE:
+      情况 CW_GET_BINMODE:
 	{
-	  const char *path = va_arg (arg, const char *);
+	  常量 字符 *path = va_arg (arg, 常量 字符 *);
 	  path_conv p (path, PC_SYM_FOLLOW | PC_NULLEMPTY);
-	  if (p.error)
+	  如果 (p.error)
 	    {
 	      set_errno (p.error);
-	      res = (unsigned long) -1;
+	      res = (无符号 长整型) -1;
 	    }
-	  else
+	  否则
 	    res = p.binmode ();
 	}
-	break;
+	中断;
 
-      case CW_HOOK:
+      情况 CW_HOOK:
 	{
-	  const char *name = va_arg (arg, const char *);
-	  const void *hookfn = va_arg (arg, const void *);
+	  常量 字符 *name = va_arg (arg, 常量 字符 *);
+	  常量 空 *hookfn = va_arg (arg, 常量 空 *);
 	  WORD subsys;
 	  res = (uintptr_t) hook_or_detect_cygwin (name, hookfn, subsys);
 	}
-	break;
+	中断;
 
-      case CW_ARGV:
+      情况 CW_ARGV:
 	{
 	  child_info_spawn *ci = (child_info_spawn *) get_cygwin_startup_info ();
 	  res = (uintptr_t) (ci ? ci->moreinfo->argv : NULL);
 	}
-	break;
+	中断;
 
-      case CW_ENVP:
+      情况 CW_ENVP:
 	{
 	  child_info_spawn *ci = (child_info_spawn *) get_cygwin_startup_info ();
 	  res = (uintptr_t) (ci ? ci->moreinfo->envp : NULL);
 	}
-	break;
+	中断;
 
-      case CW_DEBUG_SELF:
-	error_start_init (va_arg (arg, const char *));
+      情况 CW_DEBUG_SELF:
+	error_start_init (va_arg (arg, 常量 字符 *));
 	res = try_to_debug ();
-	break;
+	中断;
 
-      case CW_SYNC_WINENV:
+      情况 CW_SYNC_WINENV:
 	create_winenv (NULL);
 	res = 0;
-	break;
+	中断;
 
-      case CW_CYGTLS_PADSIZE:
+      情况 CW_CYGTLS_PADSIZE:
 	res = __CYGTLS_PADSIZE__;
-	break;
+	中断;
 
-      case CW_SET_DOS_FILE_WARNING:
+      情况 CW_SET_DOS_FILE_WARNING:
 	res = 0;
-	break;
+	中断;
 
-      case CW_SET_PRIV_KEY:
+      情况 CW_SET_PRIV_KEY:
 	{
-	  const char *passwd = va_arg (arg, const char *);
-	  const char *username = va_arg (arg, const char *);
+	  常量 字符 *passwd = va_arg (arg, 常量 字符 *);
+	  常量 字符 *username = va_arg (arg, 常量 字符 *);
 	  res = setlsapwd (passwd, username);
 	}
-	break;
+	中断;
 
-      case CW_SETERRNO:
+      情况 CW_SETERRNO:
 	{
-	  const char *file = va_arg (arg, const char *);
-	  int line = va_arg (arg, int);
+	  常量 字符 *file = va_arg (arg, 常量 字符 *);
+	  整数 line = va_arg (arg, 整数);
 	  seterrno(file, line);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_EXIT_PROCESS:
+      情况 CW_EXIT_PROCESS:
 	{
 	  UINT status = va_arg (arg, UINT);
-	  int useTerminateProcess = va_arg (arg, int);
+	  整数 useTerminateProcess = va_arg (arg, 整数);
 	  exit_process (status, !!useTerminateProcess); /* no return */
 	}
-      case CW_SET_EXTERNAL_TOKEN:
+      情况 CW_SET_EXTERNAL_TOKEN:
 	{
 	  HANDLE token = va_arg (arg, HANDLE);
-	  int type = va_arg (arg, int);
+	  整数 type = va_arg (arg, 整数);
 	  set_imp_token (token, type);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_GET_INSTKEY:
+      情况 CW_GET_INSTKEY:
 	{
 	  PWCHAR dest = va_arg (arg, PWCHAR);
 	  wcscpy (dest, cygheap->installation_key_buf);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_INT_SETLOCALE:
+      情况 CW_INT_SETLOCALE:
 	{
-	  extern void internal_setlocale ();
+	  外部 空 internal_setlocale ();
 	  internal_setlocale ();
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_CVT_MNT_OPTS:
+      情况 CW_CVT_MNT_OPTS:
 	{
-	  extern bool fstab_read_flags (char **, unsigned &, bool);
-	  char **option_string = va_arg (arg, char **);
-	  if (!option_string || !*option_string)
+	  外部 布尔类型 fstab_read_flags (字符 **, 无符号 &, 布尔类型);
+	  字符 **option_string = va_arg (arg, 字符 **);
+	  如果 (!option_string || !*option_string)
 	    set_errno (EINVAL);
-	  else
+	  否则
 	    {
-	      unsigned *pflags = va_arg (arg, unsigned *);
-	      unsigned flags = pflags ? *pflags : 0;
-	      if (fstab_read_flags (option_string, flags, true))
+	      无符号 *pflags = va_arg (arg, 无符号 *);
+	      无符号 flags = pflags ? *pflags : 0;
+	      如果 (fstab_read_flags (option_string, flags, 真))
 		{
-		  if (pflags)
+		  如果 (pflags)
 		    *pflags = flags;
 		  res = 0;
 		}
 	    }
 	}
-	break;
+	中断;
 
-      case CW_LST_MNT_OPTS:
+      情况 CW_LST_MNT_OPTS:
 	{
-	  extern char *fstab_list_flags ();
-	  char **option_string = va_arg (arg, char **);
-	  if (!option_string)
+	  外部 字符 *fstab_list_flags ();
+	  字符 **option_string = va_arg (arg, 字符 **);
+	  如果 (!option_string)
 	    set_errno (EINVAL);
-	  else
+	  否则
 	    {
 	      *option_string = fstab_list_flags ();
-	      if (*option_string)
+	      如果 (*option_string)
 		res = 0;
 	    }
 	}
-	break;
+	中断;
 
-      case CW_STRERROR:
+      情况 CW_STRERROR:
 	{
-	  int err = va_arg (arg, int);
+	  整数 err = va_arg (arg, 整数);
 	  res = (uintptr_t) strerror (err);
 	}
-	break;
+	中断;
 
-      case CW_CVT_ENV_TO_WINENV:
+      情况 CW_CVT_ENV_TO_WINENV:
 	{
-	  char **posix_env = va_arg (arg, char **);
+	  字符 **posix_env = va_arg (arg, 字符 **);
 	  res = (uintptr_t) create_winenv (posix_env);
 	}
-	break;
+	中断;
 
-      case CW_ALLOC_DRIVE_MAP:
+      情况 CW_ALLOC_DRIVE_MAP:
 	{
-	  dos_drive_mappings *ddm = new dos_drive_mappings (WITH_FLOPPIES);
+	  dos_drive_mappings *ddm = 新建 dos_drive_mappings (WITH_FLOPPIES);
 	  res = (uintptr_t) ddm;
 	}
-	break;
+	中断;
 
-      case CW_MAP_DRIVE_MAP:
+      情况 CW_MAP_DRIVE_MAP:
 	{
 	  dos_drive_mappings *ddm = va_arg (arg, dos_drive_mappings *);
-	  wchar_t *pathbuf = va_arg (arg, wchar_t *);
-	  if (ddm && pathbuf)
+	  宽字符 *pathbuf = va_arg (arg, 宽字符 *);
+	  如果 (ddm && pathbuf)
 	    res = (uintptr_t) ddm->fixup_if_match (pathbuf);
 	}
-	break;
+	中断;
 
-      case CW_FREE_DRIVE_MAP:
+      情况 CW_FREE_DRIVE_MAP:
 	{
 	  dos_drive_mappings *ddm = va_arg (arg, dos_drive_mappings *);
-	  if (ddm)
-	    delete ddm;
+	  如果 (ddm)
+	    删除 ddm;
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_SETENT:
+      情况 CW_SETENT:
 	{
-	  int group = va_arg (arg, int);
-	  int enums = va_arg (arg, int);
+	  整数 group = va_arg (arg, 整数);
+	  整数 enums = va_arg (arg, 整数);
 	  PCWSTR enum_tdoms = va_arg (arg, PCWSTR);
-	  if (group)
+	  如果 (group)
 	    res = (uintptr_t) setgrent_filtered (enums, enum_tdoms);
-	  else
+	  否则
 	    res = (uintptr_t) setpwent_filtered (enums, enum_tdoms);
 	}
-	break;
+	中断;
 
-      case CW_GETENT:
+      情况 CW_GETENT:
 	{
-	  int group = va_arg (arg, int);
-	  void *obj = va_arg (arg, void *);
-	  if (obj)
+	  整数 group = va_arg (arg, 整数);
+	  空 *obj = va_arg (arg, 空 *);
+	  如果 (obj)
 	    {
-	      if (group)
+	      如果 (group)
 		res = (uintptr_t) getgrent_filtered (obj);
-	      else
+	      否则
 		res = (uintptr_t) getpwent_filtered (obj);
 	    }
 	}
-	break;
+	中断;
 
-      case CW_ENDENT:
+      情况 CW_ENDENT:
 	{
-	  int group = va_arg (arg, int);
-	  void *obj = va_arg (arg, void *);
-	  if (obj)
+	  整数 group = va_arg (arg, 整数);
+	  空 *obj = va_arg (arg, 空 *);
+	  如果 (obj)
 	    {
-	      if (group)
+	      如果 (group)
 		endgrent_filtered (obj);
-	      else
+	      否则
 		endpwent_filtered (obj);
 	      res = 0;
 	    }
 	}
-	break;
+	中断;
 
-      case CW_GETNSSSEP:
+      情况 CW_GETNSSSEP:
 	res = (uintptr_t) NSS_SEPARATOR_STRING;
-	break;
+	中断;
 
-      case CW_GETNSS_PWD_SRC:
+      情况 CW_GETNSS_PWD_SRC:
 	res = (uintptr_t) cygheap->pg.nss_pwd_src ();
-	break;
+	中断;
 
-      case CW_GETNSS_GRP_SRC:
+      情况 CW_GETNSS_GRP_SRC:
 	res = (uintptr_t) cygheap->pg.nss_grp_src ();
-	break;
+	中断;
 
-      case CW_GETPWSID:
+      情况 CW_GETPWSID:
 	{
-	  int db_only = va_arg (arg, int);
+	  整数 db_only = va_arg (arg, 整数);
 	  PSID psid = va_arg (arg, PSID);
 	  cygpsid sid (psid);
 	  res = (uintptr_t) (db_only ? internal_getpwsid_from_db (sid)
 				     : internal_getpwsid (sid));
 	}
-	break;
+	中断;
 
-      case CW_GETGRSID:
+      情况 CW_GETGRSID:
 	{
-	  int db_only = va_arg (arg, int);
+	  整数 db_only = va_arg (arg, 整数);
 	  PSID psid = va_arg (arg, PSID);
 	  cygpsid sid (psid);
 	  res = (uintptr_t) (db_only ? internal_getgrsid_from_db (sid)
 				     : internal_getgrsid (sid));
 	}
-	break;
+	中断;
 
-      case CW_CYGNAME_FROM_WINNAME:
+      情况 CW_CYGNAME_FROM_WINNAME:
 	{
 	  /* This functionality has been added mainly for sshd.  Sshd
 	     calls getpwnam() with the username of the non-privileged
@@ -696,15 +696,15 @@ rywin_internal (cygwin_getinfo_types t, ...)
 
 	     Of course, other applications with similar needs can use the
 	     same method. */
-	  const char *winname = va_arg (arg, const char *);
-	  char *buffer = va_arg (arg, char *);
+	  常量 字符 *winname = va_arg (arg, 常量 字符 *);
+	  字符 *buffer = va_arg (arg, 字符 *);
 	  size_t buflen = va_arg (arg, size_t);
 
-	  if (!winname || !buffer || !buflen)
-	    break;
+	  如果 (!winname || !buffer || !buflen)
+	    中断;
 
 	  WCHAR name[UNLEN + 1];
-	  sys_mbstowcs (name, sizeof name, winname);
+	  sys_mbstowcs (name, 大小 name, winname);
 
 	  cygsid sid;
 	  DWORD slen = SECURITY_MAX_SID_SIZE;
@@ -712,51 +712,51 @@ rywin_internal (cygwin_getinfo_types t, ...)
 	  DWORD dlen = DNLEN + 1;
 	  SID_NAME_USE acc_type;
 
-	  if (!LookupAccountNameW (NULL, name, sid, &slen, dom, &dlen,
+	  如果 (!LookupAccountNameW (NULL, name, sid, &slen, dom, &dlen,
 				   &acc_type))
-	    break;
+	    中断;
 
-	  struct passwd *pw = internal_getpwsid (sid);
-	  if (!pw)
-	    break;
+	  结构体 passwd *pw = internal_getpwsid (sid);
+	  如果 (!pw)
+	    中断;
 
 	  buffer[0] = '\0';
 	  strncat (buffer, pw->pw_name, buflen - 1);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      case CW_FIXED_ATEXIT:
+      情况 CW_FIXED_ATEXIT:
 	res = 0;
-	break;
+	中断;
 
-      case CW_EXCEPTION_RECORD_FROM_SIGINFO_T:
+      情况 CW_EXCEPTION_RECORD_FROM_SIGINFO_T:
 	{
 	  siginfo_t *si = va_arg(arg, siginfo_t *);
 	  EXCEPTION_RECORD *er = va_arg(arg, EXCEPTION_RECORD *);
-	  if (si && si->si_cyg && er)
+	  如果 (si && si->si_cyg && er)
 	    {
 	      memcpy(er, ((cygwin_exception *)si->si_cyg)->exception_record(),
-		     sizeof(EXCEPTION_RECORD));
+		     大小(EXCEPTION_RECORD));
 	      res = 0;
 	    }
 	}
-	break;
+	中断;
 
-      case CW_CYGHEAP_PROFTHR_ALL:
+      情况 CW_CYGHEAP_PROFTHR_ALL:
 	{
-	  typedef void (*func_t) (HANDLE);
-	  extern void cygheap_profthr_all (func_t);
+	  类型定义 空 (*func_t) (HANDLE);
+	  外部 空 cygheap_profthr_all (func_t);
 
 	  func_t profthr_byhandle = va_arg(arg, func_t);
 	  cygheap_profthr_all (profthr_byhandle);
 	  res = 0;
 	}
-	break;
+	中断;
 
-      default:
+      默认:
 	set_errno (ENOSYS);
     }
   va_end (arg);
-  return res;
+  返回 res;
 }

@@ -37,9 +37,9 @@ SRWLOCK NO_COPY rndlock = SRWLOCK_INIT;
 # define __random_unlock()	{ if (__isthreaded) \
 					ReleaseSRWLockExclusive (&rndlock); }
 
-extern "C" {
+外部 "C" {
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)random.c	8.2 (Berkeley) 5/19/95";
+静态 字符 sccsid[] = "@(#)random.c	8.2 (Berkeley) 5/19/95";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD: src/lib/libc/stdlib/random.c,v 1.25 2007/01/09 00:28:10 imp Exp $");
@@ -149,8 +149,8 @@ __FBSDID("$FreeBSD: src/lib/libc/stdlib/random.c,v 1.25 2007/01/09 00:28:10 imp 
 #define NSHUFF 50       /* to drop some "seed -> 1st value" linearity */
 #endif  /* !USE_WEAK_SEEDING */
 
-static const int degrees[MAX_TYPES] =	{ DEG_0, DEG_1, DEG_2, DEG_3, DEG_4 };
-static const int seps [MAX_TYPES] =	{ SEP_0, SEP_1, SEP_2, SEP_3, SEP_4 };
+静态 常量 整数 degrees[MAX_TYPES] =	{ DEG_0, DEG_1, DEG_2, DEG_3, DEG_4 };
+静态 常量 整数 seps [MAX_TYPES] =	{ SEP_0, SEP_1, SEP_2, SEP_3, SEP_4 };
 
 /*
  * Initially, everything is set up as if from:
@@ -166,7 +166,7 @@ static const int seps [MAX_TYPES] =	{ SEP_0, SEP_1, SEP_2, SEP_3, SEP_4 };
  *	MAX_TYPES * (rptr - state) + TYPE_3 == TYPE_3.
  */
 
-static uint32_t randtbl[DEG_3 + 1] = {
+静态 uint32_t randtbl[DEG_3 + 1] = {
 	TYPE_3,
 #ifdef  USE_WEAK_SEEDING
 /* Historic implementation compatibility */
@@ -201,8 +201,8 @@ static uint32_t randtbl[DEG_3 + 1] = {
  * in the initialization of randtbl) because the state table pointer is set
  * to point to randtbl[1] (as explained below).
  */
-static uint32_t *fptr = &randtbl[SEP_3 + 1];
-static uint32_t *rptr = &randtbl[1];
+静态 uint32_t *fptr = &randtbl[SEP_3 + 1];
+静态 uint32_t *rptr = &randtbl[1];
 
 /*
  * The following things are the pointer to the state information table, the
@@ -214,13 +214,13 @@ static uint32_t *rptr = &randtbl[1];
  * this is more efficient than indexing every time to find the address of
  * the last element to see if the front and rear pointers have wrapped.
  */
-static uint32_t *state = &randtbl[1];
-static int rand_type = TYPE_3;
-static int rand_deg = DEG_3;
-static int rand_sep = SEP_3;
-static uint32_t *end_ptr = &randtbl[DEG_3 + 1];
+静态 uint32_t *state = &randtbl[1];
+静态 整数 rand_type = TYPE_3;
+静态 整数 rand_deg = DEG_3;
+静态 整数 rand_sep = SEP_3;
+静态 uint32_t *end_ptr = &randtbl[DEG_3 + 1];
 
-static inline uint32_t good_rand (int32_t x)
+静态 内联 uint32_t good_rand (int32_t x)
 {
 #ifdef  USE_WEAK_SEEDING
 /*
@@ -228,7 +228,7 @@ static inline uint32_t good_rand (int32_t x)
  * The random sequences do not vary much with the seed,
  * even with overflowing.
  */
-	return (1103515245 * x + 12345);
+	返回 (1103515245 * x + 12345);
 #else   /* !USE_WEAK_SEEDING */
 /*
  * Compute x = (7^5 * x) mod (2^31 - 1)
@@ -241,18 +241,18 @@ static inline uint32_t good_rand (int32_t x)
 	int32_t hi, lo;
 
 	/* Can't be initialized with 0, so use another value. */
-	if (x == 0)
+	如果 (x == 0)
 		x = 123459876;
 	hi = x / 127773;
 	lo = x % 127773;
 	x = 16807 * lo - 2836 * hi;
-	if (x < 0)
+	如果 (x < 0)
 		x += 0x7fffffff;
-	return (x);
+	返回 (x);
 #endif  /* !USE_WEAK_SEEDING */
 }
 
-static long __random_unlocked();
+静态 长整型 __random_unlocked();
 
 /*
  * srandom:
@@ -266,27 +266,27 @@ static long __random_unlocked();
  * introduced by the L.C.R.N.G.  Note that the initialization of randtbl[]
  * for default usage relies on values produced by this routine.
  */
-static void
-__srandom_unlocked(unsigned x)
+静态 空
+__srandom_unlocked(无符号 x)
 {
-	int i, lim;
+	整数 i, lim;
 
 	state[0] = (uint32_t)x;
-	if (rand_type == TYPE_0)
+	如果 (rand_type == TYPE_0)
 		lim = NSHUFF;
-	else {
-		for (i = 1; i < rand_deg; i++)
+	否则 {
+		循环 (i = 1; i < rand_deg; i++)
 			state[i] = good_rand(state[i - 1]);
 		fptr = &state[rand_sep];
 		rptr = &state[0];
 		lim = 10 * rand_deg;
 	}
-	for (i = 0; i < lim; i++)
-		(void)__random_unlocked();
+	循环 (i = 0; i < lim; i++)
+		(空)__random_unlocked();
 }
 
-void
-srandom(unsigned x)
+空
+srandom(无符号 x)
 {
 	__random_lock();
 	__srandom_unlocked(x);
@@ -316,43 +316,43 @@ srandom(unsigned x)
  * word boundary; otherwise a bus error will occur. Even so, lint will
  * complain about mis-alignment, but you should disregard these messages.
  */
-char *
-initstate(unsigned seed,		/* seed for R.N.G. */
-	  char *arg_state,		/* pointer to state array */
+字符 *
+initstate(无符号 seed,		/* seed for R.N.G. */
+	  字符 *arg_state,		/* pointer to state array */
 	  size_t n)			/* # bytes of state info */
 {
-	char *ostate = (char *)(&state[-1]);
+	字符 *ostate = (字符 *)(&state[-1]);
 	uint32_t *int_arg_state = (uint32_t *)arg_state;
 
 	__random_lock();
-	if (rand_type == TYPE_0)
+	如果 (rand_type == TYPE_0)
 		state[-1] = rand_type;
-	else
+	否则
 		state[-1] = MAX_TYPES * (rptr - state) + rand_type;
-	if (n < BREAK_0) {
-		(void)fprintf(stderr,
+	如果 (n < BREAK_0) {
+		(空)fprintf(stderr,
 		    "random: not enough state (%lu bytes); ignored.\n",
-		    (unsigned long) n);
+		    (无符号 长整型) n);
 		__random_unlock();
-		return(0);
+		返回(0);
 	}
-	if (n < BREAK_1) {
+	如果 (n < BREAK_1) {
 		rand_type = TYPE_0;
 		rand_deg = DEG_0;
 		rand_sep = SEP_0;
-	} else if (n < BREAK_2) {
+	} 否则 如果 (n < BREAK_2) {
 		rand_type = TYPE_1;
 		rand_deg = DEG_1;
 		rand_sep = SEP_1;
-	} else if (n < BREAK_3) {
+	} 否则 如果 (n < BREAK_3) {
 		rand_type = TYPE_2;
 		rand_deg = DEG_2;
 		rand_sep = SEP_2;
-	} else if (n < BREAK_4) {
+	} 否则 如果 (n < BREAK_4) {
 		rand_type = TYPE_3;
 		rand_deg = DEG_3;
 		rand_sep = SEP_3;
-	} else {
+	} 否则 {
 		rand_type = TYPE_4;
 		rand_deg = DEG_4;
 		rand_sep = SEP_4;
@@ -360,12 +360,12 @@ initstate(unsigned seed,		/* seed for R.N.G. */
 	state = int_arg_state + 1; /* first location */
 	end_ptr = &state[rand_deg];	/* must set end_ptr before srandom */
 	__srandom_unlocked(seed);
-	if (rand_type == TYPE_0)
+	如果 (rand_type == TYPE_0)
 		int_arg_state[0] = rand_type;
-	else
+	否则
 		int_arg_state[0] = MAX_TYPES * (rptr - state) + rand_type;
 	__random_unlock();
-	return(ostate);
+	返回(ostate);
 }
 
 /*
@@ -387,41 +387,41 @@ initstate(unsigned seed,		/* seed for R.N.G. */
  * word boundary; otherwise a bus error will occur. Even so, lint will
  * complain about mis-alignment, but you should disregard these messages.
  */
-char *
-setstate(char *arg_state /* pointer to state array */)
+字符 *
+setstate(字符 *arg_state /* pointer to state array */)
 {
 	uint32_t *new_state = (uint32_t *)arg_state;
 	uint32_t type = new_state[0] % MAX_TYPES;
 	uint32_t rear = new_state[0] / MAX_TYPES;
-	char *ostate = (char *)(&state[-1]);
+	字符 *ostate = (字符 *)(&state[-1]);
 
 	__random_lock();
-	if (rand_type == TYPE_0)
+	如果 (rand_type == TYPE_0)
 		state[-1] = rand_type;
-	else
+	否则
 		state[-1] = MAX_TYPES * (rptr - state) + rand_type;
-	switch(type) {
-	case TYPE_0:
-	case TYPE_1:
-	case TYPE_2:
-	case TYPE_3:
-	case TYPE_4:
+	开关(type) {
+	情况 TYPE_0:
+	情况 TYPE_1:
+	情况 TYPE_2:
+	情况 TYPE_3:
+	情况 TYPE_4:
 		rand_type = type;
 		rand_deg = degrees[type];
 		rand_sep = seps[type];
-		break;
-	default:
-		(void)fprintf(stderr,
+		中断;
+	默认:
+		(空)fprintf(stderr,
 		    "random: state info corrupted; not changed.\n");
 	}
 	state = new_state + 1;
-	if (rand_type != TYPE_0) {
+	如果 (rand_type != TYPE_0) {
 		rptr = &state[rear];
 		fptr = &state[(rear + rand_sep) % rand_deg];
 	}
 	end_ptr = &state[rand_deg];		/* set end_ptr too */
 	__random_unlock();
-	return(ostate);
+	返回(ostate);
 }
 
 /*
@@ -441,50 +441,50 @@ setstate(char *arg_state /* pointer to state array */)
  *
  * Returns a 31-bit random number.
  */
-static long
+静态 长整型
 __random_unlocked()
 {
 	uint32_t i;
 	uint32_t *f, *r;
 
-	if (rand_type == TYPE_0) {
+	如果 (rand_type == TYPE_0) {
 		i = state[0];
 		state[0] = i = (good_rand(i)) & 0x7fffffff;
-	} else {
+	} 否则 {
 		/*
 		 * Use local variables rather than static variables for speed.
 		 */
 		f = fptr; r = rptr;
 		*f += *r;
 		i = (*f >> 1) & 0x7fffffff;	/* chucking least random bit */
-		if (++f >= end_ptr) {
+		如果 (++f >= end_ptr) {
 			f = state;
 			++r;
 		}
-		else if (++r >= end_ptr) {
+		否则 如果 (++r >= end_ptr) {
 			r = state;
 		}
 
 		fptr = f; rptr = r;
 	}
-	return((long)i);
+	返回((长整型)i);
 }
 
-long
+长整型
 random()
 {
-	long r;
+	长整型 r;
 
 	__random_lock();
 	r = __random_unlocked();
 	__random_unlock();
-	return (r);
+	返回 (r);
 }
 
-int
+整数
 rand()
 {
-	return ((int) random());
+	返回 ((整数) random());
 }
 
 }

@@ -25,7 +25,7 @@ details. */
 #include <assert.h>
 #include <tls_pbuf.h>
 
-extern void check_sanity_and_sync (per_process *);
+外部 空 check_sanity_and_sync (per_process *);
 
 #define fabort fork_info->abort
 
@@ -35,13 +35,13 @@ WCHAR NO_COPY dll_list::nt_max_path_buffer[NT_MAX_PATH];
 
 muto dll_list::protect;
 
-static bool dll_global_dtors_recorded;
+静态 布尔类型 dll_global_dtors_recorded;
 
 /* We need the in_load_after_fork flag so dll_dllcrt0_1 can decide at fork
    time if this is a linked DLL or a dynamically loaded DLL.  In either case,
    both, cygwin_finished_initializing and __in_forkee are true, so they are not
    sufficient to discern the situation. */
-static bool NO_COPY in_load_after_fork;
+静态 布尔类型 NO_COPY in_load_after_fork;
 
 /* Into ntbuf with ntbufsize, prints name prefixed with "\\??\\"
    or "\\??\\UNC" as necessary to form the native NT path name.
@@ -49,55 +49,55 @@ static bool NO_COPY in_load_after_fork;
    Supports using (a substring of) ntbuf as name argument. */
 PWCHAR dll_list::form_ntname (PWCHAR ntbuf, size_t ntbufsize, PCWCHAR name)
 {
-  while (true)
+  当 (真)
     {
       /* avoid using path_conv here: cygheap might not be
 	 initialized when started from non-cygwin process,
 	 or still might be frozen in_forkee */
-      if (name[0] == L'\0' || ntbufsize < 8)
-	break;
-      if (name[1] == L':') /* short Win32 drive letter path name */
+      如果 (name[0] == L'\0' || ntbufsize < 8)
+	中断;
+      如果 (name[1] == L':') /* short Win32 drive letter path name */
 	{
-	  int winlen = min (ntbufsize - 5, wcslen (name));
-	  if (ntbuf + 4 != name)
-	    memmove (ntbuf + 4, name, sizeof (*ntbuf) * winlen);
+	  整数 winlen = min (ntbufsize - 5, wcslen (name));
+	  如果 (ntbuf + 4 != name)
+	    memmove (ntbuf + 4, name, 大小 (*ntbuf) * winlen);
 	  wcsncpy (ntbuf, L"\\??\\", 4);
 	  ntbuf += 4 + winlen;
-	  break;
+	  中断;
 	}
-      if (!wcsncmp (name, L"\\\\?\\", 4)) /* long Win32 path name */
+      如果 (!wcsncmp (name, L"\\\\?\\", 4)) /* long Win32 path name */
 	{
-	  int winlen = min (ntbufsize - 1, wcslen (name));
-	  if (ntbuf != name)
-	    memmove (ntbuf, name, sizeof (*ntbuf) * winlen);
+	  整数 winlen = min (ntbufsize - 1, wcslen (name));
+	  如果 (ntbuf != name)
+	    memmove (ntbuf, name, 大小 (*ntbuf) * winlen);
 	  ntbuf[1] = L'?';
 	  ntbuf += winlen;
-	  break;
+	  中断;
 	}
-      if (!wcsncmp (name, L"\\\\", 2)) /* short Win32 UNC path name */
+      如果 (!wcsncmp (name, L"\\\\", 2)) /* short Win32 UNC path name */
 	{
 	  name += 1; /* skip first backslash */
-	  int winlen = min (ntbufsize - 8, wcslen (name));
-	  if (ntbuf + 7 != name)
-	    memmove (ntbuf + 7, name, sizeof (*ntbuf) * winlen);
+	  整数 winlen = min (ntbufsize - 8, wcslen (name));
+	  如果 (ntbuf + 7 != name)
+	    memmove (ntbuf + 7, name, 大小 (*ntbuf) * winlen);
 	  wcsncpy (ntbuf, L"\\??\\UNC", 7);
 	  ntbuf += 7 + winlen;
-	  break;
+	  中断;
 	}
-      if (!wcsncmp (name, L"\\??\\", 4)) /* already a long NT path name */
+      如果 (!wcsncmp (name, L"\\??\\", 4)) /* already a long NT path name */
 	{
-	  int winlen = min (ntbufsize - 1, wcslen (name));
-	  if (ntbuf != name)
-	    memmove (ntbuf, name, sizeof (*ntbuf) * winlen);
+	  整数 winlen = min (ntbufsize - 1, wcslen (name));
+	  如果 (ntbuf != name)
+	    memmove (ntbuf, name, 大小 (*ntbuf) * winlen);
 	  ntbuf += winlen;
-	  break;
+	  中断;
 	}
       system_printf ("WARNING: invalid path name '%W'", name);
-      break;
+      中断;
     }
-  if (ntbufsize)
+  如果 (ntbufsize)
     *ntbuf = L'\0';
-  return ntbuf;
+  返回 ntbuf;
 }
 
 /* Into shortbuf with shortbufsize, prints name with "\\??\\"
@@ -108,114 +108,114 @@ PWCHAR dll_list::form_ntname (PWCHAR ntbuf, size_t ntbufsize, PCWCHAR name)
 PWCHAR
 dll_list::form_shortname (PWCHAR shortbuf, size_t shortbufsize, PCWCHAR name)
 {
-  while (true)
+  当 (真)
     {
       /* avoid using path_conv here: cygheap might not be
 	 initialized when started from non-cygwin process,
 	 or still might be frozen in_forkee */
-      if (name[0] == L'\0' || shortbufsize < 2)
-	break;
-      if (name[0] == L'\\' &&
+      如果 (name[0] == L'\0' || shortbufsize < 2)
+	中断;
+      如果 (name[0] == L'\\' &&
 	  (name[1] == L'\\' || name[1] == L'?') &&
 	  name[2] == L'?' &&
 	  name[3] == L'\\') /* long Win32 or NT path name */
 	 name += 4;
-      if (name[1] == L':') /* short Win32 drive letter path name */
+      如果 (name[1] == L':') /* short Win32 drive letter path name */
 	{
-	  int ntlen = min (shortbufsize - 1, wcslen (name));
-	  if (shortbuf != name)
-	    memmove (shortbuf, name, sizeof (*shortbuf) * ntlen);
+	  整数 ntlen = min (shortbufsize - 1, wcslen (name));
+	  如果 (shortbuf != name)
+	    memmove (shortbuf, name, 大小 (*shortbuf) * ntlen);
 	  shortbuf += ntlen;
-	  break;
+	  中断;
 	}
-      if (!wcsncmp (name, L"UNC\\", 4)) /* UNC path name */
+      如果 (!wcsncmp (name, L"UNC\\", 4)) /* UNC path name */
 	{
 	  name += 3; /* skip "UNC" */
-	  int winlen = min (shortbufsize - 2, wcslen (name));
-	  if (shortbuf + 1 != name)
-	    memmove (shortbuf + 1, name, sizeof (*shortbuf) * winlen);
+	  整数 winlen = min (shortbufsize - 2, wcslen (name));
+	  如果 (shortbuf + 1 != name)
+	    memmove (shortbuf + 1, name, 大小 (*shortbuf) * winlen);
 	  shortbuf[0] = L'\\';
 	  shortbuf += 1 + winlen;
-	  break;
+	  中断;
 	}
-      if (!wcsncmp (name, L"\\\\", 2)) /* already a short Win32 UNC path name */
+      如果 (!wcsncmp (name, L"\\\\", 2)) /* already a short Win32 UNC path name */
 	{
-	  int winlen = min (shortbufsize - 1, wcslen (name));
-	  if (shortbuf != name)
-	    memmove (shortbuf, name, sizeof (*shortbuf) * winlen);
+	  整数 winlen = min (shortbufsize - 1, wcslen (name));
+	  如果 (shortbuf != name)
+	    memmove (shortbuf, name, 大小 (*shortbuf) * winlen);
 	  shortbuf += winlen;
-	  break;
+	  中断;
 	}
       system_printf ("WARNING: invalid path name '%W'", name);
-      break;
+      中断;
     }
-  if (shortbufsize)
+  如果 (shortbufsize)
     *shortbuf = L'\0';
-  return shortbuf;
+  返回 shortbuf;
 }
 
 /* Run destructors for all DLLs on exit. */
-void
+空
 dll_global_dtors ()
 {
   /* Don't attempt to call destructors if we're still in fork processing
      since that likely means fork is failing and everything will not have been
      set up.  */
-  if (__in_forkee == FORKING)
-    return;
-  int recorded = dll_global_dtors_recorded;
-  dll_global_dtors_recorded = false;
-  if (recorded && dlls.start.next)
-    for (dll *d = dlls.end; d != &dlls.start; d = d->prev)
+  如果 (__in_forkee == FORKING)
+    返回;
+  整数 recorded = dll_global_dtors_recorded;
+  dll_global_dtors_recorded = 假;
+  如果 (recorded && dlls.start.next)
+    循环 (dll *d = dlls.end; d != &dlls.start; d = d->prev)
       d->run_dtors ();
 }
 
 /* Run all constructors associated with a dll */
-void
+空
 per_module::run_ctors ()
 {
-  void (**pfunc)() = ctors;
+  空 (**pfunc)() = ctors;
 
   /* Run ctors backwards, so skip the first entry and find how many
     there are, then run them.  */
 
-  if (pfunc)
+  如果 (pfunc)
     {
-      int i;
-      for (i = 1; pfunc[i]; i++);
+      整数 i;
+      循环 (i = 1; pfunc[i]; i++);
 
-      for (int j = i - 1; j > 0; j--)
+      循环 (整数 j = i - 1; j > 0; j--)
 	(pfunc[j]) ();
     }
 }
 
 /* Run all destructors associated with a dll */
-void
+空
 per_module::run_dtors ()
 {
-  void (**pfunc)() = dtors;
-  while (*++pfunc)
+  空 (**pfunc)() = dtors;
+  当 (*++pfunc)
     (*pfunc) ();
 }
 
 /* Initialize an individual DLL */
-int
+整数
 dll::init ()
 {
-  int ret = 1;
+  整数 ret = 1;
 
   /* Don't run constructors or the "main" if we've forked. */
-  if (__in_forkee != FORKING)
+  如果 (__in_forkee != FORKING)
     {
       /* global contructors */
       p.run_ctors ();
 
       /* entry point of dll (use main of per_process with null args...) */
-      if (p.main)
+      如果 (p.main)
 	ret = p.main (0, 0, 0);
     }
 
-  return ret;
+  返回 ret;
 }
 
 /* Look for a dll based on the full path.
@@ -260,14 +260,14 @@ dll::init ()
    of dll_list::alloc, as well as the comment preceeding the definition of
    the in_load_after_fork bool later in the file. */
 dll *
-dll_list::operator[] (PCWCHAR ntname)
+dll_list::运算符[] (PCWCHAR ntname)
 {
   dll *d = &start;
-  while ((d = d->next) != NULL)
-    if (!wcscasecmp (ntname, d->ntname))
-      return d;
+  当 ((d = d->next) != NULL)
+    如果 (!wcscasecmp (ntname, d->ntname))
+      返回 d;
 
-  return NULL;
+  返回 NULL;
 }
 
 /* Look for a dll based on the basename. */
@@ -275,11 +275,11 @@ dll *
 dll_list::find_by_modname (PCWCHAR modname)
 {
   dll *d = &start;
-  while ((d = d->next) != NULL)
-    if (!wcscasecmp (modname, d->modname))
-      return d;
+  当 ((d = d->next) != NULL)
+    如果 (!wcscasecmp (modname, d->modname))
+      返回 d;
 
-  return NULL;
+  返回 NULL;
 }
 
 /* Look for a dll based on the ntname used
@@ -288,11 +288,11 @@ dll *
 dll_list::find_by_forkedntname (PCWCHAR ntname)
 {
   dll *d = &start;
-  while ((d = d->next) != NULL)
-    if (!wcscasecmp (ntname, d->forkedntname ()))
-      return d;
+  当 ((d = d->next) != NULL)
+    如果 (!wcscasecmp (ntname, d->forkedntname ()))
+      返回 d;
 
-  return NULL;
+  返回 NULL;
 }
 
 #define RETRIES 1000
@@ -307,10 +307,10 @@ dll_list::alloc (HINSTANCE h, per_process *p, dll_type type)
   GetModuleFileNameW (h, ntname, NT_MAX_PATH);
   PWCHAR modname = form_ntname (ntname, NT_MAX_PATH, ntname);
   DWORD ntnamelen = modname - ntname;
-  while (modname > ntname && *(modname - 1) != L'\\')
+  当 (modname > ntname && *(modname - 1) != L'\\')
     --modname;
 
-  guard (true);
+  guard (真);
   /* Already loaded?  For linked DLLs, only compare the basenames.  Linked
      DLLs are loaded using just the basename and the default DLL search path.
      The Windows loader picks up the first one it finds.
@@ -320,15 +320,15 @@ dll_list::alloc (HINSTANCE h, per_process *p, dll_type type)
      using their parent's forkable_ntname, if available.  */
   dll *d = (type != DLL_LOAD) ? dlls.find_by_modname (modname) :
 	   in_load_after_fork ? dlls.find_by_forkedntname (ntname) : dlls[ntname];
-  if (d)
+  如果 (d)
     {
       /* We only get here in the forkee. */
-      if (d->handle != h)
+      如果 (d->handle != h)
 	fabort ("%W: Loaded to different address: parent(%p) != child(%p)",
 		ntname, d->handle, h);
       /* If this DLL has been linked against, and the full path differs, try
 	 to sanity check if this is the same DLL, just in another path. */
-      else if (type == DLL_LINK && wcscasecmp (ntname, d->ntname)
+      否则 如果 (type == DLL_LINK && wcscasecmp (ntname, d->ntname)
 	       && (d->p.data_start != p->data_start
 		   || d->p.data_start != p->data_start
 		   || d->p.bss_start != p->bss_start
@@ -343,12 +343,12 @@ dll_list::alloc (HINSTANCE h, per_process *p, dll_type type)
 		d->ntname, ntname);
       d->p = p;
     }
-  else
+  否则
     {
       size_t forkntsize = forkable_ntnamesize (type, ntname, modname);
 
-      d = (dll *) cmalloc (HEAP_2_DLL, sizeof (*d)
-			   + ((ntnamelen + forkntsize) * sizeof (*ntname)));
+      d = (dll *) cmalloc (HEAP_2_DLL, 大小 (*d)
+			   + ((ntnamelen + forkntsize) * 大小 (*ntname)));
 
       /* Now we've allocated a block of information.  Fill it in with the
 	 supplied info about this DLL. */
@@ -363,35 +363,35 @@ dll_list::alloc (HINSTANCE h, per_process *p, dll_type type)
       d->ndeps = 0;
       d->deps = NULL;
       d->image_size = ((pefile*)h)->optional_hdr ()->SizeOfImage;
-      d->preferred_base = (void*) ((pefile*)h)->optional_hdr()->ImageBase;
+      d->preferred_base = (空*) ((pefile*)h)->optional_hdr()->ImageBase;
       d->type = type;
-      if (type == DLL_NATIVE)
+      如果 (type == DLL_NATIVE)
 	{
 	  d->count = 1;
 	  reload_on_fork = 1;
 	}
       d->fii.IndexNumber.QuadPart = -1LL;
-      if (!forkntsize)
+      如果 (!forkntsize)
 	d->forkable_ntname = NULL;
-      else
+      否则
 	{
 	  d->forkable_ntname = d->ntname + ntnamelen + 1;
 	  *d->forkable_ntname = L'\0';
 	}
-      if (forkables_supported ())
+      如果 (forkables_supported ())
 	d->stat_real_file_once ();
       append (d);
-      if (type == DLL_LOAD)
+      如果 (type == DLL_LOAD)
 	loaded_dlls++;
     }
-  guard (false);
-  return d;
+  guard (假);
+  返回 d;
 }
 
-void
+空
 dll_list::append (dll* d)
 {
-  if (end == NULL)
+  如果 (end == NULL)
     end = &start;	/* Point to "end" of dll chain. */
   end->next = d;	/* Standard linked list stuff. */
   d->next = NULL;
@@ -399,7 +399,7 @@ dll_list::append (dll* d)
   end = d;
 }
 
-void dll_list::populate_deps (dll* d)
+空 dll_list::populate_deps (dll* d)
 {
   tmp_pathbuf tp;
 
@@ -408,29 +408,29 @@ void dll_list::populate_deps (dll* d)
   PIMAGE_DATA_DIRECTORY dd = pef->idata_dir (IMAGE_DIRECTORY_ENTRY_IMPORT);
   /* Annoyance: calling crealloc with a NULL pointer will use the
      wrong heap and crash, so we have to replicate some code */
-  long maxdeps;
-  if (!d->ndeps)
+  长整型 maxdeps;
+  如果 (!d->ndeps)
     {
       maxdeps = 4;
-      d->deps = (dll**) cmalloc (HEAP_2_DLL, maxdeps*sizeof (dll*));
+      d->deps = (dll**) cmalloc (HEAP_2_DLL, maxdeps*大小 (dll*));
     }
-  else
+  否则
     {
       maxdeps = d->ndeps;
     }
-  for (PIMAGE_IMPORT_DESCRIPTOR id=
+  循环 (PIMAGE_IMPORT_DESCRIPTOR id=
 	(PIMAGE_IMPORT_DESCRIPTOR) pef->rva (dd->VirtualAddress);
       dd->Size && id->Name;
       id++)
     {
-      char* modname = pef->rva (id->Name);
+      字符* modname = pef->rva (id->Name);
       sys_mbstowcs (wmodname, NT_MAX_PATH, modname);
-      if (dll* dep = find_by_modname (wmodname))
+      如果 (dll* dep = find_by_modname (wmodname))
 	{
-	  if (d->ndeps >= maxdeps)
+	  如果 (d->ndeps >= maxdeps)
 	    {
 	      maxdeps = 2*(1+maxdeps);
-	      d->deps = (dll**) crealloc (d->deps, maxdeps*sizeof (dll*));
+	      d->deps = (dll**) crealloc (d->deps, maxdeps*大小 (dll*));
 	    }
 	  d->deps[d->ndeps++] = dep;
 	}
@@ -441,45 +441,45 @@ void dll_list::populate_deps (dll* d)
 }
 
 
-void
+空
 dll_list::topsort ()
 {
   /* Anything to do? */
-  if (!end || end == &start)
-    return;
+  如果 (!end || end == &start)
+    返回;
 
   /* make sure we have all the deps available */
   dll* d = &start;
   dll** dlopen_deps = NULL;
-  long maxdeps = 4;
-  long dlopen_ndeps = 0;
+  长整型 maxdeps = 4;
+  长整型 dlopen_ndeps = 0;
 
-  if (loaded_dlls > 0)
-    dlopen_deps = (dll**) cmalloc (HEAP_2_DLL, maxdeps*sizeof (dll*));
+  如果 (loaded_dlls > 0)
+    dlopen_deps = (dll**) cmalloc (HEAP_2_DLL, maxdeps*大小 (dll*));
 
-  while ((d = d->next))
+  当 ((d = d->next))
     {
-      if (!d->ndeps)
+      如果 (!d->ndeps)
         {
           /* Ensure that all dlopen'd DLLs depend on previously dlopen'd DLLs.
              This prevents topsort from reversing the order of dlopen'd DLLs on
              calls to fork. */
-          if (d->type == DLL_LOAD)
+          如果 (d->type == DLL_LOAD)
             {
               /* Initialise d->deps with all previously dlopen'd DLLs. */
-              if (dlopen_ndeps)
+              如果 (dlopen_ndeps)
                 {
                   d->ndeps = dlopen_ndeps;
                   d->deps = (dll**) cmalloc (HEAP_2_DLL,
-                                             dlopen_ndeps*sizeof (dll*));
-                  memcpy (d->deps, dlopen_deps, dlopen_ndeps*sizeof (dll*));
+                                             dlopen_ndeps*大小 (dll*));
+                  memcpy (d->deps, dlopen_deps, dlopen_ndeps*大小 (dll*));
                 }
               /* Add this DLL to the list of previously dlopen'd DLLs. */
-              if (dlopen_ndeps >= maxdeps)
+              如果 (dlopen_ndeps >= maxdeps)
                 {
                   maxdeps = 2*(1+maxdeps);
                   dlopen_deps = (dll**) crealloc (dlopen_deps,
-						  maxdeps*sizeof (dll*));
+						  maxdeps*大小 (dll*));
                 }
               dlopen_deps[dlopen_ndeps++] = d;
             }
@@ -487,21 +487,21 @@ dll_list::topsort ()
         }
     }
 
-  if (loaded_dlls > 0)
+  如果 (loaded_dlls > 0)
     cfree (dlopen_deps);
 
   /* unlink head and tail pointers so the sort can rebuild the list */
   d = start.next;
   start.next = end = NULL;
-  topsort_visit (d, true);
+  topsort_visit (d, 真);
 
   /* clear node markings made by the sort */
   d = &start;
-  while ((d = d->next))
+  当 ((d = d->next))
     {
 #ifdef DEBUGGING
       paranoid_printf ("%W", d->modname);
-      for (int i = 1; i < -d->ndeps; i++)
+      循环 (整数 i = 1; i < -d->ndeps; i++)
 	paranoid_printf ("-> %W", d->deps[i - 1]->modname);
 #endif
 
@@ -524,8 +524,8 @@ dll_list::topsort ()
    cycles, including SspiCli/RPCRT4.dll and a lovely tangle involving
    USP10/LPK/GDI32/USER32.dll). Fortunately, we don't care about
    Windows DLLs here, and cygwin dlls should behave better */
-void
-dll_list::topsort_visit (dll* d, bool seek_tail)
+空
+dll_list::topsort_visit (dll* d, 布尔类型 seek_tail)
 {
   /* Recurse to the end of the dll chain, then visit nodes as we
      unwind. We do this because once we start visiting nodes we can no
@@ -533,14 +533,14 @@ dll_list::topsort_visit (dll* d, bool seek_tail)
 
      We "mark" visited nodes (to avoid revisiting them) by negating
      ndeps (undone once the sort completes). */
-  if (seek_tail && d->next)
-    topsort_visit (d->next, true);
+  如果 (seek_tail && d->next)
+    topsort_visit (d->next, 真);
 
-  if (d->ndeps > 0)
+  如果 (d->ndeps > 0)
     {
       d->ndeps = -d->ndeps;
-      for (long i = 1; i < -d->ndeps; i++)
-	topsort_visit (d->deps[i - 1], false);
+      循环 (长整型 i = 1; i < -d->ndeps; i++)
+	topsort_visit (d->deps[i - 1], 假);
 
       append (d);
     }
@@ -550,36 +550,36 @@ dll_list::topsort_visit (dll* d, bool seek_tail)
 /* If called from dlopen/dlclose, from_dlfcn is true and we return any dll if
    the address matches.  Otherwise we only want DLL_LINK and DLL_LOAD dlls. */
 dll *
-dll_list::find (void *retaddr, bool from_dlfcn)
+dll_list::find (空 *retaddr, 布尔类型 from_dlfcn)
 {
   MEMORY_BASIC_INFORMATION m;
-  if (!VirtualQuery (retaddr, &m, sizeof m))
-    return NULL;
+  如果 (!VirtualQuery (retaddr, &m, 大小 m))
+    返回 NULL;
   HMODULE h = (HMODULE) m.AllocationBase;
 
   dll *d = &start;
-  while ((d = d->next))
-    if ((from_dlfcn || d->type == DLL_LINK || d->type == DLL_LOAD)
+  当 ((d = d->next))
+    如果 ((from_dlfcn || d->type == DLL_LINK || d->type == DLL_LOAD)
         && d->handle == h)
-      break;
-  return d;
+      中断;
+  返回 d;
 }
 
 /* Detach a DLL from the chain. */
-void
-dll_list::detach (void *retaddr)
+空
+dll_list::detach (空 *retaddr)
 {
   dll *d;
   /* Don't attempt to call destructors if we're still in fork processing
      since that likely means fork is failing and everything will not have been
      set up.  */
-  if (!myself || __in_forkee == FORKING)
-    return;
-  guard (true);
-  if ((d = find (retaddr)))
+  如果 (!myself || __in_forkee == FORKING)
+    返回;
+  guard (真);
+  如果 ((d = find (retaddr)))
     {
       /* Only run dtors for Cygwin DLLs. */
-      if (d->type == DLL_LINK || d->type == DLL_LOAD)
+      如果 (d->type == DLL_LINK || d->type == DLL_LOAD)
 	{
 	  /* Ensure our exception handler is enabled for destructors */
 	  exception protect;
@@ -593,24 +593,24 @@ dll_list::detach (void *retaddr)
 	     even though DLL A is already unloaded. This causes crash at
 	     exit(). In this case, __cxa_finalize() should be called before
 	     unloading DLL A even in exit_state. */
-	  if (!exit_state || d->type == DLL_LOAD)
+	  如果 (!exit_state || d->type == DLL_LOAD)
 	    __cxa_finalize (d->handle);
 	  d->run_dtors ();
 	}
       d->prev->next = d->next;
-      if (d->next)
+      如果 (d->next)
 	d->next->prev = d->prev;
-      if (d->type == DLL_LOAD)
+      如果 (d->type == DLL_LOAD)
 	loaded_dlls--;
-      if (end == d)
+      如果 (end == d)
 	end = d->prev;
       cfree (d);
     }
-  guard (false);
+  guard (假);
 }
 
 /* Initialization for all linked DLLs, called by dll_crt0_1. */
-void
+空
 dll_list::init ()
 {
   track_self ();
@@ -620,12 +620,12 @@ dll_list::init ()
   dll_global_dtors_recorded = d->next != NULL;
   /* Init linked Cygwin DLLs. As for loaded DLLs, dll::init() is already
      called via _cygwin_dll_entry called from LoadLibrary(). */
-  while ((d = d->next))
-    if (d->type == DLL_LINK)
+  当 ((d = d->next))
+    如果 (d->type == DLL_LINK)
       d->init ();
 }
 
-void
+空
 dll_list::track_self ()
 {
   /* for cygwin1.dll and main-executable: maintain hardlinks only */
@@ -640,39 +640,39 @@ dll_list::track_self ()
    covering at least _dll_size_ bytes. However, we must take care not
    to clobber the dll's target address range because it often overlaps.
  */
-static PVOID
+静态 PVOID
 reserve_at (PCWCHAR name, PVOID here, PVOID dll_base, DWORD dll_size)
 {
   SIZE_T size;
   MEMORY_BASIC_INFORMATION mb;
 
-  if (!VirtualQuery (here, &mb, sizeof (mb)))
+  如果 (!VirtualQuery (here, &mb, 大小 (mb)))
     fabort ("couldn't examine memory at %p while mapping %W, %E", here, name);
-  if (mb.State != MEM_FREE)
-    return 0;
+  如果 (mb.State != MEM_FREE)
+    返回 0;
 
   size = mb.RegionSize;
 
   // don't clobber the space where we want the dll to land
   caddr_t end = (caddr_t) here + size;
   caddr_t dll_end = (caddr_t) dll_base + dll_size;
-  if (dll_base < here && dll_end > (caddr_t) here)
+  如果 (dll_base < here && dll_end > (caddr_t) here)
       here = (PVOID) dll_end; // the dll straddles our left edge
-  else if (dll_base >= here && (caddr_t) dll_base < end)
+  否则 如果 (dll_base >= here && (caddr_t) dll_base < end)
       end = (caddr_t) dll_base; // the dll overlaps partly or fully to our right
 
   size = end - (caddr_t) here;
-  if (!VirtualAlloc (here, size, MEM_RESERVE, PAGE_NOACCESS))
+  如果 (!VirtualAlloc (here, size, MEM_RESERVE, PAGE_NOACCESS))
     fabort ("couldn't allocate memory %p(%d) for '%W' alignment, %E\n",
 	    here, size, name);
-  return here;
+  返回 here;
 }
 
 /* Release the memory previously allocated by "reserve_at" above. */
-static void
+静态 空
 release_at (PCWCHAR name, PVOID here)
 {
-  if (!VirtualFree (here, 0, MEM_RELEASE))
+  如果 (!VirtualFree (here, 0, MEM_RELEASE))
     fabort ("couldn't release memory %p for '%W' alignment, %E\n",
 	    here, name);
 }
@@ -686,11 +686,11 @@ release_at (PCWCHAR name, PVOID here)
    optimization might attempt a LoadLibraryExW first, in case it lands
    in the right place, but then we have to find a way of tracking
    which dlls ended up needing VirtualAlloc after all.  */
-void
+空
 dll_list::reserve_space ()
 {
-  for (dll* d = dlls.istart (DLL_LOAD); d; d = dlls.inext ())
-    if (!VirtualAlloc (d->handle, d->image_size, MEM_RESERVE, PAGE_NOACCESS))
+  循环 (dll* d = dlls.istart (DLL_LOAD); d; d = dlls.inext ())
+    如果 (!VirtualAlloc (d->handle, d->image_size, MEM_RESERVE, PAGE_NOACCESS))
       fabort ("address space needed by '%W' (%p) is already occupied",
 	      d->modname, d->handle);
 }
@@ -698,7 +698,7 @@ dll_list::reserve_space ()
 /* Reload DLLs after a fork.  Iterates over the list of dynamically loaded
    DLLs and attempts to load them in the same place as they were loaded in the
    parent.  Updates main-executable and cygwin1.dll tracking. */
-void
+空
 dll_list::load_after_fork (HANDLE parent)
 {
   release_forkables ();
@@ -706,18 +706,18 @@ dll_list::load_after_fork (HANDLE parent)
   // moved to frok::child for performance reasons:
   // dll_list::reserve_space();
 
-  in_load_after_fork = true;
-  if (reload_on_fork)
+  in_load_after_fork = 真;
+  如果 (reload_on_fork)
     {
       load_after_fork_impl (parent, dlls.istart (DLL_NATIVE), 0);
       load_after_fork_impl (parent, dlls.istart (DLL_LOAD), 0);
     }
   track_self ();
-  in_load_after_fork = false;
+  in_load_after_fork = 假;
 }
 
-static int const DLL_RETRY_MAX = 6;
-void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
+静态 整数 常量 DLL_RETRY_MAX = 6;
+空 dll_list::load_after_fork_impl (HANDLE parent, dll* d, 整数 retries)
 {
   /* Step 2: For each dll which did not map at its preferred base
      address in the parent, try to coerce it to land at the same spot
@@ -735,8 +735,8 @@ void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
      the preferred base recorded in the dll. In this case, we should make
      the LoadLibraryExW call unconditional.
    */
-  for ( ; d; d = dlls.inext ())
-    if (hold_type == DLL_LOAD && d->handle != d->preferred_base)
+  循环 ( ; d; d = dlls.inext ())
+    如果 (hold_type == DLL_LOAD && d->handle != d->preferred_base)
       {
 	/* See if the DLL will load in proper place. If not, unload it,
 	   reserve the memory around it, and try again.
@@ -744,16 +744,16 @@ void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
 	   If this is the first attempt, we need to release the
 	   dll's protective reservation from step 1
 	 */
-	if (!retries && !VirtualFree (d->handle, 0, MEM_RELEASE))
+	如果 (!retries && !VirtualFree (d->handle, 0, MEM_RELEASE))
 	  fabort ("unable to release protective reservation (%p) for %W, %E",
 		  d->handle, d->ntname);
 
 	HMODULE h = LoadLibraryExW (buffered_shortname (d->forkedntname ()),
 				    NULL, DONT_RESOLVE_DLL_REFERENCES);
-	if (!h)
+	如果 (!h)
 	  fabort ("unable to create interim mapping for %W (using %W), %E",
 		  d->ntname, buffered_shortname (d->forkedntname ()));
-	if (h != d->handle)
+	如果 (h != d->handle)
 	  {
 	    sigproc_printf ("%W (using %W) loaded in wrong place: %p != %p",
 			    d->ntname, buffered_shortname (d->forkedntname ()),
@@ -761,13 +761,13 @@ void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
 	    FreeLibrary (h);
 	    PVOID reservation = reserve_at (d->ntname, h,
 					    d->handle, d->image_size);
-	    if (!reservation)
+	    如果 (!reservation)
 	      fabort ("unable to block off %p to prevent %W from loading there",
 		      h, d->ntname);
 
-	    if (retries < DLL_RETRY_MAX)
+	    如果 (retries < DLL_RETRY_MAX)
 	      load_after_fork_impl (parent, d, retries+1);
-	    else
+	    否则
 	       fabort ("unable to remap %W (using %W) to same address as parent (%p) - try running rebaseall",
 		       d->ntname, buffered_shortname (d->forkedntname ()), d->handle);
 
@@ -775,7 +775,7 @@ void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
 	       the reservation and continue unwinding */
 	    sigproc_printf ("releasing blocked space at %p", reservation);
 	    release_at (d->ntname, reservation);
-	    return;
+	    返回;
 	  }
       }
 
@@ -784,50 +784,50 @@ void dll_list::load_after_fork_impl (HANDLE parent, dll* d, int retries)
      interim mapping (for rebased dlls) . The dll list is sorted in
      dependency order, so we shouldn't pull in any additional dlls
      outside our control.  */
-  for (dll *d = dlls.istart (hold_type); d; d = dlls.inext ())
+  循环 (dll *d = dlls.istart (hold_type); d; d = dlls.inext ())
     {
-      if (hold_type == DLL_NATIVE)
+      如果 (hold_type == DLL_NATIVE)
 	/* just LoadLibrary... */;
-      else if (d->handle == d->preferred_base)
+      否则 如果 (d->handle == d->preferred_base)
 	{
-	  if (!VirtualFree (d->handle, 0, MEM_RELEASE))
+	  如果 (!VirtualFree (d->handle, 0, MEM_RELEASE))
 	    fabort ("unable to release protective reservation for %W (%p), %E",
 		    d->ntname, d->handle);
 	}
-      else
+      否则
 	{
 	  /* Free the library using our parent's handle: it's identical
 	     to ours or we wouldn't have gotten this far */
-	  if (!FreeLibrary (d->handle))
+	  如果 (!FreeLibrary (d->handle))
 	    fabort ("unable to unload interim mapping of %W (using %W), %E",
 		    d->ntname, buffered_shortname (d->forkedntname ()));
 	}
       /* cygwin1.dll - as linked dependency - may reuse the shortname
 	 buffer, even in case of failure: don't reuse shortname later */
       HMODULE h = LoadLibraryW (buffered_shortname (d->forkedntname ()));
-      if (!h)
+      如果 (!h)
 	fabort ("unable to map %W (using %W), %E",
 		d->ntname, buffered_shortname (d->forkedntname ()));
-      if (h != d->handle)
+      如果 (h != d->handle)
 	fabort ("unable to map %W (using %W) to same address as parent: %p != %p",
 		d->ntname, buffered_shortname (d->forkedntname ()), d->handle, h);
       /* Fix OS reference count.
 	 count == INT_MIN is used to specify RTLD_NODELETE.  If so, we don't
 	 have to call LoadLibraryW count times, just mark the DLL as pinned. */
-      if (d->count == INT_MIN) /* RTLD_NODELETE */
+      如果 (d->count == INT_MIN) /* RTLD_NODELETE */
 	{
 	  HMODULE hm;
 	  GetModuleHandleExW (GET_MODULE_HANDLE_EX_FLAG_PIN,
 			      buffered_shortname (d->forkedntname ()),
 			      &hm);
 	}
-      else
-	for (int cnt = 1; cnt < d->count; ++cnt)
+      否则
+	循环 (整数 cnt = 1; cnt < d->count; ++cnt)
 	  LoadLibraryW (buffered_shortname (d->forkedntname ()));
     }
 }
 
-struct dllcrt0_info
+结构体 dllcrt0_info
 {
   HMODULE h;
   per_process *p;
@@ -835,32 +835,32 @@ struct dllcrt0_info
   dllcrt0_info (HMODULE h0, per_process *p0): h (h0), p (p0) {}
 };
 
-extern "C" PVOID
+外部 "C" PVOID
 dll_dllcrt0 (HMODULE h, per_process *p)
 {
-  if (dynamically_loaded)
-    return (PVOID) 1;
+  如果 (dynamically_loaded)
+    返回 (PVOID) 1;
   dllcrt0_info x (h, p);
   dll_dllcrt0_1 (&x);
-  return x.res;
+  返回 x.res;
 }
 
-void
+空
 dll_dllcrt0_1 (VOID *x)
 {
   HMODULE& h = ((dllcrt0_info *) x)->h;
   per_process*& p = ((dllcrt0_info *) x)->p;
   PVOID& res = ((dllcrt0_info *) x)->res;
 
-  if (p == NULL)
+  如果 (p == NULL)
     p = &__cygwin_user_data;
-  else
+  否则
     {
       *(p->impure_ptr_ptr) = __cygwin_user_data.impure_ptr;
       _pei386_runtime_relocator (p);
     }
 
-  bool linked = !cygwin_finished_initializing && !in_load_after_fork;
+  布尔类型 linked = !cygwin_finished_initializing && !in_load_after_fork;
 
   /* Broken DLLs built against Cygwin versions 1.7.0-49 up to 1.7.0-57
      override the cxx_malloc pointer in their DLL initialization code,
@@ -890,9 +890,9 @@ dll_dllcrt0_1 (VOID *x)
      initializing, then the DLL must be a cygwin-aware DLL
      that was explicitly linked into the program rather than
      a dlopened DLL. */
-  if (linked)
+  如果 (linked)
     type = DLL_LINK;
-  else
+  否则
     {
       type = DLL_LOAD;
       dlls.reload_on_fork = 1;
@@ -906,13 +906,13 @@ dll_dllcrt0_1 (VOID *x)
      initialize the DLL.  If we haven't finished initializing,
      it may not be safe to call the dll's "main" since not
      all of cygwin's internal structures may have been set up. */
-  if (!d || (!linked && !d->init ()))
+  如果 (!d || (!linked && !d->init ()))
     res = (PVOID) -1;
-  else
+  否则
     res = (PVOID) d;
 }
 
-extern "C" void
+外部 "C" 空
 #ifdef __日月系统__
 msys_detach_dll (dll *)
 #else
@@ -920,15 +920,15 @@ cygwin_detach_dll (dll *)
 #endif
 {
   HANDLE retaddr;
-  if (_my_tls.isinitialized ())
-    retaddr = (void *) _my_tls.retaddr ();
-  else
+  如果 (_my_tls.isinitialized ())
+    retaddr = (空 *) _my_tls.retaddr ();
+  否则
     retaddr = __builtin_return_address (0);
   dlls.detach (retaddr);
 }
 
-extern "C" void
-dlfork (int val)
+外部 "C" 空
+dlfork (整数 val)
 {
   dlls.reload_on_fork = val;
 }

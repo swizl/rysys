@@ -12,7 +12,7 @@ details. */
 #define USE_SYS_TYPES_FD_SET
 #include <winsock2.h>
 
-bool NO_COPY wsock_started;
+布尔类型 NO_COPY wsock_started;
 
 /* Macro for defining "auto-load" functions.
  * Note that this is self-modifying code *gasp*.
@@ -152,14 +152,14 @@ _win32_" #name ":					\n\
 /* The function which finds the address, given the name and overwrites
    the call so that future invocations go straight to the function in
    the DLL. */
-extern "C" void dll_func_load () __asm__ ("dll_func_load");
+外部 "C" 空 dll_func_load () __asm__ ("dll_func_load");
 
 /* Called by the primary initialization function "init_std_dll" to
    setup the stack and eliminate future calls to init_std_dll for other
    functions from this DLL.  */
-extern "C" void dll_chain () __asm__ ("dll_chain");
+外部 "C" 空 dll_chain () __asm__ ("dll_chain");
 
-extern "C" {
+外部 "C" {
 
 #ifdef __x86_64__
 __asm__ ("								\n\
@@ -230,28 +230,28 @@ dll_chain:								\n\
 /* C representations of the two info blocks described above.
    FIXME: These structures confuse gdb for some reason.  GDB can print
    the whole structure but has problems with the name field? */
-struct dll_info
+结构体 dll_info
 {
   UINT_PTR load_state;
   HANDLE handle;
   LONG here;
-  void (*init) ();
+  空 (*init) ();
   WCHAR name[];
 };
 
-struct func_info
+结构体 func_info
 {
-  struct dll_info *dll;
+  结构体 dll_info *dll;
   LONG decoration;
   UINT_PTR func_addr;
-  char name[];
+  字符 name[];
 };
 
 /* Mechanism for setting up info for passing to dll_chain routines. */
-typedef __uint128_t two_addr_t;
-union retchain
+类型定义 __uint128_t two_addr_t;
+联合体 retchain
 {
-  struct {uintptr_t high; uintptr_t low;};
+  结构体 {uintptr_t high; uintptr_t low;};
   two_addr_t ll;
 };
 
@@ -259,7 +259,7 @@ union retchain
 
   http://www.microsoft.com/technet/security/advisory/2269637.mspx
   https://msdn.microsoft.com/library/ff919712 */
-static __inline bool
+静态 __inline 布尔类型
 dll_load (HANDLE& handle, PWCHAR name)
 {
   HANDLE h = NULL;
@@ -269,12 +269,12 @@ dll_load (HANDLE& handle, PWCHAR name)
   wcpcpy (wcpcpy (dll_path, windows_system_directory), name);
   h = LoadLibraryW (dll_path);
   /* If it failed, try loading just by name. */
-  if (!h)
+  如果 (!h)
     h = LoadLibraryW (name);
-  if (!h)
-    return false;
+  如果 (!h)
+    返回 假;
   handle = h;
-  return true;
+  返回 真;
 }
 
 #define RETRY_COUNT 10
@@ -324,47 +324,47 @@ INIT_WRAPPER (std_dll_init)
 #error unimplemented for this target
 #endif
 
-__attribute__ ((used, noinline)) static two_addr_t
-std_dll_init (struct func_info *func)
+属性 ((used, noinline)) 静态 two_addr_t
+std_dll_init (结构体 func_info *func)
 {
-  struct dll_info *dll = func->dll;
+  结构体 dll_info *dll = func->dll;
   retchain ret;
 
-  if (InterlockedIncrement (&dll->here))
-    do
+  如果 (InterlockedIncrement (&dll->here))
+    做
       {
 	InterlockedDecrement (&dll->here);
 	yield ();
       }
-    while (InterlockedIncrement (&dll->here));
-  else if ((uintptr_t) dll->handle <= 1)
+    当 (InterlockedIncrement (&dll->here));
+  否则 如果 ((uintptr_t) dll->handle <= 1)
     {
       fenv_t fpuenv;
       fegetenv (&fpuenv);
       DWORD err = ERROR_SUCCESS;
-      int i;
+      整数 i;
       /* MSDN seems to imply that LoadLibrary can fail mysteriously, so,
 	 since there have been reports of this in the mailing list, retry
 	 several times before giving up. */
-      for (i = 1; i <= RETRY_COUNT; i++)
+      循环 (i = 1; i <= RETRY_COUNT; i++)
 	{
 	  /* If loading the library succeeds, just leave the loop. */
-	  if (dll_load (dll->handle, dll->name))
-	    break;
+	  如果 (dll_load (dll->handle, dll->name))
+	    中断;
 	  /* Otherwise check error code returned by LoadLibrary.  If the
 	     error code is neither NOACCESS nor DLL_INIT_FAILED, break out
 	     of the loop. */
 	  err = GetLastError ();
-	  if (err != ERROR_NOACCESS && err != ERROR_DLL_INIT_FAILED)
-	    break;
-	  if (i < RETRY_COUNT)
+	  如果 (err != ERROR_NOACCESS && err != ERROR_DLL_INIT_FAILED)
+	    中断;
+	  如果 (i < RETRY_COUNT)
 	    yield ();
 	}
-      if ((uintptr_t) dll->handle <= 1)
+      如果 ((uintptr_t) dll->handle <= 1)
 	{
-	  if ((func->decoration & 1))
+	  如果 ((func->decoration & 1))
 	    dll->handle = INVALID_HANDLE_VALUE;
-	  else
+	  否则
 	    api_fatal ("unable to load %W, %E", dll->name);
 	}
       fesetenv (&fpuenv);
@@ -375,7 +375,7 @@ std_dll_init (struct func_info *func)
   ret.high = (uintptr_t) func;
 
   InterlockedDecrement (&dll->here);
-  return ret.ll;
+  返回 ret.ll;
 }
 
 /* Initialization function for winsock stuff. */
@@ -387,32 +387,32 @@ INIT_WRAPPER (wsock_init)
 #error unimplemented for this target
 #endif
 
-__attribute__ ((used, noinline)) static two_addr_t
-wsock_init (struct func_info *func)
+属性 ((used, noinline)) 静态 two_addr_t
+wsock_init (结构体 func_info *func)
 {
   /* CV 2016-03-09: Moved wsadata into wsock_init to workaround a problem
      with the NO_COPY definition of wsadata and here starting with gcc-5.3.0.
      See the git log for a description. */
-  static WSADATA NO_COPY wsadata;
-  static LONG NO_COPY here = -1L;
-  struct dll_info *dll = func->dll;
+  静态 WSADATA NO_COPY wsadata;
+  静态 LONG NO_COPY here = -1L;
+  结构体 dll_info *dll = func->dll;
 
-  while (InterlockedIncrement (&here))
+  当 (InterlockedIncrement (&here))
     {
       InterlockedDecrement (&here);
       yield ();
     }
 
-  if (!wsock_started)
+  如果 (!wsock_started)
     {
-      int (*wsastartup) (int, WSADATA *);
+      整数 (*wsastartup) (整数, WSADATA *);
 
       /* Don't use autoload to load WSAStartup to eliminate recursion. */
-      wsastartup = (int (*)(int, WSADATA *))
+      wsastartup = (整数 (*)(整数, WSADATA *))
 		   GetProcAddress ((HMODULE) (dll->handle), "WSAStartup");
-      if (wsastartup)
+      如果 (wsastartup)
 	{
-	  int res = wsastartup (MAKEWORD (2, 2), &wsadata);
+	  整数 res = wsastartup (MAKEWORD (2, 2), &wsadata);
 
 	  debug_printf ("res %d", res);
 	  debug_printf ("wVersion %d", wsadata.wVersion);
@@ -426,11 +426,11 @@ wsock_init (struct func_info *func)
 	}
     }
   InterlockedDecrement (&here);
-  volatile retchain ret;
+  易变 retchain ret;
   /* Set "arguments for dll_chain. */
   ret.low = (uintptr_t) dll_func_load;
   ret.high = (uintptr_t) func;
-  return ret.ll;
+  返回 ret.ll;
 }
 
 LoadDLLprime (ws2_32, _wsock_init, 0)

@@ -13,73 +13,73 @@ details.  */
 
 /* Clang rejects asm labels on a function that was already declared, so
    pre-declare the operators before any header pulls in <new>.  */
-namespace std { struct nothrow_t; }
-typedef unsigned long __cygwin_size_t;
-extern void *operator new (__cygwin_size_t) noexcept (false)
+命名空间 std { 结构体 nothrow_t; }
+类型定义 无符号 长整型 __cygwin_size_t;
+外部 空 *运算符 新建 (__cygwin_size_t) 无异常 (假)
 			__asm__ ("__wrap__Znwm");
-extern void *operator new[] (__cygwin_size_t) noexcept (false)
+外部 空 *运算符 新建[] (__cygwin_size_t) 无异常 (假)
 			__asm__ ("__wrap__Znam");
-extern void operator delete (void *) noexcept (true)
+外部 空 运算符 删除 (空 *) 无异常 (真)
 			__asm__ ("__wrap__ZdlPv");
-extern void operator delete[] (void *) noexcept (true)
+外部 空 运算符 删除[] (空 *) 无异常 (真)
 			__asm__ ("__wrap__ZdaPv");
-extern void *operator new (__cygwin_size_t, const std::nothrow_t &) noexcept (true)
+外部 空 *运算符 新建 (__cygwin_size_t, 常量 std::nothrow_t &) 无异常 (真)
 			__asm__ ("__wrap__ZnwmRKSt9nothrow_t");
-extern void *operator new[] (__cygwin_size_t, const std::nothrow_t &) noexcept (true)
+外部 空 *运算符 新建[] (__cygwin_size_t, 常量 std::nothrow_t &) 无异常 (真)
 			__asm__ ("__wrap__ZnamRKSt9nothrow_t");
-extern void operator delete (void *, const std::nothrow_t &) noexcept (true)
+外部 空 运算符 删除 (空 *, 常量 std::nothrow_t &) 无异常 (真)
 			__asm__ ("__wrap__ZdlPvRKSt9nothrow_t");
-extern void operator delete[] (void *, const std::nothrow_t &) noexcept (true)
+外部 空 运算符 删除[] (空 *, 常量 std::nothrow_t &) 无异常 (真)
 			__asm__ ("__wrap__ZdaPvRKSt9nothrow_t");
 
 #include "winsup.h"
 #include "rywin-cxx.h"
 #include "perprocess.h"
 
-extern void *
-operator new (std::size_t sz) noexcept (false)
+外部 空 *
+运算符 新建 (std::size_t sz) 无异常 (假)
 {
-  return (*user_data->cxx_malloc->oper_new) (sz);
+  返回 (*user_data->cxx_malloc->oper_new) (sz);
 }
 
-extern void *
-operator new[] (std::size_t sz) noexcept (false)
+外部 空 *
+运算符 新建[] (std::size_t sz) 无异常 (假)
 {
-  return (*user_data->cxx_malloc->oper_new__) (sz);
+  返回 (*user_data->cxx_malloc->oper_new__) (sz);
 }
 
-extern void
-operator delete (void *p) noexcept (true)
+外部 空
+运算符 删除 (空 *p) 无异常 (真)
 {
   (*user_data->cxx_malloc->oper_delete) (p);
 }
 
-extern void
-operator delete[] (void *p) noexcept (true)
+外部 空
+运算符 删除[] (空 *p) 无异常 (真)
 {
   (*user_data->cxx_malloc->oper_delete__) (p);
 }
 
-extern void *
-operator new (std::size_t sz, const std::nothrow_t &nt) noexcept (true)
+外部 空 *
+运算符 新建 (std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
 {
-  return (*user_data->cxx_malloc->oper_new_nt) (sz, nt);
+  返回 (*user_data->cxx_malloc->oper_new_nt) (sz, nt);
 }
 
-extern void *
-operator new[] (std::size_t sz, const std::nothrow_t &nt) noexcept (true)
+外部 空 *
+运算符 新建[] (std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
 {
-  return (*user_data->cxx_malloc->oper_new___nt) (sz, nt);
+  返回 (*user_data->cxx_malloc->oper_new___nt) (sz, nt);
 }
 
-extern void
-operator delete (void *p, const std::nothrow_t &nt) noexcept (true)
+外部 空
+运算符 删除 (空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
 {
   (*user_data->cxx_malloc->oper_delete_nt) (p, nt);
 }
 
-extern void
-operator delete[] (void *p, const std::nothrow_t &nt) noexcept (true)
+外部 空
+运算符 删除[] (空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
 {
   (*user_data->cxx_malloc->oper_delete___nt) (p, nt);
 }

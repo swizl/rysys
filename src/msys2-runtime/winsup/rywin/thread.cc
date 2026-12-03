@@ -36,297 +36,297 @@ details. */
 /* For Linux compatibility, the length of a thread name is 16 characters. */
 #define THRNAMELEN 16
 
-extern "C" void __fp_lock_all ();
-extern "C" void __fp_unlock_all ();
-extern "C" bool valid_sched_parameters(const struct sched_param *);
-extern "C" int sched_get_thread_priority(HANDLE thread);
-extern "C" int sched_set_thread_priority(HANDLE thread, int priority);
+外部 "C" 空 __fp_lock_all ();
+外部 "C" 空 __fp_unlock_all ();
+外部 "C" 布尔类型 valid_sched_parameters(常量 结构体 sched_param *);
+外部 "C" 整数 sched_get_thread_priority(HANDLE thread);
+外部 "C" 整数 sched_set_thread_priority(HANDLE thread, 整数 priority);
 
-extern int threadsafe;
+外部 整数 threadsafe;
 
-const pthread_t pthread_mutex::_new_mutex = (pthread_t) 1;
-const pthread_t pthread_mutex::_unlocked_mutex = (pthread_t) 2;
-const pthread_t pthread_mutex::_destroyed_mutex = (pthread_t) 3;
+常量 pthread_t pthread_mutex::_new_mutex = (pthread_t) 1;
+常量 pthread_t pthread_mutex::_unlocked_mutex = (pthread_t) 2;
+常量 pthread_t pthread_mutex::_destroyed_mutex = (pthread_t) 3;
 
-template <typename T>
-static inline
-void
-delete_and_clear (T * * const ptr)
+模板 <类型名 T>
+静态 内联
+空
+delete_and_clear (T * * 常量 ptr)
 {
-  delete *ptr;
+  删除 *ptr;
   *ptr = 0;
 }
 
-inline bool
+内联 布尔类型
 pthread_mutex::no_owner()
 {
-    int res;
-    if (!owner)
+    整数 res;
+    如果 (!owner)
       {
 	debug_printf ("NULL owner value");
 	res = 1;
       }
-    else if (owner == _destroyed_mutex)
+    否则 如果 (owner == _destroyed_mutex)
       {
 	paranoid_printf ("attempt to use destroyed mutex");
 	res = 1;
       }
-    else if (owner == _new_mutex || owner == _unlocked_mutex)
+    否则 如果 (owner == _new_mutex || owner == _unlocked_mutex)
       res = 1;
-    else
+    否则
       res = 0;
-    return res;
+    返回 res;
 }
 
 #undef __getreent
-extern "C" struct _reent *
+外部 "C" 结构体 _reent *
 __getreent ()
 {
-  return &_my_tls.local_clib;
+  返回 &_my_tls.local_clib;
 }
 
-extern "C" void
+外部 "C" 空
 __cygwin_lock_init (_LOCK_T *lock)
 {
   *lock = _LOCK_T_INITIALIZER;
 }
 
-extern "C" void
+外部 "C" 空
 __cygwin_lock_init_recursive (_LOCK_T *lock)
 {
   *lock = _LOCK_T_RECURSIVE_INITIALIZER;
 }
 
-extern "C" void
+外部 "C" 空
 __cygwin_lock_fini (_LOCK_T *lock)
 {
   pthread_mutex_destroy ((pthread_mutex_t*) lock);
 }
 
-extern "C" void
+外部 "C" 空
 __cygwin_lock_lock (_LOCK_T *lock)
 {
   paranoid_printf ("threadcount %d.  locking", MT_INTERFACE->threadcount);
   pthread_mutex_lock ((pthread_mutex_t*) lock);
 }
 
-extern "C" int
+外部 "C" 整数
 __cygwin_lock_trylock (_LOCK_T *lock)
 {
-  return pthread_mutex_trylock ((pthread_mutex_t*) lock);
+  返回 pthread_mutex_trylock ((pthread_mutex_t*) lock);
 }
 
 
-extern "C" void
+外部 "C" 空
 __cygwin_lock_unlock (_LOCK_T *lock)
 {
   pthread_mutex_unlock ((pthread_mutex_t*) lock);
   paranoid_printf ("threadcount %d.  unlocked", MT_INTERFACE->threadcount);
 }
 
-static inline verifyable_object_state
-verifyable_object_isvalid (void const *objectptr, thread_magic_t magic,
-			   void *static_ptr1 = NULL,
-			   void *static_ptr2 = NULL,
-			   void *static_ptr3 = NULL)
+静态 内联 verifyable_object_state
+verifyable_object_isvalid (空 常量 *objectptr, thread_magic_t magic,
+			   空 *static_ptr1 = NULL,
+			   空 *static_ptr2 = NULL,
+			   空 *static_ptr3 = NULL)
 {
   verifyable_object_state state = INVALID_OBJECT;
 
   __try
     {
-      if (!objectptr || !(*(const char **) objectptr))
+      如果 (!objectptr || !(*(常量 字符 **) objectptr))
 	__leave;
 
       verifyable_object **object = (verifyable_object **) objectptr;
 
-      if ((static_ptr1 && *object == static_ptr1) ||
+      如果 ((static_ptr1 && *object == static_ptr1) ||
 	  (static_ptr2 && *object == static_ptr2) ||
 	  (static_ptr3 && *object == static_ptr3))
 	state = VALID_STATIC_OBJECT;
-      else if ((*object)->magic == magic)
+      否则 如果 ((*object)->magic == magic)
 	state = VALID_OBJECT;
     }
   __except (NO_ERROR) {}
   __endtry
-  return state;
+  返回 state;
 }
 
 /* static members */
-inline bool
-pthread_attr::is_good_object (pthread_attr_t const *attr)
+内联 布尔类型
+pthread_attr::is_good_object (pthread_attr_t 常量 *attr)
 {
-  if (verifyable_object_isvalid (attr, PTHREAD_ATTR_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (attr, PTHREAD_ATTR_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_condattr::is_good_object (pthread_condattr_t const *attr)
+内联 布尔类型
+pthread_condattr::is_good_object (pthread_condattr_t 常量 *attr)
 {
-  if (verifyable_object_isvalid (attr, PTHREAD_CONDATTR_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (attr, PTHREAD_CONDATTR_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_rwlockattr::is_good_object (pthread_rwlockattr_t const *attr)
+内联 布尔类型
+pthread_rwlockattr::is_good_object (pthread_rwlockattr_t 常量 *attr)
 {
-  if (verifyable_object_isvalid (attr, PTHREAD_RWLOCKATTR_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (attr, PTHREAD_RWLOCKATTR_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_key::is_good_object (pthread_key_t const *key)
+内联 布尔类型
+pthread_key::is_good_object (pthread_key_t 常量 *key)
 {
-  if (verifyable_object_isvalid (key, PTHREAD_KEY_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (key, PTHREAD_KEY_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_spinlock::is_good_object (pthread_spinlock_t const *mutex)
+内联 布尔类型
+pthread_spinlock::is_good_object (pthread_spinlock_t 常量 *mutex)
 {
-  if (verifyable_object_isvalid (mutex, PTHREAD_SPINLOCK_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (mutex, PTHREAD_SPINLOCK_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_mutex::is_good_object (pthread_mutex_t const *mutex)
+内联 布尔类型
+pthread_mutex::is_good_object (pthread_mutex_t 常量 *mutex)
 {
-  if (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_mutex::is_initializer (pthread_mutex_t const *mutex)
+内联 布尔类型
+pthread_mutex::is_initializer (pthread_mutex_t 常量 *mutex)
 {
-  if (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
+  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
 				 PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP,
 				 PTHREAD_NORMAL_MUTEX_INITIALIZER_NP,
 				 PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP) != VALID_STATIC_OBJECT)
-    return false;
-  return true;
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_mutex::is_initializer_or_object (pthread_mutex_t const *mutex)
+内联 布尔类型
+pthread_mutex::is_initializer_or_object (pthread_mutex_t 常量 *mutex)
 {
-  if (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
+  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
 				 PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP,
 				 PTHREAD_NORMAL_MUTEX_INITIALIZER_NP,
 				 PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP) == INVALID_OBJECT)
-    return false;
-  return true;
+    返回 假;
+  返回 真;
 }
 
 /* FIXME: Accommodate PTHREAD_MUTEX_ERRORCHECK */
-inline bool
+内联 布尔类型
 pthread_mutex::can_be_unlocked ()
 {
   pthread_t self = pthread::self ();
   /* Check if the mutex is owned by the current thread and can be unlocked.
    * Also check for the ANONYMOUS owner to cover NORMAL mutexes as well. */
-  bool res = type == PTHREAD_MUTEX_NORMAL || no_owner ()
+  布尔类型 res = type == PTHREAD_MUTEX_NORMAL || no_owner ()
 	     || (recursion_counter == 1 && pthread::equal (owner, self));
   pthread_printf ("recursion_counter %u res %d", recursion_counter, res);
-  return res;
+  返回 res;
 }
 
-inline bool
-pthread_mutexattr::is_good_object (pthread_mutexattr_t const * attr)
+内联 布尔类型
+pthread_mutexattr::is_good_object (pthread_mutexattr_t 常量 * attr)
 {
-  if (verifyable_object_isvalid (attr, PTHREAD_MUTEXATTR_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (attr, PTHREAD_MUTEXATTR_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool __attribute__ ((used))
-pthread::is_good_object (pthread_t const *thread)
+内联 布尔类型 属性 ((used))
+pthread::is_good_object (pthread_t 常量 *thread)
 {
-  if (verifyable_object_isvalid (thread, PTHREAD_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (thread, PTHREAD_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
 /* Thread synchronisation */
-inline bool
-pthread_cond::is_good_object (pthread_cond_t const *cond)
+内联 布尔类型
+pthread_cond::is_good_object (pthread_cond_t 常量 *cond)
 {
-  if (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_cond::is_initializer (pthread_cond_t const *cond)
+内联 布尔类型
+pthread_cond::is_initializer (pthread_cond_t 常量 *cond)
 {
-  if (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) != VALID_STATIC_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) != VALID_STATIC_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_cond::is_initializer_or_object (pthread_cond_t const *cond)
+内联 布尔类型
+pthread_cond::is_initializer_or_object (pthread_cond_t 常量 *cond)
 {
-  if (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) == INVALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) == INVALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_barrierattr::is_good_object (pthread_barrierattr_t const *cond)
+内联 布尔类型
+pthread_barrierattr::is_good_object (pthread_barrierattr_t 常量 *cond)
 {
-  if (verifyable_object_isvalid (cond, PTHREAD_BARRIERATTR_MAGIC)
+  如果 (verifyable_object_isvalid (cond, PTHREAD_BARRIERATTR_MAGIC)
       != VALID_OBJECT)
-    return false;
-  return true;
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_barrier::is_good_object (pthread_barrier_t const *cond)
+内联 布尔类型
+pthread_barrier::is_good_object (pthread_barrier_t 常量 *cond)
 {
-  if (verifyable_object_isvalid (cond, PTHREAD_BARRIER_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (cond, PTHREAD_BARRIER_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
 /* RW locks */
-inline bool
-pthread_rwlock::is_good_object (pthread_rwlock_t const *rwlock)
+内联 布尔类型
+pthread_rwlock::is_good_object (pthread_rwlock_t 常量 *rwlock)
 {
-  if (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_rwlock::is_initializer (pthread_rwlock_t const *rwlock)
+内联 布尔类型
+pthread_rwlock::is_initializer (pthread_rwlock_t 常量 *rwlock)
 {
-  if (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) != VALID_STATIC_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) != VALID_STATIC_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-pthread_rwlock::is_initializer_or_object (pthread_rwlock_t const *rwlock)
+内联 布尔类型
+pthread_rwlock::is_initializer_or_object (pthread_rwlock_t 常量 *rwlock)
 {
-  if (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) == INVALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) == INVALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-inline bool
-semaphore::is_good_object (sem_t const * sem)
+内联 布尔类型
+semaphore::is_good_object (sem_t 常量 * sem)
 {
-  if (verifyable_object_isvalid (sem, SEM_MAGIC) != VALID_OBJECT)
-    return false;
-  return true;
+  如果 (verifyable_object_isvalid (sem, SEM_MAGIC) != VALID_OBJECT)
+    返回 假;
+  返回 真;
 }
 
-void
+空
 MTinterface::Init ()
 {
   pthread_mutex::init_mutex ();
@@ -334,7 +334,7 @@ MTinterface::Init ()
   pthread_rwlock::init_mutex ();
 }
 
-void
+空
 MTinterface::fixup_before_fork ()
 {
   pthread_key::fixup_before_fork ();
@@ -342,7 +342,7 @@ MTinterface::fixup_before_fork ()
 }
 
 /* This function is called from a single threaded process */
-void
+空
 MTinterface::fixup_after_fork ()
 {
   pthread_key::fixup_after_fork ();
@@ -360,24 +360,24 @@ MTinterface::fixup_after_fork ()
 /* pthread calls */
 
 /* static methods */
-void
+空
 pthread::init_mainthread ()
 {
   pthread *thread = _my_tls.tid;
-  if (!thread || thread == pthread_null::get_null_pthread ())
+  如果 (!thread || thread == pthread_null::get_null_pthread ())
     {
-      thread = new pthread ();
-      if (!thread)
+      thread = 新建 pthread ();
+      如果 (!thread)
 	api_fatal ("failed to create mainthread object");
     }
 
   thread->set_tls_self_pointer ();
   thread->thread_id = GetCurrentThreadId ();
-  if (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
+  如果 (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
 			GetCurrentProcess (), &thread->win32_obj_id,
 			0, FALSE, DUPLICATE_SAME_ACCESS))
     api_fatal ("failed to create mainthread handle");
-  if (!thread->create_cancel_event ())
+  如果 (!thread->create_cancel_event ())
     api_fatal ("couldn't create cancel event for main thread");
   VerifyHandle (thread->win32_obj_id);
   /* Make sure the pthread mutex is recursive.  See comment in
@@ -391,68 +391,68 @@ pthread *
 pthread::self ()
 {
   pthread *thread = _my_tls.tid;
-  if (!thread)
+  如果 (!thread)
     {
       thread = pthread_null::get_null_pthread ();
       thread->set_tls_self_pointer ();
     }
-  return thread;
+  返回 thread;
 }
 
-void
+空
 pthread::set_tls_self_pointer ()
 {
   cygtls = &_my_tls;
-  _my_tls.tid = this;
+  _my_tls.tid = 这个;
 }
 
 List<pthread> pthread::threads;
 
 /* member methods */
 pthread::pthread ():verifyable_object (PTHREAD_MAGIC), win32_obj_id (0),
-		    valid (false), suspended (false), canceled (false),
+		    valid (假), suspended (假), canceled (假),
 		    cancelstate (0), canceltype (0), cancel_event (0),
 		    joiner (NULL), next (NULL), cleanup_stack (NULL)
 {
-  if (this != pthread_null::get_null_pthread ())
-    threads.insert (this);
+  如果 (这个 != pthread_null::get_null_pthread ())
+    threads.insert (这个);
   sigprocmask (SIG_SETMASK, NULL, &parent_sigmask);
 }
 
 pthread::~pthread ()
 {
-  if (win32_obj_id)
+  如果 (win32_obj_id)
     CloseHandle (win32_obj_id);
-  if (cancel_event)
+  如果 (cancel_event)
     CloseHandle (cancel_event);
 
-  if (this != pthread_null::get_null_pthread ())
-    threads.remove (this);
+  如果 (这个 != pthread_null::get_null_pthread ())
+    threads.remove (这个);
 }
 
-bool
+布尔类型
 pthread::create_cancel_event ()
 {
-  cancel_event = ::CreateEvent (&sec_none_nih, true, false, NULL);
-  if (!cancel_event)
+  cancel_event = ::CreateEvent (&sec_none_nih, 真, 假, NULL);
+  如果 (!cancel_event)
     {
       system_printf ("couldn't create cancel event, %E");
       /* we need the event for correct behaviour */
-      return false;
+      返回 假;
     }
-  return true;
+  返回 真;
 }
 
-void
+空
 pthread::precreate (pthread_attr *newattr)
 {
   pthread_mutex *verifyable_mutex_obj = &mutex;
 
   /* already running ? */
-  if (win32_obj_id)
-    return;
+  如果 (win32_obj_id)
+    返回;
 
-  if (newattr)
+  如果 (newattr)
     {
       attr.joinable = newattr->joinable;
       attr.contentionscope = newattr->contentionscope;
@@ -463,12 +463,12 @@ pthread::precreate (pthread_attr *newattr)
       attr.guardsize = newattr->guardsize;
     }
 
-  if (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
+  如果 (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
     {
       thread_printf ("New thread object access mutex is not valid. this %p",
-		     this);
+		     这个);
       magic = 0;
-      return;
+      返回;
     }
   /* This mutex MUST be recursive.  Consider the following scenario:
      - The thread installs a cleanup handler.
@@ -482,19 +482,19 @@ pthread::precreate (pthread_attr *newattr)
        try to lock the mutex.
      - Deadlock. */
   mutex.set_type (PTHREAD_MUTEX_RECURSIVE);
-  if (!create_cancel_event ())
+  如果 (!create_cancel_event ())
     magic = 0;
 }
 
-bool
-pthread::create (void *(*func) (void *), pthread_attr *newattr,
-		 void *threadarg)
+布尔类型
+pthread::create (空 *(*func) (空 *), pthread_attr *newattr,
+		 空 *threadarg)
 {
-  bool retval;
+  布尔类型 retval;
 
   precreate (newattr);
-  if (!magic)
-    return false;
+  如果 (!magic)
+    返回 假;
 
   function = func;
   arg = threadarg;
@@ -505,46 +505,46 @@ pthread::create (void *(*func) (void *), pthread_attr *newattr,
   ULONG stacksize = attr.stacksize ?: get_rlimit_stack ();
   PVOID stackaddr = attr.stackaddr ? ((caddr_t) attr.stackaddr - stacksize)
 				   : NULL;
-  win32_obj_id = create_posix_thread (thread_init_wrapper, this, stackaddr,
+  win32_obj_id = create_posix_thread (thread_init_wrapper, 这个, stackaddr,
 				      stacksize, attr.guardsize, 0, &thread_id);
 
-  if (!win32_obj_id)
+  如果 (!win32_obj_id)
     {
-      thread_printf ("CreateThread failed: this %p, %E", this);
+      thread_printf ("CreateThread failed: this %p, %E", 这个);
       magic = 0;
     }
-  else
+  否则
     {
       postcreate ();
-      while (!cygtls)
+      当 (!cygtls)
 	yield ();
     }
   retval = magic;
   mutex.unlock ();
-  return retval;
+  返回 retval;
 }
 
-void
+空
 pthread::postcreate ()
 {
-  valid = true;
+  valid = 真;
 
   InterlockedIncrement (&MT_INTERFACE->threadcount);
 
   /* Per POSIX the new thread inherits the sched priority from its caller
      thread if PTHREAD_INHERIT_SCHED is set.
      FIXME: set the priority appropriately for system contention scope */
-  if (attr.inheritsched == PTHREAD_INHERIT_SCHED)
+  如果 (attr.inheritsched == PTHREAD_INHERIT_SCHED)
     attr.schedparam.sched_priority
 	= sched_get_thread_priority (GetCurrentThread ());
-  if (attr.schedparam.sched_priority)
+  如果 (attr.schedparam.sched_priority)
     sched_set_thread_priority (win32_obj_id, attr.schedparam.sched_priority);
 }
 
-void
-pthread::exit (void *value_ptr)
+空
+pthread::exit (空 *value_ptr)
 {
-  class pthread *thread = this;
+  类 pthread *thread = 这个;
   _cygtls *tls = cygtls;	/* Save cygtls before deleting this. */
 
   // run cleanup handlers
@@ -554,27 +554,27 @@ pthread::exit (void *value_ptr)
 
   mutex.lock ();
   // cleanup if thread is in detached state and not joined
-  if (equal (joiner, thread))
-    delete this;
-  else
+  如果 (equal (joiner, thread))
+    删除 这个;
+  否则
     {
-      valid = false;
+      valid = 假;
       return_ptr = value_ptr;
       mutex.unlock ();
     }
 
-  if (_my_tls.local_clib.__cleanup == _cygtls::cleanup_early)
+  如果 (_my_tls.local_clib.__cleanup == _cygtls::cleanup_early)
     _my_tls.local_clib.__cleanup = NULL;
   _reclaim_reent (_REENT);
 
-  if (InterlockedDecrement (&MT_INTERFACE->threadcount) == 0)
+  如果 (InterlockedDecrement (&MT_INTERFACE->threadcount) == 0)
     ::exit (0);
-  else
+  否则
     {
-      if (tls == _main_tls)
+      如果 (tls == _main_tls)
 	{
 	  cygheap->find_tls (tls); /* Lock _main_tls mutex. */
-	  _cygtls *dummy = (_cygtls *) malloc (sizeof (_cygtls));
+	  _cygtls *dummy = (_cygtls *) malloc (大小 (_cygtls));
 	  *dummy = *_main_tls;
 	  _main_tls = dummy;
 	  _main_tls->initialized = 0;
@@ -585,39 +585,39 @@ pthread::exit (void *value_ptr)
     }
 }
 
-int
+整数
 pthread::cancel ()
 {
-  class pthread *thread = this;
-  class pthread *self = pthread::self ();
+  类 pthread *thread = 这个;
+  类 pthread *self = pthread::self ();
 
   mutex.lock ();
 
-  if (!valid)
+  如果 (!valid)
     {
       mutex.unlock ();
-      return 0;
+      返回 0;
     }
 
-  if (canceltype == PTHREAD_CANCEL_DEFERRED ||
+  如果 (canceltype == PTHREAD_CANCEL_DEFERRED ||
       cancelstate == PTHREAD_CANCEL_DISABLE)
     {
       // cancel deferred
       mutex.unlock ();
-      canceled = true;
+      canceled = 真;
       SetEvent (cancel_event);
-      return 0;
+      返回 0;
     }
-  else if (equal (thread, self))
+  否则 如果 (equal (thread, self))
     {
       mutex.unlock ();
       cancel_self ();
-      return 0; // Never reached
+      返回 0; // Never reached
     }
 
   // cancel asynchronous
   SuspendThread (win32_obj_id);
-  if (WaitForSingleObject (win32_obj_id, 0) == WAIT_TIMEOUT)
+  如果 (WaitForSingleObject (win32_obj_id, 0) == WAIT_TIMEOUT)
     {
       CONTEXT context;
       context.ContextFlags = CONTEXT_CONTROL;
@@ -627,7 +627,7 @@ pthread::cancel ()
 	 So just don't cancel asynchronously if the thread is currently
 	 executing Windows code.  Rely on deferred cancellation in this case. */
       threadlist_t *tl_entry = cygheap->find_tls (cygtls);
-      if (!cygtls->inside_kernel (&context))
+      如果 (!cygtls->inside_kernel (&context))
 	{
 #if defined(__x86_64__)
 	  /* Need to maintain the alignment of the stack pointer.
@@ -644,7 +644,7 @@ pthread::cancel ()
 	     However, we do not need to push return address itself, because
 	     pthread::static_cancel_self() must not return. */
 	  context.Rsp &= ~0x07UL;
-	  if ((context.Rsp & 8) == 0)
+	  如果 ((context.Rsp & 8) == 0)
 	    context.Rsp -= 8;
 	  context.Rip = (ULONG_PTR) pthread::static_cancel_self;
 #else
@@ -663,11 +663,11 @@ pthread::cancel ()
      SetThreadContext or ResumeThread, btw.
      So, what we do here is to set the cancel_event as well to allow at least
      a deferred cancel. */
-  canceled = true;
+  canceled = 真;
   SetEvent (cancel_event);
   ResumeThread (win32_obj_id);
 
-  return 0;
+  返回 0;
 }
 
 /* TODO: Insert pthread_testcancel into the required functions.
@@ -972,18 +972,18 @@ pthread::cancel ()
    likely to mark any nonstandard function that may block as a
    cancellation point. */
 
-void
+空
 pthread::testcancel ()
 {
-  if (cancelstate == PTHREAD_CANCEL_DISABLE)
-    return;
+  如果 (cancelstate == PTHREAD_CANCEL_DISABLE)
+    返回;
 
   /* We check for the canceled flag first.  This allows to use the
      pthread_testcancel function a lot without adding the overhead of
      an OS call.  Only if the thread is marked as canceled, we wait for
      cancel_event being really set, on the off-chance that pthread_cancel
      gets interrupted or terminated before calling SetEvent. */
-  if (canceled && IsEventSignalled (cancel_event))
+  如果 (canceled && IsEventSignalled (cancel_event))
     cancel_self ();
 }
 
@@ -995,67 +995,67 @@ pthread::get_cancel_event ()
 {
   pthread_t thread = pthread::self ();
 
-  return (thread && thread->cancel_event
+  返回 (thread && thread->cancel_event
 	  && thread->cancelstate != PTHREAD_CANCEL_DISABLE)
 	  ? thread->cancel_event : NULL;
 }
 
-void
+空
 pthread::static_cancel_self ()
 {
   pthread::self ()->cancel_self ();
 }
 
-int
-pthread::setcancelstate (int state, int *oldstate)
+整数
+pthread::setcancelstate (整数 state, 整数 *oldstate)
 {
-  if (state != PTHREAD_CANCEL_ENABLE && state != PTHREAD_CANCEL_DISABLE)
-    return EINVAL;
+  如果 (state != PTHREAD_CANCEL_ENABLE && state != PTHREAD_CANCEL_DISABLE)
+    返回 EINVAL;
 
-  if (oldstate)
+  如果 (oldstate)
     *oldstate = cancelstate;
   cancelstate = state;
 
-  return 0;
+  返回 0;
 }
 
-int
-pthread::setcanceltype (int type, int *oldtype)
+整数
+pthread::setcanceltype (整数 type, 整数 *oldtype)
 {
-  if (type != PTHREAD_CANCEL_DEFERRED && type != PTHREAD_CANCEL_ASYNCHRONOUS)
-    return EINVAL;
+  如果 (type != PTHREAD_CANCEL_DEFERRED && type != PTHREAD_CANCEL_ASYNCHRONOUS)
+    返回 EINVAL;
 
-  if (oldtype)
+  如果 (oldtype)
     *oldtype = canceltype;
   canceltype = type;
 
-  return 0;
+  返回 0;
 }
 
-void
+空
 pthread::push_cleanup_handler (__pthread_cleanup_handler *handler)
 {
-  if (this != self ())
+  如果 (这个 != self ())
     // TODO: do it?
     api_fatal ("Attempt to push a cleanup handler across threads");
   handler->next = cleanup_stack;
   cleanup_stack = handler;
 }
 
-void
-pthread::pop_cleanup_handler (int const execute)
+空
+pthread::pop_cleanup_handler (整数 常量 execute)
 {
-  if (this != self ())
+  如果 (这个 != self ())
     // TODO: send a signal or something to the thread ?
     api_fatal ("Attempt to execute a cleanup handler across threads");
 
   mutex.lock ();
 
-  if (cleanup_stack != NULL)
+  如果 (cleanup_stack != NULL)
     {
       __pthread_cleanup_handler *handler = cleanup_stack;
 
-      if (execute)
+      如果 (execute)
 	(*handler->function) (handler->arg);
       cleanup_stack = handler->next;
     }
@@ -1063,17 +1063,17 @@ pthread::pop_cleanup_handler (int const execute)
   mutex.unlock ();
 }
 
-void
+空
 pthread::pop_all_cleanup_handlers ()
 {
   /* We will no honor cancels since the thread is exiting.  */
   cancelstate = PTHREAD_CANCEL_DISABLE;
 
-  while (cleanup_stack != NULL)
+  当 (cleanup_stack != NULL)
     pop_cleanup_handler (1);
 }
 
-void
+空
 pthread::cancel_self ()
 {
   /* Can someone explain why the pthread:: is needed here?  g++ complains
@@ -1084,34 +1084,34 @@ pthread::cancel_self ()
 DWORD
 pthread::get_thread_id ()
 {
-  return thread_id;
+  返回 thread_id;
 }
 
-void
+空
 pthread::_fixup_after_fork ()
 {
   /* set thread to not running if it is not the forking thread */
-  if (this != pthread::self ())
+  如果 (这个 != pthread::self ())
     {
       magic = 0;
-      valid = false;
+      valid = 假;
       win32_obj_id = NULL;
-      canceled = false;
+      canceled = 假;
       cancel_event = NULL;
     }
 }
 
-void
+空
 pthread::suspend_except_self ()
 {
-  if (valid && this != pthread::self ())
+  如果 (valid && 这个 != pthread::self ())
     SuspendThread (win32_obj_id);
 }
 
-void
+空
 pthread::resume ()
 {
-  if (valid)
+  如果 (valid)
     ResumeThread (win32_obj_id);
 }
 
@@ -1147,10 +1147,10 @@ fast_mutex NO_COPY pthread_cond::cond_initialization_lock;
 /* We can only be called once.
    TODO: (no rush) use a non copied memory section to
    hold an initialization flag.  */
-void
+空
 pthread_cond::init_mutex ()
 {
-  if (!cond_initialization_lock.init ())
+  如果 (!cond_initialization_lock.init ())
     api_fatal ("Could not create win32 Mutex for pthread cond static initializer support.");
 }
 
@@ -1161,23 +1161,23 @@ pthread_cond::pthread_cond (pthread_condattr *attr) :
 {
   pthread_mutex *verifyable_mutex_obj;
 
-  if (attr)
+  如果 (attr)
     {
       clock_id = attr->clock_id;
 
-      if (attr->shared != PTHREAD_PROCESS_PRIVATE)
+      如果 (attr->shared != PTHREAD_PROCESS_PRIVATE)
 	{
 	  magic = 0;
-	  return;
+	  返回;
 	}
     }
 
   verifyable_mutex_obj = &mtx_in;
-  if (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
+  如果 (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
     {
-      thread_printf ("Internal cond mutex is not valid. this %p", this);
+      thread_printf ("Internal cond mutex is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
   /*
    * Change the mutex type to NORMAL.
@@ -1186,36 +1186,36 @@ pthread_cond::pthread_cond (pthread_condattr *attr) :
   mtx_in.set_type (PTHREAD_MUTEX_NORMAL);
 
   verifyable_mutex_obj = &mtx_out;
-  if (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
+  如果 (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
     {
-      thread_printf ("Internal cond mutex is not valid. this %p", this);
+      thread_printf ("Internal cond mutex is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
   /* Change the mutex type to NORMAL to speed up mutex operations */
   mtx_out.set_type (PTHREAD_MUTEX_NORMAL);
 
   sem_wait = ::CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-  if (!sem_wait)
+  如果 (!sem_wait)
     {
       pthread_printf ("CreateSemaphore failed. %E");
       magic = 0;
-      return;
+      返回;
     }
 
-  conds.insert (this);
+  conds.insert (这个);
 }
 
 pthread_cond::~pthread_cond ()
 {
-  if (sem_wait)
+  如果 (sem_wait)
     CloseHandle (sem_wait);
 
-  conds.remove (this);
+  conds.remove (这个);
 }
 
-void
-pthread_cond::unblock (const bool all)
+空
+pthread_cond::unblock (常量 布尔类型 all)
 {
   LONG releaseable;
 
@@ -1225,11 +1225,11 @@ pthread_cond::unblock (const bool all)
   mtx_out.lock ();
 
   releaseable = waiting - pending;
-  if (releaseable)
+  如果 (releaseable)
     {
       LONG released;
 
-      if (!pending)
+      如果 (!pending)
 	{
 	  /*
 	   * Block incoming threads until all waiting threads are released.
@@ -1258,19 +1258,19 @@ pthread_cond::unblock (const bool all)
   mtx_out.unlock ();
 }
 
-int
+整数
 pthread_cond::wait (pthread_mutex_t mutex, PLARGE_INTEGER timeout)
 {
   DWORD rv;
 
   mtx_in.lock ();
-  if (InterlockedIncrement (&waiting) == 1)
+  如果 (InterlockedIncrement (&waiting) == 1)
     mtx_cond = mutex;
-  else if (mtx_cond != mutex)
+  否则 如果 (mtx_cond != mutex)
     {
       InterlockedDecrement (&waiting);
       mtx_in.unlock ();
-      return EINVAL;
+      返回 EINVAL;
     }
   mtx_in.unlock ();
 
@@ -1284,14 +1284,14 @@ pthread_cond::wait (pthread_mutex_t mutex, PLARGE_INTEGER timeout)
 
   mtx_out.lock ();
 
-  if (rv != WAIT_OBJECT_0 && WaitForSingleObject (sem_wait, 0) == WAIT_OBJECT_0)
+  如果 (rv != WAIT_OBJECT_0 && WaitForSingleObject (sem_wait, 0) == WAIT_OBJECT_0)
     /* Thread got cancelled ot timed out while a signalling is in progress.
        Set wait result back to signaled */
     rv = WAIT_OBJECT_0;
 
   InterlockedDecrement (&waiting);
 
-  if (rv == WAIT_OBJECT_0 && --pending == 0)
+  如果 (rv == WAIT_OBJECT_0 && --pending == 0)
     /*
      * All signaled threads are released,
      * new threads can enter Wait
@@ -1303,15 +1303,15 @@ pthread_cond::wait (pthread_mutex_t mutex, PLARGE_INTEGER timeout)
   mutex->lock ();
   --mutex->condwaits;
 
-  if (rv == WAIT_CANCELED)
+  如果 (rv == WAIT_CANCELED)
     pthread::static_cancel_self ();
-  else if (rv == WAIT_TIMEOUT)
-    return ETIMEDOUT;
+  否则 如果 (rv == WAIT_TIMEOUT)
+    返回 ETIMEDOUT;
 
-  return 0;
+  返回 0;
 }
 
-void
+空
 pthread_cond::_fixup_after_fork ()
 {
   waiting = pending = 0;
@@ -1322,7 +1322,7 @@ pthread_cond::_fixup_after_fork ()
   mtx_out.unlock ();
 
   sem_wait = ::CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-  if (!sem_wait)
+  如果 (!sem_wait)
     api_fatal ("pthread_cond::_fixup_after_fork () failed to recreate win32 semaphore");
 }
 
@@ -1362,10 +1362,10 @@ fast_mutex NO_COPY pthread_rwlock::rwlock_initialization_lock;
 /* We can only be called once.
    TODO: (no rush) use a non copied memory section to
    hold an initialization flag.  */
-void
+空
 pthread_rwlock::init_mutex ()
 {
-  if (!rwlock_initialization_lock.init ())
+  如果 (!rwlock_initialization_lock.init ())
     api_fatal ("Could not create win32 Mutex for pthread rwlock static initializer support.");
 }
 
@@ -1378,77 +1378,77 @@ pthread_rwlock::pthread_rwlock (pthread_rwlockattr *attr) :
   pthread_mutex *verifyable_mutex_obj = &mtx;
   pthread_cond *verifyable_cond_obj;
 
-  if (!readers_mx.init ())
+  如果 (!readers_mx.init ())
     {
-      thread_printf ("Internal rwlock synchronisation mutex is not valid. this %p", this);
+      thread_printf ("Internal rwlock synchronisation mutex is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
 
-  if (attr)
-    if (attr->shared != PTHREAD_PROCESS_PRIVATE)
+  如果 (attr)
+    如果 (attr->shared != PTHREAD_PROCESS_PRIVATE)
       {
 	magic = 0;
-	return;
+	返回;
       }
 
-  if (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
+  如果 (!pthread_mutex::is_good_object (&verifyable_mutex_obj))
     {
-      thread_printf ("Internal rwlock mutex is not valid. this %p", this);
+      thread_printf ("Internal rwlock mutex is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
   /* Change the mutex type to NORMAL to speed up mutex operations */
   mtx.set_type (PTHREAD_MUTEX_NORMAL);
 
   verifyable_cond_obj = &cond_readers;
-  if (!pthread_cond::is_good_object (&verifyable_cond_obj))
+  如果 (!pthread_cond::is_good_object (&verifyable_cond_obj))
     {
-      thread_printf ("Internal rwlock readers cond is not valid. this %p", this);
+      thread_printf ("Internal rwlock readers cond is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
 
   verifyable_cond_obj = &cond_writers;
-  if (!pthread_cond::is_good_object (&verifyable_cond_obj))
+  如果 (!pthread_cond::is_good_object (&verifyable_cond_obj))
     {
-      thread_printf ("Internal rwlock writers cond is not valid. this %p", this);
+      thread_printf ("Internal rwlock writers cond is not valid. this %p", 这个);
       magic = 0;
-      return;
+      返回;
     }
 
 
-  rwlocks.insert (this);
+  rwlocks.insert (这个);
 }
 
 pthread_rwlock::~pthread_rwlock ()
 {
-  rwlocks.remove (this);
+  rwlocks.remove (这个);
 }
 
-int
+整数
 pthread_rwlock::rdlock (PLARGE_INTEGER timeout)
 {
-  int result = 0;
-  struct RWLOCK_READER *reader;
+  整数 result = 0;
+  结构体 RWLOCK_READER *reader;
 
   mtx.lock ();
 
   reader = lookup_reader ();
-  if (reader)
+  如果 (reader)
     {
-      if (reader->n < UINT32_MAX)
+      如果 (reader->n < UINT32_MAX)
 	++reader->n;
-      else
+      否则
 	result = EAGAIN;
-      goto DONE;
+      跳转 DONE;
     }
 
-  while (writer || waiting_writers)
+  当 (writer || waiting_writers)
     {
-      int ret;
+      整数 ret;
 
-      pthread_cleanup_push (pthread_rwlock::rdlock_cleanup, this);
+      pthread_cleanup_push (pthread_rwlock::rdlock_cleanup, 这个);
 
       ++waiting_readers;
       ret = cond_readers.wait (&mtx, timeout);
@@ -1456,71 +1456,71 @@ pthread_rwlock::rdlock (PLARGE_INTEGER timeout)
 
       pthread_cleanup_pop (0);
 
-      if (ret == ETIMEDOUT)
+      如果 (ret == ETIMEDOUT)
 	{
 	  result = ETIMEDOUT;
-	  goto DONE;
+	  跳转 DONE;
 	}
     }
 
-  if ((reader = add_reader ()))
+  如果 ((reader = add_reader ()))
     ++reader->n;
-  else
+  否则
     {
       result = EAGAIN;
-      goto DONE;
+      跳转 DONE;
     }
 
  DONE:
   mtx.unlock ();
 
-  return result;
+  返回 result;
 }
 
-int
+整数
 pthread_rwlock::tryrdlock ()
 {
-  int result = 0;
+  整数 result = 0;
 
   mtx.lock ();
 
-  if (writer || waiting_writers)
+  如果 (writer || waiting_writers)
     result = EBUSY;
-  else
+  否则
     {
       RWLOCK_READER *reader = lookup_reader ();
-      if (!reader)
+      如果 (!reader)
 	reader = add_reader ();
-      if (reader && reader->n < UINT32_MAX)
+      如果 (reader && reader->n < UINT32_MAX)
 	++reader->n;
-      else
+      否则
 	result = EAGAIN;
     }
 
   mtx.unlock ();
 
-  return result;
+  返回 result;
 }
 
-int
+整数
 pthread_rwlock::wrlock (PLARGE_INTEGER timeout)
 {
-  int result = 0;
+  整数 result = 0;
   pthread_t self = pthread::self ();
 
   mtx.lock ();
 
-  if (writer == self || lookup_reader ())
+  如果 (writer == self || lookup_reader ())
     {
       result = EDEADLK;
-      goto DONE;
+      跳转 DONE;
     }
 
-  while (writer || readers)
+  当 (writer || readers)
     {
-      int ret;
+      整数 ret;
 
-      pthread_cleanup_push (pthread_rwlock::wrlock_cleanup, this);
+      pthread_cleanup_push (pthread_rwlock::wrlock_cleanup, 这个);
 
       ++waiting_writers;
       ret = cond_writers.wait (&mtx, timeout);
@@ -1528,10 +1528,10 @@ pthread_rwlock::wrlock (PLARGE_INTEGER timeout)
 
       pthread_cleanup_pop (0);
 
-      if (ret == ETIMEDOUT)
+      如果 (ret == ETIMEDOUT)
 	{
 	  result = ETIMEDOUT;
-	  goto DONE;
+	  跳转 DONE;
 	}
     }
 
@@ -1540,58 +1540,58 @@ pthread_rwlock::wrlock (PLARGE_INTEGER timeout)
  DONE:
   mtx.unlock ();
 
-  return result;
+  返回 result;
 }
 
-int
+整数
 pthread_rwlock::trywrlock ()
 {
-  int result = 0;
+  整数 result = 0;
   pthread_t self = pthread::self ();
 
   mtx.lock ();
 
-  if (writer || readers)
+  如果 (writer || readers)
     result = EBUSY;
-  else
+  否则
     writer = self;
 
   mtx.unlock ();
 
-  return result;
+  返回 result;
 }
 
-int
+整数
 pthread_rwlock::unlock ()
 {
-  int result = 0;
+  整数 result = 0;
 
   mtx.lock ();
 
-  if (writer)
+  如果 (writer)
     {
-      if (writer != pthread::self ())
+      如果 (writer != pthread::self ())
 	{
 	  result = EPERM;
-	  goto DONE;
+	  跳转 DONE;
 	}
 
       writer = NULL;
     }
-  else
+  否则
     {
-      struct RWLOCK_READER *reader = lookup_reader ();
+      结构体 RWLOCK_READER *reader = lookup_reader ();
 
-      if (!reader)
+      如果 (!reader)
 	{
 	  result = EPERM;
-	  goto DONE;
+	  跳转 DONE;
 	}
-      if (--reader->n > 0)
-	goto DONE;
+      如果 (--reader->n > 0)
+	跳转 DONE;
 
       remove_reader (reader);
-      delete reader;
+      删除 reader;
     }
 
   release ();
@@ -1599,42 +1599,42 @@ pthread_rwlock::unlock ()
  DONE:
   mtx.unlock ();
 
-  return result;
+  返回 result;
 }
 
 pthread_rwlock::RWLOCK_READER *
 pthread_rwlock::add_reader ()
 {
-  RWLOCK_READER *rd = new RWLOCK_READER;
-  if (rd)
+  RWLOCK_READER *rd = 新建 RWLOCK_READER;
+  如果 (rd)
     List_insert_nolock (readers, rd);
-  return rd;
+  返回 rd;
 }
 
-void
-pthread_rwlock::remove_reader (struct RWLOCK_READER *rd)
+空
+pthread_rwlock::remove_reader (结构体 RWLOCK_READER *rd)
 {
   List_remove (readers_mx, readers, rd);
 }
 
-struct pthread_rwlock::RWLOCK_READER *
+结构体 pthread_rwlock::RWLOCK_READER *
 pthread_rwlock::lookup_reader ()
 {
   readers_mx.lock ();
   pthread_t thread = pthread::self ();
 
-  struct RWLOCK_READER *cur = readers;
+  结构体 RWLOCK_READER *cur = readers;
 
-  while (cur && cur->thread != thread)
+  当 (cur && cur->thread != thread)
     cur = cur->next;
 
   readers_mx.unlock ();
 
-  return cur;
+  返回 cur;
 }
 
-void
-pthread_rwlock::rdlock_cleanup (void *arg)
+空
+pthread_rwlock::rdlock_cleanup (空 *arg)
 {
   pthread_rwlock *rwlock = (pthread_rwlock *) arg;
 
@@ -1643,8 +1643,8 @@ pthread_rwlock::rdlock_cleanup (void *arg)
   rwlock->mtx.unlock ();
 }
 
-void
-pthread_rwlock::wrlock_cleanup (void *arg)
+空
+pthread_rwlock::wrlock_cleanup (空 *arg)
 {
   pthread_rwlock *rwlock = (pthread_rwlock *) arg;
 
@@ -1653,16 +1653,16 @@ pthread_rwlock::wrlock_cleanup (void *arg)
   rwlock->mtx.unlock ();
 }
 
-void
+空
 pthread_rwlock::_fixup_after_fork ()
 {
   pthread_t self = pthread::self ();
-  struct RWLOCK_READER **temp = &readers;
+  结构体 RWLOCK_READER **temp = &readers;
 
   waiting_readers = 0;
   waiting_writers = 0;
 
-  if (!readers_mx.init ())
+  如果 (!readers_mx.init ())
     api_fatal ("pthread_rwlock::_fixup_after_fork () failed to recreate mutex");
 
   /* Unlock eventually locked mutex */
@@ -1670,15 +1670,15 @@ pthread_rwlock::_fixup_after_fork ()
   /*
    * Remove all readers except self
    */
-  while (*temp)
+  当 (*temp)
     {
-      if ((*temp)->thread == self)
+      如果 ((*temp)->thread == self)
 	temp = &((*temp)->next);
-      else
+      否则
 	{
-	  struct RWLOCK_READER *cur = *temp;
+	  结构体 RWLOCK_READER *cur = *temp;
 	  *temp = (*temp)->next;
-	  delete cur;
+	  删除 cur;
 	}
     }
 }
@@ -1690,55 +1690,55 @@ List<pthread_key> pthread_key::keys;
 
 /* non-static members */
 
-pthread_key::pthread_key (void (*aDestructor) (void *)):verifyable_object (PTHREAD_KEY_MAGIC), destructor (aDestructor)
+pthread_key::pthread_key (空 (*aDestructor) (空 *)):verifyable_object (PTHREAD_KEY_MAGIC), destructor (aDestructor)
 {
   tls_index = TlsAlloc ();
-  if (tls_index == TLS_OUT_OF_INDEXES)
+  如果 (tls_index == TLS_OUT_OF_INDEXES)
     magic = 0;
-  else
-    keys.insert (this);
+  否则
+    keys.insert (这个);
 }
 
 pthread_key::~pthread_key ()
 {
   /* We may need to make the list code lock the list during operations
    */
-  if (magic != 0)
+  如果 (magic != 0)
     {
-      keys.remove (this);
+      keys.remove (这个);
       TlsFree (tls_index);
     }
 }
 
-void
+空
 pthread_key::_fixup_before_fork ()
 {
   fork_buf = get ();
 }
 
-void
+空
 pthread_key::_fixup_after_fork ()
 {
   tls_index = TlsAlloc ();
-  if (tls_index == TLS_OUT_OF_INDEXES)
+  如果 (tls_index == TLS_OUT_OF_INDEXES)
     api_fatal ("pthread_key::recreate_key_from_buffer () failed to reallocate Tls storage");
   set (fork_buf);
 }
 
-bool pthread_key::iterate_dtors_once_more;
+布尔类型 pthread_key::iterate_dtors_once_more;
 
-void
+空
 pthread_key::run_destructor ()
 {
-  if (destructor)
+  如果 (destructor)
     {
-      void *oldValue = get ();
-      if (oldValue)
+      空 *oldValue = get ();
+      如果 (oldValue)
 	{
 	  set (NULL);
 	  destructor (oldValue);
-	  if (get ())
-	    iterate_dtors_once_more = true;
+	  如果 (get ())
+	    iterate_dtors_once_more = 真;
 	}
     }
 }
@@ -1752,10 +1752,10 @@ List<pthread_mutex> pthread_mutex::mutexes;
 /* This is used for mutex creation protection within a single process only */
 fast_mutex NO_COPY pthread_mutex::mutex_initialization_lock;
 
-void
+空
 pthread_mutex::init_mutex ()
 {
-  if (!mutex_initialization_lock.init ())
+  如果 (!mutex_initialization_lock.init ())
     api_fatal ("Could not create win32 Mutex for pthread mutex static initializer support.");
 }
 
@@ -1770,80 +1770,80 @@ pthread_mutex::pthread_mutex (pthread_mutexattr *attr) :
   type (PTHREAD_MUTEX_NORMAL),
   pshared (PTHREAD_PROCESS_PRIVATE)
 {
-  win32_obj_id = ::CreateEvent (&sec_none_nih, false, false, NULL);
-  if (!win32_obj_id)
-    return;
+  win32_obj_id = ::CreateEvent (&sec_none_nih, 假, 假, NULL);
+  如果 (!win32_obj_id)
+    返回;
   /*attr checked in the C call */
-  if (!attr)
+  如果 (!attr)
     /* handled in the caller */;
-  else if (attr->pshared != PTHREAD_PROCESS_SHARED)
+  否则 如果 (attr->pshared != PTHREAD_PROCESS_SHARED)
     type = attr->mutextype;
-  else
-    return;		/* Not implemented */
+  否则
+    返回;		/* Not implemented */
 
   magic = PTHREAD_MUTEX_MAGIC;
-  mutexes.insert (this);
+  mutexes.insert (这个);
 }
 
 pthread_mutex::~pthread_mutex ()
 {
-  if (win32_obj_id)
+  如果 (win32_obj_id)
     {
       CloseHandle (win32_obj_id);
       win32_obj_id = NULL;
     }
 
-  mutexes.remove (this);
+  mutexes.remove (这个);
   owner = _destroyed_mutex;
   magic = 0;
 }
 
-int
+整数
 pthread_mutex::lock (PLARGE_INTEGER timeout)
 {
   pthread_t self = ::pthread_self ();
-  int result = 0;
+  整数 result = 0;
 
-  if (InterlockedIncrement (&lock_counter) == 1)
+  如果 (InterlockedIncrement (&lock_counter) == 1)
     set_owner (self);
-  else if (type == PTHREAD_MUTEX_NORMAL /* potentially causes deadlock */
+  否则 如果 (type == PTHREAD_MUTEX_NORMAL /* potentially causes deadlock */
 	   || !pthread::equal (owner, self))
     {
-      if (cygwait (win32_obj_id, timeout, cw_sig | cw_sig_restart)
+      如果 (cygwait (win32_obj_id, timeout, cw_sig | cw_sig_restart)
 	  != WAIT_TIMEOUT)
 	set_owner (self);
-      else
+      否则
 	{
 	  InterlockedDecrement (&lock_counter);
 	  result = ETIMEDOUT;
 	}
     }
-  else
+  否则
     {
       InterlockedDecrement (&lock_counter);
-      if (type == PTHREAD_MUTEX_RECURSIVE)
+      如果 (type == PTHREAD_MUTEX_RECURSIVE)
 	result = lock_recursive ();
-      else
+      否则
 	result = EDEADLK;
     }
 
   pthread_printf ("mutex %p, self %p, owner %p, lock_counter %d, recursion_counter %u",
-		  this, self, owner, lock_counter, recursion_counter);
-  return result;
+		  这个, self, owner, lock_counter, recursion_counter);
+  返回 result;
 }
 
-int
+整数
 pthread_mutex::unlock ()
 {
-  int res = 0;
+  整数 res = 0;
   pthread_t self = ::pthread_self ();
-  if (type == PTHREAD_MUTEX_NORMAL)
+  如果 (type == PTHREAD_MUTEX_NORMAL)
     /* no error checking */;
-  else if (no_owner ())
+  否则 如果 (no_owner ())
     res = type == PTHREAD_MUTEX_ERRORCHECK ? EPERM : 0;
-  else if (!pthread::equal (owner, self))
+  否则 如果 (!pthread::equal (owner, self))
     res = EPERM;
-  if (!res && recursion_counter > 0 && --recursion_counter == 0)
+  如果 (!res && recursion_counter > 0 && --recursion_counter == 0)
     /* Don't try to unlock anything if recursion_counter == 0.
        This means the mutex was never locked or that we've forked. */
     {
@@ -1851,54 +1851,54 @@ pthread_mutex::unlock ()
 #ifdef DEBUGGING
       tid = 0;		// thread-id
 #endif
-      if (InterlockedDecrement (&lock_counter))
+      如果 (InterlockedDecrement (&lock_counter))
 	::SetEvent (win32_obj_id); // Another thread is waiting
       res = 0;
     }
 
   pthread_printf ("mutex %p, owner %p, self %p, lock_counter %d, recursion_counter %u, type %d, res %d",
-		  this, owner, self, lock_counter, recursion_counter, type, res);
-  return res;
+		  这个, owner, self, lock_counter, recursion_counter, type, res);
+  返回 res;
 }
 
-int
+整数
 pthread_mutex::trylock ()
 {
   pthread_t self = ::pthread_self ();
-  int result = 0;
+  整数 result = 0;
 
-  if (InterlockedCompareExchange (&lock_counter, 1, 0) == 0)
+  如果 (InterlockedCompareExchange (&lock_counter, 1, 0) == 0)
     set_owner (self);
-  else if (type == PTHREAD_MUTEX_RECURSIVE && pthread::equal (owner, self))
+  否则 如果 (type == PTHREAD_MUTEX_RECURSIVE && pthread::equal (owner, self))
     result = lock_recursive ();
-  else
+  否则
     result = EBUSY;
 
-  return result;
+  返回 result;
 }
 
-int
+整数
 pthread_mutex::destroy ()
 {
-  if (condwaits || trylock ())
+  如果 (condwaits || trylock ())
     // Do not destroy a condwaited or locked mutex
-    return EBUSY;
-  else if (recursion_counter > 1)
+    返回 EBUSY;
+  否则 如果 (recursion_counter > 1)
     {
       // Do not destroy a recursive locked mutex
       recursion_counter--;
-      return EBUSY;
+      返回 EBUSY;
     }
 
-  delete this;
-  return 0;
+  删除 这个;
+  返回 0;
 }
 
-void
+空
 pthread_mutex::_fixup_after_fork ()
 {
-  pthread_printf ("mutex %p", this);
-  if (pshared != PTHREAD_PROCESS_PRIVATE)
+  pthread_printf ("mutex %p", 这个);
+  如果 (pshared != PTHREAD_PROCESS_PRIVATE)
     api_fatal ("pthread_mutex::_fixup_after_fork () doesn't understand PROCESS_SHARED mutex's");
 
   /* All waiting threads are gone after a fork */
@@ -1908,8 +1908,8 @@ pthread_mutex::_fixup_after_fork ()
 #ifdef DEBUGGING
   tid = 0xffffffff;	/* Don't know the tid after a fork */
 #endif
-  win32_obj_id = ::CreateEvent (&sec_none_nih, false, false, NULL);
-  if (!win32_obj_id)
+  win32_obj_id = ::CreateEvent (&sec_none_nih, 假, 假, NULL);
+  如果 (!win32_obj_id)
     api_fatal ("pthread_mutex::_fixup_after_fork () failed to recreate win32 event for mutex");
 }
 
@@ -1927,7 +1927,7 @@ pthread_mutexattr::~pthread_mutexattr ()
    The infrastructure is provided by the underlying pthread_mutex class.
    The rest is a simplification implementing spin locking. */
 
-pthread_spinlock::pthread_spinlock (int pshared) :
+pthread_spinlock::pthread_spinlock (整数 pshared) :
   pthread_mutex (NULL)
 {
   magic = PTHREAD_SPINLOCK_MAGIC;
@@ -1935,12 +1935,12 @@ pthread_spinlock::pthread_spinlock (int pshared) :
   set_shared (pshared);
 }
 
-int
+整数
 pthread_spinlock::lock ()
 {
   pthread_t self = ::pthread_self ();
-  int result = -1;
-  unsigned spins = 0;
+  整数 result = -1;
+  无符号 spins = 0;
 
   /*
     We want to spin using 'pause' instruction on multi-core system but we
@@ -1952,23 +1952,23 @@ pthread_spinlock::lock ()
     sections. Other source suggest spin count as small as 200 for fast path
     of mutex locking.
    */
-  unsigned const FAST_SPINS_LIMIT = wincap.cpu_count () != 1 ? 1000 : 0;
+  无符号 常量 FAST_SPINS_LIMIT = wincap.cpu_count () != 1 ? 1000 : 0;
 
-  do
+  做
     {
-      if (InterlockedExchange (&lock_counter, 1) == 0)
+      如果 (InterlockedExchange (&lock_counter, 1) == 0)
 	{
 	  set_owner (self);
 	  result = 0;
 	}
-      else if (unlikely(pthread::equal (owner, self)))
+      否则 如果 (unlikely(pthread::equal (owner, self)))
 	result = EDEADLK;
-      else if (spins < FAST_SPINS_LIMIT)
+      否则 如果 (spins < FAST_SPINS_LIMIT)
         {
           ++spins;
-          __asm__ volatile ("pause":::);
+          __asm__ 易变 ("pause":::);
         }
-      else
+      否则
 	{
 	  /* Minimal timeout to minimize CPU usage while still spinning. */
 	  LARGE_INTEGER timeout;
@@ -1977,20 +1977,20 @@ pthread_spinlock::lock ()
 	  cygwait (win32_obj_id, &timeout, cw_sig);
 	}
     }
-  while (result == -1);
-  pthread_printf ("spinlock %p, self %p, owner %p", this, self, owner);
-  return result;
+  当 (result == -1);
+  pthread_printf ("spinlock %p, self %p, owner %p", 这个, self, owner);
+  返回 result;
 }
 
-int
+整数
 pthread_spinlock::unlock ()
 {
   pthread_t self = ::pthread_self ();
-  int result = 0;
+  整数 result = 0;
 
-  if (!pthread::equal (owner, self))
+  如果 (!pthread::equal (owner, self))
     result = EPERM;
-  else
+  否则
     {
       owner = (pthread_t) _unlocked_mutex;
 #ifdef DEBUGGING
@@ -2001,12 +2001,12 @@ pthread_spinlock::unlock ()
       result = 0;
     }
   pthread_printf ("spinlock %p, owner %p, self %p, res %d",
-		  this, owner, self, result);
-  return result;
+		  这个, owner, self, result);
+  返回 result;
 }
 
 DWORD
-pthread::thread_init_wrapper (void *arg)
+pthread::thread_init_wrapper (空 *arg)
 {
   exception protect;
   pthread *thread = (pthread *) arg;
@@ -2022,7 +2022,7 @@ pthread::thread_init_wrapper (void *arg)
   thread->mutex.lock ();
 
   // if thread is detached force cleanup on exit
-  if (thread->attr.joinable == PTHREAD_CREATE_DETACHED && thread->joiner == NULL)
+  如果 (thread->attr.joinable == PTHREAD_CREATE_DETACHED && thread->joiner == NULL)
     thread->joiner = thread;
   thread->mutex.unlock ();
 
@@ -2031,55 +2031,55 @@ pthread::thread_init_wrapper (void *arg)
 		 _impure_ptr, thread, thread->function, thread->arg);
 
   // call the user's thread
-  void *ret = thread->function (thread->arg);
+  空 *ret = thread->function (thread->arg);
 
   thread->exit (ret);
 
-  return 0;	// just for show.  Never returns.
+  返回 0;	// just for show.  Never returns.
 }
 
-unsigned long
+无符号 长整型
 pthread::getsequence_np ()
 {
-  return get_thread_id ();
+  返回 get_thread_id ();
 }
 
-int
-pthread::create (pthread_t *thread, const pthread_attr_t *attr,
-		  void *(*start_routine) (void *), void *arg)
+整数
+pthread::create (pthread_t *thread, 常量 pthread_attr_t *attr,
+		  空 *(*start_routine) (空 *), 空 *arg)
 {
-  if (attr && !pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (attr && !pthread_attr::is_good_object (attr))
+    返回 EINVAL;
 
-  *thread = new pthread ();
-  if (!(*thread)->create (start_routine, attr ? *attr : NULL, arg))
+  *thread = 新建 pthread ();
+  如果 (!(*thread)->create (start_routine, attr ? *attr : NULL, arg))
     {
-      delete (*thread);
+      删除 (*thread);
       *thread = NULL;
-      return EAGAIN;
+      返回 EAGAIN;
     }
 
-  return 0;
+  返回 0;
 }
 
-int
-pthread::once (pthread_once_t *once_control, void (*init_routine) (void))
+整数
+pthread::once (pthread_once_t *once_control, 空 (*init_routine) (空))
 {
   /* Sign bit of once_control->state is used as done flag.
      Similarly, the next significant bit is used as destroyed flag. */
-  const int32_t DONE = 0x80000000;
-  const int32_t  DESTROYED = 0x40000000;
-  static_assert (sizeof (once_control->state) >= sizeof (int32_t));
-  static_assert (sizeof (once_control->state) == sizeof (LONG));
-  if (once_control->state & DONE)
-    return 0;
+  常量 int32_t DONE = 0x80000000;
+  常量 int32_t  DESTROYED = 0x40000000;
+  断言 (大小 (once_control->state) >= 大小 (int32_t));
+  断言 (大小 (once_control->state) == 大小 (LONG));
+  如果 (once_control->state & DONE)
+    返回 0;
 
   /* The type of &once_control->state is int *, which is compatible with
      LONG * (that is the type of the pointer argument of InterlockedXxx()). */
-  if ((InterlockedIncrement (&once_control->state) & DONE) == 0)
+  如果 ((InterlockedIncrement (&once_control->state) & DONE) == 0)
     {
       pthread_mutex_lock (&once_control->mutex);
-      if (!(once_control->state & DONE))
+      如果 (!(once_control->state & DONE))
 	{
 	  init_routine ();
 	  InterlockedOr (&once_control->state, DONE);
@@ -2087,26 +2087,26 @@ pthread::once (pthread_once_t *once_control, void (*init_routine) (void))
       pthread_mutex_unlock (&once_control->mutex);
     }
   InterlockedDecrement (&once_control->state);
-  if (InterlockedCompareExchange (&once_control->state,
+  如果 (InterlockedCompareExchange (&once_control->state,
 				  DONE | DESTROYED, DONE) == DONE)
     pthread_mutex_destroy (&once_control->mutex);
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread::cancel (pthread_t thread)
 {
-  if (!is_good_object (&thread))
-    return ESRCH;
+  如果 (!is_good_object (&thread))
+    返回 ESRCH;
 
-  return thread->cancel ();
+  返回 thread->cancel ();
 }
 
-void
+空
 pthread::atforkprepare ()
 {
   callback *cb = MT_INTERFACE->pthread_prepare;
-  while (cb)
+  当 (cb)
     {
       cb->cb ();
       cb = cb->next;
@@ -2117,20 +2117,20 @@ pthread::atforkprepare ()
   MT_INTERFACE->fixup_before_fork ();
 }
 
-void
+空
 pthread::atforkparent ()
 {
   __fp_unlock_all ();
 
   callback *cb = MT_INTERFACE->pthread_parent;
-  while (cb)
+  当 (cb)
     {
       cb->cb ();
       cb = cb->next;
     }
 }
 
-void
+空
 pthread::atforkchild ()
 {
   MT_INTERFACE->fixup_after_fork ();
@@ -2138,7 +2138,7 @@ pthread::atforkchild ()
   __fp_unlock_all ();
 
   callback *cb = MT_INTERFACE->pthread_child;
-  while (cb)
+  当 (cb)
     {
       cb->cb ();
       cb = cb->next;
@@ -2148,242 +2148,242 @@ pthread::atforkchild ()
 /* Register a set of functions to run before and after fork.
    prepare calls are called in LI-FC order.
    parent and child calls are called in FI-FC order.  */
-int
-pthread::atfork (void (*prepare)(void), void (*parent)(void), void (*child)(void))
+整数
+pthread::atfork (空 (*prepare)(空), 空 (*parent)(空), 空 (*child)(空))
 {
   callback *prepcb = NULL, *parentcb = NULL, *childcb = NULL;
-  if (prepare)
+  如果 (prepare)
     {
-      prepcb = new callback;
-      if (!prepcb)
-	return ENOMEM;
+      prepcb = 新建 callback;
+      如果 (!prepcb)
+	返回 ENOMEM;
     }
-  if (parent)
+  如果 (parent)
     {
-      parentcb = new callback;
-      if (!parentcb)
+      parentcb = 新建 callback;
+      如果 (!parentcb)
 	{
-	  if (prepcb)
-	    delete prepcb;
-	  return ENOMEM;
+	  如果 (prepcb)
+	    删除 prepcb;
+	  返回 ENOMEM;
 	}
     }
-  if (child)
+  如果 (child)
     {
-      childcb = new callback;
-      if (!childcb)
+      childcb = 新建 callback;
+      如果 (!childcb)
 	{
-	  if (prepcb)
-	    delete prepcb;
-	  if (parentcb)
-	    delete parentcb;
-	  return ENOMEM;
+	  如果 (prepcb)
+	    删除 prepcb;
+	  如果 (parentcb)
+	    删除 parentcb;
+	  返回 ENOMEM;
 	}
     }
 
-  if (prepcb)
+  如果 (prepcb)
   {
     prepcb->cb = prepare;
     List_insert_nolock (MT_INTERFACE->pthread_prepare, prepcb);
   }
-  if (parentcb)
+  如果 (parentcb)
   {
     parentcb->cb = parent;
     callback **t = &MT_INTERFACE->pthread_parent;
-    while (*t)
+    当 (*t)
       t = &(*t)->next;
     /* t = pointer to last next in the list */
     List_insert_nolock (*t, parentcb);
   }
-  if (childcb)
+  如果 (childcb)
   {
     childcb->cb = child;
     callback **t = &MT_INTERFACE->pthread_child;
-    while (*t)
+    当 (*t)
       t = &(*t)->next;
     /* t = pointer to last next in the list */
     List_insert_nolock (*t, childcb);
   }
-  return 0;
+  返回 0;
 }
 
-int
-pthread::join (pthread_t *thread, void **return_val, PLARGE_INTEGER timeout)
+整数
+pthread::join (pthread_t *thread, 空 **return_val, PLARGE_INTEGER timeout)
 {
    pthread_t joiner = self ();
 
    joiner->testcancel ();
 
    // Initialize return val with NULL
-   if (return_val)
+   如果 (return_val)
      *return_val = NULL;
 
-   if (!is_good_object (&joiner))
-     return EINVAL;
+   如果 (!is_good_object (&joiner))
+     返回 EINVAL;
 
-  if (!is_good_object (thread))
-    return ESRCH;
+  如果 (!is_good_object (thread))
+    返回 ESRCH;
 
-  if (equal (*thread,joiner))
-    return EDEADLK;
+  如果 (equal (*thread,joiner))
+    返回 EDEADLK;
 
   (*thread)->mutex.lock ();
 
-  if ((*thread)->attr.joinable == PTHREAD_CREATE_DETACHED)
+  如果 ((*thread)->attr.joinable == PTHREAD_CREATE_DETACHED)
     {
       (*thread)->mutex.unlock ();
-      return EINVAL;
+      返回 EINVAL;
     }
-  else
+  否则
     {
       (*thread)->joiner = joiner;
       (*thread)->attr.joinable = PTHREAD_CREATE_DETACHED;
       (*thread)->mutex.unlock ();
 
-      switch (cygwait ((*thread)->win32_obj_id, timeout,
+      开关 (cygwait ((*thread)->win32_obj_id, timeout,
 		       cw_sig | cw_sig_restart | cw_cancel))
 	{
-	case WAIT_OBJECT_0:
-	  if (return_val)
+	情况 WAIT_OBJECT_0:
+	  如果 (return_val)
 	    *return_val = (*thread)->return_ptr;
-	  delete (*thread);
-	  break;
-	case WAIT_CANCELED:
+	  删除 (*thread);
+	  中断;
+	情况 WAIT_CANCELED:
 	  // set joined thread back to joinable since we got canceled
 	  (*thread)->joiner = NULL;
 	  (*thread)->attr.joinable = PTHREAD_CREATE_JOINABLE;
 	  joiner->cancel_self ();
 	  // never reached
-	  break;
-	case WAIT_TIMEOUT:
+	  中断;
+	情况 WAIT_TIMEOUT:
 	  // set joined thread back to joinable since we got canceled
 	  (*thread)->joiner = NULL;
 	  (*thread)->attr.joinable = PTHREAD_CREATE_JOINABLE;
-	  return (timeout && timeout->QuadPart == 0LL) ? EBUSY : ETIMEDOUT;
-	default:
+	  返回 (timeout && timeout->QuadPart == 0LL) ? EBUSY : ETIMEDOUT;
+	默认:
 	  // should never happen
-	  return EINVAL;
+	  返回 EINVAL;
 	}
     }
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread::detach (pthread_t *thread)
 {
-  if (!is_good_object (thread))
-    return ESRCH;
+  如果 (!is_good_object (thread))
+    返回 ESRCH;
 
   (*thread)->mutex.lock ();
-  if ((*thread)->attr.joinable == PTHREAD_CREATE_DETACHED)
+  如果 ((*thread)->attr.joinable == PTHREAD_CREATE_DETACHED)
     {
       (*thread)->mutex.unlock ();
-      return EINVAL;
+      返回 EINVAL;
     }
 
   // check if thread is still alive
-  if ((*thread)->valid && WaitForSingleObject ((*thread)->win32_obj_id, 0) == WAIT_TIMEOUT)
+  如果 ((*thread)->valid && WaitForSingleObject ((*thread)->win32_obj_id, 0) == WAIT_TIMEOUT)
     {
       // force cleanup on exit
       (*thread)->joiner = *thread;
       (*thread)->attr.joinable = PTHREAD_CREATE_DETACHED;
       (*thread)->mutex.unlock ();
     }
-  else
+  否则
     {
       // thread has already terminated.
       (*thread)->mutex.unlock ();
-      delete (*thread);
+      删除 (*thread);
     }
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread::suspend (pthread_t *thread)
 {
-  if (!is_good_object (thread))
-    return ESRCH;
+  如果 (!is_good_object (thread))
+    返回 ESRCH;
 
-  if ((*thread)->suspended == false)
+  如果 ((*thread)->suspended == 假)
     {
-      (*thread)->suspended = true;
+      (*thread)->suspended = 真;
       SuspendThread ((*thread)->win32_obj_id);
     }
 
-  return 0;
+  返回 0;
 }
 
 
-int
+整数
 pthread::resume (pthread_t *thread)
 {
-  if (!is_good_object (thread))
-    return ESRCH;
+  如果 (!is_good_object (thread))
+    返回 ESRCH;
 
-  if ((*thread)->suspended == true)
+  如果 ((*thread)->suspended == 真)
     ResumeThread ((*thread)->win32_obj_id);
-  (*thread)->suspended = false;
+  (*thread)->suspended = 假;
 
-  return 0;
+  返回 0;
 }
 
-static inline int
-pthread_convert_abstime (clockid_t clock_id, const struct timespec *abstime,
+静态 内联 整数
+pthread_convert_abstime (clockid_t clock_id, 常量 结构体 timespec *abstime,
 			 PLARGE_INTEGER timeout)
 {
-  struct timespec tp;
+  结构体 timespec tp;
 
   /* According to SUSv3, the abstime value must be checked for validity. */
-  if (!valid_timespec (*abstime))
-    return EINVAL;
+  如果 (!valid_timespec (*abstime))
+    返回 EINVAL;
 
   /* Check for immediate timeout before converting */
   clock_gettime (clock_id, &tp);
-  if (tp.tv_sec > abstime->tv_sec
+  如果 (tp.tv_sec > abstime->tv_sec
       || (tp.tv_sec == abstime->tv_sec
 	  && tp.tv_nsec > abstime->tv_nsec))
-    return ETIMEDOUT;
+    返回 ETIMEDOUT;
 
   timeout->QuadPart = abstime->tv_sec * NS100PERSEC
 		     + (abstime->tv_nsec + (NSPERSEC/NS100PERSEC) - 1)
 		       / (NSPERSEC/NS100PERSEC);
-  switch (clock_id)
+  开关 (clock_id)
     {
-    case CLOCK_REALTIME_COARSE:
-    case CLOCK_REALTIME:
+    情况 CLOCK_REALTIME_COARSE:
+    情况 CLOCK_REALTIME:
       timeout->QuadPart += FACTOR;
-      break;
-    default:
+      中断;
+    默认:
       /* other clocks must be handled as relative timeout */
       timeout->QuadPart -= tp.tv_sec * NS100PERSEC + tp.tv_nsec
 			   / (NSPERSEC/NS100PERSEC);
       timeout->QuadPart *= -1LL;
-      break;
+      中断;
     }
-  return 0;
+  返回 0;
 }
 
-int
-pthread_cond::init (pthread_cond_t *cond, const pthread_condattr_t *attr)
+整数
+pthread_cond::init (pthread_cond_t *cond, 常量 pthread_condattr_t *attr)
 {
   pthread_cond_t new_cond;
 
-  if (attr && !pthread_condattr::is_good_object (attr))
-    return EINVAL;
+  如果 (attr && !pthread_condattr::is_good_object (attr))
+    返回 EINVAL;
 
   cond_initialization_lock.lock ();
 
-  new_cond = new pthread_cond (attr ? (*attr) : NULL);
-  if (!is_good_object (&new_cond))
+  new_cond = 新建 pthread_cond (attr ? (*attr) : NULL);
+  如果 (!is_good_object (&new_cond))
     {
-      delete new_cond;
+      删除 new_cond;
       cond_initialization_lock.unlock ();
-      return EAGAIN;
+      返回 EAGAIN;
     }
 
-  int ret = 0;
+  整数 ret = 0;
 
   __try
     {
@@ -2391,33 +2391,33 @@ pthread_cond::init (pthread_cond_t *cond, const pthread_condattr_t *attr)
     }
   __except (NO_ERROR)
     {
-      delete new_cond;
+      删除 new_cond;
       ret = EINVAL;
     }
   __endtry
   cond_initialization_lock.unlock ();
-  return ret;
+  返回 ret;
 }
 
-int
-pthread_rwlock::init (pthread_rwlock_t *rwlock, const pthread_rwlockattr_t *attr)
+整数
+pthread_rwlock::init (pthread_rwlock_t *rwlock, 常量 pthread_rwlockattr_t *attr)
 {
   pthread_rwlock_t new_rwlock;
 
-  if (attr && !pthread_rwlockattr::is_good_object (attr))
-    return EINVAL;
+  如果 (attr && !pthread_rwlockattr::is_good_object (attr))
+    返回 EINVAL;
 
   rwlock_initialization_lock.lock ();
 
-  new_rwlock = new pthread_rwlock (attr ? (*attr) : NULL);
-  if (!is_good_object (&new_rwlock))
+  new_rwlock = 新建 pthread_rwlock (attr ? (*attr) : NULL);
+  如果 (!is_good_object (&new_rwlock))
     {
-      delete new_rwlock;
+      删除 new_rwlock;
       rwlock_initialization_lock.unlock ();
-      return EAGAIN;
+      返回 EAGAIN;
     }
 
-  int ret = 0;
+  整数 ret = 0;
 
   __try
     {
@@ -2425,42 +2425,42 @@ pthread_rwlock::init (pthread_rwlock_t *rwlock, const pthread_rwlockattr_t *attr
     }
   __except (NO_ERROR)
     {
-      delete new_rwlock;
+      删除 new_rwlock;
       ret = EINVAL;
     }
   __endtry
   rwlock_initialization_lock.unlock ();
-  return ret;
+  返回 ret;
 }
 
 /* Mutexes  */
 
-int
+整数
 pthread_mutex::init (pthread_mutex_t *mutex,
-		     const pthread_mutexattr_t *attr,
-		     const pthread_mutex_t initializer)
+		     常量 pthread_mutexattr_t *attr,
+		     常量 pthread_mutex_t initializer)
 {
-  if (attr && !pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
+  如果 (attr && !pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
 
   mutex_initialization_lock.lock ();
-  if (initializer == NULL || pthread_mutex::is_initializer (mutex))
+  如果 (initializer == NULL || pthread_mutex::is_initializer (mutex))
     {
-      pthread_mutex_t new_mutex = new pthread_mutex (attr ? (*attr) : NULL);
-      if (!is_good_object (&new_mutex))
+      pthread_mutex_t new_mutex = 新建 pthread_mutex (attr ? (*attr) : NULL);
+      如果 (!is_good_object (&new_mutex))
 	{
-	  delete new_mutex;
+	  删除 new_mutex;
 	  mutex_initialization_lock.unlock ();
-	  return EAGAIN;
+	  返回 EAGAIN;
 	}
 
-      if (!attr && initializer)
+      如果 (!attr && initializer)
 	{
-	  if (initializer == PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP)
+	  如果 (initializer == PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP)
 	    new_mutex->type = PTHREAD_MUTEX_RECURSIVE;
-	  else if (initializer == PTHREAD_NORMAL_MUTEX_INITIALIZER_NP)
+	  否则 如果 (initializer == PTHREAD_NORMAL_MUTEX_INITIALIZER_NP)
 	    new_mutex->type = PTHREAD_MUTEX_NORMAL;
-	  else if (initializer == PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP)
+	  否则 如果 (initializer == PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP)
 	    new_mutex->type = PTHREAD_MUTEX_ERRORCHECK;
 	}
 
@@ -2470,28 +2470,28 @@ pthread_mutex::init (pthread_mutex_t *mutex,
 	}
       __except (NO_ERROR)
 	{
-	  delete new_mutex;
+	  删除 new_mutex;
 	  mutex_initialization_lock.unlock ();
-	  return EINVAL;
+	  返回 EINVAL;
 	}
       __endtry
     }
   mutex_initialization_lock.unlock ();
   pthread_printf ("*mutex %p, attr %p, initializer %p", *mutex, attr, initializer);
 
-  return 0;
+  返回 0;
 }
 
 /* Spinlocks  */
 
-int
-pthread_spinlock::init (pthread_spinlock_t *spinlock, int pshared)
+整数
+pthread_spinlock::init (pthread_spinlock_t *spinlock, 整数 pshared)
 {
-  pthread_spinlock_t new_spinlock = new pthread_spinlock (pshared);
-  if (!is_good_object (&new_spinlock))
+  pthread_spinlock_t new_spinlock = 新建 pthread_spinlock (pshared);
+  如果 (!is_good_object (&new_spinlock))
     {
-      delete new_spinlock;
-      return EAGAIN;
+      删除 new_spinlock;
+      返回 EAGAIN;
     }
 
   __try
@@ -2500,19 +2500,19 @@ pthread_spinlock::init (pthread_spinlock_t *spinlock, int pshared)
     }
   __except (NO_ERROR)
     {
-      delete new_spinlock;
-      return EINVAL;
+      删除 new_spinlock;
+      返回 EINVAL;
     }
   __endtry
   pthread_printf ("*spinlock %p, pshared %d", *spinlock, pshared);
-  return 0;
+  返回 0;
 }
 
 /* Semaphores */
 
 List<semaphore> semaphore::semaphores;
 
-semaphore::semaphore (int pshared, unsigned int value)
+semaphore::semaphore (整数 pshared, 无符号 整数 value)
 : verifyable_object (SEM_MAGIC),
   shared (pshared),
   currentvalue (-1),
@@ -2523,15 +2523,15 @@ semaphore::semaphore (int pshared, unsigned int value)
 {
   SECURITY_ATTRIBUTES sa = (pshared != PTHREAD_PROCESS_PRIVATE)
 			   ? sec_all : sec_none_nih;
-  this->win32_obj_id = ::CreateSemaphore (&sa, value, INT32_MAX, NULL);
-  if (!this->win32_obj_id)
+  这个->win32_obj_id = ::CreateSemaphore (&sa, value, INT32_MAX, NULL);
+  如果 (!这个->win32_obj_id)
     magic = 0;
 
-  semaphores.insert (this);
+  semaphores.insert (这个);
 }
 
-semaphore::semaphore (unsigned long long shash, LUID sluid, int sfd,
-		      sem_t *ssem, int oflag, mode_t mode, unsigned int value)
+semaphore::semaphore (无符号 长整型 长整型 shash, LUID sluid, 整数 sfd,
+		      sem_t *ssem, 整数 oflag, mode_t mode, 无符号 整数 value)
 : verifyable_object (SEM_MAGIC),
   shared (PTHREAD_PROCESS_SHARED),
   currentvalue (-1),		/* Unused for named semaphores. */
@@ -2541,361 +2541,361 @@ semaphore::semaphore (unsigned long long shash, LUID sluid, int sfd,
   luid (sluid),
   sem (ssem)
 {
-  char name[MAX_PATH];
+  字符 name[MAX_PATH];
 
   __small_sprintf (name, "semaphore/%016X%08x%08x",
 		   hash, luid.HighPart, luid.LowPart);
-  this->win32_obj_id = ::CreateSemaphore (&sec_all, value, INT32_MAX, name);
-  if (!this->win32_obj_id)
+  这个->win32_obj_id = ::CreateSemaphore (&sec_all, value, INT32_MAX, name);
+  如果 (!这个->win32_obj_id)
     magic = 0;
-  if (GetLastError () == ERROR_ALREADY_EXISTS && (oflag & O_EXCL))
+  如果 (GetLastError () == ERROR_ALREADY_EXISTS && (oflag & O_EXCL))
     {
       __seterrno ();
-      CloseHandle (this->win32_obj_id);
+      CloseHandle (这个->win32_obj_id);
       magic = 0;
     }
 
-  semaphores.insert (this);
+  semaphores.insert (这个);
 }
 
 semaphore::~semaphore ()
 {
-  if (win32_obj_id)
+  如果 (win32_obj_id)
     CloseHandle (win32_obj_id);
 
-  semaphores.remove (this);
+  semaphores.remove (这个);
 }
 
-void
+空
 semaphore::_post ()
 {
   LONG dummy;
   ReleaseSemaphore (win32_obj_id, 1, &dummy);
 }
 
-int
-semaphore::_getvalue (int *sval)
+整数
+semaphore::_getvalue (整数 *sval)
 {
   NTSTATUS status;
   SEMAPHORE_BASIC_INFORMATION sbi;
 
   status = NtQuerySemaphore (win32_obj_id, SemaphoreBasicInformation, &sbi,
-			     sizeof sbi, NULL);
-  int res;
-  if (NT_SUCCESS (status))
+			     大小 sbi, NULL);
+  整数 res;
+  如果 (NT_SUCCESS (status))
     {
       *sval = sbi.CurrentCount;
       res = 0;
     }
-  else
+  否则
     {
       *sval = startvalue;
       __seterrno_from_nt_status (status);
       res = -1;
     }
-  return res;
+  返回 res;
 }
 
-int
+整数
 semaphore::_trywait ()
 {
   /* FIXME: signals should be able to interrupt semaphores...
     We probably need WaitForMultipleObjects here.  */
-  if (WaitForSingleObject (win32_obj_id, 0) == WAIT_TIMEOUT)
+  如果 (WaitForSingleObject (win32_obj_id, 0) == WAIT_TIMEOUT)
     {
       set_errno (EAGAIN);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 semaphore::_wait (PLARGE_INTEGER timeout)
 {
   __try
     {
-      switch (cygwait (win32_obj_id, timeout,
+      开关 (cygwait (win32_obj_id, timeout,
 		       cw_cancel | cw_cancel_self | cw_sig_eintr))
 	{
-	case WAIT_OBJECT_0:
-	  break;
-	case WAIT_SIGNALED:
+	情况 WAIT_OBJECT_0:
+	  中断;
+	情况 WAIT_SIGNALED:
 	  set_errno (EINTR);
-	  return -1;
-	case WAIT_TIMEOUT:
+	  返回 -1;
+	情况 WAIT_TIMEOUT:
 	  set_errno (ETIMEDOUT);
-	  return -1;
-	default:
+	  返回 -1;
+	默认:
 	  pthread_printf ("cygwait failed. %E");
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
   __except (NO_ERROR) {}
   __endtry
-  return 0;
+  返回 0;
 }
 
-void
+空
 semaphore::_fixup_before_fork ()
 {
   NTSTATUS status;
   SEMAPHORE_BASIC_INFORMATION sbi;
 
   status = NtQuerySemaphore (win32_obj_id, SemaphoreBasicInformation, &sbi,
-			     sizeof sbi, NULL);
-  if (NT_SUCCESS (status))
+			     大小 sbi, NULL);
+  如果 (NT_SUCCESS (status))
     currentvalue = sbi.CurrentCount;
-  else
+  否则
     currentvalue = startvalue;
 }
 
-void
+空
 semaphore::_fixup_after_fork ()
 {
-  if (shared == PTHREAD_PROCESS_PRIVATE)
+  如果 (shared == PTHREAD_PROCESS_PRIVATE)
     {
-      pthread_printf ("sem %p", this);
+      pthread_printf ("sem %p", 这个);
       win32_obj_id = ::CreateSemaphore (&sec_none_nih, currentvalue,
 					INT32_MAX, NULL);
-      if (!win32_obj_id)
+      如果 (!win32_obj_id)
 	api_fatal ("failed to create new win32 semaphore, "
 		   "currentvalue %ld, %E", currentvalue);
     }
 }
 
-void
+空
 semaphore::_terminate ()
 {
-  int _sem_close (sem_t *, bool);
+  整数 _sem_close (sem_t *, 布尔类型);
 
-  if (sem)
-    _sem_close (sem, false);
+  如果 (sem)
+    _sem_close (sem, 假);
 }
 
 /* static members */
 
-int
-semaphore::init (sem_t *sem, int pshared, unsigned int value)
+整数
+semaphore::init (sem_t *sem, 整数 pshared, 无符号 整数 value)
 {
   /*
      We can't tell the difference between reinitialising an
      existing semaphore and initialising a semaphore who's
      contents happen to be a valid pointer
    */
-  if (is_good_object (sem))
+  如果 (is_good_object (sem))
     paranoid_printf ("potential attempt to reinitialise a semaphore");
 
-  if (value > SEM_VALUE_MAX)
+  如果 (value > SEM_VALUE_MAX)
     {
       set_errno(EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  *sem = new semaphore (pshared, value);
+  *sem = 新建 semaphore (pshared, value);
 
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
-      delete (*sem);
+      删除 (*sem);
       *sem = NULL;
       set_errno(EAGAIN);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 semaphore::destroy (sem_t *sem)
 {
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno(EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* It's invalid to destroy a semaphore not opened with sem_init. */
-  if ((*sem)->fd != -1)
+  如果 ((*sem)->fd != -1)
     {
       set_errno(EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* FIXME - new feature - test for busy against threads... */
 
-  delete (*sem);
+  删除 (*sem);
   *sem = NULL;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 semaphore::close (sem_t *sem)
 {
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno(EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* It's invalid to close a semaphore not opened with sem_open. */
-  if ((*sem)->fd == -1)
+  如果 ((*sem)->fd == -1)
     {
       set_errno(EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  delete (*sem);
-  delete sem;
-  return 0;
+  删除 (*sem);
+  删除 sem;
+  返回 0;
 }
 
 sem_t *
-semaphore::open (unsigned long long hash, LUID luid, int fd, int oflag,
-		 mode_t mode, unsigned int value, bool &wasopen)
+semaphore::open (无符号 长整型 长整型 hash, LUID luid, 整数 fd, 整数 oflag,
+		 mode_t mode, 无符号 整数 value, 布尔类型 &wasopen)
 {
-  if (value > SEM_VALUE_MAX)
+  如果 (value > SEM_VALUE_MAX)
     {
       set_errno (EINVAL);
-      return NULL;
+      返回 NULL;
     }
 
   /* sem_open is supposed to return the same pointer, if the same named
      semaphore is opened multiple times in the same process, as long as
      the semaphore hasn't been closed or unlinked in the meantime. */
   semaphores.mx.lock ();
-  for (semaphore *sema = semaphores.head; sema; sema = sema->next)
-    if (sema->fd >= 0 && sema->hash == hash
+  循环 (semaphore *sema = semaphores.head; sema; sema = sema->next)
+    如果 (sema->fd >= 0 && sema->hash == hash
 	&& sema->luid.HighPart == luid.HighPart
 	&& sema->luid.LowPart == luid.LowPart)
       {
-	wasopen = true;
+	wasopen = 真;
 	semaphores.mx.unlock ();
-	return sema->sem;
+	返回 sema->sem;
       }
   semaphores.mx.unlock ();
 
-  wasopen = false;
-  sem_t *sem = new sem_t;
-  if (!sem)
+  wasopen = 假;
+  sem_t *sem = 新建 sem_t;
+  如果 (!sem)
     {
       set_errno (ENOMEM);
-      return NULL;
+      返回 NULL;
     }
 
-  *sem = new semaphore (hash, luid, fd, sem, oflag, mode, value);
+  *sem = 新建 semaphore (hash, luid, fd, sem, oflag, mode, value);
 
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
-      delete *sem;
-      delete sem;
-      return NULL;
+      删除 *sem;
+      删除 sem;
+      返回 NULL;
     }
-  return sem;
+  返回 sem;
 }
 
-int
+整数
 semaphore::wait (sem_t *sem)
 {
   pthread_testcancel ();
 
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  return (*sem)->_wait ();
+  返回 (*sem)->_wait ();
 }
 
-int
+整数
 semaphore::trywait (sem_t *sem)
 {
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  return (*sem)->_trywait ();
+  返回 (*sem)->_trywait ();
 }
 
-int
+整数
 semaphore::clockwait (sem_t *sem, clockid_t clock_id,
-		      const struct timespec *abstime)
+		      常量 结构体 timespec *abstime)
 {
   LARGE_INTEGER timeout;
 
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* According to SUSv3, abstime need not be checked for validity,
      if the semaphore can be locked immediately. */
-  if (!(*sem)->_trywait ())
-    return 0;
+  如果 (!(*sem)->_trywait ())
+    返回 0;
 
   __try
     {
-      int err = pthread_convert_abstime (clock_id, abstime, &timeout);
-      if (err)
-	return err;
+      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      如果 (err)
+	返回 err;
 
-      return (*sem)->_wait (&timeout);
+      返回 (*sem)->_wait (&timeout);
     }
   __except (NO_ERROR) {}
   __endtry
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
+整数
 semaphore::post (sem_t *sem)
 {
-  if (!is_good_object (sem))
+  如果 (!is_good_object (sem))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   (*sem)->_post ();
-  return 0;
+  返回 0;
 }
 
-int
-semaphore::getvalue (sem_t *sem, int *sval)
+整数
+semaphore::getvalue (sem_t *sem, 整数 *sval)
 {
   __try
     {
-      if (is_good_object (sem))
-	return (*sem)->_getvalue (sval);
+      如果 (is_good_object (sem))
+	返回 (*sem)->_getvalue (sval);
     }
   __except (NO_ERROR) {}
   __endtry
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
-int
-semaphore::getinternal (sem_t *sem, int *sfd, unsigned long long *shash,
-			LUID *sluid, unsigned int *sval)
+整数
+semaphore::getinternal (sem_t *sem, 整数 *sfd, 无符号 长整型 长整型 *shash,
+			LUID *sluid, 无符号 整数 *sval)
 {
   __try
     {
-      if (!is_good_object (sem))
+      如果 (!is_good_object (sem))
 	__leave;
-      if ((*sfd = (*sem)->fd) < 0)
+      如果 ((*sfd = (*sem)->fd) < 0)
 	__leave;
       *shash = (*sem)->hash;
       *sluid = (*sem)->luid;
       /* POSIX defines the value in calls to sem_init/sem_open as unsigned,
 	 but the sem_getvalue gets a pointer to int to return the value.
 	 Go figure! */
-      return (*sem)->_getvalue ((int *)sval);
+      返回 (*sem)->_getvalue ((整数 *)sval);
     }
   __except (NO_ERROR) {}
   __endtry
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* pthread_null */
@@ -2904,7 +2904,7 @@ pthread_null::get_null_pthread ()
 {
   /* because of weird entry points */
   _instance.magic = 0;
-  return &_instance;
+  返回 &_instance;
 }
 
 pthread_null::pthread_null ()
@@ -2918,259 +2918,259 @@ pthread_null::~pthread_null ()
 {
 }
 
-bool
-pthread_null::create (void *(*)(void *), pthread_attr *, void *)
+布尔类型
+pthread_null::create (空 *(*)(空 *), pthread_attr *, 空 *)
 {
-  return true;
+  返回 真;
 }
 
-void
-pthread_null::exit (void *value_ptr)
+空
+pthread_null::exit (空 *value_ptr)
 {
   _my_tls.remove (INFINITE);
   ExitThread (0);
 }
 
-int
+整数
 pthread_null::cancel ()
 {
-  return 0;
+  返回 0;
 }
 
-void
+空
 pthread_null::testcancel ()
 {
 }
 
-int
-pthread_null::setcancelstate (int state, int *oldstate)
+整数
+pthread_null::setcancelstate (整数 state, 整数 *oldstate)
 {
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
-pthread_null::setcanceltype (int type, int *oldtype)
+整数
+pthread_null::setcanceltype (整数 type, 整数 *oldtype)
 {
-  return EINVAL;
+  返回 EINVAL;
 }
 
-void
+空
 pthread_null::push_cleanup_handler (__pthread_cleanup_handler *handler)
 {
 }
 
-void
-pthread_null::pop_cleanup_handler (int const execute)
+空
+pthread_null::pop_cleanup_handler (整数 常量 execute)
 {
 }
 
-unsigned long
+无符号 长整型
 pthread_null::getsequence_np ()
 {
-  return 0;
+  返回 0;
 }
 
 pthread_null pthread_null::_instance;
 
-int
-pthread_barrier::init (const pthread_barrierattr_t * attr, unsigned count)
+整数
+pthread_barrier::init (常量 pthread_barrierattr_t * attr, 无符号 count)
 {
   pthread_mutex_t * mutex = NULL;
 
-  if (unlikely ((attr != NULL
+  如果 (unlikely ((attr != NULL
                  && (! pthread_barrierattr::is_good_object (attr)
                      || (*attr)->shared == PTHREAD_PROCESS_SHARED))
                 || count == 0))
-    return EINVAL;
+    返回 EINVAL;
 
-  int retval = pthread_mutex_init (&mtx, NULL);
-  if (unlikely (retval != 0))
-    return retval;
+  整数 retval = pthread_mutex_init (&mtx, NULL);
+  如果 (unlikely (retval != 0))
+    返回 retval;
 
   retval = pthread_cond_init (&cond, NULL);
-  if (unlikely (retval != 0))
+  如果 (unlikely (retval != 0))
     {
-      int ret = pthread_mutex_destroy (mutex);
-      if (ret != 0)
+      整数 ret = pthread_mutex_destroy (mutex);
+      如果 (ret != 0)
         api_fatal ("pthread_mutex_destroy (%p) = %d", mutex, ret);
 
       mtx = NULL;
-      return retval;
+      返回 retval;
     }
 
   cnt = count;
   cyc = 0;
   wt = 0;
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_barrier::destroy ()
 {
-  if (unlikely (wt != 0))
-    return EBUSY;
+  如果 (unlikely (wt != 0))
+    返回 EBUSY;
 
-  int retval = pthread_cond_destroy (&cond);
-  if (unlikely (retval != 0))
-    return retval;
-  else
+  整数 retval = pthread_cond_destroy (&cond);
+  如果 (unlikely (retval != 0))
+    返回 retval;
+  否则
     cond = NULL;
 
   retval = pthread_mutex_destroy (&mtx);
-  if (unlikely (retval != 0))
-    return retval;
-  else
+  如果 (unlikely (retval != 0))
+    返回 retval;
+  否则
     mtx = NULL;
 
   cnt = 0;
   cyc = 0;
   wt = 0;
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_barrier::wait ()
 {
-  int retval = pthread_mutex_lock (&mtx);
-  if (unlikely (retval != 0))
-    return retval;
+  整数 retval = pthread_mutex_lock (&mtx);
+  如果 (unlikely (retval != 0))
+    返回 retval;
 
-  if (unlikely (wt >= cnt))
+  如果 (unlikely (wt >= cnt))
     {
       api_fatal ("wt >= cnt (%u >= %u)", wt, cnt);
-      return EINVAL;
+      返回 EINVAL;
     }
 
-  if (unlikely (++wt == cnt))
+  如果 (unlikely (++wt == cnt))
     {
       ++cyc;
       /* This is the last thread to reach the barrier. Signal the waiting
          threads to wake up and continue.  */
       retval = pthread_cond_broadcast (&cond);
-      if (unlikely (retval != 0))
-        goto cond_error;
+      如果 (unlikely (retval != 0))
+        跳转 cond_error;
 
       wt = 0;
       retval = pthread_mutex_unlock (&mtx);
-      if (unlikely (retval != 0))
+      如果 (unlikely (retval != 0))
         abort ();
 
-      return PTHREAD_BARRIER_SERIAL_THREAD;
+      返回 PTHREAD_BARRIER_SERIAL_THREAD;
     }
-  else
+  否则
     {
       uint64_t cycle = cyc;
-      do
+      做
         {
           retval = pthread_cond_wait (&cond, &mtx);
-          if (unlikely (retval != 0))
-            goto cond_error;
+          如果 (unlikely (retval != 0))
+            跳转 cond_error;
         }
-      while (unlikely (cycle == cyc));
+      当 (unlikely (cycle == cyc));
 
       retval = pthread_mutex_unlock (&mtx);
-      if (unlikely (retval != 0))
+      如果 (unlikely (retval != 0))
         api_fatal ("pthread_mutex_unlock (%p) = %d", &mtx, retval);
 
-      return 0;
+      返回 0;
     }
 
  cond_error:
   {
     --wt;
-    int ret = pthread_mutex_unlock (&mtx);
-    if (unlikely (ret != 0))
+    整数 ret = pthread_mutex_unlock (&mtx);
+    如果 (unlikely (ret != 0))
         api_fatal ("pthread_mutex_unlock (%p) = %d", &mtx, ret);
 
-    return retval;
+    返回 retval;
   }
 }
 
 /* Returns running thread's name; works for both cygthreads and pthreads */
-char *
-mythreadname (void)
+字符 *
+mythreadname (空)
 {
-  char *result = (char *) cygthread::name ();
+  字符 *result = (字符 *) cygthread::name ();
 
-  if (result == _my_tls.locals.unknown_thread_name)
+  如果 (result == _my_tls.locals.unknown_thread_name)
     {
       result[0] = '\0';
       pthread_getname_np (pthread_self (), result, (size_t) THRNAMELEN);
     }
 
-  return result;
+  返回 result;
 }
 
-extern "C"
+外部 "C"
 {
 
 /*  Thread creation */
 
-int
-pthread_create (pthread_t *thread, const pthread_attr_t *attr,
-		void *(*start_routine) (void *), void *arg)
+整数
+pthread_create (pthread_t *thread, 常量 pthread_attr_t *attr,
+		空 *(*start_routine) (空 *), 空 *arg)
 {
-  return pthread::create (thread, attr, start_routine, arg);
+  返回 pthread::create (thread, attr, start_routine, arg);
 }
 
-int
-pthread_once (pthread_once_t * once_control, void (*init_routine) (void))
+整数
+pthread_once (pthread_once_t * once_control, 空 (*init_routine) (空))
 {
-  return pthread::once (once_control, init_routine);
+  返回 pthread::once (once_control, init_routine);
 }
 
-int
-pthread_atfork (void (*prepare)(void), void (*parent)(void), void (*child)(void))
+整数
+pthread_atfork (空 (*prepare)(空), 空 (*parent)(空), 空 (*child)(空))
 {
-  return pthread::atfork (prepare, parent, child);
+  返回 pthread::atfork (prepare, parent, child);
 }
 
 /*  ID */
 
 pthread_t pthread_self ()
 {
-  return pthread::self ();
+  返回 pthread::self ();
 }
 
-int
+整数
 pthread_equal (pthread_t t1, pthread_t t2)
 {
-  return pthread::equal (t1, t2);
+  返回 pthread::equal (t1, t2);
 }
 
-unsigned long
+无符号 长整型
 pthread_getsequence_np (pthread_t * thread)
 {
-  if (!pthread::is_good_object (thread))
-    return EINVAL;
-  return (*thread)->getsequence_np ();
+  如果 (!pthread::is_good_object (thread))
+    返回 EINVAL;
+  返回 (*thread)->getsequence_np ();
 }
 
 /* Thread name */
 
-int
-pthread_getname_np (pthread_t thread, char *buf, size_t buflen)
+整数
+pthread_getname_np (pthread_t thread, 字符 *buf, size_t buflen)
 {
-  char *name;
+  字符 *name;
 
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
 
-  if (!thread->attr.name)
+  如果 (!thread->attr.name)
     name = program_invocation_short_name;
-  else
+  否则
     name = thread->attr.name;
 
   /* Return ERANGE if the provided buffer is less than THRNAMELEN.  Truncate
      and zero-terminate the name to fit in buf.  This means we always return
      something if the buffer is THRNAMELEN or larger, but there is no way to
      tell if we have the whole name. */
-  if (buflen < THRNAMELEN)
-    return ERANGE;
+  如果 (buflen < THRNAMELEN)
+    返回 ERANGE;
 
-  int ret = 0;
+  整数 ret = 0;
   __try
     {
       strlcpy (buf, name, buflen);
@@ -3181,197 +3181,197 @@ pthread_getname_np (pthread_t thread, char *buf, size_t buflen)
     }
   __endtry
 
-  return ret;
+  返回 ret;
 }
 
-int
-pthread_setname_np (pthread_t thread, const char *name)
+整数
+pthread_setname_np (pthread_t thread, 常量 字符 *name)
 {
-  char *oldname, *cp;
+  字符 *oldname, *cp;
 
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
 
-  if (strlen (name) > THRNAMELEN)
-    return ERANGE;
+  如果 (strlen (name) > THRNAMELEN)
+    返回 ERANGE;
 
   cp = strdup (name);
-  if (!cp)
-    return ENOMEM;
+  如果 (!cp)
+    返回 ENOMEM;
 
   oldname = thread->attr.name;
   thread->attr.name = cp;
 
   SetThreadName (GetThreadId (thread->win32_obj_id), thread->attr.name);
 
-  if (oldname)
+  如果 (oldname)
     free (oldname);
 
-  return 0;
+  返回 0;
 }
 
 /* Thread exit */
 
-void
-pthread_exit (void *value_ptr)
+空
+pthread_exit (空 *value_ptr)
 {
   pthread::self ()->exit (value_ptr);
   __builtin_unreachable ();	/* FIXME: don't know why this is necessary */
 }
 
-int
+整数
 pthread_detach (pthread_t thread)
 {
-  return pthread::detach (&thread);
+  返回 pthread::detach (&thread);
 }
 
-int
-pthread_join (pthread_t thread, void **return_val)
+整数
+pthread_join (pthread_t thread, 空 **return_val)
 {
-  return pthread::join (&thread, (void **) return_val, NULL);
+  返回 pthread::join (&thread, (空 **) return_val, NULL);
 }
 
-int
-pthread_tryjoin_np (pthread_t thread, void **return_val)
+整数
+pthread_tryjoin_np (pthread_t thread, 空 **return_val)
 {
   LARGE_INTEGER timeout = { QuadPart:0LL };
 
-  return pthread::join (&thread, (void **) return_val, &timeout);
+  返回 pthread::join (&thread, (空 **) return_val, &timeout);
 }
 
-int
-pthread_timedjoin_np (pthread_t thread, void **return_val,
-		      const struct timespec *abstime)
+整数
+pthread_timedjoin_np (pthread_t thread, 空 **return_val,
+		      常量 结构体 timespec *abstime)
 {
   LARGE_INTEGER timeout;
 
-  int err = pthread_convert_abstime (CLOCK_REALTIME, abstime, &timeout);
-  if (err)
-    return err;
-  return pthread::join (&thread, (void **) return_val, &timeout);
+  整数 err = pthread_convert_abstime (CLOCK_REALTIME, abstime, &timeout);
+  如果 (err)
+    返回 err;
+  返回 pthread::join (&thread, (空 **) return_val, &timeout);
 }
 
 /* Thread suspend/resume */
 
 /* This isn't a posix call... should we keep it? */
-int
+整数
 pthread_suspend (pthread_t thread)
 {
-  return pthread::suspend (&thread);
+  返回 pthread::suspend (&thread);
 }
 
 /* same */
-int
+整数
 pthread_continue (pthread_t thread)
 {
-  return pthread::resume (&thread);
+  返回 pthread::resume (&thread);
 }
 
 /* Thread signal */
 
-int
-pthread_kill (pthread_t thread, int sig)
+整数
+pthread_kill (pthread_t thread, 整数 sig)
 {
   // lock myself, for the use of thread2signal
   // two different kills might clash: FIXME
 
-  if (!pthread::is_good_object (&thread))
-    return EINVAL;
+  如果 (!pthread::is_good_object (&thread))
+    返回 EINVAL;
 
   /* check that sig is in right range */
-  if (sig < 0 || sig >= _NSIG)
-      return EINVAL;
+  如果 (sig < 0 || sig >= _NSIG)
+      返回 EINVAL;
 
   siginfo_t si = {0};
   si.si_signo = sig;
   si.si_code = SI_USER;
   si.si_pid = myself->pid;
   si.si_uid = myself->uid;
-  int rval;
-  if (!thread->valid)
+  整数 rval;
+  如果 (!thread->valid)
     rval = ESRCH;
-  else if (sig)
+  否则 如果 (sig)
     {
-      rval = (int) sig_send (NULL, si, thread->cygtls);
-      if (rval == -1)
+      rval = (整数) sig_send (NULL, si, thread->cygtls);
+      如果 (rval == -1)
 	rval = get_errno ();
     }
-  else
-    switch (WaitForSingleObject (thread->win32_obj_id, 0))
+  否则
+    开关 (WaitForSingleObject (thread->win32_obj_id, 0))
       {
-      case WAIT_TIMEOUT:
+      情况 WAIT_TIMEOUT:
 	rval = 0;
-	break;
-      default:
+	中断;
+      默认:
 	rval = ESRCH;
-	break;
+	中断;
       }
 
   // unlock myself
-  return rval;
+  返回 rval;
 }
 
-int
-pthread_sigmask (int operation, const sigset_t *set, sigset_t *old_set)
+整数
+pthread_sigmask (整数 operation, 常量 sigset_t *set, sigset_t *old_set)
 {
-  int res = handle_sigprocmask (operation, set, old_set, _my_tls.sigmask);
+  整数 res = handle_sigprocmask (operation, set, old_set, _my_tls.sigmask);
   syscall_printf ("%d = pthread_sigmask(%d, %p, %p)",
 		  res, operation, set, old_set);
-  return res;
+  返回 res;
 }
 
-int
-pthread_sigqueue (pthread_t thread, int sig, const union sigval value)
+整数
+pthread_sigqueue (pthread_t thread, 整数 sig, 常量 联合体 sigval value)
 {
   siginfo_t si = {0};
 
-  if (!pthread::is_good_object (&thread))
-    return EINVAL;
-  if (!thread->valid)
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 EINVAL;
+  如果 (!thread->valid)
+    返回 ESRCH;
 
   si.si_signo = sig;
   si.si_code = SI_QUEUE;
   si.si_value = value;
   si.si_pid = myself->pid;
   si.si_uid = myself->uid;
-  return (int) sig_send (NULL, si, thread->cygtls);
+  返回 (整数) sig_send (NULL, si, thread->cygtls);
 }
 
 /* Cancelability */
 
-int
+整数
 pthread_cancel (pthread_t thread)
 {
-  return pthread::cancel (thread);
+  返回 pthread::cancel (thread);
 }
 
-int
-pthread_setcancelstate (int state, int *oldstate)
+整数
+pthread_setcancelstate (整数 state, 整数 *oldstate)
 {
-  return pthread::self ()->setcancelstate (state, oldstate);
+  返回 pthread::self ()->setcancelstate (state, oldstate);
 }
 
-int
-pthread_setcanceltype (int type, int *oldtype)
+整数
+pthread_setcanceltype (整数 type, 整数 *oldtype)
 {
-  return pthread::self ()->setcanceltype (type, oldtype);
+  返回 pthread::self ()->setcanceltype (type, oldtype);
 }
 
-void
+空
 pthread_testcancel ()
 {
   pthread::self ()->testcancel ();
 }
 
-void
+空
 _pthread_cleanup_push (__pthread_cleanup_handler *handler)
 {
   pthread::self ()->push_cleanup_handler (handler);
 }
 
-void
-_pthread_cleanup_pop (int execute)
+空
+_pthread_cleanup_pop (整数 execute)
 {
   pthread::self ()->pop_cleanup_handler (execute);
 }
@@ -3379,225 +3379,225 @@ _pthread_cleanup_pop (int execute)
 /* provided for source level compatability.
    See http://www.opengroup.org/onlinepubs/007908799/xsh/pthread_getconcurrency.html
 */
-int
+整数
 pthread_getconcurrency ()
 {
-  return MT_INTERFACE->concurrency;
+  返回 MT_INTERFACE->concurrency;
 }
 
 /* provided for source level compatability.  See
 http://www.opengroup.org/onlinepubs/007908799/xsh/pthread_getconcurrency.html
 */
-int
-pthread_setconcurrency (int new_level)
+整数
+pthread_setconcurrency (整数 new_level)
 {
-  if (new_level < 0)
-    return EINVAL;
+  如果 (new_level < 0)
+    返回 EINVAL;
   MT_INTERFACE->concurrency = new_level;
-  return 0;
+  返回 0;
 }
 
 /* Thread scheduling */
 
 /* keep this in sync with sched.cc */
-int
-pthread_getschedparam (pthread_t thread, int *policy,
-			 struct sched_param *param)
+整数
+pthread_getschedparam (pthread_t thread, 整数 *policy,
+			 结构体 sched_param *param)
 {
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
   *policy = SCHED_FIFO;
   param->sched_priority = sched_get_thread_priority (thread->win32_obj_id);
-  return 0;
+  返回 0;
 }
 
 /* keep this in sync with sched.cc */
-int
-pthread_setschedparam (pthread_t thread, int policy,
-			 const struct sched_param *param)
+整数
+pthread_setschedparam (pthread_t thread, 整数 policy,
+			 常量 结构体 sched_param *param)
 {
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
-  if (policy != SCHED_FIFO)
-    return ENOTSUP;
-  if (!param)
-    return EINVAL;
-  int rv =
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
+  如果 (policy != SCHED_FIFO)
+    返回 ENOTSUP;
+  如果 (!param)
+    返回 EINVAL;
+  整数 rv =
     sched_set_thread_priority (thread->win32_obj_id, param->sched_priority);
-  if (!rv)
+  如果 (!rv)
     thread->attr.schedparam.sched_priority = param->sched_priority;
-  return rv;
+  返回 rv;
 }
 
-int
-pthread_setschedprio (pthread_t thread, int priority)
+整数
+pthread_setschedprio (pthread_t thread, 整数 priority)
 {
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
-  int rv =
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
+  整数 rv =
     sched_set_thread_priority (thread->win32_obj_id, priority);
-  if (!rv)
+  如果 (!rv)
     thread->attr.schedparam.sched_priority = priority;
-  return rv;
+  返回 rv;
 }
 
 /* Thread affinity */
 
-int
+整数
 pthread_getaffinity_np (pthread_t thread, size_t sizeof_set, cpu_set_t *set)
 {
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
 
-  return sched_get_thread_affinity (thread->win32_obj_id, sizeof_set, set);
+  返回 sched_get_thread_affinity (thread->win32_obj_id, sizeof_set, set);
 }
 
-int
-pthread_setaffinity_np (pthread_t thread, size_t sizeof_set, const cpu_set_t *set)
+整数
+pthread_setaffinity_np (pthread_t thread, size_t sizeof_set, 常量 cpu_set_t *set)
 {
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
 
-  return sched_set_thread_affinity (thread->win32_obj_id, sizeof_set, set);
+  返回 sched_set_thread_affinity (thread->win32_obj_id, sizeof_set, set);
 }
 
 /* pthread_attr */
 
-int
+整数
 pthread_attr_init (pthread_attr_t *attr)
 {
-  *attr = new pthread_attr;
-  if (!pthread_attr::is_good_object (attr))
+  *attr = 新建 pthread_attr;
+  如果 (!pthread_attr::is_good_object (attr))
     {
-      delete (*attr);
+      删除 (*attr);
       *attr = NULL;
-      return ENOMEM;
+      返回 ENOMEM;
     }
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getinheritsched (const pthread_attr_t *attr,
-				int *inheritsched)
+整数
+pthread_attr_getinheritsched (常量 pthread_attr_t *attr,
+				整数 *inheritsched)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *inheritsched = (*attr)->inheritsched;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getschedparam (const pthread_attr_t *attr,
-			      struct sched_param *param)
+整数
+pthread_attr_getschedparam (常量 pthread_attr_t *attr,
+			      结构体 sched_param *param)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *param = (*attr)->schedparam;
-  return 0;
+  返回 0;
 }
 
 /* From a pure code point of view, this should call a helper in sched.cc,
    to allow for someone adding scheduler policy changes to win32 in the future.
    However that's extremely unlikely, so short and sweet will do us */
-int
-pthread_attr_getschedpolicy (const pthread_attr_t *attr, int *policy)
+整数
+pthread_attr_getschedpolicy (常量 pthread_attr_t *attr, 整数 *policy)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *policy = SCHED_FIFO;
-  return 0;
+  返回 0;
 }
 
 
-int
-pthread_attr_getscope (const pthread_attr_t *attr, int *contentionscope)
+整数
+pthread_attr_getscope (常量 pthread_attr_t *attr, 整数 *contentionscope)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *contentionscope = (*attr)->contentionscope;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_setdetachstate (pthread_attr_t *attr, int detachstate)
+整数
+pthread_attr_setdetachstate (pthread_attr_t *attr, 整数 detachstate)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (detachstate < 0 || detachstate > 1)
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (detachstate < 0 || detachstate > 1)
+    返回 EINVAL;
   (*attr)->joinable = detachstate;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getdetachstate (const pthread_attr_t *attr, int *detachstate)
+整数
+pthread_attr_getdetachstate (常量 pthread_attr_t *attr, 整数 *detachstate)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *detachstate = (*attr)->joinable;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_setinheritsched (pthread_attr_t *attr, int inheritsched)
+整数
+pthread_attr_setinheritsched (pthread_attr_t *attr, 整数 inheritsched)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (inheritsched != PTHREAD_INHERIT_SCHED
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (inheritsched != PTHREAD_INHERIT_SCHED
       && inheritsched != PTHREAD_EXPLICIT_SCHED)
-    return ENOTSUP;
+    返回 ENOTSUP;
   (*attr)->inheritsched = inheritsched;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_attr_setschedparam (pthread_attr_t *attr,
-			      const struct sched_param *param)
+			      常量 结构体 sched_param *param)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (!valid_sched_parameters (param))
-    return ENOTSUP;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (!valid_sched_parameters (param))
+    返回 ENOTSUP;
   (*attr)->schedparam = *param;
-  return 0;
+  返回 0;
 }
 
 /* See __pthread_attr_getschedpolicy for some notes */
-int
-pthread_attr_setschedpolicy (pthread_attr_t *attr, int policy)
+整数
+pthread_attr_setschedpolicy (pthread_attr_t *attr, 整数 policy)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (policy != SCHED_FIFO)
-    return ENOTSUP;
-  return 0;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (policy != SCHED_FIFO)
+    返回 ENOTSUP;
+  返回 0;
 }
 
-int
-pthread_attr_setscope (pthread_attr_t *attr, int contentionscope)
+整数
+pthread_attr_setscope (pthread_attr_t *attr, 整数 contentionscope)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (contentionscope != PTHREAD_SCOPE_SYSTEM
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (contentionscope != PTHREAD_SCOPE_SYSTEM
       && contentionscope != PTHREAD_SCOPE_PROCESS)
-    return EINVAL;
+    返回 EINVAL;
   /* In future, we may be able to support system scope by escalating the thread
      priority to exceed the priority class. For now we only support PROCESS scope. */
-  if (contentionscope != PTHREAD_SCOPE_PROCESS)
-    return ENOTSUP;
+  如果 (contentionscope != PTHREAD_SCOPE_PROCESS)
+    返回 ENOTSUP;
   (*attr)->contentionscope = contentionscope;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_setstack (pthread_attr_t *attr, void *addr, size_t size)
+整数
+pthread_attr_setstack (pthread_attr_t *attr, 空 *addr, size_t size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (addr == NULL)
-    return EINVAL;
-  if (size < PTHREAD_STACK_MIN)
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (addr == NULL)
+    返回 EINVAL;
+  如果 (size < PTHREAD_STACK_MIN)
+    返回 EINVAL;
   /* The incoming address addr points to the lowest addressable byte of a
      buffer of size bytes.  Due to the way pthread_attr_setstackaddr is defined
      on Linux, the lowest address ot the stack can't be reliably computed when
@@ -3606,28 +3606,28 @@ pthread_attr_setstack (pthread_attr_t *attr, void *addr, size_t size)
      comment in pthread_attr_setstackaddr. */
   (*attr)->stackaddr = (caddr_t) addr + size;
   (*attr)->stacksize = size;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getstack (const pthread_attr_t *attr, void **addr, size_t *size)
+整数
+pthread_attr_getstack (常量 pthread_attr_t *attr, 空 **addr, size_t *size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   /* stackaddr holds the uppermost stack address.  See the comment in
      pthread_attr_setstack. */
   *addr = (caddr_t) (*attr)->stackaddr - (*attr)->stacksize;
   *size = (*attr)->stacksize;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_setstackaddr (pthread_attr_t *attr, void *addr)
+整数
+pthread_attr_setstackaddr (pthread_attr_t *attr, 空 *addr)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (addr == NULL)
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (addr == NULL)
+    返回 EINVAL;
   /* This function is deprecated in SUSv4, but SUSv3 didn't define
      if the incoming stack address is the lowest address of the memory
      area defined as stack, or if it's the start address of the stack
@@ -3635,88 +3635,88 @@ pthread_attr_setstackaddr (pthread_attr_t *attr, void *addr)
      means the uppermost stack address on x86 based systems.  See comment
      in pthread_attr_setstack as well. */
   (*attr)->stackaddr = addr;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getstackaddr (const pthread_attr_t *attr, void **addr)
+整数
+pthread_attr_getstackaddr (常量 pthread_attr_t *attr, 空 **addr)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   /* See comment in pthread_attr_setstackaddr. */
   *addr = (*attr)->stackaddr;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_attr_setstacksize (pthread_attr_t *attr, size_t size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  if (size < PTHREAD_STACK_MIN)
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (size < PTHREAD_STACK_MIN)
+    返回 EINVAL;
   (*attr)->stacksize = size;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getstacksize (const pthread_attr_t *attr, size_t *size)
+整数
+pthread_attr_getstacksize (常量 pthread_attr_t *attr, size_t *size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   /* If the stacksize has not been set by the application, return the
      default stacksize.  Note that this is different from what
      pthread_attr_getstack returns. */
   *size = (*attr)->stacksize ?: get_rlimit_stack ();
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_attr_setguardsize (pthread_attr_t *attr, size_t size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   /* We don't support a guardsize of more than 1 Meg. */
-  if (size > 1024 * 1024)
-    return EINVAL;
+  如果 (size > 1024 * 1024)
+    返回 EINVAL;
   (*attr)->guardsize = size;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_attr_getguardsize (const pthread_attr_t *attr, size_t *size)
+整数
+pthread_attr_getguardsize (常量 pthread_attr_t *attr, size_t *size)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
   *size = (*attr)->guardsize;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_attr_destroy (pthread_attr_t *attr)
 {
-  if (!pthread_attr::is_good_object (attr))
-    return EINVAL;
-  delete (*attr);
+  如果 (!pthread_attr::is_good_object (attr))
+    返回 EINVAL;
+  删除 (*attr);
   *attr = NULL;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_getattr_np (pthread_t thread, pthread_attr_t *attr)
 {
   THREAD_BASIC_INFORMATION tbi;
   NTSTATUS status;
 
-  if (!pthread::is_good_object (&thread))
-    return ESRCH;
+  如果 (!pthread::is_good_object (&thread))
+    返回 ESRCH;
 
   /* attr may not be pre-initialized */
-  if (!pthread_attr::is_good_object (attr))
+  如果 (!pthread_attr::is_good_object (attr))
   {
-    int rv = pthread_attr_init (attr);
-    if (rv != 0)
-      return rv;
+    整数 rv = pthread_attr_init (attr);
+    如果 (rv != 0)
+      返回 rv;
   }
 
   (*attr)->joinable = thread->attr.joinable;
@@ -3727,8 +3727,8 @@ pthread_getattr_np (pthread_t thread, pthread_attr_t *attr)
 
   status = NtQueryInformationThread (thread->win32_obj_id,
 				     ThreadBasicInformation,
-				     &tbi, sizeof (tbi), NULL);
-  if (NT_SUCCESS (status))
+				     &tbi, 大小 (tbi), NULL);
+  如果 (NT_SUCCESS (status))
     {
       PTEB teb = (PTEB) tbi.TebBaseAddress;
       /* stackaddr holds the uppermost stack address.  See the comments
@@ -3738,7 +3738,7 @@ pthread_getattr_np (pthread_t thread, pthread_attr_t *attr)
       (*attr)->stacksize = (uintptr_t) teb->Tib.StackBase
 	       - (uintptr_t) (teb->DeallocationStack ?: teb->Tib.StackLimit);
     }
-  else
+  否则
     {
       debug_printf ("NtQueryInformationThread(ThreadBasicInformation), "
 		    "status %y", status);
@@ -3746,64 +3746,64 @@ pthread_getattr_np (pthread_t thread, pthread_attr_t *attr)
       (*attr)->stacksize = thread->attr.stacksize;
     }
 
-  return 0;
+  返回 0;
 }
 
 /* Thread Specific Data */
 
-int
-pthread_key_create (pthread_key_t *key, void (*destructor) (void *))
+整数
+pthread_key_create (pthread_key_t *key, 空 (*destructor) (空 *))
 {
-  *key = new pthread_key (destructor);
+  *key = 新建 pthread_key (destructor);
 
-  if (!pthread_key::is_good_object (key))
+  如果 (!pthread_key::is_good_object (key))
     {
-      delete (*key);
+      删除 (*key);
       *key = NULL;
-      return EAGAIN;
+      返回 EAGAIN;
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_key_delete (pthread_key_t key)
 {
-  if (!pthread_key::is_good_object (&key))
-    return EINVAL;
+  如果 (!pthread_key::is_good_object (&key))
+    返回 EINVAL;
 
-  delete (key);
-  return 0;
+  删除 (key);
+  返回 0;
 }
 
-void *
+空 *
 pthread_getspecific (pthread_key_t key)
 {
-  if (!pthread_key::is_good_object (&key))
-    return NULL;
+  如果 (!pthread_key::is_good_object (&key))
+    返回 NULL;
 
-  return (key)->get ();
+  返回 (key)->get ();
 }
 
-int
-pthread_setspecific (pthread_key_t key, const void *value)
+整数
+pthread_setspecific (pthread_key_t key, 常量 空 *value)
 {
-  if (!pthread_key::is_good_object (&key))
-    return EINVAL;
+  如果 (!pthread_key::is_good_object (&key))
+    返回 EINVAL;
   (key)->set (value);
-  return 0;
+  返回 0;
 }
 
 /* Mutexes  */
 
-int
-pthread_mutex_init (pthread_mutex_t * mutex, const pthread_mutexattr_t * attr)
+整数
+pthread_mutex_init (pthread_mutex_t * mutex, 常量 pthread_mutexattr_t * attr)
 {
-  return pthread_mutex::init (mutex, attr, NULL);
+  返回 pthread_mutex::init (mutex, attr, NULL);
 }
 
-int
-pthread_mutex_getprioceiling (const pthread_mutex_t *mutex,
-				int *prioceiling)
+整数
+pthread_mutex_getprioceiling (常量 pthread_mutex_t *mutex,
+				整数 *prioceiling)
 {
   /* We don't define _POSIX_THREAD_PRIO_PROTECT because we do't currently support
      mutex priorities.
@@ -3812,776 +3812,776 @@ pthread_mutex_getprioceiling (const pthread_mutex_t *mutex,
      Store a priority with each mutex.
      When the mutex is optained, set the thread priority as appropriate
      When the mutex is released, reset the thread priority.  */
-  return ENOSYS;
+  返回 ENOSYS;
 }
 
-int
+整数
 pthread_mutex_lock (pthread_mutex_t *mutex)
 {
-  if (pthread_mutex::is_initializer (mutex))
+  如果 (pthread_mutex::is_initializer (mutex))
     pthread_mutex::init (mutex, NULL, *mutex);
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
-  return (*mutex)->lock ();
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
+  返回 (*mutex)->lock ();
 }
 
-int
+整数
 pthread_mutex_clocklock (pthread_mutex_t *mutex, clockid_t clock_id,
-			 const struct timespec *abstime)
+			 常量 结构体 timespec *abstime)
 {
   LARGE_INTEGER timeout;
 
-  if (pthread_mutex::is_initializer (mutex))
+  如果 (pthread_mutex::is_initializer (mutex))
     pthread_mutex::init (mutex, NULL, *mutex);
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
 
   /* According to SUSv3, abstime need not be checked for validity,
      if the mutex can be locked immediately. */
-  if (!(*mutex)->trylock ())
-    return 0;
+  如果 (!(*mutex)->trylock ())
+    返回 0;
 
   __try
     {
-      int err = pthread_convert_abstime (clock_id, abstime, &timeout);
-      if (err)
-	return err;
+      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      如果 (err)
+	返回 err;
 
-      return (*mutex)->lock (&timeout);
+      返回 (*mutex)->lock (&timeout);
     }
   __except (NO_ERROR) {}
   __endtry
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
-pthread_mutex_timedlock (pthread_mutex_t *mutex, const struct timespec *abstime)
+整数
+pthread_mutex_timedlock (pthread_mutex_t *mutex, 常量 结构体 timespec *abstime)
 {
-  return pthread_mutex_clocklock (mutex, CLOCK_REALTIME, abstime);
+  返回 pthread_mutex_clocklock (mutex, CLOCK_REALTIME, abstime);
 }
 
-int
+整数
 pthread_mutex_trylock (pthread_mutex_t *mutex)
 {
-  if (pthread_mutex::is_initializer (mutex))
+  如果 (pthread_mutex::is_initializer (mutex))
     pthread_mutex::init (mutex, NULL, *mutex);
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
-  return (*mutex)->trylock ();
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
+  返回 (*mutex)->trylock ();
 }
 
-int
+整数
 pthread_mutex_unlock (pthread_mutex_t *mutex)
 {
-  if (pthread_mutex::is_initializer (mutex))
+  如果 (pthread_mutex::is_initializer (mutex))
     pthread_mutex::init (mutex, NULL, *mutex);
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
-  return (*mutex)->unlock ();
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
+  返回 (*mutex)->unlock ();
 }
 
-int
+整数
 pthread_mutex_destroy (pthread_mutex_t *mutex)
 {
-  int rv;
+  整数 rv;
 
-  if (pthread_mutex::is_initializer (mutex))
-    return 0;
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
+  如果 (pthread_mutex::is_initializer (mutex))
+    返回 0;
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
 
   rv = (*mutex)->destroy ();
-  if (rv)
-    return rv;
+  如果 (rv)
+    返回 rv;
 
   *mutex = NULL;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_mutex_setprioceiling (pthread_mutex_t *mutex, int prioceiling,
-				int *old_ceiling)
+整数
+pthread_mutex_setprioceiling (pthread_mutex_t *mutex, 整数 prioceiling,
+				整数 *old_ceiling)
 {
-  return ENOSYS;
+  返回 ENOSYS;
 }
 
 /* Mutex attributes */
 
 /* Win32 doesn't support mutex priorities - see __pthread_mutex_getprioceiling
    for more detail */
-int
-pthread_mutexattr_getprotocol (const pthread_mutexattr_t *attr,
-				 int *protocol)
+整数
+pthread_mutexattr_getprotocol (常量 pthread_mutexattr_t *attr,
+				 整数 *protocol)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
-  return ENOSYS;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
+  返回 ENOSYS;
 }
 
-int
-pthread_mutexattr_getpshared (const pthread_mutexattr_t *attr,
-				int *pshared)
+整数
+pthread_mutexattr_getpshared (常量 pthread_mutexattr_t *attr,
+				整数 *pshared)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
   *pshared = (*attr)->pshared;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_mutexattr_gettype (const pthread_mutexattr_t *attr, int *type)
+整数
+pthread_mutexattr_gettype (常量 pthread_mutexattr_t *attr, 整数 *type)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
   *type = (*attr)->mutextype;
-  return 0;
+  返回 0;
 }
 
 /* FIXME: write and test process shared mutex's.  */
-int
+整数
 pthread_mutexattr_init (pthread_mutexattr_t *attr)
 {
-  *attr = new pthread_mutexattr ();
-  if (!pthread_mutexattr::is_good_object (attr))
+  *attr = 新建 pthread_mutexattr ();
+  如果 (!pthread_mutexattr::is_good_object (attr))
     {
-      delete (*attr);
+      删除 (*attr);
       *attr = NULL;
-      return ENOMEM;
+      返回 ENOMEM;
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_mutexattr_destroy (pthread_mutexattr_t *attr)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
-  delete (*attr);
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
+  删除 (*attr);
   *attr = NULL;
-  return 0;
+  返回 0;
 }
 
 
 /* Win32 doesn't support mutex priorities */
-int
-pthread_mutexattr_setprotocol (pthread_mutexattr_t *attr, int protocol)
+整数
+pthread_mutexattr_setprotocol (pthread_mutexattr_t *attr, 整数 protocol)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
-  return ENOSYS;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
+  返回 ENOSYS;
 }
 
 /* Win32 doesn't support mutex priorities */
-int
+整数
 pthread_mutexattr_setprioceiling (pthread_mutexattr_t *attr,
-				    int prioceiling)
+				    整数 prioceiling)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
-  return ENOSYS;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
+  返回 ENOSYS;
 }
 
-int
-pthread_mutexattr_getprioceiling (const pthread_mutexattr_t *attr,
-				    int *prioceiling)
+整数
+pthread_mutexattr_getprioceiling (常量 pthread_mutexattr_t *attr,
+				    整数 *prioceiling)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
-  return ENOSYS;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
+  返回 ENOSYS;
 }
 
-int
-pthread_mutexattr_setpshared (pthread_mutexattr_t *attr, int pshared)
+整数
+pthread_mutexattr_setpshared (pthread_mutexattr_t *attr, 整数 pshared)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
   /* we don't use pshared for anything as yet. We need to test PROCESS_SHARED
    *functionality
    */
-  if (pshared != PTHREAD_PROCESS_PRIVATE)
-    return EINVAL;
+  如果 (pshared != PTHREAD_PROCESS_PRIVATE)
+    返回 EINVAL;
   (*attr)->pshared = pshared;
-  return 0;
+  返回 0;
 }
 
 /* see pthread_mutex_gettype */
-int
-pthread_mutexattr_settype (pthread_mutexattr_t *attr, int type)
+整数
+pthread_mutexattr_settype (pthread_mutexattr_t *attr, 整数 type)
 {
-  if (!pthread_mutexattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_mutexattr::is_good_object (attr))
+    返回 EINVAL;
 
-  switch (type)
+  开关 (type)
     {
-    case PTHREAD_MUTEX_ERRORCHECK:
-    case PTHREAD_MUTEX_RECURSIVE:
-    case PTHREAD_MUTEX_NORMAL:
+    情况 PTHREAD_MUTEX_ERRORCHECK:
+    情况 PTHREAD_MUTEX_RECURSIVE:
+    情况 PTHREAD_MUTEX_NORMAL:
       (*attr)->mutextype = type;
-      break;
-    default:
-      return EINVAL;
+      中断;
+    默认:
+      返回 EINVAL;
     }
 
-  return 0;
+  返回 0;
 }
 
 /* Spinlocks */
 
-int
-pthread_spin_init (pthread_spinlock_t *spinlock, int pshared)
+整数
+pthread_spin_init (pthread_spinlock_t *spinlock, 整数 pshared)
 {
-  return pthread_spinlock::init (spinlock, pshared);
+  返回 pthread_spinlock::init (spinlock, pshared);
 }
 
-int
+整数
 pthread_spin_lock (pthread_spinlock_t *spinlock)
 {
-  if (!pthread_spinlock::is_good_object (spinlock))
-    return EINVAL;
-  return (*spinlock)->lock ();
+  如果 (!pthread_spinlock::is_good_object (spinlock))
+    返回 EINVAL;
+  返回 (*spinlock)->lock ();
 }
 
-int
+整数
 pthread_spin_trylock (pthread_spinlock_t *spinlock)
 {
-  if (!pthread_spinlock::is_good_object (spinlock))
-    return EINVAL;
-  return (*spinlock)->trylock ();
+  如果 (!pthread_spinlock::is_good_object (spinlock))
+    返回 EINVAL;
+  返回 (*spinlock)->trylock ();
 }
 
-int
+整数
 pthread_spin_unlock (pthread_spinlock_t *spinlock)
 {
-  if (!pthread_spinlock::is_good_object (spinlock))
-    return EINVAL;
-  return (*spinlock)->unlock ();
+  如果 (!pthread_spinlock::is_good_object (spinlock))
+    返回 EINVAL;
+  返回 (*spinlock)->unlock ();
 }
 
-int
+整数
 pthread_spin_destroy (pthread_spinlock_t *spinlock)
 {
-  if (!pthread_spinlock::is_good_object (spinlock))
-    return EINVAL;
-  return (*spinlock)->destroy ();
+  如果 (!pthread_spinlock::is_good_object (spinlock))
+    返回 EINVAL;
+  返回 (*spinlock)->destroy ();
 }
 
 /* Synchronisation */
 
-int
-pthread_cond_init (pthread_cond_t * cond, const pthread_condattr_t * attr)
+整数
+pthread_cond_init (pthread_cond_t * cond, 常量 pthread_condattr_t * attr)
 {
-  return pthread_cond::init (cond, attr);
+  返回 pthread_cond::init (cond, attr);
 }
 
-int
+整数
 pthread_cond_destroy (pthread_cond_t *cond)
 {
-  if (pthread_cond::is_initializer (cond))
-    return 0;
-  if (!pthread_cond::is_good_object (cond))
-    return EINVAL;
+  如果 (pthread_cond::is_initializer (cond))
+    返回 0;
+  如果 (!pthread_cond::is_good_object (cond))
+    返回 EINVAL;
 
   /* reads are atomic */
-  if ((*cond)->waiting)
-    return EBUSY;
+  如果 ((*cond)->waiting)
+    返回 EBUSY;
 
-  delete (*cond);
+  删除 (*cond);
   *cond = NULL;
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_cond_broadcast (pthread_cond_t *cond)
 {
-  if (pthread_cond::is_initializer (cond))
-    return 0;
-  if (!pthread_cond::is_good_object (cond))
-    return EINVAL;
+  如果 (pthread_cond::is_initializer (cond))
+    返回 0;
+  如果 (!pthread_cond::is_good_object (cond))
+    返回 EINVAL;
 
-  (*cond)->unblock (true);
+  (*cond)->unblock (真);
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_cond_signal (pthread_cond_t *cond)
 {
-  if (pthread_cond::is_initializer (cond))
-    return 0;
-  if (!pthread_cond::is_good_object (cond))
-    return EINVAL;
+  如果 (pthread_cond::is_initializer (cond))
+    返回 0;
+  如果 (!pthread_cond::is_good_object (cond))
+    返回 EINVAL;
 
-  (*cond)->unblock (false);
+  (*cond)->unblock (假);
 
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 __pthread_cond_wait_init (pthread_cond_t *cond, pthread_mutex_t *mutex)
 {
-  if (!pthread_mutex::is_good_object (mutex))
-    return EINVAL;
-  if (!(*mutex)->can_be_unlocked ())
-    return EPERM;
+  如果 (!pthread_mutex::is_good_object (mutex))
+    返回 EINVAL;
+  如果 (!(*mutex)->can_be_unlocked ())
+    返回 EPERM;
 
-  if (pthread_cond::is_initializer (cond))
+  如果 (pthread_cond::is_initializer (cond))
     pthread_cond::init (cond, NULL);
-  if (!pthread_cond::is_good_object (cond))
-    return EINVAL;
+  如果 (!pthread_cond::is_good_object (cond))
+    返回 EINVAL;
 
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 __pthread_cond_clockwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
-			  clockid_t clock_id, const struct timespec *abstime)
+			  clockid_t clock_id, 常量 结构体 timespec *abstime)
 {
-  int err = 0;
+  整数 err = 0;
   LARGE_INTEGER timeout;
 
-  do
+  做
     {
       err = pthread_convert_abstime (clock_id, abstime, &timeout);
-      if (err)
-	break;
+      如果 (err)
+	中断;
 
       err = (*cond)->wait (*mutex, &timeout);
     }
-  while (err == ETIMEDOUT);
-  return err;
+  当 (err == ETIMEDOUT);
+  返回 err;
 }
 
-int
+整数
 pthread_cond_clockwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
-			clockid_t clock_id, const struct timespec *abstime)
+			clockid_t clock_id, 常量 结构体 timespec *abstime)
 {
-  int err = 0;
+  整数 err = 0;
 
   pthread_testcancel ();
 
   __try
     {
       err = __pthread_cond_wait_init (cond, mutex);
-      if (err)
+      如果 (err)
 	__leave;
       err = __pthread_cond_clockwait (cond, mutex, clock_id, abstime);
     }
   __except (NO_ERROR)
     {
-      return EINVAL;
+      返回 EINVAL;
     }
   __endtry
-  return err;
+  返回 err;
 }
 
-int
+整数
 pthread_cond_timedwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
-			const struct timespec *abstime)
+			常量 结构体 timespec *abstime)
 {
-  int err = 0;
+  整数 err = 0;
 
   pthread_testcancel ();
 
   __try
     {
       err = __pthread_cond_wait_init (cond, mutex);
-      if (err)
+      如果 (err)
 	__leave;
       err = __pthread_cond_clockwait (cond, mutex, (*cond)->clock_id, abstime);
     }
   __except (NO_ERROR)
     {
-      return EINVAL;
+      返回 EINVAL;
     }
   __endtry
-  return err;
+  返回 err;
 }
 
-int
+整数
 pthread_cond_wait (pthread_cond_t *cond, pthread_mutex_t *mutex)
 {
   pthread_testcancel ();
 
-  int err = __pthread_cond_wait_init (cond, mutex);
-  if (err)
-    return err;
-  return (*cond)->wait (*mutex, NULL);
+  整数 err = __pthread_cond_wait_init (cond, mutex);
+  如果 (err)
+    返回 err;
+  返回 (*cond)->wait (*mutex, NULL);
 }
 
 /* Thread cond attributes */
 
-int
+整数
 pthread_condattr_init (pthread_condattr_t *condattr)
 {
-  *condattr = new pthread_condattr;
-  if (!pthread_condattr::is_good_object (condattr))
+  *condattr = 新建 pthread_condattr;
+  如果 (!pthread_condattr::is_good_object (condattr))
     {
-      delete (*condattr);
+      删除 (*condattr);
       *condattr = NULL;
-      return ENOMEM;
+      返回 ENOMEM;
     }
-  return 0;
+  返回 0;
 }
 
-int
-pthread_condattr_getpshared (const pthread_condattr_t *attr, int *pshared)
+整数
+pthread_condattr_getpshared (常量 pthread_condattr_t *attr, 整数 *pshared)
 {
-  if (!pthread_condattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_condattr::is_good_object (attr))
+    返回 EINVAL;
   *pshared = (*attr)->shared;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_condattr_setpshared (pthread_condattr_t *attr, int pshared)
+整数
+pthread_condattr_setpshared (pthread_condattr_t *attr, 整数 pshared)
 {
-  if (!pthread_condattr::is_good_object (attr))
-    return EINVAL;
-  if ((pshared < 0) || (pshared > 1))
-    return EINVAL;
+  如果 (!pthread_condattr::is_good_object (attr))
+    返回 EINVAL;
+  如果 ((pshared < 0) || (pshared > 1))
+    返回 EINVAL;
   /* shared cond vars not currently supported */
-  if (pshared != PTHREAD_PROCESS_PRIVATE)
-    return EINVAL;
+  如果 (pshared != PTHREAD_PROCESS_PRIVATE)
+    返回 EINVAL;
   (*attr)->shared = pshared;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_condattr_getclock (const pthread_condattr_t *attr, clockid_t *clock_id)
+整数
+pthread_condattr_getclock (常量 pthread_condattr_t *attr, clockid_t *clock_id)
 {
-  if (!pthread_condattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_condattr::is_good_object (attr))
+    返回 EINVAL;
   *clock_id = (*attr)->clock_id;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_condattr_setclock (pthread_condattr_t *attr, clockid_t clock_id)
 {
-  if (!pthread_condattr::is_good_object (attr))
-    return EINVAL;
-  if (CLOCKID_IS_PROCESS (clock_id) || CLOCKID_IS_THREAD (clock_id)
+  如果 (!pthread_condattr::is_good_object (attr))
+    返回 EINVAL;
+  如果 (CLOCKID_IS_PROCESS (clock_id) || CLOCKID_IS_THREAD (clock_id)
       || clock_id >= MAX_CLOCKS)
-    return EINVAL;
+    返回 EINVAL;
   (*attr)->clock_id = clock_id;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_condattr_destroy (pthread_condattr_t *condattr)
 {
-  if (!pthread_condattr::is_good_object (condattr))
-    return EINVAL;
-  delete (*condattr);
+  如果 (!pthread_condattr::is_good_object (condattr))
+    返回 EINVAL;
+  删除 (*condattr);
   *condattr = NULL;
-  return 0;
+  返回 0;
 }
 
 /* RW Locks */
 
-int
-pthread_rwlock_init (pthread_rwlock_t *rwlock, const pthread_rwlockattr_t *attr)
+整数
+pthread_rwlock_init (pthread_rwlock_t *rwlock, 常量 pthread_rwlockattr_t *attr)
 {
-  return pthread_rwlock::init (rwlock, attr);
+  返回 pthread_rwlock::init (rwlock, attr);
 }
 
-int
+整数
 pthread_rwlock_destroy (pthread_rwlock_t *rwlock)
 {
-  if (pthread_rwlock::is_initializer (rwlock))
-    return 0;
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (pthread_rwlock::is_initializer (rwlock))
+    返回 0;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  if ((*rwlock)->writer || (*rwlock)->readers ||
+  如果 ((*rwlock)->writer || (*rwlock)->readers ||
       (*rwlock)->waiting_readers || (*rwlock)->waiting_writers)
-    return EBUSY;
+    返回 EBUSY;
 
-  delete (*rwlock);
+  删除 (*rwlock);
   *rwlock = NULL;
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_rwlock_rdlock (pthread_rwlock_t *rwlock)
 {
   pthread_testcancel ();
 
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  return (*rwlock)->rdlock ();
+  返回 (*rwlock)->rdlock ();
 }
 
-int
+整数
 pthread_rwlock_clockrdlock (pthread_rwlock_t *rwlock, clockid_t clock_id,
-			    const struct timespec *abstime)
+			    常量 结构体 timespec *abstime)
 {
   LARGE_INTEGER timeout;
 
   pthread_testcancel ();
 
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
   /* According to SUSv3, abstime need not be checked for validity,
      if the rwlock can be locked immediately. */
-  if (!(*rwlock)->tryrdlock ())
-    return 0;
+  如果 (!(*rwlock)->tryrdlock ())
+    返回 0;
 
   __try
     {
-      int err = pthread_convert_abstime (clock_id, abstime, &timeout);
-      if (err)
-	return err;
+      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      如果 (err)
+	返回 err;
 
-      return (*rwlock)->rdlock (&timeout);
+      返回 (*rwlock)->rdlock (&timeout);
     }
   __except (NO_ERROR) {}
   __endtry
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
+整数
 pthread_rwlock_timedrdlock (pthread_rwlock_t *rwlock,
-			    const struct timespec *abstime)
+			    常量 结构体 timespec *abstime)
 {
-  return pthread_rwlock_clockrdlock (rwlock, CLOCK_REALTIME, abstime);
+  返回 pthread_rwlock_clockrdlock (rwlock, CLOCK_REALTIME, abstime);
 }
 
-int
+整数
 pthread_rwlock_tryrdlock (pthread_rwlock_t *rwlock)
 {
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  return (*rwlock)->tryrdlock ();
+  返回 (*rwlock)->tryrdlock ();
 }
 
-int
+整数
 pthread_rwlock_wrlock (pthread_rwlock_t *rwlock)
 {
   pthread_testcancel ();
 
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  return (*rwlock)->wrlock ();
+  返回 (*rwlock)->wrlock ();
 }
 
-int
+整数
 pthread_rwlock_clockwrlock (pthread_rwlock_t *rwlock, clockid_t clock_id,
-			    const struct timespec *abstime)
+			    常量 结构体 timespec *abstime)
 {
   LARGE_INTEGER timeout;
 
   pthread_testcancel ();
 
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
   /* According to SUSv3, abstime need not be checked for validity,
      if the rwlock can be locked immediately. */
-  if (!(*rwlock)->trywrlock ())
-    return 0;
+  如果 (!(*rwlock)->trywrlock ())
+    返回 0;
 
   __try
     {
-      int err = pthread_convert_abstime (clock_id, abstime, &timeout);
-      if (err)
-	return err;
+      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      如果 (err)
+	返回 err;
 
-      return (*rwlock)->wrlock (&timeout);
+      返回 (*rwlock)->wrlock (&timeout);
     }
   __except (NO_ERROR) {}
   __endtry
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
+整数
 pthread_rwlock_timedwrlock (pthread_rwlock_t *rwlock,
-			    const struct timespec *abstime)
+			    常量 结构体 timespec *abstime)
 {
-  return pthread_rwlock_clockwrlock (rwlock, CLOCK_REALTIME, abstime);
+  返回 pthread_rwlock_clockwrlock (rwlock, CLOCK_REALTIME, abstime);
 }
 
-int
+整数
 pthread_rwlock_trywrlock (pthread_rwlock_t *rwlock)
 {
-  if (pthread_rwlock::is_initializer (rwlock))
+  如果 (pthread_rwlock::is_initializer (rwlock))
     pthread_rwlock::init (rwlock, NULL);
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  return (*rwlock)->trywrlock ();
+  返回 (*rwlock)->trywrlock ();
 }
 
-int
+整数
 pthread_rwlock_unlock (pthread_rwlock_t *rwlock)
 {
-  if (pthread_rwlock::is_initializer (rwlock))
-    return 0;
-  if (!pthread_rwlock::is_good_object (rwlock))
-    return EINVAL;
+  如果 (pthread_rwlock::is_initializer (rwlock))
+    返回 0;
+  如果 (!pthread_rwlock::is_good_object (rwlock))
+    返回 EINVAL;
 
-  return (*rwlock)->unlock ();
+  返回 (*rwlock)->unlock ();
 }
 
 /* RW Lock attributes */
 
-int
+整数
 pthread_rwlockattr_init (pthread_rwlockattr_t *rwlockattr)
 {
-  *rwlockattr = new pthread_rwlockattr;
-  if (!pthread_rwlockattr::is_good_object (rwlockattr))
+  *rwlockattr = 新建 pthread_rwlockattr;
+  如果 (!pthread_rwlockattr::is_good_object (rwlockattr))
     {
-      delete (*rwlockattr);
+      删除 (*rwlockattr);
       *rwlockattr = NULL;
-      return ENOMEM;
+      返回 ENOMEM;
     }
-  return 0;
+  返回 0;
 }
 
-int
-pthread_rwlockattr_getpshared (const pthread_rwlockattr_t *attr, int *pshared)
+整数
+pthread_rwlockattr_getpshared (常量 pthread_rwlockattr_t *attr, 整数 *pshared)
 {
-  if (!pthread_rwlockattr::is_good_object (attr))
-    return EINVAL;
+  如果 (!pthread_rwlockattr::is_good_object (attr))
+    返回 EINVAL;
   *pshared = (*attr)->shared;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_rwlockattr_setpshared (pthread_rwlockattr_t *attr, int pshared)
+整数
+pthread_rwlockattr_setpshared (pthread_rwlockattr_t *attr, 整数 pshared)
 {
-  if (!pthread_rwlockattr::is_good_object (attr))
-    return EINVAL;
-  if ((pshared < 0) || (pshared > 1))
-    return EINVAL;
+  如果 (!pthread_rwlockattr::is_good_object (attr))
+    返回 EINVAL;
+  如果 ((pshared < 0) || (pshared > 1))
+    返回 EINVAL;
   /* shared rwlock vars not currently supported */
-  if (pshared != PTHREAD_PROCESS_PRIVATE)
-    return EINVAL;
+  如果 (pshared != PTHREAD_PROCESS_PRIVATE)
+    返回 EINVAL;
   (*attr)->shared = pshared;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_rwlockattr_destroy (pthread_rwlockattr_t *rwlockattr)
 {
-  if (!pthread_rwlockattr::is_good_object (rwlockattr))
-    return EINVAL;
-  delete (*rwlockattr);
+  如果 (!pthread_rwlockattr::is_good_object (rwlockattr))
+    返回 EINVAL;
+  删除 (*rwlockattr);
   *rwlockattr = NULL;
-  return 0;
+  返回 0;
 }
 
 /* Barriers */
 
-int
+整数
 pthread_barrier_init (pthread_barrier_t * bar,
-                      const pthread_barrierattr_t * attr, unsigned count)
+                      常量 pthread_barrierattr_t * attr, 无符号 count)
 {
-  if (unlikely (bar == NULL))
-    return EINVAL;
+  如果 (unlikely (bar == NULL))
+    返回 EINVAL;
 
-  *bar = new pthread_barrier;
-  return (*bar)->init (attr, count);
+  *bar = 新建 pthread_barrier;
+  返回 (*bar)->init (attr, count);
 }
 
-int
+整数
 pthread_barrier_destroy (pthread_barrier_t * bar)
 {
-  if (unlikely (! pthread_barrier::is_good_object (bar)))
-    return EINVAL;
+  如果 (unlikely (! pthread_barrier::is_good_object (bar)))
+    返回 EINVAL;
 
-  int ret;
+  整数 ret;
   ret = (*bar)->destroy ();
-  if (ret == 0)
+  如果 (ret == 0)
     delete_and_clear (bar);
 
-  return ret;
+  返回 ret;
 }
 
-int
+整数
 pthread_barrier_wait (pthread_barrier_t * bar)
 {
-  if (unlikely (! pthread_barrier::is_good_object (bar)))
-    return EINVAL;
+  如果 (unlikely (! pthread_barrier::is_good_object (bar)))
+    返回 EINVAL;
 
-  return (*bar)->wait ();
+  返回 (*bar)->wait ();
 }
 
 /* Barrier attributes */
 
-int
+整数
 pthread_barrierattr_init (pthread_barrierattr_t * battr)
 {
-  if (unlikely (battr == NULL))
-    return EINVAL;
+  如果 (unlikely (battr == NULL))
+    返回 EINVAL;
 
-  *battr = new pthread_barrierattr;
+  *battr = 新建 pthread_barrierattr;
   (*battr)->shared = PTHREAD_PROCESS_PRIVATE;
 
-  return 0;
+  返回 0;
 }
 
-int
-pthread_barrierattr_setpshared (pthread_barrierattr_t * battr, int shared)
+整数
+pthread_barrierattr_setpshared (pthread_barrierattr_t * battr, 整数 shared)
 {
-  if (unlikely (! pthread_barrierattr::is_good_object (battr)))
-    return EINVAL;
+  如果 (unlikely (! pthread_barrierattr::is_good_object (battr)))
+    返回 EINVAL;
 
-  if (unlikely (shared != PTHREAD_PROCESS_SHARED
+  如果 (unlikely (shared != PTHREAD_PROCESS_SHARED
                 && shared != PTHREAD_PROCESS_PRIVATE))
-    return EINVAL;
+    返回 EINVAL;
 
   (*battr)->shared = shared;
-  return 0;
+  返回 0;
 }
 
-int
-pthread_barrierattr_getpshared (const pthread_barrierattr_t * battr,
-                                int * shared)
+整数
+pthread_barrierattr_getpshared (常量 pthread_barrierattr_t * battr,
+                                整数 * shared)
 {
-  if (unlikely (! pthread_barrierattr::is_good_object (battr)
+  如果 (unlikely (! pthread_barrierattr::is_good_object (battr)
                 || shared == NULL))
-    return EINVAL;
+    返回 EINVAL;
 
   *shared = (*battr)->shared;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 pthread_barrierattr_destroy (pthread_barrierattr_t * battr)
 {
-  if (unlikely (! pthread_barrierattr::is_good_object (battr)))
-    return EINVAL;
+  如果 (unlikely (! pthread_barrierattr::is_good_object (battr)))
+    返回 EINVAL;
 
   delete_and_clear (battr);
-  return 0;
+  返回 0;
 }
 
 /* Thread clock ID */
 
-int
+整数
 pthread_getcpuclockid (pthread_t thread, clockid_t *clk_id)
 {
-  if (!pthread::is_good_object (&thread))
-    return (ESRCH);
+  如果 (!pthread::is_good_object (&thread))
+    返回 (ESRCH);
   *clk_id = (clockid_t) THREADID_TO_CLOCKID (thread->getsequence_np ());
-  return 0;
+  返回 0;
 }
 
 }

@@ -27,26 +27,26 @@ details. */
 
 /* The prefix_len is the length of the path prefix including trailing "/"
    (or "/sem." for semaphores) as well as the trailing NUL. */
-static struct
+静态 结构体
 {
-  const char *prefix;
-  const size_t prefix_len;
-  const char *description;
+  常量 字符 *prefix;
+  常量 size_t prefix_len;
+  常量 字符 *description;
 } ipc_names[] = {
   { "/dev/shm", 10, "POSIX shared memory object" },
   { "/dev/mqueue", 13, "POSIX message queue" },
   { "/dev/shm", 14, "POSIX semaphore" }
 };
 
-enum ipc_type_t
+枚举 ipc_type_t
 {
   shmem,
   mqueue,
   semaphore
 };
 
-static bool
-check_path (char *res_name, ipc_type_t type, const char *name, size_t len)
+静态 布尔类型
+check_path (字符 *res_name, ipc_type_t type, 常量 字符 *name, size_t len)
 {
   /* Note that we require the existance of the appropriate /dev subdirectories
      for POSIX IPC object support, similar to Linux (which supports the
@@ -54,7 +54,7 @@ check_path (char *res_name, ipc_type_t type, const char *name, size_t len)
      these directory here, that's the task of the installer.  But we check
      for existance and give ample warning. */
   path_conv path (ipc_names[type].prefix, PC_SYM_NOFOLLOW);
-  if (path.error || !path.exists () || !path.isdir ())
+  如果 (path.error || !path.exists () || !path.isdir ())
     {
       small_printf (
 	"Warning: '%s' does not exists or is not a directory.\n\n"
@@ -64,103 +64,103 @@ check_path (char *res_name, ipc_type_t type, const char *name, size_t len)
 	ipc_names[type].prefix, ipc_names[type].description,
 	ipc_names[type].prefix, ipc_names[type].prefix);
       set_errno (EINVAL);
-      return false;
+      返回 假;
     }
   /* Apart from handling backslash like slash, the naming rules are identical
      to Linux, including the names and requirements for subdirectories, if
      the name contains further slashes. */
   /* Name must not be empty and has to start with a slash (or backslash) */
-  if (!name || !strchr ("/\\", name[0]))
+  如果 (!name || !strchr ("/\\", name[0]))
     {
       debug_printf ("Invalid %s name '%s'", ipc_names[type].description, name);
       set_errno (EINVAL);
-      return false;
+      返回 假;
     }
   /* Name must not consist of just a single slash (or backslash) */
-  if (!name[1])
+  如果 (!name[1])
     {
       debug_printf ("Invalid %s name '%s'", ipc_names[type].description, name);
       set_errno (ENOENT);
-      return false;
+      返回 假;
     }
   /* Name must not contain slashes after the leading one */
-  if (strpbrk (name + 1, "/\\"))
+  如果 (strpbrk (name + 1, "/\\"))
     {
       debug_printf ("Invalid %s name '%s'", ipc_names[type].description, name);
       set_errno (EACCES);
-      return false;
+      返回 假;
     }
   /* Length must be less than or equal to NAME_MAX, or NAME_MAX - 4 in
      case of semaphores, due to the leading "sem." prefix */
-  if (len > NAME_MAX - (type == semaphore ? strlen ("sem.") : 0))
+  如果 (len > NAME_MAX - (type == semaphore ? strlen ("sem.") : 0))
     {
       debug_printf ("%s name '%s' too long", ipc_names[type].description, name);
       set_errno (ENAMETOOLONG);
-      return false;
+      返回 假;
     }
   __small_sprintf (res_name, "%s/%s%s", ipc_names[type].prefix,
 					type == semaphore ? "sem." : "",
 					name + 1);
-  return true;
+  返回 真;
 }
 
-class ipc_flock
+类 ipc_flock
 {
-  struct flock fl;
+  结构体 flock fl;
 
-public:
-  ipc_flock () { memset (&fl, 0, sizeof fl); }
+公开:
+  ipc_flock () { memset (&fl, 0, 大小 fl); }
 
-  int lock (int fd, size_t size)
+  整数 lock (整数 fd, size_t size)
   {
     fl.l_type = F_WRLCK;
     fl.l_whence = SEEK_SET;
     fl.l_start = 0;
     fl.l_len = size;
-    return fcntl (fd, F_SETLKW, &fl);
+    返回 fcntl (fd, F_SETLKW, &fl);
   }
-  int unlock (int fd)
+  整数 unlock (整数 fd)
   {
-    if (!fl.l_len)
-      return 0;
+    如果 (!fl.l_len)
+      返回 0;
     fl.l_type = F_UNLCK;
-    return fcntl (fd, F_SETLKW, &fl);
+    返回 fcntl (fd, F_SETLKW, &fl);
   }
 };
 
 /* POSIX shared memory object implementation. */
 
-extern "C" int
-shm_open (const char *name, int oflag, mode_t mode)
+外部 "C" 整数
+shm_open (常量 字符 *name, 整数 oflag, mode_t mode)
 {
   size_t len = strlen (name);
-  char shmname[ipc_names[shmem].prefix_len + len];
+  字符 shmname[ipc_names[shmem].prefix_len + len];
 
-  if (!check_path (shmname, shmem, name, len))
-    return -1;
+  如果 (!check_path (shmname, shmem, name, len))
+    返回 -1;
 
   /* Check for valid flags. */
-  if (((oflag & O_ACCMODE) != O_RDONLY && (oflag & O_ACCMODE) != O_RDWR)
+  如果 (((oflag & O_ACCMODE) != O_RDONLY && (oflag & O_ACCMODE) != O_RDWR)
       || (oflag & ~(O_ACCMODE | O_CREAT | O_EXCL | O_TRUNC)))
     {
       debug_printf ("Invalid oflag 0%o", oflag);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  return open (shmname, oflag | O_CLOEXEC, mode & 0777);
+  返回 open (shmname, oflag | O_CLOEXEC, mode & 0777);
 }
 
-extern "C" int
-shm_unlink (const char *name)
+外部 "C" 整数
+shm_unlink (常量 字符 *name)
 {
   size_t len = strlen (name);
-  char shmname[ipc_names[shmem].prefix_len + len];
+  字符 shmname[ipc_names[shmem].prefix_len + len];
 
-  if (!check_path (shmname, shmem, name, len))
-    return -1;
+  如果 (!check_path (shmname, shmem, name, len))
+    返回 -1;
 
-  return unlink (shmname);
+  返回 unlink (shmname);
 }
 
 /* The POSIX message queue implementation is based on W. Richard STEVENS
@@ -170,189 +170,189 @@ shm_unlink (const char *name)
    files are created under /dev/mqueue.  mq_timedsend and mq_timedreceive
    are implemented additionally. */
 
-extern "C" mqd_t
-mq_open (const char *name, int oflag, ...)
+外部 "C" mqd_t
+mq_open (常量 字符 *name, 整数 oflag, ...)
 {
   va_list ap;
   mode_t mode = 0;
   fhandler_mqueue *fh = NULL;
-  struct mq_attr *attr = NULL;
+  结构体 mq_attr *attr = NULL;
 
   size_t len = strlen (name);
-  char mqname[ipc_names[mqueue].prefix_len + len];
+  字符 mqname[ipc_names[mqueue].prefix_len + len];
 
-  if (!check_path (mqname, mqueue, name, len))
-    return (mqd_t) -1;
+  如果 (!check_path (mqname, mqueue, name, len))
+    返回 (mqd_t) -1;
 
   __try
     {
-      if (oflag & O_CREAT)
+      如果 (oflag & O_CREAT)
 	{
 	  va_start (ap, oflag);		/* init ap to final named argument */
 	  mode = va_arg (ap, mode_t) & ~S_IXUSR;
-	  attr = va_arg (ap, struct mq_attr *);
+	  attr = va_arg (ap, 结构体 mq_attr *);
 	  va_end (ap);
 	}
 
       /* Create file descriptor for mqueue */
       cygheap_fdnew fd;
 
-      if (fd < 0)
+      如果 (fd < 0)
 	__leave;
       fh = (fhandler_mqueue *) build_fh_name (mqname,
 					      PC_OPEN | PC_POSIX
 					      | PC_SYM_NOFOLLOW | PC_NULLEMPTY,
 					      NULL);
-      if (!fh)
+      如果 (!fh)
 	__leave;
 
-      if (fh->mq_open (oflag, mode, attr))
+      如果 (fh->mq_open (oflag, mode, attr))
 	{
 	  fd = fh;
-	  return (mqd_t) fd;
+	  返回 (mqd_t) fd;
 	}
     }
   __except (EFAULT) {}
   __endtry
-  if (fh)
-    delete fh;
-  return (mqd_t) -1;
+  如果 (fh)
+    删除 fh;
+  返回 (mqd_t) -1;
 }
 
-extern "C" int
-mq_getattr (mqd_t mqd, struct mq_attr *mqstat)
+外部 "C" 整数
+mq_getattr (mqd_t mqd, 结构体 mq_attr *mqstat)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  cygheap_fdget fd ((int) mqd);
-  if (fd >= 0)
+  cygheap_fdget fd ((整数) mqd);
+  如果 (fd >= 0)
     {
       fhandler_mqueue *fh = fd->is_mqueue ();
-      if (!fh)
+      如果 (!fh)
         set_errno (EBADF);
-      else
+      否则
         ret = fh->mq_getattr (mqstat);
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-mq_setattr (mqd_t mqd, const struct mq_attr *mqstat, struct mq_attr *omqstat)
+外部 "C" 整数
+mq_setattr (mqd_t mqd, 常量 结构体 mq_attr *mqstat, 结构体 mq_attr *omqstat)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  cygheap_fdget fd ((int) mqd);
-  if (fd >= 0)
+  cygheap_fdget fd ((整数) mqd);
+  如果 (fd >= 0)
     {
       fhandler_mqueue *fh = fd->is_mqueue ();
-      if (!fh)
+      如果 (!fh)
         set_errno (EBADF);
-      else
+      否则
         ret = fh->mq_setattr (mqstat, omqstat);
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-mq_notify (mqd_t mqd, const struct sigevent *notification)
+外部 "C" 整数
+mq_notify (mqd_t mqd, 常量 结构体 sigevent *notification)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  cygheap_fdget fd ((int) mqd);
-  if (fd >= 0)
+  cygheap_fdget fd ((整数) mqd);
+  如果 (fd >= 0)
     {
       fhandler_mqueue *fh = fd->is_mqueue ();
-      if (!fh)
+      如果 (!fh)
         set_errno (EBADF);
-      else
+      否则
         ret = fh->mq_notify (notification);
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-mq_timedsend (mqd_t mqd, const char *ptr, size_t len, unsigned int prio,
-	      const struct timespec *abstime)
+外部 "C" 整数
+mq_timedsend (mqd_t mqd, 常量 字符 *ptr, size_t len, 无符号 整数 prio,
+	      常量 结构体 timespec *abstime)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  cygheap_fdget fd ((int) mqd);
-  if (fd >= 0)
+  cygheap_fdget fd ((整数) mqd);
+  如果 (fd >= 0)
     {
       fhandler_mqueue *fh = fd->is_mqueue ();
-      if (!fh)
+      如果 (!fh)
         set_errno (EBADF);
-      else
+      否则
         ret = fh->mq_timedsend (ptr, len, prio, abstime);
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-mq_send (mqd_t mqd, const char *ptr, size_t len, unsigned int prio)
+外部 "C" 整数
+mq_send (mqd_t mqd, 常量 字符 *ptr, size_t len, 无符号 整数 prio)
 {
-  return mq_timedsend (mqd, ptr, len, prio, NULL);
+  返回 mq_timedsend (mqd, ptr, len, prio, NULL);
 }
 
-extern "C" ssize_t
-mq_timedreceive (mqd_t mqd, char *ptr, size_t maxlen, unsigned int *priop,
-	     const struct timespec *abstime)
+外部 "C" ssize_t
+mq_timedreceive (mqd_t mqd, 字符 *ptr, size_t maxlen, 无符号 整数 *priop,
+	     常量 结构体 timespec *abstime)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  cygheap_fdget fd ((int) mqd);
-  if (fd >= 0)
+  cygheap_fdget fd ((整数) mqd);
+  如果 (fd >= 0)
     {
       fhandler_mqueue *fh = fd->is_mqueue ();
-      if (!fh)
+      如果 (!fh)
         set_errno (EBADF);
-      else
+      否则
         ret = fh->mq_timedrecv (ptr, maxlen, priop, abstime);
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" ssize_t
-mq_receive (mqd_t mqd, char *ptr, size_t maxlen, unsigned int *priop)
+外部 "C" ssize_t
+mq_receive (mqd_t mqd, 字符 *ptr, size_t maxlen, 无符号 整数 *priop)
 {
-  return mq_timedreceive (mqd, ptr, maxlen, priop, NULL);
+  返回 mq_timedreceive (mqd, ptr, maxlen, priop, NULL);
 }
 
-extern "C" int
+外部 "C" 整数
 mq_close (mqd_t mqd)
 {
   __try
     {
-      cygheap_fdget fd ((int) mqd, true);
-      if (fd < 0 || !fd->is_mqueue ())
+      cygheap_fdget fd ((整数) mqd, 真);
+      如果 (fd < 0 || !fd->is_mqueue ())
         {
           set_errno (EBADF);
           __leave;
         }
 
-      if (mq_notify (mqd, NULL))        /* unregister calling process */
+      如果 (mq_notify (mqd, NULL))        /* unregister calling process */
         __leave;
 
       fd->close ();
       fd.release ();
-      return 0;
+      返回 0;
     }
   __except (EBADF) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-mq_unlink (const char *name)
+外部 "C" 整数
+mq_unlink (常量 字符 *name)
 {
   size_t len = strlen (name);
-  char mqname[ipc_names[mqueue].prefix_len + len];
+  字符 mqname[ipc_names[mqueue].prefix_len + len];
 
-  if (!check_path (mqname, mqueue, name, len))
-    return -1;
-  if (unlink (mqname) == -1)
-    return -1;
-  return 0;
+  如果 (!check_path (mqname, mqueue, name, len))
+    返回 -1;
+  如果 (unlink (mqname) == -1)
+    返回 -1;
+  返回 0;
 }
 
 /* POSIX named semaphore implementation.  Loosely based on Richard W. STEPHENS
@@ -362,148 +362,148 @@ mq_unlink (const char *name)
 
 #define	 MAX_TRIES	10	/* for waiting for initialization */
 
-struct sem_finfo
+结构体 sem_finfo
 {
-  unsigned int       value;
-  unsigned long long hash;
+  无符号 整数       value;
+  无符号 长整型 长整型 hash;
   LUID               luid;
 };
 
-extern "C" sem_t *
-sem_open (const char *name, int oflag, ...)
+外部 "C" sem_t *
+sem_open (常量 字符 *name, 整数 oflag, ...)
 {
-  int i, fd = -1, created = 0;
+  整数 i, fd = -1, created = 0;
   va_list ap;
   mode_t mode = 0;
-  unsigned int value = 0;
-  struct stat statbuff;
+  无符号 整数 value = 0;
+  结构体 stat statbuff;
   sem_t *sem = SEM_FAILED;
   sem_finfo sf;
-  bool wasopen = false;
+  布尔类型 wasopen = 假;
   ipc_flock file;
 
   size_t len = strlen (name);
-  char semname[ipc_names[semaphore].prefix_len + len];
+  字符 semname[ipc_names[semaphore].prefix_len + len];
 
-  if (!check_path (semname, semaphore, name, len))
-    return SEM_FAILED;
+  如果 (!check_path (semname, semaphore, name, len))
+    返回 SEM_FAILED;
 
   __try
     {
       oflag &= (O_CREAT | O_EXCL);
 
     again:
-      if (oflag & O_CREAT)
+      如果 (oflag & O_CREAT)
 	{
 	  va_start (ap, oflag);		/* init ap to final named argument */
 	  mode = va_arg (ap, mode_t) & ~S_IXUSR;
-	  value = va_arg (ap, unsigned int);
+	  value = va_arg (ap, 无符号 整数);
 	  va_end (ap);
 
 	  /* Open and specify O_EXCL and user-execute */
 	  fd = open (semname, oflag | O_EXCL | O_RDWR | O_CLOEXEC,
 		     mode | S_IXUSR);
-	  if (fd < 0)
+	  如果 (fd < 0)
 	    {
-	      if (errno == EEXIST && (oflag & O_EXCL) == 0)
-		goto exists;		/* already exists, OK */
-	      return SEM_FAILED;
+	      如果 (errno == EEXIST && (oflag & O_EXCL) == 0)
+		跳转 exists;		/* already exists, OK */
+	      返回 SEM_FAILED;
 	    }
 	  created = 1;
 	  /* First one to create the file initializes it. */
 	  NtAllocateLocallyUniqueId (&sf.luid);
 	  sf.value = value;
 	  sf.hash = hash_path_name (0, semname);
-	  if (write (fd, &sf, sizeof sf) != sizeof sf)
+	  如果 (write (fd, &sf, 大小 sf) != 大小 sf)
 	    __leave;
 	  sem = semaphore::open (sf.hash, sf.luid, fd, oflag, mode, value,
 				 wasopen);
-	  if (sem == SEM_FAILED)
+	  如果 (sem == SEM_FAILED)
 	    __leave;
 	  /* Initialization complete, turn off user-execute bit */
-	  if (fchmod (fd, mode) == -1)
+	  如果 (fchmod (fd, mode) == -1)
 	    __leave;
 	  /* Don't close (fd); */
-	  return sem;
+	  返回 sem;
 	}
 
     exists:
       /* Open the file and fetch the semaphore name. */
-      if ((fd = open (semname, O_RDWR | O_CLOEXEC)) < 0)
+      如果 ((fd = open (semname, O_RDWR | O_CLOEXEC)) < 0)
 	{
-	  if (errno == ENOENT && (oflag & O_CREAT))
-	    goto again;
+	  如果 (errno == ENOENT && (oflag & O_CREAT))
+	    跳转 again;
 	  __leave;
 	}
       /* Make certain initialization is complete */
-      for (i = 0; i < MAX_TRIES; i++)
+      循环 (i = 0; i < MAX_TRIES; i++)
 	{
-	  if (stat (semname, &statbuff) == -1)
+	  如果 (stat (semname, &statbuff) == -1)
 	    {
-	      if (errno == ENOENT && (oflag & O_CREAT))
+	      如果 (errno == ENOENT && (oflag & O_CREAT))
 		{
 		  close (fd);
 		  fd = -1;
-		  goto again;
+		  跳转 again;
 		}
 	      __leave;
 	    }
-	  if ((statbuff.st_mode & S_IXUSR) == 0)
-	    break;
+	  如果 ((statbuff.st_mode & S_IXUSR) == 0)
+	    中断;
 	  sleep (1);
 	}
-      if (i == MAX_TRIES)
+      如果 (i == MAX_TRIES)
 	{
 	  set_errno (ETIMEDOUT);
 	  __leave;
 	}
-      if (file.lock (fd, sizeof sf))
+      如果 (file.lock (fd, 大小 sf))
 	__leave;
-      if (read (fd, &sf, sizeof sf) != sizeof sf)
+      如果 (read (fd, &sf, 大小 sf) != 大小 sf)
 	__leave;
       sem = semaphore::open (sf.hash, sf.luid, fd, oflag, mode, sf.value,
 			     wasopen);
       file.unlock (fd);
-      if (sem == SEM_FAILED)
+      如果 (sem == SEM_FAILED)
 	__leave;
       /* If wasopen is set, the semaphore was already opened and we already have
 	 an open file descriptor pointing to the file.  This means, we have to
 	 close the file descriptor created in this call.  It won't be stored
 	 anywhere anyway. */
-      if (wasopen)
+      如果 (wasopen)
 	close (fd);
-      return sem;
+      返回 sem;
     }
   __except (EFAULT) {}
   __endtry
   /* Don't let following function calls change errno */
   save_errno save;
 
-  if (fd >= 0)
+  如果 (fd >= 0)
     file.unlock (fd);
-  if (created)
+  如果 (created)
     unlink (semname);
-  if (sem != SEM_FAILED)
+  如果 (sem != SEM_FAILED)
     semaphore::close (sem);
-  if (fd >= 0)
+  如果 (fd >= 0)
     close (fd);
-  return SEM_FAILED;
+  返回 SEM_FAILED;
 }
 
-extern "C" off_t lseek (int, off_t, int);
+外部 "C" off_t lseek (整数, off_t, 整数);
 
-int
-_sem_close (sem_t *sem, bool do_close)
+整数
+_sem_close (sem_t *sem, 布尔类型 do_close)
 {
   sem_finfo sf;
-  int fd, ret = -1;
+  整数 fd, ret = -1;
   ipc_flock file;
 
-  if (semaphore::getinternal (sem, &fd, &sf.hash, &sf.luid, &sf.value) == -1)
-    return -1;
-  if (!file.lock (fd, sizeof sf)
+  如果 (semaphore::getinternal (sem, &fd, &sf.hash, &sf.luid, &sf.value) == -1)
+    返回 -1;
+  如果 (!file.lock (fd, 大小 sf)
       && lseek (fd, 0LL, SEEK_SET) != (off_t) -1
-      && write (fd, &sf, sizeof sf) == sizeof sf)
+      && write (fd, &sf, 大小 sf) == 大小 sf)
     ret = do_close ? semaphore::close (sem) : 0;
 
   /* Don't let following function calls change errno */
@@ -511,72 +511,72 @@ _sem_close (sem_t *sem, bool do_close)
   file.unlock (fd);
   close (fd);
 
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
+外部 "C" 整数
 sem_close (sem_t *sem)
 {
-  return _sem_close (sem, true);
+  返回 _sem_close (sem, 真);
 }
 
-extern "C" int
-sem_unlink (const char *name)
+外部 "C" 整数
+sem_unlink (常量 字符 *name)
 {
   size_t len = strlen (name);
-  char semname[ipc_names[semaphore].prefix_len + len];
+  字符 semname[ipc_names[semaphore].prefix_len + len];
 
-  if (!check_path (semname, semaphore, name, len))
-    return -1;
-  if (unlink (semname) == -1)
-    return -1;
-  return 0;
+  如果 (!check_path (semname, semaphore, name, len))
+    返回 -1;
+  如果 (unlink (semname) == -1)
+    返回 -1;
+  返回 0;
 }
 
-extern "C" int
-sem_init (sem_t * sem, int pshared, unsigned int value)
+外部 "C" 整数
+sem_init (sem_t * sem, 整数 pshared, 无符号 整数 value)
 {
-  return semaphore::init (sem, pshared, value);
+  返回 semaphore::init (sem, pshared, value);
 }
 
-extern "C" int
+外部 "C" 整数
 sem_destroy (sem_t * sem)
 {
-  return semaphore::destroy (sem);
+  返回 semaphore::destroy (sem);
 }
 
-extern "C" int
+外部 "C" 整数
 sem_wait (sem_t * sem)
 {
-  return semaphore::wait (sem);
+  返回 semaphore::wait (sem);
 }
 
-extern "C" int
+外部 "C" 整数
 sem_trywait (sem_t * sem)
 {
-  return semaphore::trywait (sem);
+  返回 semaphore::trywait (sem);
 }
 
-extern "C" int
-sem_clockwait (sem_t * sem, clockid_t clock_id, const struct timespec *abstime)
+外部 "C" 整数
+sem_clockwait (sem_t * sem, clockid_t clock_id, 常量 结构体 timespec *abstime)
 {
-  return semaphore::clockwait (sem, clock_id, abstime);
+  返回 semaphore::clockwait (sem, clock_id, abstime);
 }
 
-extern "C" int
-sem_timedwait (sem_t * sem, const struct timespec *abstime)
+外部 "C" 整数
+sem_timedwait (sem_t * sem, 常量 结构体 timespec *abstime)
 {
-  return semaphore::clockwait (sem, CLOCK_REALTIME, abstime);
+  返回 semaphore::clockwait (sem, CLOCK_REALTIME, abstime);
 }
 
-extern "C" int
+外部 "C" 整数
 sem_post (sem_t *sem)
 {
-  return semaphore::post (sem);
+  返回 semaphore::post (sem);
 }
 
-extern "C" int
-sem_getvalue (sem_t * sem, int *sval)
+外部 "C" 整数
+sem_getvalue (sem_t * sem, 整数 *sval)
 {
-  return semaphore::getvalue (sem, sval);
+  返回 semaphore::getvalue (sem, sval);
 }

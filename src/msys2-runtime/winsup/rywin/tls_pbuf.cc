@@ -10,47 +10,47 @@ details. */
 
 #define tls_pbuf	_my_tls.locals.pathbufs
 
-void
+空
 tls_pathbuf::create ()
 {
   tls_heap = HeapCreate (HEAP_NO_SERIALIZE | HEAP_GENERATE_EXCEPTIONS,
-			 NT_MAX_PATH * sizeof (WCHAR) * 10,	/* 640K */
+			 NT_MAX_PATH * 大小 (WCHAR) * 10,	/* 640K */
 			 NT_MAX_PATH * TP_NUM_C_BUFS		/* 4.6M */
-			 + NT_MAX_PATH * TP_NUM_W_BUFS * sizeof (WCHAR));
+			 + NT_MAX_PATH * TP_NUM_W_BUFS * 大小 (WCHAR));
 }
 
-void
+空
 tls_pathbuf::destroy ()
 {
-  if (tls_heap)
+  如果 (tls_heap)
     HeapDestroy (tls_heap);
 }
 
-char *
+字符 *
 tmp_pathbuf::c_get ()
 {
-  if (!tls_pbuf.tls_heap)
+  如果 (!tls_pbuf.tls_heap)
     tls_pbuf.create ();
-  if (tls_pbuf.c_cnt >= TP_NUM_C_BUFS)
+  如果 (tls_pbuf.c_cnt >= TP_NUM_C_BUFS)
     api_fatal ("Internal error: TP_NUM_C_BUFS too small: %u", TP_NUM_C_BUFS);
-  if (!tls_pbuf.c_buf[tls_pbuf.c_cnt]
+  如果 (!tls_pbuf.c_buf[tls_pbuf.c_cnt]
       && !(tls_pbuf.c_buf[tls_pbuf.c_cnt]
-	   = (char *) HeapAlloc (tls_pbuf.tls_heap, 0, NT_MAX_PATH)))
+	   = (字符 *) HeapAlloc (tls_pbuf.tls_heap, 0, NT_MAX_PATH)))
     api_fatal ("Internal error: Out of memory for new path buf.");
-  return tls_pbuf.c_buf[tls_pbuf.c_cnt++];
+  返回 tls_pbuf.c_buf[tls_pbuf.c_cnt++];
 }
 
 PWCHAR
 tmp_pathbuf::w_get ()
 {
-  if (!tls_pbuf.tls_heap)
+  如果 (!tls_pbuf.tls_heap)
     tls_pbuf.create ();
-  if (tls_pbuf.w_cnt >= TP_NUM_W_BUFS)
+  如果 (tls_pbuf.w_cnt >= TP_NUM_W_BUFS)
     api_fatal ("Internal error: TP_NUM_W_BUFS too small: %u.", TP_NUM_W_BUFS);
-  if (!tls_pbuf.w_buf[tls_pbuf.w_cnt]
+  如果 (!tls_pbuf.w_buf[tls_pbuf.w_cnt]
       && !(tls_pbuf.w_buf[tls_pbuf.w_cnt]
 	   = (PWCHAR) HeapAlloc (tls_pbuf.tls_heap, 0,
-				 NT_MAX_PATH * sizeof (WCHAR))))
+				 NT_MAX_PATH * 大小 (WCHAR))))
     api_fatal ("Internal error: Out of memory for new wide path buf.");
-  return tls_pbuf.w_buf[tls_pbuf.w_cnt++];
+  返回 tls_pbuf.w_buf[tls_pbuf.w_cnt++];
 }

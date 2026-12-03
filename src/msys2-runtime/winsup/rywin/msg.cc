@@ -18,10 +18,10 @@ details. */
  * client_request_msg Constructors
  */
 
-client_request_msg::client_request_msg (int msqid,
-					int cmd,
-					struct msqid_ds *buf)
-  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, sizeof (_parameters))
+client_request_msg::client_request_msg (整数 msqid,
+					整数 cmd,
+					结构体 msqid_ds *buf)
+  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, 大小 (_parameters))
 {
   _parameters.in.msgop = MSGOP_msgctl;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -30,12 +30,12 @@ client_request_msg::client_request_msg (int msqid,
    _parameters.in.ctlargs.cmd = cmd;
    _parameters.in.ctlargs.buf = buf;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
 client_request_msg::client_request_msg (key_t key,
-					int msgflg)
-  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, sizeof (_parameters))
+					整数 msgflg)
+  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, 大小 (_parameters))
 {
   _parameters.in.msgop = MSGOP_msgget;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -43,15 +43,15 @@ client_request_msg::client_request_msg (key_t key,
   _parameters.in.getargs.key = key;
   _parameters.in.getargs.msgflg = msgflg;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
-client_request_msg::client_request_msg (int msqid,
-					void *msgp,
+client_request_msg::client_request_msg (整数 msqid,
+					空 *msgp,
 					size_t msgsz,
-					long msgtyp,
-					int msgflg)
-  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, sizeof (_parameters))
+					长整型 msgtyp,
+					整数 msgflg)
+  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, 大小 (_parameters))
 {
   _parameters.in.msgop = MSGOP_msgrcv;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -62,14 +62,14 @@ client_request_msg::client_request_msg (int msqid,
   _parameters.in.rcvargs.msgtyp = msgtyp;
   _parameters.in.rcvargs.msgflg = msgflg;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
-client_request_msg::client_request_msg (int msqid,
-					const void *msgp,
+client_request_msg::client_request_msg (整数 msqid,
+					常量 空 *msgp,
 					size_t msgsz,
-					int msgflg)
-  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, sizeof (_parameters))
+					整数 msgflg)
+  : client_request (CYGSERVER_REQUEST_MSG, &_parameters, 大小 (_parameters))
 {
   _parameters.in.msgop = MSGOP_msgsnd;
   ipc_set_proc_info (_parameters.in.ipcblk);
@@ -79,66 +79,66 @@ client_request_msg::client_request_msg (int msqid,
   _parameters.in.sndargs.msgsz = msgsz;
   _parameters.in.sndargs.msgflg = msgflg;
 
-  msglen (sizeof (_parameters.in));
+  msglen (大小 (_parameters.in));
 }
 
 /*
  * XSI message queue API.  These are exported by the DLL.
  */
 
-extern "C" int
-msgctl (int msqid, int cmd, struct msqid_ds *buf)
+外部 "C" 整数
+msgctl (整数 msqid, 整数 cmd, 结构体 msqid_ds *buf)
 {
   syscall_printf ("msgctl (msqid = %d, cmd = %y, buf = %p)", msqid, cmd, buf);
   __try
     {
-      switch (cmd)
+      开关 (cmd)
 	{
-	  case IPC_STAT:
-	    break;
-	  case IPC_SET:
-	    break;
-	  case IPC_RMID:
-	    break;
-	  case IPC_INFO:
-	    break;
-	  case MSG_INFO:
-	    break;
-	  default:
+	  情况 IPC_STAT:
+	    中断;
+	  情况 IPC_SET:
+	    中断;
+	  情况 IPC_RMID:
+	    中断;
+	  情况 IPC_INFO:
+	    中断;
+	  情况 MSG_INFO:
+	    中断;
+	  默认:
 	    syscall_printf ("-1 [%d] = msgctl ()", EINVAL);
 	    set_errno (EINVAL);
 	    __leave;
 	}
       client_request_msg request (msqid, cmd, buf);
-      if (request.make_request () == -1 || request.retval () == -1)
+      如果 (request.make_request () == -1 || request.retval () == -1)
 	{
 	  syscall_printf ("-1 [%d] = msgctl ()", request.error_code ());
 	  set_errno (request.error_code ());
 	  __leave;
 	}
-      return request.retval ();
+      返回 request.retval ();
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-msgget (key_t key, int msgflg)
+外部 "C" 整数
+msgget (key_t key, 整数 msgflg)
 {
   syscall_printf ("msgget (key = %U, msgflg = %y)", key, msgflg);
   client_request_msg request (key, msgflg);
-  if (request.make_request () == -1 || request.retval () == -1)
+  如果 (request.make_request () == -1 || request.retval () == -1)
     {
       syscall_printf ("-1 [%d] = msgget ()", request.error_code ());
       set_errno (request.error_code ());
-      return -1;
+      返回 -1;
     }
-  return request.retval ();
+  返回 request.retval ();
 }
 
-extern "C" ssize_t
-msgrcv (int msqid, void *msgp, size_t msgsz, long msgtyp, int msgflg)
+外部 "C" ssize_t
+msgrcv (整数 msqid, 空 *msgp, size_t msgsz, 长整型 msgtyp, 整数 msgflg)
 {
   syscall_printf ("msgrcv (msqid = %d, msgp = %p, msgsz = %ld, "
 		  "msgtyp = %d, msgflg = %y)",
@@ -146,36 +146,36 @@ msgrcv (int msqid, void *msgp, size_t msgsz, long msgtyp, int msgflg)
   __try
     {
       client_request_msg request (msqid, msgp, msgsz, msgtyp, msgflg);
-      if (request.make_request () == -1 || request.rcvval () == -1)
+      如果 (request.make_request () == -1 || request.rcvval () == -1)
 	{
 	  syscall_printf ("-1 [%d] = msgrcv ()", request.error_code ());
 	  set_errno (request.error_code ());
 	  __leave;
 	}
-      return request.rcvval ();
+      返回 request.rcvval ();
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-msgsnd (int msqid, const void *msgp, size_t msgsz, int msgflg)
+外部 "C" 整数
+msgsnd (整数 msqid, 常量 空 *msgp, size_t msgsz, 整数 msgflg)
 {
   syscall_printf ("msgsnd (msqid = %d, msgp = %p, msgsz = %ld, msgflg = %y)",
 		  msqid, msgp, msgsz, msgflg);
   __try
     {
       client_request_msg request (msqid, msgp, msgsz, msgflg);
-      if (request.make_request () == -1 || request.retval () == -1)
+      如果 (request.make_request () == -1 || request.retval () == -1)
 	{
 	  syscall_printf ("-1 [%d] = msgsnd ()", request.error_code ());
 	  set_errno (request.error_code ());
 	  __leave;
 	}
-      return request.retval ();
+      返回 request.retval ();
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }

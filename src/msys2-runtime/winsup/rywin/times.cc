@@ -25,30 +25,30 @@ details. */
 #include "cygtls.h"
 #include "ntdll.h"
 
-static inline void __attribute__ ((always_inline))
+静态 内联 空 属性 ((always_inline))
 get_system_time (PLARGE_INTEGER systime)
 {
   GetSystemTimePreciseAsFileTime ((LPFILETIME) systime);
 }
 
 /* Cygwin internal */
-static uint64_t
-__to_clock_t (PLARGE_INTEGER src, int flag)
+静态 uint64_t
+__to_clock_t (PLARGE_INTEGER src, 整数 flag)
 {
   uint64_t total = src->QuadPart;
   /* Convert into clock ticks - the total is in 10ths of a usec.  */
-  if (flag)
+  如果 (flag)
     total -= FACTOR;
 
   total /= NS100PERSEC / CLOCKS_PER_SEC;
-  return total;
+  返回 total;
 }
 
 /* times: POSIX 4.5.2.1 */
-extern "C" clock_t
-times (struct tms *buf)
+外部 "C" clock_t
+times (结构体 tms *buf)
 {
-  static SYSTEM_TIMEOFDAY_INFORMATION stodi;
+  静态 SYSTEM_TIMEOFDAY_INFORMATION stodi;
   KERNEL_USER_TIMES kut;
   LARGE_INTEGER ticks;
   clock_t tc = (clock_t) -1;
@@ -56,12 +56,12 @@ times (struct tms *buf)
   __try
     {
       /* Fetch boot time if we haven't already. */
-      if (!stodi.BootTime.QuadPart)
+      如果 (!stodi.BootTime.QuadPart)
 	NtQuerySystemInformation (SystemTimeOfDayInformation,
-				  &stodi, sizeof stodi, NULL);
+				  &stodi, 大小 stodi, NULL);
 
       NtQueryInformationProcess (NtCurrentProcess (), ProcessTimes,
-				 &kut, sizeof kut, NULL);
+				 &kut, 大小 kut, NULL);
       get_system_time (&ticks);
 
       /* uptime */
@@ -71,7 +71,7 @@ times (struct tms *buf)
 
       /* Linux allows a NULL buf and just returns tc in that case, so
 	 mimic that */
-      if (buf)
+      如果 (buf)
 	{
 	  buf->tms_stime = __to_clock_t (&kut.KernelTime, 0);
 	  buf->tms_utime = __to_clock_t (&kut.UserTime, 0);
@@ -87,23 +87,23 @@ times (struct tms *buf)
     }
   __endtry
   syscall_printf ("%D = times(%p)", tc, buf);
-  return tc;
+  返回 tc;
 }
 
 /* settimeofday: BSD */
-extern "C" int
-settimeofday (const struct timeval *tv, const struct timezone *tz)
+外部 "C" 整数
+settimeofday (常量 结构体 timeval *tv, 常量 结构体 timezone *tz)
 {
   SYSTEMTIME st;
-  struct tm *ptm;
-  int res = -1;
+  结构体 tm *ptm;
+  整数 res = -1;
 
   __try
     {
-      if (tv->tv_usec < 0 || tv->tv_usec >= USPERSEC)
+      如果 (tv->tv_usec < 0 || tv->tv_usec >= USPERSEC)
 	{
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
 
       ptm = gmtime (&tv->tv_sec);
@@ -117,7 +117,7 @@ settimeofday (const struct timeval *tv, const struct timezone *tz)
       st.wMilliseconds = tv->tv_usec / (USPERSEC / MSPERSEC);
 
       res = -!SetSystemTime (&st);
-      if (res)
+      如果 (res)
 	set_errno (EPERM);
     }
   __except (EFAULT)
@@ -126,31 +126,31 @@ settimeofday (const struct timeval *tv, const struct timezone *tz)
     }
   __endtry
   syscall_printf ("%R = settimeofday(%p, %p)", res, tv, tz);
-  return res;
+  返回 res;
 }
 
 /* stime: SVr4 */
-extern "C" int
-stime (const time_t *t)
+外部 "C" 整数
+stime (常量 time_t *t)
 {
-  struct timeval tv = { *t, 0 };
-  return settimeofday(&tv, NULL);
+  结构体 timeval tv = { *t, 0 };
+  返回 settimeofday(&tv, NULL);
 }
 
 /* timezone: standards? */
-extern "C" char *
-timezone (void)
+外部 "C" 字符 *
+timezone (空)
 {
-  char *b = _my_tls.locals.timezone_buf;
+  字符 *b = _my_tls.locals.timezone_buf;
 
   tzset ();
-  __small_sprintf (b,"GMT%+d:%02d", (int) (-_timezone / 3600), (int) (abs (_timezone / 60) % 60));
-  return b;
+  __small_sprintf (b,"GMT%+d:%02d", (整数) (-_timezone / 3600), (整数) (abs (_timezone / 60) % 60));
+  返回 b;
 }
 
 /* Cygwin internal */
-void
-totimeval (struct timeval *dst, PLARGE_INTEGER src, int sub, int flag)
+空
+totimeval (结构体 timeval *dst, PLARGE_INTEGER src, 整数 sub, 整数 flag)
 {
   int64_t x = __to_clock_t (src, flag);
 
@@ -162,101 +162,101 @@ totimeval (struct timeval *dst, PLARGE_INTEGER src, int sub, int flag)
 }
 
 /* FIXME: Make thread safe */
-extern "C" int
-gettimeofday (struct timeval *__restrict tv, void *__restrict tzvp)
+外部 "C" 整数
+gettimeofday (结构体 timeval *__restrict tv, 空 *__restrict tzvp)
 {
-  struct timezone *tz = (struct timezone *) tzvp;
-  static bool tzflag;
+  结构体 timezone *tz = (结构体 timezone *) tzvp;
+  静态 布尔类型 tzflag;
   LONGLONG now = get_clock (CLOCK_REALTIME)->usecs ();
 
-  if (tv)
+  如果 (tv)
     {
       tv->tv_sec = now / USPERSEC;
       tv->tv_usec = now % USPERSEC;
     }
 
-  if (tz)
+  如果 (tz)
     {
-      if (!tzflag)
+      如果 (!tzflag)
 	{
 	  tzset ();
-	  tzflag = true;
+	  tzflag = 真;
 	}
       tz->tz_minuteswest = _timezone / 60;
       tz->tz_dsttime = _daylight;
     }
 
-  return 0;
+  返回 0;
 }
 
 /* Cygwin internal */
-void
-timespec_to_filetime (const struct timespec *time_in, PLARGE_INTEGER out)
+空
+timespec_to_filetime (常量 结构体 timespec *time_in, PLARGE_INTEGER out)
 {
-  if (time_in->tv_nsec == UTIME_OMIT)
+  如果 (time_in->tv_nsec == UTIME_OMIT)
     out->QuadPart = 0;
-  else
+  否则
     out->QuadPart = time_in->tv_sec * NS100PERSEC
 		    + time_in->tv_nsec / (NSPERSEC/NS100PERSEC) + FACTOR;
 }
 
 /* Cygwin internal */
-void
-timeval_to_filetime (const struct timeval *time_in, PLARGE_INTEGER out)
+空
+timeval_to_filetime (常量 结构体 timeval *time_in, PLARGE_INTEGER out)
 {
   out->QuadPart = time_in->tv_sec * NS100PERSEC
 		  + time_in->tv_usec * (NS100PERSEC/USPERSEC) + FACTOR;
 }
 
 /* Cygwin internal */
-bool
-timeval_to_ms (const struct timeval *time_in, DWORD &ms)
+布尔类型
+timeval_to_ms (常量 结构体 timeval *time_in, DWORD &ms)
 {
-  if (time_in->tv_sec < 0 || time_in->tv_usec < 0
+  如果 (time_in->tv_sec < 0 || time_in->tv_usec < 0
       || time_in->tv_usec >= USPERSEC)
-    return false;
-  if ((time_in->tv_sec == 0 && time_in->tv_usec == 0)
+    返回 假;
+  如果 ((time_in->tv_sec == 0 && time_in->tv_usec == 0)
       || time_in->tv_sec >= (time_t) (INFINITE / MSPERSEC))
     ms = INFINITE;
-  else
+  否则
     ms = time_in->tv_sec * MSPERSEC
 	 + (time_in->tv_usec + (USPERSEC / MSPERSEC) - 1)
 	   / (USPERSEC / MSPERSEC);
-  return true;
+  返回 真;
 }
 
 /* Cygwin internal */
-static timeval
+静态 timeval
 time_t_to_timeval (time_t in)
 {
   timeval res;
   res.tv_sec = in;
   res.tv_usec = 0;
-  return res;
+  返回 res;
 }
 
 /* Cygwin internal */
-static const struct timespec *
-timeval_to_timespec (const struct timeval *tvp, struct timespec *tmp)
+静态 常量 结构体 timespec *
+timeval_to_timespec (常量 结构体 timeval *tvp, 结构体 timespec *tmp)
 {
-  if (!tvp)
-    return NULL;
+  如果 (!tvp)
+    返回 NULL;
 
   tmp[0].tv_sec = tvp[0].tv_sec;
   tmp[0].tv_nsec = tvp[0].tv_usec * (NSPERSEC/USPERSEC);
-  if (tmp[0].tv_nsec < 0)
+  如果 (tmp[0].tv_nsec < 0)
     tmp[0].tv_nsec = 0;
-  else if (tmp[0].tv_nsec >= NSPERSEC)
+  否则 如果 (tmp[0].tv_nsec >= NSPERSEC)
     tmp[0].tv_nsec = NSPERSEC - 1;
 
   tmp[1].tv_sec = tvp[1].tv_sec;
   tmp[1].tv_nsec = tvp[1].tv_usec * (NSPERSEC/USPERSEC);
-  if (tmp[1].tv_nsec < 0)
+  如果 (tmp[1].tv_nsec < 0)
     tmp[1].tv_nsec = 0;
-  else if (tmp[1].tv_nsec >= NSPERSEC)
+  否则 如果 (tmp[1].tv_nsec >= NSPERSEC)
     tmp[1].tv_nsec = NSPERSEC - 1;
 
-  return tmp;
+  返回 tmp;
 }
 
 /* Cygwin internal */
@@ -271,17 +271,17 @@ to_time_t (PLARGE_INTEGER ptr)
   int64_t x = ptr->QuadPart;
 
   /* pass "no time" as epoch */
-  if (x == 0)
-    return 0;
+  如果 (x == 0)
+    返回 0;
 
   x -= FACTOR;			/* number of 100ns between 1601 and 1970 */
   x /= NS100PERSEC;		/* number of 100ns in a second */
-  return x;
+  返回 x;
 }
 
 /* Cygwin internal */
 /* Convert a Win32 time to "UNIX" timestruc_t format. */
-void
+空
 to_timestruc_t (PLARGE_INTEGER ptr, timestruc_t *out)
 {
   /* A file time is the number of 100ns since jan 1 1601
@@ -291,11 +291,11 @@ to_timestruc_t (PLARGE_INTEGER ptr, timestruc_t *out)
   int64_t x = ptr->QuadPart;
 
   /* pass "no time" as epoch */
-  if (x == 0)
+  如果 (x == 0)
     {
       out->tv_sec = 0;
       out->tv_nsec = 0;
-      return;
+      返回;
     }
 
   x -= FACTOR;			/* number of 100ns between 1601 and 1970 */
@@ -305,7 +305,7 @@ to_timestruc_t (PLARGE_INTEGER ptr, timestruc_t *out)
 
 /* Cygwin internal */
 /* Get the current time as a "UNIX" timestruc_t format. */
-void
+空
 time_as_timestruc_t (timestruc_t * out)
 {
   LARGE_INTEGER systime;
@@ -316,7 +316,7 @@ time_as_timestruc_t (timestruc_t * out)
 
 /* time: POSIX 4.5.1.1, C 4.12.2.4 */
 /* Return number of seconds since 00:00 UTC on jan 1, 1970 */
-extern "C" time_t
+外部 "C" time_t
 time (time_t * ptr)
 {
   time_t res;
@@ -324,44 +324,44 @@ time (time_t * ptr)
 
   get_system_time (&systime);
   res = to_time_t (&systime);
-  if (ptr)
+  如果 (ptr)
     *ptr = res;
 
   syscall_printf ("%d = time(%p)", res, ptr);
 
-  return res;
+  返回 res;
 }
 
-int
-utimens_worker (path_conv &win32, const struct timespec *tvp)
+整数
+utimens_worker (path_conv &win32, 常量 结构体 timespec *tvp)
 {
-  int res = -1;
+  整数 res = -1;
 
-  if (win32.error)
+  如果 (win32.error)
     set_errno (win32.error);
-  else
+  否则
     {
       fhandler_base *fh = NULL;
-      bool fromfd = false;
+      布尔类型 fromfd = 假;
 
-      cygheap_fdenum cfd (true);
-      while (cfd.next () >= 0)
-	if (cfd->get_access () & (FILE_WRITE_ATTRIBUTES | GENERIC_WRITE)
+      cygheap_fdenum cfd (真);
+      当 (cfd.next () >= 0)
+	如果 (cfd->get_access () & (FILE_WRITE_ATTRIBUTES | GENERIC_WRITE)
 	    && RtlEqualUnicodeString (cfd->pc.get_nt_native_path (),
 				      win32.get_nt_native_path (),
 				      cfd->pc.objcaseinsensitive ()))
 	  {
 	    fh = cfd;
-	    fromfd = true;
-	    break;
+	    fromfd = 真;
+	    中断;
 	  }
 
-      if (!fh)
+      如果 (!fh)
 	{
-	  if (!(fh = build_fh_pc (win32)))
-	    goto error;
+	  如果 (!(fh = build_fh_pc (win32)))
+	    跳转 error;
 
-	  if (fh->error ())
+	  如果 (fh->error ())
 	    {
 	      debug_printf ("got %d error from build_fh_pc", fh->error ());
 	      set_errno (fh->error ());
@@ -370,130 +370,130 @@ utimens_worker (path_conv &win32, const struct timespec *tvp)
 
       res = fh->utimens (tvp);
 
-      if (!fromfd)
-	delete fh;
+      如果 (!fromfd)
+	删除 fh;
     }
 
 error:
   syscall_printf ("%R = utimes(%S, %p)", res, win32.get_nt_native_path (), tvp);
-  return res;
+  返回 res;
 }
 
 /* utimes: POSIX/SUSv3 */
-extern "C" int
-utimes (const char *path, const struct timeval tvp[2])
+外部 "C" 整数
+utimes (常量 字符 *path, 常量 结构体 timeval tvp[2])
 {
   path_conv win32 (path, PC_POSIX | PC_SYM_FOLLOW, stat_suffixes);
-  struct timespec tmp[2];
-  return utimens_worker (win32, timeval_to_timespec (tvp, tmp));
+  结构体 timespec tmp[2];
+  返回 utimens_worker (win32, timeval_to_timespec (tvp, tmp));
 }
 
 /* BSD */
-extern "C" int
-lutimes (const char *path, const struct timeval tvp[2])
+外部 "C" 整数
+lutimes (常量 字符 *path, 常量 结构体 timeval tvp[2])
 {
   path_conv win32 (path, PC_POSIX | PC_SYM_NOFOLLOW, stat_suffixes);
-  struct timespec tmp[2];
-  return utimens_worker (win32, timeval_to_timespec (tvp, tmp));
+  结构体 timespec tmp[2];
+  返回 utimens_worker (win32, timeval_to_timespec (tvp, tmp));
 }
 
 /* futimens: POSIX/SUSv4 */
-extern "C" int
-futimens (int fd, const struct timespec tvp[2])
+外部 "C" 整数
+futimens (整数 fd, 常量 结构体 timespec tvp[2])
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_access () & (FILE_WRITE_ATTRIBUTES | GENERIC_WRITE))
+  否则 如果 (cfd->get_access () & (FILE_WRITE_ATTRIBUTES | GENERIC_WRITE))
     res = cfd->utimens (tvp);
-  else
+  否则
     res = utimens_worker (cfd->pc, tvp);
   syscall_printf ("%d = futimens(%d, %p)", res, fd, tvp);
-  return res;
+  返回 res;
 }
 
 /* BSD */
-extern "C" int
-futimes (int fd, const struct timeval tvp[2])
+外部 "C" 整数
+futimes (整数 fd, 常量 结构体 timeval tvp[2])
 {
-  struct timespec tmp[2];
-  return futimens (fd,  timeval_to_timespec (tvp, tmp));
+  结构体 timespec tmp[2];
+  返回 futimens (fd,  timeval_to_timespec (tvp, tmp));
 }
 
 /* utime: POSIX 5.6.6.1 */
-extern "C" int
-utime (const char *path, const struct utimbuf *buf)
+外部 "C" 整数
+utime (常量 字符 *path, 常量 结构体 utimbuf *buf)
 {
-  struct timeval tmp[2];
+  结构体 timeval tmp[2];
 
-  if (buf == 0)
-    return utimes (path, 0);
+  如果 (buf == 0)
+    返回 utimes (path, 0);
 
   debug_printf ("incoming utime act %lx", buf->actime);
   tmp[0] = time_t_to_timeval (buf->actime);
   tmp[1] = time_t_to_timeval (buf->modtime);
 
-  return utimes (path, tmp);
+  返回 utimes (path, tmp);
 }
 
 /* ftime: standards? */
-extern "C" int
-ftime (struct timeb *tp)
+外部 "C" 整数
+ftime (结构体 timeb *tp)
 {
-  struct timeval tv;
-  struct timezone tz;
+  结构体 timeval tv;
+  结构体 timezone tz;
 
-  if (gettimeofday (&tv, &tz) < 0)
-    return -1;
+  如果 (gettimeofday (&tv, &tz) < 0)
+    返回 -1;
 
   tp->time = tv.tv_sec;
   tp->millitm = tv.tv_usec / 1000;
   tp->timezone = tz.tz_minuteswest;
   tp->dstflag = tz.tz_dsttime;
 
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-clock_gettime (clockid_t clk_id, struct timespec *tp)
+外部 "C" 整数
+clock_gettime (clockid_t clk_id, 结构体 timespec *tp)
 {
   clk_t *clock = get_clock (clk_id);
 
-  if (!clock)
+  如果 (!clock)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   __try
     {
-      return clock->nsecs (clk_id, tp);
+      返回 clock->nsecs (clk_id, tp);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-clock_settime (clockid_t clk_id, const struct timespec *tp)
+外部 "C" 整数
+clock_settime (clockid_t clk_id, 常量 结构体 timespec *tp)
 {
-  struct timeval tv;
+  结构体 timeval tv;
 
-  if (CLOCKID_IS_PROCESS (clk_id) || CLOCKID_IS_THREAD (clk_id))
+  如果 (CLOCKID_IS_PROCESS (clk_id) || CLOCKID_IS_THREAD (clk_id))
     /* According to POSIX, the privileges to set a particular clock
      * are implementation-defined.  On Linux, CPU-time clocks are not
      * settable; do the same here.
      */
     {
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
 
-  if (clk_id != CLOCK_REALTIME_COARSE && clk_id != CLOCK_REALTIME)
+  如果 (clk_id != CLOCK_REALTIME_COARSE && clk_id != CLOCK_REALTIME)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   __try
@@ -503,22 +503,22 @@ clock_settime (clockid_t clk_id, const struct timespec *tp)
     }
   __except (EFAULT)
     {
-      return -1;
+      返回 -1;
     }
   __endtry
 
-  return settimeofday (&tv, NULL);
+  返回 settimeofday (&tv, NULL);
 }
 
-extern "C" int
-clock_getres (clockid_t clk_id, struct timespec *tp)
+外部 "C" 整数
+clock_getres (clockid_t clk_id, 结构体 timespec *tp)
 {
   clk_t *clock = get_clock (clk_id);
 
-  if (!clock)
+  如果 (!clock)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   __try
     {
@@ -526,45 +526,45 @@ clock_getres (clockid_t clk_id, struct timespec *tp)
     }
   __except (EFAULT)
     {
-      return -1;
+      返回 -1;
     }
   __endtry
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-clock_setres (clockid_t clk_id, struct timespec *tp)
+外部 "C" 整数
+clock_setres (clockid_t clk_id, 结构体 timespec *tp)
 {
   /* Don't use this function.  It only exists in QNX.  Just return
      success on CLOCK_REALTIME for backward compat. */
-  if (clk_id != CLOCK_REALTIME)
+  如果 (clk_id != CLOCK_REALTIME)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-extern "C" int
+外部 "C" 整数
 clock_getcpuclockid (pid_t pid, clockid_t *clk_id)
 {
-  if (pid != 0)
+  如果 (pid != 0)
     {
       pinfo p (pid);
-      if (!p || !p->exists ())
-	return (ESRCH);
+      如果 (!p || !p->exists ())
+	返回 (ESRCH);
     }
   *clk_id = (clockid_t) PID_TO_CLOCKID (pid);
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-timespec_get (struct timespec *ts, int base)
+外部 "C" 整数
+timespec_get (结构体 timespec *ts, 整数 base)
 {
-  if (base != TIME_UTC)
-    return 0;
+  如果 (base != TIME_UTC)
+    返回 0;
   clock_gettime (CLOCK_REALTIME, ts);
-  return base;
+  返回 base;
 }
 
 EXPORT_ALIAS (gettimeofday, _gettimeofday)

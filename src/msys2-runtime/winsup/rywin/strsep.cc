@@ -31,30 +31,30 @@
  * SUCH DAMAGE.
  */
 
-extern "C" char *
-strsep (char **stringp,
-	 const char *delim)
+外部 "C" 字符 *
+strsep (字符 **stringp,
+	 常量 字符 *delim)
 {
-	char *s;
-	const char *spanp;
-	int c, sc;
-	char *tok;
+	字符 *s;
+	常量 字符 *spanp;
+	整数 c, sc;
+	字符 *tok;
 
-	if ((s = *stringp) == NULL)
-		return (NULL);
-	for (tok = s;;) {
+	如果 ((s = *stringp) == NULL)
+		返回 (NULL);
+	循环 (tok = s;;) {
 		c = *s++;
 		spanp = delim;
-		do {
-			if ((sc = *spanp++) == c) {
-				if (c == 0)
+		做 {
+			如果 ((sc = *spanp++) == c) {
+				如果 (c == 0)
 					s = NULL;
-				else
+				否则
 					s[-1] = 0;
 				*stringp = s;
-				return (tok);
+				返回 (tok);
 			}
-		} while (sc != 0);
+		} 当 (sc != 0);
 	}
 	/* NOTREACHED */
 }

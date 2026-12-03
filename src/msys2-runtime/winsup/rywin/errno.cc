@@ -28,8 +28,8 @@ details. */
 /* Table to map Windows error codes to errno values. */
 #include "errmap.h"
 
-extern "C" {
-const char *_sys_errlist[] =
+外部 "C" {
+常量 字符 *_sys_errlist[] =
 {
 /* NOERROR 0 */		  "No error",
 /* EPERM 1 */		  "Operation not permitted",
@@ -177,46 +177,46 @@ const char *_sys_errlist[] =
 /* ESTRPIPE 143 */	  "Streams pipe error"
 };
 
-static_assert(143 + 1 == sizeof (_sys_errlist) / sizeof (_sys_errlist[0]));
+断言(143 + 1 == 大小 (_sys_errlist) / 大小 (_sys_errlist[0]));
 
-int NO_COPY_INIT _sys_nerr = sizeof (_sys_errlist) / sizeof (_sys_errlist[0]);
+整数 NO_COPY_INIT _sys_nerr = 大小 (_sys_errlist) / 大小 (_sys_errlist[0]);
 };
 
-int
-geterrno_from_win_error (DWORD code, int deferrno)
+整数
+geterrno_from_win_error (DWORD code, 整数 deferrno)
 {
   /* A 0-value in errmap means, we don't handle this windows error
      explicitely.  Fall back to deferrno in these cases. */
-  if (code < errmap_size && errmap[code])
+  如果 (code < errmap_size && errmap[code])
     {
       syscall_printf ("windows error %u == errno %d", code, errmap[code]);
-      return errmap[code];
+      返回 errmap[code];
     }
 
   syscall_printf ("unknown windows error %u, setting errno to %d", code,
 		  deferrno);
-  return deferrno;	/* FIXME: what's so special about EACCESS? */
+  返回 deferrno;	/* FIXME: what's so special about EACCESS? */
 }
 
 /* seterrno_from_win_error: Given a Windows error code, set errno
    as appropriate. */
-void
-seterrno_from_win_error (const char *file, int line, DWORD code)
+空
+seterrno_from_win_error (常量 字符 *file, 整数 line, DWORD code)
 {
   syscall_printf ("%s:%d windows error %u", file, line, code);
   errno = _REENT_ERRNO(_impure_ptr) =  geterrno_from_win_error (code, EACCES);
 }
 
-int
-geterrno_from_nt_status (NTSTATUS status, int deferrno)
+整数
+geterrno_from_nt_status (NTSTATUS status, 整数 deferrno)
 {
-  return geterrno_from_win_error (RtlNtStatusToDosError (status));
+  返回 geterrno_from_win_error (RtlNtStatusToDosError (status));
 }
 
 /* seterrno_from_nt_status: Given a NT status code, set errno
    as appropriate. */
-void
-seterrno_from_nt_status (const char *file, int line, NTSTATUS status)
+空
+seterrno_from_nt_status (常量 字符 *file, 整数 line, NTSTATUS status)
 {
   DWORD code = RtlNtStatusToDosError (status);
   SetLastError (code);
@@ -225,131 +225,131 @@ seterrno_from_nt_status (const char *file, int line, NTSTATUS status)
   errno = _REENT_ERRNO(_impure_ptr) =  geterrno_from_win_error (code, EACCES);
 }
 
-static char *
-strerror_worker (int errnum)
+静态 字符 *
+strerror_worker (整数 errnum)
 {
-  char *res;
-  if (errnum >= 0 && errnum < _sys_nerr)
+  字符 *res;
+  如果 (errnum >= 0 && errnum < _sys_nerr)
     {
-      res = (char *) _sys_errlist [errnum];
-      if (res && !*res)
+      res = (字符 *) _sys_errlist [errnum];
+      如果 (res && !*res)
 	res = NULL;
     }
-  else
+  否则
     res = NULL;
-  return res;
+  返回 res;
 }
 
 /* Newlib requires this override for perror and friends to avoid
    clobbering strerror() buffer, without having to differentiate
    between strerror_r signatures.  This function is intentionally not
    exported, so that only newlib can use it.  */
-extern "C" char *
-_strerror_r (struct _reent *, int errnum, int internal, int *errptr)
+外部 "C" 字符 *
+_strerror_r (结构体 _reent *, 整数 errnum, 整数 internal, 整数 *errptr)
 {
-  char *errstr = strerror_worker (errnum);
-  if (!errstr)
+  字符 *errstr = strerror_worker (errnum);
+  如果 (!errstr)
     {
       errstr = internal ? _my_tls.locals.strerror_r_buf
 	: _my_tls.locals.strerror_buf;
       __small_sprintf (errstr, "Unknown error %d", errnum);
-      if (errptr)
+      如果 (errptr)
 	*errptr = EINVAL;
     }
-  return errstr;
+  返回 errstr;
 }
 
 /* strerror: convert from errno values to error strings.  Newlib's
    strerror_r returns "" for unknown values, so we override it to
    provide a nicer thread-safe result string and set errno.  */
-extern "C" char *
-strerror (int errnum)
+外部 "C" 字符 *
+strerror (整数 errnum)
 {
-  int error = 0;
-  char *result = _strerror_r (NULL, errnum, 0, &error);
-  if (error)
+  整数 error = 0;
+  字符 *result = _strerror_r (NULL, errnum, 0, &error);
+  如果 (error)
     set_errno (error);
-  return result;
+  返回 result;
 }
 
-extern "C" char *
-strerror_l (int errnum, locale_t locale)
+外部 "C" 字符 *
+strerror_l (整数 errnum, locale_t locale)
 {
   /* We don't provide localized system error messages (yet?). */
-  return strerror (errnum);
+  返回 strerror (errnum);
 }
 
 /* Newlib's <string.h> provides declarations for two strerror_r
    variants, according to preprocessor feature macros.  However, it
    returns "" instead of "Unknown error ...", so we override both
    versions.  */
-extern "C" char *
-strerror_r (int errnum, char *buf, size_t n)
+外部 "C" 字符 *
+strerror_r (整数 errnum, 字符 *buf, size_t n)
 {
-  int error = 0;
-  char *errstr = _strerror_r (NULL, errnum, 1, &error);
-  if (error)
+  整数 error = 0;
+  字符 *errstr = _strerror_r (NULL, errnum, 1, &error);
+  如果 (error)
     set_errno (error);
-  if (strlen (errstr) >= n)
-    return errstr;
-  return strcpy (buf, errstr);
+  如果 (strlen (errstr) >= n)
+    返回 errstr;
+  返回 strcpy (buf, errstr);
 }
 
-extern "C" int
-__xpg_strerror_r (int errnum, char *buf, size_t n)
+外部 "C" 整数
+__xpg_strerror_r (整数 errnum, 字符 *buf, size_t n)
 {
-  if (!n)
-    return ERANGE;
-  int result = 0;
-  char *error = strerror_worker (errnum);
-  char tmp[sizeof "Unknown error -2147483648"];
-  if (!error)
+  如果 (!n)
+    返回 ERANGE;
+  整数 result = 0;
+  字符 *error = strerror_worker (errnum);
+  字符 tmp[大小 "Unknown error -2147483648"];
+  如果 (!error)
     {
       __small_sprintf (error = tmp, "Unknown error %d", errnum);
       result = EINVAL;
     }
-  if (strlen (error) >= n)
+  如果 (strlen (error) >= n)
     {
       memcpy (buf, error, n - 1);
       buf[n - 1] = '\0';
-      return ERANGE;
+      返回 ERANGE;
     }
   strcpy (buf, error);
-  return result;
+  返回 result;
 }
 
-unsigned int error_message_count = 0;
-int error_one_per_line = 0;
-void (*error_print_progname) (void) = NULL;
+无符号 整数 error_message_count = 0;
+整数 error_one_per_line = 0;
+空 (*error_print_progname) (空) = NULL;
 
-static void
-_verror (int status, int errnum, const char *filename, unsigned int lineno, const char *fmt, va_list ap)
+静态 空
+_verror (整数 status, 整数 errnum, 常量 字符 *filename, 无符号 整数 lineno, 常量 字符 *fmt, va_list ap)
 {
   error_message_count++;
 
   fflush (stdout);
 
-  if (error_print_progname)
+  如果 (error_print_progname)
     (*error_print_progname) ();
-  else
+  否则
     fprintf (stderr, "%s:%s", program_invocation_name, filename ? "" : " ");
 
-  if (filename)
+  如果 (filename)
     fprintf (stderr, "%s:%d: ", filename, lineno);
 
   vfprintf (stderr, fmt, ap);
 
-  if (errnum != 0)
+  如果 (errnum != 0)
     fprintf (stderr, ": %s", strerror (errnum));
 
   fprintf (stderr, "\n");
 
-  if (status != 0)
+  如果 (status != 0)
     exit (status);
 }
 
-extern "C" void
-error (int status, int errnum, const char *fmt, ...)
+外部 "C" 空
+error (整数 status, 整数 errnum, 常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -357,21 +357,21 @@ error (int status, int errnum, const char *fmt, ...)
   va_end (ap);
 }
 
-extern "C" void
-error_at_line (int status, int errnum, const char *filename, unsigned int lineno, const char *fmt, ...)
+外部 "C" 空
+error_at_line (整数 status, 整数 errnum, 常量 字符 *filename, 无符号 整数 lineno, 常量 字符 *fmt, ...)
 {
   va_list ap;
 
-  if (error_one_per_line != 0)
+  如果 (error_one_per_line != 0)
     {
-      static const char *last_filename;
-      static unsigned int last_lineno;
+      静态 常量 字符 *last_filename;
+      静态 无符号 整数 last_lineno;
 
       /* strcmp(3) will SEGV if filename or last_filename are NULL */
-      if (lineno == last_lineno
+      如果 (lineno == last_lineno
 	  && ((!filename && !last_filename)
 	      || (filename && last_filename && strcmp (filename, last_filename) == 0)))
-	return;
+	返回;
 
       last_filename = filename;
       last_lineno = lineno;

@@ -16,10 +16,10 @@ details. */
 #include "cygheap.h"
 #include "cygtls.h"
 
-extern "C" int
-fcntl (int fd, int cmd, ...)
+外部 "C" 整数
+fcntl (整数 fd, 整数 cmd, ...)
 {
-  int res = -1;
+  整数 res = -1;
   intptr_t arg = 0;
   va_list args;
 
@@ -32,7 +32,7 @@ fcntl (int fd, int cmd, ...)
 
       /* Don't lock the fd table when performing locking calls. */
       cygheap_fdget cfd (fd, cmd < F_GETLK || cmd > F_SETLKW);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
 
       /* FIXME?  All numerical args to fcntl are defined as long on Linux.
@@ -53,30 +53,30 @@ fcntl (int fd, int cmd, ...)
       arg = va_arg (args, intptr_t);
       va_end (args);
 
-      switch (cmd)
+      开关 (cmd)
 	{
-	case F_DUPFD:
-	case F_DUPFD_CLOEXEC:
-	  if (arg >= 0 && arg < OPEN_MAX)
+	情况 F_DUPFD:
+	情况 F_DUPFD_CLOEXEC:
+	  如果 (arg >= 0 && arg < OPEN_MAX)
 	    {
-	      int flags = cmd == F_DUPFD_CLOEXEC ? O_CLOEXEC : 0;
+	      整数 flags = cmd == F_DUPFD_CLOEXEC ? O_CLOEXEC : 0;
 	      res = cygheap->fdtab.dup3 (fd, cygheap_fdnew ((arg) - 1), flags);
 	    }
-	  else
+	  否则
 	    {
 	      set_errno (EINVAL);
 	      res = -1;
 	    }
-	  break;
-	default:
+	  中断;
+	默认:
 	  res = cfd->fcntl (cmd, arg);
-	  break;
+	  中断;
 	}
     }
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%R = fcntl(%d, %d, %ly)", res, fd, cmd, arg);
-  return res;
+  返回 res;
 }
 
 EXPORT_ALIAS (fcntl, _fcntl)

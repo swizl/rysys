@@ -15,70 +15,70 @@ details. */
    the DLL, and are kept separate from the user's/libstdc++'s versions by
    use of LD's --wrap option.  */
 
-void *
-operator new (std::size_t s)
+空 *
+运算符 新建 (std::size_t s)
 {
-  void *p = calloc (1, s);
-  return p;
+  空 *p = calloc (1, s);
+  返回 p;
 }
 
-void
-operator delete (void *p)
+空
+运算符 删除 (空 *p)
 {
   free (p);
 }
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wc++14-compat"
-void
-operator delete (void *p, size_t)
+空
+运算符 删除 (空 *p, size_t)
 {
-  ::operator delete(p);
+  ::运算符 删除(p);
 }
 #pragma GCC diagnostic pop
 
-void *
-operator new[] (std::size_t s)
+空 *
+运算符 新建[] (std::size_t s)
 {
-  return ::operator new (s);
+  返回 ::运算符 新建 (s);
 }
 
-void
-operator delete[] (void *p)
+空
+运算符 删除[] (空 *p)
 {
-  ::operator delete (p);
+  ::运算符 删除 (p);
 }
 
 /* Nothrow versions, provided only for completeness in the fallback array.  */
 
-void *
-operator new (std::size_t s, const std::nothrow_t &)
+空 *
+运算符 新建 (std::size_t s, 常量 std::nothrow_t &)
 {
-  void *p = calloc (1, s);
-  return p;
+  空 *p = calloc (1, s);
+  返回 p;
 }
 
-void
-operator delete (void *p, const std::nothrow_t &)
+空
+运算符 删除 (空 *p, 常量 std::nothrow_t &)
 {
   free (p);
 }
 
-void *
-operator new[] (std::size_t s, const std::nothrow_t &nt)
+空 *
+运算符 新建[] (std::size_t s, 常量 std::nothrow_t &nt)
 {
-  return ::operator new (s, nt);
+  返回 ::运算符 新建 (s, nt);
 }
 
-void
-operator delete[] (void *p, const std::nothrow_t &nt)
+空
+运算符 删除[] (空 *p, 常量 std::nothrow_t &nt)
 {
-  ::operator delete (p, nt);
+  ::运算符 删除 (p, nt);
 }
 
 
-extern "C" void
-__cxa_pure_virtual (void)
+外部 "C" 空
+__cxa_pure_virtual (空)
 {
   api_fatal ("pure virtual method called");
 }
@@ -89,16 +89,16 @@ __cxa_pure_virtual (void)
    is loaded, and libstdc++ will override the whole lot first
    thing of all.   */
 
-struct per_process_cxx_malloc default_cygwin_cxx_malloc =
+结构体 per_process_cxx_malloc default_cygwin_cxx_malloc =
 {
-  &(operator new),
-  &(operator new[]),
-  &(operator delete),
-  &(operator delete[]),
-  &(operator new),
-  &(operator new[]),
-  &(operator delete),
-  &(operator delete[]),
+  &(运算符 新建),
+  &(运算符 新建[]),
+  &(运算符 删除),
+  &(运算符 删除[]),
+  &(运算符 新建),
+  &(运算符 新建[]),
+  &(运算符 删除),
+  &(运算符 删除[]),
 };
 
 

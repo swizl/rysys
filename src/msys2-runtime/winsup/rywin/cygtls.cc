@@ -18,45 +18,45 @@ details. */
 #include "exception.h"
 
 /* Two calls to get the stack right... */
-void
-_cygtls::call (DWORD (*func) (void *, void *), void *arg)
+空
+_cygtls::call (DWORD (*func) (空 *, 空 *), 空 *arg)
 {
-  char buf[__CYGTLS_PADSIZE__];
+  字符 buf[__CYGTLS_PADSIZE__];
   /* Initialize this thread's ability to respond to things like
      SIGSEGV or SIGFPE. */
   exception protect;
   _my_tls.call2 (func, arg, buf);
 }
 
-void
-_cygtls::call2 (DWORD (*func) (void *, void *), void *arg, void *buf)
+空
+_cygtls::call2 (DWORD (*func) (空 *, 空 *), 空 *arg, 空 *buf)
 {
   /* If func is pthread_wrapper, the final stack hasn't been set up yet.
      This only happens in pthread_wrapper itself.  Thus it doesn't make
      sense to call init_thread or perform BLODA detection.  pthread_wrapper
      eventually calls init_thread by itself. */
-  if ((void *) func != (void *) pthread_wrapper)
+  如果 ((空 *) func != (空 *) pthread_wrapper)
     init_thread (buf, func);
 
   DWORD res = func (arg, buf);
   remove (INFINITE);
   /* Don't call ExitThread on the main thread since we may have been
      dynamically loaded.  */
-  if ((void *) func != (void *) dll_crt0_1
-      && (void *) func != (void *) dll_dllcrt0_1)
+  如果 ((空 *) func != (空 *) dll_crt0_1
+      && (空 *) func != (空 *) dll_dllcrt0_1)
     ExitThread (res);
 }
 
-void
-_cygtls::init_thread (void *x, DWORD (*func) (void *, void *))
+空
+_cygtls::init_thread (空 *x, DWORD (*func) (空 *, 空 *))
 {
-  if (x)
+  如果 (x)
     {
-      memset (this, 0, sizeof (*this));
+      memset (这个, 0, 大小 (*这个));
       _REENT_INIT_PTR (&local_clib);
       stackptr = stack;
       altstack.ss_flags = SS_DISABLE;
-      if (_REENT_CLEANUP(_GLOBAL_REENT))
+      如果 (_REENT_CLEANUP(_GLOBAL_REENT))
 	local_clib.__cleanup = _cygtls::cleanup_early;
     }
 
@@ -64,20 +64,20 @@ _cygtls::init_thread (void *x, DWORD (*func) (void *, void *))
   initialized = CYGTLS_INITIALIZED;
   errno_addr = &(local_clib._errno);
   locals.cw_timer = NULL;
-  locals.cw_timer_inuse = false;
+  locals.cw_timer_inuse = 假;
   locals.pathbufs.clear ();
 
-  if ((void *) func == (void *) cygthread::stub
-      || (void *) func == (void *) cygthread::simplestub)
-    return;
+  如果 ((空 *) func == (空 *) cygthread::stub
+      || (空 *) func == (空 *) cygthread::simplestub)
+    返回;
 
-  cygheap->add_tls (this);
+  cygheap->add_tls (这个);
 }
 
-void
+空
 _cygtls::fixup_after_fork ()
 {
-  if (current_sig)
+  如果 (current_sig)
     {
       pop ();
       current_sig = 0;
@@ -86,7 +86,7 @@ _cygtls::fixup_after_fork ()
   signal_arrived = NULL;
   locals.select.sockevt = NULL;
   locals.cw_timer = NULL;
-  locals.cw_timer_inuse = false;
+  locals.cw_timer_inuse = 假;
   locals.pathbufs.clear ();
   wq.thread_ev = NULL;
 }
@@ -98,37 +98,37 @@ _cygtls::fixup_after_fork ()
       locals.x = NULL; \
     }
 
-void
+空
 _cygtls::remove (DWORD wait)
 {
   initialized = 0;
-  if (exit_state >= ES_FINAL)
-    return;
+  如果 (exit_state >= ES_FINAL)
+    返回;
 
   debug_printf ("wait %u", wait);
 
-  HANDLE mutex = cygheap->remove_tls (this);
+  HANDLE mutex = cygheap->remove_tls (这个);
   remove_wq (wait);
 
   /* FIXME: Need some sort of atthreadexit function to allow things like
      select to control this themselves. */
 
   remove_pending_sigs ();
-  if (signal_arrived)
+  如果 (signal_arrived)
     {
       HANDLE h = signal_arrived;
       signal_arrived = NULL;
       CloseHandle (h);
     }
 
-  if (locals.drivemappings)
+  如果 (locals.drivemappings)
     {
-      delete locals.drivemappings;
+      删除 locals.drivemappings;
       locals.drivemappings = NULL;
     }
 
   /* Close handle and free memory used by select. */
-  if (locals.select.sockevt)
+  如果 (locals.select.sockevt)
     {
       CloseHandle (locals.select.sockevt);
       locals.select.sockevt = NULL;
@@ -143,22 +143,22 @@ _cygtls::remove (DWORD wait)
   /* Free temporary TLS path buffers. */
   locals.pathbufs.destroy ();
   /* Close timer handle. */
-  if (locals.cw_timer)
+  如果 (locals.cw_timer)
     NtClose (locals.cw_timer);
-  if (mutex)
+  如果 (mutex)
     {
       ReleaseMutex (mutex);
       CloseHandle (mutex);
     }
 }
 
-void
-_cygtls::cleanup_early (struct _reent *)
+空
+_cygtls::cleanup_early (结构体 _reent *)
 {
   /* Do nothing */
 }
 
-void san::leave ()
+空 san::leave ()
 {
   /* Restore tls_pathbuf counters in case of error. */
   _my_tls.locals.pathbufs._counters = _cnt;

@@ -13,84 +13,84 @@
 #include <stdlib.h>
 #include "cygerrno.h"
 
-extern "C" int
-alphasort (const struct dirent **a, const struct dirent **b)
+外部 "C" 整数
+alphasort (常量 结构体 dirent **a, 常量 结构体 dirent **b)
 {
-  return strcoll ((*a)->d_name, (*b)->d_name);
+  返回 strcoll ((*a)->d_name, (*b)->d_name);
 }
 
-extern "C" int
-versionsort (const struct dirent **a, const struct dirent **b)
+外部 "C" 整数
+versionsort (常量 结构体 dirent **a, 常量 结构体 dirent **b)
 {
-  return strverscmp ((*a)->d_name, (*b)->d_name);
+  返回 strverscmp ((*a)->d_name, (*b)->d_name);
 }
 
-extern "C" int
-scandir (const char *dir,
-	 struct dirent ***namelist,
-	 int (*select) (const struct dirent *),
-	 int (*compar) (const struct dirent **, const struct dirent **))
+外部 "C" 整数
+scandir (常量 字符 *dir,
+	 结构体 dirent ***namelist,
+	 整数 (*select) (常量 结构体 dirent *),
+	 整数 (*compar) (常量 结构体 dirent **, 常量 结构体 dirent **))
 {
   DIR *dirp;
-  struct dirent *ent, *etmp, **nl = NULL, **ntmp;
-  int count = 0;
-  int allocated = 0;
-  int err = 0;
+  结构体 dirent *ent, *etmp, **nl = NULL, **ntmp;
+  整数 count = 0;
+  整数 allocated = 0;
+  整数 err = 0;
 
-  if (!(dirp = opendir (dir)))
-    return -1;
+  如果 (!(dirp = opendir (dir)))
+    返回 -1;
 
-  if (!compar)
+  如果 (!compar)
     compar = alphasort;
 
-  while ((ent = readdir (dirp)))
+  当 ((ent = readdir (dirp)))
     {
-      if (!select || select (ent))
+      如果 (!select || select (ent))
 	{
-	  if (count == allocated)
+	  如果 (count == allocated)
 	    {
 
-	      if (allocated == 0)
+	      如果 (allocated == 0)
 		allocated = 10;
-	      else
+	      否则
 		allocated *= 2;
 
-	      ntmp = (struct dirent **) realloc (nl, allocated * sizeof *nl);
-	      if (!ntmp)
+	      ntmp = (结构体 dirent **) realloc (nl, allocated * 大小 *nl);
+	      如果 (!ntmp)
 		{
 		  err = ENOMEM;
-		  break;
+		  中断;
 		}
 	      nl = ntmp;
 	  }
 
-	  if (!(etmp = (struct dirent *) malloc (sizeof *ent)))
+	  如果 (!(etmp = (结构体 dirent *) malloc (大小 *ent)))
 	    {
 	      err = ENOMEM;
-	      break;
+	      中断;
 	    }
 	  *etmp = *ent;
 	  nl[count++] = etmp;
 	}
     }
 
-  if (err != 0)
+  如果 (err != 0)
     {
       closedir (dirp);
-      if (nl)
+      如果 (nl)
 	{
-	  while (count > 0)
+	  当 (count > 0)
 	    free (nl[--count]);
 	  free (nl);
 	}
       /* Ignore errors from closedir() and what not else. */
       set_errno (err);
-      return -1;
+      返回 -1;
     }
 
   closedir (dirp);
 
-  qsort (nl, count, sizeof *nl, (int (*)(const void *, const void *)) compar);
+  qsort (nl, count, 大小 *nl, (整数 (*)(常量 空 *, 常量 空 *)) compar);
   *namelist = nl;
-  return count;
+  返回 count;
 }

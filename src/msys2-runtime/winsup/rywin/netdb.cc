@@ -20,60 +20,60 @@ details. */
  "hosts"
 
  It is the callers responsibility to close the file.  */
-static FILE *
-open_system_file (const char *relative_path)
+静态 FILE *
+open_system_file (常量 字符 *relative_path)
 {
   /* system dir path is never longer. */
-  char win32_name[MAX_PATH];
+  字符 win32_name[MAX_PATH];
 
-  user_shared->warned_msdos = true;
+  user_shared->warned_msdos = 真;
   sys_wcstombs (win32_name, MAX_PATH, windows_system_directory);
   strcat (win32_name, "drivers\\etc\\");
   strcat (win32_name, relative_path);
   FILE *result = fopen (win32_name, "rt");
   debug_printf ("handle to netdb file %s: %p", win32_name, result);
-  return result;
+  返回 result;
 }
 
-inline static FILE *
+内联 静态 FILE *
 open_protocol_file ()
 {
-  return open_system_file ("protocol");
+  返回 open_system_file ("protocol");
 }
 
 /* Wrapper for open_system_file(), fixing the constant name
 "services".  Returns the open file. */
-inline static FILE *
+内联 静态 FILE *
 open_services_file ()
 {
-  return open_system_file ("services");
+  返回 open_system_file ("services");
 }
 
 /* Read an entire line up till the next \n character.  Memory for the
 line is dynamically allocated, and the caller must call free() to
 deallocate it.  When the end of file is reached, NULL is returned.  */
-static char *
+静态 字符 *
 get_entire_line (FILE *fd)
 {
-  static const int BUFF_SIZE = 1024;
-  struct line_fragment
+  静态 常量 整数 BUFF_SIZE = 1024;
+  结构体 line_fragment
   {
-    char buffer[BUFF_SIZE];
+    字符 buffer[BUFF_SIZE];
     line_fragment *next;
   };
 
   line_fragment *fragment_list_head = NULL;
   line_fragment *fragment = NULL;
-  int fragment_count = 0;
-  char *result;
+  整数 fragment_count = 0;
+  字符 *result;
 
-  do
+  做
     {
-      line_fragment *new_fragment = (line_fragment *) malloc (sizeof (line_fragment));
+      line_fragment *new_fragment = (line_fragment *) malloc (大小 (line_fragment));
       paranoid_printf ("line fragment allocated %p", new_fragment);
-      if (!fragment_list_head)
+      如果 (!fragment_list_head)
 	fragment_list_head = new_fragment;
-      if (fragment)
+      如果 (fragment)
 	fragment->next = new_fragment;
       fragment = new_fragment;
       fragment->next = NULL;
@@ -81,63 +81,63 @@ get_entire_line (FILE *fd)
       result = fgets (fragment->buffer, BUFF_SIZE, fd);
       ++fragment_count;
     }
-  while (result && !strchr (fragment->buffer, '\n'));
+  当 (result && !strchr (fragment->buffer, '\n'));
 
-  if (*fragment_list_head->buffer != '\0')
+  如果 (*fragment_list_head->buffer != '\0')
     {
-      char *concatenated_line = (char *) calloc (fragment_count * BUFF_SIZE , sizeof (char));
+      字符 *concatenated_line = (字符 *) calloc (fragment_count * BUFF_SIZE , 大小 (字符));
       paranoid_printf ("concatenated line allocated %p", concatenated_line);
       *concatenated_line = '\0';
       fragment = fragment_list_head;
-      while (fragment != NULL)
+      当 (fragment != NULL)
 	{
 	  line_fragment *previous = fragment;
 	  strcat (concatenated_line, fragment->buffer);
 	  fragment = fragment->next;
 	  free (previous);
 	}
-      return concatenated_line;
+      返回 concatenated_line;
     }
-  else
+  否则
     {
       fragment = fragment_list_head;
-      while (fragment != NULL)
+      当 (fragment != NULL)
 	{
 	  line_fragment *previous = fragment;
 	  fragment = fragment->next;
 	  free (previous);
 	}
-      return NULL;
+      返回 NULL;
     }
 }
 
 /* Characters representing whitespace.  Used by parse_* routines to
 delimit tokens.  */
-static const char *SPACE = " \t\n\r\f";
+静态 常量 字符 *SPACE = " \t\n\r\f";
 
 /* Parse a list aliases from a network database file.  Returns a
 char** structure terminated by a NULL. */
-static void
-parse_alias_list (char ***aliases, char **lasts)
+静态 空
+parse_alias_list (字符 ***aliases, 字符 **lasts)
 {
-  struct alias_t
+  结构体 alias_t
   {
-    char *alias_name;
+    字符 *alias_name;
     alias_t *next;
   };
   alias_t *alias_list_head = NULL, *alias_list_tail = NULL;
-  char *alias;
-  int alias_count = 0;
+  字符 *alias;
+  整数 alias_count = 0;
   alias = strtok_r (NULL, SPACE, lasts);
 
-  while (alias)
+  当 (alias)
     {
       ++alias_count;
-      alias_t *new_alias = (alias_t *) malloc (sizeof (alias_t));
+      alias_t *new_alias = (alias_t *) malloc (大小 (alias_t));
       paranoid_printf ("new alias alloc %p", new_alias);
-      if (!alias_list_head)
+      如果 (!alias_list_head)
 	alias_list_head = new_alias;
-      if (alias_list_tail)
+      如果 (alias_list_tail)
 	alias_list_tail->next = new_alias;
       new_alias->next = NULL;
       new_alias->alias_name = alias;
@@ -145,11 +145,11 @@ parse_alias_list (char ***aliases, char **lasts)
       alias = strtok_r (NULL, SPACE, lasts);
     }
 
-  *aliases = (char**) calloc (alias_count + 1, sizeof (char *));
+  *aliases = (字符**) calloc (alias_count + 1, 大小 (字符 *));
   paranoid_printf ("aliases alloc %p", *aliases);
 
-  char **current_entry = *aliases;
-  while (alias_list_head)
+  字符 **current_entry = *aliases;
+  当 (alias_list_head)
     {
       alias_t *previous = alias_list_head;
       *current_entry = strdup (alias_list_head->alias_name);
@@ -170,20 +170,20 @@ caller to free up the allocated structures. The function returns true
 to indicate that a line was successfully read and parsed.  False is
 used to indicate that no more lines can be read and parsed.  This
 should also interpreted as end of file. */
-static bool
-parse_services_line (FILE *svc_file, struct servent *sep)
+静态 布尔类型
+parse_services_line (FILE *svc_file, 结构体 servent *sep)
 {
-  char *line;
-  while ((line = get_entire_line (svc_file)))
+  字符 *line;
+  当 ((line = get_entire_line (svc_file)))
     {
-      char *name, *port, *protocol, *lasts;
+      字符 *name, *port, *protocol, *lasts;
 
       line[strcspn (line, "#")] = '\0'; // truncate at comment marker.
       name = strtok_r (line, SPACE, &lasts);
-      if (!name)
+      如果 (!name)
 	{
 	  free (line);
-	  continue;
+	  继续;
 	}
       port = strtok_r (NULL, SPACE, &lasts);
       protocol = strchr (port, '/');
@@ -197,24 +197,24 @@ parse_services_line (FILE *svc_file, struct servent *sep)
 	 for that function.*/
       parse_alias_list (& sep->s_aliases, &lasts);
       free (line);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
-static FILE *svc_file = NULL;
-static long int svc_read_pos = 0;
-static struct servent current_servent;
+静态 FILE *svc_file = NULL;
+静态 长整型 整数 svc_read_pos = 0;
+静态 结构体 servent current_servent;
 
 /* Steps through a struct servent, and frees all of the internal
 structures.*/
-static void
-free_servent (struct servent *sep)
+静态 空
+free_servent (结构体 servent *sep)
 {
   free (sep->s_name);
   free (sep->s_proto);
-  char ** current = sep->s_aliases;
-  while (current && *current)
+  字符 ** current = sep->s_aliases;
+  当 (current && *current)
     {
       free (*current);
       ++current;
@@ -226,54 +226,54 @@ free_servent (struct servent *sep)
   sep->s_aliases = NULL;
 }
 
-extern "C" void
-cygwin_setservent (int stay_open)
+外部 "C" 空
+cygwin_setservent (整数 stay_open)
 {
-  if (svc_file)
+  如果 (svc_file)
     fclose (svc_file);
-  if (stay_open)
+  如果 (stay_open)
     svc_file = open_services_file ();
   free_servent (&current_servent);
   svc_read_pos = 0;
   syscall_printf ("setservent (%d)", stay_open);
 }
 
-extern "C" struct servent *
-cygwin_getservent (void)
+外部 "C" 结构体 servent *
+cygwin_getservent (空)
 {
   FILE *fd;
-  if (svc_file)
+  如果 (svc_file)
     fd = svc_file;
-  else
+  否则
     {
       fd = open_services_file ();
-      if (!fd)
+      如果 (!fd)
 	{
 	  syscall_printf ("%p = getservent()", NULL);
-	  return NULL;
+	  返回 NULL;
 	}
       fseek (fd, svc_read_pos, SEEK_SET);
     }
   free_servent (&current_servent);
-  bool found = parse_services_line (fd, &current_servent);
-  if (!svc_file)
+  布尔类型 found = parse_services_line (fd, &current_servent);
+  如果 (!svc_file)
     {
       svc_read_pos = ftell (fd);
       fclose (fd);
     }
-  struct servent *result;
-  if (found)
+  结构体 servent *result;
+  如果 (found)
     result = &current_servent;
-  else
+  否则
     result = NULL;
   syscall_printf ("%p = getservent()", result);
-  return result;
+  返回 result;
 }
 
-extern "C" void
-cygwin_endservent (void)
+外部 "C" 空
+cygwin_endservent (空)
 {
-  if (svc_file)
+  如果 (svc_file)
     {
       fclose (svc_file);
       svc_file = NULL;
@@ -291,20 +291,20 @@ caller to free up the allocated structures. The function returns true
 to indicate that a line was successfully read and parsed.  False is
 used to indicate that no more lines can be read and parsed.  This
 should also interpreted as end of file. */
-static bool
-parse_protocol_line (FILE *proto_file, struct protoent *pep)
+静态 布尔类型
+parse_protocol_line (FILE *proto_file, 结构体 protoent *pep)
 {
-  char *line;
-  while ((line = get_entire_line (proto_file)))
+  字符 *line;
+  当 ((line = get_entire_line (proto_file)))
     {
-      char *name, *protocol, *lasts;
+      字符 *name, *protocol, *lasts;
 
       line[strcspn (line, "#")] = '\0'; // truncate at comment marker.
       name = strtok_r (line, SPACE, &lasts);
-      if (!name)
+      如果 (!name)
 	{
 	  free (line);
-	  continue;
+	  继续;
 	}
       protocol = strtok_r (NULL, SPACE, &lasts);
       pep->p_name = strdup (name);
@@ -314,23 +314,23 @@ parse_protocol_line (FILE *proto_file, struct protoent *pep)
 	 for that function.*/
       parse_alias_list (& pep->p_aliases, &lasts);
       free (line);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
-static FILE *proto_file = NULL;
-static long int proto_read_pos = 0;
-static struct protoent current_protoent;
+静态 FILE *proto_file = NULL;
+静态 长整型 整数 proto_read_pos = 0;
+静态 结构体 protoent current_protoent;
 
 /* Steps through a struct protoent, and frees all the internal
 structures.  */
-static void
-free_protoent (struct protoent *pep)
+静态 空
+free_protoent (结构体 protoent *pep)
 {
   free (pep->p_name);
-  char ** current = pep->p_aliases;
-  while (current && *current)
+  字符 ** current = pep->p_aliases;
+  当 (current && *current)
     {
       free (*current);
       ++current;
@@ -341,13 +341,13 @@ free_protoent (struct protoent *pep)
   pep->p_aliases = NULL;
 }
 
-extern "C" void
-cygwin_setprotoent (int stay_open)
+外部 "C" 空
+cygwin_setprotoent (整数 stay_open)
 {
-  if (proto_file)
+  如果 (proto_file)
     fclose (proto_file);
 
-  if (stay_open)
+  如果 (stay_open)
     proto_file = open_protocol_file ();
 
   free_protoent (&current_protoent);
@@ -355,46 +355,46 @@ cygwin_setprotoent (int stay_open)
   syscall_printf ("setprotoent (%d)", stay_open);
 }
 
-extern "C" struct protoent *
-cygwin_getprotoent (void)
+外部 "C" 结构体 protoent *
+cygwin_getprotoent (空)
 {
   FILE *fd;
 
-  if (proto_file)
+  如果 (proto_file)
     fd = proto_file;
-  else
+  否则
     {
       fd = open_protocol_file ();
-      if (!fd)
+      如果 (!fd)
 	{
 	  syscall_printf ("%p = getprotoent()", NULL);
-	  return NULL;
+	  返回 NULL;
 	}
       fseek (fd, proto_read_pos, SEEK_SET);
     }
   free_protoent (&current_protoent);
 
-  bool found = parse_protocol_line (fd, &current_protoent);
-  if (!proto_file)
+  布尔类型 found = parse_protocol_line (fd, &current_protoent);
+  如果 (!proto_file)
     {
       proto_read_pos = ftell (fd);
       fclose (fd);
     }
 
-  struct protoent *result;
-  if (found)
+  结构体 protoent *result;
+  如果 (found)
     result =  &current_protoent;
-  else
+  否则
     result =  NULL;
 
   syscall_printf ("%p = getprotoent()", result);
-  return result;
+  返回 result;
 }
 
-extern "C" void
-cygwin_endprotoent (void)
+外部 "C" 空
+cygwin_endprotoent (空)
 {
-  if (proto_file)
+  如果 (proto_file)
     {
       fclose (proto_file);
       proto_file = NULL;

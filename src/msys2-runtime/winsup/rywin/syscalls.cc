@@ -46,15 +46,15 @@ details. */
 #include <rywin/fs.h>  /* needed for RENAME_NOREPLACE */
 #include <sys/reent.h>  /* needed for _fwalk_sglue() declaration */
 
-static int mknod_worker (path_conv &, mode_t, _major_t, _minor_t);
+静态 整数 mknod_worker (path_conv &, mode_t, _major_t, _minor_t);
 
 /* Close all files and process any queued deletions.
    Lots of unix style applications will open a tmp file, unlink it,
    but never call close.  This function is called by _exit to
    ensure we don't leave any such files lying around.  */
 
-void
-close_all_files (bool norelease)
+空
+close_all_files (布尔类型 norelease)
 {
   cygheap->fdtab.lock ();
 
@@ -62,26 +62,26 @@ close_all_files (bool norelease)
 
   HANDLE h = NULL;
 
-  for (int i = 0; i < (int) cygheap->fdtab.size; i++)
+  循环 (整数 i = 0; i < (整数) cygheap->fdtab.size; i++)
     {
-      cygheap_fdget cfd (i, false, false);
-      if (cfd >= 0)
+      cygheap_fdget cfd (i, 假, 假);
+      如果 (cfd >= 0)
 	{
 	  debug_only_printf ("closing fd %d", i);
-	  if (i == 2 && cfd->get_dev () != FH_PIPEW)
+	  如果 (i == 2 && cfd->get_dev () != FH_PIPEW)
 	    DuplicateHandle (GetCurrentProcess (), cfd->get_output_handle (),
 			     GetCurrentProcess (), &h,
-			     0, false, DUPLICATE_SAME_ACCESS);
+			     0, 假, DUPLICATE_SAME_ACCESS);
 	  cfd->close_with_arch ();
-	  if (!norelease)
+	  如果 (!norelease)
 	    cfd.release ();
 	}
     }
 
-  if (!have_execed && cygheap->ctty)
+  如果 (!have_execed && cygheap->ctty)
     cygheap->close_ctty ();
 
-  if (h)
+  如果 (h)
     SetStdHandle (STD_ERROR_HANDLE, h);
   cygheap->fdtab.unlock ();
 }
@@ -89,34 +89,34 @@ close_all_files (bool norelease)
 /* Close or set the close-on-exec flag for all open file descriptors
    from firstfd to lastfd.  CLOSE_RANGE_UNSHARE is not supported.
    Available on FreeBSD since 13 and Linux since 5.9 */
-extern "C" int
-close_range (unsigned int firstfd, unsigned int lastfd, int flags)
+外部 "C" 整数
+close_range (无符号 整数 firstfd, 无符号 整数 lastfd, 整数 flags)
 {
   pthread_testcancel ();
 
-  if (!(firstfd <= lastfd && !(flags & ~CLOSE_RANGE_CLOEXEC)))
+  如果 (!(firstfd <= lastfd && !(flags & ~CLOSE_RANGE_CLOEXEC)))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   cygheap->fdtab.lock ();
 
-  unsigned int size = (lastfd < cygheap->fdtab.size ? lastfd + 1 :
+  无符号 整数 size = (lastfd < cygheap->fdtab.size ? lastfd + 1 :
 		      cygheap->fdtab.size);
 
-  for (unsigned int i = firstfd; i < size; i++)
+  循环 (无符号 整数 i = firstfd; i < size; i++)
     {
-      cygheap_fdget cfd ((int) i, false, false);
-      if (cfd < 0)
-	continue;
+      cygheap_fdget cfd ((整数) i, 假, 假);
+      如果 (cfd < 0)
+	继续;
 
-      if (flags & CLOSE_RANGE_CLOEXEC)
+      如果 (flags & CLOSE_RANGE_CLOEXEC)
 	{
 	  syscall_printf ("set FD_CLOEXEC on fd %u", i);
 	  cfd->fcntl (F_SETFD, FD_CLOEXEC);
 	}
-      else
+      否则
 	{
 	  syscall_printf ("closing fd %u", i);
 	  cfd->close_with_arch ();
@@ -125,85 +125,85 @@ close_range (unsigned int firstfd, unsigned int lastfd, int flags)
     }
 
   cygheap->fdtab.unlock ();
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-dup (int fd)
+外部 "C" 整数
+dup (整数 fd)
 {
-  int res;
+  整数 res;
   cygheap_fdnew newfd;
-  if (newfd < 0)
+  如果 (newfd < 0)
     res = -1;
-  else
+  否则
     res = cygheap->fdtab.dup3 (fd, newfd, 0);
   syscall_printf ("%R = dup(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
-inline int
-dup_finish (int oldfd, int newfd, int flags)
+内联 整数
+dup_finish (整数 oldfd, 整数 newfd, 整数 flags)
 {
-  int res;
-  if ((res = cygheap->fdtab.dup3 (oldfd, newfd, flags | O_EXCL)) == newfd)
+  整数 res;
+  如果 ((res = cygheap->fdtab.dup3 (oldfd, newfd, flags | O_EXCL)) == newfd)
     {
       cygheap_fdget cfd (newfd);
       assert ((fhandler_base *) cfd);
       cfd->inc_refcnt ();
       cygheap->fdtab.unlock ();	/* dup3 exits with lock set on success */
     }
-  return res;
+  返回 res;
 }
 
-extern "C" int
-dup2 (int oldfd, int newfd)
+外部 "C" 整数
+dup2 (整数 oldfd, 整数 newfd)
 {
-  int res;
-  if (newfd >= OPEN_MAX || newfd < 0)
+  整数 res;
+  如果 (newfd >= OPEN_MAX || newfd < 0)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else if (newfd == oldfd)
+  否则 如果 (newfd == oldfd)
     {
       cygheap_fdget cfd (oldfd);
       res = (cfd >= 0) ? oldfd : -1;
     }
-  else
+  否则
     res = dup_finish (oldfd, newfd, 0);
 
   syscall_printf ("%R = dup2(%d, %d)", res, oldfd, newfd);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-dup3 (int oldfd, int newfd, int flags)
+外部 "C" 整数
+dup3 (整数 oldfd, 整数 newfd, 整数 flags)
 {
-  int res;
-  if (newfd >= OPEN_MAX)
+  整数 res;
+  如果 (newfd >= OPEN_MAX)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else if (newfd == oldfd)
+  否则 如果 (newfd == oldfd)
     {
-      cygheap_fdget cfd (oldfd, false, false);
+      cygheap_fdget cfd (oldfd, 假, 假);
       set_errno (cfd < 0 ? EBADF : EINVAL);
       res = -1;
     }
-  else
+  否则
     res = dup_finish (oldfd, newfd, flags);
 
   syscall_printf ("%R = dup3(%d, %d, %y)", res, oldfd, newfd, flags);
-  return res;
+  返回 res;
 }
 
-static const char desktop_ini[] =
+静态 常量 字符 desktop_ini[] =
   "[.ShellClassInfo]\r\n"
   "CLSID={645FF040-5081-101B-9F08-00AA002F954E}\r\n"
   "LocalizedResourceName=@%SystemRoot%\\system32\\shell32.dll,-8964\r\n";
 
-enum bin_status
+枚举 bin_status
 {
   dont_move,
   move_to_bin,
@@ -216,10 +216,10 @@ enum bin_status
    the recycler is created on first usage.  shell32.dll then creates
    the recycler in all upper case.  That's only important if the entire
    operation is running case sensitive. */
-static WCHAR recycler_basename_drive_c[] = L"\\$Recycle.Bin\\";
-static WCHAR recycler_basename_other[] = L"\\$RECYCLE.BIN\\";
+静态 WCHAR recycler_basename_drive_c[] = L"\\$Recycle.Bin\\";
+静态 WCHAR recycler_basename_other[] = L"\\$RECYCLE.BIN\\";
 
-static bin_status
+静态 bin_status
 try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 {
   bin_status bin_stat = move_to_bin;
@@ -236,19 +236,19 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
   PFILE_RENAME_INFORMATION pfri;
   ULONG frisiz;
   FILE_DISPOSITION_INFORMATION disp = { TRUE };
-  bool fs_has_per_user_recycler = pc.fs_is_ntfs () || pc.fs_is_refs ();
+  布尔类型 fs_has_per_user_recycler = pc.fs_is_ntfs () || pc.fs_is_refs ();
 
   tmp_pathbuf tp;
   PBYTE infobuf = (PBYTE) tp.w_get ();
 
   pfni = (PFILE_NAME_INFORMATION) infobuf;
-  status = NtQueryInformationFile (fh, &io, pfni, NT_MAX_PATH * sizeof (WCHAR),
+  status = NtQueryInformationFile (fh, &io, pfni, NT_MAX_PATH * 大小 (WCHAR),
 				   FileNameInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtQueryInformationFile (%S, FileNameInformation) "
 		    "failed, status = %y", pc.get_nt_native_path (), status);
-      goto out;
+      跳转 out;
     }
   /* The filename could change, the parent dir not.  So we split both paths
      and take the prefix.  However, there are two special cases:
@@ -256,11 +256,11 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
      - The handle refers to the recycler or a subdir.
      Both cases are handled by just returning and not even trying to move
      them into the recycler. */
-  if (pfni->FileNameLength == 2) /* root dir. */
-    goto out;
+  如果 (pfni->FileNameLength == 2) /* root dir. */
+    跳转 out;
   /* Initialize recycler path. */
-  RtlInitEmptyUnicodeString (&recycler, recyclerbuf, sizeof recyclerbuf);
-  if (!pc.isremote ())
+  RtlInitEmptyUnicodeString (&recycler, recyclerbuf, 大小 recyclerbuf);
+  如果 (!pc.isremote ())
     {
       recycler_basename = wcsncmp (pc.get_nt_native_path ()->Buffer,
 				   L"\\??\\C:\\", 7)
@@ -269,78 +269,78 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
       RtlAppendUnicodeToString (&recycler, recycler_basename);
       RtlInitCountedUnicodeString(&fname, pfni->FileName, pfni->FileNameLength);
       /* Is the file a subdir of the recycler? */
-      if (RtlEqualUnicodePathPrefix (&fname, &recycler, TRUE))
-	goto out;
+      如果 (RtlEqualUnicodePathPrefix (&fname, &recycler, TRUE))
+	跳转 out;
       /* Is fname the recycler?  Temporarily hide trailing backslash. */
-      recycler.Length -= sizeof (WCHAR);
-      if (RtlEqualUnicodeString (&fname, &recycler, TRUE))
-	goto out;
+      recycler.Length -= 大小 (WCHAR);
+      如果 (RtlEqualUnicodeString (&fname, &recycler, TRUE))
+	跳转 out;
       /* Is fname really a subcomponent of the full path?  If not, there's
 	 a high probability we're accessing the file via a virtual drive
 	 created with "subst".  Check and accommodate it.  Note that we
 	 only get here if the virtual drive is really pointing to a local
 	 drive.  Otherwise pc.isremote () returns "true". */
-      if (!RtlEqualUnicodePathSuffix (pc.get_nt_native_path (), &fname, TRUE))
+      如果 (!RtlEqualUnicodePathSuffix (pc.get_nt_native_path (), &fname, TRUE))
 	{
 	  WCHAR drive[3] = { pc.get_nt_native_path ()->Buffer[4], ':', '\0' };
 	  PWCHAR tgt = tp.w_get ();
 
-	  if (QueryDosDeviceW (drive, tgt, NT_MAX_PATH)
+	  如果 (QueryDosDeviceW (drive, tgt, NT_MAX_PATH)
 	      && !wcsncmp (tgt, L"\\??\\", 4))
 	    {
 	      UNICODE_STRING new_path;
 
-	      wcsncpy (tgt + 6, fname.Buffer, fname.Length / sizeof (WCHAR));
+	      wcsncpy (tgt + 6, fname.Buffer, fname.Length / 大小 (WCHAR));
 	      RtlInitCountedUnicodeString(&new_path, tgt,
-					  6 * sizeof (WCHAR) + fname.Length);
+					  6 * 大小 (WCHAR) + fname.Length);
 	      pc.set_nt_native_path (&new_path);
 	    }
 	}
       /* Create root dir path from file name information. */
       RtlSplitUnicodePath (&fname, &fname, NULL);
       RtlSplitUnicodePath (pc.get_nt_native_path (), &root, NULL);
-      root.Length -= fname.Length - sizeof (WCHAR);
+      root.Length -= fname.Length - 大小 (WCHAR);
 
       /* Open root directory.  All recycler bin ops are caseinsensitive. */
       InitializeObjectAttributes (&attr, &root, OBJ_CASE_INSENSITIVE,
 				  NULL, NULL);
       status = NtOpenFile (&rootdir, FILE_TRAVERSE, &attr, &io,
 			   FILE_SHARE_VALID_FLAGS, FILE_OPEN_FOR_BACKUP_INTENT);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("NtOpenFile (%S) failed, status = %y", &root, status);
-	  goto out;
+	  跳转 out;
 	}
 
       /* Strip leading backslash */
       ++recycler.Buffer;
-      recycler.Length -= sizeof (WCHAR);
+      recycler.Length -= 大小 (WCHAR);
       /* Store length of recycler base dir, if it's necessary to create it. */
       recycler_base_len = recycler.Length;
       /* On NTFS or ReFS the recycler dir contains user specific subdirs, which
 	 are the actual recycle bins per user.  The name of this dir is the
 	 string representation of the user SID. */
-      if (fs_has_per_user_recycler)
+      如果 (fs_has_per_user_recycler)
 	{
 	  UNICODE_STRING sid;
 	  WCHAR sidbuf[128];
 	  /* Unhide trailing backslash. */
-	  recycler.Length += sizeof (WCHAR);
-	  RtlInitEmptyUnicodeString (&sid, sidbuf, sizeof sidbuf);
+	  recycler.Length += 大小 (WCHAR);
+	  RtlInitEmptyUnicodeString (&sid, sidbuf, 大小 sidbuf);
 	  RtlConvertSidToUnicodeString (&sid, cygheap->user.sid (), FALSE);
 	  RtlAppendUnicodeStringToString (&recycler, &sid);
 	  recycler_user_len = recycler.Length;
 	}
       RtlAppendUnicodeToString (&recycler, L"\\");
     }
-  if (pc.file_attributes () & FILE_ATTRIBUTE_TEMPORARY)
+  如果 (pc.file_attributes () & FILE_ATTRIBUTE_TEMPORARY)
     {
       UNICODE_STRING basename;
 
       RtlSplitUnicodePath (pc.get_nt_native_path (), NULL, &basename);
       RtlAppendUnicodeToString (&recycler, basename.Buffer);
     }
-  else
+  否则
     {
       /* Create unique filename.  Start with a dot, followed by "msys"
 	 transposed to the Unicode private use area in the U+f700 area
@@ -352,14 +352,14 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 				 && !pc.fs_is_samba ())
 				? L".\xf76d\xf773\xf779\xf773" : L".msys");
       pfii = (PFILE_INTERNAL_INFORMATION) infobuf;
-      status = NtQueryInformationFile (fh, &io, pfii, sizeof *pfii,
+      status = NtQueryInformationFile (fh, &io, pfii, 大小 *pfii,
 				       FileInternalInformation);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("NtQueryInformationFile (%S, FileInternalInformation) "
 			"failed, status = %y",
 			pc.get_nt_native_path (), status);
-	  goto out;
+	  跳转 out;
 	}
       RtlInt64ToHexUnicodeString (pfii->IndexNumber.QuadPart, &recycler, TRUE);
       RtlInt64ToHexUnicodeString (hash_path_name (0, pc.get_nt_native_path ()),
@@ -371,10 +371,10 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
   pfri->RootDirectory = rootdir;
   pfri->FileNameLength = recycler.Length;
   memcpy (pfri->FileName, recycler.Buffer, recycler.Length);
-  frisiz = sizeof *pfri + pfri->FileNameLength - sizeof (WCHAR);
+  frisiz = 大小 *pfri + pfri->FileNameLength - 大小 (WCHAR);
 
   status = NtSetInformationFile (fh, &io, pfri, frisiz, FileRenameInformation);
-  if (status == STATUS_OBJECT_PATH_NOT_FOUND && !pc.isremote ())
+  如果 (status == STATUS_OBJECT_PATH_NOT_FOUND && !pc.isremote ())
     {
       /* The recycler and/or the recycler/SID directory don't exist, or the
 	 case of recycler dir has changed and the rename op is case sensitive.
@@ -384,11 +384,11 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 				  NULL, NULL);
       status = NtOpenFile (&rootdir, FILE_ADD_SUBDIRECTORY, &attr, &io,
 			   FILE_SHARE_VALID_FLAGS, FILE_OPEN_FOR_BACKUP_INTENT);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("NtOpenFile (%S) failed, status = %y",
 			&recycler, status);
-	  goto out;
+	  跳转 out;
 	}
       /* Correct the rootdir HANDLE in pfri after reopening the dir. */
       pfri->RootDirectory = rootdir;
@@ -396,7 +396,7 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 	 Yes, we can really do that.  Typically the recycle bin is created
 	 by the first user actually using the bin. */
       InitializeObjectAttributes (&attr, &recycler, OBJ_CASE_INSENSITIVE,
-				  rootdir, recycler_sd (true, true));
+				  rootdir, recycler_sd (真, 真));
       recycler.Length = recycler_base_len;
       status = NtCreateFile (&recyclerdir,
 			     READ_CONTROL
@@ -407,25 +407,25 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 			     | FILE_ATTRIBUTE_HIDDEN,
 			     FILE_SHARE_VALID_FLAGS, FILE_OPEN_IF,
 			     FILE_DIRECTORY_FILE, NULL, 0);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("NtCreateFile (%S) failed, status = %y",
 			&recycler, status);
-	  goto out;
+	  跳转 out;
 	}
       /* If we opened the recycler (in contrast to creating it) and our
 	 rename op is case sensitive, fetch the actual case of the recycler
 	 and store the name in recycler_basename, as well as in pfri->FileName
 	 for the below 2nd try to rename the file. */
-      if (io.Information == FILE_OPENED && !pc.objcaseinsensitive ())
+      如果 (io.Information == FILE_OPENED && !pc.objcaseinsensitive ())
 	{
 	  pfni = (PFILE_NAME_INFORMATION) tp.w_get ();
 	  status = NtQueryInformationFile (recyclerdir, &io, pfni,
-					   NT_MAX_PATH * sizeof (WCHAR),
+					   NT_MAX_PATH * 大小 (WCHAR),
 					   FileNameInformation);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    {
-	      size_t len = pfni->FileNameLength / sizeof (WCHAR) - 1;
+	      size_t len = pfni->FileNameLength / 大小 (WCHAR) - 1;
 	      PWCHAR p = pfni->FileName + 1;
 	      p[len] = L'\0';
 	      wcpncpy (pfri->FileName, p, len);
@@ -435,46 +435,46 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 
       /* Next, if necessary, check if the recycler/SID dir exists and
 	 create it if not. */
-      if (fs_has_per_user_recycler)
+      如果 (fs_has_per_user_recycler)
 	{
 	  NtClose (recyclerdir);
 	  recycler.Length = recycler_user_len;
 	  InitializeObjectAttributes (&attr, &recycler, OBJ_CASE_INSENSITIVE,
-				      rootdir, recycler_sd (false, true));
+				      rootdir, recycler_sd (假, 真));
 	  status = NtCreateFile (&recyclerdir, READ_CONTROL | FILE_ADD_FILE,
 				 &attr, &io, NULL, FILE_ATTRIBUTE_DIRECTORY
 						   | FILE_ATTRIBUTE_SYSTEM
 						   | FILE_ATTRIBUTE_HIDDEN,
 				 FILE_SHARE_VALID_FLAGS, FILE_OPEN_IF,
 				 FILE_DIRECTORY_FILE, NULL, 0);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      debug_printf ("NtCreateFile (%S) failed, status = %y",
 			    &recycler, status);
-	      goto out;
+	      跳转 out;
 	    }
 	}
       /* The desktop.ini file is expected by Windows Explorer.  Otherwise,
          the created bin is treated as corrupted */
-      if (io.Information == FILE_CREATED)
+      如果 (io.Information == FILE_CREATED)
 	{
 	  RtlInitUnicodeString (&fname, L"desktop.ini");
 	  InitializeObjectAttributes (&attr, &fname, OBJ_CASE_INSENSITIVE,
-				      recyclerdir, recycler_sd (false, false));
+				      recyclerdir, recycler_sd (假, 假));
 	  status = NtCreateFile (&tmp_fh, FILE_GENERIC_WRITE, &attr, &io, NULL,
 				 FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN,
 				 FILE_SHARE_VALID_FLAGS, FILE_CREATE,
 				 FILE_SYNCHRONOUS_IO_NONALERT
 				 | FILE_NON_DIRECTORY_FILE, NULL, 0);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("NtCreateFile (%S) failed, status = %y",
 			  &recycler, status);
-	  else
+	  否则
 	    {
 	      status = NtWriteFile (tmp_fh, NULL, NULL, NULL, &io,
-				    (PVOID) desktop_ini, sizeof desktop_ini - 1,
+				    (PVOID) desktop_ini, 大小 desktop_ini - 1,
 				    NULL, NULL);
-	      if (!NT_SUCCESS (status))
+	      如果 (!NT_SUCCESS (status))
 		debug_printf ("NtWriteFile (%S) failed, status = %y",
 			      &fname, status);
 	      NtClose (tmp_fh);
@@ -485,27 +485,27 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
       status = NtSetInformationFile (fh, &io, pfri, frisiz,
 				     FileRenameInformation);
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Move %S to %S failed, status = %y",
 		    pc.get_nt_native_path (), &recycler, status);
-      goto out;
+      跳转 out;
     }
   /* Moving to the bin worked. */
   bin_stat = has_been_moved;
   /* If we're only moving a just created O_TMPFILE, we're done here. */
-  if (pc.file_attributes () & FILE_ATTRIBUTE_TEMPORARY)
-    goto out;
+  如果 (pc.file_attributes () & FILE_ATTRIBUTE_TEMPORARY)
+    跳转 out;
   /* Now we try to set the delete disposition.  If that worked, we're done.
      We try this here first, as long as we still have the open handle.
      Otherwise the below code closes the handle to allow replacing the file. */
-  status = NtSetInformationFile (fh, &io, &disp, sizeof disp,
+  status = NtSetInformationFile (fh, &io, &disp, 大小 disp,
 				 FileDispositionInformation);
-  switch (status)
+  开关 (status)
     {
-    case STATUS_SUCCESS:
-      break;
-    case STATUS_DIRECTORY_NOT_EMPTY:
+    情况 STATUS_SUCCESS:
+      中断;
+    情况 STATUS_DIRECTORY_NOT_EMPTY:
       /* Uh oh!  This was supposed to be avoided by the check_dir_not_empty
 	 test in unlink_nt, but given that the test isn't atomic, this *can*
 	 happen.  Try to move the dir back ASAP. */
@@ -513,20 +513,20 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
       pfri->FileNameLength = pc.get_nt_native_path ()->Length;
       memcpy (pfri->FileName, pc.get_nt_native_path ()->Buffer,
 			      pc.get_nt_native_path ()->Length);
-      frisiz = sizeof *pfri + pfri->FileNameLength - sizeof (WCHAR);
-      if (NT_SUCCESS (NtSetInformationFile (fh, &io, pfri, frisiz,
+      frisiz = 大小 *pfri + pfri->FileNameLength - 大小 (WCHAR);
+      如果 (NT_SUCCESS (NtSetInformationFile (fh, &io, pfri, frisiz,
 					    FileRenameInformation)))
 	{
 	  /* Give notice to unlink_nt and leave immediately.  This avoids
 	     closing the handle, which might still be used if called from
 	     the rm -r workaround code. */
 	  bin_stat = dir_not_empty;
-	  goto out;
+	  跳转 out;
 	}
       debug_printf ("Renaming dir %S back to %S failed, status = %y",
 		    &recycler, pc.get_nt_native_path (), status);
-      break;
-    case STATUS_FILE_RENAMED:
+      中断;
+    情况 STATUS_FILE_RENAMED:
       /* On NFS, the subsequent request to set the delete disposition fails
 	 with STATUS_FILE_RENAMED.  We have to reopen the file, close the
 	 original handle, and set the delete disposition on the reopened
@@ -534,38 +534,38 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
       InitializeObjectAttributes (&attr, &ro_u_empty, 0, fh, NULL);
       status = NtOpenFile (&tmp_fh, access, &attr, &io,
 			   FILE_SHARE_VALID_FLAGS, flags);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtOpenFile (%S) for reopening in renamed case failed, "
 		      "status = %y", pc.get_nt_native_path (), status);
-      else
+      否则
 	{
 	  NtClose (fh);
 	  fh = tmp_fh;
-	  status = NtSetInformationFile (fh, &io, &disp, sizeof disp,
+	  status = NtSetInformationFile (fh, &io, &disp, 大小 disp,
 					 FileDispositionInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("Setting delete disposition %S (%S) in renamed "
 			  "case failed, status = %y",
 			  &recycler, pc.get_nt_native_path (), status);
 	}
-      break;
-    default:
+      中断;
+    默认:
       debug_printf ("Setting delete disposition on %S (%S) failed, status = %y",
 		    &recycler, pc.get_nt_native_path (), status);
-      break;
+      中断;
     }
   /* In case of success, restore R/O attribute to accommodate hardlinks.
      That leaves potentially hardlinks around with the R/O bit suddenly
      off if setting the delete disposition failed, but please, keep in
      mind this is really a border case only. */
-  if ((access & FILE_WRITE_ATTRIBUTES) && NT_SUCCESS (status) && !pc.isdir ())
+  如果 ((access & FILE_WRITE_ATTRIBUTES) && NT_SUCCESS (status) && !pc.isdir ())
     NtSetAttributesFile (fh, pc.file_attributes ());
   NtClose (fh);
   fh = NULL; /* So unlink_nt doesn't close the handle twice. */
   /* On success or when trying to unlink a directory we just return here.
      The below code only works for files.  It also fails on NFS. */
-  if (NT_SUCCESS (status) || pc.isdir () || pc.fs_is_nfs ())
-    goto out;
+  如果 (NT_SUCCESS (status) || pc.isdir () || pc.fs_is_nfs ())
+    跳转 out;
   /* The final trick.  We create a temporary file with delete-on-close
      semantic and rename that file to the file just moved to the bin.
      This typically overwrites the original file and we get rid of it,
@@ -573,19 +573,19 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
      delete-on-close on the original file succeeds.  There are still
      cases in which this fails, for instance, when trying to delete a
      hardlink to a DLL used by the unlinking application itself. */
-  if (pc.isremote ())
+  如果 (pc.isremote ())
     {
       /* In the remote case we need the full path, but recycler is only
 	 a relative path.  Convert to absolute path. */
       RtlInitEmptyUnicodeString (&fname, tp.w_get (),
-				 (NT_MAX_PATH - 1) * sizeof (WCHAR));
+				 (NT_MAX_PATH - 1) * 大小 (WCHAR));
       RtlCopyUnicodeString (&fname, pc.get_nt_native_path ());
       RtlSplitUnicodePath (&fname, &fname, NULL);
       /* Reset max length, overwritten by RtlSplitUnicodePath. */
-      fname.MaximumLength = (NT_MAX_PATH - 1) * sizeof (WCHAR); /* reset */
+      fname.MaximumLength = (NT_MAX_PATH - 1) * 大小 (WCHAR); /* reset */
       RtlAppendUnicodeStringToString (&fname, &recycler);
     }
-  else
+  否则
     fname = recycler;
   RtlAppendUnicodeToString (&fname, L"X");
   InitializeObjectAttributes (&attr, &fname, 0, rootdir, NULL);
@@ -593,52 +593,52 @@ try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 			 FILE_ATTRIBUTE_NORMAL, 0, FILE_SUPERSEDE,
 			 FILE_NON_DIRECTORY_FILE | FILE_DELETE_ON_CLOSE,
 			 NULL, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Creating file %S for overwriting %S (%S) failed, "
 		    "status = %y", &fname, &recycler, pc.get_nt_native_path (),
 		    status);
-      goto out;
+      跳转 out;
     }
   status = NtSetInformationFile (tmp_fh, &io, pfri, frisiz,
 				 FileRenameInformation);
   NtClose (tmp_fh);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     debug_printf ("Overwriting %S (%S) with %S failed, status = %y",
 		  &recycler, pc.get_nt_native_path (), &fname, status);
 
 out:
-  if (rootdir)
+  如果 (rootdir)
     NtClose (rootdir);
   debug_printf ("%S, return bin_status %d", pc.get_nt_native_path (), bin_stat);
-  return bin_stat;
+  返回 bin_stat;
 }
 
-static NTSTATUS
+静态 NTSTATUS
 check_dir_not_empty (HANDLE dir, path_conv &pc)
 {
   IO_STATUS_BLOCK io;
-  const ULONG bufsiz = 3 * sizeof (FILE_NAMES_INFORMATION)
-		       + 3 * NAME_MAX * sizeof (WCHAR);
+  常量 ULONG bufsiz = 3 * 大小 (FILE_NAMES_INFORMATION)
+		       + 3 * NAME_MAX * 大小 (WCHAR);
   PFILE_NAMES_INFORMATION pfni_buf = (PFILE_NAMES_INFORMATION)
 				     alloca (bufsiz);
   PFILE_NAMES_INFORMATION pfni;
   NTSTATUS status = NtQueryDirectoryFile (dir, NULL, NULL, 0, &io, pfni_buf,
 					  bufsiz, FileNamesInformation,
 					  FALSE, NULL, TRUE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Checking if directory %S is empty failed, status = %y",
 		    pc.get_nt_native_path (), status);
-      return status;
+      返回 status;
     }
-  int cnt = 1;
-  do
+  整数 cnt = 1;
+  做
     {
       pfni = pfni_buf;
-      while (pfni->NextEntryOffset)
+      当 (pfni->NextEntryOffset)
 	{
-	  if (++cnt > 2)
+	  如果 (++cnt > 2)
 	    {
 	      UNICODE_STRING fname;
 	      OBJECT_ATTRIBUTES attr;
@@ -669,27 +669,27 @@ check_dir_not_empty (HANDLE dir, path_conv &pc)
 		 entry, STATUS_DIRECTORY_NOT_EMPTY is returned.
 
 		 Otherwise STATUS_SUCCESS is returned.  Read on in unlink_nt. */
-	      if (status != STATUS_DELETE_PENDING
+	      如果 (status != STATUS_DELETE_PENDING
 		  && status != STATUS_OBJECT_NAME_NOT_FOUND
 		  && status != STATUS_OBJECT_PATH_NOT_FOUND)
 		{
 		  debug_printf ("Directory %S not empty, found file <%S>, "
 				 "query status = %y",
 				pc.get_nt_native_path (), &fname, status);
-		  return STATUS_DIRECTORY_NOT_EMPTY;
+		  返回 STATUS_DIRECTORY_NOT_EMPTY;
 		}
 	    }
 	  pfni = (PFILE_NAMES_INFORMATION) ((caddr_t) pfni + pfni->NextEntryOffset);
 	}
     }
-  while (NT_SUCCESS (NtQueryDirectoryFile (dir, NULL, NULL, 0, &io, pfni_buf,
+  当 (NT_SUCCESS (NtQueryDirectoryFile (dir, NULL, NULL, 0, &io, pfni_buf,
 					   bufsiz, FileNamesInformation,
 					   FALSE, NULL, FALSE)));
-  return STATUS_SUCCESS;
+  返回 STATUS_SUCCESS;
 }
 
-static inline NTSTATUS
-_unlink_nt_post_dir_check (NTSTATUS status, POBJECT_ATTRIBUTES attr, const path_conv &pc)
+静态 内联 NTSTATUS
+_unlink_nt_post_dir_check (NTSTATUS status, POBJECT_ATTRIBUTES attr, 常量 path_conv &pc)
 {
   /* Check for existence of remote dirs after trying to delete them.
      Two reasons:
@@ -697,23 +697,23 @@ _unlink_nt_post_dir_check (NTSTATUS status, POBJECT_ATTRIBUTES attr, const path_
      - Removing a directory on a Samba drive using an old Samba version
        sometimes doesn't return an error, if the directory can't be removed
        because it's not empty. */
-  if (pc.isremote ())
+  如果 (pc.isremote ())
     {
       FILE_BASIC_INFORMATION fbi;
       NTSTATUS q_status;
 
       q_status = NtQueryAttributesFile (attr, &fbi);
-      if (!NT_SUCCESS (status) && q_status == STATUS_OBJECT_NAME_NOT_FOUND)
+      如果 (!NT_SUCCESS (status) && q_status == STATUS_OBJECT_NAME_NOT_FOUND)
           status = STATUS_SUCCESS;
-      else if (pc.fs_is_samba ()
+      否则 如果 (pc.fs_is_samba ()
                && NT_SUCCESS (status) && NT_SUCCESS (q_status))
           status = STATUS_DIRECTORY_NOT_EMPTY;
     }
-  return status;
+  返回 status;
 }
 
 NTSTATUS
-unlink_nt (path_conv &pc, bool shareable)
+unlink_nt (path_conv &pc, 布尔类型 shareable)
 {
   NTSTATUS status;
   HANDLE fh, fh_ro = NULL;
@@ -724,7 +724,7 @@ unlink_nt (path_conv &pc, bool shareable)
   HANDLE old_trans = NULL, trans = NULL;
   ULONG num_links = 1;
   FILE_DISPOSITION_INFORMATION disp = { TRUE };
-  int reopened = 0;
+  整数 reopened = 0;
   bin_status bin_stat = dont_move;
 
   syscall_printf ("Trying to delete %S, isdir = %d",
@@ -732,7 +732,7 @@ unlink_nt (path_conv &pc, bool shareable)
 
   /* Add the reparse point flag to known reparse points, otherwise we remove
      the target, not the reparse point. */
-  if (pc.is_known_reparse_point ())
+  如果 (pc.is_known_reparse_point ())
     flags |= FILE_OPEN_REPARSE_POINT;
 
   pc.get_object_attr (attr, sec_none_nih);
@@ -741,7 +741,7 @@ unlink_nt (path_conv &pc, bool shareable)
      For the OPEN_BY_FILE_ID flag, see MINIMAL_WIN_NTFS_FLAGS comment in
      fs_info::update.  With POSIX unlink semantics the entire job gets MUCH
      easier and faster.  Just try to do it and if it fails, it fails. */
-  if (wincap.has_posix_unlink_semantics ()
+  如果 (wincap.has_posix_unlink_semantics ()
       && !pc.isremote () && pc.fs_is_ntfs ()
       && (pc.fs_flags () & FILE_SUPPORTS_OPEN_BY_FILE_ID))
     {
@@ -751,38 +751,38 @@ unlink_nt (path_conv &pc, bool shareable)
 	 the R/O attribute set. If so, ignoring might be an option: W10 1809+
 	 Removing the file is very much a safe bet afterwards, so, no
 	 transaction. */
-      if ((pc.file_attributes () & FILE_ATTRIBUTE_READONLY)
+      如果 ((pc.file_attributes () & FILE_ATTRIBUTE_READONLY)
           && !wincap.has_posix_unlink_semantics_with_ignore_readonly ())
 	access |= FILE_WRITE_ATTRIBUTES;
       status = NtOpenFile (&fh, access, &attr, &io, FILE_SHARE_VALID_FLAGS,
 			   flags);
-      if (!NT_SUCCESS (status))
-	goto out;
-      if (access & FILE_WRITE_ATTRIBUTES)
+      如果 (!NT_SUCCESS (status))
+	跳转 out;
+      如果 (access & FILE_WRITE_ATTRIBUTES)
 	{
 	  status = NtSetAttributesFile (fh, pc.file_attributes ()
 					    & ~FILE_ATTRIBUTE_READONLY);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      NtClose (fh);
-	      goto out;
+	      跳转 out;
 	    }
 	}
       fdie.Flags = FILE_DISPOSITION_DELETE | FILE_DISPOSITION_POSIX_SEMANTICS;
-      if (wincap.has_posix_unlink_semantics_with_ignore_readonly ())
+      如果 (wincap.has_posix_unlink_semantics_with_ignore_readonly ())
         fdie.Flags |= FILE_DISPOSITION_IGNORE_READONLY_ATTRIBUTE;
-      status = NtSetInformationFile (fh, &io, &fdie, sizeof fdie,
+      status = NtSetInformationFile (fh, &io, &fdie, 大小 fdie,
 				     FileDispositionInformationEx);
       /* Restore R/O attribute in case we have multiple hardlinks. */
-      if (access & FILE_WRITE_ATTRIBUTES)
+      如果 (access & FILE_WRITE_ATTRIBUTES)
 	NtSetAttributesFile (fh, pc.file_attributes ());
       NtClose (fh);
       /* Trying POSIX delete on in-use executables and DLLs returns
 	 STATUS_CANNOT_DELETE.  Trying POSIX delete on a bind mounted fs
 	 in hyper-v container returns STATUS_INVALID_PARAMETER.
          Fall back to default method in both cases. */
-      if (status != STATUS_CANNOT_DELETE && status != STATUS_INVALID_PARAMETER)
-	goto out;
+      如果 (status != STATUS_CANNOT_DELETE && status != STATUS_INVALID_PARAMETER)
+	跳转 out;
 
       debug_printf ("POSIX delete %S fails with %y, try default method",
 		    pc.get_nt_native_path (), status);
@@ -794,48 +794,48 @@ unlink_nt (path_conv &pc, bool shareable)
      out there (MVFS), which refuse a request to open a file for DELETE
      if the DOS R/O attribute is set for the file.  After removing the R/O
      attribute, just re-open the file for DELETE and go ahead. */
-  if (pc.file_attributes () & FILE_ATTRIBUTE_READONLY)
+  如果 (pc.file_attributes () & FILE_ATTRIBUTE_READONLY)
     {
       FILE_STANDARD_INFORMATION fsi;
 
       /* If possible, hide the non-atomicity of the "remove R/O flag, remove
 	 link to file" operation behind a transaction. */
-      if ((pc.fs_flags () & FILE_SUPPORTS_TRANSACTIONS))
+      如果 ((pc.fs_flags () & FILE_SUPPORTS_TRANSACTIONS))
 	start_transaction (old_trans, trans);
 retry_open:
       status = NtOpenFile (&fh_ro,
                            FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
                            &attr, &io, FILE_SHARE_VALID_FLAGS, flags);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  debug_printf ("Opening %S for removing R/O succeeded",
 			pc.get_nt_native_path ());
 	  NTSTATUS status2 = NtSetAttributesFile (fh_ro,
 						  pc.file_attributes ()
 						  & ~FILE_ATTRIBUTE_READONLY);
-	  if (!NT_SUCCESS (status2))
+	  如果 (!NT_SUCCESS (status2))
 	    debug_printf ("Removing R/O on %S failed, status = %y",
 			  pc.get_nt_native_path (), status2);
 	  pc.init_reopen_attr (attr, fh_ro);
 	}
-      else
+      否则
 	{
 	  debug_printf ("Opening %S for removing R/O failed, status = %y",
 			pc.get_nt_native_path (), status);
-	  if (NT_TRANSACTIONAL_ERROR (status) && trans)
+	  如果 (NT_TRANSACTIONAL_ERROR (status) && trans)
 	    {
 	      /* If NtOpenFile fails due to transactional problems, stop
 		 transaction and go ahead without. */
 	      stop_transaction (status, old_trans, trans);
 	      debug_printf ("Transaction failure.  Retry open.");
-	      goto retry_open;
+	      跳转 retry_open;
 	    }
 	}
-      if (pc.is_lnk_symlink ())
+      如果 (pc.is_lnk_symlink ())
 	{
-	  status = NtQueryInformationFile (fh_ro, &io, &fsi, sizeof fsi,
+	  status = NtQueryInformationFile (fh_ro, &io, &fsi, 大小 fsi,
 					   FileStandardInformation);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    num_links = fsi.NumberOfLinks;
 	}
       access |= FILE_WRITE_ATTRIBUTES;
@@ -858,9 +858,9 @@ retry_open:
 	   will succeed.  So, apparently there is no reliable way to find out
 	   if a file is already open elsewhere for other purposes than
 	   reading and writing data.  */
-  if (shareable)
+  如果 (shareable)
     status = STATUS_SHARING_VIOLATION;
-  else
+  否则
     status = NtOpenFile (&fh, access, &attr, &io, FILE_SHARE_DELETE, flags);
   /* STATUS_SHARING_VIOLATION is what we expect. STATUS_LOCK_NOT_GRANTED can
      be generated under not quite clear circumstances when trying to open a
@@ -871,7 +871,7 @@ retry_open:
      state information is stored within the NFS client which never times out.
      Opening the file with FILE_SHARE_VALID_FLAGS will work, though, and it
      is then possible to delete the file quite normally. */
-  if (status == STATUS_SHARING_VIOLATION || status == STATUS_LOCK_NOT_GRANTED)
+  如果 (status == STATUS_SHARING_VIOLATION || status == STATUS_LOCK_NOT_GRANTED)
     {
       debug_printf ("Sharing violation when opening %S",
 		    pc.get_nt_native_path ());
@@ -887,14 +887,14 @@ retry_open:
 	 Windows 10.  So for NFS we still call try_to_bin to rename the file,
 	 at least to make room for subsequent creation of a file with the
 	 same filename. */
-      if (!pc.fs_is_netapp ())
+      如果 (!pc.fs_is_netapp ())
 	bin_stat = move_to_bin;
       /* If the file is not a directory, of if we didn't set the move_to_bin
 	 flag, just proceed with the FILE_SHARE_VALID_FLAGS set. */
-      if (!pc.isdir () || bin_stat == dont_move)
+      如果 (!pc.isdir () || bin_stat == dont_move)
 	status = NtOpenFile (&fh, access, &attr, &io,
 			     FILE_SHARE_VALID_FLAGS, flags);
-      else
+      否则
 	{
 	  /* Otherwise it's getting tricky.  The directory is opened in some
 	     process, so we're supposed to move it to the recycler and mark it
@@ -908,61 +908,61 @@ retry_open:
 	  status = NtOpenFile (&fh, access | FILE_LIST_DIRECTORY | SYNCHRONIZE,
 			       &attr, &io, FILE_SHARE_VALID_FLAGS,
 			       flags | FILE_SYNCHRONOUS_IO_NONALERT);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    {
 	      status = check_dir_not_empty (fh, pc);
-	      if (!NT_SUCCESS (status))
+	      如果 (!NT_SUCCESS (status))
 		{
 		  NtClose (fh);
-		  if (fh_ro)
+		  如果 (fh_ro)
 		    NtClose (fh_ro);
-		  goto out;
+		  跳转 out;
 		}
 	    }
 	}
     }
-  if (fh_ro)
+  如果 (fh_ro)
     NtClose (fh_ro);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (status == STATUS_DELETE_PENDING)
+      如果 (status == STATUS_DELETE_PENDING)
 	{
 	  debug_printf ("Delete %S already pending", pc.get_nt_native_path ());
 	  status = STATUS_SUCCESS;
-	  goto out;
+	  跳转 out;
 	}
       debug_printf ("Opening %S for delete failed, status = %y",
 		    pc.get_nt_native_path (), status);
-      goto out;
+      跳转 out;
     }
   /* Try to move to bin if a sharing violation occured.  If that worked,
      we're done. */
-  if (bin_stat == move_to_bin
+  如果 (bin_stat == move_to_bin
       && (bin_stat = try_to_bin (pc, fh, access, flags)) >= has_been_moved)
     {
-      if (bin_stat == has_been_moved)
+      如果 (bin_stat == has_been_moved)
 	status = STATUS_SUCCESS;
-      else
+      否则
 	{
 	  status = STATUS_DIRECTORY_NOT_EMPTY;
 	  NtClose (fh);
 	}
-      goto out;
+      跳转 out;
     }
 
 try_again:
   /* Try to set delete disposition. */
-  status = NtSetInformationFile (fh, &io, &disp, sizeof disp,
+  status = NtSetInformationFile (fh, &io, &disp, 大小 disp,
 				 FileDispositionInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Setting delete disposition on %S failed, status = %y",
 		    pc.get_nt_native_path (), status);
-      if (status == STATUS_DIRECTORY_NOT_EMPTY)
+      如果 (status == STATUS_DIRECTORY_NOT_EMPTY)
 	{
 	  NTSTATUS status2 = STATUS_SUCCESS;
 
-	  if (!reopened)
+	  如果 (!reopened)
 	    {
 	      /* Have to close and reopen the file from scratch, otherwise
 		 we collide with the delete-only sharing mode. */
@@ -973,7 +973,7 @@ try_again:
 				    &attr, &io, FILE_SHARE_VALID_FLAGS,
 				    flags | FILE_SYNCHRONOUS_IO_NONALERT);
 	    }
-	  if (NT_SUCCESS (status2) && reopened < 20)
+	  如果 (NT_SUCCESS (status2) && reopened < 20)
 	    {
 	      /* Workaround rm -r problem:
 
@@ -999,12 +999,12 @@ try_again:
 		 pending" state but an application holds an open handle to it
 		 for a longer time.  So we don't try this more than 20 times,
 		 which means a process time of 100-120ms. */
-	      if (check_dir_not_empty (fh, pc) == STATUS_SUCCESS)
+	      如果 (check_dir_not_empty (fh, pc) == STATUS_SUCCESS)
 		{
-		  if (bin_stat == dont_move)
+		  如果 (bin_stat == dont_move)
 		    {
 		      bin_stat = move_to_bin;
-		      if (!pc.fs_is_nfs () && !pc.fs_is_netapp ())
+		      如果 (!pc.fs_is_nfs () && !pc.fs_is_netapp ())
 			{
 			  debug_printf ("Try-to-bin %S",
 					pc.get_nt_native_path ());
@@ -1012,25 +1012,25 @@ try_again:
 			}
 		    }
 		  /* Do NOT handle bin_stat == dir_not_empty here! */
-		  if (bin_stat == has_been_moved)
+		  如果 (bin_stat == has_been_moved)
 		    status = STATUS_SUCCESS;
-		  else
+		  否则
 		    {
 		      debug_printf ("Try %S again", pc.get_nt_native_path ());
 		      ++reopened;
 		      Sleep (5L);
-		      goto try_again;
+		      跳转 try_again;
 		    }
 		}
 	    }
-	  else if (status2 != STATUS_OBJECT_PATH_NOT_FOUND
+	  否则 如果 (status2 != STATUS_OBJECT_PATH_NOT_FOUND
 		   && status2 !=  STATUS_OBJECT_NAME_NOT_FOUND)
 	    {
 	      fh = NULL;
 	      debug_printf ("Opening dir %S for check_dir_not_empty failed, "
 			    "status = %y", pc.get_nt_native_path (), status2);
 	    }
-	  else /* Directory disappeared between NtClose and NtOpenFile. */
+	  否则 /* Directory disappeared between NtClose and NtOpenFile. */
 	    status = STATUS_SUCCESS;
 	}
       /* Trying to delete a hardlink to a file in use by the system in some
@@ -1045,7 +1045,7 @@ try_again:
 	 error 59, ERROR_UNEXP_NET_ERR when trying to access the file.
 	 Microsoft KB 837665 describes this problem as a bug in 2K3, but
 	 I have reproduced it on other systems. */
-      else if (status == STATUS_CANNOT_DELETE
+      否则 如果 (status == STATUS_CANNOT_DELETE
 	       && (!pc.isremote () || pc.fs_is_ncfsd ()))
 	{
 	  HANDLE fh2;
@@ -1059,7 +1059,7 @@ try_again:
 			       bin_stat == move_to_bin ? FILE_SHARE_VALID_FLAGS
 						       : FILE_SHARE_DELETE,
 			       flags | FILE_DELETE_ON_CLOSE);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      debug_printf ("Setting delete-on-close on %S failed, status = %y",
 			    pc.get_nt_native_path (), status);
@@ -1067,23 +1067,23 @@ try_again:
 		 to the bin already, try it now.  If moving to the bin
 		 succeeds, we got rid of the file in some way, even if
 		 unlinking didn't work. */
-	      if (bin_stat == dont_move)
+	      如果 (bin_stat == dont_move)
 		bin_stat = try_to_bin (pc, fh, access, flags);
-	      if (bin_stat >= has_been_moved)
+	      如果 (bin_stat >= has_been_moved)
 		status = bin_stat == has_been_moved
 				     ? STATUS_SUCCESS
 				     : STATUS_DIRECTORY_NOT_EMPTY;
 	    }
-	  else
+	  否则
 	    NtClose (fh2);
 	}
     }
-  if (fh)
+  如果 (fh)
     {
-      if (access & FILE_WRITE_ATTRIBUTES)
+      如果 (access & FILE_WRITE_ATTRIBUTES)
 	{
 	  /* Restore R/O attribute if setting the delete disposition failed. */
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    NtSetAttributesFile (fh, pc.file_attributes ());
 	  /* If we succeeded, restore R/O attribute to accommodate hardlinks.
 	     Only ever try to do this for our own winsymlinks, because there's
@@ -1096,7 +1096,7 @@ try_again:
 	     hardlinks and use one of them to restore the R/O bit, after the
 	     NtClose, but before we stop the transaction.  This avoids the
 	     aforementioned problem entirely . */
-	  else if (pc.is_lnk_symlink () && num_links > 1)
+	  否则 如果 (pc.is_lnk_symlink () && num_links > 1)
 	    NtSetAttributesFile (fh, pc.file_attributes ());
 	}
 
@@ -1105,155 +1105,155 @@ try_again:
     }
 out:
   /* Stop transaction if we started one. */
-  if (trans)
+  如果 (trans)
     stop_transaction (status, old_trans, trans);
 
-  if (pc.isdir ())
+  如果 (pc.isdir ())
     status = _unlink_nt_post_dir_check (status, &attr, pc);
 
   syscall_printf ("%S, return status = %y", pc.get_nt_native_path (), status);
-  return status;
+  返回 status;
 }
 
-extern "C" int
-unlink (const char *ourname)
+外部 "C" 整数
+unlink (常量 字符 *ourname)
 {
-  int res = -1;
+  整数 res = -1;
   dev_t devn;
   NTSTATUS status;
 
   path_conv win32_name (ourname, PC_SYM_NOFOLLOW, stat_suffixes);
 
-  if (win32_name.error)
+  如果 (win32_name.error)
     {
       set_errno (win32_name.error);
-      goto done;
+      跳转 done;
     }
 
   devn = win32_name.get_device ();
-  if (isproc_dev (devn))
+  如果 (isproc_dev (devn))
     {
       set_errno (EROFS);
-      goto done;
+      跳转 done;
     }
-  if (!win32_name.exists ())
+  如果 (!win32_name.exists ())
     {
       debug_printf ("unlinking a nonexistent file");
       set_errno (ENOENT);
-      goto done;
+      跳转 done;
     }
-  if (!win32_name.isondisk ())
+  如果 (!win32_name.isondisk ())
     {
       debug_printf ("unlinking a virtual file");
       set_errno (EPERM);
-      goto done;
+      跳转 done;
     }
-  else if (win32_name.isdir ())
+  否则 如果 (win32_name.isdir ())
     {
       debug_printf ("unlinking a directory");
       set_errno (EISDIR);
-      goto done;
+      跳转 done;
     }
 
-  status = unlink_nt (win32_name, false);
-  if (NT_SUCCESS (status))
+  status = unlink_nt (win32_name, 假);
+  如果 (NT_SUCCESS (status))
     res = 0;
-  else
+  否则
     __seterrno_from_nt_status (status);
 
  done:
   syscall_printf ("%R = unlink(%s)", res, ourname);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-_remove_r (struct _reent *, const char *ourname)
+外部 "C" 整数
+_remove_r (结构体 _reent *, 常量 字符 *ourname)
 {
   path_conv win32_name (ourname, PC_SYM_NOFOLLOW);
 
-  if (win32_name.error)
+  如果 (win32_name.error)
     {
       set_errno (win32_name.error);
       syscall_printf ("%R = remove(%s)",-1, ourname);
-      return -1;
+      返回 -1;
     }
 
-  int res = win32_name.isdir () ? rmdir (ourname) : unlink (ourname);
+  整数 res = win32_name.isdir () ? rmdir (ourname) : unlink (ourname);
   syscall_printf ("%R = remove(%s)", res, ourname);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-remove (const char *ourname)
+外部 "C" 整数
+remove (常量 字符 *ourname)
 {
-  return _remove_r (_REENT, ourname);
+  返回 _remove_r (_REENT, ourname);
 }
 
-extern "C" pid_t
+外部 "C" pid_t
 getpid ()
 {
   syscall_printf ("%d = getpid()", myself->pid);
-  return myself->pid;
+  返回 myself->pid;
 }
 
-extern "C" pid_t
-_getpid_r (struct _reent *)
+外部 "C" pid_t
+_getpid_r (结构体 _reent *)
 {
-  return getpid ();
+  返回 getpid ();
 }
 
 /* getppid: POSIX 4.1.1.1 */
-extern "C" pid_t
+外部 "C" pid_t
 getppid ()
 {
   syscall_printf ("%d = getppid()", myself->ppid);
-  return myself->ppid;
+  返回 myself->ppid;
 }
 
 /* setsid: POSIX 4.3.2.1 */
-extern "C" pid_t
-setsid (void)
+外部 "C" pid_t
+setsid (空)
 {
-  if (myself->pgid == myself->pid)
+  如果 (myself->pgid == myself->pid)
     syscall_printf ("hmm.  pgid %d pid %d", myself->pgid, myself->pid);
-  else
+  否则
     {
       myself->ctty = CTTY_RELEASED;
       myself->sid = myself->pid;
       myself->pgid = myself->pid;
-      if (cygheap->ctty)
+      如果 (cygheap->ctty)
 	cygheap->close_ctty ();
       syscall_printf ("sid %d, pgid %d, %s", myself->sid, myself->pgid, myctty ());
-      return myself->sid;
+      返回 myself->sid;
     }
 
   set_errno (EPERM);
-  return -1;
+  返回 -1;
 }
 
-extern "C" pid_t
+外部 "C" pid_t
 getsid (pid_t pid)
 {
   pid_t res;
-  if (!pid)
+  如果 (!pid)
     res = myself->sid;
-  else
+  否则
     {
       pinfo p (pid);
-      if (p)
+      如果 (p)
 	res = p->sid;
-      else
+      否则
 	{
 	  set_errno (ESRCH);
 	  res = -1;
 	}
     }
   syscall_printf ("%R = getsid(%d)", pid);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-read (int fd, void *ptr, size_t len)
+外部 "C" ssize_t
+read (整数 fd, 空 *ptr, size_t len)
 {
   size_t res = (size_t) -1;
 
@@ -1262,10 +1262,10 @@ read (int fd, void *ptr, size_t len)
   __try
     {
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
 
-      if ((cfd->get_flags () & O_PATH)
+      如果 ((cfd->get_flags () & O_PATH)
 	  || (cfd->get_flags () & O_ACCMODE) == O_WRONLY)
 	{
 	  set_errno (EBADF);
@@ -1282,11 +1282,11 @@ read (int fd, void *ptr, size_t len)
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%lR = read(%d, %p, %d)", res, fd, ptr, len);
-  return (ssize_t) res;
+  返回 (ssize_t) res;
 }
 
-extern "C" ssize_t
-readv (int fd, const struct iovec *const iov, const int iovcnt)
+外部 "C" ssize_t
+readv (整数 fd, 常量 结构体 iovec *常量 iov, 常量 整数 iovcnt)
 {
   ssize_t res = -1;
 
@@ -1294,19 +1294,19 @@ readv (int fd, const struct iovec *const iov, const int iovcnt)
 
   __try
     {
-      const ssize_t tot = check_iovec_for_read (iov, iovcnt);
+      常量 ssize_t tot = check_iovec_for_read (iov, iovcnt);
 
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
 
-      if (tot <= 0)
+      如果 (tot <= 0)
 	{
 	  res = tot;
 	  __leave;
 	}
 
-      if ((cfd->get_flags () & O_PATH)
+      如果 ((cfd->get_flags () & O_PATH)
 	  || (cfd->get_flags () & O_ACCMODE) == O_WRONLY)
 	{
 	  set_errno (EBADF);
@@ -1322,33 +1322,33 @@ readv (int fd, const struct iovec *const iov, const int iovcnt)
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%lR = readv(%d, %p, %d)", res, fd, iov, iovcnt);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-pread (int fd, void *ptr, size_t len, off_t off)
+外部 "C" ssize_t
+pread (整数 fd, 空 *ptr, size_t len, off_t off)
 {
   ssize_t res;
 
   pthread_testcancel ();
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
+  否则
     res = cfd->pread (ptr, len, off);
 
   syscall_printf ("%lR = pread(%d, %p, %d, %d)", res, fd, ptr, len, off);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-write (int fd, const void *ptr, size_t len)
+外部 "C" ssize_t
+write (整数 fd, 常量 空 *ptr, size_t len)
 {
   ssize_t res = -1;
 
@@ -1357,10 +1357,10 @@ write (int fd, const void *ptr, size_t len)
   __try
     {
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
 
-      if ((cfd->get_flags () & O_PATH)
+      如果 ((cfd->get_flags () & O_PATH)
 	  || (cfd->get_flags () & O_ACCMODE) == O_RDONLY)
 	{
 	  set_errno (EBADF);
@@ -1368,9 +1368,9 @@ write (int fd, const void *ptr, size_t len)
 	}
 
       /* Could block, so let user know we at least got here.  */
-      if (fd == 1 || fd == 2)
+      如果 (fd == 1 || fd == 2)
 	paranoid_printf ("write(%d, %p, %d)", fd, ptr, len);
-      else
+      否则
 	syscall_printf  ("write(%d, %p, %d)", fd, ptr, len);
 
       res = cfd->write (ptr, len);
@@ -1378,11 +1378,11 @@ write (int fd, const void *ptr, size_t len)
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%lR = write(%d, %p, %d)", res, fd, ptr, len);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-writev (const int fd, const struct iovec *const iov, const int iovcnt)
+外部 "C" ssize_t
+writev (常量 整数 fd, 常量 结构体 iovec *常量 iov, 常量 整数 iovcnt)
 {
   ssize_t res = -1;
 
@@ -1390,19 +1390,19 @@ writev (const int fd, const struct iovec *const iov, const int iovcnt)
 
   __try
     {
-      const ssize_t tot = check_iovec_for_write (iov, iovcnt);
+      常量 ssize_t tot = check_iovec_for_write (iov, iovcnt);
 
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
 
-      if (tot <= 0)
+      如果 (tot <= 0)
 	{
 	  res = tot;
 	  __leave;
 	}
 
-      if ((cfd->get_flags () & O_PATH)
+      如果 ((cfd->get_flags () & O_PATH)
 	  || (cfd->get_flags () & O_ACCMODE) == O_RDONLY)
 	{
 	  set_errno (EBADF);
@@ -1410,51 +1410,51 @@ writev (const int fd, const struct iovec *const iov, const int iovcnt)
 	}
 
       /* Could block, so let user know we at least got here.  */
-      if (fd == 1 || fd == 2)
+      如果 (fd == 1 || fd == 2)
 	paranoid_printf ("writev(%d, %p, %d)", fd, iov, iovcnt);
-      else
+      否则
 	syscall_printf  ("writev(%d, %p, %d)", fd, iov, iovcnt);
 
       res = cfd->writev (iov, iovcnt, tot);
     }
   __except (EFAULT) {}
   __endtry
-  if (fd == 1 || fd == 2)
+  如果 (fd == 1 || fd == 2)
     paranoid_printf ("%lR = writev(%d, %p, %d)", res, fd, iov, iovcnt);
-  else
+  否则
     syscall_printf ("%lR = writev(%d, %p, %d)", res, fd, iov, iovcnt);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-pwrite (int fd, const void *ptr, size_t len, off_t off)
+外部 "C" ssize_t
+pwrite (整数 fd, 常量 空 *ptr, size_t len, off_t off)
 {
   pthread_testcancel ();
 
   ssize_t res;
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
-    res = cfd->pwrite (const_cast<void *> (ptr), len, off);
+  否则
+    res = cfd->pwrite (常量转换<空 *> (ptr), len, off);
 
   syscall_printf ("%lR = pwrite(%d, %p, %d, %d)", res, fd, ptr, len, off);
-  return res;
+  返回 res;
 }
 
 /* _open */
 /* newlib's fcntl.h defines _open as taking variable args so we must
    correspond.  The third arg if it exists is: mode_t mode. */
-extern "C" int
-open (const char *unix_path, int flags, ...)
+外部 "C" 整数
+open (常量 字符 *unix_path, 整数 flags, ...)
 {
-  int res = -1;
-  int fd = -1;
+  整数 res = -1;
+  整数 fd = -1;
   va_list ap;
   mode_t mode = 0;
   fhandler_base *fh = NULL;
@@ -1465,7 +1465,7 @@ open (const char *unix_path, int flags, ...)
   __try
     {
       syscall_printf ("open(%s, %y)", unix_path, flags);
-      if (!*unix_path)
+      如果 (!*unix_path)
 	{
 	  set_errno (ENOENT);
 	  __leave;
@@ -1478,10 +1478,10 @@ open (const char *unix_path, int flags, ...)
 
       /* When O_PATH is specified in flags, flag bits other than O_CLOEXEC,
 	 O_DIRECTORY, and O_NOFOLLOW are ignored. */
-      if (flags & O_PATH)
+      如果 (flags & O_PATH)
 	flags &= (O_PATH | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW);
 
-      int opt = PC_OPEN | PC_SYM_NOFOLLOW_PROCFD;
+      整数 opt = PC_OPEN | PC_SYM_NOFOLLOW_PROCFD;
       opt |= (flags & (O_NOFOLLOW | O_EXCL)) ? PC_SYM_NOFOLLOW
 					     : PC_SYM_FOLLOW;
 
@@ -1489,34 +1489,34 @@ open (const char *unix_path, int flags, ...)
 	 below.  This leads to a call to fstat, which can use the
 	 path_conv handle. */
       opt |= PC_KEEP_HANDLE;
-      if (!(fh = build_fh_name (unix_path, opt, stat_suffixes)))
+      如果 (!(fh = build_fh_name (unix_path, opt, stat_suffixes)))
 	__leave;		/* errno already set */
       opt &= ~PC_KEEP_HANDLE;
-      if (!fh->isfifo ())
+      如果 (!fh->isfifo ())
 	fh->pc.close_conv_handle ();
-      if ((flags & O_NOFOLLOW) && fh->issymlink () && !(flags & O_PATH))
+      如果 ((flags & O_NOFOLLOW) && fh->issymlink () && !(flags & O_PATH))
 	{
 	  set_errno (ELOOP);
 	  __leave;
 	}
-      if ((flags & O_DIRECTORY) && fh->exists () && !fh->pc.isdir ())
+      如果 ((flags & O_DIRECTORY) && fh->exists () && !fh->pc.isdir ())
 	{
 	  set_errno (ENOTDIR);
 	  __leave;
 	}
-      if (((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL)) && fh->exists ())
+      如果 (((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL)) && fh->exists ())
 	{
 	  set_errno (EEXIST);
 	  __leave;
 	}
-      if (flags & O_TMPFILE)
+      如果 (flags & O_TMPFILE)
 	{
-	  if ((flags & O_ACCMODE) != O_WRONLY && (flags & O_ACCMODE) != O_RDWR)
+	  如果 ((flags & O_ACCMODE) != O_WRONLY && (flags & O_ACCMODE) != O_RDWR)
 	    {
 	      set_errno (EINVAL);
 	      __leave;
 	    }
-	  if (!fh->pc.isdir ())
+	  如果 (!fh->pc.isdir ())
 	    {
 	      set_errno (fh->exists () ? ENOTDIR : ENOENT);
 	      __leave;
@@ -1526,28 +1526,28 @@ open (const char *unix_path, int flags, ...)
 	     followed by an 8 byte unique hex number, followed by an 8 byte
 	     random hex number. */
 	  int64_t rnd;
-	  char *new_path;
+	  字符 *new_path;
 
-	  new_path = (char *) malloc (strlen (fh->get_name ())
+	  new_path = (字符 *) malloc (strlen (fh->get_name ())
 				      + 1  /* slash */
 				      + 10 /* prefix */
 				      + 16 /* 64 bit unique id as hex*/
 				      + 16 /* 64 bit random number as hex */
 				      + 1  /* trailing NUL */);
-	  if (!new_path)
+	  如果 (!new_path)
 	    __leave;
 	  fh->set_unique_id ();
-	  RtlGenRandom (&rnd, sizeof rnd);
+	  RtlGenRandom (&rnd, 大小 rnd);
 	  __small_sprintf (new_path, "%s/%s%016X%016X",
 			   fh->get_name (), ".cyg_tmp_",
 			   fh->get_unique_id (), rnd);
 
-	  if (!(fh_file = build_fh_name (new_path, opt, NULL)))
+	  如果 (!(fh_file = build_fh_name (new_path, opt, NULL)))
 	    {
 	      free (new_path);
 	      __leave;		/* errno already set */
 	    }
-	  delete fh;
+	  删除 fh;
 	  fh = fh_file;
 	}
 
@@ -1556,7 +1556,7 @@ open (const char *unix_path, int flags, ...)
          could create a new file without any way for Cygwin to refer to it. */
       cygheap->fdtab.lock();
       fd = cygheap->fdtab.find_unused_handle ();
-      if (fd < 0)
+      如果 (fd < 0)
 	{
 	  cygheap->fdtab.unlock ();
 	  __leave;		/* errno already set */
@@ -1564,29 +1564,29 @@ open (const char *unix_path, int flags, ...)
       cygheap->fdtab.reserve (fd);
       cygheap->fdtab.unlock ();
 
-      if (fh->dev () == FH_PROCESSFD && fh->pc.follow_fd_symlink ())
+      如果 (fh->dev () == FH_PROCESSFD && fh->pc.follow_fd_symlink ())
 	{
 	  /* Reopen file by descriptor */
 	  fh_file = fh->fd_reopen (flags, mode & 07777);
-	  if (!fh_file)
+	  如果 (!fh_file)
 	    __leave;
-	  delete fh;
+	  删除 fh;
 	  fh = fh_file;
 	}
-      else
+      否则
 	{
-	  if (fh->is_fs_special ())
+	  如果 (fh->is_fs_special ())
 	    {
-	      if (fh->device_access_denied (flags))
+	      如果 (fh->device_access_denied (flags))
 		__leave;	/* errno already set */
-	      else if (fh->isfifo ())
+	      否则 如果 (fh->isfifo ())
 		fh->pc.close_conv_handle ();
 	    }
-	  if (!fh->open_with_arch (flags, mode & 07777))
+	  如果 (!fh->open_with_arch (flags, mode & 07777))
 	    __leave;		/* errno already set */
 	}
       /* Move O_TMPFILEs to the bin to avoid blocking the parent dir. */
-      if ((flags & O_TMPFILE) && !fh->pc.isremote ())
+      如果 ((flags & O_TMPFILE) && !fh->pc.isremote ())
 	try_to_bin (fh->pc, fh->get_handle (), DELETE,
 		    FILE_OPEN_FOR_BACKUP_INTENT);
 
@@ -1595,102 +1595,102 @@ open (const char *unix_path, int flags, ...)
       fh->inc_refcnt ();
       cygheap->fdtab.unlock ();
 
-      if (fd <= 2)
+      如果 (fd <= 2)
 	set_std_handle (fd);
       res = fd;
     }
   __except (EFAULT) {}
   __endtry
-    if (res < 0 && fd >= 0)
+    如果 (res < 0 && fd >= 0)
       {
 	cygheap->fdtab.lock ();
 	cygheap->fdtab.unreserve (fd);
 	cygheap->fdtab.unlock ();
       }
-  if (res < 0 && fh)
-    delete fh;
+  如果 (res < 0 && fh)
+    删除 fh;
   syscall_printf ("%R = open(%s, %y)", res, unix_path, flags);
-  return res;
+  返回 res;
 }
 
-static int
-posix_getdents_lseek (cygheap_fdget &cfd, off_t pos, int dir)
+静态 整数
+posix_getdents_lseek (cygheap_fdget &cfd, off_t pos, 整数 dir)
 {
-  long cur = cfd->telldir (cfd->getdents_dir ());
-  long abs_pos;
+  长整型 cur = cfd->telldir (cfd->getdents_dir ());
+  长整型 abs_pos;
 
-  switch (dir)
+  开关 (dir)
     {
-    case SEEK_CUR:
+    情况 SEEK_CUR:
       abs_pos = cur + pos;
-      break;
-    case SEEK_SET:
-    case SEEK_DATA:
+      中断;
+    情况 SEEK_SET:
+    情况 SEEK_DATA:
       abs_pos = pos;
-      break;
-    case SEEK_END:
-    case SEEK_HOLE:
+      中断;
+    情况 SEEK_END:
+    情况 SEEK_HOLE:
       /* First read full dir to learn end-of-dir position. */
-      while (::readdir (cfd->getdents_dir ()))
+      当 (::readdir (cfd->getdents_dir ()))
 	;
-      long eod = cfd->telldir (cfd->getdents_dir ());
+      长整型 eod = cfd->telldir (cfd->getdents_dir ());
       /* Seek back so it looks like nothing happend in error case */
       cfd->seekdir (cfd->getdents_dir (), cur);
-      if (dir == SEEK_HOLE)
+      如果 (dir == SEEK_HOLE)
 	{
-	  if (pos > eod)
+	  如果 (pos > eod)
 	    {
 	      set_errno (ENXIO);
-	      return -1;
+	      返回 -1;
 	    }
 	  abs_pos = eod;
 	}
-      else
+      否则
 	abs_pos = eod + pos;
-      break;
+      中断;
     }
-  if (abs_pos < 0)
+  如果 (abs_pos < 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (abs_pos != cur)
+  如果 (abs_pos != cur)
     {
       cfd->seekdir (cfd->getdents_dir (), abs_pos);
       /* In SEEK_DATA case, check that we didn't seek beyond EOF */
-      if (dir == SEEK_DATA || dir == SEEK_HOLE)
+      如果 (dir == SEEK_DATA || dir == SEEK_HOLE)
 	{
 	  pos = cfd->telldir (cfd->getdents_dir ());
-	  if (pos < abs_pos)
+	  如果 (pos < abs_pos)
 	    {
 	      /* Seek back so it looks like nothing happend */
 	      cfd->seekdir (cfd->getdents_dir (), cur);
 	      set_errno (ENXIO);
-	      return -1;
+	      返回 -1;
 	    }
 	}
     }
-  return abs_pos;
+  返回 abs_pos;
 }
 
-extern "C" off_t
-lseek (int fd, off_t pos, int dir)
+外部 "C" off_t
+lseek (整数 fd, off_t pos, 整数 dir)
 {
   off_t res;
 
-  if (dir < SEEK_SET || dir > SEEK_HOLE)
+  如果 (dir < SEEK_SET || dir > SEEK_HOLE)
     {
       set_errno (EINVAL);
       res = -1;
     }
-  else
+  否则
     {
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	res = -1;
-      else if (cfd->getdents_dir ())
+      否则 如果 (cfd->getdents_dir ())
 	res = posix_getdents_lseek (cfd, pos, dir);
-      else
+      否则
 	res = cfd->lseek (pos, dir);
     }
   /* Can't use %R/%lR here since res is always 8 bytes */
@@ -1698,7 +1698,7 @@ lseek (int fd, off_t pos, int dir)
 			    : "%D = lseek(%d, %D, %d)",
 		  res, fd, pos, dir, get_errno ());
 
-  return res;
+  返回 res;
 }
 
 /* Takes three flag values:
@@ -1717,96 +1717,96 @@ lseek (int fd, off_t pos, int dir)
        without error.
 
      Note that POSIX_CLOSE_RESTART means the opposite of SA_RESTART! */
-static inline int
-__close (int fd, int flag)
+静态 内联 整数
+__close (整数 fd, 整数 flag)
 {
-  int res;
+  整数 res;
 
   pthread_testcancel ();
 
-  cygheap_fdget cfd (fd, true);
-  if (cfd < 0)
+  cygheap_fdget cfd (fd, 真);
+  如果 (cfd < 0)
     res = -1;
-  else
+  否则
     {
       res = cfd->close_with_arch (flag);
-      if (res != EINTR)
+      如果 (res != EINTR)
 	cfd.release ();
     }
 
-  return res;
+  返回 res;
 }
 
-extern "C" int
-close (int fd)
+外部 "C" 整数
+close (整数 fd)
 {
   syscall_printf ("close(%d)", fd);
-  int ret =  __close (fd, -1);
+  整数 ret =  __close (fd, -1);
   syscall_printf ("%R = close(%d)", ret, fd);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-posix_close (int fd, int flag)
+外部 "C" 整数
+posix_close (整数 fd, 整数 flag)
 {
-   int real_flag = flag;
+   整数 real_flag = flag;
 
   /* POSIX-1.2024 says: If flag is invalid, posix_close() may fail with errno
      set to [EINVAL], but shall otherwise behave as if flag had been 0 and
      close fd. */
-  if (real_flag != 0 && real_flag != POSIX_CLOSE_RESTART)
+  如果 (real_flag != 0 && real_flag != POSIX_CLOSE_RESTART)
     real_flag = 0;
   syscall_printf ("posix_close(%d, %d)", fd, flag);
-  int ret = __close (fd, real_flag);
-  if (!ret && flag != real_flag)
+  整数 ret = __close (fd, real_flag);
+  如果 (!ret && flag != real_flag)
     {
       set_errno (EINVAL);
       ret = -1;
     }
   syscall_printf ("%R = posix_close(%d, %d)", ret, fd, flag);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-isatty (int fd)
+外部 "C" 整数
+isatty (整数 fd)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = 0;
-  else
+  否则
     res = cfd->is_tty ();
   syscall_printf ("%R = isatty(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-link (const char *oldpath, const char *newpath)
+外部 "C" 整数
+link (常量 字符 *oldpath, 常量 字符 *newpath)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh;
 
-  if (!(fh = build_fh_name (oldpath, PC_SYM_NOFOLLOW | PC_KEEP_HANDLE,
+  如果 (!(fh = build_fh_name (oldpath, PC_SYM_NOFOLLOW | PC_KEEP_HANDLE,
 			    stat_suffixes)))
-    goto error;
+    跳转 error;
 
-  if (fh->error ())
+  如果 (fh->error ())
     {
       debug_printf ("got %d error from build_fh_name", fh->error ());
       set_errno (fh->error ());
     }
-  else if (fh->pc.isdir ())
+  否则 如果 (fh->pc.isdir ())
     set_errno (EPERM); /* We do not permit linking directories.  */
-  else if (!fh->pc.exists ())
+  否则 如果 (!fh->pc.exists ())
     set_errno (ENOENT);
-  else
+  否则
     res = fh->link (newpath);
 
-  delete fh;
+  删除 fh;
  error:
   syscall_printf ("%R = link(%s, %s)", res, oldpath, newpath);
-  return res;
+  返回 res;
 }
 
 /* chown: POSIX 5.6.5.1 */
@@ -1814,225 +1814,225 @@ link (const char *oldpath, const char *newpath)
  * chown () is only implemented for Windows NT.  Under other operating
  * systems, it is only a stub that always returns zero.
  */
-static int
-chown_worker (const char *name, unsigned fmode, uid_t uid, gid_t gid)
+静态 整数
+chown_worker (常量 字符 *name, 无符号 fmode, uid_t uid, gid_t gid)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh;
 
-  if (!(fh = build_fh_name (name, fmode, stat_suffixes)))
-    goto error;
+  如果 (!(fh = build_fh_name (name, fmode, stat_suffixes)))
+    跳转 error;
 
-  if (fh->error ())
+  如果 (fh->error ())
     {
       debug_printf ("got %d error from build_fh_name", fh->error ());
       set_errno (fh->error ());
     }
-  else
+  否则
     res = fh->fchown (uid, gid);
 
-  delete fh;
+  删除 fh;
  error:
   syscall_printf ("%R = %schown(%s,...)",
 		  res, (fmode & PC_SYM_NOFOLLOW) ? "l" : "", name);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-chown (const char * name, uid_t uid, gid_t gid)
+外部 "C" 整数
+chown (常量 字符 * name, uid_t uid, gid_t gid)
 {
-  return chown_worker (name, PC_SYM_FOLLOW, uid, gid);
+  返回 chown_worker (name, PC_SYM_FOLLOW, uid, gid);
 }
 
-extern "C" int
-lchown (const char * name, uid_t uid, gid_t gid)
+外部 "C" 整数
+lchown (常量 字符 * name, uid_t uid, gid_t gid)
 {
-  return chown_worker (name, PC_SYM_NOFOLLOW, uid, gid);
+  返回 chown_worker (name, PC_SYM_NOFOLLOW, uid, gid);
 }
 
-extern "C" int
-fchown (int fd, uid_t uid, gid_t gid)
+外部 "C" 整数
+fchown (整数 fd, uid_t uid, gid_t gid)
 {
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     {
       syscall_printf ("-1 = fchown (%d,...)", fd);
-      return -1;
+      返回 -1;
     }
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
-  int res = cfd->fchown (uid, gid);
+  整数 res = cfd->fchown (uid, gid);
 
   syscall_printf ("%R = fchown(%s,...)", res, cfd->get_name ());
-  return res;
+  返回 res;
 }
 
 /* umask: POSIX 5.3.3.1 */
-extern "C" mode_t
+外部 "C" mode_t
 umask (mode_t mask)
 {
   mode_t oldmask;
 
   oldmask = cygheap->umask;
   cygheap->umask = mask & 0777;
-  return oldmask;
+  返回 oldmask;
 }
 
 #define FILTERED_MODE(m)	((m) & (S_ISUID | S_ISGID | S_ISVTX \
 					| S_IRWXU | S_IRWXG | S_IRWXO))
 
-int
+整数
 chmod_device (path_conv& pc, mode_t mode)
 {
-  return mknod_worker (pc, (pc.dev.mode () & S_IFMT) | FILTERED_MODE (mode),
+  返回 mknod_worker (pc, (pc.dev.mode () & S_IFMT) | FILTERED_MODE (mode),
 		       pc.dev.get_major (), pc.dev.get_minor ());
 }
 
 /* chmod: POSIX 5.6.4.1 */
-extern "C" int
-chmod (const char *path, mode_t mode)
+外部 "C" 整数
+chmod (常量 字符 *path, mode_t mode)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh;
-  if (!(fh = build_fh_name (path, PC_SYM_FOLLOW, stat_suffixes)))
-    goto error;
+  如果 (!(fh = build_fh_name (path, PC_SYM_FOLLOW, stat_suffixes)))
+    跳转 error;
 
-  if (fh->error ())
+  如果 (fh->error ())
     {
       debug_printf ("got %d error from build_fh_name", fh->error ());
       set_errno (fh->error ());
     }
-  else
+  否则
     res = fh->fchmod (FILTERED_MODE (mode));
 
-  delete fh;
+  删除 fh;
  error:
   syscall_printf ("%R = chmod(%s, 0%o)", res, path, mode);
-  return res;
+  返回 res;
 }
 
 /* fchmod: P96 5.6.4.1 */
 
-extern "C" int
-fchmod (int fd, mode_t mode)
+外部 "C" 整数
+fchmod (整数 fd, mode_t mode)
 {
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     {
       syscall_printf ("-1 = fchmod (%d, 0%o)", fd, mode);
-      return -1;
+      返回 -1;
     }
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
-  return cfd->fchmod (FILTERED_MODE (mode));
+  返回 cfd->fchmod (FILTERED_MODE (mode));
 }
 
-static struct stat dev_st;
-static bool dev_st_inited;
+静态 结构体 stat dev_st;
+静态 布尔类型 dev_st_inited;
 
-void
-fhandler_base::stat_fixup (struct stat *buf)
+空
+fhandler_base::stat_fixup (结构体 stat *buf)
 {
   /* For devices, set inode number to device number.  This gives us a valid,
      unique inode number without having to call hash_path_name.  /dev/tty needs
      a bit of persuasion to get the same st_ino value in stat and fstat. */
-  if (!buf->st_ino)
+  如果 (!buf->st_ino)
     {
-      if (get_major () == DEV_VIRTFS_MAJOR)
+      如果 (get_major () == DEV_VIRTFS_MAJOR)
 	buf->st_ino = get_ino ();
-      else if (dev () == FH_TTY ||
+      否则 如果 (dev () == FH_TTY ||
 	       ((get_major () == DEV_PTYS_MAJOR
 		 || get_major () == DEV_CONS_MAJOR)
 		&& !strcmp (get_name (), "/dev/tty")))
 	buf->st_ino = FH_TTY;
-      else
+      否则
 	buf->st_ino = get_device ();
     }
   /* For /dev-based devices, st_dev must be set to the device number of /dev,
      not it's own device major/minor numbers.  What we do here to speed up
      the process is to fetch the device number of /dev only once, liberally
      assuming that /dev doesn't change over the lifetime of a process. */
-  if (!buf->st_dev)
+  如果 (!buf->st_dev)
     {
-      if (dev ().is_dev_resident ())
+      如果 (dev ().is_dev_resident ())
 	{
-	  if (!dev_st_inited)
+	  如果 (!dev_st_inited)
 	    {
 	      stat ("/dev", &dev_st);
-	      dev_st_inited = true;
+	      dev_st_inited = 真;
 	    }
 	  buf->st_dev = dev_st.st_dev;
 	}
-      else
+      否则
 	buf->st_dev = get_device ();
     }
   /* Only set st_rdev if it's a device. */
-  if (!buf->st_rdev && get_major () != DEV_VIRTFS_MAJOR)
+  如果 (!buf->st_rdev && get_major () != DEV_VIRTFS_MAJOR)
     {
       buf->st_rdev = get_device ();
       /* consX, console, conin, and conout point to the same device.
 	 Make sure the link count is correct. */
-      if (buf->st_rdev == (dev_t) myself->ctty && iscons_dev (myself->ctty))
+      如果 (buf->st_rdev == (dev_t) myself->ctty && iscons_dev (myself->ctty))
 	buf->st_nlink = 4;
       /* CD-ROM drives have two links, /dev/srX and /dev/scdX. */
-      else if (gnu_dev_major (buf->st_rdev) == DEV_CDROM_MAJOR)
+      否则 如果 (gnu_dev_major (buf->st_rdev) == DEV_CDROM_MAJOR)
 	buf->st_nlink = 2;
     }
 }
 
-extern "C" int
-fstat (int fd, struct stat *buf)
+外部 "C" 整数
+fstat (整数 fd, 结构体 stat *buf)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else
+  否则
     {
-      memset (buf, 0, sizeof (struct stat));
+      memset (buf, 0, 大小 (结构体 stat));
       res = cfd->fstat (buf);
-      if (!res)
+      如果 (!res)
 	cfd->stat_fixup (buf);
     }
 
   syscall_printf ("%R = fstat(%d, %p)", res, fd, buf);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-_fstat_r (struct _reent *ptr, int fd, struct stat *buf)
+外部 "C" 整数
+_fstat_r (结构体 _reent *ptr, 整数 fd, 结构体 stat *buf)
 {
-  int ret;
+  整数 ret;
 
-  if ((ret = fstat (fd, buf)) == -1)
+  如果 ((ret = fstat (fd, buf)) == -1)
     _REENT_ERRNO(ptr) = get_errno ();
-  return ret;
+  返回 ret;
 }
 
 /* fsync: P96 6.6.1.1 */
-extern "C" int
-fsync (int fd)
+外部 "C" 整数
+fsync (整数 fd)
 {
   pthread_testcancel ();
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     {
       syscall_printf ("-1 = fsync (%d)", fd);
-      return -1;
+      返回 -1;
     }
-  return cfd->fsync ();
+  返回 cfd->fsync ();
 }
 
-static void
+静态 空
 sync_worker (HANDLE dir, USHORT len, LPCWSTR vol)
 {
   NTSTATUS status;
@@ -2044,19 +2044,19 @@ sync_worker (HANDLE dir, USHORT len, LPCWSTR vol)
   InitializeObjectAttributes (&attr, &uvol, OBJ_CASE_INSENSITIVE, dir, NULL);
   status = NtOpenFile (&fh, GENERIC_WRITE, &attr, &io,
 		       FILE_SHARE_VALID_FLAGS, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     debug_printf ("NtOpenFile (%S), status %y", &uvol, status);
-  else
+  否则
     {
       status = NtFlushBuffersFile (fh, &io);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtFlushBuffersFile (%S), status %y", &uvol, status);
       NtClose (fh);
     }
 }
 
 /* sync: SUSv3 */
-extern "C" void
+外部 "C" 空
 sync ()
 {
   OBJECT_ATTRIBUTES attr;
@@ -2068,36 +2068,36 @@ sync ()
   RtlInitUnicodeString (&device, L"\\Device");
   InitializeObjectAttributes (&attr, &device, OBJ_CASE_INSENSITIVE, NULL, NULL);
   status = NtOpenDirectoryObject (&devhdl, DIRECTORY_QUERY, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtOpenDirectoryObject, status %y", status);
-      return;
+      返回;
     }
   /* Traverse \Device directory ... */
   tmp_pathbuf tp;
   PDIRECTORY_BASIC_INFORMATION dbi_buf = (PDIRECTORY_BASIC_INFORMATION)
 					 tp.w_get ();
   BOOLEAN restart = TRUE;
-  bool last_run = false;
+  布尔类型 last_run = 假;
   ULONG context = 0;
-  while (!last_run)
+  当 (!last_run)
     {
       status = NtQueryDirectoryObject (devhdl, dbi_buf, 65536, FALSE, restart,
 				       &context, NULL);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("NtQueryDirectoryObject, status %y", status);
-	  break;
+	  中断;
 	}
-      if (status != STATUS_MORE_ENTRIES)
-	last_run = true;
+      如果 (status != STATUS_MORE_ENTRIES)
+	last_run = 真;
       restart = FALSE;
-      for (PDIRECTORY_BASIC_INFORMATION dbi = dbi_buf;
+      循环 (PDIRECTORY_BASIC_INFORMATION dbi = dbi_buf;
 	   dbi->ObjectName.Length > 0;
 	   dbi++)
 	{
 	  /* ... and call sync_worker for each HarddiskVolumeX entry. */
-	  if (dbi->ObjectName.Length >= 15 * sizeof (WCHAR)
+	  如果 (dbi->ObjectName.Length >= 15 * 大小 (WCHAR)
 	      && !wcsncasecmp (dbi->ObjectName.Buffer, L"HarddiskVolume", 14)
 	      && iswdigit (dbi->ObjectName.Buffer[14]))
 	    sync_worker (devhdl, dbi->ObjectName.Length,
@@ -2108,127 +2108,127 @@ sync ()
 }
 
 /* Cygwin internal */
-int
-stat_worker (path_conv &pc, struct stat *buf)
+整数
+stat_worker (path_conv &pc, 结构体 stat *buf)
 {
-  int res = -1;
+  整数 res = -1;
 
   __try
     {
-      if (pc.error)
+      如果 (pc.error)
 	{
 	  debug_printf ("got %d error from path_conv", pc.error);
 	  set_errno (pc.error);
 	}
-      else if (pc.exists ())
+      否则 如果 (pc.exists ())
 	{
 	  fhandler_base *fh;
 
-	  memset (buf, 0, sizeof (*buf));
+	  memset (buf, 0, 大小 (*buf));
 
-	  if (!(fh = build_fh_pc (pc)))
+	  如果 (!(fh = build_fh_pc (pc)))
 	    __leave;
 
 	  debug_printf ("(%S, %p, %p), file_attributes %d",
 			pc.get_nt_native_path (), buf, fh, (DWORD) *fh);
 
 	  res = fh->fstat (buf);
-	  if (!res)
+	  如果 (!res)
 	    fh->stat_fixup (buf);
-	  delete fh;
+	  删除 fh;
 	}
-      else
+      否则
 	set_errno (ENOENT);
     }
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%d = (%S,%p)", res, pc.get_nt_native_path (), buf);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-stat (const char *__restrict name, struct stat *__restrict buf)
+外部 "C" 整数
+stat (常量 字符 *__restrict name, 结构体 stat *__restrict buf)
 {
   syscall_printf ("entering");
   path_conv pc (name, PC_SYM_FOLLOW | PC_POSIX | PC_KEEP_HANDLE
 		      | PC_SYM_NOFOLLOW_PROCFD,
 		stat_suffixes);
-  return stat_worker (pc, buf);
+  返回 stat_worker (pc, buf);
 }
 
-extern "C" int
-_stat_r (struct _reent *__restrict ptr, const char *__restrict name,
-	   struct stat *buf)
+外部 "C" 整数
+_stat_r (结构体 _reent *__restrict ptr, 常量 字符 *__restrict name,
+	   结构体 stat *buf)
 {
-  int ret;
+  整数 ret;
 
-  if ((ret = stat (name, buf)) == -1)
+  如果 ((ret = stat (name, buf)) == -1)
     _REENT_ERRNO(ptr) = get_errno ();
-  return ret;
+  返回 ret;
 }
 
 /* lstat: Provided by SVR4 and 4.3+BSD, POSIX? */
-extern "C" int
-lstat (const char *__restrict name, struct stat *__restrict buf)
+外部 "C" 整数
+lstat (常量 字符 *__restrict name, 结构体 stat *__restrict buf)
 {
   syscall_printf ("entering");
   path_conv pc (name, PC_SYM_NOFOLLOW | PC_POSIX | PC_KEEP_HANDLE,
 		stat_suffixes);
-  return stat_worker (pc, buf);
+  返回 stat_worker (pc, buf);
 }
 
-extern "C" int
-access (const char *fn, int flags)
+外部 "C" 整数
+access (常量 字符 *fn, 整数 flags)
 {
   // flags were incorrectly specified
-  int res = -1;
-  if (flags & ~(F_OK|R_OK|W_OK|X_OK))
+  整数 res = -1;
+  如果 (flags & ~(F_OK|R_OK|W_OK|X_OK))
     set_errno (EINVAL);
-  else
+  否则
     {
       fhandler_base *fh = build_fh_name (fn, PC_SYM_FOLLOW | PC_KEEP_HANDLE,
 					 stat_suffixes);
-      if (fh)
+      如果 (fh)
 	{
-	  res =  fh->fhaccess (flags, false);
-	  delete fh;
+	  res =  fh->fhaccess (flags, 假);
+	  删除 fh;
 	}
     }
   debug_printf ("returning %d", res);
-  return res;
+  返回 res;
 }
 
 /* Linux provides this extension; it is basically a wrapper around the
    POSIX:2008 faccessat (AT_FDCWD, fn, flags, AT_EACCESS).  We also
    provide eaccess as an alias for this, in cygwin.din.  */
-extern "C" int
-euidaccess (const char *fn, int flags)
+外部 "C" 整数
+euidaccess (常量 字符 *fn, 整数 flags)
 {
   // flags were incorrectly specified
-  int res = -1;
-  if (flags & ~(F_OK|R_OK|W_OK|X_OK))
+  整数 res = -1;
+  如果 (flags & ~(F_OK|R_OK|W_OK|X_OK))
     set_errno (EINVAL);
-  else
+  否则
     {
       fhandler_base *fh = build_fh_name (fn, PC_SYM_FOLLOW | PC_KEEP_HANDLE,
 					 stat_suffixes);
-      if (fh)
+      如果 (fh)
 	{
-	  res =  fh->fhaccess (flags, true);
-	  delete fh;
+	  res =  fh->fhaccess (flags, 真);
+	  删除 fh;
 	}
     }
   debug_printf ("returning %d", res);
-  return res;
+  返回 res;
 }
 
-static void
-rename_append_suffix (path_conv &pc, const char *path, size_t len,
-		      const char *suffix)
+静态 空
+rename_append_suffix (path_conv &pc, 常量 字符 *path, size_t len,
+		      常量 字符 *suffix)
 {
-  char buf[len + 5];
+  字符 buf[len + 5];
 
-  if (ascii_strcasematch (path + len - 4, ".lnk")
+  如果 (ascii_strcasematch (path + len - 4, ".lnk")
       || ascii_strcasematch (path + len - 4, ".exe"))
     len -= 4;
   stpcpy (stpncpy (buf, path, len), suffix);
@@ -2237,10 +2237,10 @@ rename_append_suffix (path_conv &pc, const char *path, size_t len,
 
 /* This function tests if a filename has one of the "approved" executable
    suffix.  This list is probably not complete... */
-static inline bool
+静态 内联 布尔类型
 nt_path_has_executable_suffix (PUNICODE_STRING upath)
 {
-  static const PUNICODE_STRING blessed_executable_suffixes[] =
+  静态 常量 PUNICODE_STRING blessed_executable_suffixes[] =
   {
     &ro_u_exe,
     &ro_u_scr,
@@ -2248,49 +2248,49 @@ nt_path_has_executable_suffix (PUNICODE_STRING upath)
     NULL
   };
 
-  USHORT pos = upath->Length / sizeof (WCHAR);
+  USHORT pos = upath->Length / 大小 (WCHAR);
   PWCHAR path;
   UNICODE_STRING usuf;
-  const PUNICODE_STRING *suf;
+  常量 PUNICODE_STRING *suf;
 
   /* Too short for a native path? */
-  if (pos < 8)
-    return false;
+  如果 (pos < 8)
+    返回 假;
   /* Assumption: All executable suffixes have a length of three. */
   path = upath->Buffer + pos - 4;
-  if (*path != L'.')
-    return false;
-  RtlInitCountedUnicodeString (&usuf, path, 4 * sizeof (WCHAR));
-  for (suf = blessed_executable_suffixes; *suf; ++suf)
-    if (RtlEqualUnicodeString (&usuf, *suf, TRUE))
-      return true;
-  return false;
+  如果 (*path != L'.')
+    返回 假;
+  RtlInitCountedUnicodeString (&usuf, path, 4 * 大小 (WCHAR));
+  循环 (suf = blessed_executable_suffixes; *suf; ++suf)
+    如果 (RtlEqualUnicodeString (&usuf, *suf, TRUE))
+      返回 真;
+  返回 假;
 }
 
-inline int
-set_same_file_return (bool noreplace)
+内联 整数
+set_same_file_return (布尔类型 noreplace)
 {
-  if (!noreplace)
-    return 0;
+  如果 (!noreplace)
+    返回 0;
   set_errno (EEXIST);
-  return -1;
+  返回 -1;
 }
 /* If newpath names an existing file and the RENAME_NOREPLACE flag is
    specified, fail with EEXIST.  Exception: Don't fail if the purpose
    of the rename is just to change the case of oldpath on a
    case-insensitive file system. */
-static int
-rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
+静态 整数
+rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2flags)
 {
   tmp_pathbuf tp;
-  int res = -1;
+  整数 res = -1;
   path_conv oldpc, newpc, new2pc, *dstpc, *removepc = NULL;
-  bool old_dir_requested = false, new_dir_requested = false;
-  bool old_explicit_suffix = false, new_explicit_suffix = false;
-  bool use_posix_semantics;
-  bool noreplace = at2flags & RENAME_NOREPLACE;
+  布尔类型 old_dir_requested = 假, new_dir_requested = 假;
+  布尔类型 old_explicit_suffix = 假, new_explicit_suffix = 假;
+  布尔类型 use_posix_semantics;
+  布尔类型 noreplace = at2flags & RENAME_NOREPLACE;
   size_t olen, nlen;
-  bool equal_path;
+  布尔类型 equal_path;
   NTSTATUS status = STATUS_SUCCESS;
   HANDLE fh = NULL, nfh;
   HANDLE old_trans = NULL, trans = NULL;
@@ -2301,26 +2301,26 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 
   __try
     {
-      if (at2flags & ~RENAME_NOREPLACE)
+      如果 (at2flags & ~RENAME_NOREPLACE)
 	/* RENAME_NOREPLACE is the only flag currently supported. */
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      if (!*oldpath || !*newpath)
+      如果 (!*oldpath || !*newpath)
 	{
 	  /* Reject rename("","x"), rename("x","").  */
 	  set_errno (ENOENT);
 	  __leave;
 	}
-      if (has_dot_last_component (oldpath, true))
+      如果 (has_dot_last_component (oldpath, 真))
 	{
 	  /* Reject rename("dir/.","x").  */
 	  oldpc.check (oldpath, PC_SYM_NOFOLLOW, stat_suffixes);
 	  set_errno (oldpc.isdir () ? EINVAL : ENOTDIR);
 	  __leave;
 	}
-      if (has_dot_last_component (newpath, true))
+      如果 (has_dot_last_component (newpath, 真))
 	{
 	  /* Reject rename("dir","x/.").  */
 	  newpc.check (newpath, PC_SYM_NOFOLLOW, stat_suffixes);
@@ -2333,15 +2333,15 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	 directory.  If it's not, it's a ENOTDIR condition.  The same goes
 	 for newpath a bit further down this function. */
       olen = strlen (oldpath);
-      if (isdirsep (oldpath[olen - 1]))
+      如果 (isdirsep (oldpath[olen - 1]))
 	{
-	  char *buf;
-	  char *p = stpcpy (buf = tp.c_get (), oldpath) - 1;
+	  字符 *buf;
+	  字符 *p = stpcpy (buf = tp.c_get (), oldpath) - 1;
 	  oldpath = buf;
-	  while (p >= oldpath && isdirsep (*p))
+	  当 (p >= oldpath && isdirsep (*p))
 	    *p-- = '\0';
 	  olen = p + 1 - oldpath;
-	  if (!olen)
+	  如果 (!olen)
 	    {
 	      /* The root directory cannot be renamed.  This also rejects
 		 the corner case of rename("/","/"), even though it is the
@@ -2349,26 +2349,26 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	      set_errno (EINVAL);
 	      __leave;
 	    }
-	  old_dir_requested = true;
+	  old_dir_requested = 真;
 	}
       oldpc.check (oldpath, PC_SYM_NOFOLLOW, stat_suffixes);
-      if (oldpc.error)
+      如果 (oldpc.error)
 	{
 	  set_errno (oldpc.error);
 	  __leave;
 	}
-      if (!oldpc.exists ())
+      如果 (!oldpc.exists ())
 	{
 	  set_errno (ENOENT);
 	  __leave;
 	}
-      if (oldpc.isspecial () && !oldpc.issocket () && !oldpc.is_fs_special ())
+      如果 (oldpc.isspecial () && !oldpc.issocket () && !oldpc.is_fs_special ())
 	{
 	  /* No renames from virtual FS */
 	  set_errno (EROFS);
 	  __leave;
 	}
-      if (oldpc.has_attribute (FILE_ATTRIBUTE_REPARSE_POINT)
+      如果 (oldpc.has_attribute (FILE_ATTRIBUTE_REPARSE_POINT)
 	  && !oldpc.issymlink ())
 	{
 	  /* Volume mount point.  If we try to rename a volume mount point, NT
@@ -2379,63 +2379,63 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	  set_errno (EBUSY);
 	  __leave;
 	}
-      if (old_dir_requested && !oldpc.isdir ())
+      如果 (old_dir_requested && !oldpc.isdir ())
 	{
 	  /* Reject rename("file/","x").  */
 	  set_errno (ENOTDIR);
 	  __leave;
 	}
-      if (oldpc.known_suffix ()
+      如果 (oldpc.known_suffix ()
 	   && (ascii_strcasematch (oldpath + olen - 4, ".lnk")
 	       || ascii_strcasematch (oldpath + olen - 4, ".exe")))
-	old_explicit_suffix = true;
+	old_explicit_suffix = 真;
 
       nlen = strlen (newpath);
-      if (isdirsep (newpath[nlen - 1]))
+      如果 (isdirsep (newpath[nlen - 1]))
 	{
-	  char *buf;
-	  char *p = stpcpy (buf = tp.c_get (), newpath) - 1;
+	  字符 *buf;
+	  字符 *p = stpcpy (buf = tp.c_get (), newpath) - 1;
 	  newpath = buf;
-	  while (p >= newpath && isdirsep (*p))
+	  当 (p >= newpath && isdirsep (*p))
 	    *p-- = '\0';
 	  nlen = p + 1 - newpath;
-	  if (!nlen) /* The root directory is never empty.  */
+	  如果 (!nlen) /* The root directory is never empty.  */
 	    {
 	      set_errno (ENOTEMPTY);
 	      __leave;
 	    }
-	  new_dir_requested = true;
+	  new_dir_requested = 真;
 	}
       newpc.check (newpath, PC_SYM_NOFOLLOW, stat_suffixes);
-      if (newpc.error)
+      如果 (newpc.error)
 	{
 	  set_errno (newpc.error);
 	  __leave;
 	}
-      if (newpc.isspecial () && !newpc.issocket ())
+      如果 (newpc.isspecial () && !newpc.issocket ())
 	{
 	  /* No renames to virtual FSes */
 	  set_errno (EROFS);
 	  __leave;
 	}
-      if (new_dir_requested && !(newpc.exists ()
+      如果 (new_dir_requested && !(newpc.exists ()
 				 ? newpc.isdir () : oldpc.isdir ()))
 	{
 	  /* Reject rename("file1","file2/"), but allow rename("dir","d/").  */
 	  set_errno (newpc.exists () ? ENOTDIR : ENOENT);
 	  __leave;
 	}
-      if (newpc.exists ()
+      如果 (newpc.exists ()
 	  && (oldpc.isdir () ? !newpc.isdir () : newpc.isdir ()))
 	{
 	  /* Reject rename("file","dir") and rename("dir","file").  */
 	  set_errno (newpc.isdir () ? EISDIR : ENOTDIR);
 	  __leave;
 	}
-      if (newpc.known_suffix ()
+      如果 (newpc.known_suffix ()
 	  && (ascii_strcasematch (newpath + nlen - 4, ".lnk")
 	      || ascii_strcasematch (newpath + nlen - 4, ".exe")))
-	new_explicit_suffix = true;
+	new_explicit_suffix = 真;
 
       /* This test is necessary in almost every case, so do it once here. */
       equal_path = RtlEqualUnicodeString (oldpc.get_nt_native_path (),
@@ -2446,10 +2446,10 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	 just a request to change the case of the filename.  By simply setting
 	 the file attributes to INVALID_FILE_ATTRIBUTES (which translates to
 	 "file doesn't exist"), all later tests are skipped. */
-      if (oldpc.objcaseinsensitive () && newpc.exists () && equal_path
+      如果 (oldpc.objcaseinsensitive () && newpc.exists () && equal_path
 	  && old_explicit_suffix == new_explicit_suffix)
 	{
-	  if (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
+	  如果 (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
 				     newpc.get_nt_native_path (),
 				     FALSE))
 	    {
@@ -2458,20 +2458,20 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	    }
 	  newpc.file_attributes (INVALID_FILE_ATTRIBUTES);
 	}
-      else if (oldpc.isdir ())
+      否则 如果 (oldpc.isdir ())
 	{
 	  /* Check for newpath being identical or a subdir of oldpath. */
-	  if (RtlPrefixUnicodeString (oldpc.get_nt_native_path (),
+	  如果 (RtlPrefixUnicodeString (oldpc.get_nt_native_path (),
 				      newpc.get_nt_native_path (),
 				      oldpc.objcaseinsensitive ()))
 	    {
-	      if (newpc.get_nt_native_path ()->Length
+	      如果 (newpc.get_nt_native_path ()->Length
 		  == oldpc.get_nt_native_path ()->Length)
 		{
 		  res = set_same_file_return (noreplace);
 		  __leave;
 		}
-	      if (*(PWCHAR) ((PBYTE) newpc.get_nt_native_path ()->Buffer
+	      如果 (*(PWCHAR) ((PBYTE) newpc.get_nt_native_path ()->Buffer
 			     + oldpc.get_nt_native_path ()->Length) == L'\\')
 		{
 		  set_errno (EINVAL);
@@ -2479,12 +2479,12 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 		}
 	    }
 	}
-      else if (!newpc.exists ())
+      否则 如果 (!newpc.exists ())
 	{
-	  if (equal_path && old_explicit_suffix != new_explicit_suffix)
+	  如果 (equal_path && old_explicit_suffix != new_explicit_suffix)
 	    {
 	      newpc.check (newpath, PC_SYM_NOFOLLOW);
-	      if (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
+	      如果 (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
 					 newpc.get_nt_native_path (),
 					 oldpc.objcaseinsensitive ()))
 		{
@@ -2492,11 +2492,11 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 		  __leave;
 		}
 	    }
-	  else if (oldpc.is_lnk_special ()
+	  否则 如果 (oldpc.is_lnk_special ()
 		   && !RtlEqualUnicodePathSuffix (newpc.get_nt_native_path (),
 						  &ro_u_lnk, TRUE))
 	    rename_append_suffix (newpc, newpath, nlen, ".lnk");
-	  else if (oldpc.is_binary () && !old_explicit_suffix
+	  否则 如果 (oldpc.is_binary () && !old_explicit_suffix
 		   && oldpc.known_suffix ()
 		   && !nt_path_has_executable_suffix
 						(newpc.get_nt_native_path ()))
@@ -2508,12 +2508,12 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	       the .exe suffix must be given explicitly in oldpath. */
 	    rename_append_suffix (newpc, newpath, nlen, ".exe");
 	}
-      else
+      否则
 	{
-	  if (equal_path && old_explicit_suffix != new_explicit_suffix)
+	  如果 (equal_path && old_explicit_suffix != new_explicit_suffix)
 	    {
 	      newpc.check (newpath, PC_SYM_NOFOLLOW);
-	      if (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
+	      如果 (RtlEqualUnicodeString (oldpc.get_nt_native_path (),
 					 newpc.get_nt_native_path (),
 					 oldpc.objcaseinsensitive ()))
 		{
@@ -2521,9 +2521,9 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 		  __leave;
 		}
 	    }
-	  else if (oldpc.is_lnk_special ())
+	  否则 如果 (oldpc.is_lnk_special ())
 	    {
-	      if (!newpc.is_lnk_special ()
+	      如果 (!newpc.is_lnk_special ()
 		  && !RtlEqualUnicodePathSuffix (newpc.get_nt_native_path (),
 						 &ro_u_lnk, TRUE))
 		{
@@ -2531,13 +2531,13 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 		  removepc = &newpc;
 		}
 	    }
-	  else if (oldpc.is_binary ())
+	  否则 如果 (oldpc.is_binary ())
 	    {
 	      /* Never append .exe suffix if oldpath had .exe suffix given
 		 explicitely, or if newfile is a binary (in which case the given
 		 name probably makes sense as it is), or if the destination
 		 filename has one of the blessed executable suffixes. */
-	      if (!old_explicit_suffix && oldpc.known_suffix ()
+	      如果 (!old_explicit_suffix && oldpc.known_suffix ()
 		  && !newpc.is_binary ()
 		  && !nt_path_has_executable_suffix
 						(newpc.get_nt_native_path ()))
@@ -2546,21 +2546,21 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 		  removepc = &newpc;
 		}
 	    }
-	  else
+	  否则
 	    {
 	      /* If the new path is an existing .lnk symlink or a .exe file,
 		 but the new path has not been specified with explicit suffix,
 		 rename to the new name without suffix, as expected, but also
 		 remove the clashing symlink or executable.  Did I ever mention
 		 how I hate the file suffix idea? */
-	      if ((newpc.is_lnk_special ()
+	      如果 ((newpc.is_lnk_special ()
 		   || RtlEqualUnicodePathSuffix (newpc.get_nt_native_path (),
 						 &ro_u_exe, TRUE))
 		  && !new_explicit_suffix)
 		{
 		  new2pc.check (newpath, PC_SYM_NOFOLLOW, stat_suffixes);
-		  newpc.get_nt_native_path ()->Length -= 4 * sizeof (WCHAR);
-		  if (new2pc.is_binary () || new2pc.is_lnk_special ())
+		  newpc.get_nt_native_path ()->Length -= 4 * 大小 (WCHAR);
+		  如果 (new2pc.is_binary () || new2pc.is_lnk_special ())
 		    removepc = &new2pc;
 		}
 	    }
@@ -2569,7 +2569,7 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 
       /* Check cross-device before touching anything.  Otherwise we might end
 	 up with an unlinked target dir even if the actual rename didn't work.*/
-      if (oldpc.fs_type () != dstpc->fs_type ()
+      如果 (oldpc.fs_type () != dstpc->fs_type ()
 	  || oldpc.fs_serial_number () != dstpc->fs_serial_number ())
 	{
 	  set_errno (EXDEV);
@@ -2577,7 +2577,7 @@ rename2 (const char *oldpath, const char *newpath, unsigned int at2flags)
 	}
 
       /* Should we replace an existing file? */
-      if ((removepc || dstpc->exists ()) && noreplace)
+      如果 ((removepc || dstpc->exists ()) && noreplace)
 	{
 	  set_errno (EEXIST);
 	  __leave;
@@ -2596,13 +2596,13 @@ ignore_posix_semantics_retry:
 	 have to start the transaction here, if necessary.  Don't start
 	 transaction on W10 1709 or later on local NTFS.  Use POSIX semantics
 	 instead. */
-      if (!use_posix_semantics
+      如果 (!use_posix_semantics
 	  && (dstpc->fs_flags () & FILE_SUPPORTS_TRANSACTIONS)
 	  && (dstpc->isdir ()
 	      || (!removepc && dstpc->has_attribute (FILE_ATTRIBUTE_READONLY))))
 	start_transaction (old_trans, trans);
 
-      int retry_count;
+      整数 retry_count;
       retry_count = 0;
     retry:
       /* Talking about inconsistent behaviour...
@@ -2626,10 +2626,10 @@ ignore_posix_semantics_retry:
 			     oldpc.get_object_attr (attr, sec_none_nih),
 			     &io, sharing, flags);
       }
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("status %y", status);
-	  if (status == STATUS_SHARING_VIOLATION
+	  如果 (status == STATUS_SHARING_VIOLATION
 	      && cygwait (10L) != WAIT_SIGNALED)
 	    {
 	      /* Typical BLODA problem.  Some virus scanners check newly
@@ -2643,36 +2643,36 @@ ignore_posix_semantics_retry:
 		 This kludge tries to work around that by yielding until the
 		 sharing violation goes away, or a signal arrived, or after
 		 about a second, give or take. */
-	      if (++retry_count < 40)
+	      如果 (++retry_count < 40)
 		{
 		  yield ();
-		  goto retry;
+		  跳转 retry;
 		}
 	    }
-	  else if (NT_TRANSACTIONAL_ERROR (status) && trans)
+	  否则 如果 (NT_TRANSACTIONAL_ERROR (status) && trans)
 	    {
 	      /* If NtOpenFile fails due to transactional problems, stop
 		 transaction and go ahead without. */
 	      stop_transaction (status, old_trans, trans);
 	      debug_printf ("Transaction failure.  Retry open.");
-	      goto retry;
+	      跳转 retry;
 	    }
 	  __seterrno_from_nt_status (status);
 	  __leave;
 	}
 
-      if (use_posix_semantics)
-	goto skip_pre_W10_checks;
+      如果 (use_posix_semantics)
+	跳转 skip_pre_W10_checks;
 
       /* Renaming a dir to another, existing dir fails always, even if
 	 ReplaceIfExists is set to TRUE and the existing dir is empty.  So
 	 we have to remove the destination dir first.  This also covers the
 	 case that the destination directory is not empty.  In that case,
 	 unlink_nt returns with STATUS_DIRECTORY_NOT_EMPTY. */
-      if (dstpc->isdir ())
+      如果 (dstpc->isdir ())
 	{
-	  status = unlink_nt (*dstpc, false);
-	  if (!NT_SUCCESS (status))
+	  status = unlink_nt (*dstpc, 假);
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
@@ -2682,7 +2682,7 @@ ignore_posix_semantics_retry:
 	 attribute set.  Remove the R/O attribute first.  But first check
 	 if a removepc exists.  If so, dstpc points to a non-existing file
 	 due to a mangled suffix. */
-      else if (!removepc && dstpc->has_attribute (FILE_ATTRIBUTE_READONLY))
+      否则 如果 (!removepc && dstpc->has_attribute (FILE_ATTRIBUTE_READONLY))
 	{
 	  status = NtOpenFile (&nfh, FILE_WRITE_ATTRIBUTES,
 			       dstpc->get_object_attr (attr, sec_none_nih),
@@ -2690,7 +2690,7 @@ ignore_posix_semantics_retry:
 			       FILE_OPEN_FOR_BACKUP_INTENT
 			       | (dstpc->is_known_reparse_point ()
 				  ? FILE_OPEN_REPARSE_POINT : 0));
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
@@ -2698,7 +2698,7 @@ ignore_posix_semantics_retry:
 	  status = NtSetAttributesFile (nfh, dstpc->file_attributes ()
 					     & ~FILE_ATTRIBUTE_READONLY);
 	  NtClose (nfh);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
@@ -2715,9 +2715,9 @@ skip_pre_W10_checks:
 	 it just tests if oldpath has more than 1 hardlink, then it opens
 	 newpath and tests for identical file ids.  If so, oldpath and newpath
 	 refer to the same file. */
-      if ((removepc || dstpc->exists ())
+      如果 ((removepc || dstpc->exists ())
 	  && !oldpc.isdir ()
-	  && NT_SUCCESS (NtQueryInformationFile (fh, &io, &ofsi, sizeof ofsi,
+	  && NT_SUCCESS (NtQueryInformationFile (fh, &io, &ofsi, 大小 ofsi,
 						 FileStandardInformation))
 	  && ofsi.NumberOfLinks > 1
 	  && NT_SUCCESS (NtOpenFile (&nfh, READ_CONTROL,
@@ -2729,10 +2729,10 @@ skip_pre_W10_checks:
 	{
 	  FILE_INTERNAL_INFORMATION ofii, nfii;
 
-	  if (NT_SUCCESS (NtQueryInformationFile (fh, &io, &ofii, sizeof ofii,
+	  如果 (NT_SUCCESS (NtQueryInformationFile (fh, &io, &ofii, 大小 ofii,
 						  FileInternalInformation))
 	      && NT_SUCCESS (NtQueryInformationFile (nfh, &io, &nfii,
-						     sizeof nfii,
+						     大小 nfii,
 						     FileInternalInformation))
 	      && ofii.IndexNumber.QuadPart == nfii.IndexNumber.QuadPart)
 	    {
@@ -2746,20 +2746,20 @@ skip_pre_W10_checks:
       /* Create FILE_RENAME_INFORMATION struct.  Using a tmp_pathbuf area
 	 allows for paths of up to 32757 chars.  This test is just for
 	 paranoia's sake. */
-      if (dstpc->get_nt_native_path ()->Length
-	  > NT_MAX_PATH * sizeof (WCHAR) - sizeof (FILE_RENAME_INFORMATION))
+      如果 (dstpc->get_nt_native_path ()->Length
+	  > NT_MAX_PATH * 大小 (WCHAR) - 大小 (FILE_RENAME_INFORMATION))
 	{
 	  debug_printf ("target filename too long");
 	  set_errno (EINVAL);
 	  __leave;
 	}
       pfri = (PFILE_RENAME_INFORMATION) tp.w_get ();
-      if (use_posix_semantics)
+      如果 (use_posix_semantics)
 	pfri->Flags = noreplace ? 0
 				: (FILE_RENAME_REPLACE_IF_EXISTS
 				   | FILE_RENAME_POSIX_SEMANTICS
 				   | FILE_RENAME_IGNORE_READONLY_ATTRIBUTE);
-      else
+      否则
 	pfri->ReplaceIfExists = !noreplace;
       pfri->RootDirectory = NULL;
       pfri->FileNameLength = dstpc->get_nt_native_path ()->Length;
@@ -2770,7 +2770,7 @@ skip_pre_W10_checks:
 	 STATUS_OBJECT_NAME_COLLISION ==> Win32 error
 	 ERROR_ALREADY_EXISTS ==> Cygwin error EEXIST. */
       status = NtSetInformationFile (fh, &io, pfri,
-				     sizeof *pfri + pfri->FileNameLength,
+				     大小 *pfri + pfri->FileNameLength,
 				     use_posix_semantics
 				     ? FileRenameInformationEx
 				     : FileRenameInformation);
@@ -2781,12 +2781,12 @@ skip_pre_W10_checks:
 	 existing file, if the permissions of the existing file aren't right.
 	 Like directories, we have to handle this separately by removing the
 	 destination before renaming. */
-      if (status == STATUS_ACCESS_DENIED && dstpc->exists ()
+      如果 (status == STATUS_ACCESS_DENIED && dstpc->exists ()
 	  && !dstpc->isdir ())
 	{
-	  bool need_open = false;
+	  布尔类型 need_open = 假;
 
-	  if ((dstpc->fs_flags () & FILE_SUPPORTS_TRANSACTIONS) && !trans)
+	  如果 ((dstpc->fs_flags () & FILE_SUPPORTS_TRANSACTIONS) && !trans)
 	    {
 	      /* As mentioned earlier, opening the file must be part of the
 		 transaction.  Therefore we have to reopen the file here if the
@@ -2798,44 +2798,44 @@ skip_pre_W10_checks:
 		 atomicity of the rename functionality is not spoiled. */
 	      NtClose (fh);
 	      start_transaction (old_trans, trans);
-	      need_open = true;
+	      need_open = 真;
 	    }
-	  while (true)
+	  当 (真)
 	    {
 	      status = STATUS_SUCCESS;
-	      if (need_open)
+	      如果 (need_open)
 		status = NtOpenFile (&fh, DELETE,
 				     oldpc.get_object_attr (attr, sec_none_nih),
 				     &io, FILE_SHARE_VALID_FLAGS,
 				     FILE_OPEN_FOR_BACKUP_INTENT
 				     | (oldpc.is_known_reparse_point ()
 					? FILE_OPEN_REPARSE_POINT : 0));
-	      if (NT_SUCCESS (status))
+	      如果 (NT_SUCCESS (status))
 		{
-		  status = unlink_nt (*dstpc, false);
-		  if (NT_SUCCESS (status))
-		    break;
+		  status = unlink_nt (*dstpc, 假);
+		  如果 (NT_SUCCESS (status))
+		    中断;
 		}
-	      if (!NT_TRANSACTIONAL_ERROR (status) || !trans)
-		break;
+	      如果 (!NT_TRANSACTIONAL_ERROR (status) || !trans)
+		中断;
 	      /* If NtOpenFile or unlink_nt fail due to transactional problems,
 		 stop transaction and retry without. */
 	      NtClose (fh);
 	      stop_transaction (status, old_trans, trans);
 	      debug_printf ("Transaction failure %y.  Retry open.", status);
 	    }
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    status = NtSetInformationFile (fh, &io, pfri,
-					   sizeof *pfri + pfri->FileNameLength,
+					   大小 *pfri + pfri->FileNameLength,
 					   FileRenameInformation);
 	}
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  if (removepc)
-	    unlink_nt (*removepc, false);
+	  如果 (removepc)
+	    unlink_nt (*removepc, 假);
 	  res = 0;
 	}
-      else if (use_posix_semantics && status == STATUS_INVALID_PARAMETER)
+      否则 如果 (use_posix_semantics && status == STATUS_INVALID_PARAMETER)
         {
           /* NtSetInformationFile returns STATUS_INVALID_PARAMETER
              on a bind mounted file system in hyper-v container
@@ -2844,9 +2844,9 @@ skip_pre_W10_checks:
           debug_printf ("NtSetInformationFile failed with posix semantics. "
                         "Disable it and retry.");
           use_posix_semantics = 0;
-          goto ignore_posix_semantics_retry;
+          跳转 ignore_posix_semantics_retry;
         }
-      else
+      否则
 	__seterrno_from_nt_status (status);
     }
   __except (EFAULT)
@@ -2854,41 +2854,41 @@ skip_pre_W10_checks:
       res = -1;
     }
   __endtry
-  if (fh)
+  如果 (fh)
     NtClose (fh);
   /* Stop transaction if we started one. */
-  if (trans)
+  如果 (trans)
     stop_transaction (status, old_trans, trans);
-  if (get_errno () != EFAULT)
+  如果 (get_errno () != EFAULT)
     syscall_printf ("%R = rename(%s, %s)", res, oldpath, newpath);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-rename (const char *oldpath, const char *newpath)
+外部 "C" 整数
+rename (常量 字符 *oldpath, 常量 字符 *newpath)
 {
-  return rename2 (oldpath, newpath, 0);
+  返回 rename2 (oldpath, newpath, 0);
 }
 
-extern "C" int
-system (const char *cmdstring)
+外部 "C" 整数
+system (常量 字符 *cmdstring)
 {
   pthread_testcancel ();
 
-  if (cmdstring == NULL)
-    return 1;
+  如果 (cmdstring == NULL)
+    返回 1;
 
-  int res = -1;
-  const char* command[4];
+  整数 res = -1;
+  常量 字符* command[4];
 
   __try
     {
       command[0] = "sh";
       command[1] = "-c";
       command[2] = cmdstring;
-      command[3] = (const char *) NULL;
+      command[3] = (常量 字符 *) NULL;
 
-      if ((res = spawnvp (_P_SYSTEM, "/bin/sh", command)) == -1)
+      如果 ((res = spawnvp (_P_SYSTEM, "/bin/sh", command)) == -1)
 	{
 	  // when exec fails, return value should be as if shell
 	  // executed exit (127)
@@ -2897,88 +2897,88 @@ system (const char *cmdstring)
     }
   __except (EFAULT) {}
   __endtry
-  return res;
+  返回 res;
 }
 
-extern "C" int
-setdtablesize (int size)
+外部 "C" 整数
+setdtablesize (整数 size)
 {
-  if (size < 0)
+  如果 (size < 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  if (size <= (int) cygheap->fdtab.size
+  如果 (size <= (整数) cygheap->fdtab.size
       || cygheap->fdtab.extend (size - cygheap->fdtab.size, OPEN_MAX))
-    return 0;
+    返回 0;
 
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
+外部 "C" 整数
 getdtablesize ()
 {
-  return OPEN_MAX;
+  返回 OPEN_MAX;
 }
 
-extern "C" int
+外部 "C" 整数
 getpagesize ()
 {
-  return (size_t) wincap.allocation_granularity ();
+  返回 (size_t) wincap.allocation_granularity ();
 }
 
 /* FIXME: not all values are correct... */
-extern "C" long int
-fpathconf (int fd, int v)
+外部 "C" 长整型 整数
+fpathconf (整数 fd, 整数 v)
 {
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    return -1;
-  return cfd->fpathconf (v);
+  如果 (cfd < 0)
+    返回 -1;
+  返回 cfd->fpathconf (v);
 }
 
-extern "C" long int
-pathconf (const char *file, int v)
+外部 "C" 长整型 整数
+pathconf (常量 字符 *file, 整数 v)
 {
   fhandler_base *fh = NULL;
-  long ret = -1;
+  长整型 ret = -1;
 
   __try
     {
-      if (!*file)
+      如果 (!*file)
 	{
 	  set_errno (ENOENT);
-	  return -1;
+	  返回 -1;
 	}
-      if (!(fh = build_fh_name (file, PC_SYM_FOLLOW, stat_suffixes)))
-	return -1;
-      if (!fh->exists ())
+      如果 (!(fh = build_fh_name (file, PC_SYM_FOLLOW, stat_suffixes)))
+	返回 -1;
+      如果 (!fh->exists ())
 	set_errno (ENOENT);
-      else
+      否则
 	ret = fh->fpathconf (v);
     }
   __except (EFAULT) {}
   __endtry
-  delete fh;
-  return ret;
+  删除 fh;
+  返回 ret;
 }
 
-extern "C" int
-ttyname_r (int fd, char *buf, size_t buflen)
+外部 "C" 整数
+ttyname_r (整数 fd, 字符 *buf, size_t buflen)
 {
-  int ret = 0;
+  整数 ret = 0;
 
   __try
     {
-      cygheap_fdget cfd (fd, true);
-      if (cfd < 0)
+      cygheap_fdget cfd (fd, 真);
+      如果 (cfd < 0)
 	ret = EBADF;
-      else if (!cfd->is_tty ())
+      否则 如果 (!cfd->is_tty ())
 	ret = ENOTTY;
-      else if (buflen < strlen (cfd->ttyname ()) + 1)
+      否则 如果 (buflen < strlen (cfd->ttyname ()) + 1)
 	ret = ERANGE;
-      else
+      否则
 	strcpy (buf, cfd->ttyname ());
       debug_printf ("returning %d tty: %s", ret, ret ? "NULL" : buf);
     }
@@ -2987,107 +2987,107 @@ ttyname_r (int fd, char *buf, size_t buflen)
       ret = EFAULT;
     }
   __endtry
-  return ret;
+  返回 ret;
 }
 
-extern "C" char *
-ttyname (int fd)
+外部 "C" 字符 *
+ttyname (整数 fd)
 {
-  static char name[TTY_NAME_MAX];
-  int ret = ttyname_r (fd, name, TTY_NAME_MAX);
-  if (ret)
+  静态 字符 name[TTY_NAME_MAX];
+  整数 ret = ttyname_r (fd, name, TTY_NAME_MAX);
+  如果 (ret)
     {
       set_errno (ret);
-      return NULL;
+      返回 NULL;
     }
-  return name;
+  返回 name;
 }
 
-extern "C" char *
-ctermid (char *str)
+外部 "C" 字符 *
+ctermid (字符 *str)
 {
-  if (str == NULL)
+  如果 (str == NULL)
     str = _my_tls.locals.ttybuf;
-  if (!CTTY_IS_VALID (myself->ctty))
+  如果 (!CTTY_IS_VALID (myself->ctty))
     strcpy (str, "no tty");
-  else
+  否则
     {
       device d;
       d.parse (myself->ctty);
       strcpy (str, d.name ());
     }
-  return str;
+  返回 str;
 }
 
 /* Tells stdio if it should do the cr/lf conversion for this file */
-extern "C" int
-_cygwin_istext_for_stdio (int fd)
+外部 "C" 整数
+_cygwin_istext_for_stdio (整数 fd)
 {
-  cygheap_fdget cfd (fd, false, false);
-  if (cfd < 0)
+  cygheap_fdget cfd (fd, 假, 假);
+  如果 (cfd < 0)
     {
       syscall_printf ("fd %d: not open", fd);
-      return 0;
+      返回 0;
     }
 
 #if 0
-  if (cfd->get_device () != FH_FS)
+  如果 (cfd->get_device () != FH_FS)
     {
       syscall_printf ("fd not disk file.  Defaulting to binary.");
-      return 0;
+      返回 0;
     }
 #endif
 
-  if (cfd->wbinary () || cfd->rbinary ())
+  如果 (cfd->wbinary () || cfd->rbinary ())
     {
       syscall_printf ("fd %d: opened as binary", fd);
-      return 0;
+      返回 0;
     }
 
   syscall_printf ("fd %d: defaulting to text", fd);
-  return 1;
+  返回 1;
 }
 
-static int
-setmode_helper (struct _reent *ptr __unused, FILE *f)
+静态 整数
+setmode_helper (结构体 _reent *ptr __unused, FILE *f)
 {
-  if (fileno (f) != _my_tls.locals.setmode_file)
+  如果 (fileno (f) != _my_tls.locals.setmode_file)
     {
       syscall_printf ("improbable, but %d != %d", fileno (f), _my_tls.locals.setmode_file);
-      return 0;
+      返回 0;
     }
   syscall_printf ("file was %s now %s", f->_flags & __SCLE ? "text" : "binary",
 		  _my_tls.locals.setmode_mode & O_TEXT ? "text" : "binary");
-  if (_my_tls.locals.setmode_mode & O_TEXT)
+  如果 (_my_tls.locals.setmode_mode & O_TEXT)
     f->_flags |= __SCLE;
-  else
+  否则
     f->_flags &= ~__SCLE;
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-getmode (int fd)
+外部 "C" 整数
+getmode (整数 fd)
 {
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    return -1;
+  如果 (cfd < 0)
+    返回 -1;
 
-  return cfd->get_flags () & (O_BINARY | O_TEXT);
+  返回 cfd->get_flags () & (O_BINARY | O_TEXT);
 }
 
 /* Set a file descriptor into text or binary mode, returning the
    previous mode.  */
 
-extern "C" int
-_setmode (int fd, int mode)
+外部 "C" 整数
+_setmode (整数 fd, 整数 mode)
 {
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    return -1;
-  if (mode != O_BINARY  && mode != O_TEXT && mode != 0)
+  如果 (cfd < 0)
+    返回 -1;
+  如果 (mode != O_BINARY  && mode != O_TEXT && mode != 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* Note that we have no way to indicate the case that writes are
@@ -3095,228 +3095,228 @@ _setmode (int fd, int mode)
      using the tty or console interface.  People using those
      interfaces should not use setmode.  */
 
-  int res;
-  if (cfd->wbinary () && cfd->rbinary ())
+  整数 res;
+  如果 (cfd->wbinary () && cfd->rbinary ())
     res = O_BINARY;
-  else if (cfd->wbinset () && cfd->rbinset ())
+  否则 如果 (cfd->wbinset () && cfd->rbinset ())
     res = O_TEXT;	/* Specifically set O_TEXT */
-  else
+  否则
     res = 0;
 
-  if (!mode)
+  如果 (!mode)
     cfd->reset_to_open_binmode ();
-  else
+  否则
     cfd->set_flags ((cfd->get_flags () & ~(O_TEXT | O_BINARY)) | mode);
 
   syscall_printf ("(%d<%S>, %p) returning %s", fd,
 		  cfd->pc.get_nt_native_path (), mode,
 		  res & O_TEXT ? "text" : "binary");
-  return res;
+  返回 res;
 }
 
-extern "C" int
-cygwin_setmode (int fd, int mode)
+外部 "C" 整数
+cygwin_setmode (整数 fd, 整数 mode)
 {
-  int res = _setmode (fd, mode);
-  if (res != -1)
+  整数 res = _setmode (fd, mode);
+  如果 (res != -1)
     {
       _my_tls.locals.setmode_file = fd;
-      if (_cygwin_istext_for_stdio (fd))
+      如果 (_cygwin_istext_for_stdio (fd))
 	_my_tls.locals.setmode_mode = O_TEXT;
-      else
+      否则
 	_my_tls.locals.setmode_mode = O_BINARY;
       _fwalk_sglue (_GLOBAL_REENT, setmode_helper, &__sglue);
     }
-  return res;
+  返回 res;
 }
 
-extern "C" int
-posix_fadvise (int fd, off_t offset, off_t len, int advice)
+外部 "C" 整数
+posix_fadvise (整数 fd, off_t offset, off_t len, 整数 advice)
 {
-  int res = -1;
+  整数 res = -1;
   cygheap_fdget cfd (fd);
-  if (cfd >= 0)
+  如果 (cfd >= 0)
     res = cfd->fadvise (offset, len, advice);
-  else
+  否则
     res = EBADF;
   syscall_printf ("%R = posix_fadvice(%d, %D, %D, %d)",
 		  res, fd, offset, len, advice);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-fallocate (int fd, int mode, off_t offset, off_t len)
+外部 "C" 整数
+fallocate (整数 fd, 整数 mode, off_t offset, off_t len)
 {
-  int res = 0;
+  整数 res = 0;
 
   /* First check mask of allowed flags */
-  if (mode & ~(FALLOC_FL_PUNCH_HOLE | FALLOC_FL_ZERO_RANGE
+  如果 (mode & ~(FALLOC_FL_PUNCH_HOLE | FALLOC_FL_ZERO_RANGE
 	       | FALLOC_FL_UNSHARE_RANGE | FALLOC_FL_COLLAPSE_RANGE
 	       | FALLOC_FL_INSERT_RANGE | FALLOC_FL_KEEP_SIZE))
     res = EOPNOTSUPP;
   /* Either FALLOC_FL_PUNCH_HOLE or FALLOC_FL_ZERO_RANGE, never both */
-  else if ((mode & (FALLOC_FL_PUNCH_HOLE | FALLOC_FL_ZERO_RANGE))
+  否则 如果 ((mode & (FALLOC_FL_PUNCH_HOLE | FALLOC_FL_ZERO_RANGE))
 	   == (FALLOC_FL_PUNCH_HOLE | FALLOC_FL_ZERO_RANGE))
     res = EOPNOTSUPP;
   /* FALLOC_FL_PUNCH_HOLE must be ORed with FALLOC_FL_KEEP_SIZE */
-  else if ((mode & (FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE))
+  否则 如果 ((mode & (FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE))
 	   == FALLOC_FL_PUNCH_HOLE)
     res = EOPNOTSUPP;
-  else if (offset < 0 || len <= 0)
+  否则 如果 (offset < 0 || len <= 0)
     res = EINVAL;
-  else if (INT64_MAX - len < offset)
+  否则 如果 (INT64_MAX - len < offset)
     res = EFBIG;
-  else
+  否则
     {
       cygheap_fdget cfd (fd);
-      if (cfd >= 0)
+      如果 (cfd >= 0)
 	res = cfd->fallocate (mode, offset, len);
-      else
+      否则
 	res = EBADF;
-      if (res == EISDIR)
+      如果 (res == EISDIR)
 	res = ENODEV;
     }
-  if (res)
+  如果 (res)
     {
       set_errno (res);
       res = -1;
     }
   syscall_printf ("%R = fallocate(%d, %y, %D, %D)", res, fd, mode, offset, len);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-posix_fallocate (int fd, off_t offset, off_t len)
+外部 "C" 整数
+posix_fallocate (整数 fd, off_t offset, off_t len)
 {
-  int res = 0;
-  if (offset < 0 || len <= 0)
+  整数 res = 0;
+  如果 (offset < 0 || len <= 0)
     res = EINVAL;
-  else if (INT64_MAX - len < offset)
+  否则 如果 (INT64_MAX - len < offset)
     res = EFBIG;
-  else
+  否则
     {
       cygheap_fdget cfd (fd);
-      if (cfd >= 0)
+      如果 (cfd >= 0)
 	res = cfd->fallocate (0, offset, len);
-      else
+      否则
 	res = EBADF;
-      if (res == EISDIR)
+      如果 (res == EISDIR)
 	res = ENODEV;
     }
   syscall_printf ("%R = posix_fallocate(%d, %D, %D)", res, fd, offset, len);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-ftruncate (int fd, off_t length)
+外部 "C" 整数
+ftruncate (整数 fd, off_t length)
 {
-  int res = -1;
+  整数 res = -1;
   cygheap_fdget cfd (fd);
-  if (cfd >= 0)
+  如果 (cfd >= 0)
     {
       res = cfd->fallocate (__FALLOC_FL_TRUNCATE, 0, length);
-      if (res)
+      如果 (res)
 	{
-	  if (res == ENODEV)
+	  如果 (res == ENODEV)
 	    res = EINVAL;
 	  set_errno (res);
 	  res = -1;
 	}
     }
-  else
+  否则
     set_errno (EBADF);
   syscall_printf ("%R = ftruncate(%d, %D)", res, fd, length);
-  return res;
+  返回 res;
 }
 
 /* truncate: Provided by SVR4 and 4.3+BSD.  Not part of POSIX.1 or XPG3 */
-extern "C" int
-truncate (const char *pathname, off_t length)
+外部 "C" 整数
+truncate (常量 字符 *pathname, off_t length)
 {
-  int fd;
-  int res = -1;
+  整数 fd;
+  整数 res = -1;
 
   fd = open (pathname, O_RDWR);
 
-  if (fd != -1)
+  如果 (fd != -1)
     {
       res = ftruncate (fd, length);
       close (fd);
     }
   syscall_printf ("%R = truncate(%s, %D)", res, pathname, length);
 
-  return res;
+  返回 res;
 }
 
-extern "C" long
-_get_osfhandle (int fd)
+外部 "C" 长整型
+_get_osfhandle (整数 fd)
 {
-  long res;
+  长整型 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd >= 0)
-    res = (long) cfd->get_handle ();
-  else
+  如果 (cfd >= 0)
+    res = (长整型) cfd->get_handle ();
+  否则
     res = -1;
 
   syscall_printf ("%R = get_osfhandle(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-fstatvfs (int fd, struct statvfs *sfs)
+外部 "C" 整数
+fstatvfs (整数 fd, 结构体 statvfs *sfs)
 {
   __try
     {
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	__leave;
-      return cfd->fstatvfs (sfs);
+      返回 cfd->fstatvfs (sfs);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-statvfs (const char *name, struct statvfs *sfs)
+外部 "C" 整数
+statvfs (常量 字符 *name, 结构体 statvfs *sfs)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh = NULL;
 
   __try
     {
-      if (!(fh = build_fh_name (name, PC_SYM_FOLLOW, stat_suffixes)))
+      如果 (!(fh = build_fh_name (name, PC_SYM_FOLLOW, stat_suffixes)))
 	__leave;
 
-      if (fh->error ())
+      如果 (fh->error ())
 	{
 	  debug_printf ("got %d error from build_fh_name", fh->error ());
 	  set_errno (fh->error ());
 	}
-      else if (fh->exists ())
+      否则 如果 (fh->exists ())
 	{
 	  debug_printf ("(%s, %p), file_attributes %d", name, sfs, (DWORD) *fh);
 	  res = fh->fstatvfs (sfs);
 	}
-      else
+      否则
 	set_errno (ENOENT);
 
     }
   __except (EFAULT) {}
   __endtry
-  delete fh;
-  if (get_errno () != EFAULT)
+  删除 fh;
+  如果 (get_errno () != EFAULT)
     syscall_printf ("%R = statvfs(%s,%p)", res, name, sfs);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-fstatfs (int fd, struct statfs *sfs)
+外部 "C" 整数
+fstatfs (整数 fd, 结构体 statfs *sfs)
 {
-  struct statvfs vfs;
-  int ret = fstatvfs (fd, &vfs);
-  if (!ret)
+  结构体 statvfs vfs;
+  整数 ret = fstatvfs (fd, &vfs);
+  如果 (!ret)
     {
       sfs->f_type = vfs.f_flag;
       sfs->f_bsize = vfs.f_bsize;
@@ -3328,15 +3328,15 @@ fstatfs (int fd, struct statfs *sfs)
       sfs->f_fsid = vfs.f_fsid;
       sfs->f_namelen = vfs.f_namemax;
     }
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-statfs (const char *fname, struct statfs *sfs)
+外部 "C" 整数
+statfs (常量 字符 *fname, 结构体 statfs *sfs)
 {
-  struct statvfs vfs;
-  int ret = statvfs (fname, &vfs);
-  if (!ret)
+  结构体 statvfs vfs;
+  整数 ret = statvfs (fname, &vfs);
+  如果 (!ret)
     {
       sfs->f_type = vfs.f_flag;
       sfs->f_bsize = vfs.f_bsize;
@@ -3348,122 +3348,122 @@ statfs (const char *fname, struct statfs *sfs)
       sfs->f_fsid = vfs.f_fsid;
       sfs->f_namelen = vfs.f_namemax;
     }
-  return ret;
+  返回 ret;
 }
 
 /* setpgid: POSIX 4.3.3.1 */
-extern "C" int
+外部 "C" 整数
 setpgid (pid_t pid, pid_t pgid)
 {
-  int res = -1;
-  if (pid == 0)
+  整数 res = -1;
+  如果 (pid == 0)
     pid = getpid ();
-  if (pgid == 0)
+  如果 (pgid == 0)
     pgid = pid;
 
-  if (pgid < 0)
+  如果 (pgid < 0)
     set_errno (EINVAL);
-  else
+  否则
     {
       pinfo p (pid, PID_MAP_RW);
-      if (!p)
+      如果 (!p)
 	set_errno (ESRCH);
-      else if (p->pgid == pgid)
+      否则 如果 (p->pgid == pgid)
 	res = 0;
       /* A process may only change the process group of itself and its children */
-      else if (p != myself && p->ppid != myself->pid)
+      否则 如果 (p != myself && p->ppid != myself->pid)
 	set_errno (EPERM);
-      else
+      否则
 	{
 	  p->pgid = pgid;
-	  if (p->pid != p->pgid)
+	  如果 (p->pid != p->pgid)
 	    p->set_has_pgid_children (0);
 	  res = 0;
 	}
     }
 
   syscall_printf ("pid %d, pgid %d, res %d", pid, pgid, res);
-  return res;
+  返回 res;
 }
 
-extern "C" pid_t
+外部 "C" pid_t
 getpgid (pid_t pid)
 {
-  if (pid == 0)
+  如果 (pid == 0)
     pid = getpid ();
 
   pinfo p (pid);
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
-  return p->pgid;
+  返回 p->pgid;
 }
 
-extern "C" int
-setpgrp (void)
+外部 "C" 整数
+setpgrp (空)
 {
-  return setpgid (0, 0);
+  返回 setpgid (0, 0);
 }
 
-extern "C" pid_t
-getpgrp (void)
+外部 "C" pid_t
+getpgrp (空)
 {
-  return getpgid (0);
+  返回 getpgid (0);
 }
 
-extern "C" char *
-ptsname (int fd)
+外部 "C" 字符 *
+ptsname (整数 fd)
 {
-  static char buf[TTY_NAME_MAX];
-  return ptsname_r (fd, buf, sizeof (buf)) == 0 ? buf : NULL;
+  静态 字符 buf[TTY_NAME_MAX];
+  返回 ptsname_r (fd, buf, 大小 (buf)) == 0 ? buf : NULL;
 }
 
-extern "C" int
-ptsname_r (int fd, char *buf, size_t buflen)
+外部 "C" 整数
+ptsname_r (整数 fd, 字符 *buf, size_t buflen)
 {
-  if (!buf)
+  如果 (!buf)
     {
       set_errno (EINVAL);
-      return EINVAL;
+      返回 EINVAL;
     }
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    return EBADF;
-  return cfd->ptsname_r (buf, buflen);
+  如果 (cfd < 0)
+    返回 EBADF;
+  返回 cfd->ptsname_r (buf, buflen);
 }
 
-static int
+静态 整数
 mknod_worker (path_conv &pc, mode_t mode, _major_t major, _minor_t minor)
 {
-  char buf[sizeof (":\\00000000:00000000:00000000") + PATH_MAX];
+  字符 buf[大小 (":\\00000000:00000000:00000000") + PATH_MAX];
   sprintf (buf, ":\\%x:%x:%x", major, minor, mode);
-  return symlink_worker (buf, pc, true);
+  返回 symlink_worker (buf, pc, 真);
 }
 
-extern "C" int
-mknod (const char *path, mode_t mode, dev_t dev)
+外部 "C" 整数
+mknod (常量 字符 *path, mode_t mode, dev_t dev)
 {
   __try
     {
-      if (!*path)
+      如果 (!*path)
 	{
 	  set_errno (ENOENT);
 	  __leave;
 	}
 
-      if (strlen (path) >= PATH_MAX)
+      如果 (strlen (path) >= PATH_MAX)
 	__leave;
 
       /* Trailing dirsep is a no-no, only errno differs. */
-      bool has_trailing_dirsep = isdirsep (path[strlen (path) - 1]);
+      布尔类型 has_trailing_dirsep = isdirsep (path[strlen (path) - 1]);
 
       path_conv w32path (path, PC_SYM_NOFOLLOW | PC_SYM_NOFOLLOW_DIR
 			       | PC_POSIX, stat_suffixes);
 
-      if (w32path.exists () || has_trailing_dirsep)
+      如果 (w32path.exists () || has_trailing_dirsep)
         {
           set_errno (w32path.exists () ? EEXIST : ENOENT);
           __leave;
@@ -3472,47 +3472,47 @@ mknod (const char *path, mode_t mode, dev_t dev)
       mode_t type = mode & S_IFMT;
       _major_t major = _major (dev);
       _minor_t minor = _minor (dev);
-      switch (type)
+      开关 (type)
 	{
-	case S_IFCHR:
-	case S_IFBLK:
-	  break;
+	情况 S_IFCHR:
+	情况 S_IFBLK:
+	  中断;
 
-	case S_IFIFO:
+	情况 S_IFIFO:
 	  major = _major (FH_FIFO);
 	  minor = _minor (FH_FIFO);
-	  break;
+	  中断;
 
-	case 0:
-	case S_IFREG:
+	情况 0:
+	情况 S_IFREG:
 	  {
-	    int fd = open (path, O_CREAT, mode);
-	    if (fd < 0)
+	    整数 fd = open (path, O_CREAT, mode);
+	    如果 (fd < 0)
 	      __leave;
 	    close (fd);
-	    return 0;
+	    返回 0;
 	  }
 
-	default:
+	默认:
 	  set_errno (EINVAL);
 	  __leave;
 	}
 
-      return mknod_worker (w32path, mode, major, minor);
+      返回 mknod_worker (w32path, mode, major, minor);
     }
   __except (EFAULT)
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-mkfifo (const char *path, mode_t mode)
+外部 "C" 整数
+mkfifo (常量 字符 *path, mode_t mode)
 {
-  return mknod (path, (mode & ~S_IFMT) | S_IFIFO, 0);
+  返回 mknod (path, (mode & ~S_IFMT) | S_IFIFO, 0);
 }
 
 /* seteuid: standards? */
-extern "C" int
+外部 "C" 整数
 seteuid (uid_t uid)
 {
   debug_printf ("uid: %u myself->uid: %u myself->gid: %u",
@@ -3536,26 +3536,26 @@ seteuid (uid_t uid)
     Note that using the current uid is a requirement!  We have restricted
     tokens galore (UAC), so this is really just a special case to restrict
     your own processes to lesser rights. */
-  bool request_restricted_uid_switch = (uid == myself->uid
+  布尔类型 request_restricted_uid_switch = (uid == myself->uid
       && cygheap->user.ext_token_is_restricted);
-  if (uid == myself->uid && !cygheap->user.groups.ischanged
+  如果 (uid == myself->uid && !cygheap->user.groups.ischanged
       && !request_restricted_uid_switch)
     {
       debug_printf ("Nothing happens");
-      return 0;
+      返回 0;
     }
 
   cygsid usersid;
   user_groups &groups = cygheap->user.groups;
   HANDLE new_token = NULL;
-  struct passwd * pw_new;
-  bool token_is_internal, issamesid = false;
+  结构体 passwd * pw_new;
+  布尔类型 token_is_internal, issamesid = 假;
 
   pw_new = internal_getpwuid (uid);
-  if (!usersid.getfrompw (pw_new))
+  如果 (!usersid.getfrompw (pw_new))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   cygheap->user.deimpersonate ();
@@ -3563,18 +3563,18 @@ seteuid (uid_t uid)
   /* Verify if the process token is suitable. */
   /* First of all, skip all checks if a switch to a restricted token has been
      requested, or if trying to switch back from it. */
-  if (request_restricted_uid_switch)
+  如果 (request_restricted_uid_switch)
     {
-      if (cygheap->user.external_token != NO_IMPERSONATION)
+      如果 (cygheap->user.external_token != NO_IMPERSONATION)
 	{
 	  debug_printf ("Switch to restricted token");
 	  new_token = cygheap->user.external_token;
 	}
-      else
+      否则
 	{
 	  debug_printf ("Switch back from restricted token");
 	  new_token = hProcToken;
-	  cygheap->user.ext_token_is_restricted = false;
+	  cygheap->user.ext_token_is_restricted = 假;
 	}
     }
   /* TODO, CV 2008-11-25: The check against saved_sid is a kludge and a
@@ -3592,22 +3592,22 @@ seteuid (uid_t uid)
      Therefore we try this shortcut now.  When switching back to the
      privileged user, we probably always want a correct (aka original)
      user token for this privileged user, not only in sshd. */
-  else if ((uid == cygheap->user.saved_uid
+  否则 如果 ((uid == cygheap->user.saved_uid
 	   && usersid == cygheap->user.saved_sid ())
 	   || verify_token (hProcToken, usersid, groups))
     new_token = hProcToken;
   /* Verify if the external token is suitable */
-  else if (cygheap->user.external_token != NO_IMPERSONATION
+  否则 如果 (cygheap->user.external_token != NO_IMPERSONATION
 	   && verify_token (cygheap->user.external_token, usersid, groups))
     new_token = cygheap->user.external_token;
   /* Verify if the current token (internal or former external) is suitable */
-  else if (cygheap->user.curr_primary_token != NO_IMPERSONATION
+  否则 如果 (cygheap->user.curr_primary_token != NO_IMPERSONATION
 	   && cygheap->user.curr_primary_token != cygheap->user.external_token
 	   && verify_token (cygheap->user.curr_primary_token, usersid, groups,
 			    &token_is_internal))
     new_token = cygheap->user.curr_primary_token;
   /* Verify if the internal token is suitable */
-  else if (cygheap->user.internal_token != NO_IMPERSONATION
+  否则 如果 (cygheap->user.internal_token != NO_IMPERSONATION
 	   && cygheap->user.internal_token != cygheap->user.curr_primary_token
 	   && verify_token (cygheap->user.internal_token, usersid, groups,
 			    &token_is_internal))
@@ -3617,9 +3617,9 @@ seteuid (uid_t uid)
 
   /* If no impersonation token is available, try to authenticate using
      LSA private data stored password, or, if that fails, S4U logon. */
-  if (new_token == NULL)
+  如果 (new_token == NULL)
     {
-      if (!(new_token = lsaprivkeyauth (pw_new)))
+      如果 (!(new_token = lsaprivkeyauth (pw_new)))
 	{
 	  NTSTATUS status;
 	  WCHAR domain[MAX_DOMAIN_NAME_LEN + 1];
@@ -3627,47 +3627,47 @@ seteuid (uid_t uid)
 
 	  debug_printf ("lsaprivkeyauth failed, try s4uauth.");
 	  extract_nt_dom_user (pw_new, domain, user);
-	  if (!(new_token = s4uauth (true, domain, user, status)))
+	  如果 (!(new_token = s4uauth (真, domain, user, status)))
 	    {
 	      debug_printf ("s4uauth failed, bail out");
 	      cygheap->user.reimpersonate ();
-	      return -1;
+	      返回 -1;
 	    }
 	}
 
       /* Keep at most one internal token */
-      if (cygheap->user.internal_token != NO_IMPERSONATION)
+      如果 (cygheap->user.internal_token != NO_IMPERSONATION)
 	CloseHandle (cygheap->user.internal_token);
       cygheap->user.internal_token = new_token;
     }
 
-  if (new_token != hProcToken)
+  如果 (new_token != hProcToken)
     {
       NTSTATUS status;
 
-      if (!request_restricted_uid_switch)
+      如果 (!request_restricted_uid_switch)
 	load_user_profile (new_token, pw_new, usersid);
 
       /* Try setting owner to same value as user. */
       status = NtSetInformationToken (new_token, TokenOwner,
-				      &usersid, sizeof usersid);
-      if (!NT_SUCCESS (status))
+				      &usersid, 大小 usersid);
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtSetInformationToken (user.token, TokenOwner), %y",
 		      status);
       /* Try setting primary group in token to current group */
       status = NtSetInformationToken (new_token, TokenPrimaryGroup,
-				      &groups.pgsid, sizeof (cygsid));
-      if (!NT_SUCCESS (status))
+				      &groups.pgsid, 大小 (cygsid));
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtSetInformationToken (user.token, TokenPrimaryGroup),"
 		      "%y", status);
       /* Try setting default DACL */
       PACL dacl_buf = (PACL) alloca (MAX_DACL_LEN (5));
-      if (sec_acl (dacl_buf, true, true, usersid))
+      如果 (sec_acl (dacl_buf, 真, 真, usersid))
 	{
 	  TOKEN_DEFAULT_DACL tdacl = { dacl_buf };
 	  status = NtSetInformationToken (new_token, TokenDefaultDacl,
-					  &tdacl, sizeof (tdacl));
-	  if (!NT_SUCCESS (status))
+					  &tdacl, 大小 (tdacl));
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("NtSetInformationToken (TokenDefaultDacl), %y",
 			  status);
 	}
@@ -3677,17 +3677,17 @@ seteuid (uid_t uid)
   cygheap->user.set_sid (usersid);
   cygheap->user.curr_primary_token = new_token == hProcToken ? NO_IMPERSONATION
 							: new_token;
-  cygheap->user.curr_token_is_restricted = false;
-  cygheap->user.setuid_to_restricted = false;
-  if (cygheap->user.curr_imp_token != NO_IMPERSONATION)
+  cygheap->user.curr_token_is_restricted = 假;
+  cygheap->user.setuid_to_restricted = 假;
+  如果 (cygheap->user.curr_imp_token != NO_IMPERSONATION)
     {
       CloseHandle (cygheap->user.curr_imp_token);
       cygheap->user.curr_imp_token = NO_IMPERSONATION;
     }
-  if (cygheap->user.curr_primary_token != NO_IMPERSONATION)
+  如果 (cygheap->user.curr_primary_token != NO_IMPERSONATION)
     {
       /* HANDLE_FLAG_INHERIT may be missing in external token.  */
-      if (!SetHandleInformation (cygheap->user.curr_primary_token,
+      如果 (!SetHandleInformation (cygheap->user.curr_primary_token,
 				 HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT)
 	  || !DuplicateTokenEx (cygheap->user.curr_primary_token,
 				MAXIMUM_ALLOWED, &sec_none,
@@ -3696,157 +3696,157 @@ seteuid (uid_t uid)
 	{
 	  __seterrno ();
 	  cygheap->user.curr_primary_token = NO_IMPERSONATION;
-	  return -1;
+	  返回 -1;
 	}
       cygheap->user.curr_token_is_restricted = request_restricted_uid_switch;
       set_cygwin_privileges (cygheap->user.curr_primary_token);
       set_cygwin_privileges (cygheap->user.curr_imp_token);
     }
-  if (!cygheap->user.reimpersonate ())
+  如果 (!cygheap->user.reimpersonate ())
     {
       __seterrno ();
-      return -1;
+      返回 -1;
     }
 
   cygheap->user.set_name (pw_new->pw_name);
   myself->uid = uid;
   groups.ischanged = FALSE;
-  if (!issamesid)
+  如果 (!issamesid)
     /* Recreate and fill out the user shared region for a new user. */
-    user_info::create (true);
-  return 0;
+    user_info::create (真);
+  返回 0;
 }
 
 /* setuid: POSIX 4.2.2.1 */
-extern "C" int
+外部 "C" 整数
 setuid (uid_t uid)
 {
-  int ret = seteuid (uid);
-  if (!ret)
+  整数 ret = seteuid (uid);
+  如果 (!ret)
     {
       cygheap->user.real_uid = myself->uid;
       /* If restricted token, forget original privileges on exec ().  */
       cygheap->user.setuid_to_restricted = cygheap->user.curr_token_is_restricted;
     }
   debug_printf ("real: %d, effective: %d", cygheap->user.real_uid, myself->uid);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
+外部 "C" 整数
 setreuid (uid_t ruid, uid_t euid)
 {
-  int ret = 0;
-  bool tried = false;
+  整数 ret = 0;
+  布尔类型 tried = 假;
   uid_t old_euid = myself->uid;
 
-  if (ruid != ILLEGAL_UID && cygheap->user.real_uid != ruid && euid != ruid)
+  如果 (ruid != ILLEGAL_UID && cygheap->user.real_uid != ruid && euid != ruid)
     tried = !(ret = seteuid (ruid));
-  if (!ret && euid != ILLEGAL_UID)
+  如果 (!ret && euid != ILLEGAL_UID)
     ret = seteuid (euid);
-  if (tried && (ret || euid == ILLEGAL_UID) && seteuid (old_euid))
+  如果 (tried && (ret || euid == ILLEGAL_UID) && seteuid (old_euid))
     system_printf ("Cannot restore original euid %u", old_euid);
-  if (!ret && ruid != ILLEGAL_UID)
+  如果 (!ret && ruid != ILLEGAL_UID)
     cygheap->user.real_uid = ruid;
   debug_printf ("real: %u, effective: %u", cygheap->user.real_uid, myself->uid);
-  return ret;
+  返回 ret;
 }
 
 /* setegid: from System V.  */
-extern "C" int
+外部 "C" 整数
 setegid (gid_t gid)
 {
   debug_printf ("new egid: %u current: %u", gid, myself->gid);
 
-  if (gid == myself->gid)
+  如果 (gid == myself->gid)
     {
       myself->gid = gid;
-      return 0;
+      返回 0;
     }
 
   NTSTATUS status;
   user_groups * groups = &cygheap->user.groups;
   cygsid gsid;
-  struct group * gr = internal_getgrgid (gid);
+  结构体 group * gr = internal_getgrgid (gid);
 
-  if (!gsid.getfromgr (gr))
+  如果 (!gsid.getfromgr (gr))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   myself->gid = gid;
 
   groups->update_pgrp (gsid);
-  if (cygheap->user.issetuid ())
+  如果 (cygheap->user.issetuid ())
     {
       /* If impersonated, update impersonation token... */
       status = NtSetInformationToken (cygheap->user.primary_token (),
-				      TokenPrimaryGroup, &gsid, sizeof gsid);
-      if (!NT_SUCCESS (status))
+				      TokenPrimaryGroup, &gsid, 大小 gsid);
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtSetInformationToken (primary_token, "
 		      "TokenPrimaryGroup), %y", status);
       status = NtSetInformationToken (cygheap->user.imp_token (),
-				      TokenPrimaryGroup, &gsid, sizeof gsid);
-      if (!NT_SUCCESS (status))
+				      TokenPrimaryGroup, &gsid, 大小 gsid);
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtSetInformationToken (token, TokenPrimaryGroup), %y",
 		      status);
     }
   cygheap->user.deimpersonate ();
   status = NtSetInformationToken (hProcToken, TokenPrimaryGroup,
-				  &gsid, sizeof gsid);
-  if (!NT_SUCCESS (status))
+				  &gsid, 大小 gsid);
+  如果 (!NT_SUCCESS (status))
     debug_printf ("NtSetInformationToken (hProcToken, TokenPrimaryGroup), %y",
 		  status);
   clear_procimptoken ();
   cygheap->user.reimpersonate ();
-  return 0;
+  返回 0;
 }
 
 /* setgid: POSIX 4.2.2.1 */
-extern "C" int
+外部 "C" 整数
 setgid (gid_t gid)
 {
-  int ret = setegid (gid);
-  if (!ret)
+  整数 ret = setegid (gid);
+  如果 (!ret)
     cygheap->user.real_gid = myself->gid;
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
+外部 "C" 整数
 setregid (gid_t rgid, gid_t egid)
 {
-  int ret = 0;
-  bool tried = false;
+  整数 ret = 0;
+  布尔类型 tried = 假;
   gid_t old_egid = myself->gid;
 
-  if (rgid != ILLEGAL_GID && cygheap->user.real_gid != rgid && egid != rgid)
+  如果 (rgid != ILLEGAL_GID && cygheap->user.real_gid != rgid && egid != rgid)
     tried = !(ret = setegid (rgid));
-  if (!ret && egid != ILLEGAL_GID)
+  如果 (!ret && egid != ILLEGAL_GID)
     ret = setegid (egid);
-  if (tried && (ret || egid == ILLEGAL_GID) && setegid (old_egid))
+  如果 (tried && (ret || egid == ILLEGAL_GID) && setegid (old_egid))
     system_printf ("Cannot restore original egid %u", old_egid);
-  if (!ret && rgid != ILLEGAL_GID)
+  如果 (!ret && rgid != ILLEGAL_GID)
     cygheap->user.real_gid = rgid;
   debug_printf ("real: %u, effective: %u", cygheap->user.real_gid, myself->gid);
-  return ret;
+  返回 ret;
 }
 
 /* chroot: privileged Unix system call.  */
 /* FIXME: Not privileged here. How should this be done? */
-extern "C" int
-chroot (const char *newroot)
+外部 "C" 整数
+chroot (常量 字符 *newroot)
 {
   path_conv path (newroot, PC_SYM_FOLLOW | PC_POSIX);
 
-  int ret = -1;
-  if (path.error)
+  整数 ret = -1;
+  如果 (path.error)
     set_errno (path.error);
-  else if (!path.exists ())
+  否则 如果 (!path.exists ())
     set_errno (ENOENT);
-  else if (!path.isdir ())
+  否则 如果 (!path.isdir ())
     set_errno (ENOTDIR);
-  else if (path.isspecial ())
+  否则 如果 (path.isspecial ())
     set_errno (EPERM);
-  else
+  否则
     {
       getwinenv("PATH="); /* Save the native PATH */
       cygheap->root.set (path.get_posix (), path.get_win32 (),
@@ -3855,299 +3855,299 @@ chroot (const char *newroot)
     }
 
   syscall_printf ("%R = chroot(%s)", ret, newroot ?: "NULL");
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-creat (const char *path, mode_t mode)
+外部 "C" 整数
+creat (常量 字符 *path, mode_t mode)
 {
-  return open (path, O_WRONLY | O_CREAT | O_TRUNC, mode);
+  返回 open (path, O_WRONLY | O_CREAT | O_TRUNC, mode);
 }
 
-extern "C" void
+外部 "C" 空
 __assertfail ()
 {
   exit (99);
 }
 
-extern "C" int
+外部 "C" 整数
 vhangup ()
 {
   set_errno (ENOSYS);
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-setpriority (int which, id_t who, int value)
+外部 "C" 整数
+setpriority (整数 which, id_t who, 整数 value)
 {
-  switch (which)
+  开关 (which)
     {
-    case PRIO_PROCESS:
-      if (!who)
+    情况 PRIO_PROCESS:
+      如果 (!who)
 	who = myself->pid;
-      if ((pid_t) who == myself->pid)
+      如果 ((pid_t) who == myself->pid)
 	{
 	  /* If realtime policy is set, keep prio but check its validity. */
-	  bool batch = (myself->sched_policy == SCHED_BATCH);
+	  布尔类型 batch = (myself->sched_policy == SCHED_BATCH);
 	  DWORD prio = nice_to_winprio (value, batch);
-	  if (!set_and_check_winprio (GetCurrentProcess (), prio,
+	  如果 (!set_and_check_winprio (GetCurrentProcess (), prio,
 	      (myself->sched_policy == SCHED_OTHER || batch)))
 	    {
 	      set_errno (EACCES);
-	      return -1;
+	      返回 -1;
 	    }
 	  myself->nice = value;
 	  debug_printf ("Set nice to %d", myself->nice);
-	  return 0;
+	  返回 0;
 	}
-      break;
-    case PRIO_PGRP:
-      if (!who)
+      中断;
+    情况 PRIO_PGRP:
+      如果 (!who)
 	who = myself->pgid;
-      break;
-    case PRIO_USER:
-      if (!who)
+      中断;
+    情况 PRIO_USER:
+      如果 (!who)
 	who = myself->uid;
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  int error = 0;
+  整数 error = 0;
   winpids pids ((DWORD) PID_MAP_RW);
-  for (DWORD i = 0; i < pids.npids; ++i)
+  循环 (DWORD i = 0; i < pids.npids; ++i)
     {
       _pinfo *p = pids[i];
-      if (p)
+      如果 (p)
 	{
-	  switch (which)
+	  开关 (which)
 	    {
-	    case PRIO_PROCESS:
-	      if ((pid_t) who != p->pid)
-		continue;
-	      break;
-	    case PRIO_PGRP:
-	      if ((pid_t) who != p->pgid)
-		continue;
-	      break;
-	    case PRIO_USER:
-		if ((uid_t) who != p->uid)
-		continue;
-	      break;
+	    情况 PRIO_PROCESS:
+	      如果 ((pid_t) who != p->pid)
+		继续;
+	      中断;
+	    情况 PRIO_PGRP:
+	      如果 ((pid_t) who != p->pgid)
+		继续;
+	      中断;
+	    情况 PRIO_USER:
+		如果 ((uid_t) who != p->uid)
+		继续;
+	      中断;
 	    }
 	  HANDLE proc_h = OpenProcess (PROCESS_SET_INFORMATION |
 				       PROCESS_QUERY_LIMITED_INFORMATION,
 				       FALSE, p->dwProcessId);
-	  if (!proc_h)
+	  如果 (!proc_h)
 	    error = EPERM;
-	  else
+	  否则
 	    {
-	      bool batch = (p->sched_policy == SCHED_BATCH);
+	      布尔类型 batch = (p->sched_policy == SCHED_BATCH);
 	      DWORD prio = nice_to_winprio (value, batch);
 	      /* If realtime policy is set, keep prio but check its validity. */
-	      if (!set_and_check_winprio (proc_h, prio,
+	      如果 (!set_and_check_winprio (proc_h, prio,
 		  (p->sched_policy == SCHED_OTHER || batch)))
 		error = EACCES;
-	      else
+	      否则
 		p->nice = value;
 	      CloseHandle (proc_h);
 	    }
 	}
     }
   pids.reset ();
-  if (error)
+  如果 (error)
     {
       set_errno (error);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-getpriority (int which, id_t who)
+外部 "C" 整数
+getpriority (整数 which, id_t who)
 {
-  int nice = NZERO * 2; /* Illegal value */
+  整数 nice = NZERO * 2; /* Illegal value */
 
-  switch (which)
+  开关 (which)
     {
-    case PRIO_PROCESS:
-      if (!who)
+    情况 PRIO_PROCESS:
+      如果 (!who)
 	who = myself->pid;
-      if ((pid_t) who == myself->pid)
+      如果 ((pid_t) who == myself->pid)
         {
-	  bool batch = (myself->sched_policy == SCHED_BATCH);
-	  if (myself->sched_policy == SCHED_OTHER || batch)
+	  布尔类型 batch = (myself->sched_policy == SCHED_BATCH);
+	  如果 (myself->sched_policy == SCHED_OTHER || batch)
 	    {
 	      DWORD winprio = GetPriorityClass (GetCurrentProcess());
-	      if (winprio != nice_to_winprio (myself->nice, batch))
+	      如果 (winprio != nice_to_winprio (myself->nice, batch))
 		myself->nice = winprio_to_nice (winprio, batch);
 	    }
-	  return myself->nice;
+	  返回 myself->nice;
         }
-      break;
-    case PRIO_PGRP:
-      if (!who)
+      中断;
+    情况 PRIO_PGRP:
+      如果 (!who)
 	who = myself->pgid;
-      break;
-    case PRIO_USER:
-      if (!who)
+      中断;
+    情况 PRIO_USER:
+      如果 (!who)
 	who = myself->uid;
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   winpids pids ((DWORD) 0);
-  for (DWORD i = 0; i < pids.npids; ++i)
+  循环 (DWORD i = 0; i < pids.npids; ++i)
     {
       _pinfo *p = pids[i];
-      if (p)
-	switch (which)
+      如果 (p)
+	开关 (which)
 	  {
-	  case PRIO_PROCESS:
-	    if ((pid_t) who == p->pid)
+	  情况 PRIO_PROCESS:
+	    如果 ((pid_t) who == p->pid)
 	      {
 		nice = p->nice;
-		goto out;
+		跳转 out;
 	      }
-	    break;
-	  case PRIO_PGRP:
-	    if ((pid_t) who == p->pgid && p->nice < nice)
+	    中断;
+	  情况 PRIO_PGRP:
+	    如果 ((pid_t) who == p->pgid && p->nice < nice)
 	      nice = p->nice;
-	    break;
-	  case PRIO_USER:
-	    if ((uid_t) who == p->uid && p->nice < nice)
+	    中断;
+	  情况 PRIO_USER:
+	    如果 ((uid_t) who == p->uid && p->nice < nice)
 	      nice = p->nice;
-	    break;
+	    中断;
 	  }
     }
 out:
   pids.reset ();
-  if (nice == NZERO * 2)
+  如果 (nice == NZERO * 2)
     {
       set_errno (ESRCH);
-      return -1;
+      返回 -1;
     }
-  return nice;
+  返回 nice;
 }
 
-extern "C" int
-nice (int incr)
+外部 "C" 整数
+nice (整数 incr)
 {
-  if (setpriority (PRIO_PROCESS, myself->pid, myself->nice + incr))
+  如果 (setpriority (PRIO_PROCESS, myself->pid, myself->nice + incr))
     {
       /* POSIX: EPERM instead of EACCES. */
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
 
   /* POSIX: return the new nice value.  Linux glibc >= 2.2.4 provides
      conformance with POSIX (FreeBSD returns 0). */
-  return myself->nice;
+  返回 myself->nice;
 }
 
-static void
-locked_append (int fd, const void * buf, size_t size)
+静态 空
+locked_append (整数 fd, 常量 空 * buf, size_t size)
 {
-  struct flock lock_buffer = {F_WRLCK, SEEK_SET, 0, 0, 0};
-  int count = 0;
+  结构体 flock lock_buffer = {F_WRLCK, SEEK_SET, 0, 0, 0};
+  整数 count = 0;
 
-  do
-    if ((lock_buffer.l_start = lseek (fd, 0, SEEK_END)) != (off_t) -1
+  做
+    如果 ((lock_buffer.l_start = lseek (fd, 0, SEEK_END)) != (off_t) -1
 	&& fcntl (fd, F_SETLKW, &lock_buffer) != -1)
       {
-	if (lseek (fd, 0, SEEK_END) != (off_t) -1)
+	如果 (lseek (fd, 0, SEEK_END) != (off_t) -1)
 	  write (fd, buf, size);
 	lock_buffer.l_type = F_UNLCK;
 	fcntl (fd, F_SETLK, &lock_buffer);
-	break;
+	中断;
       }
-  while (count++ < 1000
+  当 (count++ < 1000
 	 && (errno == EACCES || errno == EAGAIN)
 	 && !usleep (1000));
 }
 
-extern "C" void
-updwtmp (const char *wtmp_file, const struct utmp *ut)
+外部 "C" 空
+updwtmp (常量 字符 *wtmp_file, 常量 结构体 utmp *ut)
 {
-  int fd;
+  整数 fd;
 
-  if ((fd = open (wtmp_file, O_WRONLY | O_BINARY, 0)) >= 0)
+  如果 ((fd = open (wtmp_file, O_WRONLY | O_BINARY, 0)) >= 0)
     {
-      locked_append (fd, ut, sizeof *ut);
+      locked_append (fd, ut, 大小 *ut);
       close (fd);
     }
 }
 
-static int utmp_fd = -1;
-static bool utmp_readonly = false;
-static char *utmp_file = (char *) _PATH_UTMP;
+静态 整数 utmp_fd = -1;
+静态 布尔类型 utmp_readonly = 假;
+静态 字符 *utmp_file = (字符 *) _PATH_UTMP;
 
-static void
-internal_setutent (bool force_readwrite)
+静态 空
+internal_setutent (布尔类型 force_readwrite)
 {
-  if (force_readwrite && utmp_readonly)
+  如果 (force_readwrite && utmp_readonly)
     endutent ();
-  if (utmp_fd < 0)
+  如果 (utmp_fd < 0)
     {
       utmp_fd = open (utmp_file, O_RDWR | O_BINARY);
       /* If open fails, we assume an unprivileged process (who?).  In this
 	 case we try again for reading only unless the process calls
 	 pututline() (==force_readwrite) in which case opening just fails. */
-      if (utmp_fd < 0 && !force_readwrite)
+      如果 (utmp_fd < 0 && !force_readwrite)
 	{
 	  utmp_fd = open (utmp_file, O_RDONLY | O_BINARY);
-	  if (utmp_fd >= 0)
-	    utmp_readonly = true;
+	  如果 (utmp_fd >= 0)
+	    utmp_readonly = 真;
 	}
     }
-  else
+  否则
     lseek (utmp_fd, 0, SEEK_SET);
 }
 
-extern "C" void
+外部 "C" 空
 setutent ()
 {
-  internal_setutent (false);
+  internal_setutent (假);
 }
 
-extern "C" void
+外部 "C" 空
 endutent ()
 {
-  if (utmp_fd >= 0)
+  如果 (utmp_fd >= 0)
     {
       close (utmp_fd);
       utmp_fd = -1;
-      utmp_readonly = false;
+      utmp_readonly = 假;
     }
 }
 
-extern "C" int
-utmpname (const char *file)
+外部 "C" 整数
+utmpname (常量 字符 *file)
 {
   __try
     {
-      if (*file)
+      如果 (*file)
 	{
 	  endutent ();
 	  utmp_file = strdup (file);
-	  if (utmp_file)
+	  如果 (utmp_file)
 	    {
 	      debug_printf ("New UTMP file: %s", utmp_file);
-	      return 0;
+	      返回 0;
 	    }
 	}
     }
   __except (EFAULT) {}
   __endtry
   debug_printf ("Setting UTMP file failed");
-  return -1;
+  返回 -1;
 }
 
 /* Note: do not make NO_COPY */
-static struct utmp utmp_data_buf[16];
-static unsigned utix = 0;
+静态 结构体 utmp utmp_data_buf[16];
+静态 无符号 utix = 0;
 #define nutdbuf (sizeof (utmp_data_buf) / sizeof (utmp_data_buf[0]))
 #define utmp_data ({ \
   if (utix >= nutdbuf) \
@@ -4155,104 +4155,104 @@ static unsigned utix = 0;
   utmp_data_buf + utix++; \
 })
 
-static struct utmpx *
-copy_ut_to_utx (struct utmp *ut, struct utmpx *utx)
+静态 结构体 utmpx *
+copy_ut_to_utx (结构体 utmp *ut, 结构体 utmpx *utx)
 {
-  if (!ut)
-    return NULL;
-  memcpy (utx, ut, sizeof *ut);
+  如果 (!ut)
+    返回 NULL;
+  memcpy (utx, ut, 大小 *ut);
   utx->ut_tv.tv_sec = ut->ut_time;
   utx->ut_tv.tv_usec = 0;
-  return utx;
+  返回 utx;
 }
 
-extern "C" struct utmp *
+外部 "C" 结构体 utmp *
 getutent ()
 {
-  if (utmp_fd < 0)
+  如果 (utmp_fd < 0)
     {
-      internal_setutent (false);
-      if (utmp_fd < 0)
-	return NULL;
+      internal_setutent (假);
+      如果 (utmp_fd < 0)
+	返回 NULL;
     }
 
   utmp *ut = utmp_data;
-  if (read (utmp_fd, ut, sizeof *ut) != sizeof *ut)
-    return NULL;
-  return ut;
+  如果 (read (utmp_fd, ut, 大小 *ut) != 大小 *ut)
+    返回 NULL;
+  返回 ut;
 }
 
-extern "C" struct utmp *
-getutid (const struct utmp *id)
+外部 "C" 结构体 utmp *
+getutid (常量 结构体 utmp *id)
 {
   __try
     {
-      if (utmp_fd < 0)
+      如果 (utmp_fd < 0)
 	{
-	  internal_setutent (false);
-	  if (utmp_fd < 0)
+	  internal_setutent (假);
+	  如果 (utmp_fd < 0)
 	    __leave;
 	}
       utmp *ut = utmp_data;
-      while (read (utmp_fd, ut, sizeof *ut) == sizeof *ut)
+      当 (read (utmp_fd, ut, 大小 *ut) == 大小 *ut)
 	{
-	  switch (id->ut_type)
+	  开关 (id->ut_type)
 	    {
-	    case RUN_LVL:
-	    case BOOT_TIME:
-	    case OLD_TIME:
-	    case NEW_TIME:
-	      if (id->ut_type == ut->ut_type)
-		return ut;
-	      break;
-	    case INIT_PROCESS:
-	    case LOGIN_PROCESS:
-	    case USER_PROCESS:
-	    case DEAD_PROCESS:
-	       if (strncmp (id->ut_id, ut->ut_id, UT_IDLEN) == 0)
-		return ut;
-	      break;
-	    default:
-	      break;
+	    情况 RUN_LVL:
+	    情况 BOOT_TIME:
+	    情况 OLD_TIME:
+	    情况 NEW_TIME:
+	      如果 (id->ut_type == ut->ut_type)
+		返回 ut;
+	      中断;
+	    情况 INIT_PROCESS:
+	    情况 LOGIN_PROCESS:
+	    情况 USER_PROCESS:
+	    情况 DEAD_PROCESS:
+	       如果 (strncmp (id->ut_id, ut->ut_id, UT_IDLEN) == 0)
+		返回 ut;
+	      中断;
+	    默认:
+	      中断;
 	    }
 	}
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" struct utmp *
-getutline (const struct utmp *line)
+外部 "C" 结构体 utmp *
+getutline (常量 结构体 utmp *line)
 {
   __try
     {
-      if (utmp_fd < 0)
+      如果 (utmp_fd < 0)
 	{
-	  internal_setutent (false);
-	  if (utmp_fd < 0)
+	  internal_setutent (假);
+	  如果 (utmp_fd < 0)
 	    __leave;
 	}
 
       utmp *ut = utmp_data;
-      while (read (utmp_fd, ut, sizeof *ut) == sizeof *ut)
-	if ((ut->ut_type == LOGIN_PROCESS ||
+      当 (read (utmp_fd, ut, 大小 *ut) == 大小 *ut)
+	如果 ((ut->ut_type == LOGIN_PROCESS ||
 	     ut->ut_type == USER_PROCESS) &&
-	    !strncmp (ut->ut_line, line->ut_line, sizeof (ut->ut_line)))
-	  return ut;
+	    !strncmp (ut->ut_line, line->ut_line, 大小 (ut->ut_line)))
+	  返回 ut;
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" struct utmp *
-pututline (const struct utmp *ut)
+外部 "C" 结构体 utmp *
+pututline (常量 结构体 utmp *ut)
 {
   __try
     {
-      internal_setutent (true);
-      if (utmp_fd < 0)
+      internal_setutent (真);
+      如果 (utmp_fd < 0)
 	{
 	  debug_printf ("error: utmp_fd %d", utmp_fd);
 	  __leave;
@@ -4262,101 +4262,101 @@ pututline (const struct utmp *ut)
       debug_printf ("ut->ut_user '%s', ut->ut_host '%s'\n",
 		    ut->ut_user, ut->ut_host);
 
-      struct utmp *u;
-      if ((u = getutid (ut)))
+      结构体 utmp *u;
+      如果 ((u = getutid (ut)))
 	{
-	  lseek (utmp_fd, -sizeof *ut, SEEK_CUR);
-	  write (utmp_fd, ut, sizeof *ut);
+	  lseek (utmp_fd, -大小 *ut, SEEK_CUR);
+	  write (utmp_fd, ut, 大小 *ut);
 	}
-      else
-	locked_append (utmp_fd, ut, sizeof *ut);
+      否则
+	locked_append (utmp_fd, ut, 大小 *ut);
       /* The documentation says to return a pointer to this which implies that
 	 this has to be cast from a const.  That doesn't seem right but the
 	 documentation seems pretty clear on this.  */
-      return (struct utmp *) ut;
+      返回 (结构体 utmp *) ut;
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" void
+外部 "C" 空
 setutxent ()
 {
-  internal_setutent (false);
+  internal_setutent (假);
 }
 
-extern "C" void
+外部 "C" 空
 endutxent ()
 {
   endutent ();
 }
 
-extern "C" struct utmpx *
+外部 "C" 结构体 utmpx *
 getutxent ()
 {
   /* POSIX: Not required to be thread safe. */
-  static struct utmpx utx;
-  return copy_ut_to_utx (getutent (), &utx);
+  静态 结构体 utmpx utx;
+  返回 copy_ut_to_utx (getutent (), &utx);
 }
 
-extern "C" struct utmpx *
-getutxid (const struct utmpx *id)
+外部 "C" 结构体 utmpx *
+getutxid (常量 结构体 utmpx *id)
 {
   /* POSIX: Not required to be thread safe. */
-  static struct utmpx utx;
+  静态 结构体 utmpx utx;
 
   __try
     {
-      ((struct utmpx *)id)->ut_time = id->ut_tv.tv_sec;
-      return copy_ut_to_utx (getutid ((struct utmp *) id), &utx);
+      ((结构体 utmpx *)id)->ut_time = id->ut_tv.tv_sec;
+      返回 copy_ut_to_utx (getutid ((结构体 utmp *) id), &utx);
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" struct utmpx *
-getutxline (const struct utmpx *line)
+外部 "C" 结构体 utmpx *
+getutxline (常量 结构体 utmpx *line)
 {
   /* POSIX: Not required to be thread safe. */
-  static struct utmpx utx;
+  静态 结构体 utmpx utx;
 
   __try
     {
-      ((struct utmpx *)line)->ut_time = line->ut_tv.tv_sec;
-      return copy_ut_to_utx (getutline ((struct utmp *) line), &utx);
+      ((结构体 utmpx *)line)->ut_time = line->ut_tv.tv_sec;
+      返回 copy_ut_to_utx (getutline ((结构体 utmp *) line), &utx);
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" struct utmpx *
-pututxline (const struct utmpx *utmpx)
+外部 "C" 结构体 utmpx *
+pututxline (常量 结构体 utmpx *utmpx)
 {
   /* POSIX: Not required to be thread safe. */
-  static struct utmpx utx;
+  静态 结构体 utmpx utx;
 
   __try
     {
-      ((struct utmpx *)utmpx)->ut_time = utmpx->ut_tv.tv_sec;
-      return copy_ut_to_utx (pututline ((struct utmp *) utmpx), &utx);
+      ((结构体 utmpx *)utmpx)->ut_time = utmpx->ut_tv.tv_sec;
+      返回 copy_ut_to_utx (pututline ((结构体 utmp *) utmpx), &utx);
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" void
-updwtmpx (const char *wtmpx_file, const struct utmpx *utmpx)
+外部 "C" 空
+updwtmpx (常量 字符 *wtmpx_file, 常量 结构体 utmpx *utmpx)
 {
-  ((struct utmpx *)utmpx)->ut_time = utmpx->ut_tv.tv_sec;
-  updwtmp (wtmpx_file, (const struct utmp *) utmpx);
+  ((结构体 utmpx *)utmpx)->ut_time = utmpx->ut_tv.tv_sec;
+  updwtmp (wtmpx_file, (常量 结构体 utmp *) utmpx);
 }
 
-extern "C" long
-gethostid (void)
+外部 "C" 长整型
+gethostid (空)
 {
   /* Fetch the globally unique MachineGuid value from
      HKLM/Software/Microsoft/Cryptography and hash it. */
@@ -4368,72 +4368,72 @@ gethostid (void)
   key.get_string (L"MachineGuid", wguid, 38,
 		  L"00000000-0000-0000-0000-000000000000");
   /* SDBM hash */
-  for (PWCHAR wp = wguid; *wp; ++wp)
+  循环 (PWCHAR wp = wguid; *wp; ++wp)
     hostid = *wp + (hostid << 6) + (hostid << 16) - hostid;
   debug_printf ("hostid %08y from MachineGuid %W", hostid, wguid);
-  return (int32_t) hostid; /* Avoid sign extension. */
+  返回 (int32_t) hostid; /* Avoid sign extension. */
 }
 
 #define ETC_SHELLS "/etc/shells"
-static int shell_index;
-static FILE *shell_fp;
+静态 整数 shell_index;
+静态 FILE *shell_fp;
 
-extern "C" char *
+外部 "C" 字符 *
 getusershell ()
 {
   /* List of default shells if no /etc/shells exists, defined as on Linux.
      FIXME: SunOS has a far longer list, containing all shells which
      might be shipped with the OS.  Should we do the same for the Cygwin
      distro, adding bash, tcsh, ksh, pdksh and zsh?  */
-  static const char *def_shells[] = {
+  静态 常量 字符 *def_shells[] = {
     "/bin/sh",
     "/bin/csh",
     "/usr/bin/sh",
     "/usr/bin/csh",
     NULL
   };
-  static char buf[PATH_MAX];
-  int ch, buf_idx;
+  静态 字符 buf[PATH_MAX];
+  整数 ch, buf_idx;
 
-  if (!shell_fp && !(shell_fp = fopen (ETC_SHELLS, "rt")))
+  如果 (!shell_fp && !(shell_fp = fopen (ETC_SHELLS, "rt")))
     {
-      if (def_shells[shell_index])
-	return strcpy (buf, def_shells[shell_index++]);
-      return NULL;
+      如果 (def_shells[shell_index])
+	返回 strcpy (buf, def_shells[shell_index++]);
+      返回 NULL;
     }
   /* Skip white space characters. */
-  while ((ch = getc (shell_fp)) != EOF && isspace (ch))
+  当 ((ch = getc (shell_fp)) != EOF && isspace (ch))
     ;
   /* Get each non-whitespace character as part of the shell path as long as
      it fits in buf. */
-  for (buf_idx = 0;
+  循环 (buf_idx = 0;
        ch != EOF && !isspace (ch) && buf_idx < (PATH_MAX - 1);
        buf_idx++, ch = getc (shell_fp))
     buf[buf_idx] = ch;
   /* Skip any trailing non-whitespace character not fitting in buf.  If the
      path is longer than PATH_MAX, it's invalid anyway. */
-  while (ch != EOF && !isspace (ch))
+  当 (ch != EOF && !isspace (ch))
     ch = getc (shell_fp);
-  if (buf_idx)
+  如果 (buf_idx)
     {
       buf[buf_idx] = '\0';
-      return buf;
+      返回 buf;
     }
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" void
+外部 "C" 空
 setusershell ()
 {
-  if (shell_fp)
+  如果 (shell_fp)
     fseek (shell_fp, 0L, SEEK_SET);
   shell_index = 0;
 }
 
-extern "C" void
+外部 "C" 空
 endusershell ()
 {
-  if (shell_fp)
+  如果 (shell_fp)
     {
       fclose (shell_fp);
       shell_fp = NULL;
@@ -4441,73 +4441,73 @@ endusershell ()
   shell_index = 0;
 }
 
-extern "C" void
+外部 "C" 空
 flockfile (FILE *file)
 {
   _flockfile (file);
 }
 
-extern "C" int
+外部 "C" 整数
 ftrylockfile (FILE *file)
 {
-  return _ftrylockfile (file);
+  返回 _ftrylockfile (file);
 }
 
-extern "C" void
+外部 "C" 空
 funlockfile (FILE *file)
 {
   _funlockfile (file);
 }
 
-extern "C" FILE *
-popen (const char *command, const char *in_type)
+外部 "C" FILE *
+popen (常量 字符 *command, 常量 字符 *in_type)
 {
-  const char *type = in_type;
-  char fdopen_flags[3] = "\0\0";
-  int pipe_flags = 0;
+  常量 字符 *type = in_type;
+  字符 fdopen_flags[3] = "\0\0";
+  整数 pipe_flags = 0;
 
 #define rw	fdopen_flags[0]
 #define bintext	fdopen_flags[1]
 
   /* Sanity check.  GLibc allows any order and any number of repetition,
      as long as the string doesn't contradict itself.  We do the same here. */
-  while (*type)
+  当 (*type)
     {
-      if (*type == 'r' || *type == 'w')
+      如果 (*type == 'r' || *type == 'w')
 	{
-	  if (rw && rw != *type)
-	    break;
+	  如果 (rw && rw != *type)
+	    中断;
 	  rw = *type++;
 	}
-      else if (*type == 'b' || *type == 't')
+      否则 如果 (*type == 'b' || *type == 't')
 	{
-	  if (bintext && bintext != *type)
-	    break;
+	  如果 (bintext && bintext != *type)
+	    中断;
 	  bintext = *type++;
 	}
-      else if (*type == 'e')
+      否则 如果 (*type == 'e')
 	{
 	  pipe_flags = O_CLOEXEC;
 	  ++type;
 	}
-      else
-	break;
+      否则
+	中断;
     }
-  if ((rw != 'r' && rw != 'w') || (*type != '\0'))
+  如果 ((rw != 'r' && rw != 'w') || (*type != '\0'))
     {
       set_errno (EINVAL);
-      return NULL;
+      返回 NULL;
     }
 
-  int fds[2];
-  if (pipe2 (fds, pipe_flags) < 0)
-    return NULL;
+  整数 fds[2];
+  如果 (pipe2 (fds, pipe_flags) < 0)
+    返回 NULL;
 
-  int myix = rw == 'r' ? 0 : 1;
+  整数 myix = rw == 'r' ? 0 : 1;
 
   lock_process now;
   FILE *fp = fdopen (fds[myix], fdopen_flags);
-  if (fp)
+  如果 (fp)
     {
       /* If fds are in the range of stdin/stdout/stderr, move them
 	 out of the way (possibly temporarily).  Otherwise, spawn_guts
@@ -4515,26 +4515,26 @@ popen (const char *command, const char *in_type)
 	 spawn_guts because spawn_guts is likely to be a more frequently
 	 used routine and having stdin/stdout/stderr closed and reassigned
 	 to pipe handles is an unlikely event. */
-      int orig_fds[2] = {fds[0], fds[1]};
-      for (int i = 0; i < 2; i++)
-	if (fds[i] <= 2)
+      整数 orig_fds[2] = {fds[0], fds[1]};
+      循环 (整数 i = 0; i < 2; i++)
+	如果 (fds[i] <= 2)
 	  {
 	    cygheap_fdnew newfd(3);
 	    cygheap->fdtab.move_fd (fds[i], newfd);
 	    fds[i] = newfd;
 	  }
 
-      int myfd = fds[myix];	/* myfd - convenience variable for manipulation
+      整数 myfd = fds[myix];	/* myfd - convenience variable for manipulation
 				   of the "parent" end of the pipe. */
-      int stdchild = myix ^ 1;	/* stdchild denotes the index into fd for the
+      整数 stdchild = myix ^ 1;	/* stdchild denotes the index into fd for the
 				   handle which will be redirected to
 				   stdin/stdout */
-      int __std[2];
+      整数 __std[2];
       __std[myix] = -1;		/* -1 means don't pass this fd to the child
 				   process */
       __std[stdchild] = fds[stdchild]; /* Do pass this as the std handle */
 
-      const char *argv[4] =
+      常量 字符 *argv[4] =
 	{
 	  "/bin/sh",
 	  "-c",
@@ -4545,15 +4545,15 @@ popen (const char *command, const char *in_type)
       /* With 'e' flag given, we have to revert the close-on-exec on the child
          end of the pipe.  Otherwise don't pass our end of the pipe to the
 	 child process. */
-      if (pipe_flags & O_CLOEXEC)
+      如果 (pipe_flags & O_CLOEXEC)
 	fcntl (__std[stdchild], F_SETFD, 0);
-      else
+      否则
 	fcntl (myfd, F_SETFD, FD_CLOEXEC);
 
       /* Also don't pass the file handle currently associated with stdin/stdout
 	 to the child.  This function may actually fail if the stdchild fd
 	 is closed.  But that's ok. */
-      int stdchild_state = fcntl (stdchild, F_GETFD, 0);
+      整数 stdchild_state = fcntl (stdchild, F_GETFD, 0);
       fcntl (stdchild, F_SETFD, stdchild_state | FD_CLOEXEC);
 
       /* Start a shell process to run the given command without forking. */
@@ -4565,32 +4565,32 @@ popen (const char *command, const char *in_type)
       fcntl (stdchild, F_SETFD, stdchild_state);
 
       /* If pid >= 0 then spawn_guts succeeded.  */
-      if (pid >= 0)
+      如果 (pid >= 0)
 	{
 	  close (fds[stdchild]);	/* Close the child end of the pipe. */
 	  /* Move the fd back to its original slot if it has been moved since
 	     we're always supposed to open the lowest numbered available fd
 	     and, if fds[mix] != orig_fds[myix] then orig_fds[myix] is
 	     presumably lower. */
-	  if (fds[myix] != orig_fds[myix])
+	  如果 (fds[myix] != orig_fds[myix])
 	    cygheap->fdtab.move_fd (fds[myix], myfd = orig_fds[myix]);
 	  fhandler_pipe *fh = (fhandler_pipe *) cygheap->fdtab[myfd];
 	  /* Flag that this handle is associated with popen. */
 	  fh->set_popen_pid (pid);
-	  return fp;
+	  返回 fp;
 	}
     }
 
   /* If we reach here we've seen an error but the pipe handles are open.
      Close them and return NULL. */
-  int save_errno = get_errno ();
-  if (fp)
+  整数 save_errno = get_errno ();
+  如果 (fp)
     {
       /* Must fclose fp to avoid memory leak. */
       fclose (fp);
       close (fds[myix ^ 1]);
     }
-  else
+  否则
     {
       close (fds[0]);
       close (fds[1]);
@@ -4600,108 +4600,108 @@ popen (const char *command, const char *in_type)
 #undef rw
 #undef bintext
 
-  return NULL;
+  返回 NULL;
 }
 
-int
+整数
 pclose (FILE *fp)
 {
   fhandler_pipe *fh = (fhandler_pipe *) cygheap->fdtab[fileno(fp)];
 
-  if (fh->get_device () != FH_PIPEW && fh->get_device () != FH_PIPER)
+  如果 (fh->get_device () != FH_PIPEW && fh->get_device () != FH_PIPER)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
-  int pid = fh->get_popen_pid ();
-  if (!pid)
+  整数 pid = fh->get_popen_pid ();
+  如果 (!pid)
     {
       set_errno (ECHILD);
-      return -1;
+      返回 -1;
     }
 
-  if (fclose (fp))
-    return -1;
+  如果 (fclose (fp))
+    返回 -1;
 
-  int status;
-  while (1)
-    if (waitpid (pid, &status, 0) == pid)
-      break;
-    else if (get_errno () == EINTR)
-      continue;
-    else
-      return -1;
+  整数 status;
+  当 (1)
+    如果 (waitpid (pid, &status, 0) == pid)
+      中断;
+    否则 如果 (get_errno () == EINTR)
+      继续;
+    否则
+      返回 -1;
 
-  return status;
+  返回 status;
 }
 
 /* Preliminary(?) implementation of the openat family of functions. */
 
-static int
-gen_full_path_at (char *path_ret, int dirfd, const char *pathname,
-		  int flags = 0)
+静态 整数
+gen_full_path_at (字符 *path_ret, 整数 dirfd, 常量 字符 *pathname,
+		  整数 flags = 0)
 {
   /* futimesat allows a NULL pathname. */
-  if (!pathname && !(flags & _AT_NULL_PATHNAME_ALLOWED))
+  如果 (!pathname && !(flags & _AT_NULL_PATHNAME_ALLOWED))
     {
       set_errno (EFAULT);
-      return -1;
+      返回 -1;
     }
-  if (pathname && isabspath_strict (pathname))
+  如果 (pathname && isabspath_strict (pathname))
     stpcpy (path_ret, pathname);
-  else
+  否则
     {
-      char *p;
+      字符 *p;
 
-      if (dirfd == AT_FDCWD)
+      如果 (dirfd == AT_FDCWD)
 	{
 	  cwdstuff::acquire_read ();
 	  p = stpcpy (path_ret, cygheap->cwd.get_posix ());
 	  cwdstuff::release_read ();
 	}
-      else
+      否则
 	{
 	  cygheap_fdget cfd (dirfd);
-	  if (cfd < 0)
-	    return -1;
-	  if (!cfd->pc.isdir () && !(flags & AT_EMPTY_PATH))
+	  如果 (cfd < 0)
+	    返回 -1;
+	  如果 (!cfd->pc.isdir () && !(flags & AT_EMPTY_PATH))
 	    {
 	      set_errno (ENOTDIR);
-	      return -1;
+	      返回 -1;
 	    }
 	  p = stpcpy (path_ret, cfd->get_name ());
 	}
-      if (pathname)
+      如果 (pathname)
 	{
-	  if (!*pathname)
+	  如果 (!*pathname)
 	    {
-	      if (flags & AT_EMPTY_PATH)
-		return 0;
+	      如果 (flags & AT_EMPTY_PATH)
+		返回 0;
 	      set_errno (ENOENT);
-	      return -1;
+	      返回 -1;
 	    }
-	  if (strlen (pathname) >= PATH_MAX)
+	  如果 (strlen (pathname) >= PATH_MAX)
 	    {
 	      set_errno (ENAMETOOLONG);
-	      return -1;
+	      返回 -1;
 	    }
-	  if (p[-1] != '/')
+	  如果 (p[-1] != '/')
 	    *p++ = '/';
 	  stpcpy (p, pathname);
 	}
     }
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-openat (int dirfd, const char *pathname, int flags, ...)
+外部 "C" 整数
+openat (整数 dirfd, 常量 字符 *pathname, 整数 flags, ...)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
 
       va_list ap;
@@ -4710,28 +4710,28 @@ openat (int dirfd, const char *pathname, int flags, ...)
       va_start (ap, flags);
       mode = va_arg (ap, mode_t);
       va_end (ap);
-      return open (path, flags, mode);
+      返回 open (path, flags, mode);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-faccessat (int dirfd, const char *pathname, int mode, int flags)
+外部 "C" 整数
+faccessat (整数 dirfd, 常量 字符 *pathname, 整数 mode, 整数 flags)
 {
   tmp_pathbuf tp;
-  int res = -1;
+  整数 res = -1;
 
   __try
     {
-      char *path = tp.c_get ();
-      if (!gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (!gen_full_path_at (path, dirfd, pathname))
 	{
-	  if ((mode & ~(F_OK|R_OK|W_OK|X_OK))
+	  如果 ((mode & ~(F_OK|R_OK|W_OK|X_OK))
 	      || (flags & ~(AT_SYMLINK_NOFOLLOW|AT_EACCESS)))
 	    set_errno (EINVAL);
-	  else
+	  否则
 	    {
 	      fhandler_base *fh = build_fh_name (path,
 						 (flags & AT_SYMLINK_NOFOLLOW
@@ -4739,10 +4739,10 @@ faccessat (int dirfd, const char *pathname, int mode, int flags)
 						  : PC_SYM_FOLLOW)
 						 | PC_KEEP_HANDLE,
 						 stat_suffixes);
-	      if (fh)
+	      如果 (fh)
 		{
 		  res = fh->fhaccess (mode, !!(flags & AT_EACCESS));
-		  delete fh;
+		  删除 fh;
 		}
 	    }
 	}
@@ -4750,170 +4750,170 @@ faccessat (int dirfd, const char *pathname, int mode, int flags)
   __except (EFAULT) {}
   __endtry
   debug_printf ("returning %d", res);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-fchmodat (int dirfd, const char *pathname, mode_t mode, int flags)
+外部 "C" 整数
+fchmodat (整数 dirfd, 常量 字符 *pathname, mode_t mode, 整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      if (flags & ~AT_SYMLINK_NOFOLLOW)
+      如果 (flags & ~AT_SYMLINK_NOFOLLOW)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      if (flags & AT_SYMLINK_NOFOLLOW)
+      如果 (flags & AT_SYMLINK_NOFOLLOW)
 	{
           /* BSD has lchmod, but Linux does not.  POSIX says
 	     AT_SYMLINK_NOFOLLOW is allowed to fail on symlinks.
 	     Linux blindly fails even for non-symlinks, but we allow
 	     it to succeed. */
 	  path_conv pc (path, PC_SYM_NOFOLLOW, stat_suffixes);
-	  if (pc.issymlink ())
+	  如果 (pc.issymlink ())
 	    {
 	      set_errno (EOPNOTSUPP);
 	      __leave;
 	    }
 	}
-      return chmod (path, mode);
+      返回 chmod (path, mode);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-fchownat (int dirfd, const char *pathname, uid_t uid, gid_t gid, int flags)
+外部 "C" 整数
+fchownat (整数 dirfd, 常量 字符 *pathname, uid_t uid, gid_t gid, 整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      if (flags & ~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH))
+      如果 (flags & ~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH))
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      char *path = tp.c_get ();
-      int res = gen_full_path_at (path, dirfd, pathname, flags);
-      if (res)
+      字符 *path = tp.c_get ();
+      整数 res = gen_full_path_at (path, dirfd, pathname, flags);
+      如果 (res)
 	__leave;
-      if (!*pathname) /* Implies AT_EMPTY_PATH */
+      如果 (!*pathname) /* Implies AT_EMPTY_PATH */
 	{
 	  /* If dirfd refers to a symlink (which was necessarily opened with
 	     O_PATH | O_NOFOLLOW), we must operate directly on that symlink. */
 	  flags = AT_SYMLINK_NOFOLLOW;
 	}
-      return chown_worker (path, (flags & AT_SYMLINK_NOFOLLOW)
+      返回 chown_worker (path, (flags & AT_SYMLINK_NOFOLLOW)
 				 ? PC_SYM_NOFOLLOW : PC_SYM_FOLLOW, uid, gid);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-fstatat (int dirfd, const char *__restrict pathname, struct stat *__restrict st,
-	 int flags)
+外部 "C" 整数
+fstatat (整数 dirfd, 常量 字符 *__restrict pathname, 结构体 stat *__restrict st,
+	 整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      if (flags & ~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH))
+      如果 (flags & ~(AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH))
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      char *path = tp.c_get ();
-      int res = gen_full_path_at (path, dirfd, pathname, flags);
-      if (res)
+      字符 *path = tp.c_get ();
+      整数 res = gen_full_path_at (path, dirfd, pathname, flags);
+      如果 (res)
 	  __leave;
       path_conv pc (path, ((flags & AT_SYMLINK_NOFOLLOW)
 			   ? PC_SYM_NOFOLLOW : PC_SYM_FOLLOW)
 			  | PC_POSIX | PC_KEEP_HANDLE, stat_suffixes);
-      return stat_worker (pc, st);
+      返回 stat_worker (pc, st);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern int utimens_worker (path_conv &, const struct timespec *);
+外部 整数 utimens_worker (path_conv &, 常量 结构体 timespec *);
 
-extern "C" int
-utimensat (int dirfd, const char *pathname, const struct timespec *times,
-	   int flags)
+外部 "C" 整数
+utimensat (整数 dirfd, 常量 字符 *pathname, 常量 结构体 timespec *times,
+	   整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (flags & ~AT_SYMLINK_NOFOLLOW)
+      字符 *path = tp.c_get ();
+      如果 (flags & ~AT_SYMLINK_NOFOLLOW)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      if (gen_full_path_at (path, dirfd, pathname))
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
       path_conv win32 (path, PC_POSIX | ((flags & AT_SYMLINK_NOFOLLOW)
 					 ? PC_SYM_NOFOLLOW : PC_SYM_FOLLOW),
 		       stat_suffixes);
-      return utimens_worker (win32, times);
+      返回 utimens_worker (win32, times);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-futimesat (int dirfd, const char *pathname, const struct timeval times[2])
+外部 "C" 整数
+futimesat (整数 dirfd, 常量 字符 *pathname, 常量 结构体 timeval times[2])
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname, _AT_NULL_PATHNAME_ALLOWED))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname, _AT_NULL_PATHNAME_ALLOWED))
 	__leave;
-      return utimes (path, times);
+      返回 utimes (path, times);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-linkat (int olddirfd, const char *oldpathname,
-	int newdirfd, const char *newpathname,
-	int flags)
+外部 "C" 整数
+linkat (整数 olddirfd, 常量 字符 *oldpathname,
+	整数 newdirfd, 常量 字符 *newpathname,
+	整数 flags)
 {
   tmp_pathbuf tp;
   fhandler_base *fh = NULL;
 
   __try
     {
-      if (flags & ~(AT_SYMLINK_FOLLOW | AT_EMPTY_PATH))
+      如果 (flags & ~(AT_SYMLINK_FOLLOW | AT_EMPTY_PATH))
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      char *oldpath = tp.c_get ();
-      if ((flags & AT_EMPTY_PATH) && oldpathname && oldpathname[0] == '\0')
+      字符 *oldpath = tp.c_get ();
+      如果 ((flags & AT_EMPTY_PATH) && oldpathname && oldpathname[0] == '\0')
 	{
 	  /* Operate directly on olddirfd, which can be anything
 	     except a directory. */
-	  if (olddirfd == AT_FDCWD)
+	  如果 (olddirfd == AT_FDCWD)
 	    {
 	      set_errno (EPERM);
 	      __leave;
 	    }
 	  cygheap_fdget cfd (olddirfd);
-	  if (cfd < 0)
+	  如果 (cfd < 0)
 	    __leave;
-	  if (cfd->pc.isdir ())
+	  如果 (cfd->pc.isdir ())
 	    {
 	      set_errno (EPERM);
 	      __leave;
@@ -4921,93 +4921,93 @@ linkat (int olddirfd, const char *oldpathname,
 	  fh = cfd;
 	  flags = 0;		/* In case AT_SYMLINK_FOLLOW was set. */
 	}
-      else if (gen_full_path_at (oldpath, olddirfd, oldpathname))
+      否则 如果 (gen_full_path_at (oldpath, olddirfd, oldpathname))
 	__leave;
-      char *newpath = tp.c_get ();
-      if (gen_full_path_at (newpath, newdirfd, newpathname))
+      字符 *newpath = tp.c_get ();
+      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
 	__leave;
-      if (flags & AT_SYMLINK_FOLLOW)
+      如果 (flags & AT_SYMLINK_FOLLOW)
 	{
 	  path_conv old_name (oldpath,
 			      PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_PROCFD | PC_POSIX,
 			      stat_suffixes);
-	  if (old_name.error)
+	  如果 (old_name.error)
 	    {
 	      set_errno (old_name.error);
 	      __leave;
 	    }
 	  strcpy (oldpath, old_name.get_posix ());
 	}
-      if (fh)
-	return fh->link (newpath);
-      return link (oldpath, newpath);
+      如果 (fh)
+	返回 fh->link (newpath);
+      返回 link (oldpath, newpath);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-mkdirat (int dirfd, const char *pathname, mode_t mode)
+外部 "C" 整数
+mkdirat (整数 dirfd, 常量 字符 *pathname, mode_t mode)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      return mkdir (path, mode);
+      返回 mkdir (path, mode);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-mkfifoat (int dirfd, const char *pathname, mode_t mode)
+外部 "C" 整数
+mkfifoat (整数 dirfd, 常量 字符 *pathname, mode_t mode)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      return mkfifo (path, mode);
+      返回 mkfifo (path, mode);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-mknodat (int dirfd, const char *pathname, mode_t mode, dev_t dev)
+外部 "C" 整数
+mknodat (整数 dirfd, 常量 字符 *pathname, mode_t mode, dev_t dev)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      return mknod (path, mode, dev);
+      返回 mknod (path, mode, dev);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" ssize_t
-readlinkat (int dirfd, const char *__restrict pathname, char *__restrict buf,
+外部 "C" ssize_t
+readlinkat (整数 dirfd, 常量 字符 *__restrict pathname, 字符 *__restrict buf,
 	    size_t bufsize)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      int save_errno = errno;
-      int res = gen_full_path_at (path, dirfd, pathname);
-      if (res)
+      字符 *path = tp.c_get ();
+      整数 save_errno = errno;
+      整数 res = gen_full_path_at (path, dirfd, pathname);
+      如果 (res)
 	{
-	  if (errno != ENOENT && errno != ENOTDIR)
+	  如果 (errno != ENOENT && errno != ENOTDIR)
 	    __leave;
 	  /* pathname is an empty string.  This is OK if dirfd refers
 	     to a symlink that was opened with O_PATH | O_NOFOLLOW.
@@ -5015,7 +5015,7 @@ readlinkat (int dirfd, const char *__restrict pathname, char *__restrict buf,
 	     Don't propagate errors from gen_full_path_at after this point. */
 	  errno = save_errno;
 	  cygheap_fdget cfd (dirfd);
-	  if (cfd < 0
+	  如果 (cfd < 0
 	      || (!(cfd->issymlink ()
 		&& cfd->get_flags () & O_PATH
 		&& cfd->get_flags () & O_NOFOLLOW)))
@@ -5025,105 +5025,105 @@ readlinkat (int dirfd, const char *__restrict pathname, char *__restrict buf,
 	    }
 	  strcpy (path, cfd->get_name ());
 	}
-      return readlink (path, buf, bufsize);
+      返回 readlink (path, buf, bufsize);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-renameat2 (int olddirfd, const char *oldpathname,
-	   int newdirfd, const char *newpathname, unsigned int flags)
+外部 "C" 整数
+renameat2 (整数 olddirfd, 常量 字符 *oldpathname,
+	   整数 newdirfd, 常量 字符 *newpathname, 无符号 整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *oldpath = tp.c_get ();
-      if (gen_full_path_at (oldpath, olddirfd, oldpathname))
+      字符 *oldpath = tp.c_get ();
+      如果 (gen_full_path_at (oldpath, olddirfd, oldpathname))
 	__leave;
-      char *newpath = tp.c_get ();
-      if (gen_full_path_at (newpath, newdirfd, newpathname))
+      字符 *newpath = tp.c_get ();
+      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
 	__leave;
-      return rename2 (oldpath, newpath, flags);
+      返回 rename2 (oldpath, newpath, flags);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-renameat (int olddirfd, const char *oldpathname,
-	  int newdirfd, const char *newpathname)
+外部 "C" 整数
+renameat (整数 olddirfd, 常量 字符 *oldpathname,
+	  整数 newdirfd, 常量 字符 *newpathname)
 {
-  return renameat2 (olddirfd, oldpathname, newdirfd, newpathname, 0);
+  返回 renameat2 (olddirfd, oldpathname, newdirfd, newpathname, 0);
 }
 
-extern "C" int
-scandirat (int dirfd, const char *pathname, struct dirent ***namelist,
-	   int (*select) (const struct dirent *),
-	   int (*compar) (const struct dirent **, const struct dirent **))
+外部 "C" 整数
+scandirat (整数 dirfd, 常量 字符 *pathname, 结构体 dirent ***namelist,
+	   整数 (*select) (常量 结构体 dirent *),
+	   整数 (*compar) (常量 结构体 dirent **, 常量 结构体 dirent **))
 {
   tmp_pathbuf tp;
   __try
     {
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      return scandir (path, namelist, select, compar);
+      返回 scandir (path, namelist, select, compar);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-symlinkat (const char *oldpath, int newdirfd, const char *newpathname)
+外部 "C" 整数
+symlinkat (常量 字符 *oldpath, 整数 newdirfd, 常量 字符 *newpathname)
 {
   tmp_pathbuf tp;
   __try
     {
-      char *newpath = tp.c_get ();
-      if (gen_full_path_at (newpath, newdirfd, newpathname))
+      字符 *newpath = tp.c_get ();
+      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
 	__leave;
-      return symlink (oldpath, newpath);
+      返回 symlink (oldpath, newpath);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-unlinkat (int dirfd, const char *pathname, int flags)
+外部 "C" 整数
+unlinkat (整数 dirfd, 常量 字符 *pathname, 整数 flags)
 {
   tmp_pathbuf tp;
   __try
     {
-      if (flags & ~AT_REMOVEDIR)
+      如果 (flags & ~AT_REMOVEDIR)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      char *path = tp.c_get ();
-      if (gen_full_path_at (path, dirfd, pathname))
+      字符 *path = tp.c_get ();
+      如果 (gen_full_path_at (path, dirfd, pathname))
 	__leave;
-      return (flags & AT_REMOVEDIR) ? rmdir (path) : unlink (path);
+      返回 (flags & AT_REMOVEDIR) ? rmdir (path) : unlink (path);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-static int
-pipe_worker (int filedes[2], unsigned int psize, int mode)
+静态 整数
+pipe_worker (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 {
   fhandler_pipe *fhs[2];
-  int res = fhandler_pipe::create (fhs, psize, mode);
-  if (!res)
+  整数 res = fhandler_pipe::create (fhs, psize, mode);
+  如果 (!res)
     {
       cygheap_fdnew fdin;
-      cygheap_fdnew fdout (fdin, false);
-      char buf[sizeof ("pipe:[9223372036854775807]")];
+      cygheap_fdnew fdout (fdin, 假);
+      字符 buf[大小 ("pipe:[9223372036854775807]")];
       __small_sprintf (buf, "pipe:[%D]", fhs[0]->get_plain_ino ());
       fhs[0]->pc.set_posix (buf);
       __small_sprintf (buf, "pipe:[%D]", fhs[1]->get_plain_ino ());
@@ -5133,73 +5133,73 @@ pipe_worker (int filedes[2], unsigned int psize, int mode)
       filedes[0] = fdin;
       filedes[1] = fdout;
     }
-  return res;
+  返回 res;
 }
 
 /* MS compatible version of pipe.  Hopefully nobody is using it... */
-extern "C" int
-_pipe (int filedes[2], unsigned int psize, int mode)
+外部 "C" 整数
+_pipe (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 {
-  int res = pipe_worker (filedes, psize, mode);
-  int read, write;
-  if (res != 0)
+  整数 res = pipe_worker (filedes, psize, mode);
+  整数 read, write;
+  如果 (res != 0)
     read = write = -1;
-  else
+  否则
     {
       read = filedes[0];
       write = filedes[1];
     }
   syscall_printf ("%R = _pipe([%d, %d], %u, %y)", res, read, write, psize, mode);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-pipe (int filedes[2])
+外部 "C" 整数
+pipe (整数 filedes[2])
 {
-  int res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, O_BINARY);
-  int read, write;
-  if (res != 0)
+  整数 res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, O_BINARY);
+  整数 read, write;
+  如果 (res != 0)
     read = write = -1;
-  else
+  否则
     {
       read = filedes[0];
       write = filedes[1];
     }
   syscall_printf ("%R = pipe([%d, %d])", res, read, write);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-pipe2 (int filedes[2], int mode)
+外部 "C" 整数
+pipe2 (整数 filedes[2], 整数 mode)
 {
-  int res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, mode);
-  int read, write;
-  if (res != 0)
+  整数 res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, mode);
+  整数 read, write;
+  如果 (res != 0)
     read = write = -1;
-  else
+  否则
     {
       read = filedes[0];
       write = filedes[1];
     }
   syscall_printf ("%R = pipe2([%d, %d], %y)", res, read, write, mode);
-  return res;
+  返回 res;
 }
 
-extern "C" FILE *
-tmpfile (void)
+外部 "C" FILE *
+tmpfile (空)
 {
-  char *dir = getenv ("TMPDIR");
-  if (!dir)
+  字符 *dir = getenv ("TMPDIR");
+  如果 (!dir)
     dir = P_tmpdir;
-  int fd = open (dir, O_RDWR | O_BINARY | O_TMPFILE, S_IRUSR | S_IWUSR);
-  if (fd < 0)
-    return NULL;
+  整数 fd = open (dir, O_RDWR | O_BINARY | O_TMPFILE, S_IRUSR | S_IWUSR);
+  如果 (fd < 0)
+    返回 NULL;
   FILE *fp = fdopen (fd, "wb+");
-  int e = errno;
-  if (!fp)
+  整数 e = errno;
+  如果 (!fp)
     close (fd); // ..will remove tmp file
   set_errno (e);
-  return fp;
+  返回 fp;
 }
 
 EXPORT_ALIAS (close, _close)

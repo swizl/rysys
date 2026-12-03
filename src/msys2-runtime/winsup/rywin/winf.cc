@@ -16,66 +16,66 @@ details. */
 #include "winf.h"
 #include "sys/cygwin.h"
 
-void
-linebuf::finish (bool cmdlenoverflow_ok)
+空
+linebuf::finish (布尔类型 cmdlenoverflow_ok)
 {
-  if (!ix)
+  如果 (!ix)
     add ("", 1);
-  else
+  否则
     {
-      if (ix-- > MAXCYGWINCMDLEN && cmdlenoverflow_ok)
+      如果 (ix-- > MAXCYGWINCMDLEN && cmdlenoverflow_ok)
 	ix = MAXCYGWINCMDLEN - 1;
       buf[ix] = '\0';
     }
 }
 
-void
-linebuf::add (const char *what, int len)
+空
+linebuf::add (常量 字符 *what, 整数 len)
 {
   size_t newix = ix + len;
-  if (newix >= alloced || !buf)
+  如果 (newix >= alloced || !buf)
     {
       alloced += LINE_BUF_CHUNK + newix;
-      buf = (char *) realloc (buf, alloced + 1);
+      buf = (字符 *) realloc (buf, alloced + 1);
     }
   memcpy (buf + ix, what, len);
   ix = newix;
   buf[ix] = '\0';
 }
 
-void
-linebuf::prepend (const char *what, int len)
+空
+linebuf::prepend (常量 字符 *what, 整数 len)
 {
-  int buflen;
+  整数 buflen;
   size_t newix;
-  if ((newix = ix + len) >= alloced)
+  如果 ((newix = ix + len) >= alloced)
     {
       alloced += LINE_BUF_CHUNK + newix;
-      buf = (char *) realloc (buf, alloced + 1);
+      buf = (字符 *) realloc (buf, alloced + 1);
       buf[ix] = '\0';
     }
-  if ((buflen = strlen (buf)))
+  如果 ((buflen = strlen (buf)))
       memmove (buf + len, buf, buflen + 1);
-  else
+  否则
       buf[newix] = '\0';
   memcpy (buf, what, len);
   ix = newix;
 }
 
-bool
-linebuf::fromargv (av& newargv, const char *real_path, bool cmdlenoverflow_ok)
+布尔类型
+linebuf::fromargv (av& newargv, 常量 字符 *real_path, 布尔类型 cmdlenoverflow_ok)
 {
-  bool success = true;
-  for (int i = 0; i < newargv.argc; i++)
+  布尔类型 success = 真;
+  循环 (整数 i = 0; i < newargv.argc; i++)
     {
-      char *p = NULL;
-      const char *a;
+      字符 *p = NULL;
+      常量 字符 *a;
 
-      a = i ? newargv[i] : (char *) real_path;
-      int len = strlen (a);
-      if (len != 0 && !strpbrk (a, " \t\n\r\""))
+      a = i ? newargv[i] : (字符 *) real_path;
+      整数 len = strlen (a);
+      如果 (len != 0 && !strpbrk (a, " \t\n\r\""))
 	add (a, len);
-      else
+      否则
 	{
 	  add ("\"", 1);
 	  /* Handle embedded special characters " and \.
@@ -86,25 +86,25 @@ linebuf::fromargv (av& newargv, const char *real_path, bool cmdlenoverflow_ok)
 	     the ".  This rule applies to a string of \'s before the end
 	     of the string, since cygwin/windows uses a " to delimit the
 	     argument. */
-	  for (; (p = strpbrk (a, "\"\\")); a = ++p)
+	  循环 (; (p = strpbrk (a, "\"\\")); a = ++p)
 	    {
 	      add (a, p - a);
 	      /* Find length of string of backslashes */
-	      int n = strspn (p, "\\");
-	      if (!n)
+	      整数 n = strspn (p, "\\");
+	      如果 (!n)
 		add ("\\\"", 2);	/* No backslashes, so it must be a ".
 					       The " has to be protected with a backslash. */
-	      else
+	      否则
 		{
 		  add (p, n);	/* Add the run of backslashes */
 		  /* Need to double up all of the preceding
 		     backslashes if they precede a quote or EOS. */
-		  if (!p[n] || p[n] == '"')
+		  如果 (!p[n] || p[n] == '"')
 		    add (p, n);
 		  p += n - 1;		/* Point to last backslash */
 		}
 	    }
-	  if (*a)
+	  如果 (*a)
 	    add (a);
 	  add ("\"", 1);
 	}
@@ -113,28 +113,28 @@ linebuf::fromargv (av& newargv, const char *real_path, bool cmdlenoverflow_ok)
 
   finish (cmdlenoverflow_ok);
 
-  if (ix >= MAXWINCMDLEN)
+  如果 (ix >= MAXWINCMDLEN)
     {
       debug_printf ("command line too long (>32K), return E2BIG");
       set_errno (E2BIG);
-      success = false;
+      success = 假;
     }
 
-  return success;
+  返回 success;
 }
 
-int
-av::unshift (const char *what)
+整数
+av::unshift (常量 字符 *what)
 {
-  char **av;
-  av = (char **) crealloc (argv, (argc + 2) * sizeof (char *));
-  if (!av)
-    return 0;
+  字符 **av;
+  av = (字符 **) crealloc (argv, (argc + 2) * 大小 (字符 *));
+  如果 (!av)
+    返回 0;
 
   argv = av;
-  memmove (argv + 1, argv, (argc + 1) * sizeof (char *));
+  memmove (argv + 1, argv, (argc + 1) * 大小 (字符 *));
   *argv = cstrdup1 (what);
   calloced++;
   argc++;
-  return 1;
+  返回 1;
 }

@@ -20,51 +20,51 @@ details. */
    Cygwin problems when compiled with -DDEBUGGING . */
 #define NFREEH (sizeof (cygheap->debug.freeh) / sizeof (cygheap->debug.freeh[0]))
 
-class lock_debug
+类 lock_debug
 {
-  static NO_COPY SRWLOCK lock;
- public:
+  静态 NO_COPY SRWLOCK lock;
+ 公开:
   lock_debug () { AcquireSRWLockExclusive (&lock); }
   ~lock_debug () { ReleaseSRWLockExclusive (&lock); }
 };
 
 SRWLOCK NO_COPY lock_debug::lock = SRWLOCK_INIT;
 
-static bool mark_closed (const char *, int, HANDLE, const char *, bool);
+静态 布尔类型 mark_closed (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型);
 
 /* Find a registered handle in the linked list of handles. */
-static handle_list *
+静态 handle_list *
 find_handle (HANDLE h)
 {
   handle_list *hl;
-  for (hl = &cygheap->debug.starth; hl->next != NULL; hl = hl->next)
-    if (hl->next->h == h)
-      goto out;
+  循环 (hl = &cygheap->debug.starth; hl->next != NULL; hl = hl->next)
+    如果 (hl->next->h == h)
+      跳转 out;
   hl = NULL;
 
 out:
-  return hl;
+  返回 hl;
 }
 
-void
-verify_handle (const char *func, int ln, HANDLE h)
+空
+verify_handle (常量 字符 *func, 整数 ln, HANDLE h)
 {
   lock_debug here;
   handle_list *hl = find_handle (h);
-  if (!hl)
-    return;
+  如果 (!hl)
+    返回;
   system_printf ("%s:%d - multiple attempts to add handle %p", func, ln, h);
 
   system_printf (" previously allocated by %s:%d(%s<%p>) winpid %d",
 		 hl->func, hl->ln, hl->name, hl->h, hl->pid);
 }
 
-void
-setclexec (HANDLE oh, HANDLE nh, bool not_inheriting)
+空
+setclexec (HANDLE oh, HANDLE nh, 布尔类型 not_inheriting)
 {
   lock_debug here;
   handle_list *hl = find_handle (oh);
-  if (hl)
+  如果 (hl)
     {
       hl = hl->next;
       hl->inherited = !not_inheriting;
@@ -73,27 +73,27 @@ setclexec (HANDLE oh, HANDLE nh, bool not_inheriting)
 }
 
 /* Create a new handle record */
-static handle_list *
+静态 handle_list *
 newh ()
 {
   handle_list *hl;
 
-  for (hl = cygheap->debug.freeh; hl < cygheap->debug.freeh + NFREEH; hl++)
-    if (hl->name == NULL)
-      return hl;
+  循环 (hl = cygheap->debug.freeh; hl < cygheap->debug.freeh + NFREEH; hl++)
+    如果 (hl->name == NULL)
+      返回 hl;
 
-  return NULL;
+  返回 NULL;
 }
 
-void
-modify_handle (const char *func, int ln, HANDLE h, const char *name, bool inh)
+空
+modify_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 inh)
 {
   lock_debug here;
   handle_list *hl = find_handle (h);
-  if (!hl)
+  如果 (!hl)
     {
       system_printf ("%s:%d handle %s<%p> not found", func, ln, name, h);
-      return;
+      返回;
     }
   hl->next->inherited = inh;
   debug_printf ("%s:%d set handle %s<%p> inheritance flag to %d", func, ln,
@@ -101,32 +101,32 @@ modify_handle (const char *func, int ln, HANDLE h, const char *name, bool inh)
 }
 
 /* Add a handle to the linked list of known handles. */
-void
-add_handle (const char *func, int ln, HANDLE h, const char *name, bool inh)
+空
+add_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 inh)
 {
   handle_list *hl;
 
-  if (!cygheap)
-    return;
+  如果 (!cygheap)
+    返回;
 
   lock_debug here;
-  if ((hl = find_handle (h)))
+  如果 ((hl = find_handle (h)))
     {
       hl = hl->next;
-      if (hl->name == name && hl->func == func && hl->ln == ln)
-	return;
+      如果 (hl->name == name && hl->func == func && hl->ln == ln)
+	返回;
       system_printf ("%s:%d - multiple attempts to add handle %s<%p>", func,
 		     ln, name, h);
       system_printf (" previously allocated by %s:%d(%s<%p>) winpid %d",
 		     hl->func, hl->ln, hl->name, hl->h, hl->pid);
-      return;
+      返回;
     }
 
-  if ((hl = newh ()) == NULL)
+  如果 ((hl = newh ()) == NULL)
     {
       debug_printf ("couldn't allocate memory for %s(%d): %s(%p)",
 		    func, ln, name, h);
-      return;
+      返回;
     }
   hl->h = h;
   hl->name = name;
@@ -140,77 +140,77 @@ add_handle (const char *func, int ln, HANDLE h, const char *name, bool inh)
   debug_printf ("protecting handle '%s'(%p), inherited flag %d", hl->name, hl->h, hl->inherited);
 }
 
-static void
+静态 空
 delete_handle (handle_list *hl)
 {
   handle_list *hnuke = hl->next;
   debug_printf ("nuking handle '%s' (%p)", hnuke->name, hnuke->h);
   hl->next = hnuke->next;
-  memset (hnuke, 0, sizeof (*hnuke));
+  memset (hnuke, 0, 大小 (*hnuke));
 }
 
-void
+空
 debug_fixup_after_fork_exec ()
 {
   /* No lock needed at this point */
   handle_list *hl;
-  for (hl = &cygheap->debug.starth; hl->next != NULL; /* nothing */)
-    if (hl->next->inherited)
+  循环 (hl = &cygheap->debug.starth; hl->next != NULL; /* nothing */)
+    如果 (hl->next->inherited)
       hl = hl->next;
-    else
+    否则
       delete_handle (hl);	// removes hl->next
 }
 
-static bool
-mark_closed (const char *func, int ln, HANDLE h, const char *name, bool force)
+静态 布尔类型
+mark_closed (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 force)
 {
   handle_list *hl;
 
-  if (!cygheap)
-    return true;
+  如果 (!cygheap)
+    返回 真;
 
-  if ((hl = find_handle (h)) && !force)
+  如果 ((hl = find_handle (h)) && !force)
     {
       hl = hl->next;
       system_printf ("attempt to close protected handle %s:%d(%s<%p>) winpid %d",
 		     hl->func, hl->ln, hl->name, hl->h, hl->pid);
       system_printf (" by %s:%d(%s<%p>)", func, ln, name, h);
-      return false;
+      返回 假;
     }
 
   handle_list *hln;
-  if (hl && (hln = hl->next) && strcmp (name, hln->name) != 0)
+  如果 (hl && (hln = hl->next) && strcmp (name, hln->name) != 0)
     {
       system_printf ("closing protected handle %s:%d(%s<%p>)",
 		     hln->func, hln->ln, hln->name, hln->h);
       system_printf (" by %s:%d(%s<%p>)", func, ln, name, h);
     }
 
-  if (hl)
+  如果 (hl)
     delete_handle (hl);
 
-  return true;
+  返回 真;
 }
 
 /* Close a known handle.  Complain if !force and closing a known handle or
    if the name of the handle being closed does not match the registered name. */
-bool
-close_handle (const char *func, int ln, HANDLE h, const char *name, bool force)
+布尔类型
+close_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 force)
 {
-  bool ret;
+  布尔类型 ret;
 
   lock_debug here;
-  if (!mark_closed (func, ln, h, name, force))
-    return false;
+  如果 (!mark_closed (func, ln, h, name, force))
+    返回 假;
 
   SetHandleInformation (h, HANDLE_FLAG_PROTECT_FROM_CLOSE, 0);
   ret = CloseHandle (h);
 
-  if (!ret)
+  如果 (!ret)
     {
       system_printf ("CloseHandle(%s<%p>) failed %s:%d, %E", name, h, func, ln);
       try_to_debug ();
     }
-  return ret;
+  返回 ret;
 }
 #endif /*DEBUGGING*/

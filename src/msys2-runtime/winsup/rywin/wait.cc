@@ -16,22 +16,22 @@ details. */
 /* This is called _wait and not wait because the real wait is defined
    in libc/syscalls/syswait.c.  It calls us.  */
 
-extern "C" pid_t
-wait (int *status)
+外部 "C" pid_t
+wait (整数 *status)
 {
-  return wait4 (-1, status, 0, NULL);
+  返回 wait4 (-1, status, 0, NULL);
 }
 
-extern "C" pid_t
-waitpid (pid_t intpid, int *status, int options)
+外部 "C" pid_t
+waitpid (pid_t intpid, 整数 *status, 整数 options)
 {
-  return wait4 (intpid, status, options, NULL);
+  返回 wait4 (intpid, status, options, NULL);
 }
 
-extern "C" pid_t
-wait3 (int *status, int options, struct rusage *r)
+外部 "C" pid_t
+wait3 (整数 *status, 整数 options, 结构体 rusage *r)
 {
-  return wait4 (-1, status, options, r);
+  返回 wait4 (-1, status, options, r);
 }
 
 /* Wait for any child to complete.
@@ -39,75 +39,75 @@ wait3 (int *status, int options, struct rusage *r)
  * not work correctly.
  */
 
-extern "C" pid_t
-wait4 (int intpid, int *status, int options, struct rusage *r)
+外部 "C" pid_t
+wait4 (整数 intpid, 整数 *status, 整数 options, 结构体 rusage *r)
 {
-  int res;
+  整数 res;
   HANDLE waitfor;
   waitq *w = &_my_tls.wq;
 
   pthread_testcancel ();
 
-  while (1)
+  当 (1)
     {
       sig_dispatch_pending ();
-      if (options & ~(WNOHANG | WUNTRACED | WCONTINUED))
+      如果 (options & ~(WNOHANG | WUNTRACED | WCONTINUED))
 	{
 	  set_errno (EINVAL);
 	  res = -1;
-	  break;
+	  中断;
 	}
 
-      if (r)
-	memset (r, 0, sizeof (*r));
+      如果 (r)
+	memset (r, 0, 大小 (*r));
 
       w->pid = intpid;
       w->options = options;
       w->rusage = r;
       sigproc_printf ("calling proc_subproc, pid %d, options %d",
 		      w->pid, w->options);
-      if (!proc_subproc (PROC_WAIT, (uintptr_t) w))
+      如果 (!proc_subproc (PROC_WAIT, (uintptr_t) w))
 	{
 	  set_errno (ENOSYS);
 	  paranoid_printf ("proc_subproc returned 0");
 	  res = -1;
-	  break;
+	  中断;
 	}
 
-      if ((waitfor = w->ev) == NULL)
-	goto nochildren;
+      如果 ((waitfor = w->ev) == NULL)
+	跳转 nochildren;
 
       res = cygwait (waitfor, cw_infinite, cw_cancel | cw_cancel_self);
 
       sigproc_printf ("%d = cygwait (...)", res);
 
-      if (w->ev == NULL)
+      如果 (w->ev == NULL)
 	{
 	nochildren:
 	  /* found no children */
 	  set_errno (ECHILD);
 	  res = -1;
-	  break;
+	  中断;
 	}
 
-      if (w->status == -1)
+      如果 (w->status == -1)
 	{
-	  if (_my_tls.call_signal_handler ())
-	    continue;
+	  如果 (_my_tls.call_signal_handler ())
+	    继续;
 	  set_sig_errno (EINTR);
 	  res = -1;
 	}
-      else if (res != WAIT_OBJECT_0)
+      否则 如果 (res != WAIT_OBJECT_0)
 	{
 	  set_errno (EINVAL);
 	  res = -1;
 	}
-      else if ((res = w->pid) != 0 && status)
+      否则 如果 ((res = w->pid) != 0 && status)
 	*status = w->status;
-      break;
+      中断;
     }
 
   syscall_printf ("%R = wait4(%d, %y, %d, %p)", res, intpid, w->status, options, r);
   w->status = -1;
-  return res;
+  返回 res;
 }

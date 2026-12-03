@@ -41,7 +41,7 @@ details. */
 		     ? (char *) p + p->NextEntryOffset : NULL))
 
 ssize_t
-read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
+read_ea (HANDLE hdl, path_conv &pc, 常量 字符 *name, 字符 *value, size_t size)
 {
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
@@ -57,7 +57,7 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
      returns the last EA entry of the file infinitely.  Even utilizing the
      optional EaIndex only helps marginally.  If you use that, the last
      EA in the file is returned twice. */
-  char lastname[_XATTR_NAME_MAX_ONDISK_];
+  字符 lastname[_XATTR_NAME_MAX_ONDISK_];
 
   __try
     {
@@ -69,12 +69,12 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
       /* Early open if handle is NULL.  This allows to return error codes like
 	 ENOENT before we actually check for the correctness of the EA name and
 	 stuff like that. */
-      if (!hdl)
+      如果 (!hdl)
 	{
 	  status = NtOpenFile (&h, READ_CONTROL | FILE_READ_EA, &attr, &io,
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
@@ -83,26 +83,26 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
 
       fea = (PFILE_FULL_EA_INFORMATION) tp.w_get ();
 
-      if (name)
+      如果 (name)
 	{
 	  size_t nlen;
 
 	  /* For compatibility with Linux, we only allow user xattrs and
 	     return ENOTSUP otherwise. */
-	  if (ascii_strncasematch (name, "user.", 5))
+	  如果 (ascii_strncasematch (name, "user.", 5))
 	    name += 5;
-	  else
+	  否则
 	    {
 	      set_errno (ENOTSUP);
 	      __leave;
 	    }
 
-	  if ((nlen = strlen (name)) >= _XATTR_NAME_MAX_ONDISK_)
+	  如果 ((nlen = strlen (name)) >= _XATTR_NAME_MAX_ONDISK_)
 	    {
 	      set_errno (EINVAL);
 	      __leave;
 	    }
-	  glen = sizeof (FILE_GET_EA_INFORMATION) + nlen;
+	  glen = 大小 (FILE_GET_EA_INFORMATION) + nlen;
 	  gea = (PFILE_GET_EA_INFORMATION) alloca (glen);
 
 	  gea->NextEntryOffset = 0;
@@ -110,34 +110,34 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
 	  strcpy (gea->EaName, name);
 	}
 
-      while (true)
+      当 (真)
 	{
-	  if (h)
+	  如果 (h)
 	    {
 	      status = NtQueryEaFile (h, &io, fea, EA_BUFSIZ, TRUE, gea, glen,
 				      NULL, TRUE);
-	      if (status != STATUS_ACCESS_DENIED || !hdl)
-		break;
+	      如果 (status != STATUS_ACCESS_DENIED || !hdl)
+		中断;
 	      pc.init_reopen_attr (attr, h);
 	    }
 	  status = NtOpenFile (&h, READ_CONTROL | FILE_READ_EA, &attr, &io,
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
-	    break;
+	  如果 (!NT_SUCCESS (status))
+	    中断;
 	  hdl = NULL;
 	}
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
-	  switch (status)
+	  开关 (status)
 	    {
-	    case STATUS_NO_EAS_ON_FILE:
+	    情况 STATUS_NO_EAS_ON_FILE:
 	      ret = 0;
-	      break;
-	    case STATUS_INVALID_DEVICE_REQUEST:
+	      中断;
+	    情况 STATUS_INVALID_DEVICE_REQUEST:
 	      set_errno (ENOTSUP);
-	      break;
-	    case STATUS_NOT_FOUND:
+	      中断;
+	    情况 STATUS_NOT_FOUND:
 	      /* STATUS_NOT_FOUND is returned when calling NtQueryEaFile on NFS.
 		 In theory this should mean that the file just has no EAs, but
 		 in fact NFS doesn't support EAs, other than the EAs which are
@@ -145,35 +145,35 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
 		 STATUS_NOT_FOUND to ENOATTR, unless we're on NFS, where we
 		 convert it to ENOTSUP. */
 	      set_errno (pc.fs_is_nfs () ? ENOTSUP : ENOATTR);
-	      break;
-	    case STATUS_NONEXISTENT_EA_ENTRY:
+	      中断;
+	    情况 STATUS_NONEXISTENT_EA_ENTRY:
 	      /* Actually STATUS_NONEXISTENT_EA_ENTRY is either never generated,
 		 or it was only generated in some old and long forgotton NT
 		 version.  See below.  For safty reasons, we handle it here,
 		 nevertheless. */
 	      set_errno (ENOATTR);
-	      break;
-	    default:
+	      中断;
+	    默认:
 	      __seterrno_from_nt_status (status);
-	      break;
+	      中断;
 	    }
 	  __leave;
 	}
-      if (name)
+      如果 (name)
 	{
 	  /* Another weird behaviour of NtQueryEaFile.  If you ask for a
 	     specific EA which is not present in the file's EA list, you don't
 	     get a useful error code like STATUS_NONEXISTENT_EA_ENTRY.  Rather
 	     NtQueryEaFile returns success with the entry's EaValueLength
 	     set to 0. */
-	  if (!fea->EaValueLength)
+	  如果 (!fea->EaValueLength)
 	    {
 	      set_errno (ENOATTR);
 	      __leave;
 	    }
-	  if (size > 0)
+	  如果 (size > 0)
 	    {
-	      if (size < fea->EaValueLength)
+	      如果 (size < fea->EaValueLength)
 		{
 		  set_errno (ERANGE);
 		  __leave;
@@ -183,15 +183,15 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
 	    }
 	  ret = fea->EaValueLength;
 	}
-      else
+      否则
 	{
 	  ret = 0;
-	  do
+	  做
 	    {
 	      fea->EaNameLength += 5;	/* "user." */
-	      if (size > 0)
+	      如果 (size > 0)
 		{
-		  if ((size_t) ret + fea->EaNameLength + 1 > size)
+		  如果 ((size_t) ret + fea->EaNameLength + 1 > size)
 		    {
 		      set_errno (ERANGE);
 		      __leave;
@@ -199,46 +199,46 @@ read_ea (HANDLE hdl, path_conv &pc, const char *name, char *value, size_t size)
 		  /* For compatibility with Linux, we always prepend "user." to
 		     the attribute name, so effectively we only support user
 		     attributes from a application point of view. */
-		  char tmpbuf[_XATTR_NAME_MAX_ONDISK_ * 2];
-		  char *tp = stpcpy (tmpbuf, "user.");
+		  字符 tmpbuf[_XATTR_NAME_MAX_ONDISK_ * 2];
+		  字符 *tp = stpcpy (tmpbuf, "user.");
 		  stpcpy (tp, fea->EaName);
 		  /* NTFS stores all EA names in uppercase unfortunately.  To
 		     keep compatibility with ext/xfs EA namespaces and
 		     accompanying tools, which expect the namespaces to be
 		     lower case, we return EA names in lowercase if the file
 		     is on a native NTFS. */
-		  if (pc.fs_is_ntfs ())
+		  如果 (pc.fs_is_ntfs ())
 		    strlwr (tp);
 		  tp = stpcpy (value, tmpbuf) + 1;
 		  ret += tp - value;
 		  value = tp;
 		}
-	      else
+	      否则
 		ret += fea->EaNameLength + 1;
 	      strcpy (lastname, fea->EaName);
 	      status = NtQueryEaFile (h, &io, fea, EA_BUFSIZ, TRUE, NULL, 0,
 				      NULL, FALSE);
 	    }
-	  while (NT_SUCCESS (status) && strcmp (lastname, fea->EaName) != 0);
+	  当 (NT_SUCCESS (status) && strcmp (lastname, fea->EaName) != 0);
 	}
     }
   __except (EFAULT) {}
   __endtry
-  if (!hdl && h)
+  如果 (!hdl && h)
     NtClose (h);
   debug_printf ("%d = read_ea(%S, %s, %p, %lu)",
 		ret, attr.ObjectName, name, value, size);
-  return ret;
+  返回 ret;
 }
 
-int
-write_ea (HANDLE hdl, path_conv &pc, const char *name, const char *value,
-	  size_t size, int flags)
+整数
+write_ea (HANDLE hdl, path_conv &pc, 常量 字符 *name, 常量 字符 *value,
+	  size_t size, 整数 flags)
 {
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
-  int ret = -1;
+  整数 ret = -1;
   HANDLE h = hdl;
   PFILE_FULL_EA_INFORMATION fea;
   ULONG flen;
@@ -254,12 +254,12 @@ write_ea (HANDLE hdl, path_conv &pc, const char *name, const char *value,
       /* Early open if handle is NULL.  This allows to return error codes like
 	 ENOENT before we actually check for the correctness of the EA name and
 	 stuff like that. */
-      if (!hdl)
+      如果 (!hdl)
 	{
 	  status = NtOpenFile (&h, READ_CONTROL | FILE_WRITE_EA, &attr, &io,
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
@@ -268,7 +268,7 @@ write_ea (HANDLE hdl, path_conv &pc, const char *name, const char *value,
 
       /* For compatibility with Linux, we only allow user xattrs and
 	 return ENOTSUP otherwise. */
-      if (!ascii_strncasematch (name, "user.", 5))
+      如果 (!ascii_strncasematch (name, "user.", 5))
 	{
 	  set_errno (ENOTSUP);
 	  __leave;
@@ -276,65 +276,65 @@ write_ea (HANDLE hdl, path_conv &pc, const char *name, const char *value,
 
       /* removexattr is supposed to fail with ENOATTR if the requested EA is
 	 not available.  This is equivalent to XATTR_REPLACE for setxattr. */
-      if (!value)
+      如果 (!value)
 	flags = XATTR_REPLACE;
 
-      if (flags)
+      如果 (flags)
 	{
-	  if (flags != XATTR_CREATE && flags != XATTR_REPLACE)
+	  如果 (flags != XATTR_CREATE && flags != XATTR_REPLACE)
 	    {
 	      set_errno (EINVAL);
 	      __leave;
 	    }
 	  ssize_t rret = read_ea (hdl, pc, name, NULL, 0);
-	  if (flags == XATTR_CREATE && rret > 0)
+	  如果 (flags == XATTR_CREATE && rret > 0)
 	    {
 	      set_errno (EEXIST);
 	      __leave;
 	    }
-	  if (flags == XATTR_REPLACE && rret < 0)
+	  如果 (flags == XATTR_REPLACE && rret < 0)
 	    __leave;
 	}
 
       /* Skip "user." prefix. */
       name += 5;
 
-      if ((nlen = strlen (name)) >= _XATTR_NAME_MAX_ONDISK_)
+      如果 ((nlen = strlen (name)) >= _XATTR_NAME_MAX_ONDISK_)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      flen = sizeof (FILE_FULL_EA_INFORMATION) + nlen + 1 + size;
+      flen = 大小 (FILE_FULL_EA_INFORMATION) + nlen + 1 + size;
       fea = (PFILE_FULL_EA_INFORMATION) alloca (flen);
       fea->NextEntryOffset = 0;
       fea->Flags = 0;
       fea->EaNameLength = nlen;
       fea->EaValueLength = size;
       strcpy (fea->EaName, name);
-      if (value)
+      如果 (value)
 	memcpy (fea->EaName + fea->EaNameLength + 1, value, size);
 
-      while (true)
+      当 (真)
 	{
-	  if (h)
+	  如果 (h)
 	    {
 	      status = NtSetEaFile (h, &io, fea, flen);
-	      if (status != STATUS_ACCESS_DENIED || !hdl)
-		break;
+	      如果 (status != STATUS_ACCESS_DENIED || !hdl)
+		中断;
 	      pc.init_reopen_attr (attr, h);
 	    }
 	  status = NtOpenFile (&h, READ_CONTROL | FILE_WRITE_EA, &attr, &io,
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
-	    break;
+	  如果 (!NT_SUCCESS (status))
+	    中断;
 	  hdl = NULL;
 	}
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
-	  switch (status)
+	  开关 (status)
 	    {
-	    case STATUS_EA_TOO_LARGE:
+	    情况 STATUS_EA_TOO_LARGE:
 	      /* STATUS_EA_TOO_LARGE has a matching Win32 error code
 		 ERROR_EA_TABLE_FULL.  For some reason RtlNtStatusToDosError
 		 does not translate STATUS_EA_TOO_LARGE to ERROR_EA_TABLE_FULL,
@@ -345,234 +345,234 @@ write_ea (HANDLE hdl, path_conv &pc, const char *name, const char *value,
 		 handle STATUS_EA_TOO_LARGE explicitely here, to get the correct
 		 mapping to ENOSPC. */
 	      set_errno (ENOSPC);
-	      break;
-	    case STATUS_INVALID_DEVICE_REQUEST:
+	      中断;
+	    情况 STATUS_INVALID_DEVICE_REQUEST:
 	      set_errno (ENOTSUP);
-	      break;
-	    default:
+	      中断;
+	    默认:
 	      __seterrno_from_nt_status (status);
-	      break;
+	      中断;
 	    }
 	}
-      else
+      否则
 	ret = 0;
     }
   __except (EFAULT) {}
   __endtry
-  if (!hdl && h)
+  如果 (!hdl && h)
     NtClose (h);
   debug_printf ("%d = write_ea(%S, %s, %p, %lu, %d)",
 		ret, attr.ObjectName, name, value, size, flags);
-  return ret;
+  返回 ret;
 }
 
-static ssize_t
-getxattr_worker (path_conv &pc, const char *name, void *value, size_t size)
+静态 ssize_t
+getxattr_worker (path_conv &pc, 常量 字符 *name, 空 *value, size_t size)
 {
-  int res = -1;
+  整数 res = -1;
 
-  if (pc.error)
+  如果 (pc.error)
     {
       debug_printf ("got %d error from path_conv", pc.error);
       set_errno (pc.error);
     }
-  else if (pc.exists ())
+  否则 如果 (pc.exists ())
     {
       fhandler_base *fh;
 
-      if (!(fh = build_fh_pc (pc)))
-	return -1;
+      如果 (!(fh = build_fh_pc (pc)))
+	返回 -1;
 
       res = fh->fgetxattr (name, value, size);
-      delete fh;
+      删除 fh;
     }
-  else
+  否则
     set_errno (ENOENT);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-getxattr (const char *path, const char *name, void *value, size_t size)
+外部 "C" ssize_t
+getxattr (常量 字符 *path, 常量 字符 *name, 空 *value, size_t size)
 {
-  if (!name)
+  如果 (!name)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  return getxattr_worker (pc, name, value, size);
+  返回 getxattr_worker (pc, name, value, size);
 }
 
-extern "C" ssize_t
-lgetxattr (const char *path, const char *name, void *value, size_t size)
+外部 "C" ssize_t
+lgetxattr (常量 字符 *path, 常量 字符 *name, 空 *value, size_t size)
 {
-  if (!name)
+  如果 (!name)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  return getxattr_worker (pc, name, value, size);
+  返回 getxattr_worker (pc, name, value, size);
 }
 
-extern "C" ssize_t
-fgetxattr (int fd, const char *name, void *value, size_t size)
+外部 "C" ssize_t
+fgetxattr (整数 fd, 常量 字符 *name, 空 *value, size_t size)
 {
-  int res;
+  整数 res;
 
-  if (!name)
+  如果 (!name)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
+  否则
     res = cfd->fgetxattr (name, value, size);
-  return res;
+  返回 res;
 }
 
-extern "C" ssize_t
-listxattr (const char *path, char *list, size_t size)
+外部 "C" ssize_t
+listxattr (常量 字符 *path, 字符 *list, size_t size)
 {
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  return getxattr_worker (pc, NULL, list, size);
+  返回 getxattr_worker (pc, NULL, list, size);
 }
 
-extern "C" ssize_t
-llistxattr (const char *path, char *list, size_t size)
+外部 "C" ssize_t
+llistxattr (常量 字符 *path, 字符 *list, size_t size)
 {
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  return getxattr_worker (pc, NULL, list, size);
+  返回 getxattr_worker (pc, NULL, list, size);
 }
 
-extern "C" ssize_t
-flistxattr (int fd, char *list, size_t size)
+外部 "C" ssize_t
+flistxattr (整数 fd, 字符 *list, size_t size)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
+  否则
     res = cfd->fgetxattr (NULL, list, size);
-  return res;
+  返回 res;
 }
 
-static int
-setxattr_worker (path_conv &pc, const char *name, const void *value,
-		 size_t size, int flags)
+静态 整数
+setxattr_worker (path_conv &pc, 常量 字符 *name, 常量 空 *value,
+		 size_t size, 整数 flags)
 {
-  int res = -1;
+  整数 res = -1;
 
-  if (pc.error)
+  如果 (pc.error)
     {
       debug_printf ("got %d error from path_conv", pc.error);
       set_errno (pc.error);
     }
-  else if (pc.exists ())
+  否则 如果 (pc.exists ())
     {
       fhandler_base *fh;
 
-      if (!(fh = build_fh_pc (pc)))
-	return -1;
+      如果 (!(fh = build_fh_pc (pc)))
+	返回 -1;
 
       res = fh->fsetxattr (name, value, size, flags);
-      delete fh;
+      删除 fh;
     }
-  else
+  否则
     set_errno (ENOENT);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-setxattr (const char *path, const char *name, const void *value, size_t size,
-	  int flags)
+外部 "C" 整数
+setxattr (常量 字符 *path, 常量 字符 *name, 常量 空 *value, size_t size,
+	  整数 flags)
 {
-  if (!size)
+  如果 (!size)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  return setxattr_worker (pc, name, value, size, flags);
+  返回 setxattr_worker (pc, name, value, size, flags);
 }
 
-extern "C" int
-lsetxattr (const char *path, const char *name, const void *value, size_t size,
-	   int flags)
+外部 "C" 整数
+lsetxattr (常量 字符 *path, 常量 字符 *name, 常量 空 *value, size_t size,
+	   整数 flags)
 {
-  if (!size)
+  如果 (!size)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  return setxattr_worker (pc, name, value, size, flags);
+  返回 setxattr_worker (pc, name, value, size, flags);
 }
 
-extern "C" int
-fsetxattr (int fd, const char *name, const void *value, size_t size, int flags)
+外部 "C" 整数
+fsetxattr (整数 fd, 常量 字符 *name, 常量 空 *value, size_t size, 整数 flags)
 {
-  int res;
+  整数 res;
 
-  if (!size)
+  如果 (!size)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
+  否则
     res = cfd->fsetxattr (name, value, size, flags);
-  return res;
+  返回 res;
 }
 
-extern "C" int
-removexattr (const char *path, const char *name)
+外部 "C" 整数
+removexattr (常量 字符 *path, 常量 字符 *name)
 {
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  return setxattr_worker (pc, name, NULL, 0, 0);
+  返回 setxattr_worker (pc, name, NULL, 0, 0);
 }
 
-extern "C" int
-lremovexattr (const char *path, const char *name)
+外部 "C" 整数
+lremovexattr (常量 字符 *path, 常量 字符 *name)
 {
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  return setxattr_worker (pc, name, NULL, 0, 0);
+  返回 setxattr_worker (pc, name, NULL, 0, 0);
 }
 
-extern "C" int
-fremovexattr (int fd, const char *name)
+外部 "C" 整数
+fremovexattr (整数 fd, 常量 字符 *name)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else if (cfd->get_flags () & O_PATH)
+  否则 如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
       res = -1;
     }
-  else
+  否则
     res = cfd->fsetxattr (name, NULL, 0, 0);
-  return res;
+  返回 res;
 }

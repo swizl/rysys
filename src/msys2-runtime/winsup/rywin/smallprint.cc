@@ -51,270 +51,270 @@ details. */
 #define rnarg(dst, base, dosign, len, pad) __rn ((dst), (base), (dosign), va_arg (ap, int32_t), len, pad, LMASK)
 #define rnargLL(dst, base, dosign, len, pad) __rn ((dst), (base), (dosign), va_arg (ap, uint64_t), len, pad, LLMASK)
 
-static const char hex_str_upper[] = "0123456789ABCDEF";
-static const char hex_str_lower[] = "0123456789abcdef";
+静态 常量 字符 hex_str_upper[] = "0123456789ABCDEF";
+静态 常量 字符 hex_str_lower[] = "0123456789abcdef";
 
-class tmpbuf
+类 tmpbuf
 {
   PWCHAR buf;
 
-public:
-  operator WCHAR * ()
+公开:
+  运算符 WCHAR * ()
   {
-    if (!buf)
+    如果 (!buf)
       buf = (PWCHAR) HeapAlloc (GetProcessHeap (), 0,
-				NT_MAX_PATH * sizeof (WCHAR));
-    return buf;
+				NT_MAX_PATH * 大小 (WCHAR));
+    返回 buf;
   }
-  operator char * ()  { return (char *) ((WCHAR *) *this); }
+  运算符 字符 * ()  { 返回 (字符 *) ((WCHAR *) *这个); }
 
   tmpbuf () : buf (NULL) {}
   ~tmpbuf ()
   {
-    if (buf)
+    如果 (buf)
       HeapFree (GetProcessHeap (), 0, buf);
   }
 };
 
-static char *
-__rn (char *dst, int base, int dosign, long long val, int len, int pad, unsigned long long mask)
+静态 字符 *
+__rn (字符 *dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
 {
   /* longest number is ULLONG_MAX, 18446744073709551615, 20 digits */
-  unsigned long long uval = 0;
-  char res[20];
-  int l = 0;
-  const char *hex_str;
+  无符号 长整型 长整型 uval = 0;
+  字符 res[20];
+  整数 l = 0;
+  常量 字符 *hex_str;
 
-  if (base < 0)
+  如果 (base < 0)
     {
       base = -base;
       hex_str = hex_str_lower;
     }
-  else
+  否则
     hex_str = hex_str_upper;
 
-  if (dosign && val < 0)
+  如果 (dosign && val < 0)
     {
       *dst++ = '-';
       uval = -val;
     }
-  else if (dosign > 0 && val > 0)
+  否则 如果 (dosign > 0 && val > 0)
     {
       *dst++ = '+';
       uval = val;
     }
-  else
+  否则
     uval = val;
 
   uval &= mask;
 
-  do
+  做
     {
       res[l++] = hex_str[uval % base];
       uval /= base;
     }
-  while (uval);
+  当 (uval);
 
-  while (len-- > l)
+  当 (len-- > l)
     *dst++ = pad;
 
-  while (l > 0)
+  当 (l > 0)
     *dst++ = res[--l];
 
-  return dst;
+  返回 dst;
 }
 
-extern "C" int
-__small_vsprintf (char *dst, const char *fmt, va_list ap)
+外部 "C" 整数
+__small_vsprintf (字符 *dst, 常量 字符 *fmt, va_list ap)
 {
   tmpbuf tmp;
-  char *orig = dst;
-  const char *s;
+  字符 *orig = dst;
+  常量 字符 *s;
   PWCHAR w;
   UNICODE_STRING uw, *us;
-  int base = 0;
+  整数 base = 0;
 
   DWORD err = GetLastError ();
 
   intptr_t Rval = 0;
-  while (*fmt)
+  当 (*fmt)
     {
-      int i, n = 0x7fff;
-      bool l_opt = false;
+      整数 i, n = 0x7fff;
+      布尔类型 l_opt = 假;
       /* set to -1 on '_', indicates upper (1)/lower(-1) case */
-      int h_opt = 1;
-      const char *hex_str = hex_str_upper;
-      if (*fmt != '%')
+      整数 h_opt = 1;
+      常量 字符 *hex_str = hex_str_upper;
+      如果 (*fmt != '%')
 	*dst++ = *fmt++;
-      else
+      否则
 	{
-	  int len = 0;
-	  char pad = ' ';
-	  int addsign = -1;
+	  整数 len = 0;
+	  字符 pad = ' ';
+	  整数 addsign = -1;
 
-	  switch (*++fmt)
+	  开关 (*++fmt)
 	  {
-	    case '+':
+	    情况 '+':
 	      addsign = 1;
 	      fmt++;
-	      break;
-	    case '%':
+	      中断;
+	    情况 '%':
 	      *dst++ = *fmt++;
-	      continue;
+	      继续;
 	  }
 
-	  for (;;)
+	  循环 (;;)
 	    {
-	      char c = *fmt++;
-	      switch (c)
+	      字符 c = *fmt++;
+	      开关 (c)
 		{
-		case '0':
-		  if (len == 0)
+		情况 '0':
+		  如果 (len == 0)
 		    {
 		      pad = '0';
-		      continue;
+		      继续;
 		    }
 		  fallthrough;
-		case '1' ... '9':
+		情况 '1' ... '9':
 		  len = len * 10 + (c - '0');
-		  continue;
-		case 'l':
-		  l_opt = true;
-		  continue;
-		case '_':
+		  继续;
+		情况 'l':
+		  l_opt = 真;
+		  继续;
+		情况 '_':
 		  h_opt = -1;
 		  hex_str = hex_str_lower;
-		  continue;
-		case 'c':
+		  继续;
+		情况 'c':
 		  {
-		    unsigned char c = (va_arg (ap, int) & 0xff);
-		    if (isprint (c) || pad != '0')
+		    无符号 字符 c = (va_arg (ap, 整数) & 0xff);
+		    如果 (isprint (c) || pad != '0')
 		      *dst++ = c;
-		    else
+		    否则
 		      {
 			*dst++ = '0';
 			*dst++ = 'x';
 			dst = __rn (dst, h_opt * 16, 0, c, len, pad, LMASK);
 		      }
 		  }
-		  break;
-		case 'C':
+		  中断;
+		情况 'C':
 		  {
-		    WCHAR wc = (WCHAR) va_arg (ap, int);
-		    char buf[MB_LEN_MAX+1] = "", *c;
+		    WCHAR wc = (WCHAR) va_arg (ap, 整数);
+		    字符 buf[MB_LEN_MAX+1] = "", *c;
 		    sys_wcstombs (buf, MB_LEN_MAX+1, &wc, 1);
-		    for (c = buf; *c; ++c)
+		    循环 (c = buf; *c; ++c)
 		      *dst++ = *c;
 		  }
-		  break;
-		case 'E':
+		  中断;
+		情况 'E':
 		  strcpy (dst, "Win32 error ");
-		  dst = __rn (dst + sizeof ("Win32 error"), 10, 0, err, len, pad, LMASK);
-		  break;
-		case 'R':
+		  dst = __rn (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
+		  中断;
+		情况 'R':
 		  {
-		    if (l_opt)
+		    如果 (l_opt)
 		      Rval = va_arg (ap, int64_t);
-		    else
+		    否则
 		      Rval = va_arg (ap, int32_t);
 		    dst = __rn (dst, 10, addsign, Rval, len, pad, LMASK);
 		  }
-		  break;
-		case 'd':
+		  中断;
+		情况 'd':
 		  base = 10;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'u':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'u':
 		  base = 10;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'o':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'o':
 		  base = 8;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'y':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'y':
 		  *dst++ = '0';
 		  *dst++ = 'x';
 		  fallthrough;
-		case 'x':
+		情况 'x':
 		  base = 16;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
 gen_decimal:
 		  dst = rnarg (dst, h_opt * base, addsign, len, pad);
-		  break;
-		case 'D':
+		  中断;
+		情况 'D':
 		  base = 10;
-		  goto gen_decimalLL;
-		case 'U':
+		  跳转 gen_decimalLL;
+		情况 'U':
 		  base = 10;
 		  addsign = 0;
-		  goto gen_decimalLL;
-		case 'O':
+		  跳转 gen_decimalLL;
+		情况 'O':
 		  base = 8;
 		  addsign = 0;
-		  goto gen_decimalLL;
-		case 'Y':
+		  跳转 gen_decimalLL;
+		情况 'Y':
 		  *dst++ = '0';
 		  *dst++ = 'x';
 		  fallthrough;
-		case 'X':
+		情况 'X':
 		  base = 16;
 		  addsign = 0;
 gen_decimalLL:
 		  dst = rnargLL (dst, h_opt * base, addsign, len, pad);
-		  break;
-		case 'p':
+		  中断;
+		情况 'p':
 		  *dst++ = '0';
 		  *dst++ = 'x';
 		  dst = rnargLL (dst, h_opt * 16, 0, len, pad);
-		  break;
-		case '.':
-		  n = strtol (fmt, (char **) &fmt, 10);
-		  if (*fmt++ != 's')
-		    goto endfor;
+		  中断;
+		情况 '.':
+		  n = strtol (fmt, (字符 **) &fmt, 10);
+		  如果 (*fmt++ != 's')
+		    跳转 endfor;
 		  fallthrough;
-		case 's':
-		  s = va_arg (ap, char *);
-		  if (s == NULL)
+		情况 's':
+		  s = va_arg (ap, 字符 *);
+		  如果 (s == NULL)
 		    s = "(null)";
 		fillin:
-		  for (i = 0; *s && i < n; i++)
-		    if (l_opt && ((*(unsigned char *)s <= 0x1f && *s != '\n')
-				  || *(unsigned char *)s >= 0x7f))
+		  循环 (i = 0; *s && i < n; i++)
+		    如果 (l_opt && ((*(无符号 字符 *)s <= 0x1f && *s != '\n')
+				  || *(无符号 字符 *)s >= 0x7f))
 		      {
 			*dst++ = '\\';
 			*dst++ = 'x';
-			*dst++ = hex_str[*(unsigned char *)s >> 4];
-			*dst++ = hex_str[*(unsigned char *)s++ & 0xf];
+			*dst++ = hex_str[*(无符号 字符 *)s >> 4];
+			*dst++ = hex_str[*(无符号 字符 *)s++ & 0xf];
 		      }
-		    else
+		    否则
 		      *dst++ = *s++;
-		  break;
-		case 'P':
+		  中断;
+		情况 'P':
 		  RtlInitUnicodeString (us = &uw, global_progname);
-		  goto wfillin;
-		case 'W':
+		  跳转 wfillin;
+		情况 'W':
 		  w = va_arg (ap, PWCHAR);
 		  RtlInitUnicodeString (us = &uw, w ?: L"(null)");
-		  goto wfillin;
-		case 'S':
+		  跳转 wfillin;
+		情况 'S':
 		  us = va_arg (ap, PUNICODE_STRING);
-		  if (!us)
+		  如果 (!us)
 		    RtlInitUnicodeString (us = &uw, L"(null)");
 		wfillin:
-		  if (l_opt)
+		  如果 (l_opt)
 		    {
-		      for (USHORT i = 0; i < us->Length / sizeof (WCHAR); ++i)
+		      循环 (USHORT i = 0; i < us->Length / 大小 (WCHAR); ++i)
 			{
 			  WCHAR w = us->Buffer[i];
-			  if ((w <= 0x1f && w != '\n') || w >= 0x7f)
+			  如果 ((w <= 0x1f && w != '\n') || w >= 0x7f)
 			    {
 			      *dst++ = '\\';
 			      *dst++ = 'x';
@@ -323,61 +323,61 @@ gen_decimalLL:
 			      *dst++ = hex_str[(w >>  4) & 0xf];
 			      *dst++ = hex_str[w & 0xf];
 			    }
-			  else
+			  否则
 			    *dst++ = w;
 			}
 		    }
-		  else if (sys_wcstombs (tmp, NT_MAX_PATH, us->Buffer,
-				    us->Length / sizeof (WCHAR)))
+		  否则 如果 (sys_wcstombs (tmp, NT_MAX_PATH, us->Buffer,
+				    us->Length / 大小 (WCHAR)))
 		    {
 		      s = tmp;
-		      goto fillin;
+		      跳转 fillin;
 		    }
-		  break;
-		default:
+		  中断;
+		默认:
 		  *dst++ = '?';
 		  *dst++ = fmt[-1];
 		}
 	    endfor:
-	      break;
+	      中断;
 	    }
 	}
     }
-  if (Rval < 0)
+  如果 (Rval < 0)
     {
       dst = stpcpy (dst, ", errno ");
-      dst = __rn (dst, 10, false, get_errno (), 0, 0, LMASK);
+      dst = __rn (dst, 10, 假, get_errno (), 0, 0, LMASK);
     }
   *dst = 0;
   SetLastError (err);
-  return dst - orig;
+  返回 dst - orig;
 }
 
-extern "C" int
-__small_sprintf (char *dst, const char *fmt, ...)
+外部 "C" 整数
+__small_sprintf (字符 *dst, 常量 字符 *fmt, ...)
 {
-  int r;
+  整数 r;
   va_list ap;
   va_start (ap, fmt);
   r = __small_vsprintf (dst, fmt, ap);
   va_end (ap);
-  return r;
+  返回 r;
 }
 
-void
-small_printf (const char *fmt, ...)
+空
+small_printf (常量 字符 *fmt, ...)
 {
-  char buf[16384];
+  字符 buf[16384];
   va_list ap;
   DWORD done;
-  int count;
+  整数 count;
 
 #if 0	/* Turn on to force console errors */
-  extern SECURITY_ATTRIBUTES sec_none;
+  外部 SECURITY_ATTRIBUTES sec_none;
   HANDLE h = CreateFileA ("CONOUT$", GENERIC_READ|GENERIC_WRITE,
 		   FILE_SHARE_WRITE | FILE_SHARE_WRITE, &sec_none,
 		   OPEN_EXISTING, 0, 0);
-  if (h)
+  如果 (h)
     SetStdHandle (STD_ERROR_HANDLE, h);
 #endif
 
@@ -390,21 +390,21 @@ small_printf (const char *fmt, ...)
 }
 
 #ifdef DEBUGGING
-static HANDLE NO_COPY console_handle = NULL;
-void
-console_printf (const char *fmt, ...)
+静态 HANDLE NO_COPY console_handle = NULL;
+空
+console_printf (常量 字符 *fmt, ...)
 {
-  char buf[16384];
+  字符 buf[16384];
   va_list ap;
   DWORD done;
-  int count;
+  整数 count;
 
-  if (!console_handle)
+  如果 (!console_handle)
     console_handle = CreateFileA ("CON", GENERIC_WRITE,
 				  FILE_SHARE_READ | FILE_SHARE_WRITE,
 				  NULL, OPEN_EXISTING, 0, 0);
 
-  if (console_handle == INVALID_HANDLE_VALUE)
+  如果 (console_handle == INVALID_HANDLE_VALUE)
     console_handle = GetStdHandle (STD_ERROR_HANDLE);
 
   va_start (ap, fmt);
@@ -419,242 +419,242 @@ console_printf (const char *fmt, ...)
 #define wrnarg(dst, base, dosign, len, pad) __wrn ((dst), (base), (dosign), va_arg (ap, long), len, pad, LMASK)
 #define wrnargLL(dst, base, dosign, len, pad) __wrn ((dst), (base), (dosign), va_arg (ap, unsigned long long), len, pad, LLMASK)
 
-static PWCHAR
-__wrn (PWCHAR dst, int base, int dosign, long long val, int len, int pad, unsigned long long mask)
+静态 PWCHAR
+__wrn (PWCHAR dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
 {
   /* longest number is ULLONG_MAX, 18446744073709551615, 20 digits */
-  unsigned long long uval = 0;
+  无符号 长整型 长整型 uval = 0;
   WCHAR res[20];
-  int l = 0;
-  const char *hex_str;
+  整数 l = 0;
+  常量 字符 *hex_str;
 
-  if (base < 0)
+  如果 (base < 0)
     {
       base = -base;
       hex_str = hex_str_lower;
     }
-  else
+  否则
     hex_str = hex_str_upper;
 
-  if (dosign && val < 0)
+  如果 (dosign && val < 0)
     {
       *dst++ = L'-';
       uval = -val;
     }
-  else if (dosign > 0 && val > 0)
+  否则 如果 (dosign > 0 && val > 0)
     {
       *dst++ = L'+';
       uval = val;
     }
-  else
+  否则
     uval = val;
 
   uval &= mask;
 
-  do
+  做
     {
       res[l++] = hex_str[uval % base];
       uval /= base;
     }
-  while (uval);
+  当 (uval);
 
-  while (len-- > l)
+  当 (len-- > l)
     *dst++ = pad;
 
-  while (l > 0)
+  当 (l > 0)
     *dst++ = res[--l];
 
-  return dst;
+  返回 dst;
 }
 
-int
-__small_vswprintf (PWCHAR dst, const WCHAR *fmt, va_list ap)
+整数
+__small_vswprintf (PWCHAR dst, 常量 WCHAR *fmt, va_list ap)
 {
   tmpbuf tmp;
   PWCHAR orig = dst;
-  const char *s;
+  常量 字符 *s;
   PWCHAR w;
   UNICODE_STRING uw, *us;
-  int base = 0;
+  整数 base = 0;
 
   DWORD err = GetLastError ();
 
   intptr_t Rval = 0;
-  while (*fmt)
+  当 (*fmt)
     {
-      unsigned int n = 0x7fff;
-      bool l_opt = false;
+      无符号 整数 n = 0x7fff;
+      布尔类型 l_opt = 假;
       /* set to -1 on '_', indicates upper (1)/lower(-1) case */
-      int h_opt = 1;
-      if (*fmt != L'%')
+      整数 h_opt = 1;
+      如果 (*fmt != L'%')
 	*dst++ = *fmt++;
-      else
+      否则
 	{
-	  int len = 0;
+	  整数 len = 0;
 	  WCHAR pad = L' ';
-	  int addsign = -1;
+	  整数 addsign = -1;
 
-	  switch (*++fmt)
+	  开关 (*++fmt)
 	  {
-	    case L'+':
+	    情况 L'+':
 	      addsign = 1;
 	      fmt++;
-	      break;
-	    case L'%':
+	      中断;
+	    情况 L'%':
 	      *dst++ = *fmt++;
-	      continue;
+	      继续;
 	  }
 
-	  for (;;)
+	  循环 (;;)
 	    {
-	      char c = *fmt++;
-	      switch (c)
+	      字符 c = *fmt++;
+	      开关 (c)
 		{
-		case L'0':
-		  if (len == 0)
+		情况 L'0':
+		  如果 (len == 0)
 		    {
 		      pad = L'0';
-		      continue;
+		      继续;
 		    }
 		  fallthrough;
-		case L'1' ... L'9':
+		情况 L'1' ... L'9':
 		  len = len * 10 + (c - L'0');
-		  continue;
-		case L'l':
-		  l_opt = true;
-		  continue;
-		case '_':
+		  继续;
+		情况 L'l':
+		  l_opt = 真;
+		  继续;
+		情况 '_':
 		  h_opt = -1;
-		  continue;
-		case L'c':
-		case L'C':
-		  *dst++ = va_arg (ap, unsigned);
-		  break;
-		case L'E':
+		  继续;
+		情况 L'c':
+		情况 L'C':
+		  *dst++ = va_arg (ap, 无符号);
+		  中断;
+		情况 L'E':
 		  wcscpy (dst, L"Win32 error ");
-		  dst = __wrn (dst + sizeof ("Win32 error"), 10, 0, err, len, pad, LMASK);
-		  break;
-		case 'R':
+		  dst = __wrn (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
+		  中断;
+		情况 'R':
 		  {
-		    if (l_opt)
+		    如果 (l_opt)
 		      Rval = va_arg (ap, int64_t);
-		    else
+		    否则
 		      Rval = va_arg (ap, int32_t);
 		    dst = __wrn (dst, 10, addsign, Rval, len, pad, LMASK);
 		  }
-		  break;
-		case L'd':
+		  中断;
+		情况 L'd':
 		  base = 10;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'u':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'u':
 		  base = 10;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'o':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'o':
 		  base = 8;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
-		  goto gen_decimal;
-		case 'y':
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
+		  跳转 gen_decimal;
+		情况 'y':
 		  *dst++ = '0';
 		  *dst++ = 'x';
 		  fallthrough;
-		case 'x':
+		情况 'x':
 		  base = 16;
 		  addsign = 0;
-		  if (l_opt)
-		    goto gen_decimalLL;
+		  如果 (l_opt)
+		    跳转 gen_decimalLL;
 gen_decimal:
 		  dst = wrnarg (dst, h_opt * base, addsign, len, pad);
-		  break;
-		case 'D':
+		  中断;
+		情况 'D':
 		  base = 10;
-		  goto gen_decimalLL;
-		case 'U':
+		  跳转 gen_decimalLL;
+		情况 'U':
 		  base = 10;
 		  addsign = 0;
-		  goto gen_decimalLL;
-		case 'O':
+		  跳转 gen_decimalLL;
+		情况 'O':
 		  base = 8;
 		  addsign = 0;
-		  goto gen_decimalLL;
-		case 'Y':
+		  跳转 gen_decimalLL;
+		情况 'Y':
 		  *dst++ = '0';
 		  *dst++ = 'x';
 		  fallthrough;
-		case 'X':
+		情况 'X':
 		  base = 16;
 		  addsign = 0;
 gen_decimalLL:
 		  dst = wrnargLL (dst, h_opt * base, addsign, len, pad);
-		  break;
-		case L'p':
+		  中断;
+		情况 L'p':
 		  *dst++ = L'0';
 		  *dst++ = L'x';
 		  dst = wrnargLL (dst, h_opt * 16, 0, len, pad);
-		  break;
-		case L'P':
+		  中断;
+		情况 L'P':
 		  RtlInitUnicodeString (us = &uw, global_progname);
-		  goto fillin;
-		case L'.':
-		  n = wcstoul (fmt, (wchar_t **) &fmt, 10);
-		  if (*fmt++ != L's')
-		    goto endfor;
+		  跳转 fillin;
+		情况 L'.':
+		  n = wcstoul (fmt, (宽字符 **) &fmt, 10);
+		  如果 (*fmt++ != L's')
+		    跳转 endfor;
 		  fallthrough;
-		case L's':
-		  s = va_arg (ap, char *);
-		  if (s == NULL)
+		情况 L's':
+		  s = va_arg (ap, 字符 *);
+		  如果 (s == NULL)
 		    s = "(null)";
-		  sys_mbstowcs (tmp, NT_MAX_PATH, s, n < 0x7fff ? (int) n : -1);
+		  sys_mbstowcs (tmp, NT_MAX_PATH, s, n < 0x7fff ? (整数) n : -1);
 		  RtlInitUnicodeString (us = &uw, tmp);
-		  goto fillin;
-		  break;
-		case L'W':
+		  跳转 fillin;
+		  中断;
+		情况 L'W':
 		  w = va_arg (ap, PWCHAR);
 		  RtlInitUnicodeString (us = &uw, w ?: L"(null)");
-		  goto fillin;
-		case L'S':
+		  跳转 fillin;
+		情况 L'S':
 		  us = va_arg (ap, PUNICODE_STRING);
-		  if (!us)
+		  如果 (!us)
 		    RtlInitUnicodeString (us = &uw, L"(null)");
 		fillin:
-		  if (us->Length / sizeof (WCHAR) < n)
-		    n = us->Length / sizeof (WCHAR);
+		  如果 (us->Length / 大小 (WCHAR) < n)
+		    n = us->Length / 大小 (WCHAR);
 		  w = us->Buffer;
-		  for (unsigned int i = 0; i < n; i++)
+		  循环 (无符号 整数 i = 0; i < n; i++)
 		    *dst++ = *w++;
-		  break;
-		default:
+		  中断;
+		默认:
 		  *dst++ = L'?';
 		  *dst++ = fmt[-1];
 		}
 	    endfor:
-	      break;
+	      中断;
 	    }
 	}
     }
-  if (Rval < 0)
+  如果 (Rval < 0)
     {
       dst = wcpcpy (dst, L", errno ");
-      dst = __wrn (dst, 10, false, get_errno (), 0, 0, LMASK);
+      dst = __wrn (dst, 10, 假, get_errno (), 0, 0, LMASK);
     }
   *dst = L'\0';
   SetLastError (err);
-  return dst - orig;
+  返回 dst - orig;
 }
 
-int
-__small_swprintf (PWCHAR dst, const WCHAR *fmt, ...)
+整数
+__small_swprintf (PWCHAR dst, 常量 WCHAR *fmt, ...)
 {
-  int r;
+  整数 r;
   va_list ap;
   va_start (ap, fmt);
   r = __small_vswprintf (dst, fmt, ap);
   va_end (ap);
-  return r;
+  返回 r;
 }

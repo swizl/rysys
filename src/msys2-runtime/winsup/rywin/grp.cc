@@ -26,115 +26,115 @@ details. */
 #include "ldap.h"
 #include "tls_pbuf.h"
 
-static char * NO_COPY_RO null_ptr;
+静态 字符 * NO_COPY_RO null_ptr;
 
-bool
+布尔类型
 pwdgrp::parse_group ()
 {
   pg_grp &grp = group ()[curr_lines];
   grp.g.gr_name = next_str (':');
-  if (!*grp.g.gr_name)
-    return false;
+  如果 (!*grp.g.gr_name)
+    返回 假;
   grp.g.gr_passwd = next_str (':');
   /* Note that lptr points to the first byte of the gr_gid field.
      We deliberately ignore the gr_gid and gr_mem entries when copying
      the buffer content since they are not referenced anymore. */
   grp.len = lptr - grp.g.gr_name;
-  if (!next_num (grp.g.gr_gid))
-    return false;
+  如果 (!next_num (grp.g.gr_gid))
+    返回 假;
   /* Don't generate gr_mem entries. */
   grp.g.gr_mem = &null_ptr;
   cygsid csid;
-  if (csid.getfromgr_passwd (&grp.g))
+  如果 (csid.getfromgr_passwd (&grp.g))
     RtlCopySid (SECURITY_MAX_SID_SIZE, grp.sid, csid);
-  return true;
+  返回 真;
 }
 
 muto NO_COPY pwdgrp::pglock;
 
-void
+空
 pwdgrp::init_grp ()
 {
-  pwdgrp_buf_elem_size = sizeof (pg_grp);
+  pwdgrp_buf_elem_size = 大小 (pg_grp);
   parse = &pwdgrp::parse_group;
 }
 
-struct group *
+结构体 group *
 pwdgrp::find_group (cygpsid &sid)
 {
-  for (ULONG i = 0; i < curr_lines; i++)
-    if (sid == group ()[i].sid)
-      return &group ()[i].g;
-  return NULL;
+  循环 (ULONG i = 0; i < curr_lines; i++)
+    如果 (sid == group ()[i].sid)
+      返回 &group ()[i].g;
+  返回 NULL;
 }
 
-struct group *
-pwdgrp::find_group (const char *name)
+结构体 group *
+pwdgrp::find_group (常量 字符 *name)
 {
-  for (ULONG i = 0; i < curr_lines; i++)
-    if (strcasematch (group ()[i].g.gr_name, name))
-      return &group ()[i].g;
-  return NULL;
+  循环 (ULONG i = 0; i < curr_lines; i++)
+    如果 (strcasematch (group ()[i].g.gr_name, name))
+      返回 &group ()[i].g;
+  返回 NULL;
 }
 
-struct group *
+结构体 group *
 pwdgrp::find_group (gid_t gid)
 {
-  for (ULONG i = 0; i < curr_lines; i++)
-    if (gid == group ()[i].g.gr_gid)
-      return &group ()[i].g;
-  return NULL;
+  循环 (ULONG i = 0; i < curr_lines; i++)
+    如果 (gid == group ()[i].g.gr_gid)
+      返回 &group ()[i].g;
+  返回 NULL;
 }
 
-struct group *
+结构体 group *
 internal_getgrsid (cygpsid &sid, cyg_ldap *pldap)
 {
-  struct group *ret;
+  结构体 group *ret;
 
   cygheap->pg.nss_init ();
   /* Check caches first. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.find_group (sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ()
       && (ret = cygheap->pg.grp_cache.file.find_group (sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_db ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_db ()
       && (ret = cygheap->pg.grp_cache.win.find_group (sid)))
-    return ret;
+    返回 ret;
   /* Ask sources afterwards. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.add_group_from_cygserver (sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ())
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ())
     {
       cygheap->pg.grp_cache.file.check_file ();
-      if ((ret = cygheap->pg.grp_cache.file.add_group_from_file (sid)))
-	return ret;
+      如果 ((ret = cygheap->pg.grp_cache.file.add_group_from_file (sid)))
+	返回 ret;
     }
-  if (cygheap->pg.nss_grp_db ())
-    return cygheap->pg.grp_cache.win.add_group_from_windows (sid, pldap);
-  return NULL;
+  如果 (cygheap->pg.nss_grp_db ())
+    返回 cygheap->pg.grp_cache.win.add_group_from_windows (sid, pldap);
+  返回 NULL;
 }
 
 /* Like internal_getgrsid but return only already cached data,
    NULL otherwise. */
-static struct group *
+静态 结构体 group *
 internal_getgrsid_cachedonly (cygpsid &sid)
 {
-  struct group *ret;
+  结构体 group *ret;
 
   /* Check caches only. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.find_group (sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ()
       && (ret = cygheap->pg.grp_cache.file.find_group (sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_db ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_db ()
       && (ret = cygheap->pg.grp_cache.win.find_group (sid)))
-    return ret;
-  return NULL;
+    返回 ret;
+  返回 NULL;
 }
 
 /* Called from internal_getgroups.  The full information required to create
@@ -143,280 +143,280 @@ internal_getgrsid_cachedonly (cygpsid &sid)
    pwdgrp::fetch_account_from_line, thus avoiding a LookupAccountSid call
    for each group.  This is quite a bit faster, especially in slower
    environments. */
-static struct group * __attribute__((used))
+静态 结构体 group * 属性((used))
 internal_getgrfull (fetch_acc_t &full_acc, cyg_ldap *pldap)
 {
-  struct group *ret;
+  结构体 group *ret;
 
   cygheap->pg.nss_init ();
   /* Skip local caches, internal_getgroups already called
      internal_getgrsid_cachedonly. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.add_group_from_cygserver
 							(full_acc.sid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ())
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ())
     {
       cygheap->pg.grp_cache.file.check_file ();
-      if ((ret = cygheap->pg.grp_cache.file.add_group_from_file
+      如果 ((ret = cygheap->pg.grp_cache.file.add_group_from_file
 							(full_acc.sid)))
-	return ret;
+	返回 ret;
     }
-  if (cygheap->pg.nss_grp_db ())
-    return cygheap->pg.grp_cache.win.add_group_from_windows (full_acc, pldap);
-  return NULL;
+  如果 (cygheap->pg.nss_grp_db ())
+    返回 cygheap->pg.grp_cache.win.add_group_from_windows (full_acc, pldap);
+  返回 NULL;
 }
 
 /* This function gets only called from mkgroup via rywin_internal. */
-struct group *
+结构体 group *
 internal_getgrsid_from_db (cygpsid &sid)
 {
   cygheap->pg.nss_init ();
-  return cygheap->pg.grp_cache.win.add_group_from_windows (sid);
+  返回 cygheap->pg.grp_cache.win.add_group_from_windows (sid);
 }
 
-struct group *
-internal_getgrnam (const char *name, cyg_ldap *pldap)
+结构体 group *
+internal_getgrnam (常量 字符 *name, cyg_ldap *pldap)
 {
-  struct group *ret;
+  结构体 group *ret;
 
   cygheap->pg.nss_init ();
   /* Check caches first. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.find_group (name)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ()
       && (ret = cygheap->pg.grp_cache.file.find_group (name)))
-    return ret;
-  if (cygheap->pg.nss_grp_db ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_db ()
       && (ret = cygheap->pg.grp_cache.win.find_group (name)))
-    return ret;
+    返回 ret;
   /* Ask sources afterwards. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.add_group_from_cygserver (name)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ())
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ())
     {
       cygheap->pg.grp_cache.file.check_file ();
-      if ((ret = cygheap->pg.grp_cache.file.add_group_from_file (name)))
-	return ret;
+      如果 ((ret = cygheap->pg.grp_cache.file.add_group_from_file (name)))
+	返回 ret;
     }
-  if (cygheap->pg.nss_grp_db ())
-    return cygheap->pg.grp_cache.win.add_group_from_windows (name, pldap);
-  return NULL;
+  如果 (cygheap->pg.nss_grp_db ())
+    返回 cygheap->pg.grp_cache.win.add_group_from_windows (name, pldap);
+  返回 NULL;
 }
 
-struct group *
+结构体 group *
 internal_getgrgid (gid_t gid, cyg_ldap *pldap)
 {
-  struct group *ret;
+  结构体 group *ret;
 
   cygheap->pg.nss_init ();
   /* Check caches first. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.find_group (gid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ()
       && (ret = cygheap->pg.grp_cache.file.find_group (gid)))
-    return ret;
-  if (cygheap->pg.nss_grp_db ()
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_db ()
       && (ret = cygheap->pg.grp_cache.win.find_group (gid)))
-    return ret;
+    返回 ret;
   /* Ask sources afterwards. */
-  if (cygheap->pg.nss_cygserver_caching ()
+  如果 (cygheap->pg.nss_cygserver_caching ()
       && (ret = cygheap->pg.grp_cache.cygserver.add_group_from_cygserver (gid)))
-    return ret;
-  if (cygheap->pg.nss_grp_files ())
+    返回 ret;
+  如果 (cygheap->pg.nss_grp_files ())
     {
       cygheap->pg.grp_cache.file.check_file ();
-      if ((ret = cygheap->pg.grp_cache.file.add_group_from_file (gid)))
-	return ret;
+      如果 ((ret = cygheap->pg.grp_cache.file.add_group_from_file (gid)))
+	返回 ret;
     }
-  if (cygheap->pg.nss_grp_db () || gid == ILLEGAL_GID)
-    return cygheap->pg.grp_cache.win.add_group_from_windows (gid, pldap);
-  return NULL;
+  如果 (cygheap->pg.nss_grp_db () || gid == ILLEGAL_GID)
+    返回 cygheap->pg.grp_cache.win.add_group_from_windows (gid, pldap);
+  返回 NULL;
 }
 
-extern "C" int
-getgrgid_r (gid_t gid, struct group *grp, char *buffer, size_t bufsize,
-	    struct group **result)
+外部 "C" 整数
+getgrgid_r (gid_t gid, 结构体 group *grp, 字符 *buffer, size_t bufsize,
+	    结构体 group **result)
 {
   *result = NULL;
 
-  if (!grp || !buffer)
-    return ERANGE;
+  如果 (!grp || !buffer)
+    返回 ERANGE;
 
-  struct group *tempgr = internal_getgrgid (gid);
+  结构体 group *tempgr = internal_getgrgid (gid);
   pthread_testcancel ();
-  if (!tempgr)
-    return 0;
+  如果 (!tempgr)
+    返回 0;
 
   /* Check needed buffer size.  Deliberately ignore gr_mem. */
   size_t needsize = strlen (tempgr->gr_name) + strlen (tempgr->gr_passwd)
-		    + 2 + sizeof (char *);
-  if (needsize > bufsize)
-    return ERANGE;
+		    + 2 + 大小 (字符 *);
+  如果 (needsize > bufsize)
+    返回 ERANGE;
 
   /* Make a copy of tempgr.  Deliberately ignore gr_mem. */
   *result = grp;
   grp->gr_gid = tempgr->gr_gid;
   buffer = stpcpy (grp->gr_name = buffer, tempgr->gr_name);
   buffer = stpcpy (grp->gr_passwd = buffer + 1, tempgr->gr_passwd);
-  grp->gr_mem = (char **) (buffer + 1);
+  grp->gr_mem = (字符 **) (buffer + 1);
   grp->gr_mem[0] = NULL;
-  return 0;
+  返回 0;
 }
 
 /* getgrgid/getgrnam are not reentrant. */
-static struct {
-  struct group g;
-  char *buf;
+静态 结构体 {
+  结构体 group g;
+  字符 *buf;
   size_t bufsiz;
 } app_gr;
 
-static struct group *
-getgr_cp (struct group *tempgr)
+静态 结构体 group *
+getgr_cp (结构体 group *tempgr)
 {
-  if (!tempgr)
-    return NULL;
+  如果 (!tempgr)
+    返回 NULL;
   pg_grp *gr = (pg_grp *) tempgr;
-  if (app_gr.bufsiz < gr->len)
+  如果 (app_gr.bufsiz < gr->len)
     {
-      char *newbuf = (char *) realloc (app_gr.buf, gr->len);
-      if (!newbuf)
+      字符 *newbuf = (字符 *) realloc (app_gr.buf, gr->len);
+      如果 (!newbuf)
         {
           set_errno (ENOMEM);
-          return NULL;
+          返回 NULL;
         }
       app_gr.buf = newbuf;
       app_gr.bufsiz = gr->len;
     }
   memcpy (app_gr.buf, gr->g.gr_name, gr->len);
-  memcpy (&app_gr.g, &gr->g, sizeof gr->g);
+  memcpy (&app_gr.g, &gr->g, 大小 gr->g);
   ptrdiff_t diff = app_gr.buf - gr->g.gr_name;
   app_gr.g.gr_name += diff;
   app_gr.g.gr_passwd += diff;
-  return &app_gr.g;
+  返回 &app_gr.g;
 }
 
-extern "C" struct group *
+外部 "C" 结构体 group *
 getgrgid (gid_t gid)
 {
-  struct group *tempgr = internal_getgrgid (gid);
+  结构体 group *tempgr = internal_getgrgid (gid);
   pthread_testcancel ();
-  return getgr_cp (tempgr);
+  返回 getgr_cp (tempgr);
 }
 
-extern "C" int
-getgrnam_r (const char *nam, struct group *grp, char *buffer,
-	    size_t bufsize, struct group **result)
+外部 "C" 整数
+getgrnam_r (常量 字符 *nam, 结构体 group *grp, 字符 *buffer,
+	    size_t bufsize, 结构体 group **result)
 {
   *result = NULL;
 
-  if (!grp || !buffer)
-    return ERANGE;
+  如果 (!grp || !buffer)
+    返回 ERANGE;
 
-  struct group *tempgr = internal_getgrnam (nam);
+  结构体 group *tempgr = internal_getgrnam (nam);
   pthread_testcancel ();
-  if (!tempgr)
-    return 0;
+  如果 (!tempgr)
+    返回 0;
 
   /* Check needed buffer size.  Deliberately ignore gr_mem. */
   size_t needsize = strlen (tempgr->gr_name) + strlen (tempgr->gr_passwd)
-		    + 2 + sizeof (char *);
-  if (needsize > bufsize)
-    return ERANGE;
+		    + 2 + 大小 (字符 *);
+  如果 (needsize > bufsize)
+    返回 ERANGE;
 
   /* Make a copy of tempgr.  Deliberately ignore gr_mem. */
   *result = grp;
   grp->gr_gid = tempgr->gr_gid;
   buffer = stpcpy (grp->gr_name = buffer, tempgr->gr_name);
   buffer = stpcpy (grp->gr_passwd = buffer + 1, tempgr->gr_passwd);
-  grp->gr_mem = (char **) (buffer + 1);
+  grp->gr_mem = (字符 **) (buffer + 1);
   grp->gr_mem[0] = NULL;
-  return 0;
+  返回 0;
 }
 
-extern "C" struct group *
-getgrnam (const char *name)
+外部 "C" 结构体 group *
+getgrnam (常量 字符 *name)
 {
-  struct group *tempgr = internal_getgrnam (name);
+  结构体 group *tempgr = internal_getgrnam (name);
   pthread_testcancel ();
-  return getgr_cp (tempgr);
+  返回 getgr_cp (tempgr);
 }
 
 /* getgrent functions are not reentrant. */
-static gr_ent grent;
+静态 gr_ent grent;
 
-void *
+空 *
 gr_ent::enumerate_caches ()
 {
-  switch (max)
+  开关 (max)
     {
-    case 0:
-      if (cygheap->pg.nss_cygserver_caching ())
+    情况 0:
+      如果 (cygheap->pg.nss_cygserver_caching ())
 	{
 	  pwdgrp &grc = cygheap->pg.grp_cache.cygserver;
-	  if (cnt < grc.cached_groups ())
-	    return &grc.group ()[cnt++].g;
+	  如果 (cnt < grc.cached_groups ())
+	    返回 &grc.group ()[cnt++].g;
 	}
       cnt = 0;
       max = 1;
       fallthrough;
-    case 1:
-      if (from_files)
+    情况 1:
+      如果 (from_files)
 	{
 	  pwdgrp &grf = cygheap->pg.grp_cache.file;
 	  grf.check_file ();
-	  if (cnt < grf.cached_groups ())
-	    return &grf.group ()[cnt++].g;
+	  如果 (cnt < grf.cached_groups ())
+	    返回 &grf.group ()[cnt++].g;
 	}
       cnt = 0;
       max = 2;
       fallthrough;
-    case 2:
-      if (from_db)
+    情况 2:
+      如果 (from_db)
 	{
 	  pwdgrp &grw = cygheap->pg.grp_cache.win;
-	  if (cnt < grw.cached_groups ())
-	    return &grw.group ()[cnt++].g;
+	  如果 (cnt < grw.cached_groups ())
+	    返回 &grw.group ()[cnt++].g;
 	}
-      break;
+      中断;
     }
   cnt = max = 0;
-  return NULL;
+  返回 NULL;
 }
 
-void *
+空 *
 gr_ent::enumerate_local ()
 {
-  while (true)
+  当 (真)
     {
-      if (!cnt)
+      如果 (!cnt)
 	{
 	  DWORD total;
 	  NET_API_STATUS ret;
 
-	  if (buf)
+	  如果 (buf)
 	    {
 	      NetApiBufferFree (buf);
 	      buf = NULL;
 	    }
-	  if (resume == ULONG_MAX)
+	  如果 (resume == ULONG_MAX)
 	    ret = ERROR_NO_MORE_ITEMS;
-	  else
+	  否则
 	    ret = NetLocalGroupEnum (NULL, 0, (PBYTE *) &buf,
 				     MAX_PREFERRED_LENGTH,
 				     &max, &total, &resume);
-	  if (ret == NERR_Success)
+	  如果 (ret == NERR_Success)
 	    resume = ULONG_MAX;
-	  else if (ret != ERROR_MORE_DATA)
+	  否则 如果 (ret != ERROR_MORE_DATA)
 	    {
 	      cnt = max = resume = 0;
-	      return NULL;
+	      返回 NULL;
 	    }
 	}
-      while (cnt < max)
+      当 (cnt < max)
 	{
 	  cygsid sid;
 	  DWORD slen = SECURITY_MAX_SID_SIZE;
@@ -424,83 +424,83 @@ gr_ent::enumerate_local ()
 	  DWORD dlen = DNLEN + 1;
 	  SID_NAME_USE acc_type;
 
-	  if (!LookupAccountNameW (NULL,
+	  如果 (!LookupAccountNameW (NULL,
 				 ((PLOCALGROUP_INFO_0) buf)[cnt++].lgrpi0_name,
 				 sid, &slen, dom, &dlen, &acc_type))
-	    continue;
+	    继续;
 	  /* Skip builtin groups if we're enumerating AD as well to avoid
 	     duplication. Don't skip "Power Users" and "Device Owners"
 	     accounts, they don't show up in AD enumeration. */
-	  if (cygheap->dom.member_machine ()
+	  如果 (cygheap->dom.member_machine ()
 	      && nss_db_enum_primary ()
 	      && sid_id_auth (sid) == 5 /* SECURITY_NT_AUTHORITY */
 	      && sid_sub_auth (sid, 0) == SECURITY_BUILTIN_DOMAIN_RID
 	      && sid_sub_auth (sid, 1) != DOMAIN_ALIAS_RID_POWER_USERS
 	      && sid_sub_auth (sid, 1) != DOMAIN_ALIAS_RID_DEVICE_OWNERS)
-	    continue;
+	    继续;
 	  fetch_user_arg_t arg;
 	  arg.type = SID_arg;
 	  arg.sid = &sid;
-	  char *line = pg.fetch_account_from_windows (arg);
-	  if (line)
-	    return pg.add_account_post_fetch (line, false);
+	  字符 *line = pg.fetch_account_from_windows (arg);
+	  如果 (line)
+	    返回 pg.add_account_post_fetch (line, 假);
 	}
       cnt = 0;
     }
 }
 
-struct group *
-gr_ent::getgrent (void)
+结构体 group *
+gr_ent::getgrent (空)
 {
-  if (state == rewound)
-    setent (true);
-  else
+  如果 (state == rewound)
+    setent (真);
+  否则
     clear_cache ();
-  return (struct group *) getent ();
+  返回 (结构体 group *) getent ();
 }
 
-extern "C" void
+外部 "C" 空
 setgrent ()
 {
   grent.setgrent ();
 }
 
-extern "C" struct group *
-getgrent (void)
+外部 "C" 结构体 group *
+getgrent (空)
 {
-  return grent.getgrent ();
+  返回 grent.getgrent ();
 }
 
-extern "C" void
-endgrent (void)
+外部 "C" 空
+endgrent (空)
 {
   grent.endgrent ();
 }
 
 /* *_filtered functions are called from mkgroup */
-void *
-setgrent_filtered (int enums, PCWSTR enum_tdoms)
+空 *
+setgrent_filtered (整数 enums, PCWSTR enum_tdoms)
 {
-  gr_ent *gr = new gr_ent;
-  if (gr)
+  gr_ent *gr = 新建 gr_ent;
+  如果 (gr)
     gr->setgrent (enums, enum_tdoms);
-  return (void *) gr;
+  返回 (空 *) gr;
 }
 
-void *
-getgrent_filtered (void *gr)
+空 *
+getgrent_filtered (空 *gr)
 {
-  return (void *) ((gr_ent *) gr)->getgrent ();
+  返回 (空 *) ((gr_ent *) gr)->getgrent ();
 }
 
-void
-endgrent_filtered (void *gr)
+空
+endgrent_filtered (空 *gr)
 {
   ((gr_ent *) gr)->endgrent ();
 }
 
-int
-internal_getgroups (int gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
+整数
+internal_getgroups (整数 gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
 {
   NTSTATUS status;
   HANDLE tok;
@@ -512,25 +512,25 @@ internal_getgroups (int gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
   PLSA_TRANSLATED_NAME nlst = NULL;
 
   tmp_pathbuf tp;
-  struct group *grp;
-  int cnt = 0;
+  结构体 group *grp;
+  整数 cnt = 0;
 
-  if (cygheap->user.groups.issetgroups ())
+  如果 (cygheap->user.groups.issetgroups ())
     {
-      for (int pg = 0; pg < cygheap->user.groups.sgsids.count (); ++pg)
-	if ((grp = internal_getgrsid (cygheap->user.groups.sgsids.sids[pg],
+      循环 (整数 pg = 0; pg < cygheap->user.groups.sgsids.count (); ++pg)
+	如果 ((grp = internal_getgrsid (cygheap->user.groups.sgsids.sids[pg],
 				      pldap)))
 	  {
-	    if (cnt < gidsetsize)
+	    如果 (cnt < gidsetsize)
 	      grouplist[cnt] = grp->gr_gid;
 	    ++cnt;
-	    if (gidsetsize && cnt > gidsetsize)
+	    如果 (gidsetsize && cnt > gidsetsize)
 	      {
 		cnt = -1;
-		break;
+		中断;
 	      }
 	  }
-      goto out;
+      跳转 out;
     }
 
   /* If impersonated, use impersonation token. */
@@ -541,80 +541,80 @@ internal_getgroups (int gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
   groups = (PTOKEN_GROUPS) tp.w_get ();
   status = NtQueryInformationToken (tok, TokenGroups, groups, 2 * NT_MAX_PATH,
 				    &size);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtQueryInformationToken(TokenGroups) %y", status);
-      goto out;
+      跳转 out;
     }
   /* Iterate over the group list and check which of them are already cached.
      Those are simply copied to grouplist.  The non-cached ones are collected
      in sidp_buf for a later call to LsaLookupSids. */
   sidp_buf = (PSID *) tp.w_get ();
   scnt = 0;
-  for (DWORD pg = 0; pg < groups->GroupCount; ++pg)
+  循环 (DWORD pg = 0; pg < groups->GroupCount; ++pg)
     {
       cygpsid sid = groups->Groups[pg].Sid;
-      if ((groups->Groups[pg].Attributes
+      如果 ((groups->Groups[pg].Attributes
 	  & (SE_GROUP_ENABLED | SE_GROUP_INTEGRITY_ENABLED)) == 0
 	  || sid == well_known_world_sid)
-	continue;
-      if ((grp = internal_getgrsid_cachedonly (sid)))
+	继续;
+      如果 ((grp = internal_getgrsid_cachedonly (sid)))
 	{
-	  if (cnt < gidsetsize)
+	  如果 (cnt < gidsetsize)
 	    grouplist[cnt] = grp->gr_gid;
 	  ++cnt;
-	  if (gidsetsize && cnt > gidsetsize)
+	  如果 (gidsetsize && cnt > gidsetsize)
 	    {
 	      cnt = -1;
-	      goto out;
+	      跳转 out;
 	    }
 	}
-      else
+      否则
 	sidp_buf[scnt++] = sid;
     }
   /* If there are non-cached groups left, try to fetch them. */
-  if (scnt > 0)
+  如果 (scnt > 0)
     {
       /* Don't call LsaLookupSids if we're not utilizing the Windows account
 	 DBs.  If we don't have access to the AD, which is one good reason to
 	 disable passwd/group: db in nsswitch.conf, then the subsequent call
 	 to LsaLookupSids will take 5 - 10 seconds in some environments. */
-      if (!cygheap->pg.nss_grp_db ())
+      如果 (!cygheap->pg.nss_grp_db ())
 	{
-	  for (DWORD pg = 0; pg < scnt; ++pg)
+	  循环 (DWORD pg = 0; pg < scnt; ++pg)
 	    {
 	      cygpsid sid = sidp_buf[pg];
-	      if ((grp = internal_getgrsid (sid, NULL)))
+	      如果 ((grp = internal_getgrsid (sid, NULL)))
 		{
-		  if (cnt < gidsetsize)
+		  如果 (cnt < gidsetsize)
 		    grouplist[cnt] = grp->gr_gid;
 		  ++cnt;
-		  if (gidsetsize && cnt > gidsetsize)
+		  如果 (gidsetsize && cnt > gidsetsize)
 		    {
 		      cnt = -1;
-		      break;
+		      中断;
 		    }
 		}
 	    }
-	  goto out;
+	  跳转 out;
 	}
       /* Otherwise call LsaLookupSids and call internal_getgrfull on the
 	 returned groups.  This performs a lot better than calling
 	 internal_getgrsid on each group. */
       status = STATUS_ACCESS_DENIED;
       HANDLE lsa = lsa_open_policy (NULL, POLICY_LOOKUP_NAMES);
-      if (!lsa)
+      如果 (!lsa)
 	{
 	  debug_printf ("POLICY_LOOKUP_NAMES right not given?");
-	  goto out;
+	  跳转 out;
 	}
       status = LsaLookupSids (lsa, scnt, sidp_buf, &dlst, &nlst);
       lsa_close_policy (lsa);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  for (ULONG ncnt = 0; ncnt < scnt; ++ncnt)
+	  循环 (ULONG ncnt = 0; ncnt < scnt; ++ncnt)
 	    {
-	      static UNICODE_STRING empty = { 0, 0, (PWSTR) L"" };
+	      静态 UNICODE_STRING empty = { 0, 0, (PWSTR) L"" };
 	      fetch_acc_t full_acc =
 		{
 		  .sid = sidp_buf[ncnt],
@@ -623,17 +623,17 @@ internal_getgroups (int gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
 		  .acc_type = nlst[ncnt].Use
 		};
 
-	      if (nlst[ncnt].DomainIndex >= 0)
+	      如果 (nlst[ncnt].DomainIndex >= 0)
 	        full_acc.dom = &dlst->Domains[nlst[ncnt].DomainIndex].Name;
-	      if ((grp = internal_getgrfull (full_acc, pldap)))
+	      如果 ((grp = internal_getgrfull (full_acc, pldap)))
 		{
-		  if (cnt < gidsetsize)
+		  如果 (cnt < gidsetsize)
 		    grouplist[cnt] = grp->gr_gid;
 		  ++cnt;
-		  if (gidsetsize && cnt > gidsetsize)
+		  如果 (gidsetsize && cnt > gidsetsize)
 		    {
 		      cnt = -1;
-		      break;
+		      中断;
 		    }
 		}
 	    }
@@ -641,61 +641,61 @@ internal_getgroups (int gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
     }
 
 out:
-  if (dlst)
+  如果 (dlst)
     LsaFreeMemory (dlst);
-  if (nlst)
+  如果 (nlst)
     LsaFreeMemory (nlst);
-  if (cnt == -1)
+  如果 (cnt == -1)
     set_errno (EINVAL);
-  return cnt;
+  返回 cnt;
 }
 
-extern "C" int
-getgroups (int gidsetsize, gid_t *grouplist)
+外部 "C" 整数
+getgroups (整数 gidsetsize, gid_t *grouplist)
 {
   cyg_ldap cldap;
 
-  return internal_getgroups (gidsetsize, grouplist, &cldap);
+  返回 internal_getgroups (gidsetsize, grouplist, &cldap);
 }
 
 /* Core functionality of initgroups and getgrouplist. */
-static void
-get_groups (const char *user, gid_t gid, cygsidlist &gsids)
+静态 空
+get_groups (常量 字符 *user, gid_t gid, cygsidlist &gsids)
 {
   cyg_ldap cldap;
 
   cygheap->user.deimpersonate ();
-  struct passwd *pw = internal_getpwnam (user, &cldap);
-  struct group *grp = internal_getgrgid (gid, &cldap);
+  结构体 passwd *pw = internal_getpwnam (user, &cldap);
+  结构体 group *grp = internal_getgrgid (gid, &cldap);
   cygsid usersid, grpsid;
-  if (usersid.getfrompw (pw))
+  如果 (usersid.getfrompw (pw))
     get_server_groups (gsids, usersid, NO_CHK_DISABLED);
-  if (gid != ILLEGAL_GID && grpsid.getfromgr (grp))
+  如果 (gid != ILLEGAL_GID && grpsid.getfromgr (grp))
     gsids += grpsid;
   cygheap->user.reimpersonate ();
 }
 
-extern "C" int
-initgroups (const char *user, gid_t gid)
+外部 "C" 整数
+initgroups (常量 字符 *user, gid_t gid)
 {
   assert (user != NULL);
   cygsidlist tmp_gsids (cygsidlist_auto, 12);
   get_groups (user, gid, tmp_gsids);
   cygsidlist new_gsids (cygsidlist_alloc, tmp_gsids.count ());
-  for (int i = 0; i < tmp_gsids.count (); i++)
+  循环 (整数 i = 0; i < tmp_gsids.count (); i++)
     new_gsids.sids[i] = tmp_gsids.sids[i];
   new_gsids.count (tmp_gsids.count ());
   cygheap->user.groups.update_supp (new_gsids);
   syscall_printf ( "0 = initgroups(%s, %u)", user, gid);
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-getgrouplist (const char *user, gid_t gid, gid_t *groups, int *ngroups)
+外部 "C" 整数
+getgrouplist (常量 字符 *user, gid_t gid, gid_t *groups, 整数 *ngroups)
 {
-  int ret = 0;
-  int cnt = 0;
-  struct group *grp;
+  整数 ret = 0;
+  整数 cnt = 0;
+  结构体 group *grp;
   cyg_ldap cldap;
 
   /* Note that it's not defined if groups or ngroups may be NULL!
@@ -708,52 +708,52 @@ getgrouplist (const char *user, gid_t gid, gid_t *groups, int *ngroups)
 
   cygsidlist tmp_gsids (cygsidlist_auto, 12);
   get_groups (user, gid, tmp_gsids);
-  for (int i = 0; i < tmp_gsids.count (); i++)
-    if ((grp = internal_getgrsid (tmp_gsids.sids[i], &cldap)) != NULL)
+  循环 (整数 i = 0; i < tmp_gsids.count (); i++)
+    如果 ((grp = internal_getgrsid (tmp_gsids.sids[i], &cldap)) != NULL)
       {
-	if (groups && cnt < *ngroups)
+	如果 (groups && cnt < *ngroups)
 	  groups[cnt] = grp->gr_gid;
 	++cnt;
       }
-  if (cnt > *ngroups)
+  如果 (cnt > *ngroups)
     ret = -1;
-  else
+  否则
     ret = cnt;
   *ngroups = cnt;
 
   syscall_printf ( "%d = getgrouplist(%s, %u, %p, %d)",
 		  ret, user, gid, groups, *ngroups);
-  return ret;
+  返回 ret;
 }
 
 /* setgroups: standards? */
-extern "C" int
-setgroups (int ngroups, const gid_t *grouplist)
+外部 "C" 整数
+setgroups (整数 ngroups, 常量 gid_t *grouplist)
 {
   syscall_printf ("setgroups (%d)", ngroups);
-  if (ngroups < 0 || (ngroups > 0 && !grouplist))
+  如果 (ngroups < 0 || (ngroups > 0 && !grouplist))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   cygsidlist gsids (cygsidlist_alloc, ngroups);
-  struct group *grp;
+  结构体 group *grp;
   cyg_ldap cldap;
 
-  if (ngroups && !gsids.sids)
-    return -1;
+  如果 (ngroups && !gsids.sids)
+    返回 -1;
 
-  for (int gidx = 0; gidx < ngroups; ++gidx)
+  循环 (整数 gidx = 0; gidx < ngroups; ++gidx)
     {
-      if ((grp = internal_getgrgid (grouplist[gidx], &cldap))
+      如果 ((grp = internal_getgrgid (grouplist[gidx], &cldap))
 	  && gsids.addfromgr (grp))
-	continue;
+	继续;
       debug_printf ("No sid found for gid %u", grouplist[gidx]);
       gsids.free_sids ();
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   cygheap->user.groups.update_supp (gsids);
-  return 0;
+  返回 0;
 }

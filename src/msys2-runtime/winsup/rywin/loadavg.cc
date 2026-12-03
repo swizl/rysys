@@ -47,31 +47,31 @@
 #include <sys/strace.h>
 #include <pdh.h>
 
-static PDH_HQUERY query;
-static PDH_HCOUNTER counter1;
-static PDH_HCOUNTER counter2;
-static HANDLE mutex;
+静态 PDH_HQUERY query;
+静态 PDH_HCOUNTER counter1;
+静态 PDH_HCOUNTER counter2;
+静态 HANDLE mutex;
 
-static bool load_init (void)
+静态 布尔类型 load_init (空)
 {
-  static NO_COPY bool tried = false;
-  static NO_COPY bool initialized = false;
+  静态 NO_COPY 布尔类型 tried = 假;
+  静态 NO_COPY 布尔类型 initialized = 假;
 
-  if (!tried) {
-    tried = true;
+  如果 (!tried) {
+    tried = 真;
 
     PDH_STATUS status;
 
     status = PdhOpenQueryW (NULL, 0, &query);
-    if (status != STATUS_SUCCESS)
+    如果 (status != STATUS_SUCCESS)
       {
 	debug_printf ("PdhOpenQueryW, status %y", status);
-	return false;
+	返回 假;
       }
     status = PdhAddEnglishCounterW (query,
 				    L"\\Processor(_Total)\\% Processor Time",
 				    0, &counter1);
-    if (status != STATUS_SUCCESS)
+    如果 (status != STATUS_SUCCESS)
       {
 	debug_printf ("PdhAddEnglishCounterW(time), status %y", status);
 
@@ -79,10 +79,10 @@ static bool load_init (void)
         status = PdhAddEnglishCounterW (query,
                         L"\\Processor Information(_Total)\\% Processor Time",
                         0, &counter1);
-        if (status != STATUS_SUCCESS)
+        如果 (status != STATUS_SUCCESS)
           {
             debug_printf ("PdhAddEnglishCounterW(alt time), status %y", status);
-            return false;
+            返回 假;
           }
       }
 
@@ -91,47 +91,47 @@ static bool load_init (void)
 				    L"\\System\\Processor Queue Length",
 				    0, &counter2);
 
-    if (status != STATUS_SUCCESS)
+    如果 (status != STATUS_SUCCESS)
       {
 	debug_printf ("PdhAddEnglishCounterW(queue length), status %y", status);
 	; /* Ignore missing counter, just use zero in later calculations */
       }
 
     mutex = CreateMutex(&sec_all_nih, FALSE, "cyg.loadavg.mutex");
-    if (!mutex) {
+    如果 (!mutex) {
       debug_printf("opening loadavg mutexfailed\n");
-      return false;
+      返回 假;
     }
 
-    initialized = true;
+    initialized = 真;
 
     /* Do the first data collection (which always fails) here, rather than in
        get_load(). We wait at least one tick afterward so the collection done
        in get_load() is guaranteed to have data to work with. */
-    (void) PdhCollectQueryData (query); /* ignore errors */
+    (空) PdhCollectQueryData (query); /* ignore errors */
     Sleep (15/*ms*/); /* wait for at least one kernel tick to have occurred */
   }
 
-  return initialized;
+  返回 initialized;
 }
 
 /* estimate the current load */
-static bool get_load (double *load)
+静态 布尔类型 get_load (双精度 *load)
 {
   *load = 0.0;
 
   PDH_STATUS ret = PdhCollectQueryData (query);
-  if (ret != ERROR_SUCCESS)
-    return false;
+  如果 (ret != ERROR_SUCCESS)
+    返回 假;
 
   /* Estimate number of running tasks as
      (NumberOfProcessors) * (% Processor Time) */
   PDH_FMT_COUNTERVALUE fmtvalue1;
   ret = PdhGetFormattedCounterValue (counter1, PDH_FMT_DOUBLE, NULL, &fmtvalue1);
-  if (ret != ERROR_SUCCESS)
-    return false;
+  如果 (ret != ERROR_SUCCESS)
+    返回 假;
 
-  double running = fmtvalue1.doubleValue * wincap.cpu_count () / 100;
+  双精度 running = fmtvalue1.doubleValue * wincap.cpu_count () / 100;
 
   /* Estimate the number of runnable tasks as ProcessorQueueLength */
   PDH_FMT_COUNTERVALUE fmtvalue2 = { 0 };
@@ -141,48 +141,48 @@ static bool get_load (double *load)
   LONG rql = fmtvalue2.longValue;
 
   *load = rql + running;
-  return true;
+  返回 真;
 }
 
 /*
   loadavginfo shared-memory object
 */
 
-void loadavginfo::initialize ()
+空 loadavginfo::initialize ()
 {
-  for (int i = 0; i < 3; i++)
+  循环 (整数 i = 0; i < 3; i++)
     loadavg[i] = 0.0;
 
   last_time = 0;
 }
 
-void loadavginfo::calc_load (int index, int delta_time, int decay_time, double n)
+空 loadavginfo::calc_load (整数 index, 整数 delta_time, 整数 decay_time, 双精度 n)
 {
-  double df = 1.0 / exp ((double)delta_time/decay_time);
+  双精度 df = 1.0 / exp ((双精度)delta_time/decay_time);
   loadavg[index] = (loadavg[index] * df) + (n * (1.0 - df));
 }
 
-void loadavginfo::update_loadavg ()
+空 loadavginfo::update_loadavg ()
 {
-  double active_tasks;
+  双精度 active_tasks;
 
-  if (!get_load (&active_tasks))
-    return;
+  如果 (!get_load (&active_tasks))
+    返回;
 
   /* Don't recalculate the load average if less than 5 seconds has elapsed since
      the last time it was calculated */
   time_t curr_time = time (NULL);
-  int delta_time = curr_time - last_time;
-  if (delta_time < 5) {
-    return;
+  整数 delta_time = curr_time - last_time;
+  如果 (delta_time < 5) {
+    返回;
   }
 
-  if (last_time == 0) {
+  如果 (last_time == 0) {
     /* Initialize the load average to the current load */
-    for (int i = 0; i < 3; i++) {
+    循环 (整数 i = 0; i < 3; i++) {
       loadavg[i] = active_tasks;
     }
-  } else {
+  } 否则 {
     /* Compute the exponentially weighted moving average over ... */
     calc_load (0, delta_time, 60,  active_tasks); /* ... 1 min */
     calc_load (1, delta_time, 300, active_tasks); /* ... 5 min */
@@ -192,30 +192,30 @@ void loadavginfo::update_loadavg ()
   last_time = curr_time;
 }
 
-int loadavginfo::fetch (double _loadavg[], int nelem)
+整数 loadavginfo::fetch (双精度 _loadavg[], 整数 nelem)
 {
-  if (!load_init ())
-    return 0;
+  如果 (!load_init ())
+    返回 0;
 
   WaitForSingleObject(mutex, INFINITE);
 
   update_loadavg ();
 
-  memcpy (_loadavg, loadavg, nelem * sizeof(double));
+  memcpy (_loadavg, loadavg, nelem * 大小(双精度));
 
   ReleaseMutex(mutex);
 
-  return nelem;
+  返回 nelem;
 }
 
 /* getloadavg: BSD */
-extern "C" int
-getloadavg (double loadavg[], int nelem)
+外部 "C" 整数
+getloadavg (双精度 loadavg[], 整数 nelem)
 {
   /* The maximum number of samples is 3 */
-  if (nelem > 3)
+  如果 (nelem > 3)
     nelem = 3;
 
   /* Return the samples and number of samples retrieved */
-  return cygwin_shared->loadavg.fetch(loadavg, nelem);
+  返回 cygwin_shared->loadavg.fetch(loadavg, nelem);
 }

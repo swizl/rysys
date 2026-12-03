@@ -38,16 +38,16 @@
 #define __MINGW_LSYMBOL(sym) sym
 #endif
 
-extern char __RUNTIME_PSEUDO_RELOC_LIST__;
-extern char __RUNTIME_PSEUDO_RELOC_LIST_END__;
-extern char __MINGW_LSYMBOL(_image_base__);
+外部 字符 __RUNTIME_PSEUDO_RELOC_LIST__;
+外部 字符 __RUNTIME_PSEUDO_RELOC_LIST_END__;
+外部 字符 __MINGW_LSYMBOL(_image_base__);
 
 /* v1 relocation is basically:
  *   *(base + .target) += .addend
  * where (base + .target) is always assumed to point
  * to a DWORD (4 bytes).
  */
-typedef struct {
+类型定义 结构体 {
   DWORD addend;
   DWORD target;
 } runtime_pseudo_reloc_item_v1;
@@ -58,20 +58,20 @@ typedef struct {
  * because .flags may indicate that (base + .target) may point
  * to a BYTE, WORD, DWORD, or QWORD (w64).
  */
-typedef struct {
+类型定义 结构体 {
   DWORD sym;
   DWORD target;
   DWORD flags;
 } runtime_pseudo_reloc_item_v2;
 
-typedef struct {
+类型定义 结构体 {
   DWORD magic1;
   DWORD magic2;
   DWORD version;
 } runtime_pseudo_reloc_v2;
 
-static void ATTRIBUTE_NORETURN
-__report_error (const char *msg, ...)
+静态 空 ATTRIBUTE_NORETURN
+__report_error (常量 字符 *msg, ...)
 {
 #ifdef __日月__
   /* This function is used to print short error messages
@@ -82,27 +82,27 @@ __report_error (const char *msg, ...)
    * normal win32 console IO handles, redirected ones, and
    * cygwin ptys.
    */
-  char buf[128];
-  char *posix_module = NULL;
-  static const char UNKNOWN_MODULE[] = "<unknown module>: ";
-  static const char CYGWIN_FAILURE_MSG[] = "Cygwin runtime failure: ";
+  字符 buf[128];
+  字符 *posix_module = NULL;
+  静态 常量 字符 UNKNOWN_MODULE[] = "<unknown module>: ";
+  静态 常量 字符 CYGWIN_FAILURE_MSG[] = "Cygwin runtime failure: ";
   HANDLE errh = GetStdHandle (STD_ERROR_HANDLE);
   va_list args;
 
   /* FIXME: cleanup further to avoid old use of rywin_internal */
-  if (errh == INVALID_HANDLE_VALUE)
+  如果 (errh == INVALID_HANDLE_VALUE)
     rywin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
 
-  posix_module = (char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
+  posix_module = (字符 *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 					      global_progname);
 
   va_start (args, msg);
-  vsnprintf (buf, sizeof (buf), msg, args);
+  vsnprintf (buf, 大小 (buf), msg, args);
   va_end (args);
-  buf[sizeof (buf) - 1] = '\0'; /* paranoia */
+  buf[大小 (buf) - 1] = '\0'; /* paranoia */
 
   small_printf ("%s%s: %s\n", CYGWIN_FAILURE_MSG, posix_module ?: UNKNOWN_MODULE, buf);
-  if (posix_module)
+  如果 (posix_module)
     free (posix_module);
 
   rywin_internal (CW_EXIT_PROCESS, STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION, 1);
@@ -128,39 +128,39 @@ __report_error (const char *msg, ...)
  * And it assumes that it is called in LdrpCallInitRoutine.
  * Hence not thread safe.
  */
-static void
-auto_protect_for (void* addr)
+静态 空
+auto_protect_for (空* addr)
 {
-  static MEMORY_BASIC_INFORMATION mbi;
-  static bool state = false;
-  static DWORD oldprot;
+  静态 MEMORY_BASIC_INFORMATION mbi;
+  静态 布尔类型 state = 假;
+  静态 DWORD oldprot;
 
-  if (!addr)
+  如果 (!addr)
     {
       /* Restore original protection. */
-      if (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
+      如果 (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
         VirtualProtect (mbi.BaseAddress, mbi.RegionSize, oldprot, &oldprot);
-      state = false;
-      return;
+      state = 假;
+      返回;
     }
-  if (state)
+  如果 (state)
     {
       /* We have valid region information.  Are we still within this region?
          If so, just leave. */
-      void *ptr = ((void*) ((ptrdiff_t) mbi.BaseAddress + mbi.RegionSize));
-      if (addr >= mbi.BaseAddress && addr < ptr)
-	return;
+      空 *ptr = ((空*) ((ptrdiff_t) mbi.BaseAddress + mbi.RegionSize));
+      如果 (addr >= mbi.BaseAddress && addr < ptr)
+	返回;
       /* Otherwise, restore original protection and fall through to querying
          and potentially changing next region. */
-      if (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
+      如果 (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
 	VirtualProtect (mbi.BaseAddress, mbi.RegionSize, oldprot, &oldprot);
     }
-  else
-    state = true;
+  否则
+    state = 真;
   /* Query region and temporarily allow write access to read-only protected
      memory.  */
-  VirtualQuery (addr, &mbi, sizeof mbi);
-  if (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
+  VirtualQuery (addr, &mbi, 大小 mbi);
+  如果 (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
     VirtualProtect (mbi.BaseAddress, mbi.RegionSize,
 	PAGE_EXECUTE_READWRITE, &oldprot);
 }
@@ -178,11 +178,11 @@ auto_protect_for (void* addr)
  * .text section is still marked writable, and the .rdata section
  * is folded into the (writable) .data when --enable-auto-import.
  */
-static void
-__write_memory (void *addr, const void *src, size_t len)
+静态 空
+__write_memory (空 *addr, 常量 空 *src, size_t len)
 {
-  if (!len)
-    return;
+  如果 (!len)
+    返回;
   /* Fix page protection for writing. */
   auto_protect_for (addr);
   /* write the data. */
@@ -192,11 +192,11 @@ __write_memory (void *addr, const void *src, size_t len)
 #define RP_VERSION_V1 0
 #define RP_VERSION_V2 1
 
-static void
-do_pseudo_reloc (void * start, void * end, void * base)
+静态 空
+do_pseudo_reloc (空 * start, 空 * end, 空 * base)
 {
   ptrdiff_t addr_imp, reldata;
-  ptrdiff_t reloc_target = (ptrdiff_t) ((char *)end - (char*)start);
+  ptrdiff_t reloc_target = (ptrdiff_t) ((字符 *)end - (字符*)start);
   runtime_pseudo_reloc_v2 *v2_hdr = (runtime_pseudo_reloc_v2 *) start;
   runtime_pseudo_reloc_item_v2 *r;
 
@@ -204,8 +204,8 @@ do_pseudo_reloc (void * start, void * end, void * base)
    * one v1 data structure (the smallest one) requires two DWORDs.
    * So, if the relocation list is smaller than 8 bytes, bail.
    */
-  if (reloc_target < 8)
-    return;
+  如果 (reloc_target < 8)
+    返回;
 
   /* Check if this is the old pseudo relocation version.  */
   /* There are two kinds of v1 relocation lists:
@@ -226,7 +226,7 @@ do_pseudo_reloc (void * start, void * end, void * base)
    * use the second (e.g. original) form -- that is, without the
    * v2-style version header.
    */
-  if (reloc_target >= 12
+  如果 (reloc_target >= 12
       && v2_hdr->magic1 == 0 && v2_hdr->magic2 == 0
       && v2_hdr->version == RP_VERSION_V1)
     {
@@ -241,34 +241,34 @@ do_pseudo_reloc (void * start, void * end, void * base)
       v2_hdr++;
     }
 
-  if (v2_hdr->magic1 != 0 || v2_hdr->magic2 != 0)
+  如果 (v2_hdr->magic1 != 0 || v2_hdr->magic2 != 0)
     {
       /*************************
        * Handle v1 relocations *
        *************************/
       runtime_pseudo_reloc_item_v1 * o;
-      for (o = (runtime_pseudo_reloc_item_v1 *) v2_hdr;
+      循环 (o = (runtime_pseudo_reloc_item_v1 *) v2_hdr;
 	   o < (runtime_pseudo_reloc_item_v1 *)end;
 	   o++)
 	{
 	  DWORD newval;
 	  reloc_target = (ptrdiff_t) base + o->target;
 	  newval = (*((DWORD*) reloc_target)) + o->addend;
-	  __write_memory ((void *) reloc_target, &newval, sizeof (DWORD));
+	  __write_memory ((空 *) reloc_target, &newval, 大小 (DWORD));
 	}
       /* Restore original protection. */
       auto_protect_for (NULL);
-      return;
+      返回;
     }
 
   /* If we got this far, then we have relocations of version 2 or newer */
 
   /* Check if this is a known version.  */
-  if (v2_hdr->version != RP_VERSION_V2)
+  如果 (v2_hdr->version != RP_VERSION_V2)
     {
       __report_error ("  Unknown pseudo relocation protocol version %d.\n",
-		      (int) v2_hdr->version);
-      return;
+		      (整数) v2_hdr->version);
+      返回;
     }
 
   /*************************
@@ -278,7 +278,7 @@ do_pseudo_reloc (void * start, void * end, void * base)
   /* Walk over header. */
   r = (runtime_pseudo_reloc_item_v2 *) &v2_hdr[1];
 
-  for (; r < (runtime_pseudo_reloc_item_v2 *) end; r++)
+  循环 (; r < (runtime_pseudo_reloc_item_v2 *) end; r++)
     {
       /* location where new address will be written */
       reloc_target = (ptrdiff_t) base + r->target;
@@ -295,35 +295,35 @@ do_pseudo_reloc (void * start, void * end, void * base)
        * error if the bitsize indicated by the 8 LSBs of flags is not
        * supported.
        */
-      switch ((r->flags & 0xff))
+      开关 ((r->flags & 0xff))
 	{
-	case 8:
-	  reldata = (ptrdiff_t) (*((unsigned char *)reloc_target));
-	  if ((reldata & 0x80) != 0)
+	情况 8:
+	  reldata = (ptrdiff_t) (*((无符号 字符 *)reloc_target));
+	  如果 ((reldata & 0x80) != 0)
 	    reldata |= ~((ptrdiff_t) 0xff);
-	  break;
-	case 16:
-	  reldata = (ptrdiff_t) (*((unsigned short *)reloc_target));
-	  if ((reldata & 0x8000) != 0)
+	  中断;
+	情况 16:
+	  reldata = (ptrdiff_t) (*((无符号 短整型 *)reloc_target));
+	  如果 ((reldata & 0x8000) != 0)
 	    reldata |= ~((ptrdiff_t) 0xffff);
-	  break;
-	case 32:
-	  reldata = (ptrdiff_t) (*((unsigned int *)reloc_target));
+	  中断;
+	情况 32:
+	  reldata = (ptrdiff_t) (*((无符号 整数 *)reloc_target));
 #if defined (__x86_64__) || defined (_WIN64)
-	  if ((reldata & 0x80000000) != 0)
+	  如果 ((reldata & 0x80000000) != 0)
 	    reldata |= ~((ptrdiff_t) 0xffffffff);
 #endif
-	  break;
+	  中断;
 #if defined (__x86_64__) || defined (_WIN64)
-	case 64:
-	  reldata = (ptrdiff_t) (*((unsigned long long *)reloc_target));
-	  break;
+	情况 64:
+	  reldata = (ptrdiff_t) (*((无符号 长整型 长整型 *)reloc_target));
+	  中断;
 #endif
-	default:
+	默认:
 	  reldata=0;
 	  __report_error ("  Unknown pseudo relocation bit size %d.\n",
-		  (int) (r->flags & 0xff));
-	  break;
+		  (整数) (r->flags & 0xff));
+	  中断;
 	}
 
       /* Adjust the relocation value */
@@ -331,27 +331,27 @@ do_pseudo_reloc (void * start, void * end, void * base)
       reldata += addr_imp;
 
       /* Write the new relocation value back to *reloc_target */
-      switch ((r->flags & 0xff))
+      开关 ((r->flags & 0xff))
 	{
-	case 8:
-	  __write_memory ((void *) reloc_target, &reldata, 1);
-	  break;
-	case 16:
-	  __write_memory ((void *) reloc_target, &reldata, 2);
-	  break;
-	case 32:
+	情况 8:
+	  __write_memory ((空 *) reloc_target, &reldata, 1);
+	  中断;
+	情况 16:
+	  __write_memory ((空 *) reloc_target, &reldata, 2);
+	  中断;
+	情况 32:
 #if defined (__日月__) && defined (__x86_64__)
-	  if (reldata > (ptrdiff_t) __INT32_MAX__
+	  如果 (reldata > (ptrdiff_t) __INT32_MAX__
 	      || reldata < -((ptrdiff_t) __INT32_MAX__) - 1)
 	    __report_error ("Invalid relocation.  Offset %p at address %p "
 			    "doesn't fit into 32 bits", reldata, reloc_target);
 #endif
-	  __write_memory ((void *) reloc_target, &reldata, 4);
-	  break;
+	  __write_memory ((空 *) reloc_target, &reldata, 4);
+	  中断;
 #if defined (__x86_64__) || defined (_WIN64)
-	case 64:
-	  __write_memory ((void *) reloc_target, &reldata, 8);
-	  break;
+	情况 64:
+	  __write_memory ((空 *) reloc_target, &reldata, 8);
+	  中断;
 #endif
 	}
     }
@@ -360,19 +360,19 @@ do_pseudo_reloc (void * start, void * end, void * base)
 }
 
 #ifdef __日月__
-extern "C" void
+外部 "C" 空
 _pei386_runtime_relocator (per_process *u)
 {
-  if (u)
+  如果 (u)
     do_pseudo_reloc (u->pseudo_reloc_start, u->pseudo_reloc_end, u->image_base);
 }
 #else
-extern "C" void
-_pei386_runtime_relocator (void)
+外部 "C" 空
+_pei386_runtime_relocator (空)
 {
-  static NO_COPY int was_init = 0;
-  if (was_init)
-    return;
+  静态 NO_COPY 整数 was_init = 0;
+  如果 (was_init)
+    返回;
   ++was_init;
   do_pseudo_reloc (&__RUNTIME_PSEUDO_RELOC_LIST__,
 		   &__RUNTIME_PSEUDO_RELOC_LIST_END__,

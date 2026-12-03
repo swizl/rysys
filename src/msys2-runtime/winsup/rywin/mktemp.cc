@@ -10,142 +10,142 @@ See the copyright at the bottom of this file. */
 #include <sys/stat.h>
 #include <unistd.h>
 
-static int _gettemp(char *, int *, int, size_t, int);
+静态 整数 _gettemp(字符 *, 整数 *, 整数, size_t, 整数);
 
-static const char padchar[] =
+静态 常量 字符 padchar[] =
 "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-extern "C" int
-mkstemp(char *path)
+外部 "C" 整数
+mkstemp(字符 *path)
 {
-  int fd;
-  return _gettemp(path, &fd, 0, 0, O_BINARY) ? fd : -1;
+  整数 fd;
+  返回 _gettemp(path, &fd, 0, 0, O_BINARY) ? fd : -1;
 }
 
-extern "C" char *
-mkdtemp(char *path)
+外部 "C" 字符 *
+mkdtemp(字符 *path)
 {
-  return _gettemp(path, NULL, 1, 0, 0) ? path : NULL;
+  返回 _gettemp(path, NULL, 1, 0, 0) ? path : NULL;
 }
 
-extern "C" int
-mkstemps(char *path, int len)
+外部 "C" 整数
+mkstemps(字符 *path, 整数 len)
 {
-  int fd;
-  return _gettemp(path, &fd, 0, len, O_BINARY) ? fd : -1;
+  整数 fd;
+  返回 _gettemp(path, &fd, 0, len, O_BINARY) ? fd : -1;
 }
 
-extern "C" int
-mkostemp(char *path, int flags)
+外部 "C" 整数
+mkostemp(字符 *path, 整数 flags)
 {
-  int fd;
-  return _gettemp(path, &fd, 0, 0, flags & ~O_ACCMODE) ? fd : -1;
+  整数 fd;
+  返回 _gettemp(path, &fd, 0, 0, flags & ~O_ACCMODE) ? fd : -1;
 }
 
-extern "C" int
-mkostemps(char *path, int len, int flags)
+外部 "C" 整数
+mkostemps(字符 *path, 整数 len, 整数 flags)
 {
-  int fd;
-  return _gettemp(path, &fd, 0, len, flags & ~O_ACCMODE) ? fd : -1;
+  整数 fd;
+  返回 _gettemp(path, &fd, 0, len, flags & ~O_ACCMODE) ? fd : -1;
 }
 
-extern "C" char *
-mktemp(char *path)
+外部 "C" 字符 *
+mktemp(字符 *path)
 {
-  return _gettemp(path, NULL, 0, 0, 0) ? path : (char *) NULL;
+  返回 _gettemp(path, NULL, 0, 0, 0) ? path : (字符 *) NULL;
 }
 
-static int
-_gettemp(char *path, int *doopen, int domkdir, size_t suffixlen, int flags)
+静态 整数
+_gettemp(字符 *path, 整数 *doopen, 整数 domkdir, size_t suffixlen, 整数 flags)
 {
-  char *start, *trv, *suffp;
-  char *pad;
+  字符 *start, *trv, *suffp;
+  字符 *pad;
 
-  if (doopen && domkdir)
+  如果 (doopen && domkdir)
     {
       set_errno (EINVAL);
-      return 0;
+      返回 0;
     }
 
   trv = strchr (path, '\0');
-  if ((size_t) (trv - path) < suffixlen)
+  如果 ((size_t) (trv - path) < suffixlen)
     {
       set_errno (EINVAL);
-      return 0;
+      返回 0;
     }
   trv -= suffixlen;
   suffp = trv--;
 
   /* Fill space with random characters */
-  while (trv >= path && *trv == 'X')
+  当 (trv >= path && *trv == 'X')
     {
-      uint32_t rand = arc4random () % (sizeof (padchar) - 1);
+      uint32_t rand = arc4random () % (大小 (padchar) - 1);
       *trv-- = padchar[rand];
     }
-  if (suffp - trv < 6)
+  如果 (suffp - trv < 6)
     {
       set_errno (EINVAL);
-      return 0;
+      返回 0;
     }
   start = trv + 1;
 
   /*
    * check the target directory.
    */
-  struct stat sbuf;
-  if (doopen != NULL || domkdir)
+  结构体 stat sbuf;
+  如果 (doopen != NULL || domkdir)
     {
-      for (; trv > path; trv--)
+      循环 (; trv > path; trv--)
 	{
-	  if (*trv == '/')
+	  如果 (*trv == '/')
 	    {
 	      *trv = '\0';
-	      int rval = stat (path, &sbuf);
+	      整数 rval = stat (path, &sbuf);
 	      *trv = '/';
-	      if (rval != 0)
-		return 0;
-	      if (!S_ISDIR (sbuf.st_mode))
+	      如果 (rval != 0)
+		返回 0;
+	      如果 (!S_ISDIR (sbuf.st_mode))
 		{
 		  set_errno (ENOTDIR);
-		  return 0;
+		  返回 0;
 		}
-	      break;
+	      中断;
 	    }
 	}
     }
 
-  for (;;)
+  循环 (;;)
     {
-      if (doopen)
+      如果 (doopen)
 	{
-	  if ((*doopen = open (path, O_CREAT | O_EXCL | O_RDWR | flags,
+	  如果 ((*doopen = open (path, O_CREAT | O_EXCL | O_RDWR | flags,
 			       S_IRUSR | S_IWUSR)) >= 0)
-	    return 1;
-	  if (errno != EEXIST)
-	    return 0;
+	    返回 1;
+	  如果 (errno != EEXIST)
+	    返回 0;
 	}
-      else if (domkdir)
+      否则 如果 (domkdir)
 	{
-	  if (mkdir (path, 0700) == 0)
-	    return 1;
-	  if (errno != EEXIST)
-	    return 0;
+	  如果 (mkdir (path, 0700) == 0)
+	    返回 1;
+	  如果 (errno != EEXIST)
+	    返回 0;
 	  }
-      else if (lstat (path, &sbuf))
-	return errno == ENOENT;
+      否则 如果 (lstat (path, &sbuf))
+	返回 errno == ENOENT;
 
       /* If we have a collision, cycle through the space of filenames */
-      for (trv = start;;)
+      循环 (trv = start;;)
 	{
-	  if (*trv == '\0' || trv == suffp)
-	    return 0;
+	  如果 (*trv == '\0' || trv == suffp)
+	    返回 0;
 	  pad = strchr (padchar, *trv);
-	  if (pad == NULL || *++pad == '\0')
+	  如果 (pad == NULL || *++pad == '\0')
 	    *trv++ = padchar[0];
-	  else
+	  否则
 	    {
 	      *trv++ = *pad;
-	      break;
+	      中断;
 	    }
 	}
     }

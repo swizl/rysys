@@ -22,7 +22,7 @@ details. */
    chars 1 <= c <= 31, as well as the characters " * : < > ? |.  The backslash
    is affected as well, but we can't transform it as long as we accept Win32
    paths as input. */
-static const WCHAR tfx_chars[] = {
+静态 常量 WCHAR tfx_chars[] = {
             0, 0xf000 |   1, 0xf000 |   2, 0xf000 |   3,
  0xf000 |   4, 0xf000 |   5, 0xf000 |   6, 0xf000 |   7,
  0xf000 |   8, 0xf000 |   9, 0xf000 |  10, 0xf000 |  11,
@@ -61,7 +61,7 @@ static const WCHAR tfx_chars[] = {
    It differs deliberately in two code places (space and dot) to allow
    converting back space and dot on filesystems only supporting DOS
    filenames. */
-static const WCHAR tfx_rev_chars[] = {
+静态 常量 WCHAR tfx_rev_chars[] = {
             0, 0xf000 |   1, 0xf000 |   2, 0xf000 |   3,
  0xf000 |   4, 0xf000 |   5, 0xf000 |   6, 0xf000 |   7,
  0xf000 |   8, 0xf000 |   9, 0xf000 |  10, 0xf000 |  11,
@@ -96,46 +96,46 @@ static const WCHAR tfx_rev_chars[] = {
  0xf000 | '|',          '}',          '~',          127
 };
 
-void
+空
 transform_chars (PWCHAR path, PWCHAR path_end)
 {
-  for (; path <= path_end; ++path)
-    if (*path < 128)
+  循环 (; path <= path_end; ++path)
+    如果 (*path < 128)
       *path = tfx_chars[*path];
 }
 
 PWCHAR
-transform_chars_af_unix (PWCHAR out, const char *path, __socklen_t len)
+transform_chars_af_unix (PWCHAR out, 常量 字符 *path, __socklen_t len)
 {
-  len -= sizeof (__sa_family_t);
-  for (const unsigned char *p = (const unsigned char *) path; len-- > 0; ++p)
+  len -= 大小 (__sa_family_t);
+  循环 (常量 无符号 字符 *p = (常量 无符号 字符 *) path; len-- > 0; ++p)
     *out++ = (*p <= 0x7f) ? (*p == 0) ? 0xf000 : tfx_chars[*p] : *p;
-  return out;
+  返回 out;
 }
 
 /* convert wint_t string to wchar_t string.  Make sure dest
    has room for at least twice as much characters to account
    for surrogate pairs, plus a wchar_t NUL. */
-extern "C" void
-wcintowcs (wchar_t *dest, wint_t *src, size_t len)
+外部 "C" 空
+wcintowcs (宽字符 *dest, wint_t *src, size_t len)
 {
-  while (*src && len-- > 0)
-    if (*src > 0xffff)
+  当 (*src && len-- > 0)
+    如果 (*src > 0xffff)
       {
 	*dest++ = ((*src - 0x10000) >> 10) + 0xd800;
 	*dest++ = ((*src++ - 0x10000) & 0x3ff) + 0xdc00;
       }
-    else
+    否则
 	*dest++ = *src++;
   *dest = '\0';
 }
 
 /* replacement function for wcrtomb, converting a UTF-32 char to a
    multibyte string. */
-extern "C" size_t
-c32rtomb (char *s, char32_t wc, mbstate_t *ps)
+外部 "C" size_t
+c32rtomb (字符 *s, 字符32 wc, mbstate_t *ps)
 {
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(_REENT);
       ps = &(_REENT_C32RTOMB_STATE(_REENT));
@@ -143,170 +143,170 @@ c32rtomb (char *s, char32_t wc, mbstate_t *ps)
 
     /* If s is NULL, behave as if s pointed to an internal buffer and wc
        was a null wide character (L'').  wcrtomb will do that for us*/
-    if (wc <= 0xffff || !s)
-      return wcrtomb (s, (wchar_t) wc, ps);
+    如果 (wc <= 0xffff || !s)
+      返回 wcrtomb (s, (宽字符) wc, ps);
 
     /* Check for character outside valid UNICODE planes */
-    if (wc > 0x10ffff)
+    如果 (wc > 0x10ffff)
       {
 	_REENT_ERRNO(_REENT) = EILSEQ;
-	return (size_t)(-1);
+	返回 (size_t)(-1);
       }
 
-    wchar_t wc_arr[2];
-    const wchar_t *wcp = wc_arr;
+    宽字符 wc_arr[2];
+    常量 宽字符 *wcp = wc_arr;
 
     wc -= 0x10000;
     wc_arr[0] = (wc >> 10) + 0xd800;
     wc_arr[1] = (wc & 0x3ff) + 0xdc00;
-    return wcsnrtombs (s, &wcp, 2, SIZE_MAX, ps);
+    返回 wcsnrtombs (s, &wcp, 2, SIZE_MAX, ps);
 }
 
-extern "C" size_t
-c16rtomb (char *s, char16_t wc, mbstate_t *ps)
+外部 "C" size_t
+c16rtomb (字符 *s, 字符16 wc, mbstate_t *ps)
 {
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(_REENT);
       ps = &(_REENT_C16RTOMB_STATE(_REENT));
     }
 
-  return wcrtomb (s, (wchar_t) wc, ps);
+  返回 wcrtomb (s, (宽字符) wc, ps);
 }
 
-extern "C" size_t
-c8rtomb (char *s, char8_t c8, mbstate_t *ps)
+外部 "C" size_t
+c8rtomb (字符 *s, char8_t c8, mbstate_t *ps)
 {
-  struct _reent *reent = _REENT;
-  char32_t wc;
+  结构体 _reent *reent = _REENT;
+  字符32 wc;
 
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(reent);
       ps = &(_REENT_C8RTOMB_STATE(reent));
     }
 
-  if (s == NULL)
+  如果 (s == NULL)
     {
       ps->__count = 0;
-      return 1;
+      返回 1;
     }
-  if ((ps->__count & 0xff00) != 0xc800)
+  如果 ((ps->__count & 0xff00) != 0xc800)
     {
-      switch (c8)
+      开关 (c8)
 	{
-	case 0 ... 0x7f:	/* single octet */
+	情况 0 ... 0x7f:	/* single octet */
 	  ps->__count = 0;
 	  wc = c8;
-	  break;
-	case 0xc2 ... 0xf4:	/* valid lead byte */
+	  中断;
+	情况 0xc2 ... 0xf4:	/* valid lead byte */
 	  ps->__count = 0xc801;
 	  ps->__value.__wchb[0] = c8;
-	  return 0;
-	default:
-	  goto ilseq;
+	  返回 0;
+	默认:
+	  跳转 ilseq;
 	}
     }
-  else
+  否则
     {
       /* We already collected something... */
-      int idx = ps->__count & 0x3;
-      unsigned char &c1 = ps->__value.__wchb[0];
-      unsigned char &c2 = ps->__value.__wchb[1];
-      unsigned char &c3 = ps->__value.__wchb[2];
+      整数 idx = ps->__count & 0x3;
+      无符号 字符 &c1 = ps->__value.__wchb[0];
+      无符号 字符 &c2 = ps->__value.__wchb[1];
+      无符号 字符 &c3 = ps->__value.__wchb[2];
 
-      switch (idx)
+      开关 (idx)
 	{
-	  case 1:
+	  情况 1:
 	    /* Annoyingly complex check for validity for 2nd octet. */
-	    if (c8 <= 0x7f || c8 >= 0xc0)
-	      goto ilseq;
-	    if (c1 == 0xe0 && c8 <= 0x9f)
-	      goto ilseq;
-	    if (c1 == 0xed && c8 >= 0xa0)
-	      goto ilseq;
-	    if (c1 == 0xf0 && c8 <= 0x8f)
-	      goto ilseq;
-	    if (c1 == 0xf4 && c8 >= 0x90)
-	      goto ilseq;
-	    if (c1 >= 0xe0)
+	    如果 (c8 <= 0x7f || c8 >= 0xc0)
+	      跳转 ilseq;
+	    如果 (c1 == 0xe0 && c8 <= 0x9f)
+	      跳转 ilseq;
+	    如果 (c1 == 0xed && c8 >= 0xa0)
+	      跳转 ilseq;
+	    如果 (c1 == 0xf0 && c8 <= 0x8f)
+	      跳转 ilseq;
+	    如果 (c1 == 0xf4 && c8 >= 0x90)
+	      跳转 ilseq;
+	    如果 (c1 >= 0xe0)
 	      {
 		ps->__count = 0xc802;
 		c2 = c8;
-		return 0;
+		返回 0;
 	      }
 	    wc =   ((c1 & 0x1f) << 6)
 		 |  (c8 & 0x3f);
-	    break;
-	  case 2:
-	    if (c8 <= 0x7f || c8 >= 0xc0)
-	      goto ilseq;
-	    if (c1 >= 0xf0)
+	    中断;
+	  情况 2:
+	    如果 (c8 <= 0x7f || c8 >= 0xc0)
+	      跳转 ilseq;
+	    如果 (c1 >= 0xf0)
 	      {
 		ps->__count = 0xc803;
 		c3 = c8;
-		return 0;
+		返回 0;
 	      }
 	    wc =   ((c1 & 0x0f) << 12)
 		 | ((c2 & 0x3f) <<  6)
 		 |  (c8 & 0x3f);
-	    break;
-	  case 3:
-	    if (c8 <= 0x7f || c8 >= 0xc0)
-	      goto ilseq;
+	    中断;
+	  情况 3:
+	    如果 (c8 <= 0x7f || c8 >= 0xc0)
+	      跳转 ilseq;
 	    wc =   ((c1 & 0x07) << 18)
 		 | ((c2 & 0x3f) << 12)
 		 | ((c3 & 0x3f) <<  6)
 		 |  (c8 & 0x3f);
-	    break;
-	  default: /* Shouldn't happen */
-	    goto ilseq;
+	    中断;
+	  默认: /* Shouldn't happen */
+	    跳转 ilseq;
 	}
     }
   ps->__count = 0;
-  return c32rtomb (s, wc, ps);
+  返回 c32rtomb (s, wc, ps);
 ilseq:
   ps->__count = 0;
   _REENT_ERRNO(reent) = EILSEQ;
-  return (size_t)(-1);
+  返回 (size_t)(-1);
 }
 
-extern "C" size_t
-mbrtoc32 (char32_t *pwc, const char *s, size_t n, mbstate_t *ps)
+外部 "C" size_t
+mbrtoc32 (字符32 *pwc, 常量 字符 *s, size_t n, mbstate_t *ps)
 {
   size_t len, len2;
-  wchar_t w1, w2;
+  宽字符 w1, w2;
 
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(_REENT);
       ps = &(_REENT_MBRTOC32_STATE(_REENT));
     }
 
   len = mbrtowc (&w1, s, n, ps);
-  if (len == (size_t) -1 || len == (size_t) -2)
-    return len;
-  if (pwc && s)
+  如果 (len == (size_t) -1 || len == (size_t) -2)
+    返回 len;
+  如果 (pwc && s)
     *pwc = w1;
   /* Convert surrogate pair to wint_t value */
-  if (len > 0 && w1 >= 0xd800 && w1 <= 0xdbff)
+  如果 (len > 0 && w1 >= 0xd800 && w1 <= 0xdbff)
     {
       s += len;
       n -= len;
       len2 = mbrtowc (&w2, s, n, ps);
-      if (len2 > 0 && w2 >= 0xdc00 && w2 <= 0xdfff)
+      如果 (len2 > 0 && w2 >= 0xdc00 && w2 <= 0xdfff)
 	{
 	  len += len2;
-	  if (pwc && s)
+	  如果 (pwc && s)
 	    *pwc = (((w1 & 0x3ff) << 10) | (w2 & 0x3ff)) + 0x10000;
 	}
-      else
+      否则
 	{
 	  len = (size_t) -1;
 	  errno = EILSEQ;
 	}
     }
-  return len;
+  返回 len;
 }
 
 /* Like mbrtowc, but we already defined how to return a surrogate, and
@@ -314,138 +314,138 @@ mbrtoc32 (char32_t *pwc, const char *s, size_t n, mbstate_t *ps)
    Return the high surrogate with a return value representing the length
    of the entire multibyte sequence, and in the next call return the low
    surrogate with a return value of -3. */
-extern "C" size_t
-mbrtoc16 (char16_t *pwc, const char *s, size_t n, mbstate_t *ps)
+外部 "C" size_t
+mbrtoc16 (字符16 *pwc, 常量 字符 *s, size_t n, mbstate_t *ps)
 {
-  int retval = 0;
-  struct _reent *reent = _REENT;
-  wchar_t wc;
+  整数 retval = 0;
+  结构体 _reent *reent = _REENT;
+  宽字符 wc;
 
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(reent);
       ps = &(_REENT_MBRTOC16_STATE(reent));
     }
 
-  if (s == NULL)
+  如果 (s == NULL)
     retval = __MBTOWC (reent, NULL, "", 1, ps);
-  else if (ps->__count == 0xdc00)
+  否则 如果 (ps->__count == 0xdc00)
     {
       /* Return stored second half of the surrogate. */
-      if (pwc)
+      如果 (pwc)
 	*pwc = ps->__value.__wch;
       ps->__count = 0;
-      return -3;
+      返回 -3;
     }
-  else
+  否则
     retval = __MBTOWC (reent, &wc, s, n, ps);
 
-  if (retval == -1)
-    goto ilseq;
+  如果 (retval == -1)
+    跳转 ilseq;
 
-  if (pwc)
+  如果 (pwc)
     *pwc = wc;
   /* Did we catch the first half of a surrogate? */
-  if (wc >= 0xd800 && wc <= 0xdbff)
+  如果 (wc >= 0xd800 && wc <= 0xdbff)
     {
-      if (n <= (size_t) retval)
-	goto ilseq;
-      int r2 = __MBTOWC (reent, &wc, s + retval, n, ps);
-      if (r2 == -1)
-	goto ilseq;
+      如果 (n <= (size_t) retval)
+	跳转 ilseq;
+      整数 r2 = __MBTOWC (reent, &wc, s + retval, n, ps);
+      如果 (r2 == -1)
+	跳转 ilseq;
       /* Store second half of the surrogate in state, and return the
 	 length of the entire multibyte sequence. */
       ps->__count = 0xdc00;
       ps->__value.__wch = wc;
       retval += r2;
     }
-  return (size_t)retval;
+  返回 (size_t)retval;
 
 ilseq:
   ps->__count = 0;
   _REENT_ERRNO(reent) = EILSEQ;
-  return (size_t)(-1);
+  返回 (size_t)(-1);
 }
 
-extern "C" size_t
-mbrtoc8 (char8_t *pc8, const char *s, size_t n, mbstate_t *ps)
+外部 "C" size_t
+mbrtoc8 (char8_t *pc8, 常量 字符 *s, size_t n, mbstate_t *ps)
 {
-  struct _reent *reent = _REENT;
+  结构体 _reent *reent = _REENT;
   size_t len;
-  char32_t wc;
+  字符32 wc;
 
-  if (ps == NULL)
+  如果 (ps == NULL)
     {
       _REENT_CHECK_MISC(reent);
       ps = &(_REENT_MBRTOC8_STATE(reent));
     }
 
-  if (s == NULL)
+  如果 (s == NULL)
     {
-      if (ps)
+      如果 (ps)
 	ps->__count = 0;
-      return 1;
+      返回 1;
     }
-  else if ((ps->__count & 0xff00) == 0xc800)
+  否则 如果 ((ps->__count & 0xff00) == 0xc800)
     {
       /* Return next utf-8 octet in line. */
-      int idx = ps->__count & 0x3;
+      整数 idx = ps->__count & 0x3;
 
-      if (pc8)
+      如果 (pc8)
 	*pc8 = ps->__value.__wchb[--idx];
-      if (idx == 0)
+      如果 (idx == 0)
 	ps->__count = 0;
-      return -3;
+      返回 -3;
     }
   len = mbrtoc32 (&wc, s, n, ps);
-  if (len > 0)
+  如果 (len > 0)
     {
       /* octets stored back to front for easier indexing */
-      switch (wc)
+      开关 (wc)
 	{
-	case 0 ... 0x7f:
+	情况 0 ... 0x7f:
 	  ps->__value.__wchb[0] = wc;
 	  ps->__count = 0;
-	  break;
-	case 0x80 ... 0x7ff:
+	  中断;
+	情况 0x80 ... 0x7ff:
 	  ps->__value.__wchb[1] = 0xc0 | ((wc & 0x7c0) >> 6);
 	  ps->__value.__wchb[0] = 0x80 |  (wc &  0x3f);
 	  ps->__count = 0xc800 | 1;
-	  break;
-	case 0x800 ... 0xffff:
+	  中断;
+	情况 0x800 ... 0xffff:
 	  ps->__value.__wchb[2] = 0xe0 | ((wc & 0xf000) >> 12);
 	  ps->__value.__wchb[1] = 0x80 | ((wc &  0xfc0) >> 6);
 	  ps->__value.__wchb[0] = 0x80 |  (wc &   0x3f);
 	  ps->__count = 0xc800 | 2;
-	  break;
-	case 0x10000 ... 0x10ffff:
+	  中断;
+	情况 0x10000 ... 0x10ffff:
 	  ps->__value.__wchb[3] = 0xf0 | ((wc & 0x1c0000) >> 18);
 	  ps->__value.__wchb[2] = 0x80 | ((wc &  0x3f000) >> 12);
 	  ps->__value.__wchb[1] = 0x80 | ((wc &    0xfc0) >> 6);
 	  ps->__value.__wchb[0] = 0x80 |  (wc &     0x3f);
 	  ps->__count = 0xc800 | 3;
-	  break;
-	default:
+	  中断;
+	默认:
 	  ps->__count = 0;
 	  _REENT_ERRNO(reent) = EILSEQ;
-	  return (size_t)(-1);
+	  返回 (size_t)(-1);
 	}
-      if (pc8)
+      如果 (pc8)
 	*pc8 = ps->__value.__wchb[ps->__count & 0x3];
     }
-  return len;
+  返回 len;
 }
 
-extern "C" size_t
-mbsnrtowci(wint_t *dst, const char **src, size_t nms, size_t len, mbstate_t *ps)
+外部 "C" size_t
+mbsnrtowci(wint_t *dst, 常量 字符 **src, size_t nms, size_t len, mbstate_t *ps)
 {
   wint_t *ptr = dst;
-  const char *tmp_src;
+  常量 字符 *tmp_src;
   size_t max;
   size_t count = 0;
   size_t bytes;
 
-  if (dst == NULL)
+  如果 (dst == NULL)
     {
       /* Ignore original len value and do not alter src pointer if the
          dst pointer is NULL.  */
@@ -454,10 +454,10 @@ mbsnrtowci(wint_t *dst, const char **src, size_t nms, size_t len, mbstate_t *ps)
       src = &tmp_src;
     }
   max = len;
-  while (len > 0)
+  当 (len > 0)
     {
       bytes = mbrtowi (ptr, *src, MB_CUR_MAX, ps);
-      if (bytes > 0)
+      如果 (bytes > 0)
         {
           *src += bytes;
           nms -= bytes;
@@ -465,28 +465,28 @@ mbsnrtowci(wint_t *dst, const char **src, size_t nms, size_t len, mbstate_t *ps)
           ptr = (dst == NULL) ? NULL : ptr + 1;
           --len;
         }
-      else if (bytes == 0)
+      否则 如果 (bytes == 0)
         {
           *src = NULL;
-          return count;
+          返回 count;
         }
-      else
+      否则
         {
 	  /* Deviation from standard: If the input is broken, the output
 	     will be broken.  I. e., we just copy the current byte over
 	     into the wint_t destination and try to pick up on the next
 	     byte.  This is in line with the way fnmatch works. */
           ps->__count = 0;
-          if (dst)
+          如果 (dst)
 	    {
-	      *ptr++ = (const wint_t) *(*src)++;
+	      *ptr++ = (常量 wint_t) *(*src)++;
 	      ++count;
 	      --nms;
 	      --len;
 	    }
         }
     }
-  return (size_t) max;
+  返回 (size_t) max;
 }
 
 /* The SJIS, JIS and eucJP conversion in newlib does not use UTF as
@@ -504,36 +504,36 @@ mbsnrtowci(wint_t *dst, const char **src, size_t nms, size_t len, mbstate_t *ps)
 /* GBK, GB18030, eucKR, and Big5 conversions are not available so far
    in newlib. */
 
-static int
-__db_wctomb (struct _reent *r, char *s, wchar_t wchar, UINT cp)
+静态 整数
+__db_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, UINT cp)
 {
-  if (s == NULL)
-    return 0;
+  如果 (s == NULL)
+    返回 0;
 
-  if (wchar < 0x80)
+  如果 (wchar < 0x80)
     {
-      *s = (char) wchar;
-      return 1;
+      *s = (字符) wchar;
+      返回 1;
     }
 
-  BOOL def_used = false;
-  int ret = WideCharToMultiByte (cp, WC_NO_BEST_FIT_CHARS, &wchar, 1, s,
+  BOOL def_used = 假;
+  整数 ret = WideCharToMultiByte (cp, WC_NO_BEST_FIT_CHARS, &wchar, 1, s,
 				 2, NULL, &def_used);
-  if (ret > 0 && !def_used)
-    return ret;
+  如果 (ret > 0 && !def_used)
+    返回 ret;
 
   _REENT_ERRNO(r) = EILSEQ;
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-__sjis_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__sjis_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  return __db_wctomb (r,s, wchar, 932);
+  返回 __db_wctomb (r,s, wchar, 932);
 }
 
-extern "C" int
-__eucjp_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__eucjp_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
   /* Unfortunately, the Windows eucJP codepage 20932 is not really 100%
      compatible to eucJP.  It's a cute approximation which makes it a
@@ -546,22 +546,22 @@ __eucjp_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
 
      To be really eucJP compatible, we have to map the JIS-X-0212 characters
      between CP 20932 and eucJP ourselves. */
-  if (s == NULL)
-    return 0;
+  如果 (s == NULL)
+    返回 0;
 
-  if (wchar < 0x80)
+  如果 (wchar < 0x80)
     {
-      *s = (char) wchar;
-      return 1;
+      *s = (字符) wchar;
+      返回 1;
     }
 
-  BOOL def_used = false;
-  int ret = WideCharToMultiByte (20932, WC_NO_BEST_FIT_CHARS, &wchar, 1, s,
+  BOOL def_used = 假;
+  整数 ret = WideCharToMultiByte (20932, WC_NO_BEST_FIT_CHARS, &wchar, 1, s,
 				 3, NULL, &def_used);
-  if (ret > 0 && !def_used)
+  如果 (ret > 0 && !def_used)
     {
       /* CP20932 representation of JIS-X-0212 character? */
-      if (ret == 2 && (unsigned char) s[1] <= 0x7f)
+      如果 (ret == 2 && (无符号 字符) s[1] <= 0x7f)
 	{
 	  /* Yes, convert to eucJP three byte sequence */
 	  s[2] = s[1] | 0x80;
@@ -569,205 +569,205 @@ __eucjp_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
 	  s[0] = 0x8f;
 	  ++ret;
 	}
-      return ret;
+      返回 ret;
     }
 
   _REENT_ERRNO(r) = EILSEQ;
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-__gbk_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__gbk_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  return __db_wctomb (r,s, wchar, 936);
+  返回 __db_wctomb (r,s, wchar, 936);
 }
 
-extern "C" int
-__gb18030_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__gb18030_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  int ret;
-  wchar_t wres[2];
+  整数 ret;
+  宽字符 wres[2];
 
-  if (s == NULL)
-    return 0;
+  如果 (s == NULL)
+    返回 0;
 
-  if (state->__count == 0)
+  如果 (state->__count == 0)
     {
-      if (wchar <= 0x7f)
+      如果 (wchar <= 0x7f)
 	{
-	  *s = (char) wchar;
-	  return 1;
+	  *s = (字符) wchar;
+	  返回 1;
 	}
 
-      if (wchar >= 0xd800 && wchar <= 0xdbff)
+      如果 (wchar >= 0xd800 && wchar <= 0xdbff)
 	{
 	  /* First half of a surrogate pair */
 	  state->__count = 18030;
 	  state->__value.__wch = wchar;
-	  return 0;
+	  返回 0;
 	}
       ret = WideCharToMultiByte (54936, WC_ERR_INVALID_CHARS, &wchar, 1, s,
 				 4, NULL, NULL);
-      if (ret > 0)
-	return ret;
-      goto ilseq;
+      如果 (ret > 0)
+	返回 ret;
+      跳转 ilseq;
     }
-  else if (state->__count == 18030 && state->__value.__wch >= 0xd800
+  否则 如果 (state->__count == 18030 && state->__value.__wch >= 0xd800
 	   && state->__value.__wch <= 0xdbff)
     {
-      if (wchar >= 0xdc00 && wchar <= 0xdfff)
+      如果 (wchar >= 0xdc00 && wchar <= 0xdfff)
 	{
 	  /* Create multibyte sequence from full surrogate pair. */
 	  wres[0] = state->__value.__wch;
 	  wres[1] = wchar;
 	  ret = WideCharToMultiByte (54936, WC_ERR_INVALID_CHARS, wres, 2, s, 4,
 				     NULL, NULL);
-	  if (ret > 0)
+	  如果 (ret > 0)
 	    {
 	      state->__count = 0;
-	      return ret;
+	      返回 ret;
 	    }
 	}
 ilseq:
       _REENT_ERRNO(r) = EILSEQ;
-      return -1;
+      返回 -1;
     }
   _REENT_ERRNO(r) = EINVAL;
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-__kr_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__kr_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  return __db_wctomb (r,s, wchar, 949);
+  返回 __db_wctomb (r,s, wchar, 949);
 }
 
-extern "C" int
-__big5_wctomb (struct _reent *r, char *s, wchar_t wchar, mbstate_t *state)
+外部 "C" 整数
+__big5_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  return __db_wctomb (r,s, wchar, 950);
+  返回 __db_wctomb (r,s, wchar, 950);
 }
 
-static int
-__db_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n, UINT cp,
+静态 整数
+__db_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n, UINT cp,
 	     mbstate_t *state)
 {
-  wchar_t dummy;
-  int ret;
+  宽字符 dummy;
+  整数 ret;
 
-  if (s == NULL)
-    return 0;  /* not state-dependent */
+  如果 (s == NULL)
+    返回 0;  /* not state-dependent */
 
-  if (n == 0)
-    return -2;
+  如果 (n == 0)
+    返回 -2;
 
-  if (pwc == NULL)
+  如果 (pwc == NULL)
     pwc = &dummy;
 
-  if (state->__count == 0)
+  如果 (state->__count == 0)
     {
-      if (*(unsigned char *) s < 0x80)
+      如果 (*(无符号 字符 *) s < 0x80)
 	{
-	  *pwc = *(unsigned char *) s;
-	  return *s ? 1 : 0;
+	  *pwc = *(无符号 字符 *) s;
+	  返回 *s ? 1 : 0;
 	}
       size_t cnt = MIN (n, 2);
       ret = MultiByteToWideChar (cp, MB_ERR_INVALID_CHARS, s, cnt, pwc, 1);
-      if (ret)
-	return cnt;
-      if (n == 1)
+      如果 (ret)
+	返回 cnt;
+      如果 (n == 1)
 	{
 	  state->__count = n;
 	  state->__value.__wchb[0] = *s;
-	  return -2;
+	  返回 -2;
 	}
       /* These Win32 functions are really crappy.  Assuming n is 2 but the
 	 first byte is a singlebyte charcode, the function does not convert
 	 that byte and return 1, rather it just returns 0.  So, what we do
 	 here is to check if the first byte returns a valid value... */
-      else if (MultiByteToWideChar (cp, MB_ERR_INVALID_CHARS, s, 1, pwc, 1))
-	return 1;
+      否则 如果 (MultiByteToWideChar (cp, MB_ERR_INVALID_CHARS, s, 1, pwc, 1))
+	返回 1;
       _REENT_ERRNO(r) = EILSEQ;
-      return -1;
+      返回 -1;
     }
   state->__value.__wchb[state->__count] = *s;
   ret = MultiByteToWideChar (cp, MB_ERR_INVALID_CHARS,
-			     (const char *) state->__value.__wchb, 2, pwc, 1);
-  if (!ret)
+			     (常量 字符 *) state->__value.__wchb, 2, pwc, 1);
+  如果 (!ret)
     {
       _REENT_ERRNO(r) = EILSEQ;
-      return -1;
+      返回 -1;
     }
   state->__count = 0;
-  return 1;
+  返回 1;
 }
 
-extern "C" int
-__sjis_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__sjis_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	       mbstate_t *state)
 {
-  return __db_mbtowc (r, pwc, s, n, 932, state);
+  返回 __db_mbtowc (r, pwc, s, n, 932, state);
 }
 
-extern "C" int
-__eucjp_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__eucjp_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 		mbstate_t *state)
 {
   /* See comment in __eucjp_wctomb above. */
-  wchar_t dummy;
-  int ret = 0;
+  宽字符 dummy;
+  整数 ret = 0;
 
-  if (s == NULL)
-    return 0;  /* not state-dependent */
+  如果 (s == NULL)
+    返回 0;  /* not state-dependent */
 
-  if (n == 0)
-    return -2;
+  如果 (n == 0)
+    返回 -2;
 
-  if (pwc == NULL)
+  如果 (pwc == NULL)
     pwc = &dummy;
 
-  if (state->__count == 0)
+  如果 (state->__count == 0)
     {
-      if (*(unsigned char *) s < 0x80)
+      如果 (*(无符号 字符 *) s < 0x80)
 	{
-	  *pwc = *(unsigned char *) s;
-	  return *s ? 1 : 0;
+	  *pwc = *(无符号 字符 *) s;
+	  返回 *s ? 1 : 0;
 	}
-      if (*(unsigned char *) s == 0x8f)	/* JIS-X-0212 lead byte? */
+      如果 (*(无符号 字符 *) s == 0x8f)	/* JIS-X-0212 lead byte? */
 	{
 	  /* Yes.  Store sequence in mbstate and handle in the __count != 0
 	     case at the end of the function. */
 	  size_t i;
-	  for (i = 0; i < 3 && i < n; i++)
+	  循环 (i = 0; i < 3 && i < n; i++)
 	    state->__value.__wchb[i] = s[i];
-	  if ((state->__count = i) < 3)	/* Incomplete sequence? */
-	    return -2;
+	  如果 ((state->__count = i) < 3)	/* Incomplete sequence? */
+	    返回 -2;
 	  ret = 3;
-	  goto jis_x_0212;
+	  跳转 jis_x_0212;
 	}
       size_t cnt = MIN (n, 2);
-      if (MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS, s, cnt, pwc, 1))
-	return cnt;
-      if (n == 1)
+      如果 (MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS, s, cnt, pwc, 1))
+	返回 cnt;
+      如果 (n == 1)
 	{
 	  state->__count = 1;
 	  state->__value.__wchb[0] = *s;
-	  return -2;
+	  返回 -2;
 	}
-      else if (MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS, s, 1, pwc, 1))
-	return 1;
+      否则 如果 (MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS, s, 1, pwc, 1))
+	返回 1;
       _REENT_ERRNO(r) = EILSEQ;
-      return -1;
+      返回 -1;
     }
   state->__value.__wchb[state->__count++] = *s;
   ret = 1;
 jis_x_0212:
-  if (state->__value.__wchb[0] == 0x8f)
+  如果 (state->__value.__wchb[0] == 0x8f)
     {
-      if (state->__count == 2)
+      如果 (state->__count == 2)
 	{
-	  if (n == 1)
-	    return -2;
+	  如果 (n == 1)
+	    返回 -2;
 	  state->__value.__wchb[state->__count] = s[1];
 	  ret = 2;
 	}
@@ -776,66 +776,66 @@ jis_x_0212:
       state->__value.__wchb[0] = state->__value.__wchb[1];
       state->__value.__wchb[1] = state->__value.__wchb[2] & 0x7f;
     }
-  if (!MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS,
-			    (const char *) state->__value.__wchb, 2, pwc, 1))
+  如果 (!MultiByteToWideChar (20932, MB_ERR_INVALID_CHARS,
+			    (常量 字符 *) state->__value.__wchb, 2, pwc, 1))
     {
       _REENT_ERRNO(r) = EILSEQ;
-      return -1;
+      返回 -1;
     }
   state->__count = 0;
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-__gbk_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__gbk_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	      mbstate_t *state)
 {
-  return __db_mbtowc (r, pwc, s, n, 936, state);
+  返回 __db_mbtowc (r, pwc, s, n, 936, state);
 }
 
-extern "C" int
-__gb18030_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__gb18030_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 		  mbstate_t *state)
 {
-  wchar_t wres[2], dummy;
-  unsigned char ch;
-  int ret, len, ocount;
+  宽字符 wres[2], dummy;
+  无符号 字符 ch;
+  整数 ret, len, ocount;
   size_t ncopy;
 
-  if (state->__count < 0 || (state->__count > (int) sizeof state->__value.__wchb
+  如果 (state->__count < 0 || (state->__count > (整数) 大小 state->__value.__wchb
 			     && state->__count != 18030))
     {
       errno = EINVAL;
-      return -1;
+      返回 -1;
     }
 
-  if (s == NULL)
+  如果 (s == NULL)
     {
       s = "";
       n = 1;
       pwc = NULL;
     }
 
-  if (state->__count == 18030)
+  如果 (state->__count == 18030)
     {
       /* Return second half of the surrogate pair */
       *pwc = state->__value.__wch;
       state->__count = 0;
-      return 1;
+      返回 1;
     }
 
   ncopy = MIN (MIN (n, MB_CUR_MAX),
-	       sizeof state->__value.__wchb - state->__count);
+	       大小 state->__value.__wchb - state->__count);
   memcpy (state->__value.__wchb + state->__count, s, ncopy);
   ocount = state->__count;
   state->__count += ncopy;
-  s = (char *) state->__value.__wchb;
+  s = (字符 *) state->__value.__wchb;
   n = state->__count;
 
-  if (n == 0) /* Incomplete multibyte sequence */
-    return -2;
+  如果 (n == 0) /* Incomplete multibyte sequence */
+    返回 -2;
 
-  if (!pwc)
+  如果 (!pwc)
     pwc = &dummy;
 
   /* Check if input is a valid GB18030 char (per FreeBSD):
@@ -843,44 +843,44 @@ __gb18030_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
    * Two byte:            [81-fe][40-7e,80-fe]
    * Four byte:           [81-fe][30-39][81-fe][30-39]
    */
-  ch = *(unsigned char *) s;
-  if (ch <= 0x7f)
+  ch = *(无符号 字符 *) s;
+  如果 (ch <= 0x7f)
     {
       *pwc = ch;
       state->__count = 0;
-      return ch ? 1 : 0;
+      返回 ch ? 1 : 0;
     }
-  if (ch >= 0x81 && ch <= 0xfe)
+  如果 (ch >= 0x81 && ch <= 0xfe)
     {
-      if (n < 2)
-	return -2;
-      ch = (unsigned char) s[1];
-      if ((ch >= 0x40 && ch <= 0x7e) || (ch >= 0x80 && ch <= 0xfe))
+      如果 (n < 2)
+	返回 -2;
+      ch = (无符号 字符) s[1];
+      如果 ((ch >= 0x40 && ch <= 0x7e) || (ch >= 0x80 && ch <= 0xfe))
 	len = 2;
-      else if (ch >= 0x30 && ch <= 0x39)
+      否则 如果 (ch >= 0x30 && ch <= 0x39)
 	{
-	  if (n < 3)
-	    return -2;
-	  ch = (unsigned char) s[2];
-	  if (ch < 0x81 || ch > 0xfe)
-	    goto ilseq;
-	  if (n < 4)
-	    return -2;
-	  ch = (unsigned char) s[3];
-	  if (ch < 0x30 || ch > 0x39)
-	    goto ilseq;
+	  如果 (n < 3)
+	    返回 -2;
+	  ch = (无符号 字符) s[2];
+	  如果 (ch < 0x81 || ch > 0xfe)
+	    跳转 ilseq;
+	  如果 (n < 4)
+	    返回 -2;
+	  ch = (无符号 字符) s[3];
+	  如果 (ch < 0x30 || ch > 0x39)
+	    跳转 ilseq;
 	  len = 4;
 	}
-      else
-	goto ilseq;
+      否则
+	跳转 ilseq;
     }
-  else
-    goto ilseq;
+  否则
+    跳转 ilseq;
   ret = MultiByteToWideChar (54936, MB_ERR_INVALID_CHARS, s, len, wres, 2);
-  if (ret)
+  如果 (ret)
     {
       *pwc = wres[0];
-      if (ret == 2)
+      如果 (ret == 2)
 	{
 	  /* Surrogate pair. Store second half for later and return
 	     first half. Return real count - 1, return 1 when the second
@@ -889,27 +889,27 @@ __gb18030_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
 	  state->__value.__wch = wres[1];
 	  --len;
 	}
-      else
+      否则
 	state->__count = 0;
-      return len - ocount;
+      返回 len - ocount;
     }
 ilseq:
   _REENT_ERRNO(r) = EILSEQ;
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-__kr_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__kr_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	     mbstate_t *state)
 {
-  return __db_mbtowc (r, pwc, s, n, 949, state);
+  返回 __db_mbtowc (r, pwc, s, n, 949, state);
 }
 
-extern "C" int
-__big5_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
+外部 "C" 整数
+__big5_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	       mbstate_t *state)
 {
-  return __db_mbtowc (r, pwc, s, n, 950, state);
+  返回 __db_mbtowc (r, pwc, s, n, 950, state);
 }
 
 /* Our own sys_wcstombs/sys_mbstowcs functions differ from the
@@ -948,27 +948,27 @@ __big5_mbtowc (struct _reent *r, wchar_t *pwc, const char *s, size_t n,
        function should be raised.
 */
 size_t
-_sys_wcstombs (char *dst, size_t len, const wchar_t *src, size_t nwc,
-	       bool is_path)
+_sys_wcstombs (字符 *dst, size_t len, 常量 宽字符 *src, size_t nwc,
+	       布尔类型 is_path)
 {
-  char buf[10];
-  char *ptr = dst;
-  wchar_t *pwcs = (wchar_t *) src;
+  字符 buf[10];
+  字符 *ptr = dst;
+  宽字符 *pwcs = (宽字符 *) src;
   size_t n = 0;
   mbstate_t ps;
   save_errno save;
   wctomb_p f_wctomb = __WCTOMB;
 
-  if (f_wctomb == __ascii_wctomb)
+  如果 (f_wctomb == __ascii_wctomb)
     f_wctomb = __utf8_wctomb;
-  memset (&ps, 0, sizeof ps);
-  if (dst == NULL)
+  memset (&ps, 0, 大小 ps);
+  如果 (dst == NULL)
     len = (size_t) -1;
-  while (n < len && nwc-- > 0)
+  当 (n < len && nwc-- > 0)
     {
-      wchar_t pw = *pwcs;
-      int bytes;
-      unsigned char cwc;
+      宽字符 pw = *pwcs;
+      整数 bytes;
+      无符号 字符 cwc;
 
       /* Convert UNICODE private use area.  Reverse functionality for the
 	 ASCII area <= 0x7f (only for path names) is transform_chars above.
@@ -983,65 +983,65 @@ _sys_wcstombs (char *dst, size_t len, const wchar_t *src, size_t nwc,
 	 generate the same wide-char string.  It would also be identical to
 	 the same string converted by wcstombs.  And while the original
 	 multibyte string can't be converted by mbstowcs, this string can. */
-      if (is_path && (pw & 0xff00) == 0xf000
+      如果 (is_path && (pw & 0xff00) == 0xf000
 	  && (((cwc = (pw & 0xff)) <= 0x7f && tfx_rev_chars[cwc] >= 0xf000)
 	      || (cwc >= 0x80 && MB_CUR_MAX > 1)))
 	{
-	  buf[0] = (char) cwc;
+	  buf[0] = (字符) cwc;
 	  bytes = 1;
 	}
-      else
+      否则
 	{
 	  bytes = f_wctomb (_REENT, buf, pw, &ps);
-	  if (bytes == -1 && f_wctomb != __utf8_wctomb)
+	  如果 (bytes == -1 && f_wctomb != __utf8_wctomb)
 	    {
 	      /* Convert chars invalid in the current codepage to a sequence
 		 ASCII CAN; UTF-8 representation of invalid char. */
 	      buf[0] = 0x18; /* ASCII CAN */
 	      bytes = __utf8_wctomb (_REENT, buf + 1, pw, &ps);
-	      if (bytes == -1)
+	      如果 (bytes == -1)
 		{
 		  ++pwcs;
 		  ps.__count = 0;
-		  continue;
+		  继续;
 		}
 	      ++bytes; /* Add the ASCII CAN to the byte count. */
-	      if (ps.__count == -4 && nwc > 0)
+	      如果 (ps.__count == -4 && nwc > 0)
 		{
 		  /* First half of a surrogate pair. */
 		  ++pwcs;
-		  if ((*pwcs & 0xfc00) != 0xdc00) /* Invalid second half. */
+		  如果 ((*pwcs & 0xfc00) != 0xdc00) /* Invalid second half. */
 		    {
 		      ++pwcs;
 		      ps.__count = 0;
-		      continue;
+		      继续;
 		    }
 		  bytes += __utf8_wctomb (_REENT, buf + bytes, *pwcs, &ps);
 		  nwc--;
 		}
 	    }
 	}
-      if (n + bytes <= len)
+      如果 (n + bytes <= len)
 	{
-	  if (dst)
+	  如果 (dst)
 	    {
-	      for (int i = 0; i < bytes; ++i)
+	      循环 (整数 i = 0; i < bytes; ++i)
 		*ptr++ = buf[i];
 	    }
-	  if (*pwcs++ == 0x00)
-	    break;
+	  如果 (*pwcs++ == 0x00)
+	    中断;
 	  n += bytes;
 	}
-      else
-	break;
+      否则
+	中断;
     }
-  if (n && dst && len != (size_t) -1)
+  如果 (n && dst && len != (size_t) -1)
     {
       n = (n < len) ? n : len - 1;
       dst[n] = '\0';
     }
 
-  return n;
+  返回 n;
 }
 
 /* Allocate a buffer big enough for the string, always including the
@@ -1055,25 +1055,25 @@ _sys_wcstombs (char *dst, size_t len, const wchar_t *src, size_t nwc,
    __small_vsprintf) and so when built there plain calloc is the
    only choice.  */
 size_t
-_sys_wcstombs_alloc (char **dst_p, int type, const wchar_t *src, size_t nwc,
-		bool is_path)
+_sys_wcstombs_alloc (字符 **dst_p, 整数 type, 常量 宽字符 *src, size_t nwc,
+		布尔类型 is_path)
 {
   size_t ret;
 
   ret = _sys_wcstombs (NULL, (size_t) -1, src, nwc, is_path);
-  if (ret > 0)
+  如果 (ret > 0)
     {
       size_t dlen = ret + 1;
 
-      if (type == HEAP_NOTHEAP)
-	*dst_p = (char *) calloc (dlen, sizeof (char));
-      else
-	*dst_p = (char *) ccalloc ((cygheap_types) type, dlen, sizeof (char));
-      if (!*dst_p)
-	return 0;
+      如果 (type == HEAP_NOTHEAP)
+	*dst_p = (字符 *) calloc (dlen, 大小 (字符));
+      否则
+	*dst_p = (字符 *) ccalloc ((cygheap_types) type, dlen, 大小 (字符));
+      如果 (!*dst_p)
+	返回 0;
       ret = _sys_wcstombs (*dst_p, dlen, src, nwc, is_path);
     }
-  return ret;
+  返回 ret;
 }
 
 /* _sys_mbstowcs is actually most of the time called as sys_mbstowcs with
@@ -1082,58 +1082,58 @@ _sys_wcstombs_alloc (char **dst_p, int type, const wchar_t *src, size_t nwc,
    charset, which is the charset returned by GetConsoleCP ().  Most of the
    time this is used for box and line drawing characters. */
 size_t
-_sys_mbstowcs (mbtowc_p f_mbtowc, wchar_t *dst, size_t dlen, const char *src,
+_sys_mbstowcs (mbtowc_p f_mbtowc, 宽字符 *dst, size_t dlen, 常量 字符 *src,
 	       size_t nms)
 {
-  wchar_t *ptr = dst;
-  unsigned const char *pmbs = (unsigned const char *) src;
-  unsigned const char *got_high_surrogate = NULL;
+  宽字符 *ptr = dst;
+  无符号 常量 字符 *pmbs = (无符号 常量 字符 *) src;
+  无符号 常量 字符 *got_high_surrogate = NULL;
   size_t count = 0;
   size_t len = dlen;
-  int bytes;
+  整数 bytes;
   mbstate_t ps;
   save_errno save;
 
-  memset (&ps, 0, sizeof ps);
-  if (dst == NULL)
+  memset (&ps, 0, 大小 ps);
+  如果 (dst == NULL)
     len = (size_t)-1;
-  while (len > 0 && nms > 0)
+  当 (len > 0 && nms > 0)
     {
       /* ASCII CAN handling. */
-      if (*pmbs == 0x18)
+      如果 (*pmbs == 0x18)
 	{
 	  /* Sanity check: If this is a lead CAN byte for a following UTF-8
 	     sequence, there must be at least two more bytes left, and the
 	     next byte must be a valid UTF-8 start byte.  If the charset
 	     isn't UTF-8 anyway, try to convert the following bytes as UTF-8
 	     sequence. */
-	  if (nms > 2 && pmbs[1] >= 0xc2 && pmbs[1] <= 0xf4
+	  如果 (nms > 2 && pmbs[1] >= 0xc2 && pmbs[1] <= 0xf4
 	      && f_mbtowc != __utf8_mbtowc)
 	    {
-	      bytes = __utf8_mbtowc (_REENT, ptr, (const char *) pmbs + 1,
+	      bytes = __utf8_mbtowc (_REENT, ptr, (常量 字符 *) pmbs + 1,
 				     nms - 1, &ps);
-	      if (bytes < 0)
+	      如果 (bytes < 0)
 		{
 		  /* Invalid UTF-8 sequence?  Treat the ASCII CAN character as
 		     stand-alone ASCII CAN char. */
 		  bytes = 1;
-		  if (dst)
+		  如果 (dst)
 		    *ptr = 0x18;
-		  memset (&ps, 0, sizeof ps);
+		  memset (&ps, 0, 大小 ps);
 		}
-	      else
+	      否则
 		{
 		  ++bytes; /* Count CAN byte */
-		  if (bytes > 1 && ps.__count == 4)
+		  如果 (bytes > 1 && ps.__count == 4)
 		    {
 		      /* First half of a surrogate. */
-		      wchar_t *ptr2 = dst ? ptr + 1 : NULL;
-		      int bytes2 = __utf8_mbtowc (_REENT, ptr2,
-						  (const char *) pmbs + bytes,
+		      宽字符 *ptr2 = dst ? ptr + 1 : NULL;
+		      整数 bytes2 = __utf8_mbtowc (_REENT, ptr2,
+						  (常量 字符 *) pmbs + bytes,
 						  nms - bytes, &ps);
-		      if (bytes2 < 0)
-			memset (&ps, 0, sizeof ps);
-		      else
+		      如果 (bytes2 < 0)
+			memset (&ps, 0, 大小 ps);
+		      否则
 			{
 			  bytes += bytes2;
 			  ++count;
@@ -1144,14 +1144,14 @@ _sys_mbstowcs (mbtowc_p f_mbtowc, wchar_t *dst, size_t dlen, const char *src,
 		}
 	    }
 	  /* Otherwise it's just a simple ASCII CAN. */
-	  else
+	  否则
 	    {
 	      bytes = 1;
-	      if (dst)
+	      如果 (dst)
 		*ptr = 0x18;
 	    }
 	}
-      else if ((bytes = f_mbtowc (_REENT, ptr, (const char *) pmbs, nms,
+      否则 如果 ((bytes = f_mbtowc (_REENT, ptr, (常量 字符 *) pmbs, nms,
 				  &ps)) < 0)
 	{
 	  /* The technique is based on a discussion here:
@@ -1170,9 +1170,9 @@ _sys_mbstowcs (mbtowc_p f_mbtowc, wchar_t *dst, size_t dlen, const char *src,
 	     have to backtrack to the high surrogate and convert it to a
 	     sequence of bytes in the private use area.  Next, reset the
 	     mbstate and retry to convert starting at the current byte. */
-	  if (got_high_surrogate)
+	  如果 (got_high_surrogate)
 	    {
-	      if (dst)
+	      如果 (dst)
 		{
 		  --ptr;
 		  *ptr++ = L'\xf000' | *got_high_surrogate++;
@@ -1180,35 +1180,35 @@ _sys_mbstowcs (mbtowc_p f_mbtowc, wchar_t *dst, size_t dlen, const char *src,
 		  *ptr++ = L'\xf000' | *got_high_surrogate++;
 		}
 	      --len;
-	      if (len > 0)
+	      如果 (len > 0)
 		{
-		  if (dst)
+		  如果 (dst)
 		    *ptr++ = L'\xf000' | *got_high_surrogate++;
 		  --len;
 		}
 	      count += 2; /* Actually 3, but we already counted one when
 			     generating the high surrogate. */
-	      memset (&ps, 0, sizeof ps);
-	      continue;
+	      memset (&ps, 0, 大小 ps);
+	      继续;
 	    }
 	  /* Never convert ASCII NUL */
-	  if (*pmbs)
+	  如果 (*pmbs)
 	    {
 	      bytes = 1;
-	      if (dst)
+	      如果 (dst)
 		*ptr = L'\xf000' | *pmbs;
 	    }
-	  memset (&ps, 0, sizeof ps);
+	  memset (&ps, 0, 大小 ps);
 	}
 
       got_high_surrogate = NULL;
-      if (bytes > 0)
+      如果 (bytes > 0)
 	{
 	  /* Check if we got the high surrogate from a UTF-8 4 byte sequence.
 	     This is used above to handle an invalid 4 byte sequence cut short
 	     at byte 3. */
 	  /* FIXME: do we need an equivalent check for gb18030? */
-	  if (bytes == 3 && ps.__count == 4 && f_mbtowc == __utf8_mbtowc)
+	  如果 (bytes == 3 && ps.__count == 4 && f_mbtowc == __utf8_mbtowc)
 	    got_high_surrogate = pmbs;
 
 	  pmbs += bytes;
@@ -1217,60 +1217,60 @@ _sys_mbstowcs (mbtowc_p f_mbtowc, wchar_t *dst, size_t dlen, const char *src,
 	  ptr = dst ? ptr + 1 : NULL;
 	  --len;
 	}
-      else
+      否则
 	{
-	  if (bytes == 0)
+	  如果 (bytes == 0)
 	    ++count;
-	  break;
+	  中断;
 	}
     }
 
-  if (count && dst)
+  如果 (count && dst)
     {
       count = (count < dlen) ? count : dlen - 1;
       dst[count] = L'\0';
     }
 
-  return count;
+  返回 count;
 }
 
 /* Same as sys_wcstombs_alloc, just backwards. */
 size_t
-sys_mbstowcs_alloc (wchar_t **dst_p, int type, const char *src, size_t nms)
+sys_mbstowcs_alloc (宽字符 **dst_p, 整数 type, 常量 字符 *src, size_t nms)
 {
   size_t ret;
 
   ret = sys_mbstowcs (NULL, (size_t) -1, src, nms);
-  if (ret > 0)
+  如果 (ret > 0)
     {
       size_t dlen = ret + 1;
 
-      if (type == HEAP_NOTHEAP)
-	*dst_p = (wchar_t *) calloc (dlen, sizeof (wchar_t));
-      else
-	*dst_p = (wchar_t *) ccalloc ((cygheap_types) type, dlen,
-				      sizeof (wchar_t));
-      if (!*dst_p)
-	return 0;
+      如果 (type == HEAP_NOTHEAP)
+	*dst_p = (宽字符 *) calloc (dlen, 大小 (宽字符));
+      否则
+	*dst_p = (宽字符 *) ccalloc ((cygheap_types) type, dlen,
+				      大小 (宽字符));
+      如果 (!*dst_p)
+	返回 0;
       ret = sys_mbstowcs (*dst_p, dlen, src, nms);
     }
-  return ret;
+  返回 ret;
 }
 
 /* Copy string, until c or <nul> is encountered.
    NUL-terminate the destination string (s1).
    Return pointer to terminating byte in dst string.  */
-char *
-strccpy (char *__restrict s1, const char **__restrict s2, char c)
+字符 *
+strccpy (字符 *__restrict s1, 常量 字符 **__restrict s2, 字符 c)
 {
-  while (**s2 && **s2 != c)
+  当 (**s2 && **s2 != c)
     *s1++ = *((*s2)++);
   *s1 = 0;
 
-  return s1;
+  返回 s1;
 }
 
-const unsigned char case_folded_lower[] = {
+常量 无符号 字符 case_folded_lower[] = {
    0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,  14,  15,
   16,  17,  18,  19,  20,  21,  22,  23,  24,  25,  26,  27,  28,  29,  30,  31,
   32, '!', '"', '#', '$', '%', '&',  39, '(', ')', '*', '+', ',', '-', '.', '/',
@@ -1289,7 +1289,7 @@ const unsigned char case_folded_lower[] = {
  240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255
 };
 
-const unsigned char case_folded_upper[] = {
+常量 无符号 字符 case_folded_upper[] = {
    0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,  14,  15,
   16,  17,  18,  19,  20,  21,  22,  23,  24,  25,  26,  27,  28,  29,  30,  31,
   32, '!', '"', '#', '$', '%', '&',  39, '(', ')', '*', '+', ',', '-', '.', '/',
@@ -1308,7 +1308,7 @@ const unsigned char case_folded_upper[] = {
  240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255
 };
 
-const char isalpha_array[] = {
+常量 字符 isalpha_array[] = {
    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
@@ -1327,118 +1327,118 @@ const char isalpha_array[] = {
    0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0
 };
 
-extern "C" int
-cygwin_wcscasecmp (const wchar_t *ws, const wchar_t *wt)
+外部 "C" 整数
+cygwin_wcscasecmp (常量 宽字符 *ws, 常量 宽字符 *wt)
 {
   UNICODE_STRING us, ut;
 
   RtlInitUnicodeString (&us, ws);
   RtlInitUnicodeString (&ut, wt);
-  return RtlCompareUnicodeString (&us, &ut, TRUE);
+  返回 RtlCompareUnicodeString (&us, &ut, TRUE);
 }
 
-extern "C" int
-cygwin_wcsncasecmp (const wchar_t  *ws, const wchar_t *wt, size_t n)
+外部 "C" 整数
+cygwin_wcsncasecmp (常量 宽字符  *ws, 常量 宽字符 *wt, size_t n)
 {
   UNICODE_STRING us, ut;
   size_t ls = 0, lt = 0;
 
-  while (ws[ls] && ls < n)
+  当 (ws[ls] && ls < n)
     ++ls;
-  RtlInitCountedUnicodeString (&us, ws, ls * sizeof (WCHAR));
-  while (wt[lt] && lt < n)
+  RtlInitCountedUnicodeString (&us, ws, ls * 大小 (WCHAR));
+  当 (wt[lt] && lt < n)
     ++lt;
-  RtlInitCountedUnicodeString (&ut, wt, lt * sizeof (WCHAR));
-  return RtlCompareUnicodeString (&us, &ut, TRUE);
+  RtlInitCountedUnicodeString (&ut, wt, lt * 大小 (WCHAR));
+  返回 RtlCompareUnicodeString (&us, &ut, TRUE);
 }
 
-extern "C" int
-cygwin_strcasecmp (const char *cs, const char *ct)
+外部 "C" 整数
+cygwin_strcasecmp (常量 字符 *cs, 常量 字符 *ct)
 {
   UNICODE_STRING us, ut;
   ULONG len, ulen;
 
   len = strlen (cs) + 1;
-  ulen = len * sizeof (WCHAR);
+  ulen = len * 大小 (WCHAR);
   RtlInitEmptyUnicodeString (&us, (PWCHAR) alloca (ulen), ulen);
-  us.Length = sys_mbstowcs (us.Buffer, len, cs) * sizeof (WCHAR);
+  us.Length = sys_mbstowcs (us.Buffer, len, cs) * 大小 (WCHAR);
 
   len = strlen (ct) + 1;
-  ulen = len * sizeof (WCHAR);
+  ulen = len * 大小 (WCHAR);
   RtlInitEmptyUnicodeString (&ut, (PWCHAR) alloca (ulen), ulen);
-  ut.Length = sys_mbstowcs (ut.Buffer, len, ct) * sizeof (WCHAR);
+  ut.Length = sys_mbstowcs (ut.Buffer, len, ct) * 大小 (WCHAR);
 
-  return RtlCompareUnicodeString (&us, &ut, TRUE);
+  返回 RtlCompareUnicodeString (&us, &ut, TRUE);
 }
 
-extern "C" int
-cygwin_strncasecmp (const char *cs, const char *ct, size_t n)
+外部 "C" 整数
+cygwin_strncasecmp (常量 字符 *cs, 常量 字符 *ct, size_t n)
 {
   UNICODE_STRING us, ut;
   ULONG ulen;
   size_t ls = 0, lt = 0;
 
-  while (cs[ls] && ls < n)
+  当 (cs[ls] && ls < n)
     ++ls;
-  ulen = (ls + 1) * sizeof (WCHAR);
+  ulen = (ls + 1) * 大小 (WCHAR);
   RtlInitEmptyUnicodeString (&us, (PWCHAR) alloca (ulen), ulen);
-  us.Length = sys_mbstowcs (us.Buffer, ls + 1, cs, ls) * sizeof (WCHAR);
+  us.Length = sys_mbstowcs (us.Buffer, ls + 1, cs, ls) * 大小 (WCHAR);
 
-  while (ct[lt] && lt < n)
+  当 (ct[lt] && lt < n)
     ++lt;
-  ulen = (lt + 1) * sizeof (WCHAR);
+  ulen = (lt + 1) * 大小 (WCHAR);
   RtlInitEmptyUnicodeString (&ut, (PWCHAR) alloca (ulen), ulen);
-  ut.Length = sys_mbstowcs (ut.Buffer, lt + 1, ct, lt)  * sizeof (WCHAR);
+  ut.Length = sys_mbstowcs (ut.Buffer, lt + 1, ct, lt)  * 大小 (WCHAR);
 
-  return RtlCompareUnicodeString (&us, &ut, TRUE);
+  返回 RtlCompareUnicodeString (&us, &ut, TRUE);
 }
 
-extern "C" char *
-strlwr (char *string)
+外部 "C" 字符 *
+strlwr (字符 *string)
 {
   UNICODE_STRING us;
-  size_t len = (strlen (string) + 1) * sizeof (WCHAR);
+  size_t len = (strlen (string) + 1) * 大小 (WCHAR);
 
   us.MaximumLength = len; us.Buffer = (PWCHAR) alloca (len);
-  us.Length = sys_mbstowcs (us.Buffer, len, string) * sizeof (WCHAR)
-	      - sizeof (WCHAR);
+  us.Length = sys_mbstowcs (us.Buffer, len, string) * 大小 (WCHAR)
+	      - 大小 (WCHAR);
   RtlDowncaseUnicodeString (&us, &us, FALSE);
-  sys_wcstombs (string, len / sizeof (WCHAR), us.Buffer);
-  return string;
+  sys_wcstombs (string, len / 大小 (WCHAR), us.Buffer);
+  返回 string;
 }
 
-extern "C" char *
-strupr (char *string)
+外部 "C" 字符 *
+strupr (字符 *string)
 {
   UNICODE_STRING us;
-  size_t len = (strlen (string) + 1) * sizeof (WCHAR);
+  size_t len = (strlen (string) + 1) * 大小 (WCHAR);
 
   us.MaximumLength = len; us.Buffer = (PWCHAR) alloca (len);
-  us.Length = sys_mbstowcs (us.Buffer, len, string) * sizeof (WCHAR)
-	      - sizeof (WCHAR);
+  us.Length = sys_mbstowcs (us.Buffer, len, string) * 大小 (WCHAR)
+	      - 大小 (WCHAR);
   RtlUpcaseUnicodeString (&us, &us, FALSE);
-  sys_wcstombs (string, len / sizeof (WCHAR), us.Buffer);
-  return string;
+  sys_wcstombs (string, len / 大小 (WCHAR), us.Buffer);
+  返回 string;
 }
 
 /* backslashify: Convert all forward slashes in src path to back slashes
    in dst path.  Add a trailing slash to dst when trailing_slash_p arg
    is set to 1. */
 
-void
-backslashify (const char *src, char *dst, bool trailing_slash_p)
+空
+backslashify (常量 字符 *src, 字符 *dst, 布尔类型 trailing_slash_p)
 {
-  const char *start = src;
+  常量 字符 *start = src;
 
-  while (*src)
+  当 (*src)
     {
-      if (*src == '/')
+      如果 (*src == '/')
 	*dst++ = '\\';
-      else
+      否则
 	*dst++ = *src;
       ++src;
     }
-  if (trailing_slash_p
+  如果 (trailing_slash_p
       && src > start
       && !isdirsep (src[-1]))
     *dst++ = '\\';
@@ -1449,42 +1449,42 @@ backslashify (const char *src, char *dst, bool trailing_slash_p)
    in dst path.  Add a trailing slash to dst when trailing_slash_p arg
    is set to 1. */
 
-void
-slashify (const char *src, char *dst, bool trailing_slash_p)
+空
+slashify (常量 字符 *src, 字符 *dst, 布尔类型 trailing_slash_p)
 {
-  const char *start = src;
+  常量 字符 *start = src;
 
-  while (*src)
+  当 (*src)
     {
-      if (*src == '\\')
+      如果 (*src == '\\')
 	*dst++ = '/';
-      else
+      否则
 	*dst++ = *src;
       ++src;
     }
-  if (trailing_slash_p
+  如果 (trailing_slash_p
       && src > start
       && !isdirsep (src[-1]))
     *dst++ = '/';
   *dst++ = 0;
 }
 
-static WCHAR hex_wchars[] = L"0123456789abcdef";
+静态 WCHAR hex_wchars[] = L"0123456789abcdef";
 
 NTSTATUS
 RtlInt64ToHexUnicodeString (ULONGLONG value, PUNICODE_STRING dest,
 			    BOOLEAN append)
 {
   USHORT len = append ? dest->Length : 0;
-  if (dest->MaximumLength - len < 16 * (int) sizeof (WCHAR))
-    return STATUS_BUFFER_OVERFLOW;
-  wchar_t *end = (PWCHAR) ((PBYTE) dest->Buffer + len);
+  如果 (dest->MaximumLength - len < 16 * (整数) 大小 (WCHAR))
+    返回 STATUS_BUFFER_OVERFLOW;
+  宽字符 *end = (PWCHAR) ((PBYTE) dest->Buffer + len);
   PWCHAR p = end + 16;
-  while (p-- > end)
+  当 (p-- > end)
     {
       *p = hex_wchars[value & 0xf];
       value >>= 4;
     }
-  dest->Length += 16 * sizeof (WCHAR);
-  return STATUS_SUCCESS;
+  dest->Length += 16 * 大小 (WCHAR);
+  返回 STATUS_SUCCESS;
 }

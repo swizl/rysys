@@ -11,74 +11,74 @@ details. */
 #include "ntdll.h"
 #include "shared_info.h"
 
-static DWORD _my_oldfunc;
+静态 DWORD _my_oldfunc;
 
-static char *search_for  = (char *) cygthread::stub;
-unsigned threadfunc_ix[8];
+静态 字符 *search_for  = (字符 *) cygthread::stub;
+无符号 threadfunc_ix[8];
 
-static bool dll_finished_loading;
+静态 布尔类型 dll_finished_loading;
 #define OLDFUNC_OFFSET -1
 
-static void
+静态 空
 threadfunc_fe (VOID *arg)
 {
-  _cygtls::call ((DWORD (*)  (void *, void *)) TlsGetValue (_my_oldfunc), arg);
+  _cygtls::call ((DWORD (*)  (空 *, 空 *)) TlsGetValue (_my_oldfunc), arg);
 }
 
 /* If possible, redirect the thread entry point to a cygwin routine which
    adds tls stuff to the stack. */
-static void
+静态 空
 munge_threadfunc ()
 {
-  int i;
-  char **ebp = (char **) __builtin_frame_address (0);
-  if (!threadfunc_ix[0])
+  整数 i;
+  字符 **ebp = (字符 **) __builtin_frame_address (0);
+  如果 (!threadfunc_ix[0])
     {
-      char **peb;
-      char **top = (char **) NtCurrentTeb()->Tib.StackBase;
-      for (peb = ebp, i = 0; peb < top && i < 7; peb++)
-	if (*peb == search_for)
+      字符 **peb;
+      字符 **top = (字符 **) NtCurrentTeb()->Tib.StackBase;
+      循环 (peb = ebp, i = 0; peb < top && i < 7; peb++)
+	如果 (*peb == search_for)
 	  threadfunc_ix[i++] = peb - ebp;
-      if (0 && !threadfunc_ix[0])
+      如果 (0 && !threadfunc_ix[0])
 	{
 	  try_to_debug ();
-	  return;
+	  返回;
 	}
     }
 
-  if (threadfunc_ix[0])
+  如果 (threadfunc_ix[0])
     {
-      char *threadfunc = NULL;
+      字符 *threadfunc = NULL;
 
       NtQueryInformationThread (NtCurrentThread (),
 				ThreadQuerySetWin32StartAddress,
-				&threadfunc, sizeof threadfunc, NULL);
-      if (!search_for || threadfunc == search_for)
+				&threadfunc, 大小 threadfunc, NULL);
+      如果 (!search_for || threadfunc == search_for)
 	{
 	  search_for = NULL;
-	  for (i = 0; threadfunc_ix[i]; i++)
-	    if (!threadfunc || ebp[threadfunc_ix[i]] == threadfunc)
-	       ebp[threadfunc_ix[i]] = (char *) threadfunc_fe;
+	  循环 (i = 0; threadfunc_ix[i]; i++)
+	    如果 (!threadfunc || ebp[threadfunc_ix[i]] == threadfunc)
+	       ebp[threadfunc_ix[i]] = (字符 *) threadfunc_fe;
 	  TlsSetValue (_my_oldfunc, threadfunc);
 	}
     }
 }
 
-void dll_crt0_0 ();
+空 dll_crt0_0 ();
 
 /* Non-static fake variable so GCC doesn't second-guess if we *really*
    need the alloca'd space in the DLL_PROCESS_ATTACH case below... */
-void *alloca_dummy;
+空 *alloca_dummy;
 
-extern "C" BOOL
-dll_entry (HANDLE h, DWORD reason, void *static_load)
+外部 "C" BOOL
+dll_entry (HANDLE h, DWORD reason, 空 *static_load)
 {
   BOOL test_stack_marker;
 
-  switch (reason)
+  开关 (reason)
     {
-    case DLL_PROCESS_ATTACH:
-      init_console_handler (false);
+    情况 DLL_PROCESS_ATTACH:
+      init_console_handler (假);
 
       cygwin_hmodule = (HMODULE) h;
       dynamically_loaded = (static_load == NULL);
@@ -91,27 +91,27 @@ dll_entry (HANDLE h, DWORD reason, void *static_load)
 	 _REENT->_locale having an arbitrary value. */
       alloca_dummy = alloca (__CYGTLS_PADSIZE__);
       ZeroMemory (alloca_dummy, __CYGTLS_PADSIZE__);
-      memcpy (_REENT, _GLOBAL_REENT, sizeof (struct _reent));
+      memcpy (_REENT, _GLOBAL_REENT, 大小 (结构体 _reent));
 
       dll_crt0_0 ();
       _my_oldfunc = TlsAlloc ();
-      dll_finished_loading = true;
-      break;
-    case DLL_PROCESS_DETACH:
-      if (dynamically_loaded)
+      dll_finished_loading = 真;
+      中断;
+    情况 DLL_PROCESS_DETACH:
+      如果 (dynamically_loaded)
 	shared_destroy ();
-      break;
-    case DLL_THREAD_ATTACH:
-      if (dll_finished_loading)
+      中断;
+    情况 DLL_THREAD_ATTACH:
+      如果 (dll_finished_loading)
 	munge_threadfunc ();
-      break;
-    case DLL_THREAD_DETACH:
-      if (dll_finished_loading
+      中断;
+    情况 DLL_THREAD_DETACH:
+      如果 (dll_finished_loading
 	  && (PVOID) &_my_tls > (PVOID) &test_stack_marker
 	  && _my_tls.isinitialized ())
 	_my_tls.remove (0);
-      break;
+      中断;
     }
 
-  return TRUE;
+  返回 TRUE;
 }

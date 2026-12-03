@@ -35,7 +35,7 @@
 #endif
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)glob.c	8.3 (Berkeley) 10/13/93";
+静态 字符 sccsid[] = "@(#)glob.c	8.3 (Berkeley) 10/13/93";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD: src/lib/libc/gen/glob.c,v 1.28 2010/05/12 17:44:00 gordon Exp $");
@@ -129,7 +129,7 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/glob.c,v 1.28 2010/05/12 17:44:00 gordon Ex
 #define	M_COLL_MASK	0x700000ffU
 #define	M_CHAR		0x00ffffffU
 
-typedef wint_t Char;
+类型定义 wint_t Char;
 
 #else
 
@@ -138,7 +138,7 @@ typedef wint_t Char;
 #define	M_MASK		0xff
 #define	M_CHAR		0x7f
 
-typedef char Char;
+类型定义 字符 Char;
 
 #endif
 
@@ -158,63 +158,63 @@ typedef char Char;
 #define M_COLL_CNT(_c)	(((_c) & ~M_COLL_MASK) >> 8)
 #define	ismeta(c)	(((c)&M_QUOTE) != 0)
 
-static int	 compare(const void *, const void *);
-static int	 g_Ctoc(const Char *, char *, size_t);
-static int	 g_lstat(Char *, struct stat *, glob_t *);
-static DIR	*g_opendir(Char *, glob_t *);
-static const Char *g_strchr(const Char *, wint_t);
+静态 整数	 compare(常量 空 *, 常量 空 *);
+静态 整数	 g_Ctoc(常量 Char *, 字符 *, size_t);
+静态 整数	 g_lstat(Char *, 结构体 stat *, glob_t *);
+静态 DIR	*g_opendir(Char *, glob_t *);
+静态 常量 Char *g_strchr(常量 Char *, wint_t);
 #ifdef notdef
-static Char	*g_strcat(Char *, const Char *);
+静态 Char	*g_strcat(Char *, 常量 Char *);
 #endif
-static int	 g_stat(Char *, struct stat *, glob_t *);
-static int	 glob0(const Char *, glob_t *, size_t *);
-static int	 glob1(Char *, glob_t *, size_t *);
-static int	 glob2(Char *, Char *, Char *, Char *, glob_t *, size_t *);
-static int	 glob3(Char *, Char *, Char *, Char *, Char *, glob_t *, size_t *);
-static int	 globextend(const Char *, glob_t *, size_t *);
-static const Char *
-		 globtilde(const Char *, Char *, size_t, glob_t *);
-static int	 globexp1(const Char *, glob_t *, size_t *);
-static int	 globexp2(const Char *, const Char *, glob_t *, int *, size_t *);
-static int	 match(Char *, Char *, Char *);
+静态 整数	 g_stat(Char *, 结构体 stat *, glob_t *);
+静态 整数	 glob0(常量 Char *, glob_t *, size_t *);
+静态 整数	 glob1(Char *, glob_t *, size_t *);
+静态 整数	 glob2(Char *, Char *, Char *, Char *, glob_t *, size_t *);
+静态 整数	 glob3(Char *, Char *, Char *, Char *, Char *, glob_t *, size_t *);
+静态 整数	 globextend(常量 Char *, glob_t *, size_t *);
+静态 常量 Char *
+		 globtilde(常量 Char *, Char *, size_t, glob_t *);
+静态 整数	 globexp1(常量 Char *, glob_t *, size_t *);
+静态 整数	 globexp2(常量 Char *, 常量 Char *, glob_t *, 整数 *, size_t *);
+静态 整数	 match(Char *, Char *, Char *);
 #ifdef DEBUG
-static void	 qprintf(const char *, Char *);
+静态 空	 qprintf(常量 字符 *, Char *);
 #endif
 
 /* Return value is either EOS, COLON, DOT, EQUALS, or LBRACKET if no class
    expression found. */
-static inline Char
-check_classes_expr(const Char *&cptr, wint_t *classbuf = NULL,
+静态 内联 Char
+check_classes_expr(常量 Char *&cptr, wint_t *classbuf = NULL,
 		   size_t classbufsize = 0)
 {
-	const Char *ctype = NULL;
+	常量 Char *ctype = NULL;
 
-	if (*cptr == LBRACKET &&
+	如果 (*cptr == LBRACKET &&
 	    (cptr[1] == COLON || cptr[1] == DOT || cptr[1] == EQUALS)) {
 		ctype = ++cptr;
-		while (*++cptr != EOS &&
+		当 (*++cptr != EOS &&
 		       (*cptr != *ctype || cptr[1] != RBRACKET))
 			;
-		if (*cptr == EOS)
-			return EOS;
-		if (classbuf) {
-			const Char *class_p = ctype + 1;
+		如果 (*cptr == EOS)
+			返回 EOS;
+		如果 (classbuf) {
+			常量 Char *class_p = ctype + 1;
 			size_t clen = cptr - class_p;
 
-			if (clen < classbufsize)
+			如果 (clen < classbufsize)
 				*wcipncpy (classbuf, class_p, clen) = '\0';
-			else
+			否则
 				ctype = NULL;
 		}
 		cptr++; /* Advance cptr to closing RBRACKET of class expr */
 	}
-	return ctype ? *ctype : LBRACKET;
+	返回 ctype ? *ctype : LBRACKET;
 }
 
-int
-glob(const char *__restrict pattern, int flags, int (*errfunc)(const char *, int), glob_t *__restrict pglob)
+整数
+glob(常量 字符 *__restrict pattern, 整数 flags, 整数 (*errfunc)(常量 字符 *, 整数), glob_t *__restrict pglob)
 {
-	const char *patnext;
+	常量 字符 *patnext;
 	size_t limit;
 	Char *bufnext, *bufend, patbuf[MAXPATHLEN], prot;
 	mbstate_t mbs;
@@ -222,17 +222,17 @@ glob(const char *__restrict pattern, int flags, int (*errfunc)(const char *, int
 	size_t clen;
 
 	patnext = pattern;
-	if (!(flags & GLOB_APPEND)) {
+	如果 (!(flags & GLOB_APPEND)) {
 		pglob->gl_pathc = 0;
 		pglob->gl_pathv = NULL;
-		if (!(flags & GLOB_DOOFFS))
+		如果 (!(flags & GLOB_DOOFFS))
 			pglob->gl_offs = 0;
 	}
-	if (flags & GLOB_LIMIT) {
+	如果 (flags & GLOB_LIMIT) {
 		limit = pglob->gl_matchc;
-		if (limit == 0)
+		如果 (limit == 0)
 			limit = ARG_MAX;
-	} else
+	} 否则
 		limit = 0;
 	pglob->gl_flags = flags & ~GLOB_MAGCHAR;
 	pglob->gl_errfunc = errfunc;
@@ -240,44 +240,44 @@ glob(const char *__restrict pattern, int flags, int (*errfunc)(const char *, int
 
 	bufnext = patbuf;
 	bufend = bufnext + MAXPATHLEN - 1;
-	if (flags & GLOB_NOESCAPE) {
-		memset(&mbs, 0, sizeof(mbs));
-		while (bufend - bufnext >= MB_CUR_MAX) {
+	如果 (flags & GLOB_NOESCAPE) {
+		memset(&mbs, 0, 大小(mbs));
+		当 (bufend - bufnext >= MB_CUR_MAX) {
 			clen = mbrtowi(&wc, patnext, MB_LEN_MAX, &mbs);
-			if (clen == (size_t)-1 || clen == (size_t)-2)
-				return (GLOB_NOMATCH);
-			else if (clen == 0)
-				break;
+			如果 (clen == (size_t)-1 || clen == (size_t)-2)
+				返回 (GLOB_NOMATCH);
+			否则 如果 (clen == 0)
+				中断;
 			*bufnext++ = wc;
 			patnext += clen;
 		}
-	} else {
+	} 否则 {
 		/* Protect the quoted characters. */
-		memset(&mbs, 0, sizeof(mbs));
-		while (bufend - bufnext >= MB_CUR_MAX) {
-			if (*patnext == QUOTE) {
-				if (*++patnext == EOS) {
+		memset(&mbs, 0, 大小(mbs));
+		当 (bufend - bufnext >= MB_CUR_MAX) {
+			如果 (*patnext == QUOTE) {
+				如果 (*++patnext == EOS) {
 					*bufnext++ = QUOTE | M_PROTECT;
-					continue;
+					继续;
 				}
 				prot = M_PROTECT;
-			} else
+			} 否则
 				prot = 0;
 			clen = mbrtowi(&wc, patnext, MB_LEN_MAX, &mbs);
-			if (clen == (size_t)-1 || clen == (size_t)-2)
-				return (GLOB_NOMATCH);
-			else if (clen == 0)
-				break;
+			如果 (clen == (size_t)-1 || clen == (size_t)-2)
+				返回 (GLOB_NOMATCH);
+			否则 如果 (clen == 0)
+				中断;
 			*bufnext++ = wc | prot;
 			patnext += clen;
 		}
 	}
 	*bufnext = EOS;
 
-	if (flags & GLOB_BRACE)
-	    return globexp1(patbuf, pglob, &limit);
-	else
-	    return glob0(patbuf, pglob, &limit);
+	如果 (flags & GLOB_BRACE)
+	    返回 globexp1(patbuf, pglob, &limit);
+	否则
+	    返回 glob0(patbuf, pglob, &limit);
 }
 
 /*
@@ -285,21 +285,21 @@ glob(const char *__restrict pattern, int flags, int (*errfunc)(const char *, int
  * invoke the standard globbing routine to glob the rest of the magic
  * characters
  */
-static int
-globexp1(const Char *pattern, glob_t *pglob, size_t *limit)
+静态 整数
+globexp1(常量 Char *pattern, glob_t *pglob, size_t *limit)
 {
-	const Char* ptr = pattern;
-	int rv;
+	常量 Char* ptr = pattern;
+	整数 rv;
 
 	/* Protect a single {}, for find(1), like csh */
-	if (pattern[0] == LBRACE && pattern[1] == RBRACE && pattern[2] == EOS)
-		return glob0(pattern, pglob, limit);
+	如果 (pattern[0] == LBRACE && pattern[1] == RBRACE && pattern[2] == EOS)
+		返回 glob0(pattern, pglob, limit);
 
-	while ((ptr = g_strchr(ptr, LBRACE)) != NULL)
-		if (!globexp2(ptr, pattern, pglob, &rv, limit))
-			return rv;
+	当 ((ptr = g_strchr(ptr, LBRACE)) != NULL)
+		如果 (!globexp2(ptr, pattern, pglob, &rv, limit))
+			返回 rv;
 
-	return glob0(pattern, pglob, limit);
+	返回 glob0(pattern, pglob, limit);
 }
 
 
@@ -308,29 +308,29 @@ globexp1(const Char *pattern, glob_t *pglob, size_t *limit)
  * If it succeeds then it invokes globexp1 with the new pattern.
  * If it fails then it tries to glob the rest of the pattern and returns.
  */
-static int
-globexp2(const Char *ptr, const Char *pattern, glob_t *pglob, int *rv, size_t *limit)
+静态 整数
+globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size_t *limit)
 {
-	int     i;
+	整数     i;
 	Char   *lm, *ls;
-	const Char *pe, *pm, *pm1, *pl;
+	常量 Char *pe, *pm, *pm1, *pl;
 	Char    patbuf[MAXPATHLEN];
 
 	/* copy part up to the brace */
-	for (lm = patbuf, pm = pattern; pm != ptr; *lm++ = *pm++)
-		continue;
+	循环 (lm = patbuf, pm = pattern; pm != ptr; *lm++ = *pm++)
+		继续;
 	*lm = EOS;
 	ls = lm;
 
 	/* Find the balanced brace */
-	for (i = 0, pe = ++ptr; *pe; pe++)
-		if (*pe == LBRACKET) {
+	循环 (i = 0, pe = ++ptr; *pe; pe++)
+		如果 (*pe == LBRACKET) {
 			/* Ignore everything between [] */
-			for (pm = pe++; *pe != RBRACKET && *pe != EOS; pe++) {
-				if (check_classes_expr (pe) == EOS)
-					break;
+			循环 (pm = pe++; *pe != RBRACKET && *pe != EOS; pe++) {
+				如果 (check_classes_expr (pe) == EOS)
+					中断;
 			}
-			if (*pe == EOS) {
+			如果 (*pe == EOS) {
 				/*
 				 * We could not find a matching RBRACKET.
 				 * Ignore and just look for RBRACE
@@ -338,60 +338,60 @@ globexp2(const Char *ptr, const Char *pattern, glob_t *pglob, int *rv, size_t *l
 				pe = pm;
 			}
 		}
-		else if (*pe == LBRACE)
+		否则 如果 (*pe == LBRACE)
 			i++;
-		else if (*pe == RBRACE) {
-			if (i == 0)
-				break;
+		否则 如果 (*pe == RBRACE) {
+			如果 (i == 0)
+				中断;
 			i--;
 		}
 
 	/* Non matching braces; just glob the pattern */
-	if (i != 0 || *pe == EOS) {
+	如果 (i != 0 || *pe == EOS) {
 		*rv = glob0(patbuf, pglob, limit);
-		return 0;
+		返回 0;
 	}
 
-	for (i = 0, pl = pm = ptr; pm <= pe; pm++)
-		switch (*pm) {
-		case LBRACKET:
+	循环 (i = 0, pl = pm = ptr; pm <= pe; pm++)
+		开关 (*pm) {
+		情况 LBRACKET:
 			/* Ignore everything between [] */
-			for (pm1 = pm++; *pm != RBRACKET && *pm != EOS; pm++) {
-				if (check_classes_expr (pm) == EOS)
-					break;
+			循环 (pm1 = pm++; *pm != RBRACKET && *pm != EOS; pm++) {
+				如果 (check_classes_expr (pm) == EOS)
+					中断;
 			}
-			if (*pm == EOS) {
+			如果 (*pm == EOS) {
 				/*
 				 * We could not find a matching RBRACKET.
 				 * Ignore and just look for RBRACE
 				 */
 				pm = pm1;
 			}
-			break;
+			中断;
 
-		case LBRACE:
+		情况 LBRACE:
 			i++;
-			break;
+			中断;
 
-		case RBRACE:
-			if (i) {
+		情况 RBRACE:
+			如果 (i) {
 			    i--;
-			    break;
+			    中断;
 			}
 			fallthrough;
-		case COMMA:
-			if (i && *pm == COMMA)
-				break;
-			else {
+		情况 COMMA:
+			如果 (i && *pm == COMMA)
+				中断;
+			否则 {
 				/* Append the current string */
-				for (lm = ls; (pl < pm); *lm++ = *pl++)
-					continue;
+				循环 (lm = ls; (pl < pm); *lm++ = *pl++)
+					继续;
 				/*
 				 * Append the rest of the pattern after the
 				 * closing brace
 				 */
-				for (pl = pe + 1; (*lm++ = *pl++) != EOS;)
-					continue;
+				循环 (pl = pe + 1; (*lm++ = *pl++) != EOS;)
+					继续;
 
 				/* Expand the current pattern */
 #ifdef DEBUG
@@ -402,13 +402,13 @@ globexp2(const Char *ptr, const Char *pattern, glob_t *pglob, int *rv, size_t *l
 				/* move after the comma, to the next string */
 				pl = pm + 1;
 			}
-			break;
+			中断;
 
-		default:
-			break;
+		默认:
+			中断;
 		}
 	*rv = 0;
-	return 0;
+	返回 0;
 }
 
 
@@ -416,63 +416,63 @@ globexp2(const Char *ptr, const Char *pattern, glob_t *pglob, int *rv, size_t *l
 /*
  * expand tilde from the passwd file.
  */
-static const Char *
-globtilde(const Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
+静态 常量 Char *
+globtilde(常量 Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
 {
-	struct passwd *pwd;
-	char *h;
-	const Char *p;
+	结构体 passwd *pwd;
+	字符 *h;
+	常量 Char *p;
 	Char *b, *eb;
 
-	if (*pattern != TILDE || !(pglob->gl_flags & GLOB_TILDE))
-		return pattern;
+	如果 (*pattern != TILDE || !(pglob->gl_flags & GLOB_TILDE))
+		返回 pattern;
 
 	/*
 	 * Copy up to the end of the string or /
 	 */
 	eb = &patbuf[patbuf_len - 1];
-	for (p = pattern + 1, h = (char *) patbuf;
-	    h < (char *)eb && *p && *p != SLASH; *h++ = *p++)
-		continue;
+	循环 (p = pattern + 1, h = (字符 *) patbuf;
+	    h < (字符 *)eb && *p && *p != SLASH; *h++ = *p++)
+		继续;
 
 	*h = EOS;
 
-	if (((char *) patbuf)[0] == EOS) {
+	如果 (((字符 *) patbuf)[0] == EOS) {
 		/*
 		 * handle a plain ~ or ~/ by expanding $HOME first (iff
 		 * we're not running setuid or setgid) and then trying
 		 * the password file
 		 */
-		if (issetugid() != 0 ||
+		如果 (issetugid() != 0 ||
 		    (h = getenv("HOME")) == NULL) {
-			if (((h = getlogin()) != NULL &&
+			如果 (((h = getlogin()) != NULL &&
 			     (pwd = getpwnam(h)) != NULL) ||
 			    (pwd = getpwuid(getuid())) != NULL)
 				h = pwd->pw_dir;
-			else
-				return pattern;
+			否则
+				返回 pattern;
 		}
 	}
-	else {
+	否则 {
 		/*
 		 * Expand a ~user
 		 */
-		if ((pwd = getpwnam((char*) patbuf)) == NULL)
-			return pattern;
-		else
+		如果 ((pwd = getpwnam((字符*) patbuf)) == NULL)
+			返回 pattern;
+		否则
 			h = pwd->pw_dir;
 	}
 
 	/* Copy the home directory */
-	for (b = patbuf; b < eb && *h; *b++ = *h++)
-		continue;
+	循环 (b = patbuf; b < eb && *h; *b++ = *h++)
+		继续;
 
 	/* Append the rest of the pattern */
-	while (b < eb && (*b++ = *p++) != EOS)
-		continue;
+	当 (b < eb && (*b++ = *p++) != EOS)
+		继续;
 	*b = EOS;
 
-	return patbuf;
+	返回 patbuf;
 }
 
 /*
@@ -481,11 +481,11 @@ globtilde(const Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
  * sorts the list (unless unsorted operation is requested).  Returns 0
  * if things went well, nonzero if errors occurred.
  */
-static int
-glob0(const Char *pattern, glob_t *pglob, size_t *limit)
+静态 整数
+glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 {
-	const Char *qpatnext, *qpatrbsrch;
-	int err;
+	常量 Char *qpatnext, *qpatrbsrch;
+	整数 err;
 	size_t oldpathc;
 	Char *bufnext, c, patbuf[MAXPATHLEN];
 
@@ -494,102 +494,102 @@ glob0(const Char *pattern, glob_t *pglob, size_t *limit)
 	bufnext = patbuf;
 
 	/* We don't need to check for buffer overflow any more. */
-	while ((c = *qpatnext++) != EOS) {
-		switch (c) {
-		case LBRACKET:
+	当 ((c = *qpatnext++) != EOS) {
+		开关 (c) {
+		情况 LBRACKET:
 			c = *qpatnext;
-			if (c == NOT)
+			如果 (c == NOT)
 				++qpatnext;
-			for (qpatrbsrch = qpatnext;
+			循环 (qpatrbsrch = qpatnext;
 			     *qpatrbsrch != RBRACKET && *qpatrbsrch != EOS;
 			     ++qpatrbsrch) {
-				if (check_classes_expr (qpatrbsrch) == EOS)
-					break;
+				如果 (check_classes_expr (qpatrbsrch) == EOS)
+					中断;
 			}
-			if (*qpatrbsrch == EOS) {
+			如果 (*qpatrbsrch == EOS) {
 				*bufnext++ = LBRACKET;
-				if (c == NOT)
+				如果 (c == NOT)
 					--qpatnext;
-				break;
+				中断;
 			}
 			*bufnext++ = M_SET;
-			if (c == NOT)
+			如果 (c == NOT)
 				*bufnext++ = M_NOT;
 			c = *qpatnext++;
-			do {
+			做 {
 				wint_t wclass[64];
 				Char ctype;
 
 				ctype = check_classes_expr(--qpatnext, wclass,
 							   64);
 				++qpatnext;
-				if (ctype == COLON) {
+				如果 (ctype == COLON) {
 					wctype_t type;
-					char cclass[64];
+					字符 cclass[64];
 
 					/* No worries, char classes are
 					   ASCII-only anyway */
 					wcitoascii (cclass, wclass);
-					if ((type = wctype (cclass))) {
+					如果 ((type = wctype (cclass))) {
 					    *bufnext++ = M_NAMED;
 					    *bufnext++ = CHAR (type);
 					}
-					continue;
+					继续;
 				}
-				if (ctype == EQUALS) {
-					if (wclass[0] && !wclass[1]) {
+				如果 (ctype == EQUALS) {
+					如果 (wclass[0] && !wclass[1]) {
 					    *bufnext++ = M_EQUIV;
 					    *bufnext++ = CHAR (wclass[0]);
 					}
-					continue;
+					继续;
 				}
-				if (ctype == DOT &&
+				如果 (ctype == DOT &&
 				    is_unicode_coll_elem (wclass)) {
 					*bufnext++ =
 					    M_COLL (wcilen (wclass));
 					wint_t *wcp = wclass;
-					while ((*bufnext++ = *wcp++))
+					当 ((*bufnext++ = *wcp++))
 					    ;
 					--bufnext; /* drop NUL */
-				} else
+				} 否则
 					*bufnext++ = CHAR(c);
-				if (*qpatnext == RANGE &&
+				如果 (*qpatnext == RANGE &&
 				    (c = qpatnext[1]) != RBRACKET) {
 					*bufnext++ = M_RNG;
 
 					ctype = check_classes_expr(++qpatnext,
 								   wclass, 64);
-					if (ctype == DOT &&
+					如果 (ctype == DOT &&
 					    is_unicode_coll_elem (wclass)) {
 						*bufnext++ =
 						    M_COLL (wcilen (wclass));
 						wint_t *wcp = wclass;
-						while ((*bufnext++ = *wcp++))
+						当 ((*bufnext++ = *wcp++))
 						    ;
 						--bufnext; /* drop NUL */
-					} else
+					} 否则
 						*bufnext++ = CHAR(c);
 					++qpatnext;
 				}
-			} while ((c = *qpatnext++) != RBRACKET);
+			} 当 ((c = *qpatnext++) != RBRACKET);
 			pglob->gl_flags |= GLOB_MAGCHAR;
 			*bufnext++ = M_END;
-			break;
-		case QUESTION:
+			中断;
+		情况 QUESTION:
 			pglob->gl_flags |= GLOB_MAGCHAR;
 			*bufnext++ = M_ONE;
-			break;
-		case STAR:
+			中断;
+		情况 STAR:
 			pglob->gl_flags |= GLOB_MAGCHAR;
 			/* collapse adjacent stars to one,
 			 * to avoid exponential behavior
 			 */
-			if (bufnext == patbuf || bufnext[-1] != M_ALL)
+			如果 (bufnext == patbuf || bufnext[-1] != M_ALL)
 			    *bufnext++ = M_ALL;
-			break;
-		default:
+			中断;
+		默认:
 			*bufnext++ = CHAR(c);
-			break;
+			中断;
 		}
 	}
 	*bufnext = EOS;
@@ -597,8 +597,8 @@ glob0(const Char *pattern, glob_t *pglob, size_t *limit)
 	qprintf("glob0:", patbuf);
 #endif
 
-	if ((err = glob1(patbuf, pglob, limit)) != 0)
-		return(err);
+	如果 ((err = glob1(patbuf, pglob, limit)) != 0)
+		返回(err);
 
 	/*
 	 * If there was no match we are going to append the pattern
@@ -606,35 +606,35 @@ glob0(const Char *pattern, glob_t *pglob, size_t *limit)
 	 * and the pattern did not contain any magic characters
 	 * GLOB_NOMAGIC is there just for compatibility with csh.
 	 */
-	if (pglob->gl_pathc == oldpathc) {
-		if (((pglob->gl_flags & GLOB_NOCHECK) ||
+	如果 (pglob->gl_pathc == oldpathc) {
+		如果 (((pglob->gl_flags & GLOB_NOCHECK) ||
 		    ((pglob->gl_flags & GLOB_NOMAGIC) &&
 			!(pglob->gl_flags & GLOB_MAGCHAR))))
-			return(globextend(pattern, pglob, limit));
-		else
-			return(GLOB_NOMATCH);
+			返回(globextend(pattern, pglob, limit));
+		否则
+			返回(GLOB_NOMATCH);
 	}
-	if (!(pglob->gl_flags & GLOB_NOSORT))
+	如果 (!(pglob->gl_flags & GLOB_NOSORT))
 		qsort(pglob->gl_pathv + pglob->gl_offs + oldpathc,
-		    pglob->gl_pathc - oldpathc, sizeof(char *), compare);
-	return(0);
+		    pglob->gl_pathc - oldpathc, 大小(字符 *), compare);
+	返回(0);
 }
 
-static int
-compare(const void *p, const void *q)
+静态 整数
+compare(常量 空 *p, 常量 空 *q)
 {
-	return(strcoll(*(char **)p, *(char **)q));
+	返回(strcoll(*(字符 **)p, *(字符 **)q));
 }
 
-static int
+静态 整数
 glob1(Char *pattern, glob_t *pglob, size_t *limit)
 {
 	Char pathbuf[MAXPATHLEN];
 
 	/* A null pathname is invalid -- POSIX 1003.1 sect. 2.4. */
-	if (*pattern == EOS)
-		return(0);
-	return(glob2(pathbuf, pathbuf, pathbuf + MAXPATHLEN - 1,
+	如果 (*pattern == EOS)
+		返回(0);
+	返回(glob2(pathbuf, pathbuf, pathbuf + MAXPATHLEN - 1,
 	    pattern, pglob, limit));
 }
 
@@ -643,73 +643,73 @@ glob1(Char *pattern, glob_t *pglob, size_t *limit)
  * of recursion for each segment in the pattern that contains one or more
  * meta characters.
  */
-static int
+静态 整数
 glob2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
       glob_t *pglob, size_t *limit)
 {
-	struct stat sb;
+	结构体 stat sb;
 	Char *p, *q;
-	int anymeta;
+	整数 anymeta;
 
 	/*
 	 * Loop over pattern segments until end of pattern or until
 	 * segment with meta character found.
 	 */
-	for (anymeta = 0;;) {
-		if (*pattern == EOS) {		/* End of pattern? */
+	循环 (anymeta = 0;;) {
+		如果 (*pattern == EOS) {		/* End of pattern? */
 			*pathend = EOS;
-			if (g_lstat(pathbuf, &sb, pglob))
-				return(0);
+			如果 (g_lstat(pathbuf, &sb, pglob))
+				返回(0);
 
-			if (((pglob->gl_flags & GLOB_MARK) &&
+			如果 (((pglob->gl_flags & GLOB_MARK) &&
 			    pathend[-1] != SEP) && (S_ISDIR(sb.st_mode)
 			    || (S_ISLNK(sb.st_mode) &&
 			    (g_stat(pathbuf, &sb, pglob) == 0) &&
 			    S_ISDIR(sb.st_mode)))) {
-				if (pathend + 1 > pathend_last)
-					return (GLOB_ABORTED);
+				如果 (pathend + 1 > pathend_last)
+					返回 (GLOB_ABORTED);
 				*pathend++ = SEP;
 				*pathend = EOS;
 			}
 			++pglob->gl_matchc;
-			return(globextend(pathbuf, pglob, limit));
+			返回(globextend(pathbuf, pglob, limit));
 		}
 
 		/* Find end of next segment, copy tentatively to pathend. */
 		q = pathend;
 		p = pattern;
-		while (*p != EOS && *p != SEP) {
-			if (ismeta(*p))
+		当 (*p != EOS && *p != SEP) {
+			如果 (ismeta(*p))
 				anymeta = 1;
-			if (q + 1 > pathend_last)
-				return (GLOB_ABORTED);
+			如果 (q + 1 > pathend_last)
+				返回 (GLOB_ABORTED);
 			*q++ = *p++;
 		}
 
-		if (!anymeta) {		/* No expansion, do next segment. */
+		如果 (!anymeta) {		/* No expansion, do next segment. */
 			pathend = q;
 			pattern = p;
-			while (*pattern == SEP) {
-				if (pathend + 1 > pathend_last)
-					return (GLOB_ABORTED);
+			当 (*pattern == SEP) {
+				如果 (pathend + 1 > pathend_last)
+					返回 (GLOB_ABORTED);
 				*pathend++ = *pattern++;
 			}
-		} else			/* Need expansion, recurse. */
-			return(glob3(pathbuf, pathend, pathend_last, pattern, p,
+		} 否则			/* Need expansion, recurse. */
+			返回(glob3(pathbuf, pathend, pathend_last, pattern, p,
 			    pglob, limit));
 	}
 	/* NOTREACHED */
 }
 
-static int
+静态 整数
 glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
       Char *pattern, Char *restpattern,
       glob_t *pglob, size_t *limit)
 {
-	struct dirent *dp;
+	结构体 dirent *dp;
 	DIR *dirp;
-	int err;
-	char buf[MAXPATHLEN];
+	整数 err;
+	字符 buf[MAXPATHLEN];
 
 	/*
 	 * The readdirfunc declaration can't be prototyped, because it is
@@ -719,71 +719,71 @@ glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
 	 * CYGWIN: Needs prototype and subsequently wild casting to avoid
 	 * compiler error.
 	 */
-	struct dirent *(*readdirfunc)(void *);
+	结构体 dirent *(*readdirfunc)(空 *);
 
-	if (pathend > pathend_last)
-		return (GLOB_ABORTED);
+	如果 (pathend > pathend_last)
+		返回 (GLOB_ABORTED);
 	*pathend = EOS;
 	errno = 0;
 
-	if ((dirp = g_opendir(pathbuf, pglob)) == NULL) {
+	如果 ((dirp = g_opendir(pathbuf, pglob)) == NULL) {
 		/* TODO: don't call for ENOENT or ENOTDIR? */
-		if (pglob->gl_errfunc) {
-			if (g_Ctoc(pathbuf, buf, sizeof(buf)))
-				return (GLOB_ABORTED);
-			if (pglob->gl_errfunc(buf, errno) ||
+		如果 (pglob->gl_errfunc) {
+			如果 (g_Ctoc(pathbuf, buf, 大小(buf)))
+				返回 (GLOB_ABORTED);
+			如果 (pglob->gl_errfunc(buf, errno) ||
 			    pglob->gl_flags & GLOB_ERR)
-				return (GLOB_ABORTED);
+				返回 (GLOB_ABORTED);
 		}
-		return(0);
+		返回(0);
 	}
 
 	err = 0;
 
 	/* Search directory for matching names. */
-	if (pglob->gl_flags & GLOB_ALTDIRFUNC)
+	如果 (pglob->gl_flags & GLOB_ALTDIRFUNC)
 		readdirfunc = pglob->gl_readdir;
-	else
-		readdirfunc = (dirent*(*)(void*)) readdir;
-	while ((dp = (*readdirfunc)(dirp))) {
-		char *sc;
+	否则
+		readdirfunc = (dirent*(*)(空*)) readdir;
+	当 ((dp = (*readdirfunc)(dirp))) {
+		字符 *sc;
 		Char *dc;
 		wint_t wc;
 		size_t clen;
 		mbstate_t mbs;
 
 		/* Initial DOT must be matched literally. */
-		if (dp->d_name[0] == DOT && *pattern != DOT)
-			continue;
-		memset(&mbs, 0, sizeof(mbs));
+		如果 (dp->d_name[0] == DOT && *pattern != DOT)
+			继续;
+		memset(&mbs, 0, 大小(mbs));
 		dc = pathend;
 		sc = dp->d_name;
-		while (dc < pathend_last) {
+		当 (dc < pathend_last) {
 			clen = mbrtowi(&wc, sc, MB_LEN_MAX, &mbs);
-			if (clen == (size_t)-1 || clen == (size_t)-2) {
+			如果 (clen == (size_t)-1 || clen == (size_t)-2) {
 				wc = *sc;
 				clen = 1;
-				memset(&mbs, 0, sizeof(mbs));
+				memset(&mbs, 0, 大小(mbs));
 			}
-			if ((*dc++ = wc) == EOS)
-				break;
+			如果 ((*dc++ = wc) == EOS)
+				中断;
 			sc += clen;
 		}
-		if (!match(pathend, pattern, restpattern)) {
+		如果 (!match(pathend, pattern, restpattern)) {
 			*pathend = EOS;
-			continue;
+			继续;
 		}
 		err = glob2(pathbuf, --dc, pathend_last, restpattern,
 		    pglob, limit);
-		if (err)
-			break;
+		如果 (err)
+			中断;
 	}
 
-	if (pglob->gl_flags & GLOB_ALTDIRFUNC)
+	如果 (pglob->gl_flags & GLOB_ALTDIRFUNC)
 		(*pglob->gl_closedir)(dirp);
-	else
+	否则
 		closedir(dirp);
-	return(err);
+	返回(err);
 }
 
 
@@ -801,112 +801,112 @@ glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
  *	Either gl_pathc is zero and gl_pathv is NULL; or gl_pathc > 0 and
  *	gl_pathv points to (gl_offs + gl_pathc + 1) items.
  */
-static int
-globextend(const Char *path, glob_t *pglob, size_t *limit)
+静态 整数
+globextend(常量 Char *path, glob_t *pglob, size_t *limit)
 {
-	char **pathv;
+	字符 **pathv;
 	size_t i, newsize, len;
-	char *copy;
-	const Char *p;
+	字符 *copy;
+	常量 Char *p;
 
-	if (*limit && pglob->gl_pathc > *limit) {
+	如果 (*limit && pglob->gl_pathc > *limit) {
 		errno = 0;
-		return (GLOB_NOSPACE);
+		返回 (GLOB_NOSPACE);
 	}
 
-	newsize = sizeof(*pathv) * (2 + pglob->gl_pathc + pglob->gl_offs);
+	newsize = 大小(*pathv) * (2 + pglob->gl_pathc + pglob->gl_offs);
 	pathv = pglob->gl_pathv ?
-		    (char **) realloc((char *)pglob->gl_pathv, newsize) :
-		    (char **) malloc(newsize);
-	if (pathv == NULL) {
-		if (pglob->gl_pathv) {
+		    (字符 **) realloc((字符 *)pglob->gl_pathv, newsize) :
+		    (字符 **) malloc(newsize);
+	如果 (pathv == NULL) {
+		如果 (pglob->gl_pathv) {
 			free(pglob->gl_pathv);
 			pglob->gl_pathv = NULL;
 		}
-		return(GLOB_NOSPACE);
+		返回(GLOB_NOSPACE);
 	}
 
-	if (pglob->gl_pathv == NULL && pglob->gl_offs > 0) {
+	如果 (pglob->gl_pathv == NULL && pglob->gl_offs > 0) {
 		/* first time around -- clear initial gl_offs items */
 		pathv += pglob->gl_offs;
-		for (i = pglob->gl_offs + 1; --i > 0; )
+		循环 (i = pglob->gl_offs + 1; --i > 0; )
 			*--pathv = NULL;
 	}
 	pglob->gl_pathv = pathv;
 
-	for (p = path; *p++;)
-		continue;
+	循环 (p = path; *p++;)
+		继续;
 	len = MB_CUR_MAX * (size_t)(p - path);	/* XXX overallocation */
-	if ((copy = (char *) malloc(len)) != NULL) {
-		if (g_Ctoc(path, copy, len)) {
+	如果 ((copy = (字符 *) malloc(len)) != NULL) {
+		如果 (g_Ctoc(path, copy, len)) {
 			free(copy);
-			return (GLOB_NOSPACE);
+			返回 (GLOB_NOSPACE);
 		}
 		pathv[pglob->gl_offs + pglob->gl_pathc++] = copy;
 	}
 	pathv[pglob->gl_offs + pglob->gl_pathc] = NULL;
-	return(copy == NULL ? GLOB_NOSPACE : 0);
+	返回(copy == NULL ? GLOB_NOSPACE : 0);
 }
 
 /*
  * pattern matching function for filenames.  Each occurrence of the *
  * pattern causes a recursion level.
  */
-static int
+静态 整数
 match(Char *name, Char *pat, Char *patend)
 {
-	int ok, negate_range;
+	整数 ok, negate_range;
 	Char *c, *k;
 	size_t k_len;
 
-	while (pat < patend) {
+	当 (pat < patend) {
 		c = pat++;
-		switch (*c & M_MASK) {
-		case M_ALL:
-			if (pat == patend)
-				return(1);
-			do
-			    if (match(name, pat, patend))
-				    return(1);
-			while (*name++ != EOS);
-			return(0);
-		case M_ONE:
-			if (*name++ == EOS)
-				return(0);
-			break;
-		case M_SET:
+		开关 (*c & M_MASK) {
+		情况 M_ALL:
+			如果 (pat == patend)
+				返回(1);
+			做
+			    如果 (match(name, pat, patend))
+				    返回(1);
+			当 (*name++ != EOS);
+			返回(0);
+		情况 M_ONE:
+			如果 (*name++ == EOS)
+				返回(0);
+			中断;
+		情况 M_SET:
 			ok = 0;
-			if (*(k = name) == EOS)
-				return(0);
+			如果 (*(k = name) == EOS)
+				返回(0);
 			k_len = next_unicode_char (k);
 			name += k_len;
-			if ((negate_range = ((*pat & M_MASK) == M_NOT)) != EOS)
+			如果 ((negate_range = ((*pat & M_MASK) == M_NOT)) != EOS)
 				++pat;
-			while ((*(c = pat++) & M_MASK) != M_END) {
+			当 ((*(c = pat++) & M_MASK) != M_END) {
 				size_t len1 = 1, len2 = 1;
 
-				if ((*c & M_MASK) == M_NAMED) {
-					if (iswctype (*k, *pat++))
+				如果 ((*c & M_MASK) == M_NAMED) {
+					如果 (iswctype (*k, *pat++))
 						ok = 1;
-					continue;
+					继续;
 				}
-				if ((*c & M_MASK) == M_EQUIV) {
-					if (is_unicode_equiv (*k, *pat++))
+				如果 ((*c & M_MASK) == M_EQUIV) {
+					如果 (is_unicode_equiv (*k, *pat++))
 						ok = 1;
-					continue;
+					继续;
 				}
-				if (M_COLL_P(*c)) {
+				如果 (M_COLL_P(*c)) {
 					len1 = M_COLL_CNT(*c);
 					++c;
 					pat += len1;
 				}
-				if ((*pat & M_MASK) == M_RNG) {
-					if (M_COLL_P(pat[1]))
+				如果 ((*pat & M_MASK) == M_RNG) {
+					如果 (M_COLL_P(pat[1]))
 						len2 = M_COLL_CNT(*++pat);
 #ifdef __日月__
-					if ((!__get_current_collate_locale ()->win_locale[0]) ?
+					如果 ((!__get_current_collate_locale ()->win_locale[0]) ?
 #else
-					if (__collate_load_error ?
+					如果 (__collate_load_error ?
 #endif
 					    *c <= *k && *k <= pat[1] :
 					       __wscollate_range_cmp(c, k, len1, k_len) <= 0
@@ -914,133 +914,133 @@ match(Char *name, Char *pat, Char *patend)
 					   )
 						ok = 1;
 					pat += len2 + 1;
-				} else if (len1 == k_len &&
+				} 否则 如果 (len1 == k_len &&
 					   wcincmp (c, k, len1) == 0)
 					ok = 1;
 			}
-			if (ok == negate_range)
-				return(0);
-			break;
-		default:
-			if (Cchar(*name++) != Cchar(*c))
-				return(0);
-			break;
+			如果 (ok == negate_range)
+				返回(0);
+			中断;
+		默认:
+			如果 (Cchar(*name++) != Cchar(*c))
+				返回(0);
+			中断;
 		}
 	}
-	return(*name == EOS);
+	返回(*name == EOS);
 }
 
 /* Free allocated data belonging to a glob_t structure. */
-void
+空
 globfree(glob_t *pglob)
 {
 	size_t i;
-	char **pp;
+	字符 **pp;
 
-	if (pglob->gl_pathv != NULL) {
+	如果 (pglob->gl_pathv != NULL) {
 		pp = pglob->gl_pathv + pglob->gl_offs;
-		for (i = pglob->gl_pathc; i--; ++pp)
-			if (*pp)
+		循环 (i = pglob->gl_pathc; i--; ++pp)
+			如果 (*pp)
 				free(*pp);
 		free(pglob->gl_pathv);
 		pglob->gl_pathv = NULL;
 	}
 }
 
-static DIR *
+静态 DIR *
 g_opendir(Char *str, glob_t *pglob)
 {
-	char buf[MAXPATHLEN];
+	字符 buf[MAXPATHLEN];
 
-	if (!*str)
+	如果 (!*str)
 		strcpy(buf, ".");
-	else {
-		if (g_Ctoc(str, buf, sizeof(buf)))
-			return (NULL);
+	否则 {
+		如果 (g_Ctoc(str, buf, 大小(buf)))
+			返回 (NULL);
 	}
 
-	if (pglob->gl_flags & GLOB_ALTDIRFUNC)
-		return (DIR *) ((*pglob->gl_opendir)((const char *) buf));
+	如果 (pglob->gl_flags & GLOB_ALTDIRFUNC)
+		返回 (DIR *) ((*pglob->gl_opendir)((常量 字符 *) buf));
 
-	return(opendir(buf));
+	返回(opendir(buf));
 }
 
 #define CYGWIN_gl_stat(sfptr) ((*pglob->sfptr) (buf, sb))
 
-static int
-g_lstat(Char *fn, struct stat *sb, glob_t *pglob)
+静态 整数
+g_lstat(Char *fn, 结构体 stat *sb, glob_t *pglob)
 {
-	char buf[MAXPATHLEN];
+	字符 buf[MAXPATHLEN];
 
-	if (g_Ctoc(fn, buf, sizeof(buf))) {
+	如果 (g_Ctoc(fn, buf, 大小(buf))) {
 		errno = ENAMETOOLONG;
-		return (-1);
+		返回 (-1);
 	}
-	if (pglob->gl_flags & GLOB_ALTDIRFUNC)
-		return CYGWIN_gl_stat (gl_lstat);
-	return(lstat(buf, sb));
+	如果 (pglob->gl_flags & GLOB_ALTDIRFUNC)
+		返回 CYGWIN_gl_stat (gl_lstat);
+	返回(lstat(buf, sb));
 }
 
-static int
-g_stat(Char *fn, struct stat *sb, glob_t *pglob)
+静态 整数
+g_stat(Char *fn, 结构体 stat *sb, glob_t *pglob)
 {
-	char buf[MAXPATHLEN];
+	字符 buf[MAXPATHLEN];
 
-	if (g_Ctoc(fn, buf, sizeof(buf))) {
+	如果 (g_Ctoc(fn, buf, 大小(buf))) {
 		errno = ENAMETOOLONG;
-		return (-1);
+		返回 (-1);
 	}
-	if (pglob->gl_flags & GLOB_ALTDIRFUNC)
-		return CYGWIN_gl_stat (gl_stat);
-	return(stat(buf, sb));
+	如果 (pglob->gl_flags & GLOB_ALTDIRFUNC)
+		返回 CYGWIN_gl_stat (gl_stat);
+	返回(stat(buf, sb));
 }
 
-static const Char *
-g_strchr(const Char *str, wint_t ch)
+静态 常量 Char *
+g_strchr(常量 Char *str, wint_t ch)
 {
 
-	do {
-		if (*str == ch)
-			return (str);
-	} while (*str++);
-	return (NULL);
+	做 {
+		如果 (*str == ch)
+			返回 (str);
+	} 当 (*str++);
+	返回 (NULL);
 }
 
-static int
-g_Ctoc(const Char *str, char *buf, size_t len)
+静态 整数
+g_Ctoc(常量 Char *str, 字符 *buf, size_t len)
 {
 	mbstate_t mbs;
 	size_t clen;
 
-	memset(&mbs, 0, sizeof(mbs));
-	while (len >= (size_t) MB_CUR_MAX) {
+	memset(&mbs, 0, 大小(mbs));
+	当 (len >= (size_t) MB_CUR_MAX) {
 		clen = wirtomb(buf, CHAR (*str), &mbs);
-		if (clen == (size_t)-1)
-			return (1);
-		if (*str == L'\0')
-			return (0);
+		如果 (clen == (size_t)-1)
+			返回 (1);
+		如果 (*str == L'\0')
+			返回 (0);
 		str++;
 		buf += clen;
 		len -= clen;
 	}
-	return (1);
+	返回 (1);
 }
 
 #ifdef DEBUG
-static void
-qprintf(const char *str, Char *s)
+静态 空
+qprintf(常量 字符 *str, Char *s)
 {
 	Char *p;
 
-	(void)printf("%s:\n", str);
-	for (p = s; *p; p++)
-		(void)printf("%c", CHAR(*p));
-	(void)printf("\n");
-	for (p = s; *p; p++)
-		(void)printf("%c", *p & M_PROTECT ? '"' : ' ');
-	(void)printf("\n");
-	for (p = s; *p; p++)
-		(void)printf("%c", ismeta(*p) ? '_' : ' ');
-	(void)printf("\n");
+	(空)printf("%s:\n", str);
+	循环 (p = s; *p; p++)
+		(空)printf("%c", CHAR(*p));
+	(空)printf("\n");
+	循环 (p = s; *p; p++)
+		(空)printf("%c", *p & M_PROTECT ? '"' : ' ');
+	(空)printf("\n");
+	循环 (p = s; *p; p++)
+		(空)printf("%c", ismeta(*p) ? '_' : ' ');
+	(空)printf("\n");
 }
 #endif

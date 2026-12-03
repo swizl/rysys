@@ -25,7 +25,7 @@ details. */
    maintained by the thr_alloc class.  See the description in _dll_crt0 to
    understand why we have to do this. */
 
-struct pthread_wrapper_arg
+结构体 pthread_wrapper_arg
 {
   LPTHREAD_START_ROUTINE func;
   PVOID arg;
@@ -39,8 +39,8 @@ DWORD
 pthread_wrapper (PVOID arg)
 {
   /* Just plain paranoia. */
-  if (!arg)
-    return ERROR_INVALID_PARAMETER;
+  如果 (!arg)
+    返回 ERROR_INVALID_PARAMETER;
 
   /* The process is now threaded.  Note for later usage by arc4random. */
   __isthreaded = 1;
@@ -67,14 +67,14 @@ pthread_wrapper (PVOID arg)
   wrapper_arg.stackaddr = dealloc_addr;
   /* Set thread stack guarantee matching the guardsize.
      Note that the guardsize is one page bigger than the guarantee. */
-  if (wrapper_arg.guardsize > wincap.def_guard_page_size ())
+  如果 (wrapper_arg.guardsize > wincap.def_guard_page_size ())
     {
       wrapper_arg.guardsize -= wincap.page_size ();
       SetThreadStackGuarantee (&wrapper_arg.guardsize);
     }
   /* Initialize new _cygtls. */
   _my_tls.init_thread (wrapper_arg.stackbase - __CYGTLS_PADSIZE__,
-		       (DWORD (*)(void*, void*)) wrapper_arg.func);
+		       (DWORD (*)(空*, 空*)) wrapper_arg.func);
 #ifdef __x86_64__
   __asm__ ("\n\
 	   leaq  %[WRAPPER_ARG], %%rbx	# Load &wrapper_arg into rbx	\n\
@@ -112,13 +112,13 @@ pthread_wrapper (PVOID arg)
 /* Maximum stack size returned from the pool. */
 #define THREAD_STACK_MAX	0x040000000L	/* 1 Gig */
 
-class thread_allocator
+类 thread_allocator
 {
   UINT_PTR current;
   PVOID (thread_allocator::*alloc_func) (SIZE_T);
   PVOID _alloc (SIZE_T size)
   {
-    static const MEM_ADDRESS_REQUIREMENTS thread_req = {
+    静态 常量 MEM_ADDRESS_REQUIREMENTS thread_req = {
       (PVOID) THREAD_STORAGE_LOW,
       (PVOID) (THREAD_STORAGE_HIGH - 1),
       THREAD_STACK_SLOT
@@ -131,15 +131,15 @@ class thread_allocator
     SIZE_T real_size = roundup2 (size, THREAD_STACK_SLOT);
     PVOID real_stackaddr = NULL;
 
-    if (real_size <= THREAD_STACK_MAX)
+    如果 (real_size <= THREAD_STACK_MAX)
       real_stackaddr = VirtualAlloc2 (GetCurrentProcess(), NULL, real_size,
 				      MEM_RESERVE | MEM_TOP_DOWN,
 				      PAGE_READWRITE, &thread_ext, 1);
     /* If the thread area allocation failed, or if the application requests a
        monster stack, fulfill request from mmap area. */
-    if (!real_stackaddr)
+    如果 (!real_stackaddr)
       {
-	static const MEM_ADDRESS_REQUIREMENTS mmap_req = {
+	静态 常量 MEM_ADDRESS_REQUIREMENTS mmap_req = {
 	  (PVOID) MMAP_STORAGE_LOW,
 	  (PVOID) (MMAP_STORAGE_HIGH - 1),
 	  THREAD_STACK_SLOT
@@ -153,7 +153,7 @@ class thread_allocator
 					MEM_RESERVE | MEM_TOP_DOWN,
 					PAGE_READWRITE, &mmap_ext, 1);
       }
-    return real_stackaddr;
+    返回 real_stackaddr;
   }
   PVOID _alloc_old (SIZE_T size)
   {
@@ -163,25 +163,25 @@ class thread_allocator
 
     /* If an application requests a monster stack, fulfill request
        from mmap area. */
-    if (real_size > THREAD_STACK_MAX)
+    如果 (real_size > THREAD_STACK_MAX)
       {
-	PVOID addr = mmap_alloc.alloc (NULL, real_size, false);
-	return VirtualAlloc (addr, real_size, MEM_RESERVE, PAGE_READWRITE);
+	PVOID addr = mmap_alloc.alloc (NULL, real_size, 假);
+	返回 VirtualAlloc (addr, real_size, MEM_RESERVE, PAGE_READWRITE);
       }
     /* Simple round-robin.  Keep looping until VirtualAlloc succeeded, or
        until we overflowed and hit the current address. */
-    for (UINT_PTR addr = current - real_size;
+    循环 (UINT_PTR addr = current - real_size;
 	 !real_stackaddr && (!overflow || addr >= current);
 	 addr -= THREAD_STACK_SLOT)
       {
-	if (addr < THREAD_STORAGE_LOW)
+	如果 (addr < THREAD_STORAGE_LOW)
 	  {
 	    addr = THREAD_STORAGE_HIGH - real_size;
 	    overflow = TRUE;
 	  }
 	real_stackaddr = VirtualAlloc ((PVOID) addr, real_size,
 				       MEM_RESERVE, PAGE_READWRITE);
-	if (!real_stackaddr)
+	如果 (!real_stackaddr)
 	  {
 	    /* So we couldn't grab this space.  Let's check the state.
 	       If this area is free, simply try the next lower 1 Meg slot.
@@ -190,27 +190,27 @@ class thread_allocator
 	       Add THREAD_STACK_SLOT since that's subtracted in the next
 	       run of the loop anyway. */
 	    MEMORY_BASIC_INFORMATION mbi;
-	    VirtualQuery ((PVOID) addr, &mbi, sizeof mbi);
-	    if (mbi.State != MEM_FREE)
+	    VirtualQuery ((PVOID) addr, &mbi, 大小 mbi);
+	    如果 (mbi.State != MEM_FREE)
 	      addr = (UINT_PTR) mbi.AllocationBase - real_size
 						    + THREAD_STACK_SLOT;
 	  }
       }
     /* If we got an address, remember it for the next allocation attempt. */
-    if (real_stackaddr)
+    如果 (real_stackaddr)
       current = (UINT_PTR) real_stackaddr;
-    else
+    否则
       set_errno (EAGAIN);
-    return real_stackaddr;
+    返回 real_stackaddr;
   }
-public:
+公开:
   thread_allocator () : current (THREAD_STORAGE_HIGH)
   {
     alloc_func = wincap.has_extended_mem_api () ? &thread_allocator::_alloc : &thread_allocator::_alloc_old;
   }
   PVOID alloc (SIZE_T size)
   {
-    return (this->*alloc_func) (size);
+    返回 (这个->*alloc_func) (size);
   }
 };
 
@@ -237,20 +237,20 @@ create_new_main_thread_stack (PVOID &allocationbase)
   guardsize = wincap.def_guard_page_size ();
   commitsize = ntheader->OptionalHeader.SizeOfStackCommit;
   commitsize = roundup2 (commitsize, wincap.page_size ());
-  if (commitsize > stacksize - guardsize - wincap.page_size ())
+  如果 (commitsize > stacksize - guardsize - wincap.page_size ())
     commitsize = stacksize - guardsize - wincap.page_size ();
   stacklimit = (PBYTE) allocationbase + stacksize - commitsize - guardsize;
   /* Setup guardpage. */
-  if (!VirtualAlloc (stacklimit, guardsize,
+  如果 (!VirtualAlloc (stacklimit, guardsize,
 		     MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD))
-    return NULL;
+    返回 NULL;
   /* Setup committed region. */
   stacklimit += guardsize;
-  if (!VirtualAlloc (stacklimit, commitsize, MEM_COMMIT, PAGE_READWRITE))
-    return NULL;
+  如果 (!VirtualAlloc (stacklimit, commitsize, MEM_COMMIT, PAGE_READWRITE))
+    返回 NULL;
   NtCurrentTeb()->Tib.StackBase = ((PBYTE) allocationbase + stacksize);
   NtCurrentTeb()->Tib.StackLimit = stacklimit;
-  return ((PBYTE) allocationbase + stacksize - 16);
+  返回 ((PBYTE) allocationbase + stacksize - 16);
 }
 
 HANDLE
@@ -265,23 +265,23 @@ create_posix_thread (LPTHREAD_START_ROUTINE thread_func, PVOID thread_arg,
   HANDLE thread = NULL;
 
   wrapper_arg = (pthread_wrapper_arg *) ccalloc (HEAP_STR, 1,
-						sizeof *wrapper_arg);
-  if (!wrapper_arg)
+						大小 *wrapper_arg);
+  如果 (!wrapper_arg)
     {
       SetLastError (ERROR_OUTOFMEMORY);
-      return NULL;
+      返回 NULL;
     }
   wrapper_arg->func = thread_func;
   wrapper_arg->arg = thread_arg;
 
-  if (stackaddr)
+  如果 (stackaddr)
     {
       /* If the application provided the stack, just use it.  There won't
 	 be any stack overflow handling! */
       wrapper_arg->stackaddr = (PBYTE) stackaddr;
       wrapper_arg->stackbase = (PBYTE) stackaddr + stacksize;
     }
-  else
+  否则
     {
       PBYTE real_stacklimit;
 
@@ -297,15 +297,15 @@ create_posix_thread (LPTHREAD_START_ROUTINE thread_func, PVOID thread_arg,
 				 wincap.allocation_granularity ());
       /* Reserve stack. */
       real_stackaddr = thr_alloc.alloc (real_stacksize);
-      if (!real_stackaddr)
-	return NULL;
+      如果 (!real_stackaddr)
+	返回 NULL;
       /* Set up committed region.  We set up the stack like the OS does,
 	 with a reserved region, the guard pages, and a commited region.
 	 We commit the stack commit size from the executable header, but
 	 at least PTHREAD_STACK_MIN (64K). */
-      static ULONG exe_commitsize;
+      静态 ULONG exe_commitsize;
 
-      if (!exe_commitsize)
+      如果 (!exe_commitsize)
 	{
 	  PIMAGE_DOS_HEADER dosheader;
 	  PIMAGE_NT_HEADERS ntheader;
@@ -317,19 +317,19 @@ create_posix_thread (LPTHREAD_START_ROUTINE thread_func, PVOID thread_arg,
 	  exe_commitsize = roundup2 (exe_commitsize, wincap.page_size ());
 	}
       ULONG commitsize = exe_commitsize;
-      if (commitsize > real_stacksize - real_guardsize - wincap.page_size ())
+      如果 (commitsize > real_stacksize - real_guardsize - wincap.page_size ())
 	commitsize = real_stacksize - real_guardsize - wincap.page_size ();
-      else if (commitsize < PTHREAD_STACK_MIN)
+      否则 如果 (commitsize < PTHREAD_STACK_MIN)
 	commitsize = PTHREAD_STACK_MIN;
       real_stacklimit = (PBYTE) real_stackaddr + real_stacksize
 			- commitsize - real_guardsize;
-      if (!VirtualAlloc (real_stacklimit, real_guardsize, MEM_COMMIT,
+      如果 (!VirtualAlloc (real_stacklimit, real_guardsize, MEM_COMMIT,
 			 PAGE_READWRITE | PAGE_GUARD))
-	goto err;
+	跳转 err;
       real_stacklimit += real_guardsize;
-      if (!VirtualAlloc (real_stacklimit, commitsize, MEM_COMMIT,
+      如果 (!VirtualAlloc (real_stacklimit, commitsize, MEM_COMMIT,
 			 PAGE_READWRITE))
-	goto err;
+	跳转 err;
 
       wrapper_arg->stackaddr = (PBYTE) real_stackaddr;
       wrapper_arg->stackbase = (PBYTE) real_stackaddr + real_stacksize;
@@ -346,7 +346,7 @@ create_posix_thread (LPTHREAD_START_ROUTINE thread_func, PVOID thread_arg,
 			 thread_id);
 
 err:
-  if (!thread && real_stackaddr)
+  如果 (!thread && real_stackaddr)
     {
       /* Don't report the wrong error even though VirtualFree is very unlikely
 	 to fail. */
@@ -354,5 +354,5 @@ err:
       VirtualFree (real_stackaddr, 0, MEM_RELEASE);
       SetLastError (err);
     }
-  return thread;
+  返回 thread;
 }

@@ -76,72 +76,72 @@ suffix_info stat_suffixes[] =
   suffix_info (NULL)
 };
 
-class symlink_info
+类 symlink_info
 {
-  char contents[SYMLINK_MAX + 1];
-  char *ext_here;
-  bool _ext_tacked_on;
+  字符 contents[SYMLINK_MAX + 1];
+  字符 *ext_here;
+  布尔类型 _ext_tacked_on;
   size_t _path_len;
-  unsigned _path_flags;
-  unsigned _mount_flags;
-  unsigned _pc_flags;	/* Relevant pathconv_arg flags from path_conv caller */
+  无符号 _path_flags;
+  无符号 _mount_flags;
+  无符号 _pc_flags;	/* Relevant pathconv_arg flags from path_conv caller */
   DWORD _fileattr;
-  bool _issymlink;
-  int _error;
+  布尔类型 _issymlink;
+  整数 _error;
   dev_t _dev;
   __mode_t _mode;
-public:
-  void reset () {
+公开:
+  空 reset () {
     clear_content ();
     path_flags (0);
-    issymlink (true);
+    issymlink (真);
     dev (FH_NADA);
     /* mount_flags is an incoming value set in path_conv */
   }
-  int check (char *path, const suffix_info *suffixes, fs_info &fs,
+  整数 check (字符 *path, 常量 suffix_info *suffixes, fs_info &fs,
 	     path_conv_handle &conv_hdl);
-  int set (char *path);
-  bool parse_device (const char *);
-  int check_sysfile (HANDLE h);
-  int check_shortcut (HANDLE h);
-  int check_reparse_point (HANDLE h, bool remote);
-  int check_nfs_symlink (HANDLE h);
-  int posixify (char *srcbuf);
-  bool set_error (int);
+  整数 set (字符 *path);
+  布尔类型 parse_device (常量 字符 *);
+  整数 check_sysfile (HANDLE h);
+  整数 check_shortcut (HANDLE h);
+  整数 check_reparse_point (HANDLE h, 布尔类型 remote);
+  整数 check_nfs_symlink (HANDLE h);
+  整数 posixify (字符 *srcbuf);
+  布尔类型 set_error (整数);
 
-  bool has_ext () const { return ext_here && *ext_here; }
-  char *ext () const { return ext_here; }
-  bool ext_tacked_on () const { return _ext_tacked_on; }
-  void ext_tacked_on (bool _neto) { _ext_tacked_on = _neto; }
-  const char *content () const { return contents; }
-  void clear_content () { contents[0] = '\0'; }
-  size_t path_len () const { return _path_len; }
-  void path_len (size_t _pl) { _path_len = _pl; }
-  unsigned path_flags () const { return _path_flags; }
-  void path_flags (unsigned _pflags) { _path_flags = _pflags; }
-  unsigned mount_flags () const { return _mount_flags; }
-  void mount_flags (unsigned _mflags) { _mount_flags = _mflags; }
-  unsigned pc_flags () const { return _pc_flags; }
-  void pc_flags (unsigned _pflags) { _pc_flags = _pflags; }
-  unsigned fileattr () const { return _fileattr; }
-  void fileattr (unsigned _fflags) { _fileattr = _fflags; }
-  bool issymlink () const { return _issymlink; }
-  void issymlink (bool _is) { _issymlink = _is; }
-  int error () const { return _error; }
-  void error (int _err) { _error = _err; }
-  bool isdevice () const { return _dev != FH_NADA; }
-  dev_t dev () const { return _dev; }
-  void dev (dev_t _ndev) { _dev = _ndev; }
-  __mode_t mode () const { return _mode; }
-  void mode (__mode_t _nmode) { _mode = _nmode; }
+  布尔类型 has_ext () 常量 { 返回 ext_here && *ext_here; }
+  字符 *ext () 常量 { 返回 ext_here; }
+  布尔类型 ext_tacked_on () 常量 { 返回 _ext_tacked_on; }
+  空 ext_tacked_on (布尔类型 _neto) { _ext_tacked_on = _neto; }
+  常量 字符 *content () 常量 { 返回 contents; }
+  空 clear_content () { contents[0] = '\0'; }
+  size_t path_len () 常量 { 返回 _path_len; }
+  空 path_len (size_t _pl) { _path_len = _pl; }
+  无符号 path_flags () 常量 { 返回 _path_flags; }
+  空 path_flags (无符号 _pflags) { _path_flags = _pflags; }
+  无符号 mount_flags () 常量 { 返回 _mount_flags; }
+  空 mount_flags (无符号 _mflags) { _mount_flags = _mflags; }
+  无符号 pc_flags () 常量 { 返回 _pc_flags; }
+  空 pc_flags (无符号 _pflags) { _pc_flags = _pflags; }
+  无符号 fileattr () 常量 { 返回 _fileattr; }
+  空 fileattr (无符号 _fflags) { _fileattr = _fflags; }
+  布尔类型 issymlink () 常量 { 返回 _issymlink; }
+  空 issymlink (布尔类型 _is) { _issymlink = _is; }
+  整数 error () 常量 { 返回 _error; }
+  空 error (整数 _err) { _error = _err; }
+  布尔类型 isdevice () 常量 { 返回 _dev != FH_NADA; }
+  dev_t dev () 常量 { 返回 _dev; }
+  空 dev (dev_t _ndev) { _dev = _ndev; }
+  __mode_t mode () 常量 { 返回 _mode; }
+  空 mode (__mode_t _nmode) { _mode = _nmode; }
 };
 
 SRWLOCK NO_COPY cwdstuff::cwd_lock;
 
-static const GUID GUID_shortcut
+静态 常量 GUID GUID_shortcut
 			= { 0x00021401L, 0, 0, {0xc0, 0, 0, 0, 0, 0, 0, 0x46}};
 
-enum
+枚举
 {
   WSH_FLAG_IDLIST = 0x01,	/* Contains an ITEMIDLIST. */
   WSH_FLAG_FILE = 0x02,		/* Contains a file locator element. */
@@ -152,7 +152,7 @@ enum
   WSH_FLAG_ICON = 0x40		/* Contains a custom icon. */
 };
 
-struct win_shortcut_hdr
+结构体 win_shortcut_hdr
 {
   DWORD size;		/* Header size in bytes.  Must contain 0x4c. */
   GUID magic;		/* GUID of shortcut files. */
@@ -186,39 +186,39 @@ struct win_shortcut_hdr
    /foo is not a prefix of /foobar
 */
 
-int
-path_prefix_p (const char *path1, const char *path2, int len1,
-	       bool caseinsensitive)
+整数
+path_prefix_p (常量 字符 *path1, 常量 字符 *path2, 整数 len1,
+	       布尔类型 caseinsensitive)
 {
   /* Handle case where PATH1 has trailing '/' and when it doesn't.  */
-  if (len1 > 0 && isdirsep (path1[len1 - 1]))
+  如果 (len1 > 0 && isdirsep (path1[len1 - 1]))
     len1--;
 
-  if (len1 == 0)
-    return isdirsep (path2[0]) && !isdirsep (path2[1]);
+  如果 (len1 == 0)
+    返回 isdirsep (path2[0]) && !isdirsep (path2[1]);
 
-  if (isdirsep (path2[len1]) || path2[len1] == 0 || path1[len1 - 1] == ':')
-    return caseinsensitive ? strncasematch (path1, path2, len1)
+  如果 (isdirsep (path2[len1]) || path2[len1] == 0 || path1[len1 - 1] == ':')
+    返回 caseinsensitive ? strncasematch (path1, path2, len1)
 			   : !strncmp (path1, path2, len1);
 
-  return 0;
+  返回 0;
 }
 
 /* Return non-zero if paths match in first len chars.
    Check is dependent of the case sensitivity setting. */
-int
-pathnmatch (const char *path1, const char *path2, int len, bool caseinsensitive)
+整数
+pathnmatch (常量 字符 *path1, 常量 字符 *path2, 整数 len, 布尔类型 caseinsensitive)
 {
-  return caseinsensitive
+  返回 caseinsensitive
 	 ? strncasematch (path1, path2, len) : !strncmp (path1, path2, len);
 }
 
 /* Return non-zero if paths match. Check is dependent of the case
    sensitivity setting. */
-int
-pathmatch (const char *path1, const char *path2, bool caseinsensitive)
+整数
+pathmatch (常量 字符 *path1, 常量 字符 *path2, 布尔类型 caseinsensitive)
 {
-  return caseinsensitive
+  返回 caseinsensitive
 	 ? strcasematch (path1, path2) : !strcmp (path1, path2);
 }
 
@@ -226,111 +226,111 @@ pathmatch (const char *path1, const char *path2, bool caseinsensitive)
    error messages in case of paths ending in /. or /.. components.
    Right now, normalize_posix_path will just normalize
    those components away, which changes the semantics.  */
-bool
-has_dot_last_component (const char *dir, bool test_dot_dot)
+布尔类型
+has_dot_last_component (常量 字符 *dir, 布尔类型 test_dot_dot)
 {
   /* SUSv3: . and .. are not allowed as last components in various system
      calls.  Don't test for backslash path separator since that's a Win32
      path following Win32 rules. */
-  const char *last_comp = strchr (dir, '\0');
+  常量 字符 *last_comp = strchr (dir, '\0');
 
-  if (last_comp == dir)
-    return false;	/* Empty string.  Probably shouldn't happen here? */
+  如果 (last_comp == dir)
+    返回 假;	/* Empty string.  Probably shouldn't happen here? */
 
   /* Detect run of trailing slashes */
-  while (last_comp > dir && *--last_comp == '/')
-    continue;
+  当 (last_comp > dir && *--last_comp == '/')
+    继续;
 
   /* Detect just a run of slashes or a path that does not end with a slash. */
-  if (*last_comp != '.')
-    return false;
+  如果 (*last_comp != '.')
+    返回 假;
 
   /* We know we have a trailing dot here.  Check that it really is a standalone "."
      path component by checking that it is at the beginning of the string or is
      preceded by a "/" */
-  if (last_comp == dir || *--last_comp == '/')
-    return true;
+  如果 (last_comp == dir || *--last_comp == '/')
+    返回 真;
 
   /* If we're not checking for '..' we're done.  Ditto if we're now pointing to
      a non-dot. */
-  if (!test_dot_dot || *last_comp != '.')
-    return false;		/* either not testing for .. or this was not '..' */
+  如果 (!test_dot_dot || *last_comp != '.')
+    返回 假;		/* either not testing for .. or this was not '..' */
 
   /* Repeat previous test for standalone or path component. */
-  return last_comp == dir || last_comp[-1] == '/';
+  返回 last_comp == dir || last_comp[-1] == '/';
 }
 
 /* Normalize a POSIX path.
    All duplicate /'s, except for 2 leading /'s, are deleted.
    The result is 0 for success, or an errno error value.  */
 
-int
-normalize_posix_path (const char *src, char *dst, char *&tail)
+整数
+normalize_posix_path (常量 字符 *src, 字符 *dst, 字符 *&tail)
 {
-  const char *in_src = src;
-  char *dst_start = dst;
-  bool check_parent = false;
+  常量 字符 *in_src = src;
+  字符 *dst_start = dst;
+  布尔类型 check_parent = 假;
   syscall_printf ("src %s", src);
 
-  if ((isdrive (src) && isdirsep (src[2])) || *src == '\\')
-    goto win32_path;
+  如果 ((isdrive (src) && isdirsep (src[2])) || *src == '\\')
+    跳转 win32_path;
 
   tail = dst;
-  if (!isslash (src[0]))
+  如果 (!isslash (src[0]))
     {
-      if (!cygheap->cwd.get (dst))
-	return get_errno ();
+      如果 (!cygheap->cwd.get (dst))
+	返回 get_errno ();
       tail = strchr (tail, '\0');
-      if (isslash (dst[0]) && isslash (dst[1]))
+      如果 (isslash (dst[0]) && isslash (dst[1]))
 	++dst_start;
-      if (*src == '.')
+      如果 (*src == '.')
 	{
-	  if (tail == dst_start + 1 && *dst_start == '/')
+	  如果 (tail == dst_start + 1 && *dst_start == '/')
 	     tail--;
-	  goto sawdot;
+	  跳转 sawdot;
 	}
-      if (tail > dst && !isslash (tail[-1]))
+      如果 (tail > dst && !isslash (tail[-1]))
 	*tail++ = '/';
     }
   /* Two leading /'s?  If so, preserve them.  */
-  else if (isslash (src[1]) && !isslash (src[2]))
+  否则 如果 (isslash (src[1]) && !isslash (src[2]))
     {
       *tail++ = *src++;
       ++dst_start;
     }
 
-  while (*src)
+  当 (*src)
     {
-      if (*src == '\\')
-	goto win32_path;
+      如果 (*src == '\\')
+	跳转 win32_path;
       /* Strip runs of /'s.  */
-      if (!isslash (*src))
+      如果 (!isslash (*src))
 	*tail++ = *src++;
-      else
+      否则
 	{
-	  check_parent = true;
-	  while (*++src)
+	  check_parent = 真;
+	  当 (*++src)
 	    {
-	      if (isslash (*src))
-		continue;
+	      如果 (isslash (*src))
+		继续;
 
-	      if (*src != '.')
-		break;
+	      如果 (*src != '.')
+		中断;
 
 	    sawdot:
-	      if (src[1] != '.')
+	      如果 (src[1] != '.')
 		{
-		  if (!src[1])
+		  如果 (!src[1])
 		    {
 		      *tail++ = '/';
-		      goto done;
+		      跳转 done;
 		    }
-		  if (!isslash (src[1]))
-		    break;
+		  如果 (!isslash (src[1]))
+		    中断;
 		}
-	      else if (src[2] && !isslash (src[2]))
-		break;
-	      else
+	      否则 如果 (src[2] && !isslash (src[2]))
+		中断;
+	      否则
 		{
 		  /* According to POSIX semantics all elements of path must
 		     exist.  To follow it, we must validate our path before
@@ -338,9 +338,9 @@ normalize_posix_path (const char *src, char *dst, char *&tail)
 		     for performance optimization, in order not to verify paths
 		     which are already verified. For example this prevents
 		     double check in case of foo/bar/../.. */
-		  if (check_parent)
+		  如果 (check_parent)
 		    {
-		      if (tail > dst_start) /* Don't check for / or // dir. */
+		      如果 (tail > dst_start) /* Don't check for / or // dir. */
 			{
 			  *tail = 0;
 			  debug_printf ("checking %s before '..'", dst);
@@ -353,13 +353,13 @@ normalize_posix_path (const char *src, char *dst, char *&tail)
 			     if the path contains 15 or more relative native/NFS
 			     symlinks with a ".." in the target path. */
 			  tmp_pathbuf tp;
-			  if (!tp.check_usage (4, 3))
-			    return ELOOP;
+			  如果 (!tp.check_usage (4, 3))
+			    返回 ELOOP;
 			  path_conv head (dst, PC_SYM_FOLLOW | PC_POSIX);
-			  if (!head.exists ())
-			    return ENOENT;
-			  if (!head.isdir ())
-			    return ENOTDIR;
+			  如果 (!head.exists ())
+			    返回 ENOENT;
+			  如果 (!head.isdir ())
+			    返回 ENOTDIR;
 			  /* At this point, dst is a normalized path.  If the
 			     normalized path created by path_conv does not
 			     match the normalized path we're just testing, then
@@ -372,20 +372,20 @@ normalize_posix_path (const char *src, char *dst, char *&tail)
 			     done in that path anyway, so why repeat it? */
 			  tail = stpcpy (dst, head.get_posix ());
 			}
-		      check_parent = false;
+		      check_parent = 假;
 		    }
-		  while (tail > dst_start && !isslash (*--tail))
-		    continue;
+		  当 (tail > dst_start && !isslash (*--tail))
+		    继续;
 		  src++;
 		}
 	    }
 
 	  *tail++ = '/';
 	}
-	if ((tail - dst) >= NT_MAX_PATH)
+	如果 ((tail - dst) >= NT_MAX_PATH)
 	  {
 	    debug_printf ("ENAMETOOLONG = normalize_posix_path (%s)", src);
-	    return ENAMETOOLONG;
+	    返回 ENAMETOOLONG;
 	  }
     }
 
@@ -393,86 +393,86 @@ done:
   *tail = '\0';
 
   debug_printf ("%s = normalize_posix_path (%s)", dst, in_src);
-  return 0;
+  返回 0;
 
 win32_path:
-  int err = normalize_win32_path (in_src, dst, tail);
-  if (!err)
-    for (char *p = dst; (p = strchr (p, '\\')); p++)
+  整数 err = normalize_win32_path (in_src, dst, tail);
+  如果 (!err)
+    循环 (字符 *p = dst; (p = strchr (p, '\\')); p++)
       *p = '/';
-  return err ?: -1;
+  返回 err ?: -1;
 }
 
-inline void
+内联 空
 path_conv::add_ext_from_sym (symlink_info &sym)
 {
-  if (sym.has_ext ())
+  如果 (sym.has_ext ())
     {
       suffix = path + sym.path_len ();
-      if (sym.ext_tacked_on ())
-	strcpy ((char *) suffix, sym.ext ());
+      如果 (sym.ext_tacked_on ())
+	strcpy ((字符 *) suffix, sym.ext ());
     }
 }
 
-static void mkrelpath (char *dst, bool caseinsensitive);
+静态 空 mkrelpath (字符 *dst, 布尔类型 caseinsensitive);
 
-static void
-mkrelpath (char *path, bool caseinsensitive)
+静态 空
+mkrelpath (字符 *path, 布尔类型 caseinsensitive)
 {
   tmp_pathbuf tp;
-  char *cwd_win32 = tp.c_get ();
-  if (!cygheap->cwd.get (cwd_win32, 0))
-    return;
+  字符 *cwd_win32 = tp.c_get ();
+  如果 (!cygheap->cwd.get (cwd_win32, 0))
+    返回;
 
-  unsigned cwdlen = strlen (cwd_win32);
-  if (!path_prefix_p (cwd_win32, path, cwdlen, caseinsensitive))
-    return;
+  无符号 cwdlen = strlen (cwd_win32);
+  如果 (!path_prefix_p (cwd_win32, path, cwdlen, caseinsensitive))
+    返回;
 
   size_t n = strlen (path);
-  if (n < cwdlen)
-    return;
+  如果 (n < cwdlen)
+    返回;
 
-  char *tail = path;
-  if (n == cwdlen)
+  字符 *tail = path;
+  如果 (n == cwdlen)
     tail += cwdlen;
-  else
+  否则
     tail += isdirsep (cwd_win32[cwdlen - 1]) ? cwdlen : cwdlen + 1;
 
   memmove (path, tail, strlen (tail) + 1);
-  if (!*path)
+  如果 (!*path)
     strcpy (path, ".");
 }
 
-void
-path_conv::set_posix (const char *path_copy)
+空
+path_conv::set_posix (常量 字符 *path_copy)
 {
-  if (path_copy)
+  如果 (path_copy)
     {
       size_t n = strlen (path_copy) + 1;
-      char *p = (char *) crealloc_abort ((void *) posix_path, n);
-      posix_path = (const char *) memcpy (p, path_copy, n);
+      字符 *p = (字符 *) crealloc_abort ((空 *) posix_path, n);
+      posix_path = (常量 字符 *) memcpy (p, path_copy, n);
     }
 }
 
-static inline void
-str2uni_cat (UNICODE_STRING &tgt, const char *srcstr)
+静态 内联 空
+str2uni_cat (UNICODE_STRING &tgt, 常量 字符 *srcstr)
 {
-  int len = sys_mbstowcs (tgt.Buffer + tgt.Length / sizeof (WCHAR),
-			  (tgt.MaximumLength - tgt.Length) / sizeof (WCHAR),
+  整数 len = sys_mbstowcs (tgt.Buffer + tgt.Length / 大小 (WCHAR),
+			  (tgt.MaximumLength - tgt.Length) / 大小 (WCHAR),
 			  srcstr);
-  if (len)
-    tgt.Length += (len - 1) * sizeof (WCHAR);
+  如果 (len)
+    tgt.Length += (len - 1) * 大小 (WCHAR);
 }
 
 PUNICODE_STRING
-get_nt_native_path (const char *path, UNICODE_STRING& upath, bool dos)
+get_nt_native_path (常量 字符 *path, UNICODE_STRING& upath, 布尔类型 dos)
 {
   upath.Length = 0;
-  if (path[0] == '/')		/* special path w/o NT path representation. */
+  如果 (path[0] == '/')		/* special path w/o NT path representation. */
     str2uni_cat (upath, path);
-  else if (path[0] != '\\')	/* X:\...  or relative path. */
+  否则 如果 (path[0] != '\\')	/* X:\...  or relative path. */
     {
-      if (path[1] == ':')	/* X:\... */
+      如果 (path[1] == ':')	/* X:\... */
 	{
 	  RtlAppendUnicodeStringToString (&upath, &ro_u_natp);
 	  str2uni_cat (upath, path);
@@ -480,52 +480,52 @@ get_nt_native_path (const char *path, UNICODE_STRING& upath, bool dos)
 	  upath.Buffer[4] = towupper (upath.Buffer[4]);
 	  transform_chars (&upath, 7);
 	}
-      else			/* relative path */
+      否则			/* relative path */
 	{
 	  str2uni_cat (upath, path);
 	  transform_chars (&upath, 0);
 	}
     }
-  else if (path[1] != '\\')	/* \Device\... */
+  否则 如果 (path[1] != '\\')	/* \Device\... */
     str2uni_cat (upath, path);
-  else if ((path[2] != '.' && path[2] != '?')
+  否则 如果 ((path[2] != '.' && path[2] != '?')
 	   || path[3] != '\\')	/* \\server\share\... */
     {
       RtlAppendUnicodeStringToString (&upath, &ro_u_uncp);
       str2uni_cat (upath, path + 2);
       transform_chars (&upath, 8);
     }
-  else				/* \\.\device or \\?\foo */
+  否则				/* \\.\device or \\?\foo */
     {
       RtlAppendUnicodeStringToString (&upath, &ro_u_natp);
       str2uni_cat (upath, path + 4);
     }
-  if (dos)
+  如果 (dos)
     {
       /* Unfortunately we can't just use transform_chars with the tfx_rev_chars
 	 table since only leading and trailing spaces and dots are affected.
 	 So we step to every backslash and fix surrounding dots and spaces.
 	 That makes these broken filesystems a bit slower, but, hey. */
       PWCHAR cp = upath.Buffer + 7;
-      PWCHAR cend = upath.Buffer + upath.Length / sizeof (WCHAR);
-      while (++cp < cend)
-	if (*cp == L'\\')
+      PWCHAR cend = upath.Buffer + upath.Length / 大小 (WCHAR);
+      当 (++cp < cend)
+	如果 (*cp == L'\\')
 	  {
 	    PWCHAR ccp = cp - 1;
-	    while (*ccp == L'.' || *ccp == L' ')
+	    当 (*ccp == L'.' || *ccp == L' ')
 	      *ccp-- |= 0xf000;
-	    while (cp[1] == L' ')
+	    当 (cp[1] == L' ')
 	      *++cp |= 0xf000;
 	  }
-      while (*--cp == L'.' || *cp == L' ')
+      当 (*--cp == L'.' || *cp == L' ')
 	*cp |= 0xf000;
     }
-  return &upath;
+  返回 &upath;
 }
 
 /* Handle with extrem care!  Only used in a certain instance in try_to_bin.
    Every other usage needs a careful check. */
-void
+空
 path_conv::set_nt_native_path (PUNICODE_STRING new_path)
 {
   wide_path = (PWCHAR) crealloc_abort (wide_path, new_path->MaximumLength);
@@ -541,40 +541,40 @@ PUNICODE_STRING
 path_conv::get_nt_native_path (PUNICODE_STRING suffix)
 {
   PUNICODE_STRING res;
-  if (wide_path)
+  如果 (wide_path)
     res = &uni_path;
-  else if (!path)
+  否则 如果 (!path)
     res = NULL;
-  else
+  否则
     {
       uni_path.Length = 0;
-      uni_path.MaximumLength = (strlen (path) + 10) * sizeof (WCHAR);
-      if (suffix)
+      uni_path.MaximumLength = (strlen (path) + 10) * 大小 (WCHAR);
+      如果 (suffix)
 	uni_path.MaximumLength += suffix->Length;
       wide_path = (PWCHAR) cmalloc_abort (HEAP_STR, uni_path.MaximumLength);
       uni_path.Buffer = wide_path;
       ::get_nt_native_path (path, uni_path, has_dos_filenames_only ());
-      if (suffix)
+      如果 (suffix)
 	RtlAppendUnicodeStringToString (&uni_path, suffix);
       res = &uni_path;
     }
-  return res;
+  返回 res;
 }
 
 PWCHAR
 path_conv::get_wide_win32_path (PWCHAR wc)
 {
   get_nt_native_path ();
-  if (!wide_path)
-    return NULL;
+  如果 (!wide_path)
+    返回 NULL;
   wcpcpy (wc, wide_path);
-  if (wc[1] == L'?')
+  如果 (wc[1] == L'?')
     wc[1] = L'\\';
-  return wc;
+  返回 wc;
 }
 
-static DWORD
-getfileattr (const char *path, bool caseinsensitive) /* path has to be always absolute. */
+静态 DWORD
+getfileattr (常量 字符 *path, 布尔类型 caseinsensitive) /* path has to be always absolute. */
 {
   tmp_pathbuf tp;
   UNICODE_STRING upath;
@@ -587,13 +587,13 @@ getfileattr (const char *path, bool caseinsensitive) /* path has to be always ab
   InitializeObjectAttributes (&attr, &upath,
 			      caseinsensitive ? OBJ_CASE_INSENSITIVE : 0,
 			      NULL, NULL);
-  get_nt_native_path (path, upath, false);
+  get_nt_native_path (path, upath, 假);
 
   status = NtQueryAttributesFile (&attr, &fbi);
-  if (NT_SUCCESS (status))
-    return fbi.FileAttributes;
+  如果 (NT_SUCCESS (status))
+    返回 fbi.FileAttributes;
 
-  if (status != STATUS_OBJECT_NAME_NOT_FOUND
+  如果 (status != STATUS_OBJECT_NAME_NOT_FOUND
       && status != STATUS_NO_SUCH_FILE) /* File not found on 9x share */
     {
       /* File exists but access denied.  Try to get attribute through
@@ -611,19 +611,19 @@ getfileattr (const char *path, bool caseinsensitive) /* path has to be always ab
 			   FILE_SYNCHRONOUS_IO_NONALERT
 			   | FILE_OPEN_FOR_BACKUP_INTENT
 			   | FILE_DIRECTORY_FILE);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  status = NtQueryDirectoryFile (dir, NULL, NULL, 0, &io,
-					 &fdi, sizeof fdi,
+					 &fdi, 大小 fdi,
 					 FileBothDirectoryInformation,
 					 TRUE, &basename, TRUE);
 	  NtClose (dir);
-	  if (NT_SUCCESS (status) || status == STATUS_BUFFER_OVERFLOW)
-	    return fdi.FileAttributes;
+	  如果 (NT_SUCCESS (status) || status == STATUS_BUFFER_OVERFLOW)
+	    返回 fdi.FileAttributes;
 	}
     }
   SetLastError (RtlNtStatusToDosError (status));
-  return INVALID_FILE_ATTRIBUTES;
+  返回 INVALID_FILE_ATTRIBUTES;
 }
 
 /* Convert an arbitrary path SRC to a pure Win32 path, suitable for
@@ -645,106 +645,106 @@ getfileattr (const char *path, bool caseinsensitive) /* path has to be always ab
    for converting back and forth.  The below implementation does
    realy nothing but converting to char *, until path_conv handles
    wide-char paths directly. */
-void
-path_conv::check (const UNICODE_STRING *src, unsigned opt,
-		  const suffix_info *suffixes)
+空
+path_conv::check (常量 UNICODE_STRING *src, 无符号 opt,
+		  常量 suffix_info *suffixes)
 {
   tmp_pathbuf tp;
-  char *path = tp.c_get ();
+  字符 *path = tp.c_get ();
 
-  user_shared->warned_msdos = true;
-  sys_wcstombs (path, NT_MAX_PATH, src->Buffer, src->Length / sizeof (WCHAR));
+  user_shared->warned_msdos = 真;
+  sys_wcstombs (path, NT_MAX_PATH, src->Buffer, src->Length / 大小 (WCHAR));
   path_conv::check (path, opt, suffixes);
 }
 
-void
-path_conv::check (const char *src, unsigned opt,
-		  const suffix_info *suffixes)
+空
+path_conv::check (常量 字符 *src, 无符号 opt,
+		  常量 suffix_info *suffixes)
 {
   /* The tmp_buf array is used when expanding symlinks.  It is NT_MAX_PATH * 2
      in length so that we can hold the expanded symlink plus a trailer.  */
   tmp_pathbuf tp;
-  char *path_copy = tp.c_get ();
-  char *pathbuf = tp.c_get ();
-  char *tmp_buf = tp.t_get ();
-  char *THIS_path = tp.c_get ();
+  字符 *path_copy = tp.c_get ();
+  字符 *pathbuf = tp.c_get ();
+  字符 *tmp_buf = tp.t_get ();
+  字符 *THIS_path = tp.c_get ();
   symlink_info sym;
-  bool need_directory = 0;
-  bool add_ext = false;
-  bool is_relpath;
-  char *tail, *path_end;
+  布尔类型 need_directory = 0;
+  布尔类型 add_ext = 假;
+  布尔类型 is_relpath;
+  字符 *tail, *path_end;
   virt_fileid () = -1;
 
 #if 0
-  static path_conv last_path_conv;
-  static char last_src[CYG_MAX_PATH];
+  静态 path_conv last_path_conv;
+  静态 字符 last_src[CYG_MAX_PATH];
 
-  if (*last_src && strcmp (last_src, src) == 0)
+  如果 (*last_src && strcmp (last_src, src) == 0)
     {
-      *this = last_path_conv;
-      return;
+      *这个 = last_path_conv;
+      返回;
     }
 #endif
 
   __try
     {
-      int loop = 0;
+      整数 loop = 0;
       mount_flags = 0;
       path_flags = 0;
       suffix = NULL;
       fileattr = INVALID_FILE_ATTRIBUTES;
       caseinsensitive = OBJ_CASE_INSENSITIVE;
-      if (wide_path)
+      如果 (wide_path)
 	cfree (wide_path);
       wide_path = NULL;
-      if (path)
+      如果 (path)
 	{
 	  cfree (modifiable_path ());
 	  path = NULL;
 	}
       close_conv_handle ();
       fs.clear ();
-      if (posix_path)
+      如果 (posix_path)
 	{
-	  cfree ((void *) posix_path);
+	  cfree ((空 *) posix_path);
 	  posix_path = NULL;
 	}
-      int component = 0;		// Number of translated components
+      整数 component = 0;		// Number of translated components
 
-      if (!(opt & PC_NULLEMPTY))
+      如果 (!(opt & PC_NULLEMPTY))
 	error = 0;
-      else if (!*src)
+      否则 如果 (!*src)
 	{
 	  error = ENOENT;
-	  return;
+	  返回;
 	}
 
-      bool is_msdos = false;
+      布尔类型 is_msdos = 假;
       /* This loop handles symlink expansion.  */
-      for (;;)
+      循环 (;;)
 	{
 	  is_relpath = !isabspath (src);
 	  error = normalize_posix_path (src, path_copy, tail);
-	  if (error > 0)
-	    return;
-	  if (error < 0)
+	  如果 (error > 0)
+	    返回;
+	  如果 (error < 0)
 	    {
-	      if (component == 0)
-		is_msdos = true;
+	      如果 (component == 0)
+		is_msdos = 真;
 	      error = 0;
 	    }
 
 	  /* Detect if the user was looking for a directory.  We have to strip
 	     the trailing slash initially while trying to add extensions but
 	     take it into account during processing */
-	  if (tail > path_copy + 2 && isslash (tail[-1]))
+	  如果 (tail > path_copy + 2 && isslash (tail[-1]))
 	    {
 	      need_directory = 1;
 	      *--tail = '\0';
 	    }
 	  /* Special case for "/" must set need_directory, without removing
 	     trailing slash */
-	  else if (tail == path_copy + 1 && isslash (tail[-1]))
+	  否则 如果 (tail == path_copy + 1 && isslash (tail[-1]))
 	    {
 	      need_directory = 1;
 	    }
@@ -760,25 +760,25 @@ path_conv::check (const char *src, unsigned opt,
 	  sym.clear_content ();
 	  sym.path_flags (0);
 
-	  int symlen = 0;
+	  整数 symlen = 0;
 
 	  /* Make sure to check certain flags on last component only. */
-	  for (unsigned pc_flags = opt & (PC_NO_ACCESS_CHECK | PC_KEEP_HANDLE
+	  循环 (无符号 pc_flags = opt & (PC_NO_ACCESS_CHECK | PC_KEEP_HANDLE
 					 | PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP);
 	       ;
 	       pc_flags = opt & (PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP))
 	    {
-	      const suffix_info *suff;
-	      char *full_path;
+	      常量 suffix_info *suff;
+	      字符 *full_path;
 
 	      /* Don't allow symlink.check to set anything in the path_conv
 		 class if we're working on an inner component of the path */
-	      if (component)
+	      如果 (component)
 		{
 		  suff = NULL;
 		  full_path = pathbuf;
 		}
-	      else
+	      否则
 		{
 		  suff = suffixes;
 		  full_path = THIS_path;
@@ -787,60 +787,60 @@ path_conv::check (const char *src, unsigned opt,
     retry_fs_via_processfd:
 
 	      /* Convert to native path spec sans symbolic link info. */
-	      unsigned mnt_flags;
+	      无符号 mnt_flags;
 	      error = mount_table->conv_to_win32_path (path_copy, full_path,
 						       dev,
 						       &mnt_flags);
 
-	      if (error)
-		return;
+	      如果 (error)
+		返回;
 
 	      sym.pc_flags (pc_flags);
 	      sym.mount_flags (mnt_flags);
 
-	      if (!dev.exists ())
+	      如果 (!dev.exists ())
 		{
 		  error = ENXIO;
-		  return;
+		  返回;
 		}
 
-	      if (iscygdrive_dev (dev))
+	      如果 (iscygdrive_dev (dev))
 		{
-		  if (!component)
+		  如果 (!component)
 		    fileattr = FILE_ATTRIBUTE_DIRECTORY
 			       | FILE_ATTRIBUTE_READONLY;
-		  else
+		  否则
 		    {
 		      fileattr = getfileattr (THIS_path,
 					    sym.mount_flags () & MOUNT_NOPOSIX);
 		      dev = FH_FS;
 		    }
-		  goto out;
+		  跳转 out;
 		}
-	      else if (isdev_dev (dev))
+	      否则 如果 (isdev_dev (dev))
 		{
 		  /* Make sure that the path handling goes on as with FH_FS. */
 		}
-	      else if (isvirtual_dev (dev))
+	      否则 如果 (isvirtual_dev (dev))
 		{
 		  /* FIXME: Calling build_fhandler here is not the right way to
 			    handle this. */
 		  fhandler_virtual *fh = (fhandler_virtual *)
 					 build_fh_dev (dev, path_copy);
 		  virtual_ftype_t file_type;
-		  if (!fh)
+		  如果 (!fh)
 		    file_type = virt_none;
-		  else
+		  否则
 		    {
 		      file_type = fh->exists ();
 		      virt_fileid () = fh->fileid ();
-		      if (file_type == virt_symlink
+		      如果 (file_type == virt_symlink
 			  || file_type == virt_fdsymlink)
 			{
 			  fh->fill_filebuf ();
 			  symlen = sym.set (fh->get_filebuf ());
 			}
-		      else if (file_type == virt_fsdir && dev == FH_PROCESSFD)
+		      否则 如果 (file_type == virt_fsdir && dev == FH_PROCESSFD)
 			{
 			  /* FIXME: This is YA bad hack to workaround that
 			     we're checking for isvirtual_dev at this point.
@@ -860,117 +860,117 @@ path_conv::check (const char *src, unsigned opt,
 			     into full_path and jump back to the
 			     conv_to_win32_path call.  What a mess. */
 			  stpcpy (path_copy, fh->get_filebuf ());
-			  delete fh;
-			  goto retry_fs_via_processfd;
+			  删除 fh;
+			  跳转 retry_fs_via_processfd;
 			}
-		      else if (file_type == virt_none && dev == FH_PROCESSFD)
+		      否则 如果 (file_type == virt_none && dev == FH_PROCESSFD)
 			{
 			  error = get_errno ();
-			  if (error)
+			  如果 (error)
 			    {
-			      delete fh;
-			      return;
+			      删除 fh;
+			      返回;
 			    }
 			}
-		      delete fh;
+		      删除 fh;
 		    }
-		  switch (file_type)
+		  开关 (file_type)
 		    {
-		      case virt_directory:
-		      case virt_rootdir:
-			if (component == 0)
+		      情况 virt_directory:
+		      情况 virt_rootdir:
+			如果 (component == 0)
 			  fileattr = FILE_ATTRIBUTE_DIRECTORY;
-			break;
-		      case virt_file:
-			if (component == 0)
+			中断;
+		      情况 virt_file:
+			如果 (component == 0)
 			  fileattr = 0;
-			break;
-		      case virt_fdsymlink:
+			中断;
+		      情况 virt_fdsymlink:
 			/* Allow open/linkat to do the right thing. */
-			if (opt & PC_SYM_NOFOLLOW_PROCFD)
+			如果 (opt & PC_SYM_NOFOLLOW_PROCFD)
 			  {
 			    opt &= ~PC_SYM_FOLLOW;
 			    sym.path_flags (sym.path_flags ()
 					    | PATH_RESOLVE_PROCFD);
 			  }
 			fallthrough;
-		      case virt_symlink:
-			goto is_virtual_symlink;
-		      case virt_pipe:
-			if (component == 0)
+		      情况 virt_symlink:
+			跳转 is_virtual_symlink;
+		      情况 virt_pipe:
+			如果 (component == 0)
 			  {
 			    fileattr = 0;
 			    dev.parse (FH_PIPE);
 			  }
-			break;
-		      case virt_socket:
-			if (component == 0)
+			中断;
+		      情况 virt_socket:
+			如果 (component == 0)
 			  {
 			    fileattr = 0;
 			    dev.parse (FH_SOCKET);
 			  }
-			break;
-		      case virt_fsdir:
-		      case virt_fsfile:
+			中断;
+		      情况 virt_fsdir:
+		      情况 virt_fsfile:
 			/* Access to real file or directory via block device
 			   entry in /proc/sys.  Convert to real file and go with
 			   the flow. */
 			dev.parse (FH_FS);
-			goto is_fs_via_procsys;
-		      case virt_blk:
+			跳转 is_fs_via_procsys;
+		      情况 virt_blk:
 			/* Block special device.  Convert to a /dev/sd* like
 			   block device unless the trailing slash has been
 			   requested.  In this case, the target is the root
 			   directory of the filesystem on this block device.
 			   So we convert this to a real file and attach the
 			   backslash. */
-			if (component == 0)
+			如果 (component == 0)
 			  {
 			    fileattr = FILE_ATTRIBUTE_DEVICE;
-			    if (!need_directory)
+			    如果 (!need_directory)
 			      /* Use a /dev/sd* device number > /dev/sddx.
 				 FIXME: Define a new major DEV_ice number. */
 			      dev.parse (DEV_SD_HIGHPART_END, 9999);
-			    else
+			    否则
 			      {
 				dev.parse (FH_FS);
 				strcat (full_path, "\\");
 				fileattr |= FILE_ATTRIBUTE_DIRECTORY;
 			      }
-			    goto out;
+			    跳转 out;
 			  }
-			break;
-		      case virt_chr:
-			if (component == 0)
+			中断;
+		      情况 virt_chr:
+			如果 (component == 0)
 			  fileattr = FILE_ATTRIBUTE_DEVICE;
-			break;
-		      default:
-			if (component == 0)
+			中断;
+		      默认:
+			如果 (component == 0)
 			  fileattr = INVALID_FILE_ATTRIBUTES;
-			goto virtual_component_retry;
+			跳转 virtual_component_retry;
 		    }
-		  if (component == 0 || dev != FH_NETDRIVE)
+		  如果 (component == 0 || dev != FH_NETDRIVE)
 		    mount_flags |= MOUNT_RO;
-		  goto out;
+		  跳转 out;
 		}
 	      /* devn should not be a device.  If it is, then stop parsing. */
-	      else if (dev != FH_FS)
+	      否则 如果 (dev != FH_FS)
 		{
 		  fileattr = 0;
 		  mount_flags = sym.mount_flags ();
-		  if (component)
+		  如果 (component)
 		    {
 		      error = ENOTDIR;
-		      return;
+		      返回;
 		    }
-		  goto out;		/* Found a device.  Stop parsing. */
+		  跳转 out;		/* Found a device.  Stop parsing. */
 		}
 
 	      /* If path is only a drivename, Windows interprets it as the
 		 current working directory on this drive instead of the root
 		 dir which is what we want. So we need the trailing backslash
 		 in this case. */
-	      if (full_path[0] && full_path[1] == ':' && full_path[2] == '\0')
+	      如果 (full_path[0] && full_path[1] == ':' && full_path[2] == '\0')
 		{
 		  full_path[2] = '\\';
 		  full_path[3] = '\0';
@@ -980,7 +980,7 @@ path_conv::check (const char *src, unsigned opt,
 		 it as caseinsensitive,noacl path.  This must be set before
 		 calling sym.check, otherwise the path is potentially treated
 		 casesensitive. */
-	      if (is_msdos)
+	      如果 (is_msdos)
 		sym.mount_flags (sym.mount_flags ()
 				 | MOUNT_NOPOSIX | MOUNT_NOACL);
 
@@ -990,26 +990,26 @@ path_conv::check (const char *src, unsigned opt,
 
     is_virtual_symlink:
 
-	      if (sym.isdevice ())
+	      如果 (sym.isdevice ())
 		{
-		  if (component)
+		  如果 (component)
 		    {
 		      error = ENOTDIR;
-		      return;
+		      返回;
 		    }
 		  dev.parse (sym.dev ());
 		  dev.setfs (1);
 		  dev.mode (sym.mode ());
 		  fileattr = sym.fileattr ();
-		  goto out;
+		  跳转 out;
 		}
 
-	      if (sym.path_flags () & PATH_SOCKET)
+	      如果 (sym.path_flags () & PATH_SOCKET)
 		{
-		  if (component)
+		  如果 (component)
 		    {
 		      error = ENOTDIR;
-		      return;
+		      返回;
 		    }
 		  fileattr = sym.fileattr ();
 #ifdef __WITH_AF_UNIX
@@ -1020,10 +1020,10 @@ path_conv::check (const char *src, unsigned opt,
 		  dev.setfs (1);
 		  mount_flags = sym.mount_flags ();
 		  path_flags = sym.path_flags ();
-		  goto out;
+		  跳转 out;
 		}
 
-	      if (!component)
+	      如果 (!component)
 		{
 		  /* Make sure that /dev always exists. */
 		  fileattr = isdev_dev (dev) ? FILE_ATTRIBUTE_DIRECTORY
@@ -1031,7 +1031,7 @@ path_conv::check (const char *src, unsigned opt,
 		  mount_flags = sym.mount_flags ();
 		  path_flags = sym.path_flags ();
 		}
-	      else if (isdev_dev (dev))
+	      否则 如果 (isdev_dev (dev))
 		{
 		  /* If we're looking for a non-existing file below /dev,
 		     make sure that the device type is converted to FH_FS, so
@@ -1042,27 +1042,27 @@ path_conv::check (const char *src, unsigned opt,
 		     for a call from an informational system call.  In that
 		     case we just stick to ENOENT, and the device type doesn't
 		     matter anyway. */
-		  if (sym.error () == ENOENT && !(opt & PC_KEEP_HANDLE))
+		  如果 (sym.error () == ENOENT && !(opt & PC_KEEP_HANDLE))
 		    sym.error (EROFS);
-		  else
+		  否则
 		    dev = FH_FS;
 		}
 
 	      /* If symlink.check found an existing non-symlink file, then
 		 it sets the appropriate flag.  It also sets any suffix found
 		 into `ext_here'. */
-	      if (!sym.issymlink ()
+	      如果 (!sym.issymlink ()
 		  && sym.fileattr () != INVALID_FILE_ATTRIBUTES)
 		{
 		  error = sym.error ();
-		  if (component == 0)
-		    add_ext = true;
-		  else if (!(sym.fileattr () & FILE_ATTRIBUTE_DIRECTORY))
+		  如果 (component == 0)
+		    add_ext = 真;
+		  否则 如果 (!(sym.fileattr () & FILE_ATTRIBUTE_DIRECTORY))
 		    {
 		      error = ENOTDIR;
-		      goto out;
+		      跳转 out;
 		    }
-		  goto out;	// file found
+		  跳转 out;	// file found
 		}
 	      /* Found a symlink if symlen > 0 or short-circuited a native
 		 symlink or junction point if symlen < 0.
@@ -1071,15 +1071,15 @@ path_conv::check (const char *src, unsigned opt,
 		 we have to insert the path found into the full path that we
 		 are building and perform all of these operations again on the
 		 newly derived path. */
-	      else if (symlen)
+	      否则 如果 (symlen)
 		{
 		  /* if symlen is negativ, the actual native symlink or
 		      junction point is an inner path component.  Just fix up
 		      symlen to be positive and don't try any PC_SYM_FOLLOW
 		      handling. */
-		  if (symlen < 0)
+		  如果 (symlen < 0)
 		    symlen = -symlen;
-		  else if (component == 0
+		  否则 如果 (component == 0
 			   && (!(opt & PC_SYM_FOLLOW)
 			       || (is_winapi_reparse_point ()
 				   && (opt & PC_SYM_NOFOLLOW_REP))))
@@ -1092,19 +1092,19 @@ path_conv::check (const char *src, unsigned opt,
 			 PC_SYM_NOFOLLOW_DIR is used to indicate that the
 			 last path component is the target symlink and the
 			 trailing slash is supposed to be ignored. */
-		      if (!need_directory || (opt & PC_SYM_NOFOLLOW_DIR))
+		      如果 (!need_directory || (opt & PC_SYM_NOFOLLOW_DIR))
 			{
 			  /* last component of path is a symlink. */
 			  set_symlink (symlen);
 			  /* make sure not to set errno to ENOTDIR. */
 			  need_directory = 0;
-			  if (opt & PC_SYM_CONTENTS)
+			  如果 (opt & PC_SYM_CONTENTS)
 			    {
 			      strcpy (THIS_path, sym.content ());
-			      goto out;
+			      跳转 out;
 			    }
-			  add_ext = true;
-			  goto out;
+			  add_ext = 真;
+			  跳转 out;
 			}
 		    }
 		  /* Following a symlink we can't trust the collected
@@ -1113,25 +1113,25 @@ path_conv::check (const char *src, unsigned opt,
 		  /* Close handle, if we have any.  Otherwise we're collecting
 		     handles while following symlinks. */
 		  conv_handle.close ();
-		  break;
+		  中断;
 		}
-	      else if (sym.error () && sym.error () != ENOENT)
+	      否则 如果 (sym.error () && sym.error () != ENOENT)
 		{
 		  error = sym.error ();
-		  goto out;
+		  跳转 out;
 		}
 	      /* No existing file found. */
 
     virtual_component_retry:
 	      /* Find the new "tail" of the path, e.g. in '/for/bar/baz',
 		 /baz is the tail. */
-	      if (tail != path_end)
+	      如果 (tail != path_end)
 		*tail = '/';
-	      while (--tail > path_copy + 1 && *tail != '/') {}
+	      当 (--tail > path_copy + 1 && *tail != '/') {}
 	      /* Exit loop if there is no tail or we are at the
 		 beginning of a UNC path */
-	      if (tail <= path_copy + 1)
-		goto out;	// all done
+	      如果 (tail <= path_copy + 1)
+		跳转 out;	// all done
 
 	      /* Haven't found an existing pathname component yet.
 		 Pinch off the tail and try again. */
@@ -1140,53 +1140,53 @@ path_conv::check (const char *src, unsigned opt,
 	    }
 
 	  /* Arrive here if above loop detected a symlink. */
-	  if (++loop > SYMLOOP_MAX)
+	  如果 (++loop > SYMLOOP_MAX)
 	    {
 	      error = ELOOP;   // Eep.
-	      return;
+	      返回;
 	    }
 
 	  /* Place the link content, possibly with head and/or tail,
 	     in tmp_buf */
 
-	  char *headptr;
-	  if (isabspath (sym.content ()))
+	  字符 *headptr;
+	  如果 (isabspath (sym.content ()))
 	    headptr = tmp_buf;	/* absolute path */
-	  else
+	  否则
 	    {
 	      /* Copy the first part of the path (with ending /) and point to
 		 the end. */
-	      char *prevtail = tail;
-	      while (--prevtail > path_copy  && *prevtail != '/') {}
-	      int headlen = prevtail - path_copy + 1;;
+	      字符 *prevtail = tail;
+	      当 (--prevtail > path_copy  && *prevtail != '/') {}
+	      整数 headlen = prevtail - path_copy + 1;;
 	      memcpy (tmp_buf, path_copy, headlen);
 	      headptr = &tmp_buf[headlen];
 	    }
 
 	  /* Make sure there is enough space */
-	  if (headptr + symlen >= tmp_buf + (2 * NT_MAX_PATH))
+	  如果 (headptr + symlen >= tmp_buf + (2 * NT_MAX_PATH))
 	    {
 	    too_long:
 	      error = ENAMETOOLONG;
 	      set_path ("::ENAMETOOLONG::");
-	      return;
+	      返回;
 	    }
 
 	 /* Copy the symlink contents to the end of tmp_buf.
 	    Convert slashes. */
-	  for (const char *p = sym.content (); *p; p++)
+	  循环 (常量 字符 *p = sym.content (); *p; p++)
 	    *headptr++ = *p == '\\' ? '/' : *p;
 	  *headptr = '\0';
 
 	  /* Copy any tail component (with the 0) */
-	  if (tail++ < path_end)
+	  如果 (tail++ < path_end)
 	    {
 	      /* Add a slash if needed. There is space. */
-	      if (*(headptr - 1) != '/')
+	      如果 (*(headptr - 1) != '/')
 		*headptr++ = '/';
-	      int taillen = path_end - tail + 1;
-	      if (headptr + taillen > tmp_buf + (2 * NT_MAX_PATH))
-		goto too_long;
+	      整数 taillen = path_end - tail + 1;
+	      如果 (headptr + taillen > tmp_buf + (2 * NT_MAX_PATH))
+		跳转 too_long;
 	      memcpy (headptr, tail, taillen);
 	    }
 
@@ -1194,14 +1194,14 @@ path_conv::check (const char *src, unsigned opt,
 	  src = tmp_buf;
 	}
 
-      if (!(opt & PC_SYM_CONTENTS))
-	add_ext = true;
+      如果 (!(opt & PC_SYM_CONTENTS))
+	add_ext = 真;
 
     out:
       set_path (THIS_path);
-      if (add_ext)
+      如果 (add_ext)
 	add_ext_from_sym (sym);
-      if (dev == FH_NETDRIVE && component)
+      如果 (dev == FH_NETDRIVE && component)
 	{
 	  /* This case indicates a non-existant resp. a non-retrievable
 	     share.  This happens for instance if the share is a printer.
@@ -1210,7 +1210,7 @@ path_conv::check (const char *src, unsigned opt,
 	     is used on it. */
 	  dev.parse (FH_FS);
 	}
-      else if (isproc_dev (dev) && fileattr == INVALID_FILE_ATTRIBUTES)
+      否则 如果 (isproc_dev (dev) && fileattr == INVALID_FILE_ATTRIBUTES)
 	{
 	  /* FIXME: Usually we don't set error to ENOENT if a file doesn't
 	     exist.  This is typically indicated by the fileattr content.
@@ -1220,42 +1220,42 @@ path_conv::check (const char *src, unsigned opt,
 	     for which check doesn't set error, so rywin_conv_path just
 	     returns the path, as intended. */
 	  error = ENOENT;
-	  return;
+	  返回;
 	}
-      else if (!need_directory || error)
+      否则 如果 (!need_directory || error)
 	/* nothing to do */;
-      else if (fileattr == INVALID_FILE_ATTRIBUTES)
+      否则 如果 (fileattr == INVALID_FILE_ATTRIBUTES)
 	/* Reattach trailing dirsep in native path. */
 	strcat (modifiable_path (), "\\");
-      else if (fileattr & FILE_ATTRIBUTE_DIRECTORY)
+      否则 如果 (fileattr & FILE_ATTRIBUTE_DIRECTORY)
 	path_flags &= ~PATH_SYMLINK;
-      else
+      否则
 	{
 	  debug_printf ("%s is a non-directory", path);
 	  error = ENOTDIR;
-	  return;
+	  返回;
 	}
 
       /* Restore last path component */
-      if (tail < path_end && tail > path_copy + 1)
+      如果 (tail < path_end && tail > path_copy + 1)
 	*tail = '/';
 
-      if (dev.isfs ())
+      如果 (dev.isfs ())
 	{
 	  /* If FS hasn't been checked already in symlink_info::check,
 	     do so now. */
-	  if (fs.inited ()|| fs.update (get_nt_native_path (), NULL))
+	  如果 (fs.inited ()|| fs.update (get_nt_native_path (), NULL))
 	    {
 	      /* Incoming DOS paths are treated like DOS paths in native
 		 Windows applications.  No ACLs, just default settings. */
-	      if (is_msdos)
-		fs.has_acls (false);
+	      如果 (is_msdos)
+		fs.has_acls (假);
 	      debug_printf ("this->path(%s), has_acls(%d)",
 			    path, fs.has_acls ());
 	      /* CV: We could use this->has_acls() but I want to make sure that
 		 we don't forget that the MOUNT_NOACL flag must be taken into
 		 account here. */
-	      if (!(mount_flags & MOUNT_NOACL) && fs.has_acls ())
+	      如果 (!(mount_flags & MOUNT_NOACL) && fs.has_acls ())
 		set_exec (0);  /* We really don't know if this is executable or
 				  not here but set it to not executable since
 				  it will be figured out later by anything
@@ -1263,64 +1263,64 @@ path_conv::check (const char *src, unsigned opt,
 	    }
 	  /* If the FS has been found to have unreliable inodes, note
 	     that in mount_flags. */
-	  if (!fs.hasgood_inode ())
+	  如果 (!fs.hasgood_inode ())
 	    mount_flags |= MOUNT_IHASH;
 	  /* If the OS is caseinsensitive or the FS is caseinsensitive,
 	     don't handle path casesensitive. */
-	  if (cygwin_shared->obcaseinsensitive || fs.caseinsensitive ())
+	  如果 (cygwin_shared->obcaseinsensitive || fs.caseinsensitive ())
 	    mount_flags |= MOUNT_NOPOSIX;
 	  caseinsensitive = (mount_flags & MOUNT_NOPOSIX)
 			    ? OBJ_CASE_INSENSITIVE : 0;
-	  if (exec_state () != dont_know_if_executable)
+	  如果 (exec_state () != dont_know_if_executable)
 	    /* ok */;
-	  else if (isdir ())
+	  否则 如果 (isdir ())
 	    set_exec (1);
-	  else if (issymlink () || issocket ())
+	  否则 如果 (issymlink () || issocket ())
 	    set_exec (0);
 
 	  /* FIXME: bad hack alert!!!  We need a better solution */
-	  if (!strncmp (path_copy, MQ_PATH, MQ_LEN) && path_copy[MQ_LEN])
+	  如果 (!strncmp (path_copy, MQ_PATH, MQ_LEN) && path_copy[MQ_LEN])
 	    dev.parse (FH_MQUEUE);
 	}
 
-      if (opt & PC_NOFULL)
+      如果 (opt & PC_NOFULL)
 	{
-	  if (is_relpath)
+	  如果 (is_relpath)
 	    {
-	      mkrelpath (this->modifiable_path (), !!caseinsensitive);
+	      mkrelpath (这个->modifiable_path (), !!caseinsensitive);
 	      /* Invalidate wide_path so that wide relpath can be created
 		 in later calls to get_nt_native_path or get_wide_win32_path. */
-	      if (wide_path)
+	      如果 (wide_path)
 		cfree (wide_path);
 	      wide_path = NULL;
 	    }
 
-	  if (need_directory)
+	  如果 (need_directory)
 	    {
-	      size_t n = strlen (this->path);
+	      size_t n = strlen (这个->path);
 	      /* Do not add trailing \ to UNC device names like \\.\a: */
-	      if (this->path[n - 1] != '\\' &&
-		  (strncmp (this->path, "\\\\.\\", 4) != 0))
+	      如果 (这个->path[n - 1] != '\\' &&
+		  (strncmp (这个->path, "\\\\.\\", 4) != 0))
 		{
-		  this->modifiable_path ()[n] = '\\';
-		  this->modifiable_path ()[n + 1] = '\0';
+		  这个->modifiable_path ()[n] = '\\';
+		  这个->modifiable_path ()[n + 1] = '\0';
 		}
 	    }
 	}
 
-      if (opt & PC_OPEN)
+      如果 (opt & PC_OPEN)
 	path_flags |= PATH_OPEN;
 
-      if (opt & PC_CTTY)
+      如果 (opt & PC_CTTY)
 	path_flags |= PATH_CTTY;
 
-      if (opt & PC_POSIX)
+      如果 (opt & PC_POSIX)
 	set_posix (path_copy);
 
 #if 0
-      if (!error)
+      如果 (!error)
 	{
-	  last_path_conv = *this;
+	  last_path_conv = *这个;
 	  strcpy (last_src, src);
 	}
 #endif
@@ -1332,83 +1332,83 @@ path_conv::check (const char *src, unsigned opt,
   __endtry
 }
 
-struct pc_flat
+结构体 pc_flat
 {
   path_conv pc;
   HANDLE hdl;
   size_t name_len;
   size_t posix_len;
-  char data[0];
+  字符 data[0];
 };
 
-void *
-path_conv::serialize (HANDLE h, unsigned int &n) const
+空 *
+path_conv::serialize (HANDLE h, 无符号 整数 &n) 常量
 {
   pc_flat *pcf;
   size_t nlen = 0, plen = 0;
-  char *p;
+  字符 *p;
 
-  if (path)
+  如果 (path)
     nlen = strlen (path) + 1;
-  if (posix_path)
+  如果 (posix_path)
     plen = strlen (posix_path) + 1;
-  n = sizeof (pc_flat) + nlen + plen;
+  n = 大小 (pc_flat) + nlen + plen;
   pcf = (pc_flat *) cmalloc (HEAP_COMMUNE, n);
-  if (!pcf)
+  如果 (!pcf)
     {
       n = 0;
-      return NULL;
+      返回 NULL;
     }
-  memcpy ((void *) &pcf->pc, this, sizeof *this);
+  memcpy ((空 *) &pcf->pc, 这个, 大小 *这个);
   pcf->hdl = h;
   pcf->name_len = nlen;
   pcf->posix_len = plen;
   p = pcf->data;
-  if (nlen)
+  如果 (nlen)
     p = stpcpy (p, path) + 1;
-  if (plen)
+  如果 (plen)
     stpcpy (p, posix_path);
-  return pcf;
+  返回 pcf;
 }
 
 HANDLE
-path_conv::deserialize (void *bufp)
+path_conv::deserialize (空 *bufp)
 {
   pc_flat *pcf = (pc_flat *) bufp;
-  char *p;
+  字符 *p;
   HANDLE ret;
 
-  memcpy ((void *) this, &pcf->pc, sizeof *this);
+  memcpy ((空 *) 这个, &pcf->pc, 大小 *这个);
   wide_path = uni_path.Buffer = NULL;
   uni_path.MaximumLength = uni_path.Length = 0;
   path = posix_path = NULL;
   p = pcf->data;
-  if (pcf->name_len)
+  如果 (pcf->name_len)
     {
       set_path (p);
       p += pcf->name_len;
     }
-  if (pcf->posix_len)
+  如果 (pcf->posix_len)
     set_posix (p);
   dev.parse (pcf->pc.dev);
   ret = pcf->hdl;
   cfree (bufp);
-  return ret;
+  返回 ret;
 }
 
 path_conv::~path_conv ()
 {
-  if (posix_path)
+  如果 (posix_path)
     {
-      cfree ((void *) posix_path);
+      cfree ((空 *) posix_path);
       posix_path = NULL;
     }
-  if (path)
+  如果 (path)
     {
       cfree (modifiable_path ());
       path = NULL;
     }
-  if (wide_path)
+  如果 (wide_path)
     {
       cfree (wide_path);
       wide_path = NULL;
@@ -1416,14 +1416,14 @@ path_conv::~path_conv ()
   close_conv_handle ();
 }
 
-bool
+布尔类型
 path_conv::is_binary ()
 {
   tmp_pathbuf tp;
   PWCHAR bintest = tp.w_get ();
   DWORD bin;
 
-  return GetBinaryTypeW (get_wide_win32_path (bintest), &bin)
+  返回 GetBinaryTypeW (get_wide_win32_path (bintest), &bin)
 	 && (bin == SCS_32BIT_BINARY || bin == SCS_64BIT_BINARY);
 }
 
@@ -1435,34 +1435,34 @@ file_get_fai (HANDLE h, PFILE_ALL_INFORMATION pfai)
   IO_STATUS_BLOCK io;
 
   /* Some FSes (Netapps) don't implement FileNetworkOpenInformation. */
-  status = NtQueryInformationFile (h, &io, pfai, sizeof *pfai,
+  status = NtQueryInformationFile (h, &io, pfai, 大小 *pfai,
 				   FileAllInformation);
-  if (likely (status == STATUS_BUFFER_OVERFLOW))
+  如果 (likely (status == STATUS_BUFFER_OVERFLOW))
     status = STATUS_SUCCESS;
   /* Filesystems with broken FileAllInformation exist, too.  See the thread
      starting with https://cygwin.com/ml/cygwin/2016-07/msg00350.html. */
-  else if (!NT_SUCCESS (status) && status != STATUS_ACCESS_DENIED)
+  否则 如果 (!NT_SUCCESS (status) && status != STATUS_ACCESS_DENIED)
     {
-      memset (pfai, 0, sizeof *pfai);
+      memset (pfai, 0, 大小 *pfai);
       status = NtQueryInformationFile (h, &io, &pfai->BasicInformation,
-				       sizeof pfai->BasicInformation,
+				       大小 pfai->BasicInformation,
 				       FileBasicInformation);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  /* The return value of FileInternalInformation is largely ignored.
 	     We only make absolutely sure the inode number is set to 0 in
 	     case it fails. */
 	  status = NtQueryInformationFile (h, &io, &pfai->InternalInformation,
-					   sizeof pfai->InternalInformation,
+					   大小 pfai->InternalInformation,
 					   FileInternalInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    pfai->InternalInformation.IndexNumber.QuadPart = 0LL;
 	  status = NtQueryInformationFile (h, &io, &pfai->StandardInformation,
-					   sizeof pfai->StandardInformation,
+					   大小 pfai->StandardInformation,
 					   FileStandardInformation);
 	}
     }
-  return status;
+  返回 status;
 }
 
 /* Normalize a Win32 path.
@@ -1471,42 +1471,42 @@ file_get_fai (HANDLE h, PFILE_ALL_INFORMATION pfai)
 
    The result is 0 for success, or an errno error value.
    FIXME: A lot of this should be mergeable with the POSIX critter.  */
-int
-normalize_win32_path (const char *src, char *dst, char *&tail)
+整数
+normalize_win32_path (常量 字符 *src, 字符 *dst, 字符 *&tail)
 {
-  const char *src_start = src;
-  const char *dst_start = dst;
-  bool beg_src_slash = isdirsep (src[0]);
+  常量 字符 *src_start = src;
+  常量 字符 *dst_start = dst;
+  布尔类型 beg_src_slash = isdirsep (src[0]);
 
   tail = dst;
   /* Skip Win32 long path name prefix and NT object directory prefix. */
-  if (beg_src_slash && (src[1] == '?' || isdirsep (src[1]))
+  如果 (beg_src_slash && (src[1] == '?' || isdirsep (src[1]))
       && src[2] == '?' && isdirsep (src[3]))
     {
       src += 4;
-      if (isdrive (src) && (isdirsep (src[2]) || !src[2]))
-	beg_src_slash = false;
-      else if (!strncmp (src, "UNC", 3) && isdirsep (src[3]))
+      如果 (isdrive (src) && (isdirsep (src[2]) || !src[2]))
+	beg_src_slash = 假;
+      否则 如果 (!strncmp (src, "UNC", 3) && isdirsep (src[3]))
 	/* native UNC path */
 	src += 2; /* Fortunately the first char is not copied... */
-      else
-	return EINVAL;
+      否则
+	返回 EINVAL;
     }
-  if (beg_src_slash && isdirsep (src[1]))
+  如果 (beg_src_slash && isdirsep (src[1]))
     {
-      if (isdirsep (src[2]))
+      如果 (isdirsep (src[2]))
 	{
 	  /* More than two slashes are just folded into one. */
 	  src += 2;
-	  while (isdirsep (src[1]))
+	  当 (isdirsep (src[1]))
 	    ++src;
 	}
-      else
+      否则
 	{
 	  /* Two slashes start a network or device path. */
 	  *tail++ = '\\';
 	  src++;
-	  if (src[1] == '.' && isdirsep (src[2]))
+	  如果 (src[1] == '.' && isdirsep (src[2]))
 	    {
 	      *tail++ = '\\';
 	      *tail++ = '.';
@@ -1515,47 +1515,47 @@ normalize_win32_path (const char *src, char *dst, char *&tail)
 	}
       dst = tail;
       /* If backslash is missing in src, add one. */
-      if (!isdirsep (src[0]))
+      如果 (!isdirsep (src[0]))
 	*tail++ = '\\';
     }
-  if (tail == dst_start)
+  如果 (tail == dst_start)
     {
-      if (isdrive (src))
+      如果 (isdrive (src))
 	{
 	  /* Always convert drive letter to uppercase for case sensitivity. */
 	  *tail++ = cyg_toupper (*src++);
 	  *tail++ = *src++;
 	  dst = tail;
 	  /* If backslash is missing in src, add one. */
-	  if (!isdirsep (src[0]))
+	  如果 (!isdirsep (src[0]))
 	    *tail++ = '\\';
 	}
-      else if (*src != '/')
+      否则 如果 (*src != '/')
 	{
 	  /* Make sure dst points to the rightmost backslash which must not
 	     be backtracked over during ".." evaluation.  This is either
 	     the backslash after the network path prefix (i.e. "\\") or
 	     the backslash after a drive letter (i.e. C:\"). */
-	  if (beg_src_slash)
+	  如果 (beg_src_slash)
 	    {
 	      tail += cygheap->cwd.get_drive (dst);
 	      /* network path, drive == '\\\\'?  Decrement tail to avoid
 	         triple backslash in output. */
-	      if (dst[0] == '\\')
+	      如果 (dst[0] == '\\')
 		--tail;
 	      dst = tail;
 	    }
-	  else if (cygheap->cwd.get (dst, 0))
+	  否则 如果 (cygheap->cwd.get (dst, 0))
 	    {
 	      tail = strchr (tail, '\0');
-	      if (tail[-1] != '\\')
+	      如果 (tail[-1] != '\\')
 		*tail++ = '\\';
 	      ++dst;
-	      if (dst[1] == '\\')
+	      如果 (dst[1] == '\\')
 		++dst;
 	    }
-	  else
-	    return get_errno ();
+	  否则
+	    返回 get_errno ();
 	}
     }
 
@@ -1563,57 +1563,57 @@ normalize_win32_path (const char *src, char *dst, char *&tail)
      written in the first iteration of the following loop.  Backing up to
      handle ".." components can not underrun that border (thus avoiding
      subsequent buffer underruns with fatal results). */
-  while (*src)
+  当 (*src)
     {
       /* Strip duplicate /'s.  */
-      if (isdirsep (src[0]) && isdirsep (src[1]))
+      如果 (isdirsep (src[0]) && isdirsep (src[1]))
 	src++;
       /* Ignore "./".  */
-      else if (src[0] == '.' && isdirsep (src[1])
+      否则 如果 (src[0] == '.' && isdirsep (src[1])
 	       && (src == src_start || isdirsep (src[-1])))
 	{
 	  src += 2;
 	  /* Skip /'s to the next path component. */
-	  while (isdirsep (*src))
+	  当 (isdirsep (*src))
 	    src++;
 	}
 
       /* Backup if "..".  */
-      else if (src[0] == '.' && src[1] == '.' && tail[-1] == '\\')
+      否则 如果 (src[0] == '.' && src[1] == '.' && tail[-1] == '\\')
 	{
-	  if (!isdirsep (src[2]) && src[2] != '\0')
+	  如果 (!isdirsep (src[2]) && src[2] != '\0')
 	      *tail++ = *src++;
-	  else
+	  否则
 	    {
 	      /* Back up over /, but not if it's the first one.  */
-	      if (tail > dst + 1)
+	      如果 (tail > dst + 1)
 		tail--;
 	      /* Now back up to the next /.  */
-	      while (tail > dst + 1 && tail[-1] != '\\' && tail[-2] != ':')
+	      当 (tail > dst + 1 && tail[-1] != '\\' && tail[-2] != ':')
 		tail--;
 	      src += 2;
 	      /* Skip /'s to the next path component. */
-	      while (isdirsep (*src))
+	      当 (isdirsep (*src))
 		src++;
 	    }
 	}
       /* Otherwise, add char to result.  */
-      else
+      否则
 	{
-	  if (*src == '/')
+	  如果 (*src == '/')
 	    *tail++ = '\\';
-	  else
+	  否则
 	    *tail++ = *src;
 	  src++;
 	}
-      if ((tail - dst) >= NT_MAX_PATH)
-	return ENAMETOOLONG;
+      如果 ((tail - dst) >= NT_MAX_PATH)
+	返回 ENAMETOOLONG;
     }
-  if (tail > dst + 1 && tail[-1] == '.' && tail[-2] == '\\')
+  如果 (tail > dst + 1 && tail[-1] == '.' && tail[-2] == '\\')
     tail--;
   *tail = '\0';
   debug_printf ("%s = normalize_win32_path (%s)", dst_start, src_start);
-  return 0;
+  返回 0;
 }
 
 /* Various utilities.  */
@@ -1621,343 +1621,343 @@ normalize_win32_path (const char *src, char *dst, char *&tail)
 /* nofinalslash: Remove trailing / and \ from SRC (except for the
    first one).  It is ok for src == dst.  */
 
-void
-nofinalslash (const char *src, char *dst)
+空
+nofinalslash (常量 字符 *src, 字符 *dst)
 {
-  int len = strlen (src);
-  if (src != dst)
+  整数 len = strlen (src);
+  如果 (src != dst)
     memcpy (dst, src, len + 1);
-  while (len > 1 && isdirsep (dst[--len]))
+  当 (len > 1 && isdirsep (dst[--len]))
     dst[len] = '\0';
 }
 
 /* conv_path_list: Convert a list of path names to/from Win32/POSIX. */
 
-static int
-conv_path_list (const char *src, char *dst, size_t size,
+静态 整数
+conv_path_list (常量 字符 *src, 字符 *dst, size_t size,
 		cygwin_conv_path_t what)
 {
   tmp_pathbuf tp;
-  char src_delim, dst_delim;
+  字符 src_delim, dst_delim;
   size_t len;
-  bool env_cvt = false;
+  布尔类型 env_cvt = 假;
 
-  if (what == (cygwin_conv_path_t) ENV_CVT)
+  如果 (what == (cygwin_conv_path_t) ENV_CVT)
     {
       what = CCP_WIN_A_TO_POSIX | CCP_RELATIVE;
-      env_cvt = true;
+      env_cvt = 真;
     }
-  if ((what & CCP_CONVTYPE_MASK) == CCP_WIN_A_TO_POSIX)
+  如果 ((what & CCP_CONVTYPE_MASK) == CCP_WIN_A_TO_POSIX)
     {
       src_delim = ';';
       dst_delim = ':';
     }
-  else
+  否则
     {
       src_delim = ':';
       dst_delim = ';';
     }
 
-  char *srcbuf;
+  字符 *srcbuf;
   len = strlen (src) + 1;
-  if (len <= NT_MAX_PATH * sizeof (WCHAR))
-    srcbuf = (char *) tp.w_get ();
-  else
-    srcbuf = (char *) alloca (len);
+  如果 (len <= NT_MAX_PATH * 大小 (WCHAR))
+    srcbuf = (字符 *) tp.w_get ();
+  否则
+    srcbuf = (字符 *) alloca (len);
 
-  int err = 0;
-  char *d = dst - 1;
-  bool saw_empty = false;
-  do
+  整数 err = 0;
+  字符 *d = dst - 1;
+  布尔类型 saw_empty = 假;
+  做
     {
-      char *srcpath = srcbuf;
-      char *s = strccpy (srcpath, &src, src_delim);
+      字符 *srcpath = srcbuf;
+      字符 *s = strccpy (srcpath, &src, src_delim);
       size_t len = s - srcpath;
-      if (len >= NT_MAX_PATH)
+      如果 (len >= NT_MAX_PATH)
 	{
 	  err = ENAMETOOLONG;
-	  break;
+	  中断;
 	}
       /* Paths in Win32 path lists in the environment (%Path%), are often
 	 enclosed in quotes (usually paths with spaces).  Trailing backslashes
 	 are common, too.  Remove them. */
-      if (env_cvt && len)
+      如果 (env_cvt && len)
 	{
-	  if (*srcpath == '"')
+	  如果 (*srcpath == '"')
 	    {
 	      ++srcpath;
 	      *--s = '\0';
 	      len -= 2;
 	    }
-	  while (len && s[-1] == '\\')
+	  当 (len && s[-1] == '\\')
 	    {
 	      *--s = '\0';
 	      --len;
 	    }
 	}
-      if (len)
+      如果 (len)
 	{
 	  ++d;
 	  err = rywin_conv_path (what, srcpath, d, size - (d - dst));
 	}
-      else if ((what & CCP_CONVTYPE_MASK) == CCP_POSIX_TO_WIN_A)
+      否则 如果 ((what & CCP_CONVTYPE_MASK) == CCP_POSIX_TO_WIN_A)
 	{
 	  ++d;
 	  err = rywin_conv_path (what, ".", d, size - (d - dst));
 	}
-      else
+      否则
 	{
-	  if (env_cvt)
-	    saw_empty = true;
-	  continue;
+	  如果 (env_cvt)
+	    saw_empty = 真;
+	  继续;
 	}
-      if (err)
-	break;
+      如果 (err)
+	中断;
       d = strchr (d, '\0');
       *d = dst_delim;
     }
-  while (*src++);
+  当 (*src++);
 
-  if (saw_empty)
+  如果 (saw_empty)
     err = EIDRM;
 
-  if (d < dst)
+  如果 (d < dst)
     d++;
   *d = '\0';
-  return err;
+  返回 err;
 }
 
 /********************** Symbolic Link Support **************************/
 
-static int
-recursiveCopyCheckSymlink(PUNICODE_STRING src, bool& isdirlink)
+静态 整数
+recursiveCopyCheckSymlink(PUNICODE_STRING src, 布尔类型& isdirlink)
 {
   path_conv pc (src, PC_SYM_NOFOLLOW|PC_SYM_NOFOLLOW_REP);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return -1;
+      返回 -1;
     }
   isdirlink = pc.issymlink ();
-  return 0;
+  返回 0;
 }
 
 /*
   Create a deep copy of src as dst, while avoiding descending in origpath.
 */
-static int
+静态 整数
 recursiveCopy (PUNICODE_STRING src, PUNICODE_STRING dst, USHORT origsrclen,
 	       USHORT origdstlen, PWIN32_FIND_DATAW dHfile = NULL)
 {
   HANDLE dH = INVALID_HANDLE_VALUE;
   NTSTATUS status;
-  int srcpos = src->Length;
-  int dstpos = dst->Length;
-  int res = -1;
-  bool freedHfile = false;
+  整数 srcpos = src->Length;
+  整数 dstpos = dst->Length;
+  整数 res = -1;
+  布尔类型 freedHfile = 假;
 
-  if (!dHfile)
+  如果 (!dHfile)
     {
-      dHfile = (PWIN32_FIND_DATAW) cmalloc_abort (HEAP_STR, sizeof (*dHfile));
-      freedHfile = true;
+      dHfile = (PWIN32_FIND_DATAW) cmalloc_abort (HEAP_STR, 大小 (*dHfile));
+      freedHfile = 真;
     }
 
   debug_printf ("recursiveCopy (%S, %S)", src, dst);
 
   /* Create the destination directory */
-  if (!CreateDirectoryExW (src->Buffer, dst->Buffer, NULL))
+  如果 (!CreateDirectoryExW (src->Buffer, dst->Buffer, NULL))
     {
       debug_printf ("CreateDirectoryExW(%S, %S, 0) failed", src, dst);
       __seterrno ();
-      goto done;
+      跳转 done;
     }
   /* Descend into the source directory */
-  if (src->Buffer[(src->Length - 1) / sizeof (WCHAR)] != L'\\')
+  如果 (src->Buffer[(src->Length - 1) / 大小 (WCHAR)] != L'\\')
     {
       status = RtlAppendUnicodeToString (src, L"\\*");
     }
-  else
+  否则
     {
       status = RtlAppendUnicodeToString (src, L"*");
-      srcpos -= sizeof (WCHAR);
+      srcpos -= 大小 (WCHAR);
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      goto done;
+      跳转 done;
     }
-  if (dst->Buffer[(dst->Length - 1) / sizeof (WCHAR)] != L'\\')
+  如果 (dst->Buffer[(dst->Length - 1) / 大小 (WCHAR)] != L'\\')
       status = RtlAppendUnicodeToString (dst, L"\\");
-  else
-      dstpos -= sizeof (WCHAR);
-  if (!NT_SUCCESS (status))
+  否则
+      dstpos -= 大小 (WCHAR);
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      goto done;
+      跳转 done;
     }
 
   dH = FindFirstFileExW (src->Buffer, FindExInfoBasic, dHfile,
 			 FindExSearchNameMatch, NULL,
 			 FIND_FIRST_EX_LARGE_FETCH);
-  if (dH == INVALID_HANDLE_VALUE)
+  如果 (dH == INVALID_HANDLE_VALUE)
     {
       __seterrno ();
-      goto done;
+      跳转 done;
     }
 
-  do
+  做
     {
-      bool isdirlink = false;
+      布尔类型 isdirlink = 假;
       debug_printf ("dHfile: %W", dHfile->cFileName);
-      if (dHfile->cFileName[0] == L'.' &&
+      如果 (dHfile->cFileName[0] == L'.' &&
 	  (!dHfile->cFileName[1] ||
 	   (dHfile->cFileName[1] == L'.' && !dHfile->cFileName[2])))
-	continue;
+	继续;
       /* Append the directory item filename to both source and destination */
-      src->Length = srcpos + sizeof (WCHAR);
-      dst->Length = dstpos + sizeof (WCHAR);
+      src->Length = srcpos + 大小 (WCHAR);
+      dst->Length = dstpos + 大小 (WCHAR);
       status = RtlAppendUnicodeToString (src, dHfile->cFileName);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  goto done;
+	  跳转 done;
 	}
       status = RtlAppendUnicodeToString (dst, dHfile->cFileName);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  goto done;
+	  跳转 done;
 	}
       debug_printf ("%S -> %S", src, dst);
-      if ((dHfile->dwFileAttributes &
+      如果 ((dHfile->dwFileAttributes &
 	    (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) ==
 	  (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))
 	{
 	  /* I was really hoping to avoid using path_conv in the recursion,
 	     but maybe putting it in its own function will prevent it from
 	     taking up space in the stack frame */
-	  if (recursiveCopyCheckSymlink (src, isdirlink))
-	    goto done;
+	  如果 (recursiveCopyCheckSymlink (src, isdirlink))
+	    跳转 done;
 	}
-      if (isdirlink)
+      如果 (isdirlink)
         {
 	  /* CreateDirectoryEx seems to "copy" directory reparse points, which
 	     CopyFileEx can only do with a flag introduced in 19041. */
-	  if (!CreateDirectoryExW (src->Buffer, dst->Buffer, NULL))
+	  如果 (!CreateDirectoryExW (src->Buffer, dst->Buffer, NULL))
 	    {
 	      debug_printf ("CreateDirectoryExW(%S, %S, 0) failed", src, dst);
 	      __seterrno ();
-	      goto done;
+	      跳转 done;
 	    }
 	}
-      else if (dHfile->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+      否则 如果 (dHfile->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 	{
 	  /* Recurse into the child directory */
 	  /* avoids endless recursion */
-	  if (src->Length <= origsrclen ||
-	      (!wcsncmp (src->Buffer, dst->Buffer, origdstlen / sizeof (WCHAR)) &&
-	       (!src->Buffer[origdstlen / sizeof (WCHAR)] ||
-		iswdirsep(src->Buffer[origdstlen / sizeof (WCHAR)]))))
+	  如果 (src->Length <= origsrclen ||
+	      (!wcsncmp (src->Buffer, dst->Buffer, origdstlen / 大小 (WCHAR)) &&
+	       (!src->Buffer[origdstlen / 大小 (WCHAR)] ||
+		iswdirsep(src->Buffer[origdstlen / 大小 (WCHAR)]))))
 	    {
 	      set_errno (ELOOP);
-	      goto done;
+	      跳转 done;
 	    }
-	  if (recursiveCopy (src, dst, origsrclen, origdstlen, dHfile))
-	    goto done;
+	  如果 (recursiveCopy (src, dst, origsrclen, origdstlen, dHfile))
+	    跳转 done;
 	}
-      else
+      否则
 	{
 	  /* Just copy the file */
-	  if (!CopyFileExW (src->Buffer, dst->Buffer, NULL, NULL, NULL,
+	  如果 (!CopyFileExW (src->Buffer, dst->Buffer, NULL, NULL, NULL,
 			    COPY_FILE_COPY_SYMLINK))
 	    {
 	      __seterrno ();
-	      goto done;
+	      跳转 done;
 	    }
 	}
     }
-  while (FindNextFileW (dH, dHfile));
+  当 (FindNextFileW (dH, dHfile));
 
-  if (GetLastError() != ERROR_NO_MORE_FILES)
+  如果 (GetLastError() != ERROR_NO_MORE_FILES)
     {
       __seterrno ();
-      goto done;
+      跳转 done;
     }
   res = 0;
 
 done:
 
-  if (dH != INVALID_HANDLE_VALUE)
+  如果 (dH != INVALID_HANDLE_VALUE)
     FindClose (dH);
 
-  if (freedHfile)
+  如果 (freedHfile)
     cfree (dHfile);
 
-  return res;
+  返回 res;
 }
 
 /* Create a symlink from FROMPATH to TOPATH. */
 
-extern "C" int
-symlink (const char *oldpath, const char *newpath)
+外部 "C" 整数
+symlink (常量 字符 *oldpath, 常量 字符 *newpath)
 {
   path_conv win32_newpath;
 
   __try
     {
-      if (!*oldpath || !*newpath)
+      如果 (!*oldpath || !*newpath)
 	{
 	  set_errno (ENOENT);
 	  __leave;
 	}
 
       /* Trailing dirsep is a no-no, only errno differs. */
-      bool has_trailing_dirsep = isdirsep (newpath[strlen (newpath) - 1]);
+      布尔类型 has_trailing_dirsep = isdirsep (newpath[strlen (newpath) - 1]);
       win32_newpath.check (newpath,
 			   PC_SYM_NOFOLLOW | PC_SYM_NOFOLLOW_DIR | PC_POSIX,
 			   stat_suffixes);
 
-      if (win32_newpath.error || has_trailing_dirsep)
+      如果 (win32_newpath.error || has_trailing_dirsep)
 	{
 	  set_errno (win32_newpath.error ?:
 		     win32_newpath.exists () ? EEXIST : ENOENT);
 	  __leave;
 	}
 
-      return symlink_worker (oldpath, win32_newpath, false);
+      返回 symlink_worker (oldpath, win32_newpath, 假);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* The symlink target is relative to the directory in which the symlink gets
    created, not relative to the cwd.  Therefore we have to mangle the path
    quite a bit before calling path_conv. */
-static bool
-resolve_symlink_target (const char *oldpath, const path_conv &win32_newpath,
+静态 布尔类型
+resolve_symlink_target (常量 字符 *oldpath, 常量 path_conv &win32_newpath,
 			path_conv &win32_oldpath)
 {
-  if (isabspath (oldpath))
+  如果 (isabspath (oldpath))
     {
       win32_oldpath.check (oldpath, PC_SYM_NOFOLLOW, stat_suffixes);
-      return true;
+      返回 真;
     }
-  else
+  否则
     {
       tmp_pathbuf tp;
       size_t len = strrchr (win32_newpath.get_posix (), '/')
 		    - win32_newpath.get_posix () + 1;
-      char *absoldpath = tp.t_get ();
+      字符 *absoldpath = tp.t_get ();
       stpcpy (stpncpy (absoldpath, win32_newpath.get_posix (), len),
 	      oldpath);
       win32_oldpath.check (absoldpath, PC_SYM_NOFOLLOW, stat_suffixes);
-      return false;
+      返回 假;
     }
 }
 
-static int
-symlink_nfs (const char *oldpath, path_conv &win32_newpath)
+静态 整数
+symlink_nfs (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   /* On NFS, create symlinks by calling NtCreateFile with an EA of type
      NfsSymlinkTargetName containing ... the symlink target name. */
@@ -1971,9 +1971,9 @@ symlink_nfs (const char *oldpath, path_conv &win32_newpath)
   pffei = (PFILE_FULL_EA_INFORMATION) tp.w_get ();
   pffei->NextEntryOffset = 0;
   pffei->Flags = 0;
-  pffei->EaNameLength = sizeof (NFS_SYML_TARGET) - 1;
-  char *EaValue = stpcpy (pffei->EaName, NFS_SYML_TARGET) + 1;
-  pffei->EaValueLength = sizeof (WCHAR) *
+  pffei->EaNameLength = 大小 (NFS_SYML_TARGET) - 1;
+  字符 *EaValue = stpcpy (pffei->EaName, NFS_SYML_TARGET) + 1;
+  pffei->EaValueLength = 大小 (WCHAR) *
     (sys_mbstowcs ((PWCHAR) EaValue, NT_MAX_PATH, oldpath) - 1);
   status = NtCreateFile (&fh, FILE_WRITE_DATA | FILE_WRITE_EA | SYNCHRONIZE,
 			 win32_newpath.get_object_attr (attr, sec_none_nih),
@@ -1981,34 +1981,34 @@ symlink_nfs (const char *oldpath, path_conv &win32_newpath)
 			 FILE_SHARE_VALID_FLAGS, FILE_CREATE,
 			 FILE_SYNCHRONOUS_IO_NONALERT
 			 | FILE_OPEN_FOR_BACKUP_INTENT,
-			 pffei, NT_MAX_PATH * sizeof (WCHAR));
-  if (!NT_SUCCESS (status))
+			 pffei, NT_MAX_PATH * 大小 (WCHAR));
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   NtClose (fh);
-  return 0;
+  返回 0;
 }
 
 /* Count backslashes between s and e. */
-static inline int
+静态 内联 整数
 cnt_bs (PWCHAR s, PWCHAR e)
 {
-  int num = 0;
+  整数 num = 0;
 
-  while (s < e)
-    if (*s++ == L'\\')
+  当 (s < e)
+    如果 (*s++ == L'\\')
       ++num;
-  return num;
+  返回 num;
 }
 
 #ifndef SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
 #define SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE 2
 #endif
 
-static int
-symlink_native (const char *oldpath, path_conv &win32_newpath)
+静态 整数
+symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   tmp_pathbuf tp;
   path_conv win32_oldpath;
@@ -2016,9 +2016,9 @@ symlink_native (const char *oldpath, path_conv &win32_newpath)
   UNICODE_STRING final_oldpath_buf;
   DWORD flags;
 
-  if (resolve_symlink_target (oldpath, win32_newpath, win32_oldpath))
+  如果 (resolve_symlink_target (oldpath, win32_newpath, win32_oldpath))
     final_oldpath = win32_oldpath.get_nt_native_path ();
-  else
+  否则
     {
       /* Try hard to keep Windows symlink path relative. */
 
@@ -2027,7 +2027,7 @@ symlink_native (const char *oldpath, path_conv &win32_newpath)
       PWCHAR c_old = win32_oldpath.get_nt_native_path ()->Buffer + 3;
       PWCHAR c_new = win32_newpath.get_nt_native_path ()->Buffer + 3;
       /* Windows compatible == always check case insensitive.  */
-      while (towupper (*++c_old) == towupper (*++c_new))
+      当 (towupper (*++c_old) == towupper (*++c_new))
 	;
       /* The last component could share a common prefix, so make sure we end
          up on the first char after the last common backslash.
@@ -2035,44 +2035,44 @@ symlink_native (const char *oldpath, path_conv &win32_newpath)
 	 However, if c_old is a strict prefix of c_new (at a component
 	 boundary), or vice versa, then do not try to find the last common
 	 backslash. */
-      if ((!*c_old || *c_old == L'\\') && (!*c_new || *c_new == L'\\'))
+      如果 ((!*c_old || *c_old == L'\\') && (!*c_new || *c_new == L'\\'))
 	c_old += !!*c_old, c_new += !!*c_new;
-      else
+      否则
 	{
-	  while (c_old[-1] != L'\\')
+	  当 (c_old[-1] != L'\\')
 	    --c_old, --c_new;
 	}
 
       /* 2. Check if prefix is long enough.  The prefix must at least points to
             a complete device:  \\?\X:\ or \\?\UNC\server\share\ are the minimum
 	    prefix strings.  We start counting behind the \\?\ for speed. */
-      int num = cnt_bs (win32_oldpath.get_nt_native_path ()->Buffer + 4, c_old);
-      if (num < 1		/* locale drive. */
+      整数 num = cnt_bs (win32_oldpath.get_nt_native_path ()->Buffer + 4, c_old);
+      如果 (num < 1		/* locale drive. */
 	  || (win32_oldpath.get_nt_native_path ()->Buffer[5] != L':'
 	      && num < 3))	/* UNC path. */
 	{
 	  /* 3a. No valid common path prefix: Create absolute symlink. */
 	  final_oldpath = win32_oldpath.get_nt_native_path ();
 	}
-      else
+      否则
 	{
 	  /* 3b. Common path prefx.  Count number of additional directories
 		 in symlink's path, and prepend as much ".." path components
 		 to the target path. */
 	  PWCHAR e_new = win32_newpath.get_nt_native_path ()->Buffer
 			 + win32_newpath.get_nt_native_path ()->Length
-			   / sizeof (WCHAR);
+			   / 大小 (WCHAR);
 	  num = cnt_bs (c_new, e_new);
 	  final_oldpath = &final_oldpath_buf;
 	  final_oldpath->Buffer = tp.w_get ();
 	  PWCHAR e_old = final_oldpath->Buffer;
-	  while (num > 1 || (num == 1 && *c_old))
+	  当 (num > 1 || (num == 1 && *c_old))
 	    e_old = wcpcpy (e_old, L"..\\"), num--;
-	  if (num > 0)
+	  如果 (num > 0)
 	    e_old = wcpcpy (e_old, L"..");
-	  if (e_old == final_oldpath->Buffer && c_old[0] == L'\0')
+	  如果 (e_old == final_oldpath->Buffer && c_old[0] == L'\0')
 	    wcpcpy (e_old, L".");
-	  else
+	  否则
 	    wcpcpy (e_old, c_old);
 	}
     }
@@ -2080,64 +2080,64 @@ symlink_native (const char *oldpath, path_conv &win32_newpath)
      Otherwise the directory flag in the symlink is potentially wrong
      when the target comes into existence, and native tools will fail.
      This is so screwball. This is no problem on AFS, fortunately. */
-  if (!win32_oldpath.exists () && !win32_oldpath.fs_is_afs ())
+  如果 (!win32_oldpath.exists () && !win32_oldpath.fs_is_afs ())
     {
       SetLastError (ERROR_FILE_NOT_FOUND);
-      return -1;
+      返回 -1;
     }
   /* Don't allow native symlinks to Cygwin special files.  However, the
      caller shoud know because this case shouldn't be covered by the
      default "nativestrict" behaviour, so we use a special return code. */
-  if (win32_oldpath.isspecial ())
-    return -2;
+  如果 (win32_oldpath.isspecial ())
+    返回 -2;
   /* Convert native paths to Win32 UNC paths. */
   final_newpath = win32_newpath.get_nt_native_path ();
   final_newpath->Buffer[1] = L'\\';
   /* oldpath may be relative.  Make sure to convert only absolute paths
      to Win32 paths. */
-  if (final_oldpath->Buffer[0] == L'\\')
+  如果 (final_oldpath->Buffer[0] == L'\\')
     {
       /* Starting with Windows 8.1, the ShellExecuteW function does not
 	 handle the long path prefix correctly for symlink targets.  Thus,
 	 we create simple short paths < MAX_PATH without long path prefix. */
-      if (RtlEqualUnicodePathPrefix (final_oldpath, &ro_u_uncp, TRUE)
-	  && final_oldpath->Length < (MAX_PATH + 6) * sizeof (WCHAR))
+      如果 (RtlEqualUnicodePathPrefix (final_oldpath, &ro_u_uncp, TRUE)
+	  && final_oldpath->Length < (MAX_PATH + 6) * 大小 (WCHAR))
 	{
 	  final_oldpath->Buffer += 6;
 	  final_oldpath->Buffer[0] = L'\\';
 	}
-      else if (final_oldpath->Length < (MAX_PATH + 4) * sizeof (WCHAR))
+      否则 如果 (final_oldpath->Length < (MAX_PATH + 4) * 大小 (WCHAR))
 	final_oldpath->Buffer += 4;
-      else /* Stick to long path, fix native prefix for Win32 API calls. */
+      否则 /* Stick to long path, fix native prefix for Win32 API calls. */
 	final_oldpath->Buffer[1] = L'\\';
     }
   /* Try to create native symlink. */
   flags = win32_oldpath.isdir () ? SYMBOLIC_LINK_FLAG_DIRECTORY : 0;
-  if (wincap.has_unprivileged_createsymlink ())
+  如果 (wincap.has_unprivileged_createsymlink ())
     flags |= SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
-  if (!CreateSymbolicLinkW (final_newpath->Buffer, final_oldpath->Buffer,
+  如果 (!CreateSymbolicLinkW (final_newpath->Buffer, final_oldpath->Buffer,
 			    flags))
     {
       /* Repair native newpath, we still need it. */
       final_newpath->Buffer[1] = L'?';
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
 #ifndef IO_REPARSE_TAG_LX_SYMLINK
 #define IO_REPARSE_TAG_LX_SYMLINK	(0xa000001d)
 #endif
 
-typedef struct _REPARSE_LX_SYMLINK_BUFFER
+类型定义 结构体 _REPARSE_LX_SYMLINK_BUFFER
 {
   DWORD	ReparseTag;
   WORD	ReparseDataLength;
   WORD	Reserved;
-  struct {
+  结构体 {
     DWORD FileType;	/* Take member name with a grain of salt.  Value is
 			   apparently always 2 for symlinks. */
-    char  PathBuffer[1];/* POSIX path as given to symlink(2).
+    字符  PathBuffer[1];/* POSIX path as given to symlink(2).
 			   Path is not \0 terminated.
 			   Length is ReparseDataLength - sizeof (FileType).
 			   Always UTF-8.
@@ -2147,13 +2147,13 @@ typedef struct _REPARSE_LX_SYMLINK_BUFFER
   } LxSymlinkReparseBuffer;
 } REPARSE_LX_SYMLINK_BUFFER,*PREPARSE_LX_SYMLINK_BUFFER;
 
-static int
-symlink_wsl (const char *oldpath, path_conv &win32_newpath)
+静态 整数
+symlink_wsl (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   tmp_pathbuf tp;
   PREPARSE_LX_SYMLINK_BUFFER rpl = (PREPARSE_LX_SYMLINK_BUFFER) tp.c_get ();
-  char *path_buf = rpl->LxSymlinkReparseBuffer.PathBuffer;
-  const int max_pathlen = MAXIMUM_REPARSE_DATA_BUFFER_SIZE
+  字符 *path_buf = rpl->LxSymlinkReparseBuffer.PathBuffer;
+  常量 整数 max_pathlen = MAXIMUM_REPARSE_DATA_BUFFER_SIZE
 			  - offsetof (REPARSE_LX_SYMLINK_BUFFER,
 				      LxSymlinkReparseBuffer.PathBuffer);
   PWCHAR utf16 = tp.w_get ();
@@ -2161,23 +2161,23 @@ symlink_wsl (const char *oldpath, path_conv &win32_newpath)
   IO_STATUS_BLOCK io;
   OBJECT_ATTRIBUTES attr;
   HANDLE fh;
-  int len;
+  整数 len;
 
   rpl->ReparseTag = IO_REPARSE_TAG_LX_SYMLINK;
   rpl->Reserved = 0;
   rpl->LxSymlinkReparseBuffer.FileType = 2;
   /* Convert cygdrive prefix to "/mnt" for WSL compatibility, but only if
      cygdrive prefix is not "/", otherwise suffer random "/mnt" symlinks... */
-  if (mount_table->cygdrive_len > 1
+  如果 (mount_table->cygdrive_len > 1
       && path_prefix_p (mount_table->cygdrive, oldpath,
-			mount_table->cygdrive_len, false)
+			mount_table->cygdrive_len, 假)
       && (strlen (oldpath + mount_table->cygdrive_len - 1) < 2
 	  || (islower (oldpath[mount_table->cygdrive_len])
 	      && (oldpath[mount_table->cygdrive_len + 1] == '/'
 		  || oldpath[mount_table->cygdrive_len + 1] == '\0'))))
     stpcpy (stpcpy (path_buf, "/mnt"),
 	    oldpath + mount_table->cygdrive_len - 1);
-  else
+  否则
     *stpncpy (path_buf, oldpath, max_pathlen) = '\0';
   /* Convert target path to UTF-16 and then back to UTF-8 to make sure the
      WSL symlink is in UTF-8, independent of the current Cygwin codeset. */
@@ -2185,7 +2185,7 @@ symlink_wsl (const char *oldpath, path_conv &win32_newpath)
   len = WideCharToMultiByte (CP_UTF8, 0, utf16, -1, path_buf, max_pathlen,
 			     NULL, NULL);
   /* Length is omitting trailing \0. */
-  rpl->ReparseDataLength = sizeof (DWORD) + len - 1;
+  rpl->ReparseDataLength = 大小 (DWORD) + len - 1;
   /* Create reparse point. */
   status = NtCreateFile (&fh, DELETE | FILE_GENERIC_WRITE
 			     | READ_CONTROL | WRITE_DAC,
@@ -2197,114 +2197,114 @@ symlink_wsl (const char *oldpath, path_conv &win32_newpath)
 			 | FILE_OPEN_FOR_BACKUP_INTENT
 			 | FILE_OPEN_REPARSE_POINT,
 			 NULL, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return -1;
+      返回 -1;
     }
   set_created_file_access (fh, win32_newpath, S_IFLNK | STD_RBITS | STD_WBITS);
   status = NtFsControlFile (fh, NULL, NULL, NULL, &io, FSCTL_SET_REPARSE_POINT,
 			    (LPVOID) rpl, REPARSE_DATA_BUFFER_HEADER_SIZE
 					 + rpl->ReparseDataLength,
 			    NULL, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
       FILE_DISPOSITION_INFORMATION fdi = { TRUE };
-      status = NtSetInformationFile (fh, &io, &fdi, sizeof fdi,
+      status = NtSetInformationFile (fh, &io, &fdi, 大小 fdi,
 				     FileDispositionInformation);
       NtClose (fh);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("Setting delete dispostion failed, status = %y", status);
-      return -1;
+      返回 -1;
     }
   NtClose (fh);
-  return 0;
+  返回 0;
 }
 
-int
-symlink_deepcopy (const char *oldpath, path_conv &win32_newpath)
+整数
+symlink_deepcopy (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   tmp_pathbuf tp;
   path_conv win32_oldpath;
 
   resolve_symlink_target (oldpath, win32_newpath, win32_oldpath);
-  if (win32_oldpath.error)
+  如果 (win32_oldpath.error)
     {
       set_errno (win32_oldpath.error);
-      return -1;
+      返回 -1;
     }
-  if (win32_oldpath.isspecial ())
-    return -2;
+  如果 (win32_oldpath.isspecial ())
+    返回 -2;
 
   /* MSYS copy file instead make symlink */
   /* As a MSYS limitation, the source path must exist. */
-  if (!win32_oldpath.exists ())
+  如果 (!win32_oldpath.exists ())
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
 
   PUNICODE_STRING w_oldpath = win32_oldpath.get_nt_native_path ();
   PUNICODE_STRING w_newpath = win32_newpath.get_nt_native_path ();
-  if (w_oldpath->Buffer[1] == L'?')
+  如果 (w_oldpath->Buffer[1] == L'?')
     w_oldpath->Buffer[1] = L'\\';
-  if (w_newpath->Buffer[1] == L'?')
+  如果 (w_newpath->Buffer[1] == L'?')
     w_newpath->Buffer[1] = L'\\';
-  if (win32_oldpath.isdir ())
+  如果 (win32_oldpath.isdir ())
     {
       /* we need a larger UNICODE_STRING MaximumLength than
 	 get_nt_native_path allocates for the recursive copy */
       UNICODE_STRING u_oldpath, u_newpath;
       RtlCopyUnicodeString (tp.u_get (&u_oldpath), w_oldpath);
       RtlCopyUnicodeString (tp.u_get (&u_newpath), w_newpath);
-      return recursiveCopy (&u_oldpath, &u_newpath,
+      返回 recursiveCopy (&u_oldpath, &u_newpath,
 			    u_oldpath.Length, u_newpath.Length);
     }
-  else
+  否则
     {
-      bool isdirlink = false;
-      if (win32_oldpath.issymlink () &&
+      布尔类型 isdirlink = 假;
+      如果 (win32_oldpath.issymlink () &&
 	  win32_oldpath.is_known_reparse_point ())
 	{
 	  /* Is there a better way to know this? */
 	  DWORD attr = getfileattr (win32_oldpath.get_win32 (),
 				    !!win32_oldpath.objcaseinsensitive ());
-	  if (attr == INVALID_FILE_ATTRIBUTES)
+	  如果 (attr == INVALID_FILE_ATTRIBUTES)
 	    {
 	      __seterrno ();
-	      return -1;
+	      返回 -1;
 	    }
 	  isdirlink = attr & FILE_ATTRIBUTE_DIRECTORY;
 	}
-      if (isdirlink)
+      如果 (isdirlink)
         {
 	  /* CreateDirectoryEx seems to "copy" directory reparse points, which
 	     CopyFileEx can only do with a flag introduced in 19041. */
-	  if (!CreateDirectoryExW (w_oldpath->Buffer, w_newpath->Buffer, NULL))
+	  如果 (!CreateDirectoryExW (w_oldpath->Buffer, w_newpath->Buffer, NULL))
 	    {
 	      debug_printf ("CreateDirectoryExW(%S, %S, 0) failed", w_oldpath,
 			    w_newpath);
 	      __seterrno ();
-	      return -1;
+	      返回 -1;
 	    }
 	}
-      else if (!CopyFileExW (w_oldpath->Buffer, w_newpath->Buffer, NULL, NULL,
+      否则 如果 (!CopyFileExW (w_oldpath->Buffer, w_newpath->Buffer, NULL, NULL,
 			NULL, COPY_FILE_COPY_SYMLINK))
 	{
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
 
-  return 0;
+  返回 0;
 }
 
-int
-symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
+整数
+symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 isdevice)
 {
-  int res = -1;
-  char *buf, *cp;
+  整数 res = -1;
+  字符 *buf, *cp;
   tmp_pathbuf tp;
   winsym_t wsym_type;
 
@@ -2313,7 +2313,7 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
      symlink contents point to existing filesystem object */
   __try
     {
-      if (strlen (oldpath) > SYMLINK_MAX)
+      如果 (strlen (oldpath) > SYMLINK_MAX)
 	{
 	  set_errno (ENAMETOOLONG);
 	  __leave;
@@ -2323,30 +2323,30 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 	 variable.  Device files are always shortcuts. */
       wsym_type = isdevice ? WSYM_lnk : allow_winsymlinks;
       /* NFS has its own, dedicated way to create symlinks. */
-      if (win32_newpath.fs_is_nfs () && !isdevice)
+      如果 (win32_newpath.fs_is_nfs () && !isdevice)
 	wsym_type = WSYM_nfs;
       /* MVFS doesn't handle the SYSTEM DOS attribute, but it handles the R/O
 	 attribute. Therefore we create symlinks on MVFS always as shortcuts. */
-      else if (win32_newpath.fs_is_mvfs ())
+      否则 如果 (win32_newpath.fs_is_mvfs ())
 	wsym_type = WSYM_lnk;
       /* AFS only supports native symlinks. */
-      else if (win32_newpath.fs_is_afs ())
+      否则 如果 (win32_newpath.fs_is_afs ())
 	wsym_type = WSYM_nativestrict;
       /* Don't try native symlinks on FSes not supporting reparse points. */
-      else if ((wsym_type == WSYM_native || wsym_type == WSYM_nativestrict)
+      否则 如果 ((wsym_type == WSYM_native || wsym_type == WSYM_nativestrict)
 	       && !(win32_newpath.fs_flags () & FILE_SUPPORTS_REPARSE_POINTS))
 	wsym_type = WSYM_default;
 
       /* Attach .lnk suffix when shortcut is requested. */
-      if (wsym_type == WSYM_lnk && !win32_newpath.exists ()
+      如果 (wsym_type == WSYM_lnk && !win32_newpath.exists ()
 	  && (isdevice || !win32_newpath.fs_is_nfs ()))
 	{
-	  char *newplnk = tp.c_get ();
+	  字符 *newplnk = tp.c_get ();
 	  stpcpy (stpcpy (newplnk, win32_newpath.get_posix ()), ".lnk");
 	  win32_newpath.check (newplnk, PC_SYM_NOFOLLOW | PC_POSIX);
 	}
 
-      if (win32_newpath.error)
+      如果 (win32_newpath.error)
 	{
 	  set_errno (win32_newpath.error);
 	  __leave;
@@ -2355,33 +2355,33 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
       syscall_printf ("symlink (%s, %S) wsym_type %d", oldpath,
 		      win32_newpath.get_nt_native_path (), wsym_type);
 
-      if (win32_newpath.exists() && (!isdevice || !win32_newpath.isondisk ()))
+      如果 (win32_newpath.exists() && (!isdevice || !win32_newpath.isondisk ()))
 	{
 	  set_errno (EEXIST);
 	  __leave;
 	}
 
       /* Handle NFS, native symlinks and WSL symlinks in their own functions. */
-      switch (wsym_type)
+      开关 (wsym_type)
 	{
-	case WSYM_nfs:
+	情况 WSYM_nfs:
 	  res = symlink_nfs (oldpath, win32_newpath);
 	  __leave;
-	case WSYM_deepcopy:
+	情况 WSYM_deepcopy:
 	  res = symlink_deepcopy (oldpath, win32_newpath);
-	  if (!res || res == -1)
+	  如果 (!res || res == -1)
 	    __leave;
 	  /* fall back to sysfile symlink type */
 	  wsym_type = WSYM_sysfile;
-	  break;
-	case WSYM_native:
-	case WSYM_nativestrict:
+	  中断;
+	情况 WSYM_native:
+	情况 WSYM_nativestrict:
 	  res = symlink_native (oldpath, win32_newpath);
-	  if (!res)
+	  如果 (!res)
 	    __leave;
 	  /* Strictly native?  Too bad, unless the target is a Cygwin
 	     special file. */
-	  if (res == -1 && wsym_type == WSYM_nativestrict)
+	  如果 (res == -1 && wsym_type == WSYM_nativestrict)
 	    {
 	      __seterrno ();
 	      __leave;
@@ -2389,38 +2389,38 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 	  /* Otherwise, fall back to default symlink type. */
 	  wsym_type = WSYM_default;
 	  fallthrough;
-	case WSYM_default:
-	  if (win32_newpath.fs_flags () & FILE_SUPPORTS_REPARSE_POINTS)
+	情况 WSYM_default:
+	  如果 (win32_newpath.fs_flags () & FILE_SUPPORTS_REPARSE_POINTS)
 	    {
 	      res = symlink_wsl (oldpath, win32_newpath);
-	      if (!res)
+	      如果 (!res)
 		__leave;
 	    }
 	  /* On FSes not supporting reparse points, or in case of an error
 	     creating the WSL symlink, fall back to creating the plain old
 	     SYSTEM file symlink. */
 	  wsym_type = WSYM_sysfile;
-	  break;
-	default:
-	  break;
+	  中断;
+	默认:
+	  中断;
 	}
 
-      if (wsym_type == WSYM_lnk)
+      如果 (wsym_type == WSYM_lnk)
 	{
 	  path_conv win32_oldpath;
 	  ITEMIDLIST *pidl = NULL;
 	  size_t full_len = 0;
-	  unsigned short oldpath_len, desc_len, relpath_len, pidl_len = 0;
-	  char desc[MAX_PATH + 1], *relpath;
+	  无符号 短整型 oldpath_len, desc_len, relpath_len, pidl_len = 0;
+	  字符 desc[MAX_PATH + 1], *relpath;
 
-	  if (!isdevice)
+	  如果 (!isdevice)
 	    {
 	      /* First create an IDLIST to learn how big our shortcut is
 		 going to be. */
 	      IShellFolder *psl;
 
 	      resolve_symlink_target (oldpath, win32_newpath, win32_oldpath);
-	      if (SUCCEEDED (SHGetDesktopFolder (&psl)))
+	      如果 (SUCCEEDED (SHGetDesktopFolder (&psl)))
 		{
 		  WCHAR wc_path[win32_oldpath.get_wide_win32_path_len () + 1];
 		  win32_oldpath.get_wide_win32_path (wc_path);
@@ -2430,27 +2430,27 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 		     the prefix and convert the path to the "normal" syntax
 		     for ParseDisplayName.  */
 		  PWCHAR wc = wc_path + 4;
-		  if (wc[1] != L':') /* native UNC path */
+		  如果 (wc[1] != L':') /* native UNC path */
 		    *(wc += 2) = L'\\';
 		  HRESULT res;
-		  if (SUCCEEDED (res = psl->ParseDisplayName (NULL, NULL, wc,
+		  如果 (SUCCEEDED (res = psl->ParseDisplayName (NULL, NULL, wc,
 							      NULL, &pidl,
 							      NULL)))
 		    {
 		      ITEMIDLIST *p;
 
-		      for (p = pidl; p->mkid.cb > 0;
-			   p = (ITEMIDLIST *)((char *) p + p->mkid.cb))
+		      循环 (p = pidl; p->mkid.cb > 0;
+			   p = (ITEMIDLIST *)((字符 *) p + p->mkid.cb))
 			;
-		      pidl_len = (char *) p - (char *) pidl + 2;
+		      pidl_len = (字符 *) p - (字符 *) pidl + 2;
 		    }
 		  psl->Release ();
 		}
 	    }
 	  /* Compute size of shortcut file. */
-	  full_len = sizeof (win_shortcut_hdr);
-	  if (pidl_len)
-	    full_len += sizeof (unsigned short) + pidl_len;
+	  full_len = 大小 (win_shortcut_hdr);
+	  如果 (pidl_len)
+	    full_len += 大小 (无符号 短整型) + pidl_len;
 	  oldpath_len = strlen (oldpath);
 	  /* Unfortunately the length of the description is restricted to a
 	     length of 2000 bytes.  We don't want to add considerations for
@@ -2465,65 +2465,65 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 	     not capable of handling long path names anyway. */
 	  desc_len = stpcpy (desc, oldpath_len > MAX_PATH
 				   ? "[path too long]" : oldpath) - desc;
-	  full_len += sizeof (unsigned short) + desc_len;
+	  full_len += 大小 (无符号 短整型) + desc_len;
 	  /* Devices get the oldpath string unchanged as relative path. */
-	  if (isdevice)
+	  如果 (isdevice)
 	    {
 	      relpath_len = oldpath_len;
 	      stpcpy (relpath = tp.c_get (), oldpath);
 	    }
-	  else
+	  否则
 	    {
 	      relpath_len = strlen (win32_oldpath.get_win32 ());
 	      stpcpy (relpath = tp.c_get (), win32_oldpath.get_win32 ());
 	    }
-	  full_len += sizeof (unsigned short) + relpath_len;
-	  full_len += sizeof (unsigned short) + oldpath_len;
+	  full_len += 大小 (无符号 短整型) + relpath_len;
+	  full_len += 大小 (无符号 短整型) + oldpath_len;
 	  /* 1 byte more for trailing 0 written by stpcpy. */
-	  if (full_len < NT_MAX_PATH * sizeof (WCHAR))
+	  如果 (full_len < NT_MAX_PATH * 大小 (WCHAR))
 	    buf = tp.t_get ();
-	  else
-	    buf = (char *) alloca (full_len + 1);
+	  否则
+	    buf = (字符 *) alloca (full_len + 1);
 
 	  /* Create shortcut header */
 	  win_shortcut_hdr *shortcut_header = (win_shortcut_hdr *) buf;
-	  memset (shortcut_header, 0, sizeof *shortcut_header);
-	  shortcut_header->size = sizeof *shortcut_header;
+	  memset (shortcut_header, 0, 大小 *shortcut_header);
+	  shortcut_header->size = 大小 *shortcut_header;
 	  shortcut_header->magic = GUID_shortcut;
 	  shortcut_header->flags = (WSH_FLAG_DESC | WSH_FLAG_RELPATH);
-	  if (pidl)
+	  如果 (pidl)
 	    shortcut_header->flags |= WSH_FLAG_IDLIST;
 	  shortcut_header->run = SW_NORMAL;
-	  cp = buf + sizeof (win_shortcut_hdr);
+	  cp = buf + 大小 (win_shortcut_hdr);
 
 	  /* Create IDLIST */
-	  if (pidl)
+	  如果 (pidl)
 	    {
-	      *(unsigned short *)cp = pidl_len;
+	      *(无符号 短整型 *)cp = pidl_len;
 	      memcpy (cp += 2, pidl, pidl_len);
 	      cp += pidl_len;
 	      CoTaskMemFree (pidl);
 	    }
 
 	  /* Create description */
-	  *(unsigned short *)cp = desc_len;
+	  *(无符号 短整型 *)cp = desc_len;
 	  cp = stpcpy (cp += 2, desc);
 
 	  /* Create relpath */
-	  *(unsigned short *)cp = relpath_len;
+	  *(无符号 短整型 *)cp = relpath_len;
 	  cp = stpcpy (cp += 2, relpath);
 
 	  /* Append the POSIX path after the regular shortcut data for
 	     the long path support. */
-	  unsigned short *plen = (unsigned short *) cp;
+	  无符号 短整型 *plen = (无符号 短整型 *) cp;
 	  cp += 2;
 	  *(PWCHAR) cp = 0xfeff;		/* BOM */
 	  cp += 2;
 	  *plen = sys_mbstowcs ((PWCHAR) cp, NT_MAX_PATH, oldpath)
-		  * sizeof (WCHAR);
+		  * 大小 (WCHAR);
 	  cp += *plen;
 	}
-      else /* wsym_type == WSYM_sysfile */
+      否则 /* wsym_type == WSYM_sysfile */
 	{
 	  /* Default technique creating a symlink. */
 	  buf = tp.t_get ();
@@ -2532,7 +2532,7 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 	  cp += 2;
 	  /* Note that the terminating nul is written.  */
 	  cp += sys_mbstowcs ((PWCHAR) cp, NT_MAX_PATH, oldpath)
-		* sizeof (WCHAR);
+		* 大小 (WCHAR);
 	}
 
       OBJECT_ATTRIBUTES attr;
@@ -2542,26 +2542,26 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
       HANDLE fh;
 
       access = DELETE | FILE_GENERIC_WRITE;
-      if (isdevice && win32_newpath.exists ())
+      如果 (isdevice && win32_newpath.exists ())
 	{
 	  status = NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
 			       win32_newpath.get_object_attr (attr,
 							      sec_none_nih),
 			       &io, 0, FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
 	    }
 	  status = NtSetAttributesFile (fh, FILE_ATTRIBUTE_NORMAL);
 	  NtClose (fh);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
 	      __leave;
 	    }
 	}
-      else if (!isdevice && win32_newpath.has_acls ()
+      否则 如果 (!isdevice && win32_newpath.has_acls ()
 	       && !win32_newpath.isremote ())
 	/* If the filesystem supports ACLs, we will overwrite the DACL after the
 	   call to NtCreateFile.  This requires a handle with READ_CONTROL and
@@ -2582,32 +2582,32 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
 			     | FILE_NON_DIRECTORY_FILE
 			     | FILE_OPEN_FOR_BACKUP_INTENT,
 			     NULL, 0);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
 	  __leave;
 	}
-      if (io.Information == FILE_CREATED && win32_newpath.has_acls ())
+      如果 (io.Information == FILE_CREATED && win32_newpath.has_acls ())
 	set_created_file_access (fh, win32_newpath,
 				 S_IFLNK | STD_RBITS | STD_WBITS);
       status = NtWriteFile (fh, NULL, NULL, NULL, &io, buf, cp - buf,
 			    NULL, NULL);
-      if (NT_SUCCESS (status) && io.Information == (ULONG) (cp - buf))
+      如果 (NT_SUCCESS (status) && io.Information == (ULONG) (cp - buf))
 	{
 	  status = NtSetAttributesFile (fh, wsym_type == WSYM_lnk
 					    ? FILE_ATTRIBUTE_READONLY
 					    : FILE_ATTRIBUTE_SYSTEM);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("Setting attributes failed, status = %y", status);
 	  res = 0;
 	}
-      else
+      否则
 	{
 	  __seterrno_from_nt_status (status);
 	  FILE_DISPOSITION_INFORMATION fdi = { TRUE };
-	  status = NtSetInformationFile (fh, &io, &fdi, sizeof fdi,
+	  status = NtSetInformationFile (fh, &io, &fdi, 大小 fdi,
 					 FileDispositionInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("Setting delete dispostion failed, status = %y",
 			  status);
 	}
@@ -2618,184 +2618,184 @@ symlink_worker (const char *oldpath, path_conv &win32_newpath, bool isdevice)
   __endtry
   syscall_printf ("%d = symlink_worker(%s, %s, %d)",
 		  res, oldpath, win32_newpath.get_posix (), isdevice);
-  return res;
+  返回 res;
 }
 
-static bool
+静态 布尔类型
 cmp_shortcut_header (win_shortcut_hdr *file_header)
 {
   /* A Cygwin or U/Win shortcut only contains a description and a relpath.
      Cygwin shortcuts also might contain an ITEMIDLIST. The run type is
      always set to SW_NORMAL. */
-  return file_header->size == sizeof (win_shortcut_hdr)
-      && !memcmp (&file_header->magic, &GUID_shortcut, sizeof GUID_shortcut)
+  返回 file_header->size == 大小 (win_shortcut_hdr)
+      && !memcmp (&file_header->magic, &GUID_shortcut, 大小 GUID_shortcut)
       && (file_header->flags & ~WSH_FLAG_IDLIST)
 	 == (WSH_FLAG_DESC | WSH_FLAG_RELPATH)
       && file_header->run == SW_NORMAL;
 }
 
-int
+整数
 symlink_info::check_shortcut (HANDLE h)
 {
   tmp_pathbuf tp;
   win_shortcut_hdr *file_header;
-  char *buf, *cp;
-  unsigned short len;
-  int res = 0;
+  字符 *buf, *cp;
+  无符号 短整型 len;
+  整数 res = 0;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   FILE_STANDARD_INFORMATION fsi;
   LARGE_INTEGER off = { QuadPart:0LL };
 
-  status = NtQueryInformationFile (h, &io, &fsi, sizeof fsi,
+  status = NtQueryInformationFile (h, &io, &fsi, 大小 fsi,
 				   FileStandardInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       set_error (EIO);
-      return 0;
+      返回 0;
     }
-  if (fsi.EndOfFile.QuadPart <= (LONGLONG) sizeof (win_shortcut_hdr)
+  如果 (fsi.EndOfFile.QuadPart <= (LONGLONG) 大小 (win_shortcut_hdr)
       || fsi.EndOfFile.QuadPart > 4 * 65536)
-    return 0;
-  if (fsi.EndOfFile.LowPart < NT_MAX_PATH * sizeof (WCHAR))
-    buf = (char *) tp.w_get ();
-  else
-    buf = (char *) alloca (fsi.EndOfFile.LowPart + 1);
+    返回 0;
+  如果 (fsi.EndOfFile.LowPart < NT_MAX_PATH * 大小 (WCHAR))
+    buf = (字符 *) tp.w_get ();
+  否则
+    buf = (字符 *) alloca (fsi.EndOfFile.LowPart + 1);
   status = NtReadFile (h, NULL, NULL, NULL, &io, buf, fsi.EndOfFile.LowPart,
 		       &off, NULL);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (status != STATUS_END_OF_FILE)
+      如果 (status != STATUS_END_OF_FILE)
 	set_error (EIO);
-      return 0;
+      返回 0;
     }
   file_header = (win_shortcut_hdr *) buf;
-  if (io.Information != fsi.EndOfFile.LowPart
+  如果 (io.Information != fsi.EndOfFile.LowPart
       || !cmp_shortcut_header (file_header))
-    return 0;
-  cp = buf + sizeof (win_shortcut_hdr);
-  if (file_header->flags & WSH_FLAG_IDLIST) /* Skip ITEMIDLIST */
-    cp += *(unsigned short *) cp + 2;
-  if (!(len = *(unsigned short *) cp))
-    return 0;
+    返回 0;
+  cp = buf + 大小 (win_shortcut_hdr);
+  如果 (file_header->flags & WSH_FLAG_IDLIST) /* Skip ITEMIDLIST */
+    cp += *(无符号 短整型 *) cp + 2;
+  如果 (!(len = *(无符号 短整型 *) cp))
+    返回 0;
   cp += 2;
   /* Check if this is a device file - these start with the sequence :\\ */
-  if (strncmp (cp, ":\\", 2) == 0)
+  如果 (strncmp (cp, ":\\", 2) == 0)
     res = strlen (strcpy (contents, cp)); /* Don't mess with device files */
-  else
+  否则
     {
       /* Has appended full path?  If so, use it instead of description. */
-      unsigned short relpath_len = *(unsigned short *) (cp + len);
-      if (cp + len + 2 + relpath_len < buf + fsi.EndOfFile.LowPart)
+      无符号 短整型 relpath_len = *(无符号 短整型 *) (cp + len);
+      如果 (cp + len + 2 + relpath_len < buf + fsi.EndOfFile.LowPart)
 	{
 	  cp += len + 2 + relpath_len;
-	  len = *(unsigned short *) cp;
+	  len = *(无符号 短整型 *) cp;
 	  cp += 2;
 	}
-      if (*(PWCHAR) cp == 0xfeff)	/* BOM */
+      如果 (*(PWCHAR) cp == 0xfeff)	/* BOM */
 	{
-	  char *tmpbuf = tp.c_get ();
-	  if (sys_wcstombs (tmpbuf, NT_MAX_PATH, (PWCHAR) (cp + 2))
+	  字符 *tmpbuf = tp.c_get ();
+	  如果 (sys_wcstombs (tmpbuf, NT_MAX_PATH, (PWCHAR) (cp + 2))
 	      > SYMLINK_MAX)
-	    return 0;
+	    返回 0;
 	  res = posixify (tmpbuf);
 	}
-      else if (len > SYMLINK_MAX)
-	return 0;
-      else
+      否则 如果 (len > SYMLINK_MAX)
+	返回 0;
+      否则
 	{
 	  cp[len] = '\0';
 	  res = posixify (cp);
 	}
     }
-  if (res) /* It's a symlink.  */
+  如果 (res) /* It's a symlink.  */
     path_flags (path_flags () | PATH_SYMLINK | PATH_LNK);
-  return res;
+  返回 res;
 }
 
-int
+整数
 symlink_info::check_sysfile (HANDLE h)
 {
   tmp_pathbuf tp;
-  char cookie_buf[sizeof (SYMLINK_COOKIE) - 1];
-  char *srcbuf = tp.c_get ();
-  int res = 0;
+  字符 cookie_buf[大小 (SYMLINK_COOKIE) - 1];
+  字符 *srcbuf = tp.c_get ();
+  整数 res = 0;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
-  bool interix_symlink = false;
+  布尔类型 interix_symlink = 假;
   LARGE_INTEGER off = { QuadPart:0LL };
 
   status = NtReadFile (h, NULL, NULL, NULL, &io, cookie_buf,
-		       sizeof (cookie_buf), &off, NULL);
-  if (!NT_SUCCESS (status))
+		       大小 (cookie_buf), &off, NULL);
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("ReadFile1 failed %y", status);
-      if (status != STATUS_END_OF_FILE)
+      如果 (status != STATUS_END_OF_FILE)
 	set_error (EIO);
-      return 0;
+      返回 0;
     }
   off.QuadPart = io.Information;
-  if (io.Information == sizeof (cookie_buf)
-	   && memcmp (cookie_buf, SYMLINK_COOKIE, sizeof (cookie_buf)) == 0)
+  如果 (io.Information == 大小 (cookie_buf)
+	   && memcmp (cookie_buf, SYMLINK_COOKIE, 大小 (cookie_buf)) == 0)
     {
       /* It's a symlink.  */
       path_flags (path_flags () | PATH_SYMLINK);
     }
-  else if (io.Information == sizeof (cookie_buf)
-	   && memcmp (cookie_buf, SOCKET_COOKIE, sizeof (cookie_buf)) == 0)
+  否则 如果 (io.Information == 大小 (cookie_buf)
+	   && memcmp (cookie_buf, SOCKET_COOKIE, 大小 (cookie_buf)) == 0)
     path_flags (path_flags () | PATH_SOCKET);
-  else if (io.Information >= sizeof (INTERIX_SYMLINK_COOKIE)
+  否则 如果 (io.Information >= 大小 (INTERIX_SYMLINK_COOKIE)
 	   && memcmp (cookie_buf, INTERIX_SYMLINK_COOKIE,
-		      sizeof (INTERIX_SYMLINK_COOKIE) - 1) == 0)
+		      大小 (INTERIX_SYMLINK_COOKIE) - 1) == 0)
     {
       /* It's an Interix symlink.  */
       path_flags (path_flags () | PATH_SYMLINK);
-      interix_symlink = true;
+      interix_symlink = 真;
       /* Interix symlink cookies are shorter than Cygwin symlink cookies, so
 	 in case of an Interix symlink cooky we have read too far into the
 	 file.  Set file pointer back to the position right after the cookie. */
-      off.QuadPart = sizeof (INTERIX_SYMLINK_COOKIE) - 1;
+      off.QuadPart = 大小 (INTERIX_SYMLINK_COOKIE) - 1;
     }
-  if (path_flags () & PATH_SYMLINK)
+  如果 (path_flags () & PATH_SYMLINK)
     {
       status = NtReadFile (h, NULL, NULL, NULL, &io, srcbuf,
 			   NT_MAX_PATH, &off, NULL);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("ReadFile2 failed");
-	  if (status != STATUS_END_OF_FILE)
+	  如果 (status != STATUS_END_OF_FILE)
 	    set_error (EIO);
 	}
-      else if (*(PWCHAR) srcbuf == 0xfeff	/* BOM */
+      否则 如果 (*(PWCHAR) srcbuf == 0xfeff	/* BOM */
 	       || interix_symlink)
 	{
 	  /* Add trailing 0 to Interix symlink target.  Skip BOM in Cygwin
 	     symlinks. */
-	  if (interix_symlink)
-	    ((PWCHAR) srcbuf)[io.Information / sizeof (WCHAR)] = L'\0';
-	  else
+	  如果 (interix_symlink)
+	    ((PWCHAR) srcbuf)[io.Information / 大小 (WCHAR)] = L'\0';
+	  否则
 	    srcbuf += 2;
-	  char *tmpbuf = tp.c_get ();
-	  if (sys_wcstombs (tmpbuf, NT_MAX_PATH, (PWCHAR) srcbuf)
+	  字符 *tmpbuf = tp.c_get ();
+	  如果 (sys_wcstombs (tmpbuf, NT_MAX_PATH, (PWCHAR) srcbuf)
 	      > SYMLINK_MAX)
 	    debug_printf ("symlink string too long");
-	  else
+	  否则
 	    res = posixify (tmpbuf);
 	}
-      else if (io.Information > SYMLINK_MAX + 1)
+      否则 如果 (io.Information > SYMLINK_MAX + 1)
 	debug_printf ("symlink string too long");
-      else
+      否则
 	res = posixify (srcbuf);
     }
-  return res;
+  返回 res;
 }
 
-typedef struct _REPARSE_APPEXECLINK_BUFFER
+类型定义 结构体 _REPARSE_APPEXECLINK_BUFFER
 {
   DWORD ReparseTag;
   WORD  ReparseDataLength;
   WORD  Reserved;
-  struct {
+  结构体 {
     DWORD Version;       /* Take member name with a grain of salt. */
     WCHAR Strings[1];    /* Four serialized, NUL-terminated WCHAR strings:
 			   - Package ID
@@ -2806,7 +2806,7 @@ typedef struct _REPARSE_APPEXECLINK_BUFFER
   } AppExecLinkReparseBuffer;
 } REPARSE_APPEXECLINK_BUFFER,*PREPARSE_APPEXECLINK_BUFFER;
 
-static bool
+静态 布尔类型
 check_reparse_point_string (PUNICODE_STRING subst)
 {
   /* Native mount points, or native non-relative symbolic links,
@@ -2819,16 +2819,16 @@ check_reparse_point_string (PUNICODE_STRING subst)
      Other reparse points will be treated as files or
      directories, not as posix symlinks.
      */
-  if (RtlEqualUnicodePathPrefix (subst, &ro_u_natp, FALSE))
+  如果 (RtlEqualUnicodePathPrefix (subst, &ro_u_natp, FALSE))
     {
-      if (subst->Length >= 6 * sizeof(WCHAR) && subst->Buffer[5] == L':' &&
-          (subst->Length == 6 * sizeof(WCHAR) || subst->Buffer[6] == L'\\'))
-        return true;
-      else if (subst->Length >= 8 * sizeof(WCHAR) &&
+      如果 (subst->Length >= 6 * 大小(WCHAR) && subst->Buffer[5] == L':' &&
+          (subst->Length == 6 * 大小(WCHAR) || subst->Buffer[6] == L'\\'))
+        返回 真;
+      否则 如果 (subst->Length >= 8 * 大小(WCHAR) &&
           wcsncmp (subst->Buffer + 4, L"UNC\\", 4) == 0)
-        return true;
+        返回 真;
     }
-  return false;
+  返回 假;
 }
 
 /* Return values:
@@ -2836,8 +2836,8 @@ check_reparse_point_string (PUNICODE_STRING subst)
      0: Not a reparse point recognized by us.
     >0: Path flags for a recognized reparse point, always including PATH_REP.
 */
-int
-check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
+整数
+check_reparse_point_target (HANDLE h, 布尔类型 remote, PREPARSE_DATA_BUFFER rp,
 			    PUNICODE_STRING psymbuf)
 {
   NTSTATUS status;
@@ -2847,17 +2847,17 @@ check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
      STATUS_PENDING.  If so, instead of creating an event object, just set
      io.Status to an invalid value and perform a minimal wait until io.Status
      changed. */
-  memset (&io, 0xff, sizeof io);
+  memset (&io, 0xff, 大小 io);
   status = NtFsControlFile (h, NULL, NULL, NULL, &io,
 			    FSCTL_GET_REPARSE_POINT, NULL, 0, (LPVOID) rp,
 			    MAXIMUM_REPARSE_DATA_BUFFER_SIZE);
-  if (status == STATUS_PENDING)
+  如果 (status == STATUS_PENDING)
     {
-      while (io.Status == (NTSTATUS) 0xffffffff)
+      当 (io.Status == (NTSTATUS) 0xffffffff)
 	Sleep (1L);
       status = io.Status;
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtFsControlFile(FSCTL_GET_REPARSE_POINT) failed, %y",
 		    status);
@@ -2866,11 +2866,11 @@ check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
 	 the followup call to NtFsControlFile(FSCTL_GET_REPARSE_POINT)
 	 returns with STATUS_NOT_A_REPARSE_POINT.  That's quite buggy, but
 	 we cope here with this scenario by not setting an error code. */
-      if (status == STATUS_NOT_A_REPARSE_POINT)
-	return 0;
-      return -EIO;
+      如果 (status == STATUS_NOT_A_REPARSE_POINT)
+	返回 0;
+      返回 -EIO;
     }
-  if (rp->ReparseTag == IO_REPARSE_TAG_SYMLINK)
+  如果 (rp->ReparseTag == IO_REPARSE_TAG_SYMLINK)
     {
       /* Windows evaluates native symlink literally.  If a remote symlink
 	 points to, say, C:\foo, it will be handled as if the target is the
@@ -2880,11 +2880,11 @@ check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
 		(PWCHAR)((PBYTE) rp->SymbolicLinkReparseBuffer.PathBuffer
 			 + rp->SymbolicLinkReparseBuffer.SubstituteNameOffset),
 		rp->SymbolicLinkReparseBuffer.SubstituteNameLength);
-      if ((rp->SymbolicLinkReparseBuffer.Flags & SYMLINK_FLAG_RELATIVE) ||
+      如果 ((rp->SymbolicLinkReparseBuffer.Flags & SYMLINK_FLAG_RELATIVE) ||
           check_reparse_point_string (psymbuf))
-	return PATH_SYMLINK | PATH_REP;
+	返回 PATH_SYMLINK | PATH_REP;
     }
-  else if (!remote && rp->ReparseTag == IO_REPARSE_TAG_MOUNT_POINT)
+  否则 如果 (!remote && rp->ReparseTag == IO_REPARSE_TAG_MOUNT_POINT)
     {
       /* Don't handle junctions on remote filesystems as symlinks.  This type
 	 of reparse point is handled transparently by the OS so that the
@@ -2895,74 +2895,74 @@ check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
 		  (PWCHAR)((PBYTE) rp->MountPointReparseBuffer.PathBuffer
 			   + rp->MountPointReparseBuffer.SubstituteNameOffset),
 		  rp->MountPointReparseBuffer.SubstituteNameLength);
-      if (RtlEqualUnicodePathPrefix (psymbuf, &ro_u_volume, TRUE))
+      如果 (RtlEqualUnicodePathPrefix (psymbuf, &ro_u_volume, TRUE))
 	{
 	  /* Volume mount point.  Not treated as symlink. The return
 	     value -EPERM is a hint for the caller to treat this as a
 	     volume mount point. */
-	  return -EPERM;
+	  返回 -EPERM;
 	}
-      if (check_reparse_point_string (psymbuf))
-	return PATH_SYMLINK | PATH_REP;
+      如果 (check_reparse_point_string (psymbuf))
+	返回 PATH_SYMLINK | PATH_REP;
     }
-  else if (!remote && rp->ReparseTag == IO_REPARSE_TAG_APPEXECLINK)
+  否则 如果 (!remote && rp->ReparseTag == IO_REPARSE_TAG_APPEXECLINK)
     {
       /* App execution aliases are commonly used by Windows Store apps. */
       PREPARSE_APPEXECLINK_BUFFER rpl = (PREPARSE_APPEXECLINK_BUFFER) rp;
       WCHAR *buf = rpl->AppExecLinkReparseBuffer.Strings;
-      DWORD size = rp->ReparseDataLength / sizeof (WCHAR), n;
+      DWORD size = rp->ReparseDataLength / 大小 (WCHAR), n;
 
       /* It seems that app execution aliases have a payload of four
 	 NUL-separated wide string: package id, entry point, executable
 	 and application type. We're interested in the executable. */
-      for (int i = 0; i < 3 && size > 0; i++)
+      循环 (整数 i = 0; i < 3 && size > 0; i++)
 	{
 	  n = wcsnlen (buf, size - 1);
-	  if (i == 2 && n > 0 && n < size)
+	  如果 (i == 2 && n > 0 && n < size)
 	    {
-	      RtlInitCountedUnicodeString (psymbuf, buf, n * sizeof (WCHAR));
-	      return PATH_SYMLINK | PATH_REP | PATH_APPEXECLINK;
+	      RtlInitCountedUnicodeString (psymbuf, buf, n * 大小 (WCHAR));
+	      返回 PATH_SYMLINK | PATH_REP | PATH_APPEXECLINK;
 	    }
-	  if (i == 2)
-	    break;
+	  如果 (i == 2)
+	    中断;
 	  buf += n + 1;
 	  size -= n + 1;
 	}
     }
-  else if (rp->ReparseTag == IO_REPARSE_TAG_LX_SYMLINK)
+  否则 如果 (rp->ReparseTag == IO_REPARSE_TAG_LX_SYMLINK)
     {
       /* WSL symlink.  Problem: We have to convert the path to UTF-16 for
 	 the caller.  Reparse points are 16K max.  The buffer given to rp
 	 is 32K.  So there's enough trailing space in the buffer to convert
 	 to UTF-16 and let psymbuf point to it. */
       PREPARSE_LX_SYMLINK_BUFFER rpl = (PREPARSE_LX_SYMLINK_BUFFER) rp;
-      char *path_buf = rpl->LxSymlinkReparseBuffer.PathBuffer;
-      DWORD path_len = rpl->ReparseDataLength - sizeof (DWORD);
-      bool full_path = false;
-      const size_t drv_prefix_len = strlen ("/mnt");
+      字符 *path_buf = rpl->LxSymlinkReparseBuffer.PathBuffer;
+      DWORD path_len = rpl->ReparseDataLength - 大小 (DWORD);
+      布尔类型 full_path = 假;
+      常量 size_t drv_prefix_len = strlen ("/mnt");
       PBYTE utf16_ptr;
       PWCHAR utf16_buf;
-      int utf16_bufsize;
+      整数 utf16_bufsize;
 
       /* 0-terminate path_buf for easier testing. */
       path_buf[path_len] = '\0';
-      if (path_prefix_p ("/mnt", path_buf, drv_prefix_len, false))
+      如果 (path_prefix_p ("/mnt", path_buf, drv_prefix_len, 假))
 	{
 	  size_t len = strlen (path_buf);
 
-	  if (len <= drv_prefix_len + 1)
+	  如果 (len <= drv_prefix_len + 1)
 	    {
 	      /* /mnt or /mnt/.  Replace with cygdrive prefix. */
 	      stpcpy (path_buf, mount_table->cygdrive);
 	      path_len = mount_table->cygdrive_len;
-	      if (len == drv_prefix_len)
+	      如果 (len == drv_prefix_len)
 		{
 		  path_buf[mount_table->cygdrive_len - 1] = '\0';
 		  --path_len;
 		}
-	      rp->ReparseDataLength = path_len + sizeof (DWORD);
+	      rp->ReparseDataLength = path_len + 大小 (DWORD);
 	    }
-	  else if (islower (path_buf[drv_prefix_len + 1])
+	  否则 如果 (islower (path_buf[drv_prefix_len + 1])
 		   && (path_len == drv_prefix_len + 2
 		       || path_buf[drv_prefix_len + 2] == '/'))
 	    {
@@ -2970,112 +2970,112 @@ check_reparse_point_target (HANDLE h, bool remote, PREPARSE_DATA_BUFFER rp,
 		 That leaves room for adding the colon. */
 	      path_buf += drv_prefix_len;
 	      path_len -= drv_prefix_len;
-	      full_path = true;
+	      full_path = 真;
 	    }
 	}
       /* Compute buffer for path converted to UTF-16. */
-      utf16_ptr = (PBYTE) rpl + sizeof (REPARSE_LX_SYMLINK_BUFFER)
+      utf16_ptr = (PBYTE) rpl + 大小 (REPARSE_LX_SYMLINK_BUFFER)
 		  + rp->ReparseDataLength;
       /* Skip \0-termination added above. */
       ++utf16_ptr;
       /* Make sure pointer is aligned */
-      while ((intptr_t) utf16_ptr % sizeof (WCHAR))
+      当 ((intptr_t) utf16_ptr % 大小 (WCHAR))
 	++utf16_ptr;
       utf16_buf = (PWCHAR) utf16_ptr;
       utf16_bufsize = NT_MAX_PATH - (utf16_buf - (PWCHAR) rpl);
       /* Now convert path to UTF-16. */
       utf16_bufsize = MultiByteToWideChar (CP_UTF8, 0, path_buf, path_len,
 					  utf16_buf, utf16_bufsize);
-      if (utf16_bufsize)
+      如果 (utf16_bufsize)
 	{
-	  if (full_path)
+	  如果 (full_path)
 	    {
 	      utf16_buf[0] = utf16_buf[1];	/* Move drive letter to front */
 	      utf16_buf[1] = L':';		/* Add colon */
 	    }
 	  RtlInitCountedUnicodeString (psymbuf, utf16_buf,
-				       utf16_bufsize * sizeof (WCHAR));
-	  return PATH_SYMLINK | PATH_REP | PATH_REP_NOAPI;
+				       utf16_bufsize * 大小 (WCHAR));
+	  返回 PATH_SYMLINK | PATH_REP | PATH_REP_NOAPI;
 	}
-      return -EIO;
+      返回 -EIO;
     }
-  else if (rp->ReparseTag == IO_REPARSE_TAG_CYGUNIX)
+  否则 如果 (rp->ReparseTag == IO_REPARSE_TAG_CYGUNIX)
     {
       PREPARSE_GUID_DATA_BUFFER rgp = (PREPARSE_GUID_DATA_BUFFER) rp;
 
-      if (memcmp (CYGWIN_SOCKET_GUID, &rgp->ReparseGuid, sizeof (GUID)) == 0)
+      如果 (memcmp (CYGWIN_SOCKET_GUID, &rgp->ReparseGuid, 大小 (GUID)) == 0)
 #ifdef __WITH_AF_UNIX
-	return PATH_SOCKET | PATH_REP | PATH_REP_NOAPI;
+	返回 PATH_SOCKET | PATH_REP | PATH_REP_NOAPI;
 #else
         /* Recognize this as a reparse point but not as a socket.  */
-        return PATH_REP | PATH_REP_NOAPI;
+        返回 PATH_REP | PATH_REP_NOAPI;
 #endif
     }
-  else if (rp->ReparseTag == IO_REPARSE_TAG_AF_UNIX)
+  否则 如果 (rp->ReparseTag == IO_REPARSE_TAG_AF_UNIX)
     /* Native Windows AF_UNIX socket; recognize this as a reparse
        point but not as a socket. */
-    return PATH_REP;
-  return 0;
+    返回 PATH_REP;
+  返回 0;
 }
 
-int
-symlink_info::check_reparse_point (HANDLE h, bool remote)
+整数
+symlink_info::check_reparse_point (HANDLE h, 布尔类型 remote)
 {
   tmp_pathbuf tp;
   PREPARSE_DATA_BUFFER rp = (PREPARSE_DATA_BUFFER) tp.c_get ();
   UNICODE_STRING symbuf;
-  char srcbuf[SYMLINK_MAX + 7];
+  字符 srcbuf[SYMLINK_MAX + 7];
 
-  int ret = check_reparse_point_target (h, remote, rp, &symbuf);
-  if (ret <= 0)
+  整数 ret = check_reparse_point_target (h, remote, rp, &symbuf);
+  如果 (ret <= 0)
     {
-      if (ret == -EIO)
+      如果 (ret == -EIO)
 	{
 	  set_error (EIO);
-	  return 0;
+	  返回 0;
 	}
       /* Maybe it's a reparse point, but it's certainly not one we recognize.
 	 Drop REPARSE attribute so we don't try to use the flag accidentally.
 	 It's just some arbitrary file or directory for us. */
       fileattr (fileattr () & ~FILE_ATTRIBUTE_REPARSE_POINT);
-      return ret;
+      返回 ret;
     }
   /* ret is > 0, so it's a known reparse point, path in symbuf. */
   path_flags (path_flags () | ret);
-  if (ret & PATH_SYMLINK)
+  如果 (ret & PATH_SYMLINK)
     {
       sys_wcstombs (srcbuf, SYMLINK_MAX + 7, symbuf.Buffer,
-		    symbuf.Length / sizeof (WCHAR));
+		    symbuf.Length / 大小 (WCHAR));
       /* A symlink is never a directory. */
       fileattr (fileattr () & ~FILE_ATTRIBUTE_DIRECTORY);
-      return posixify (srcbuf);
+      返回 posixify (srcbuf);
     }
-  else
-    return 0;
+  否则
+    返回 0;
 }
 
-int
+整数
 symlink_info::check_nfs_symlink (HANDLE h)
 {
   tmp_pathbuf tp;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
-  struct {
+  结构体 {
     FILE_GET_EA_INFORMATION fgei;
-    char buf[sizeof (NFS_SYML_TARGET)];
+    字符 buf[大小 (NFS_SYML_TARGET)];
   } fgei_buf;
   PFILE_FULL_EA_INFORMATION pffei;
-  int res = 0;
+  整数 res = 0;
 
   /* To find out if the file is a symlink and to get the symlink target,
      try to fetch the NfsSymlinkTargetName EA. */
   fgei_buf.fgei.NextEntryOffset = 0;
-  fgei_buf.fgei.EaNameLength = sizeof (NFS_SYML_TARGET) - 1;
+  fgei_buf.fgei.EaNameLength = 大小 (NFS_SYML_TARGET) - 1;
   stpcpy (fgei_buf.fgei.EaName, NFS_SYML_TARGET);
   pffei = (PFILE_FULL_EA_INFORMATION) tp.w_get ();
-  status = NtQueryEaFile (h, &io, pffei, NT_MAX_PATH * sizeof (WCHAR), TRUE,
-			  &fgei_buf.fgei, sizeof fgei_buf, NULL, TRUE);
-  if (NT_SUCCESS (status) && pffei->EaValueLength > 0)
+  status = NtQueryEaFile (h, &io, pffei, NT_MAX_PATH * 大小 (WCHAR), TRUE,
+			  &fgei_buf.fgei, 大小 fgei_buf, NULL, TRUE);
+  如果 (NT_SUCCESS (status) && pffei->EaValueLength > 0)
     {
       PWCHAR spath = (PWCHAR)
 		     (pffei->EaName + pffei->EaNameLength + 1);
@@ -3083,11 +3083,11 @@ symlink_info::check_nfs_symlink (HANDLE h)
 			  spath, pffei->EaValueLength);
       path_flags (path_flags () | PATH_SYMLINK);
     }
-  return res;
+  返回 res;
 }
 
-int
-symlink_info::posixify (char *srcbuf)
+整数
+symlink_info::posixify (字符 *srcbuf)
 {
   /* The definition for a path in a native symlink is a bit weird.  The Flags
      value seem to contain 0 for absolute paths (stored as NT native path)
@@ -3110,32 +3110,32 @@ symlink_info::posixify (char *srcbuf)
      (sysfiles and shortcuts) to eliminate non-POSIX paths in the output. */
 
   /* Eliminate native NT prefixes. */
-  if (srcbuf[0] == '\\' && !strncmp (srcbuf + 1, "??\\", 3))
+  如果 (srcbuf[0] == '\\' && !strncmp (srcbuf + 1, "??\\", 3))
     {
       srcbuf += 4;
-      if (srcbuf[1] != ':') /* native UNC path */
+      如果 (srcbuf[1] != ':') /* native UNC path */
 	*(srcbuf += 2) = '\\';
     }
-  if (isdrive (srcbuf))
+  如果 (isdrive (srcbuf))
     mount_table->conv_to_posix_path (srcbuf, contents, 0);
-  else if (srcbuf[0] == '\\')
+  否则 如果 (srcbuf[0] == '\\')
     {
-      if (srcbuf[1] == '\\') /* UNC path */
+      如果 (srcbuf[1] == '\\') /* UNC path */
 	slashify (srcbuf, contents, 0);
-      else /* Paths starting with \ are current drive relative. */
+      否则 /* Paths starting with \ are current drive relative. */
 	{
-	  char cvtbuf[SYMLINK_MAX + 1];
+	  字符 cvtbuf[SYMLINK_MAX + 1];
 
 	  stpcpy (cvtbuf + cygheap->cwd.get_drive (cvtbuf), srcbuf);
 	  mount_table->conv_to_posix_path (cvtbuf, contents, 0);
 	}
     }
-  else /* Everything else is taken as is. */
+  否则 /* Everything else is taken as is. */
     slashify (srcbuf, contents, 0);
-  return strlen (contents);
+  返回 strlen (contents);
 }
 
-enum
+枚举
 {
   SCAN_BEG,
   SCAN_LNK,
@@ -3146,47 +3146,47 @@ enum
   SCAN_DONE,
 };
 
-class suffix_scan
+类 suffix_scan
 {
-  const suffix_info *suffixes, *suffixes_start;
-  int nextstate;
-  char *eopath;
-public:
-  const char *path;
-  char *has (const char *, const suffix_info *);
-  int next ();
-  int lnk_match () {return nextstate >= SCAN_APPENDLNK;}
+  常量 suffix_info *suffixes, *suffixes_start;
+  整数 nextstate;
+  字符 *eopath;
+公开:
+  常量 字符 *path;
+  字符 *has (常量 字符 *, 常量 suffix_info *);
+  整数 next ();
+  整数 lnk_match () {返回 nextstate >= SCAN_APPENDLNK;}
 };
 
-char *
-suffix_scan::has (const char *in_path, const suffix_info *in_suffixes)
+字符 *
+suffix_scan::has (常量 字符 *in_path, 常量 suffix_info *in_suffixes)
 {
   nextstate = SCAN_BEG;
   suffixes = suffixes_start = in_suffixes;
 
-  const char *fname = strrchr (in_path, '\\');
+  常量 字符 *fname = strrchr (in_path, '\\');
   fname = fname ? fname + 1 : in_path;
-  char *ext_here = strrchr (fname, '.');
+  字符 *ext_here = strrchr (fname, '.');
   path = in_path;
   eopath = strchr (path, '\0');
 
-  if (!ext_here)
-    goto noext;
+  如果 (!ext_here)
+    跳转 noext;
 
-  if (suffixes)
+  如果 (suffixes)
     {
       /* Check if the extension matches a known extension */
-      for (const suffix_info *ex = in_suffixes; ex->name != NULL; ex++)
-	if (ascii_strcasematch (ext_here, ex->name))
+      循环 (常量 suffix_info *ex = in_suffixes; ex->name != NULL; ex++)
+	如果 (ascii_strcasematch (ext_here, ex->name))
 	  {
 	    nextstate = SCAN_JUSTCHECK;
 	    suffixes = NULL;	/* Has an extension so don't scan for one. */
-	    goto done;
+	    跳转 done;
 	  }
     }
 
   /* Didn't match.  Use last resort -- .lnk. */
-  if (ascii_strcasematch (ext_here, ".lnk"))
+  如果 (ascii_strcasematch (ext_here, ".lnk"))
     {
       nextstate = SCAN_HASLNK;
       suffixes = NULL;
@@ -3204,61 +3204,61 @@ suffix_scan::has (const char *in_path, const suffix_info *in_suffixes)
      FIXME: This is not really correct.  A fully functional test should
             work on wide character paths.  This would probably also speed
 	    up symlink_info::check. */
-  if (namelen > NAME_MAX - 4)
+  如果 (namelen > NAME_MAX - 4)
     {
-      if (namelen > NAME_MAX)
-	return NULL;
+      如果 (namelen > NAME_MAX)
+	返回 NULL;
       nextstate = SCAN_JUSTCHECKTHIS;
       suffixes = NULL;
     }
-  return ext_here;
+  返回 ext_here;
 }
 
-int
+整数
 suffix_scan::next ()
 {
-  for (;;)
+  循环 (;;)
     {
-      if (!suffixes)
-	switch (nextstate)
+      如果 (!suffixes)
+	开关 (nextstate)
 	  {
-	  case SCAN_BEG:
+	  情况 SCAN_BEG:
 	    suffixes = suffixes_start;
-	    if (!suffixes)
+	    如果 (!suffixes)
 	      {
 		nextstate = SCAN_LNK;
-		return 1;
+		返回 1;
 	      }
 	    nextstate = SCAN_DONE;
 	    *eopath = '\0';
-	    return 0;
-	  case SCAN_HASLNK:
+	    返回 0;
+	  情况 SCAN_HASLNK:
 	    nextstate = SCAN_APPENDLNK;	/* Skip SCAN_BEG */
-	    return 1;
-	  case SCAN_JUSTCHECK:
+	    返回 1;
+	  情况 SCAN_JUSTCHECK:
 	    nextstate = SCAN_LNK;
-	    return 1;
-	  case SCAN_JUSTCHECKTHIS:
+	    返回 1;
+	  情况 SCAN_JUSTCHECKTHIS:
 	    nextstate = SCAN_DONE;
-	    return 1;
-	  case SCAN_LNK:
-	  case SCAN_APPENDLNK:
+	    返回 1;
+	  情况 SCAN_LNK:
+	  情况 SCAN_APPENDLNK:
 	    nextstate = SCAN_DONE;
 	    strcat (eopath, ".lnk");
-	    return 1;
-	  default:
+	    返回 1;
+	  默认:
 	    *eopath = '\0';
-	    return 0;
+	    返回 0;
 	  }
 
-      if (suffixes && suffixes->name)
+      如果 (suffixes && suffixes->name)
 	{
 	  strcpy (eopath, suffixes->name);
 	  suffixes++;
-	  return 1;
+	  返回 1;
 	}
       suffixes = NULL;
-      if (nextstate == SCAN_BEG)
+      如果 (nextstate == SCAN_BEG)
 	{
 	  nextstate = SCAN_LNK;
 	  *eopath = '\0';
@@ -3266,63 +3266,63 @@ suffix_scan::next ()
     }
 }
 
-bool
-symlink_info::set_error (int in_errno)
+布尔类型
+symlink_info::set_error (整数 in_errno)
 {
-  bool res;
-  if (!(pc_flags () & PC_NO_ACCESS_CHECK)
+  布尔类型 res;
+  如果 (!(pc_flags () & PC_NO_ACCESS_CHECK)
 	|| in_errno == ENAMETOOLONG || in_errno == EIO)
     {
       error (in_errno);
-      res = true;
+      res = 真;
     }
-  else if (in_errno == ENOENT)
-    res = true;
-  else
+  否则 如果 (in_errno == ENOENT)
+    res = 真;
+  否则
     {
       fileattr (FILE_ATTRIBUTE_NORMAL);
-      res = false;
+      res = 假;
     }
-  return res;
+  返回 res;
 }
 
-bool
-symlink_info::parse_device (const char *contents)
+布尔类型
+symlink_info::parse_device (常量 字符 *contents)
 {
-  char *endptr;
+  字符 *endptr;
   _major_t mymajor;
   _major_t myminor;
   __mode_t mymode;
 
   mymajor = strtol (contents += 2, &endptr, 16);
-  if (endptr == contents)
-    return false;
+  如果 (endptr == contents)
+    返回 假;
 
   contents = endptr;
   myminor = strtol (++contents, &endptr, 16);
-  if (endptr == contents)
-    return false;
+  如果 (endptr == contents)
+    返回 假;
 
   contents = endptr;
   mymode = strtol (++contents, &endptr, 16);
-  if (endptr == contents)
-    return false;
+  如果 (endptr == contents)
+    返回 假;
 
-  if ((mymode & S_IFMT) == S_IFIFO)
+  如果 ((mymode & S_IFMT) == S_IFIFO)
     dev (FH_FIFO);
-  else
+  否则
     dev (FHDEV (mymajor, myminor));
   mode (mymode);
-  return true;
+  返回 真;
 }
 
 /* Probably we have a virtual drive input path and the resulting full path
    starts with the substitution.  Retrieve the target path of the virtual
    drive and try to revert what GetFinalPathNameByHandleW did to the
    drive letter. */
-static bool
+静态 布尔类型
 revert_virtual_drive (PUNICODE_STRING upath, PUNICODE_STRING fpath,
-		      bool is_remote, ULONG ci_flag)
+		      布尔类型 is_remote, ULONG ci_flag)
 {
   /* Get the drive's target path. */
   WCHAR drive[3] = {(WCHAR) towupper (upath->Buffer[4]), L':', L'\0'};
@@ -3331,48 +3331,48 @@ revert_virtual_drive (PUNICODE_STRING upath, PUNICODE_STRING fpath,
   WCHAR *p;
 
   DWORD remlen = QueryDosDeviceW (drive, target, MAX_PATH);
-  if (remlen < 3)
-    return false;
+  如果 (remlen < 3)
+    返回 假;
   remlen -= 2; /* Two L'\0' */
 
-  if (target[remlen - 1] == L'\\')
+  如果 (target[remlen - 1] == L'\\')
     remlen--;
-  RtlInitCountedUnicodeString (&tpath, target, remlen * sizeof (WCHAR));
+  RtlInitCountedUnicodeString (&tpath, target, remlen * 大小 (WCHAR));
 
-  const USHORT uncp_len = is_remote ? ro_u_uncp.Length / sizeof (WCHAR) - 1 : 0;
+  常量 USHORT uncp_len = is_remote ? ro_u_uncp.Length / 大小 (WCHAR) - 1 : 0;
 
-  if (is_remote)
+  如果 (is_remote)
     {
       /* target path starts with \??\UNC\. */
-      if (RtlEqualUnicodePathPrefix (&tpath, &ro_u_uncp, TRUE))
+      如果 (RtlEqualUnicodePathPrefix (&tpath, &ro_u_uncp, TRUE))
 	{
 	  remlen -= uncp_len;
 	  p = target + uncp_len;
 	}
       /* target path starts with \Device\<redirector>. */
-      else if ((p = wcschr (target, L';'))
+      否则 如果 ((p = wcschr (target, L';'))
 	       && p + 3 < target + remlen
 	       && wcsncmp (p + 1, drive, 2) == 0
 	       && (p = wcschr (p + 3, L'\\')))
 	remlen -= p - target;
-      else
-	return false;
-      if (wcsncasecmp (fpath->Buffer + uncp_len, p, remlen))
-	return false;
+      否则
+	返回 假;
+      如果 (wcsncasecmp (fpath->Buffer + uncp_len, p, remlen))
+	返回 假;
     }
-  else if (!RtlEqualUnicodePathPrefix (fpath, &tpath, TRUE))
-    return false;
+  否则 如果 (!RtlEqualUnicodePathPrefix (fpath, &tpath, TRUE))
+    返回 假;
   /* Replace fpath with source drive letter and append reminder of
      final path after skipping target path */
   fpath->Buffer[4] = drive[0]; /* Drive letter */
   fpath->Buffer[5] = L':';
   WCHAR *to = fpath->Buffer + 6; /* Next to L':' */
   WCHAR *from = fpath->Buffer + uncp_len + remlen;
-  memmove (to, from, (wcslen (from) + 1) * sizeof (WCHAR));
-  fpath->Length -= (from - to) * sizeof (WCHAR);
-  if (RtlEqualUnicodeString (upath, fpath, !!ci_flag))
-    return false;
-  return true;
+  memmove (to, from, (wcslen (from) + 1) * 大小 (WCHAR));
+  fpath->Length -= (from - to) * 大小 (WCHAR);
+  如果 (RtlEqualUnicodeString (upath, fpath, !!ci_flag))
+    返回 假;
+  返回 真;
 }
 
 /* Check if PATH is a symlink.  PATH must be a valid Win32 path name.
@@ -3389,20 +3389,20 @@ revert_virtual_drive (PUNICODE_STRING upath, PUNICODE_STRING fpath,
    final path in CONTENTS and return the negative of its length.  In
    all other cases, return 0.  */
 
-int
-symlink_info::check (char *path, const suffix_info *suffixes, fs_info &fs,
+整数
+symlink_info::check (字符 *path, 常量 suffix_info *suffixes, fs_info &fs,
 		     path_conv_handle &conv_hdl)
 {
-  int res;
+  整数 res;
   HANDLE h;
   NTSTATUS status;
   UNICODE_STRING upath;
   OBJECT_ATTRIBUTES attr;
   IO_STATUS_BLOCK io;
   suffix_scan suffix;
-  bool had_ext;
+  布尔类型 had_ext;
 
-  const ULONG ci_flag = cygwin_shared->obcaseinsensitive
+  常量 ULONG ci_flag = cygwin_shared->obcaseinsensitive
 			|| (mount_flags () & MOUNT_NOPOSIX)
 			? OBJ_CASE_INSENSITIVE : 0;
   /* TODO: Temporarily do all char->UNICODE conversion here.  This should
@@ -3413,7 +3413,7 @@ symlink_info::check (char *path, const suffix_info *suffixes, fs_info &fs,
 
   /* This label is used in case we encounter a FS which only handles
      DOS paths.  See below. */
-  bool restarted = false;
+  布尔类型 restarted = 假;
 restart:
 
   reset ();
@@ -3421,25 +3421,25 @@ restart:
   res = 0;
 
   PVOID eabuf = &nfs_aol_ffei;
-  ULONG easize = sizeof nfs_aol_ffei;
+  ULONG easize = 大小 nfs_aol_ffei;
 
   ext_here = suffix.has (path, suffixes);
   /* If the filename is too long, don't even try. */
-  if (!ext_here)
+  如果 (!ext_here)
     {
       set_error (ENAMETOOLONG);
-      goto file_not_symlink;
+      跳转 file_not_symlink;
     }
 
   had_ext = !!*ext_here;
   path_len (ext_here - path);
 
-  while (suffix.next ())
+  当 (suffix.next ())
     {
       res = 0;
       error (0);
       get_nt_native_path (suffix.path, upath, mount_flags () & MOUNT_DOS);
-      if (h)
+      如果 (h)
 	{
 	  NtClose (h);
 	  h = NULL;
@@ -3458,7 +3458,7 @@ restart:
 			     eabuf, easize);
       debug_printf ("%y = NtCreateFile (%S)", status, &upath);
       /* No right to access EAs or EAs not supported? */
-      if (!NT_SUCCESS (status)
+      如果 (!NT_SUCCESS (status)
 	  && (status == STATUS_ACCESS_DENIED
 	      || status == STATUS_EAS_NOT_SUPPORTED
 	      || status == STATUS_NOT_SUPPORTED
@@ -3469,7 +3469,7 @@ restart:
 	{
 	  /* If EAs are not supported, there's no sense to check them again
 	     with suffixes attached.  So we set eabuf/easize to 0 here once. */
-	  if (status == STATUS_EAS_NOT_SUPPORTED
+	  如果 (status == STATUS_EAS_NOT_SUPPORTED
 	      || status == STATUS_NOT_SUPPORTED)
 	    {
 	      eabuf = NULL;
@@ -3482,7 +3482,7 @@ restart:
 			       | FILE_OPEN_FOR_BACKUP_INTENT);
 	  debug_printf ("%y = NtOpenFile (no-EAs %S)", status, &upath);
 	}
-      if (status == STATUS_OBJECT_NAME_NOT_FOUND)
+      如果 (status == STATUS_OBJECT_NAME_NOT_FOUND)
 	{
 	  /* There are filesystems out in the wild (Netapp, NWFS, and others)
 	     which are uncapable of generating pathnames outside the Win32
@@ -3492,37 +3492,37 @@ restart:
 	     slow down normal operation.  This extra check only kicks in if
 	     we encountered a STATUS_OBJECT_NAME_NOT_FOUND *and* we didn't
 	     already attach a suffix. */
-	  if (!restarted && !*ext_here && ext_here[-1] != '\\'
+	  如果 (!restarted && !*ext_here && ext_here[-1] != '\\'
 	      && !(mount_flags () & MOUNT_DOS))
 	    {
 	      /* Check for trailing dot or space or leading space in
 		 last component. */
-	      char *p = ext_here - 1;
-	      if (*p != '.' && *p != ' ')
+	      字符 *p = ext_here - 1;
+	      如果 (*p != '.' && *p != ' ')
 		{
-		  while (*--p != '\\')
+		  当 (*--p != '\\')
 		    assert(p >= path);
-		  if (*++p != ' ')
+		  如果 (*++p != ' ')
 		    p = NULL;
 		}
-	      if (p)
+	      如果 (p)
 		{
 		  /* If so, check if file resides on one of the known broken
 		     FSes only supporting filenames following DOS rules. */
 		  fs.update (&upath, NULL);
-		  if (fs.has_dos_filenames_only ())
+		  如果 (fs.has_dos_filenames_only ())
 		    {
 		      /* If so, try again.  Since we now know the FS, the
 			 filenames will be tweaked to follow DOS rules via the
 			 third parameter in the call to get_nt_native_path. */
 		      mount_flags (mount_flags () | MOUNT_DOS);
-		      restarted = true;
-		      goto restart;
+		      restarted = 真;
+		      跳转 restart;
 		    }
 		}
 	    }
 	}
-      else if (status == STATUS_NETWORK_OPEN_RESTRICTION
+      否则 如果 (status == STATUS_NETWORK_OPEN_RESTRICTION
 	       || status == STATUS_SYMLINK_CLASS_DISABLED)
 	{
 	  /* These status codes are returned if you try to open a native
@@ -3536,19 +3536,19 @@ restart:
 	     the second level of symlinks fails if remote->remote symlinks
 	     are disabled in fsutil.  Unfortunately that's the default. */
 	  set_error (ELOOP);
-	  break;
+	  中断;
 	}
 
-      if (NT_SUCCESS (status)
+      如果 (NT_SUCCESS (status)
 	  /* Check file system while we're having the file open anyway.
 	     This speeds up path_conv noticably (~10%). */
 	  && (fs.inited () || fs.update (&upath, h)))
 	{
 	  status = conv_hdl.get_finfo (h, fs.is_nfs ());
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    fileattr (conv_hdl.get_dosattr (h, fs.is_nfs ()));
 	}
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  debug_printf ("%y = NtQueryInformationFile (%S)", status, &upath);
 	  fileattr (INVALID_FILE_ATTRIBUTES);
@@ -3568,7 +3568,7 @@ restart:
 	     NT name space, which should not happen and would point to an
 	     error in get_nt_native_path.  Both status codes are deliberately
 	     not tested here unless proved necessary. */
-	  if (status == STATUS_OBJECT_PATH_NOT_FOUND
+	  如果 (status == STATUS_OBJECT_PATH_NOT_FOUND
 	      || status == STATUS_IO_REPARSE_TAG_NOT_HANDLED
 	      || status == STATUS_OBJECT_NAME_INVALID
 	      || status == STATUS_BAD_NETWORK_PATH
@@ -3576,16 +3576,16 @@ restart:
 	      || status == STATUS_NO_MEDIA_IN_DEVICE)
 	    {
 	      set_error (ENOENT);
-	      if (ext_tacked_on () && !had_ext)
+	      如果 (ext_tacked_on () && !had_ext)
 		{
 		  *ext_here = '\0';
-		  ext_tacked_on (false);
+		  ext_tacked_on (假);
 		  ext_here = NULL;
 		  path_len (0);
 		}
-	      goto file_not_symlink;
+	      跳转 file_not_symlink;
 	    }
-	  if (status != STATUS_OBJECT_NAME_NOT_FOUND
+	  如果 (status != STATUS_OBJECT_NAME_NOT_FOUND
 	      && status != STATUS_NO_SUCH_FILE) /* ENOENT on NFS or 9x share */
 	    {
 	      /* The file exists, but the user can't access it for one reason
@@ -3595,7 +3595,7 @@ restart:
 	      UNICODE_STRING dirname, basename;
 	      OBJECT_ATTRIBUTES dattr;
 	      HANDLE dir;
-	      struct {
+	      结构体 {
 		FILE_ID_BOTH_DIR_INFORMATION fdi;
 		WCHAR dummy_buf[NAME_MAX + 1];
 	      } fdi_buf;
@@ -3608,7 +3608,7 @@ restart:
 				   FILE_SYNCHRONOUS_IO_NONALERT
 				   | FILE_OPEN_FOR_BACKUP_INTENT
 				   | FILE_DIRECTORY_FILE);
-	      if (!NT_SUCCESS (status))
+	      如果 (!NT_SUCCESS (status))
 		{
 		  debug_printf ("%y = NtOpenFile(%S)", status, &dirname);
 		  /* There's a special case if the file is itself the root
@@ -3616,29 +3616,29 @@ restart:
 		     This case is only recognized by the length of the
 		     basename part.  If it's 0, the incoming file is the
 		     root of a drive.  So we at least know it's a directory. */
-		  if (basename.Length)
+		  如果 (basename.Length)
 		    fileattr (FILE_ATTRIBUTE_DIRECTORY);
-		  else
+		  否则
 		    {
 		      fileattr (0);
 		      set_error (geterrno_from_nt_status (status));
 		    }
 		}
-	      else
+	      否则
 		{
 		  status = NtQueryDirectoryFile (dir, NULL, NULL, NULL, &io,
-						 &fdi_buf, sizeof fdi_buf,
+						 &fdi_buf, 大小 fdi_buf,
 						 FileIdBothDirectoryInformation,
 						 TRUE, &basename, TRUE);
 		  /* Take the opportunity to check file system while we're
 		     having the handle to the parent dir. */
 		  fs.update (&upath, dir);
 		  NtClose (dir);
-		  if (!NT_SUCCESS (status))
+		  如果 (!NT_SUCCESS (status))
 		    {
 		      debug_printf ("%y = NtQueryDirectoryFile(%S)",
 				    status, &dirname);
-		      if (status == STATUS_NO_SUCH_FILE)
+		      如果 (status == STATUS_NO_SUCH_FILE)
 			{
 			  /* This can happen when trying to access files
 			     which match DOS device names on SMB shares.
@@ -3648,18 +3648,18 @@ restart:
 			     case and retry with the next suffix instead of
 			     just giving up. */
 			  set_error (ENOENT);
-			  continue;
+			  继续;
 			}
 		      fileattr (0);
 		    }
-		  else
+		  否则
 		    {
 		      PFILE_ALL_INFORMATION pfai = conv_hdl.fai ();
 
 		      fileattr (fdi_buf.fdi.FileAttributes);
 		      memcpy (&pfai->BasicInformation.CreationTime,
 			      &fdi_buf.fdi.CreationTime,
-			      4 * sizeof (LARGE_INTEGER));
+			      4 * 大小 (LARGE_INTEGER));
 		      pfai->BasicInformation.FileAttributes = fileattr ();
 		      pfai->StandardInformation.AllocationSize.QuadPart
 			= fdi_buf.fdi.AllocationSize.QuadPart;
@@ -3671,10 +3671,10 @@ restart:
 		    }
 		}
 	      ext_tacked_on (!!*ext_here);
-	      goto file_not_symlink;
+	      跳转 file_not_symlink;
 	    }
 	  set_error (ENOENT);
-	  continue;
+	  继续;
 	}
 
       ext_tacked_on (!!*ext_here);
@@ -3682,12 +3682,12 @@ restart:
 	 a directory with a suffix which has been appended here, then this
 	 directory doesn't match the request.  So, just do as usual if file
 	 hasn't been found. */
-      if (ext_tacked_on () && !had_ext
+      如果 (ext_tacked_on () && !had_ext
 	  && (fileattr () & FILE_ATTRIBUTE_DIRECTORY))
 	{
 	  fileattr (INVALID_FILE_ATTRIBUTES);
 	  set_error (ENOENT);
-	  continue;
+	  继续;
 	}
 
       /* Consider the situation where a virtual drive points to a native
@@ -3695,30 +3695,30 @@ restart:
 	 actually opens the symlink.  If this symlink points to another
 	 directory using a relative path, symlink evaluation goes totally
 	 awry.  We never want a virtual drive evaluated as symlink. */
-      if (upath.Length <= 14)
-	goto file_not_symlink;
+      如果 (upath.Length <= 14)
+	跳转 file_not_symlink;
 
       /* Offline files, even if reparse points, are not symlinks. */
-      if (isoffline (fileattr ()))
-	goto file_not_symlink;
+      如果 (isoffline (fileattr ()))
+	跳转 file_not_symlink;
 
       /* Reparse points are potentially symlinks.  This check must be
 	 performed before checking the SYSTEM attribute for sysfile
 	 symlinks, since reparse points can have this flag set, too. */
-      if (fileattr () & FILE_ATTRIBUTE_REPARSE_POINT)
+      如果 (fileattr () & FILE_ATTRIBUTE_REPARSE_POINT)
 	{
 	  res = check_reparse_point (h, fs.is_remote_drive ());
-	  if (res > 0)
+	  如果 (res > 0)
 	    {
 	      /* A symlink is never a directory. */
 	      conv_hdl.fai ()->BasicInformation.FileAttributes
 		&= ~FILE_ATTRIBUTE_DIRECTORY;
-	      break;
+	      中断;
 	    }
-	  else if (res == 0 && (path_flags () & PATH_REP))
+	  否则 如果 (res == 0 && (path_flags () & PATH_REP))
 	    /* Known reparse point but not a symlink. */
-	    goto file_not_symlink;
-	  else
+	    跳转 file_not_symlink;
+	  否则
 	    {
 	      /* Volume moint point or unrecognized reparse point type.
 		 Make sure the open handle is not used in later stat calls.
@@ -3732,14 +3732,14 @@ restart:
 		 filesystem information again, but with a NULL handle.
 		 This does what we want because fs_info::update opens the
 		 handle without FILE_OPEN_REPARSE_POINT. */
-	      if (res < 0)
+	      如果 (res < 0)
 		fs.update (&upath, NULL);
 	    }
 	}
 
       /* Windows shortcuts are potentially treated as symlinks.  Valid Cygwin
 	 & U/WIN shortcuts are R/O, but definitely not directories. */
-      else if ((fileattr () & (FILE_ATTRIBUTE_READONLY
+      否则 如果 ((fileattr () & (FILE_ATTRIBUTE_READONLY
 			       | FILE_ATTRIBUTE_DIRECTORY))
 	       == FILE_ATTRIBUTE_READONLY
 	       && suffix.lnk_match ())
@@ -3751,28 +3751,28 @@ restart:
 			       FILE_OPEN_NO_RECALL
 			       | FILE_OPEN_FOR_BACKUP_INTENT
 			       | FILE_SYNCHRONOUS_IO_NONALERT);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    res = 0;
-	  else
+	  否则
 	    {
 	      res = check_shortcut (sym_h);
 	      NtClose (sym_h);
 	    }
-	  if (!res)
+	  如果 (!res)
 	    {
 	      /* If searching for `foo' and then finding a `foo.lnk' which
 		 is no shortcut, return the same as if file not found. */
-	      if (ext_tacked_on ())
+	      如果 (ext_tacked_on ())
 		{
 		  fileattr (INVALID_FILE_ATTRIBUTES);
 		  set_error (ENOENT);
-		  continue;
+		  继续;
 		}
 	    }
-	  else if (contents[0] != ':' || contents[1] != '\\'
+	  否则 如果 (contents[0] != ':' || contents[1] != '\\'
 		   || !parse_device (contents))
-	    break;
-	  if (fs.is_nfs () && dev () == FH_FIFO)
+	    中断;
+	  如果 (fs.is_nfs () && dev () == FH_FIFO)
 	    {
 	      conv_hdl.nfsattr ()->type = NF3FIFO;
 	      conv_hdl.nfsattr ()->mode = mode ();
@@ -3786,17 +3786,17 @@ restart:
 
       /* If searching for `foo' and then finding a `foo.lnk' which is
 	 no shortcut, return the same as if file not found. */
-      else if (suffix.lnk_match () && ext_tacked_on ())
+      否则 如果 (suffix.lnk_match () && ext_tacked_on ())
 	{
 	  fileattr (INVALID_FILE_ATTRIBUTES);
 	  set_error (ENOENT);
-	  continue;
+	  继续;
 	}
 
       /* This is the old Cygwin method creating symlinks.  A symlink will
 	 have the `system' file attribute.  Only files can be symlinks
 	 (which can be symlinks to directories). */
-      else if ((fileattr () & (FILE_ATTRIBUTE_SYSTEM
+      否则 如果 ((fileattr () & (FILE_ATTRIBUTE_SYSTEM
 			       | FILE_ATTRIBUTE_DIRECTORY))
 	       == FILE_ATTRIBUTE_SYSTEM)
 	{
@@ -3808,38 +3808,38 @@ restart:
 			       | FILE_OPEN_FOR_BACKUP_INTENT
 			       | FILE_SYNCHRONOUS_IO_NONALERT);
 
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    res = 0;
-	  else
+	  否则
 	    {
 	      res = check_sysfile (sym_h);
 	      NtClose (sym_h);
 	    }
-	  if (res)
-	    break;
+	  如果 (res)
+	    中断;
 	}
 
       /* If the file is on an NFS share and could be opened with extended
 	 attributes, check if it's a symlink or FIFO. */
-      else if (fs.is_nfs ())
+      否则 如果 (fs.is_nfs ())
 	{
 	  /* Make sure filler1 is 0, so we can use it safely as a marker. */
 	  conv_hdl.nfsattr ()->filler1 = 0;
-	  switch (conv_hdl.nfsattr ()->type & 7)
+	  开关 (conv_hdl.nfsattr ()->type & 7)
 	    {
-	    case NF3LNK:
+	    情况 NF3LNK:
 	      res = check_nfs_symlink (h);
-	      break;
-	    case NF3FIFO:
+	      中断;
+	    情况 NF3FIFO:
 	      /* Enable real FIFOs recognized as such. */
 	      dev (FH_FIFO);
 	      mode (S_IFIFO | (conv_hdl.nfsattr ()->mode & ~S_IFMT));
-	      break;
-	    default:
-	      break;
+	      中断;
+	    默认:
+	      中断;
 	    }
-	  if (res)
-	    break;
+	  如果 (res)
+	    中断;
 	}
 
       /* Check if the inner path components contain native symlinks or
@@ -3848,7 +3848,7 @@ restart:
 	 differ, return the final path as symlink content and set symlen
 	 to a negative value.  This forces path_conv::check to restart
 	 symlink evaluation with the new path. */
-      if (nativeinnerlinks
+      如果 (nativeinnerlinks
 	  && (pc_flags () & (PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP))
 	      == PC_SYM_FOLLOW)
 	{
@@ -3856,7 +3856,7 @@ restart:
 	  DWORD ret;
 
 	  ret = GetFinalPathNameByHandleW (h, fpbuf, NT_MAX_PATH, 0);
-	  if (ret)
+	  如果 (ret)
 	    {
 	      UNICODE_STRING fpath;
 
@@ -3866,125 +3866,125 @@ restart:
 		 On the contrary, if incoming path has trailing backslash,
 		 but final path does not have one, add trailing backslash
 		 to the final path. */
-	      if (upath.Buffer[(upath.Length - 1) / sizeof (WCHAR)] != L'\\'
+	      如果 (upath.Buffer[(upath.Length - 1) / 大小 (WCHAR)] != L'\\'
 		  && fpbuf[ret - 1] == L'\\')
                 fpbuf[--ret] = L'\0';
-	      if (upath.Buffer[(upath.Length - 1) / sizeof (WCHAR)] == L'\\'
+	      如果 (upath.Buffer[(upath.Length - 1) / 大小 (WCHAR)] == L'\\'
 		  && fpbuf[ret - 1] != L'\\' && ret < NT_MAX_PATH - 1)
 		{
 		  fpbuf[ret++] = L'\\';
 		  fpbuf[ret] = L'\0';
 		}
 	      fpbuf[1] = L'?';	/* \\?\ --> \??\ */
-	      RtlInitCountedUnicodeString (&fpath, fpbuf, ret * sizeof (WCHAR));
-	      if (!RtlEqualUnicodeString (&upath, &fpath, !!ci_flag))
+	      RtlInitCountedUnicodeString (&fpath, fpbuf, ret * 大小 (WCHAR));
+	      如果 (!RtlEqualUnicodeString (&upath, &fpath, !!ci_flag))
 	        {
 		  /* If the incoming path is a local drive letter path... */
-		  if (!RtlEqualUnicodePathPrefix (&upath, &ro_u_uncp, TRUE))
+		  如果 (!RtlEqualUnicodePathPrefix (&upath, &ro_u_uncp, TRUE))
 		    {
 		      /* ...and the final path is an UNC path, revert to the
 			 drive letter path syntax. */
-		      if (RtlEqualUnicodePathPrefix (&fpath, &ro_u_uncp, TRUE))
+		      如果 (RtlEqualUnicodePathPrefix (&fpath, &ro_u_uncp, TRUE))
 			{
-			  if (!revert_virtual_drive (&upath, &fpath, true,
+			  如果 (!revert_virtual_drive (&upath, &fpath, 真,
 						     ci_flag))
-			    goto file_not_symlink;
+			    跳转 file_not_symlink;
 			}
 		      /* ...otherwise, if the final path changes the drive
 			 letter, let revert_virtual_drive check for a
 			 virtual drive and revert that. */
-		      else if (upath.Buffer[5] == L':'
+		      否则 如果 (upath.Buffer[5] == L':'
 			       && (WCHAR) towupper (upath.Buffer[4])
 				  != (WCHAR) towupper (fpath.Buffer[4]))
 			{
-			  if (!revert_virtual_drive (&upath, &fpath, false,
+			  如果 (!revert_virtual_drive (&upath, &fpath, 假,
 						     ci_flag))
-			    goto file_not_symlink;
+			    跳转 file_not_symlink;
 			}
 		    }
 		  /* upath.Buffer is big enough and unused from this point on.
 		     Reuse it here, avoiding yet another buffer allocation. */
-		  char *nfpath = (char *) upath.Buffer;
+		  字符 *nfpath = (字符 *) upath.Buffer;
 		  sys_wcstombs (nfpath, NT_MAX_PATH, fpbuf);
 		  /* For final paths differing in inner path components return
 		     length as negative value.  This informs path_conv::check
 		     to skip realpath handling on the last path component. */
 		  res = -posixify (nfpath);
-		  break;
+		  中断;
 	        }
 	    }
 	}
 
     /* Normal file. */
     file_not_symlink:
-      issymlink (false);
+      issymlink (假);
       syscall_printf ("%s", isdevice () ? "is a device" : "not a symlink");
       res = 0;
-      break;
+      中断;
     }
 
-  if (h)
+  如果 (h)
     {
-      if (pc_flags () & PC_KEEP_HANDLE)
+      如果 (pc_flags () & PC_KEEP_HANDLE)
 	conv_hdl.set (h);
-      else
+      否则
 	NtClose (h);
     }
 
   syscall_printf ("%d = symlink.check(%s, %p) (mount_flags %y, path_flags %y)",
 		  res, suffix.path, contents, mount_flags (), path_flags ());
-  return res;
+  返回 res;
 }
 
 /* "path" is the path in a virtual symlink.  Set a symlink_info struct from
    that and proceed with further path checking afterwards. */
-int
-symlink_info::set (char *path)
+整数
+symlink_info::set (字符 *path)
 {
   strcpy (contents, path);
   mount_flags (0);
   path_flags (PATH_SYMLINK);
   fileattr (FILE_ATTRIBUTE_NORMAL);
   error (0);
-  issymlink (true);
-  ext_tacked_on (false);
+  issymlink (真);
+  ext_tacked_on (假);
   ext_here = NULL;
   path_len (0);
   dev (FH_NADA);
-  return strlen (path);
+  返回 strlen (path);
 }
 
 /* readlink system call */
 
-extern "C" ssize_t
-readlink (const char *__restrict path, char *__restrict buf, size_t buflen)
+外部 "C" ssize_t
+readlink (常量 字符 *__restrict path, 字符 *__restrict buf, size_t buflen)
 {
-  if (buflen < 0)
+  如果 (buflen < 0)
     {
       set_errno (ENAMETOOLONG);
-      return -1;
+      返回 -1;
     }
 
   path_conv pathbuf (path, PC_SYM_CONTENTS, stat_suffixes);
 
-  if (pathbuf.error)
+  如果 (pathbuf.error)
     {
       set_errno (pathbuf.error);
       syscall_printf ("-1 = readlink (%s, %p, %lu)", path, buf, buflen);
-      return -1;
+      返回 -1;
     }
 
-  if (!pathbuf.exists ())
+  如果 (!pathbuf.exists ())
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
 
-  if (!pathbuf.issymlink ())
+  如果 (!pathbuf.issymlink ())
     {
-      if (pathbuf.exists ())
+      如果 (pathbuf.exists ())
 	set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   size_t pathbuf_len = strlen (pathbuf.get_win32 ());
@@ -3992,7 +3992,7 @@ readlink (const char *__restrict path, char *__restrict buf, size_t buflen)
   memcpy (buf, pathbuf.get_win32 (), len);
 
   /* errno set by symlink.check if error */
-  return len;
+  返回 len;
 }
 
 /* Some programs rely on st_dev/st_ino being unique for each file.
@@ -4005,15 +4005,15 @@ readlink (const char *__restrict path, char *__restrict buf, size_t buflen)
 ino_t
 hash_path_name (ino_t hash, PUNICODE_STRING name)
 {
-  if (name->Length == 0)
-    return hash;
+  如果 (name->Length == 0)
+    返回 hash;
 
   /* Build up hash. Name is already normalized */
-  USHORT len = name->Length / sizeof (WCHAR);
-  for (USHORT idx = 0; idx < len; ++idx)
+  USHORT len = name->Length / 大小 (WCHAR);
+  循环 (USHORT idx = 0; idx < len; ++idx)
     hash = RtlUpcaseUnicodeChar (name->Buffer[idx])
 	   + (hash << 6) + (hash << 16) - hash;
-  return hash;
+  返回 hash;
 }
 
 ino_t
@@ -4021,11 +4021,11 @@ hash_path_name (ino_t hash, PCWSTR name)
 {
   UNICODE_STRING uname;
   RtlInitUnicodeString (&uname, name);
-  return hash_path_name (hash, &uname);
+  返回 hash_path_name (hash, &uname);
 }
 
 ino_t
-hash_path_name (ino_t hash, const char *name)
+hash_path_name (ino_t hash, 常量 字符 *name)
 {
   UNICODE_STRING uname;
   tmp_pathbuf tp;
@@ -4033,62 +4033,62 @@ hash_path_name (ino_t hash, const char *name)
   tp.u_get (&uname);
   sys_mbstouni (&uname, HEAP_NOTHEAP, name);
   ino_t ret = hash_path_name (hash, &uname);
-  return ret;
+  返回 ret;
 }
 
-extern "C" char *
-getcwd (char *buf, size_t ulen)
+外部 "C" 字符 *
+getcwd (字符 *buf, size_t ulen)
 {
-  char* res = NULL;
+  字符* res = NULL;
 
   __try
     {
-      if (ulen == 0 && buf)
+      如果 (ulen == 0 && buf)
 	set_errno (EINVAL);
-      else
+      否则
 	res = cygheap->cwd.get (buf, 1, 1, ulen);
     }
   __except (EFAULT) {}
   __endtry
-  return res;
+  返回 res;
 }
 
 /* getwd: Legacy. */
-extern "C" char *
-getwd (char *buf)
+外部 "C" 字符 *
+getwd (字符 *buf)
 {
-  return getcwd (buf, PATH_MAX + 1);  /*Per SuSv3!*/
+  返回 getcwd (buf, PATH_MAX + 1);  /*Per SuSv3!*/
 }
 
-extern "C" char *
-get_current_dir_name (void)
+外部 "C" 字符 *
+get_current_dir_name (空)
 {
-  const char *pwd = getenv ("PWD");
-  char *cwd = getcwd (NULL, 0);
-  struct stat pwdbuf, cwdbuf;
+  常量 字符 *pwd = getenv ("PWD");
+  字符 *cwd = getcwd (NULL, 0);
+  结构体 stat pwdbuf, cwdbuf;
 
-  if (pwd && strcmp (pwd, cwd) != 0
+  如果 (pwd && strcmp (pwd, cwd) != 0
       && stat (pwd, &pwdbuf) == 0
       && stat (cwd, &cwdbuf) == 0
       && pwdbuf.st_dev == cwdbuf.st_dev
       && pwdbuf.st_ino == cwdbuf.st_ino)
     {
-      cwd = (char *) realloc (cwd, strlen (pwd) + 1);
+      cwd = (字符 *) realloc (cwd, strlen (pwd) + 1);
       strcpy (cwd, pwd);
     }
 
-  return cwd;
+  返回 cwd;
 }
 
 /* chdir: POSIX 5.2.1.1 */
-extern "C" int
-chdir (const char *in_dir)
+外部 "C" 整数
+chdir (常量 字符 *in_dir)
 {
-  int res = -1;
+  整数 res = -1;
 
   __try
     {
-      if (!*in_dir)
+      如果 (!*in_dir)
 	{
 	  set_errno (ENOENT);
 	  __leave;
@@ -4099,37 +4099,37 @@ chdir (const char *in_dir)
       /* Convert path.  PC_NONULLEMPTY ensures that we don't check for
 	 NULL/empty/invalid again. */
       path_conv path (in_dir, PC_SYM_FOLLOW | PC_POSIX | PC_NONULLEMPTY);
-      if (path.error)
+      如果 (path.error)
 	{
 	  set_errno (path.error);
 	  syscall_printf ("-1 = chdir (%s)", in_dir);
 	  __leave;
 	}
 
-      const char *posix_cwd = NULL;
+      常量 字符 *posix_cwd = NULL;
       dev_t devn = path.get_device ();
-      if (!path.exists ())
+      如果 (!path.exists ())
 	set_errno (ENOENT);
-      else if (!path.isdir ())
+      否则 如果 (!path.isdir ())
 	set_errno (ENOTDIR);
-      else if (!isvirtual_dev (devn))
+      否则 如果 (!isvirtual_dev (devn))
 	{
 	  /* The sequence chdir("xx"); chdir(".."); must be a noop if xx
 	     is not a symlink. This is exploited by find.exe.
 	     The posix_cwd is just path.get_posix ().
 	     In other cases we let cwd.set obtain the Posix path through
 	     the mount table. */
-	  if (!isdrive (path.get_posix ()))
+	  如果 (!isdrive (path.get_posix ()))
 	    posix_cwd = path.get_posix ();
 	  res = 0;
 	}
-      else
+      否则
        {
 	 posix_cwd = path.get_posix ();
 	 res = 0;
        }
 
-      if (!res)
+      如果 (!res)
 	res = cygheap->cwd.set (&path, posix_cwd);
 
       /* Note that we're accessing cwd.posix without a lock here.
@@ -4142,87 +4142,87 @@ chdir (const char *in_dir)
       res = -1;
     }
   __endtry
-  return res;
+  返回 res;
 }
 
-extern "C" int
-fchdir (int fd)
+外部 "C" 整数
+fchdir (整数 fd)
 {
-  int res;
+  整数 res;
   cygheap_fdget cfd (fd);
-  if (cfd >= 0)
+  如果 (cfd >= 0)
     res = chdir (cfd->get_name ());
-  else
+  否则
     res = -1;
 
   syscall_printf ("%R = fchdir(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
 //
 // Important: If returned pointer == arg, then this function
 //            did not malloc that pointer; otherwise free it.
 //
-extern "C" char *
-arg_heuristic_with_exclusions (char const * const arg, char const * exclusions, size_t exclusions_count)
+外部 "C" 字符 *
+arg_heuristic_with_exclusions (字符 常量 * 常量 arg, 字符 常量 * exclusions, size_t exclusions_count)
 {
-  char *arg_result;
+  字符 *arg_result;
 
   // Must return something ..
   size_t arglen = (arg ? strlen (arg): 0);
   
-  if (arglen == 0 || !arg)
+  如果 (arglen == 0 || !arg)
   {
-    arg_result = (char *)malloc (sizeof (char));
+    arg_result = (字符 *)malloc (大小 (字符));
     arg_result[0] = '\0';
-    return arg_result;
+    返回 arg_result;
   }
 
-  for (size_t excl = 0; excl < exclusions_count; ++excl)
+  循环 (size_t excl = 0; excl < exclusions_count; ++excl)
     {
       /* Since we've got regex linked we should maybe switch to that, but
          running regexes for every argument could be too slow. */
-      if ( strcmp (exclusions, "*") == 0 || (strlen (exclusions) && strstr (arg, exclusions) == arg) )
-        return (char*)arg;
+      如果 ( strcmp (exclusions, "*") == 0 || (strlen (exclusions) && strstr (arg, exclusions) == arg) )
+        返回 (字符*)arg;
       exclusions += strlen (exclusions) + 1;
     }
 
   // Leave enough room for at least 16 path elements; we might be converting
   // a path list.
   size_t stack_len = arglen + 16 * MAX_PATH;
-  char * stack_path = (char *)malloc (stack_len);
-  if (!stack_path)
+  字符 * stack_path = (字符 *)malloc (stack_len);
+  如果 (!stack_path)
     {
       debug_printf ("out of stack space?");
-      return (char *)arg;
+      返回 (字符 *)arg;
     }
   memset (stack_path, 0, MAX_PATH);
   convert (stack_path, stack_len - 1, arg);
   debug_printf ("convert()'ed: %s (length %d)\n.....->: %s", arg, arglen, stack_path);
   // Don't allocate memory if no conversion happened.
-  if (!strcmp (arg, stack_path))
+  如果 (!strcmp (arg, stack_path))
     {
-      if (arg != stack_path)
+      如果 (arg != stack_path)
         {
           free (stack_path);
         }
-      return ((char *)arg);
+      返回 ((字符 *)arg);
     }
-  arg_result = (char *)realloc (stack_path, strlen (stack_path)+1);
+  arg_result = (字符 *)realloc (stack_path, strlen (stack_path)+1);
   // Windows doesn't like empty entries in PATH env. variables (;;)
-  char* semisemi = strstr(arg_result, ";;");
-  while (semisemi)
+  字符* semisemi = strstr(arg_result, ";;");
+  当 (semisemi)
     {
       memmove(semisemi, semisemi+1, strlen(semisemi));
       semisemi = strstr(semisemi, ";;");
     }
-  return arg_result;
+  返回 arg_result;
 }
 
-extern "C" char *
-arg_heuristic (char const * const arg)
+外部 "C" 字符 *
+arg_heuristic (字符 常量 * 常量 arg)
 {
-  return arg_heuristic_with_exclusions (arg, NULL, 0);
+  返回 arg_heuristic_with_exclusions (arg, NULL, 0);
 }
 
 
@@ -4240,38 +4240,38 @@ arg_heuristic (char const * const arg)
     return -1;\
   } while (0)
 
-extern "C" ssize_t
-rywin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
+外部 "C" ssize_t
+rywin_conv_path (cygwin_conv_path_t what, 常量 空 *from, 空 *to,
 		  size_t size)
 {
   tmp_pathbuf tp;
   path_conv p;
   size_t lsiz = 0;
-  char *buf = NULL;
+  字符 *buf = NULL;
   PWCHAR path = NULL;
-  int error = 0;
-  int how = what & CCP_CONVFLAGS_MASK;
+  整数 error = 0;
+  整数 how = what & CCP_CONVFLAGS_MASK;
   what &= CCP_CONVTYPE_MASK;
-  int ret = -1;
-  bool prependglobalroot = false;
+  整数 ret = -1;
+  布尔类型 prependglobalroot = 假;
 
   __try
     {
-      if (!from)
+      如果 (!from)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
 
-      switch (what)
+      开关 (what)
 	{
-	case CCP_POSIX_TO_WIN_A:
+	情况 CCP_POSIX_TO_WIN_A:
 	  {
-	    p.check ((const char *) from,
+	    p.check ((常量 字符 *) from,
 		     PC_POSIX | PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP
 		     | PC_NO_ACCESS_CHECK
 		     | ((how & CCP_RELATIVE) ? PC_NOFULL : 0), stat_suffixes);
-	    if (p.error)
+	    如果 (p.error)
 	      {
 	        set_errno (p.error);
 		__leave;
@@ -4279,56 +4279,56 @@ rywin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
 	    PUNICODE_STRING up = p.get_nt_native_path ();
 	    buf = tp.c_get ();
 	    sys_wcstombs (buf, NT_MAX_PATH,
-			  up->Buffer, up->Length / sizeof (WCHAR));
+			  up->Buffer, up->Length / 大小 (WCHAR));
 	    /* Convert native path to standard DOS path. */
-	    if (!strncmp (buf, "\\??\\", 4))
+	    如果 (!strncmp (buf, "\\??\\", 4))
 	      {
 		buf += 4;
-		if (buf[1] != ':') /* native UNC path */
+		如果 (buf[1] != ':') /* native UNC path */
 		  *(buf += 2) = '\\';
 	      }
-	    else if (*buf == '\\')
+	    否则 如果 (*buf == '\\')
 	      {
 		/* Device name points to somewhere else in the NT namespace.
 		   Use GLOBALROOT prefix to convert to Win32 path. */
-		char *p = buf + sys_wcstombs (buf, NT_MAX_PATH,
+		字符 *p = buf + sys_wcstombs (buf, NT_MAX_PATH,
 					      ro_u_globalroot.Buffer,
 					      ro_u_globalroot.Length
-					      / sizeof (WCHAR));
+					      / 大小 (WCHAR));
 		sys_wcstombs (p, NT_MAX_PATH - (p - buf),
-			      up->Buffer, up->Length / sizeof (WCHAR));
+			      up->Buffer, up->Length / 大小 (WCHAR));
 	      }
 	    lsiz = strlen (buf) + 1;
 	    /* TODO: Incoming "." is a special case which leads to a trailing
 	       backslash ".\\" in the Win32 path.  That's a result of the
 	       conversion in normalize_posix_path.  This should not occur
 	       so the below code is just a band-aid. */
-	    if ((how & CCP_RELATIVE) && !strcmp ((const char *) from, ".")
+	    如果 ((how & CCP_RELATIVE) && !strcmp ((常量 字符 *) from, ".")
 		&& !strcmp (buf, ".\\"))
 	      {
 		lsiz = 2;
 		buf[1] = '\0';
 	      }
 	  }
-	  break;
-	case CCP_POSIX_TO_WIN_W:
-	  p.check ((const char *) from,
+	  中断;
+	情况 CCP_POSIX_TO_WIN_W:
+	  p.check ((常量 字符 *) from,
 		   PC_POSIX | PC_SYM_FOLLOW | PC_SYM_NOFOLLOW_REP
 		   | PC_NO_ACCESS_CHECK
 		   | ((how & CCP_RELATIVE) ? PC_NOFULL : 0), stat_suffixes);
-	  if (p.error)
+	  如果 (p.error)
 	    {
 	      set_errno (p.error);
 	      __leave;
 	    }
 	  /* Relative Windows paths are always restricted to MAX_PATH chars. */
-	  if ((how & CCP_RELATIVE) && !isabspath (p.get_win32 ())
+	  如果 ((how & CCP_RELATIVE) && !isabspath (p.get_win32 ())
 	      && sys_mbstowcs (NULL, 0, p.get_win32 ()) > MAX_PATH)
 	    {
 	      /* Recreate as absolute path. */
-	      p.check ((const char *) from, PC_POSIX | PC_SYM_FOLLOW
+	      p.check ((常量 字符 *) from, PC_POSIX | PC_SYM_FOLLOW
 					    | PC_NO_ACCESS_CHECK);
-	      if (p.error)
+	      如果 (p.error)
 		{
 		  set_errno (p.error);
 		  __leave;
@@ -4338,7 +4338,7 @@ rywin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
 	  path = p.get_nt_native_path ()->Buffer;
 
 	  /* Convert native path to standard DOS path. */
-	  if (!wcsncmp (path, L"\\??\\", 4))
+	  如果 (!wcsncmp (path, L"\\??\\", 4))
 	    {
 	      path[1] = L'\\';
 
@@ -4346,120 +4346,120 @@ rywin_conv_path (cygwin_conv_path_t what, const void *from, void *to,
 		 quite a bunch of Win32 functions, especially in user32.dll,
 		 apparently, which don't grok long path names at all, not even
 		 in the UNICODE API. */
-	      if ((path[5] == L':' && lsiz <= MAX_PATH + 4)
+	      如果 ((path[5] == L':' && lsiz <= MAX_PATH + 4)
 		  || (!wcsncmp (path + 4, L"UNC\\", 4) && lsiz <= MAX_PATH + 6))
 		{
 		  path += 4;
 		  lsiz -= 4;
-		  if (path[1] != L':')
+		  如果 (path[1] != L':')
 		    {
 		      *(path += 2) = '\\';
 		      lsiz -= 2;
 		    }
 		}
 	    }
-	  else if (*path == L'\\')
+	  否则 如果 (*path == L'\\')
 	    {
 	      /* Device name points to somewhere else in the NT namespace.
 		 Use GLOBALROOT prefix to convert to Win32 path. */
-	      prependglobalroot = true;
-	      lsiz += ro_u_globalroot.Length / sizeof (WCHAR);
+	      prependglobalroot = 真;
+	      lsiz += ro_u_globalroot.Length / 大小 (WCHAR);
 	    }
 	  /* TODO: Same ".\\" band-aid as in CCP_POSIX_TO_WIN_A case. */
-	  if ((how & CCP_RELATIVE) && !strcmp ((const char *) from, ".")
+	  如果 ((how & CCP_RELATIVE) && !strcmp ((常量 字符 *) from, ".")
 	      && !wcscmp (path, L".\\"))
 	    {
 	      lsiz = 2;
 	      path[1] = L'\0';
 	    }
-	  lsiz *= sizeof (WCHAR);
-	  break;
-	case CCP_WIN_A_TO_POSIX:
+	  lsiz *= 大小 (WCHAR);
+	  中断;
+	情况 CCP_WIN_A_TO_POSIX:
 	  buf = tp.c_get ();
-	  error = mount_table->conv_to_posix_path ((const char *) from, buf,
+	  error = mount_table->conv_to_posix_path ((常量 字符 *) from, buf,
 						   how | __CCP_APP_SLASH);
-	  if (error)
+	  如果 (error)
 	    {
 	      set_errno (p.error);
 	      __leave;
 	    }
 	  lsiz = strlen (buf) + 1;
-	  break;
-	case CCP_WIN_W_TO_POSIX:
+	  中断;
+	情况 CCP_WIN_W_TO_POSIX:
 	  buf = tp.c_get ();
-	  error = mount_table->conv_to_posix_path ((const PWCHAR) from, buf,
+	  error = mount_table->conv_to_posix_path ((常量 PWCHAR) from, buf,
 						   how | __CCP_APP_SLASH);
-	  if (error)
+	  如果 (error)
 	    {
 	      set_errno (error);
 	      __leave;
 	    }
 	  lsiz = strlen (buf) + 1;
-	  break;
-	default:
+	  中断;
+	默认:
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      if (!size)
+      如果 (!size)
 	{
 	  ret = lsiz;
 	  __leave;
 	}
-      if (size < lsiz)
+      如果 (size < lsiz)
 	{
 	  set_errno (ENOSPC);
 	  __leave;
 	}
-      switch (what)
+      开关 (what)
 	{
-	case CCP_POSIX_TO_WIN_A:
-	case CCP_WIN_A_TO_POSIX:
-	case CCP_WIN_W_TO_POSIX:
-	  stpcpy ((char *) to, buf);
-	  break;
-	case CCP_POSIX_TO_WIN_W:
-	  if (prependglobalroot)
-	    to = (void *) wcpcpy ((PWCHAR) to, ro_u_globalroot.Buffer);
+	情况 CCP_POSIX_TO_WIN_A:
+	情况 CCP_WIN_A_TO_POSIX:
+	情况 CCP_WIN_W_TO_POSIX:
+	  stpcpy ((字符 *) to, buf);
+	  中断;
+	情况 CCP_POSIX_TO_WIN_W:
+	  如果 (prependglobalroot)
+	    to = (空 *) wcpcpy ((PWCHAR) to, ro_u_globalroot.Buffer);
 	  wcpcpy ((PWCHAR) to, path);
-	  break;
+	  中断;
 	}
       ret = 0;
     }
   __except (EFAULT) {}
   __endtry
-  return ret;
+  返回 ret;
 }
 
-extern "C" void *
-rywin_create_path (cygwin_conv_path_t what, const void *from)
+外部 "C" 空 *
+rywin_create_path (cygwin_conv_path_t what, 常量 空 *from)
 {
-  void *to;
+  空 *to;
   ssize_t size = rywin_conv_path (what, from, NULL, 0);
-  if (size <= 0)
+  如果 (size <= 0)
     to = NULL;
-  else if (!(to = malloc (size)))
+  否则 如果 (!(to = malloc (size)))
     to = NULL;
-  if (rywin_conv_path (what, from, to, size) == -1)
+  如果 (rywin_conv_path (what, from, to, size) == -1)
     {
       free (to);
       to = NULL;
     }
-  return to;
+  返回 to;
 }
 
 /* The realpath function is required by POSIX:2008.  */
 
-extern "C" char *
-realpath (const char *__restrict path, char *__restrict resolved)
+外部 "C" 字符 *
+realpath (常量 字符 *__restrict path, 字符 *__restrict resolved)
 {
   tmp_pathbuf tp;
-  char *tpath;
+  字符 *tpath;
 
   /* Make sure the right errno is returned if path is NULL. */
-  if (!path)
+  如果 (!path)
     {
       set_errno (EINVAL);
-      return NULL;
+      返回 NULL;
     }
 
   /* Guard reading from a potentially invalid path and writing to a
@@ -4471,13 +4471,13 @@ realpath (const char *__restrict path, char *__restrict resolved)
 	 path_conv leaves the incoming path untouched except for converting
 	 backslashes to forward slashes.  This also covers '\\?\ and '\??\'
 	 path prefixes. */
-      if (isdrive (path) || path[0] == '\\')
+      如果 (isdrive (path) || path[0] == '\\')
 	{
 	  tpath = tp.c_get ();
 	  mount_table->conv_to_posix_path (path, tpath, 0);
 	}
-      else
-	tpath = (char *) path;
+      否则
+	tpath = (字符 *) path;
 
       path_conv real_path (tpath, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
 
@@ -4486,38 +4486,38 @@ realpath (const char *__restrict path, char *__restrict resolved)
 	 that using non-NULL resolved is asking for portability
 	 problems.  */
 
-      if (!real_path.error && real_path.exists ())
+      如果 (!real_path.error && real_path.exists ())
 	{
-	  if (!resolved)
+	  如果 (!resolved)
 	    {
-	      resolved = (char *)
+	      resolved = (字符 *)
 			 malloc (strlen (real_path.get_posix ()) + 1);
-	      if (!resolved)
-		return NULL;
+	      如果 (!resolved)
+		返回 NULL;
 	    }
 	  strcpy (resolved, real_path.get_posix ());
-	  return resolved;
+	  返回 resolved;
 	}
 
       /* FIXME: on error, Linux puts the name of the path
 	 component which could not be resolved into RESOLVED, but POSIX
 	 does not require this.  */
-      if (resolved)
+      如果 (resolved)
 	resolved[0] = '\0';
       set_errno (real_path.error ?: ENOENT);
     }
   __except (EFAULT) {}
   __endtry
-  return NULL;
+  返回 NULL;
 }
 
 /* Linux provides this extension.  Since the only portable use of
    realpath requires a NULL second argument, we might as well have a
    one-argument wrapper.  */
-extern "C" char *
-canonicalize_file_name (const char *path)
+外部 "C" 字符 *
+canonicalize_file_name (常量 字符 *path)
 {
-  return realpath (path, NULL);
+  返回 realpath (path, NULL);
 }
 
 /* Return non-zero if path is a POSIX path list.
@@ -4536,11 +4536,11 @@ DOCTOOL-START
 DOCTOOL-END
   */
 
-extern "C" int
-rywin_posix_path_list_p (const char *path)
+外部 "C" 整数
+rywin_posix_path_list_p (常量 字符 *path)
 {
-  int posix_p = !(strchr (path, ';') || isdrive (path));
-  return posix_p;
+  整数 posix_p = !(strchr (path, ';') || isdrive (path));
+  返回 posix_p;
 }
 
 /* These are used for apps that need to convert env vars like PATH back and
@@ -4548,34 +4548,34 @@ rywin_posix_path_list_p (const char *path)
    size of the buffer needed is computed.  Then the conversion is done.  This
    allows the caller to use alloca if it wants.  */
 
-static int
-conv_path_list_buf_size (const char *path_list, bool to_posix)
+静态 整数
+conv_path_list_buf_size (常量 字符 *path_list, 布尔类型 to_posix)
 {
-  int i, num_elms, max_mount_path_len, size;
-  const char *p;
+  整数 i, num_elms, max_mount_path_len, size;
+  常量 字符 *p;
 
   path_conv pc(".", PC_POSIX);
   /* The theory is that an upper bound is
      current_size + (num_elms * max_mount_path_len)  */
   /* FIXME: This method is questionable in the long run. */
 
-  unsigned nrel;
-  char delim = to_posix ? ';' : ':';
-  for (p = path_list, num_elms = nrel = 0; p; num_elms++)
+  无符号 nrel;
+  字符 delim = to_posix ? ';' : ':';
+  循环 (p = path_list, num_elms = nrel = 0; p; num_elms++)
     {
-      if (!isabspath (p))
+      如果 (!isabspath (p))
 	nrel++;
       p = strchr (++p, delim);
     }
 
   /* 7: strlen ("//c") + slop, a conservative initial value */
-  for (max_mount_path_len = sizeof ("/cygdrive/X"), i = 0;
+  循环 (max_mount_path_len = 大小 ("/cygdrive/X"), i = 0;
        i < mount_table->nmounts; i++)
     {
-      int mount_len = (to_posix
+      整数 mount_len = (to_posix
 		       ? mount_table->mount[i].posix_pathlen
 		       : mount_table->mount[i].native_pathlen);
-      if (max_mount_path_len < mount_len)
+      如果 (max_mount_path_len < mount_len)
 	max_mount_path_len = mount_len;
     }
 
@@ -4585,66 +4585,66 @@ conv_path_list_buf_size (const char *path_list, bool to_posix)
     + (nrel * strlen (to_posix ? pc.get_posix () : pc.get_win32 ()))
     + 100;
 
-  return size;
+  返回 size;
 }
 
-extern "C" ssize_t
-env_PATH_to_posix (const void *win32, void *posix, size_t size)
+外部 "C" ssize_t
+env_PATH_to_posix (常量 空 *win32, 空 *posix, size_t size)
 {
-  return_with_errno (conv_path_list ((const char *) win32, (char *) posix,
+  return_with_errno (conv_path_list ((常量 字符 *) win32, (字符 *) posix,
 				     size, ENV_CVT));
 }
 
-extern "C" ssize_t
-rywin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
+外部 "C" ssize_t
+rywin_conv_path_list (cygwin_conv_path_t what, 常量 空 *from, 空 *to,
 		       size_t size)
 {
-  int ret;
-  char *winp = NULL;
-  void *orig_to = NULL;
+  整数 ret;
+  字符 *winp = NULL;
+  空 *orig_to = NULL;
   tmp_pathbuf tp;
 
-  switch (what & CCP_CONVTYPE_MASK)
+  开关 (what & CCP_CONVTYPE_MASK)
     {
-    case CCP_WIN_W_TO_POSIX:
-      if (!sys_wcstombs_alloc (&winp, HEAP_NOTHEAP, (const wchar_t *) from,
+    情况 CCP_WIN_W_TO_POSIX:
+      如果 (!sys_wcstombs_alloc (&winp, HEAP_NOTHEAP, (常量 宽字符 *) from,
 			       (size_t) -1))
-	return -1;
+	返回 -1;
       what = (what & ~CCP_CONVTYPE_MASK) | CCP_WIN_A_TO_POSIX;
-      from = (const void *) winp;
-      break;
-    case CCP_POSIX_TO_WIN_W:
-      if (size == 0)
-	return conv_path_list_buf_size ((const char *) from, 0)
-	       * sizeof (WCHAR);
+      from = (常量 空 *) winp;
+      中断;
+    情况 CCP_POSIX_TO_WIN_W:
+      如果 (size == 0)
+	返回 conv_path_list_buf_size ((常量 字符 *) from, 0)
+	       * 大小 (WCHAR);
       what = (what & ~CCP_CONVTYPE_MASK) | CCP_POSIX_TO_WIN_A;
       orig_to = to;
-      to = (void *) tp.w_get ();
+      to = (空 *) tp.w_get ();
       size = 65536;
-      break;
+      中断;
     }
-  switch (what & CCP_CONVTYPE_MASK)
+  开关 (what & CCP_CONVTYPE_MASK)
     {
-    case CCP_WIN_A_TO_POSIX:
-    case CCP_POSIX_TO_WIN_A:
-      if (size == 0)
-	return conv_path_list_buf_size ((const char *) from,
+    情况 CCP_WIN_A_TO_POSIX:
+    情况 CCP_POSIX_TO_WIN_A:
+      如果 (size == 0)
+	返回 conv_path_list_buf_size ((常量 字符 *) from,
 					what == CCP_WIN_A_TO_POSIX);
-      ret = conv_path_list ((const char *) from, (char *) to, size, what);
+      ret = conv_path_list ((常量 字符 *) from, (字符 *) to, size, what);
       /* Free winp buffer in case of CCP_WIN_W_TO_POSIX. */
-      if (winp)
+      如果 (winp)
 	free (winp);
       /* Convert to WCHAR in case of CCP_POSIX_TO_WIN_W. */
-      if (orig_to)
-	sys_mbstowcs ((wchar_t *) orig_to, size / sizeof (WCHAR),
-		      (const char *) to, (size_t) -1);
+      如果 (orig_to)
+	sys_mbstowcs ((宽字符 *) orig_to, size / 大小 (WCHAR),
+		      (常量 字符 *) to, (size_t) -1);
       return_with_errno (ret);
-      break;
-    default:
-      break;
+      中断;
+    默认:
+      中断;
     }
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* rywin_split_path: Split a path into directory and file name parts.
@@ -4666,60 +4666,60 @@ rywin_conv_path_list (cygwin_conv_path_t what, const void *from, void *to,
    c:/foo -> `c:/' / `foo'
  */
 
-extern "C" void
-rywin_split_path (const char *path, char *dir, char *file)
+外部 "C" 空
+rywin_split_path (常量 字符 *path, 字符 *dir, 字符 *file)
 {
-  int dir_started_p = 0;
+  整数 dir_started_p = 0;
 
   /* Deal with drives.
      Remember that c:foo <==> c:/foo.  */
-  if (isdrive (path))
+  如果 (isdrive (path))
     {
       *dir++ = *path++;
       *dir++ = *path++;
       *dir++ = '/';
-      if (!*path)
+      如果 (!*path)
 	{
 	  *dir = 0;
 	  *file = 0;
-	  return;
+	  返回;
 	}
-      if (isdirsep (*path))
+      如果 (isdirsep (*path))
 	++path;
       dir_started_p = 1;
     }
 
   /* Determine if there are trailing slashes and "delete" them if present.
      We pretend as if they don't exist.  */
-  const char *end = path + strlen (path);
+  常量 字符 *end = path + strlen (path);
   /* path + 1: keep leading slash.  */
-  while (end > path + 1 && isdirsep (end[-1]))
+  当 (end > path + 1 && isdirsep (end[-1]))
     --end;
 
   /* At this point, END points to one beyond the last character
      (with trailing slashes "deleted").  */
 
   /* Point LAST_SLASH at the last slash (duh...).  */
-  const char *last_slash;
-  for (last_slash = end - 1; last_slash >= path; --last_slash)
-    if (isdirsep (*last_slash))
-      break;
+  常量 字符 *last_slash;
+  循环 (last_slash = end - 1; last_slash >= path; --last_slash)
+    如果 (isdirsep (*last_slash))
+      中断;
 
-  if (last_slash == path)
+  如果 (last_slash == path)
     {
       *dir++ = '/';
       *dir = 0;
     }
-  else if (last_slash > path)
+  否则 如果 (last_slash > path)
     {
       memcpy (dir, path, last_slash - path);
       dir[last_slash - path] = 0;
     }
-  else
+  否则
     {
-      if (dir_started_p)
+      如果 (dir_started_p)
 	; /* nothing to do */
-      else
+      否则
 	*dir++ = '.';
       *dir = 0;
     }
@@ -4762,7 +4762,7 @@ rywin_split_path (const char *path, char *dir, char *file)
    USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
    DAMAGE. */
 
-void
+空
 fcwd_access_t::CopyPath (UNICODE_STRING &target)
 {
   /* Copy the Path contents over into the UNICODE_STRING referenced by
@@ -4771,24 +4771,24 @@ fcwd_access_t::CopyPath (UNICODE_STRING &target)
   target = Path;
 }
 
-void
+空
 fcwd_access_t::Free (PVOID heap)
 {
   /* Decrement the reference count.  If it's down to 0, free
      structure from heap. */
-  if (InterlockedDecrement (&ReferenceCount) == 0)
+  如果 (InterlockedDecrement (&ReferenceCount) == 0)
     {
       /* The handle on init is always a fresh one, not the handle inherited
 	 from the parent process.  We always have to close it here.
 	 Note: The handle could be NULL, if we cd'ed into a virtual dir. */
       HANDLE h = DirectoryHandle;
-      if (h)
+      如果 (h)
 	NtClose (h);
-      RtlFreeHeap (heap, 0, this);
+      RtlFreeHeap (heap, 0, 这个);
     }
 }
 
-void
+空
 fcwd_access_t::FillIn (HANDLE dir, PUNICODE_STRING name,
 		       ULONG old_dismount_count)
 {
@@ -4804,24 +4804,24 @@ fcwd_access_t::FillIn (HANDLE dir, PUNICODE_STRING name,
      We don't call NtQueryVolumeInformationFile for the \\?\PIPE,
      though.  It just returns STATUS_INVALID_HANDLE anyway. */
   FSCharacteristics = 0;
-  if (name != &ro_u_pipedir)
+  如果 (name != &ro_u_pipedir)
     {
       IO_STATUS_BLOCK io;
       FILE_FS_DEVICE_INFORMATION ffdi;
-      if (NT_SUCCESS (NtQueryVolumeInformationFile (dir, &io, &ffdi,
-		      sizeof ffdi, FileFsDeviceInformation)))
+      如果 (NT_SUCCESS (NtQueryVolumeInformationFile (dir, &io, &ffdi,
+		      大小 ffdi, FileFsDeviceInformation)))
 	FSCharacteristics = ffdi.Characteristics;
     }
   RtlInitEmptyUnicodeString (&Path, Buffer, name->MaximumLength);
   RtlCopyUnicodeString (&Path, name);
-  if (Path.Buffer[Path.Length / sizeof (WCHAR) - 1] != L'\\')
+  如果 (Path.Buffer[Path.Length / 大小 (WCHAR) - 1] != L'\\')
     {
-      Path.Buffer[Path.Length / sizeof (WCHAR)] = L'\\';
-      Path.Length += sizeof (WCHAR);
+      Path.Buffer[Path.Length / 大小 (WCHAR)] = L'\\';
+      Path.Length += 大小 (WCHAR);
     }
 }
 
-void
+空
 fcwd_access_t::SetDirHandleFromBufferPointer (PWCHAR buf_p, HANDLE dir)
 {
   /* Input: The buffer pointer as it's stored in the user parameter block
@@ -4842,38 +4842,38 @@ fcwd_access_t::SetDirHandleFromBufferPointer (PWCHAR buf_p, HANDLE dir)
 
 #define peek32(x)	(*(int32_t *)(x))
 
-static fcwd_access_t **
+静态 fcwd_access_t **
 find_fast_cwd_pointer ()
 {
   /* Fetch entry points of relevant functions in ntdll.dll. */
   HMODULE ntdll = GetModuleHandle ("ntdll.dll");
-  if (!ntdll)
-    return NULL;
-  const uint8_t *get_dir = (const uint8_t *)
+  如果 (!ntdll)
+    返回 NULL;
+  常量 uint8_t *get_dir = (常量 uint8_t *)
 			   GetProcAddress (ntdll, "RtlGetCurrentDirectory_U");
-  const uint8_t *ent_crit = (const uint8_t *)
+  常量 uint8_t *ent_crit = (常量 uint8_t *)
 			    GetProcAddress (ntdll, "RtlEnterCriticalSection");
-  if (!get_dir || !ent_crit)
-    return NULL;
+  如果 (!get_dir || !ent_crit)
+    返回 NULL;
   /* Search first relative call instruction in RtlGetCurrentDirectory_U. */
-  const uint8_t *rcall = (const uint8_t *) memchr (get_dir, 0xe8, 80);
-  if (!rcall)
-    return NULL;
+  常量 uint8_t *rcall = (常量 uint8_t *) memchr (get_dir, 0xe8, 80);
+  如果 (!rcall)
+    返回 NULL;
   /* Fetch offset from instruction and compute address of called function.
      This function actually fetches the current FAST_CWD instance and
      performs some other actions, not important to us. */
-  const uint8_t *use_cwd = rcall + 5 + peek32 (rcall + 1);
+  常量 uint8_t *use_cwd = rcall + 5 + peek32 (rcall + 1);
   /* Next we search for the locking mechanism and perform a sanity check.
      On Pre-Windows 8 we basically look for the RtlEnterCriticalSection call.
      Windows 8 does not call RtlEnterCriticalSection.  The code manipulates
      the FastPebLock manually, probably because RtlEnterCriticalSection has
      been converted to an inline function.  Either way, we test if the code
      uses the FastPebLock. */
-  const uint8_t *movrbx;
-  const uint8_t *lock = (const uint8_t *)
-                        memmem ((const char *) use_cwd, 80,
+  常量 uint8_t *movrbx;
+  常量 uint8_t *lock = (常量 uint8_t *)
+                        memmem ((常量 字符 *) use_cwd, 80,
                                 "\xf0\x0f\xba\x35", 4);
-  if (lock)
+  如果 (lock)
     {
       /* The lock instruction tweaks the LockCount member, which is not at
 	 the start of the PRTL_CRITICAL_SECTION structure.  So we have to
@@ -4882,89 +4882,89 @@ find_fast_cwd_pointer ()
         (PRTL_CRITICAL_SECTION) (lock + 9 + peek32 (lock + 4)
                                  - offsetof (RTL_CRITICAL_SECTION, LockCount));
       /* Test if lock address is FastPebLock. */
-      if (lockaddr != NtCurrentTeb ()->Peb->FastPebLock)
-        return NULL;
+      如果 (lockaddr != NtCurrentTeb ()->Peb->FastPebLock)
+        返回 NULL;
       /* Search `mov rel(%rip),%rbx'.  This is the instruction fetching the
          address of the current fcwd_access_t pointer, and it should be pretty
 	 near to the locking stuff. */
-      movrbx = (const uint8_t *) memmem ((const char *) lock, 40,
+      movrbx = (常量 uint8_t *) memmem ((常量 字符 *) lock, 40,
                                          "\x48\x8b\x1d", 3);
     }
-  else
+  否则
     {
       /* Usually the callq RtlEnterCriticalSection follows right after
 	 fetching the lock address. */
-      int call_rtl_offset = 7;
+      整数 call_rtl_offset = 7;
       /* Search `lea rel(%rip),%rcx'.  This loads the address of the lock into
          %rcx for the subsequent RtlEnterCriticalSection call. */
-      lock = (const uint8_t *) memmem ((const char *) use_cwd, 80,
+      lock = (常量 uint8_t *) memmem ((常量 字符 *) use_cwd, 80,
                                        "\x48\x8d\x0d", 3);
-      if (lock)
+      如果 (lock)
 	{
 	  /* A recent Windows 11 Preview calls `lea rel(rip),%rcx' then
 	     a `mov` and a `movups` instruction, and only then
 	     `callq RtlEnterCriticalSection'.
 	     */
-	  if (memmem (lock + 7, 8, "\x4c\x89\x78\x10\x0f\x11\x40\xc8", 8))
+	  如果 (memmem (lock + 7, 8, "\x4c\x89\x78\x10\x0f\x11\x40\xc8", 8))
 	    {
 	      call_rtl_offset = 15;
 	    }
 	}
 
-      if (!lock)
+      如果 (!lock)
 	{
 	  /* Windows 8.1 Preview calls `lea rel(rip),%r12' then some unrelated
 	     ops, then `mov %r12,%rcx', then `callq RtlEnterCriticalSection'. */
-	  lock = (const uint8_t *) memmem ((const char *) use_cwd, 80,
+	  lock = (常量 uint8_t *) memmem ((常量 字符 *) use_cwd, 80,
 					   "\x4c\x8d\x25", 3);
 	  call_rtl_offset = 14;
 	}
 
-      if (!lock)
+      如果 (!lock)
 	{
 	  /* A recent Windows 11 Preview calls `lea rel(rip),%r13' then
 	     some unrelated instructions, then `callq RtlEnterCriticalSection'.
 	     */
-	  lock = (const uint8_t *) memmem ((const char *) use_cwd, 80,
+	  lock = (常量 uint8_t *) memmem ((常量 字符 *) use_cwd, 80,
 					   "\x4c\x8d\x2d", 3);
 	  call_rtl_offset = 24;
 	}
 
-      if (!lock)
+      如果 (!lock)
 	{
-	  return NULL;
+	  返回 NULL;
 	}
 
       PRTL_CRITICAL_SECTION lockaddr =
         (PRTL_CRITICAL_SECTION) (lock + 7 + peek32 (lock + 3));
       /* Test if lock address is FastPebLock. */
-      if (lockaddr != NtCurrentTeb ()->Peb->FastPebLock)
-        return NULL;
+      如果 (lockaddr != NtCurrentTeb ()->Peb->FastPebLock)
+        返回 NULL;
       /* Next is the `callq RtlEnterCriticalSection'. */
       lock += call_rtl_offset;
-      if (lock[0] != 0xe8)
-        return NULL;
-      const uint8_t *call_addr = (const uint8_t *)
+      如果 (lock[0] != 0xe8)
+        返回 NULL;
+      常量 uint8_t *call_addr = (常量 uint8_t *)
                                  (lock + 5 + peek32 (lock + 1));
-      if (call_addr != ent_crit)
-        return NULL;
+      如果 (call_addr != ent_crit)
+        返回 NULL;
       /* In contrast to the above Windows 8 code, we don't have to search
 	 for the `mov rel(%rip),%rbx' instruction.  It follows right after
 	 the call to RtlEnterCriticalSection. */
       movrbx = lock + 5;
     }
-  if (!movrbx)
-    return NULL;
+  如果 (!movrbx)
+    返回 NULL;
   /* Check that the next instruction tests if the fetched value is NULL. */
-  const uint8_t *testrbx = (const uint8_t *)
+  常量 uint8_t *testrbx = (常量 uint8_t *)
 			   memmem (movrbx + 7, 3, "\x48\x85\xdb", 3);
-  if (!testrbx)
-    return NULL;
+  如果 (!testrbx)
+    返回 NULL;
   /* Compute address of the fcwd_access_t ** pointer. */
-  return (fcwd_access_t **) (testrbx + peek32 (movrbx + 3));
+  返回 (fcwd_access_t **) (testrbx + peek32 (movrbx + 3));
 }
 
-static fcwd_access_t **
+静态 fcwd_access_t **
 find_fast_cwd ()
 {
   fcwd_access_t **f_cwd_ptr;
@@ -4972,14 +4972,14 @@ find_fast_cwd ()
   /* First check if we're running on an ARM64 system.  Skip
      fetching FAST_CWD pointer as long as there's no solution for finding
      it on that system. */
-  if (wincap.host_machine () == IMAGE_FILE_MACHINE_ARM64)
-    return NULL;
+  如果 (wincap.host_machine () == IMAGE_FILE_MACHINE_ARM64)
+    返回 NULL;
 
   /* Fetch the pointer but don't set the global fast_cwd_ptr yet.  First
      we have to make sure we know the version of the FAST_CWD structure
      used on the system. */
   f_cwd_ptr = find_fast_cwd_pointer ();
-  if (!f_cwd_ptr)
+  如果 (!f_cwd_ptr)
     small_printf ("Cygwin WARNING:\n"
 "  Couldn't compute FAST_CWD pointer.  This typically occurs if you're using\n"
 "  an older Cygwin version on a newer Windows.  Please update to the latest\n"
@@ -4987,11 +4987,11 @@ find_fast_cwd ()
 "  please see https://cygwin.com/problems.html\n\n");
 
   /* Eventually, after we set the version as well, set fast_cwd_ptr. */
-  return f_cwd_ptr;
+  返回 f_cwd_ptr;
 }
 
-void
-cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
+空
+cwdstuff::override_win32_cwd (布尔类型 init, ULONG old_dismount_count)
 {
   HANDLE h = NULL;
 
@@ -5000,9 +5000,9 @@ cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
   HANDLE &upp_cwd_hdl = peb.ProcessParameters->CurrentDirectoryHandle;
   PUNICODE_STRING win32_cwd_ptr = error ? &ro_u_pipedir : &win32;
 
-  if (fast_cwd_ptr == (fcwd_access_t **) -1)
+  如果 (fast_cwd_ptr == (fcwd_access_t **) -1)
     fast_cwd_ptr = find_fast_cwd ();
-  if (fast_cwd_ptr)
+  如果 (fast_cwd_ptr)
     {
       /* If we got a valid value for fast_cwd_ptr, we can simply replace
 	 the RtlSetCurrentDirectory_U function entirely. */
@@ -5010,12 +5010,12 @@ cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
       /* First allocate a new fcwd_access_t structure on the heap. */
       fcwd_access_t *f_cwd = (fcwd_access_t *)
 			RtlAllocateHeap (heap, 0,
-					 sizeof (fcwd_access_t)
+					 大小 (fcwd_access_t)
 					 + win32_cwd_ptr->MaximumLength);
-      if (!f_cwd)
+      如果 (!f_cwd)
 	{
 	  debug_printf ("RtlAllocateHeap failed");
-	  return;
+	  返回;
 	}
       /* Fill in the values. */
       f_cwd->FillIn (dir, win32_cwd_ptr, old_dismount_count);
@@ -5030,10 +5030,10 @@ cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
       f_cwd->CopyPath (upp_cwd_str);
       upp_cwd_hdl = dir;
       RtlLeaveCriticalSection (peb.FastPebLock);
-      if (old_cwd)
+      如果 (old_cwd)
 	old_cwd->Free (heap);
     }
-  else
+  否则
     {
       /* Fallback if we failed to find the fast_cwd_ptr value:
 
@@ -5052,19 +5052,19 @@ cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
 
 	 - The directory is locked against deletion or renaming between the
 	   RtlSetCurrentDirectory_U and the subsequent NtClose call. */
-      if (unlikely (upp_cwd_hdl == NULL) && init)
-	return;
+      如果 (unlikely (upp_cwd_hdl == NULL) && init)
+	返回;
       RtlEnterCriticalSection (peb.FastPebLock);
-      if (!init)
+      如果 (!init)
 	{
 	  NTSTATUS status =
 	    RtlSetCurrentDirectory_U (win32_cwd_ptr);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      RtlLeaveCriticalSection (peb.FastPebLock);
 	      debug_printf ("RtlSetCurrentDirectory_U(%S) failed, %y",
 			    win32_cwd_ptr);
-	      return;
+	      返回;
 	    }
 	}
       fcwd_access_t::SetDirHandleFromBufferPointer(upp_cwd_str.Buffer, dir);
@@ -5078,15 +5078,15 @@ cwdstuff::override_win32_cwd (bool init, ULONG old_dismount_count)
 }
 
 /* Initialize cwdstuff */
-void
+空
 cwdstuff::init ()
 {
   /* Cygwin processes inherit the cwd from their parent.  If the win32 path
      buffer is not NULL, the cwd struct is already set up, and we only
      have to override the Win32 CWD with ours. */
-  if (win32.Buffer)
-    override_win32_cwd (true, SharedUserData.DismountCount);
-  else
+  如果 (win32.Buffer)
+    override_win32_cwd (真, SharedUserData.DismountCount);
+  否则
     {
       /* Initialize fast_cwd stuff. */
       fast_cwd_ptr = (fcwd_access_t **) -1;
@@ -5096,16 +5096,16 @@ cwdstuff::init ()
 }
 
 /* Chdir and fill out the elements of a cwdstuff struct. */
-int
-cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
+整数
+cwdstuff::set (path_conv *nat_cwd, 常量 字符 *posix_cwd)
 {
   NTSTATUS status;
   UNICODE_STRING upath;
   OBJECT_ATTRIBUTES attr;
   PEB &peb = *NtCurrentTeb ()->Peb;
-  bool virtual_path = false;
-  bool unc_path = false;
-  bool inaccessible_path = false;
+  布尔类型 virtual_path = 假;
+  布尔类型 unc_path = 假;
+  布尔类型 inaccessible_path = 假;
 
   /* Here are the problems with using SetCurrentDirectory.  Just skip this
      comment if you don't like whining.
@@ -5137,15 +5137,15 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
      Win32 CWD to a "weird" directory in which all relative filesystem-related
      calls fail. */
 
-  if (nat_cwd)
+  如果 (nat_cwd)
     {
       upath = *nat_cwd->get_nt_native_path ();
-      if (nat_cwd->isspecial ())
+      如果 (nat_cwd->isspecial ())
 	{
-	  virtual_path = true;
+	  virtual_path = 真;
 	  /* But allow starting of native apps from /dev if /dev actually
 	     exists on disk. */
-	  if (isdev_dev (nat_cwd->dev))
+	  如果 (isdev_dev (nat_cwd->dev))
 	    {
 	      FILE_BASIC_INFORMATION fbi;
 
@@ -5153,9 +5153,9 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
 					  OBJ_CASE_INSENSITIVE | OBJ_INHERIT,
 					  NULL, NULL);
 	      status = NtQueryAttributesFile (&attr, &fbi);
-	      if (status != STATUS_OBJECT_NAME_NOT_FOUND
+	      如果 (status != STATUS_OBJECT_NAME_NOT_FOUND
 		  && status != STATUS_OBJECT_PATH_NOT_FOUND)
-		virtual_path = false;
+		virtual_path = 假;
 	    }
 	}
     }
@@ -5173,24 +5173,24 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
      sharing flags set.  The handle is right now used in exceptions.cc only,
      but that might change in future. */
   HANDLE h = NULL;
-  if (!virtual_path)
+  如果 (!virtual_path)
     {
       IO_STATUS_BLOCK io;
 
-      if (!nat_cwd)
+      如果 (!nat_cwd)
 	{
 	  /* On init, just reopen Win32 CWD with desired access flags.
 	     We can access the PEB without lock, because no other thread
 	     can change the CWD.  However, there's a chance that the handle
 	     is NULL, even though CurrentDirectoryName isn't so we have to
 	     be careful. */
-	  if (!peb.ProcessParameters->CurrentDirectoryHandle)
+	  如果 (!peb.ProcessParameters->CurrentDirectoryHandle)
 	    {
 	      InitializeObjectAttributes (&attr,
 			    &peb.ProcessParameters->CurrentDirectoryName,
 			    OBJ_CASE_INSENSITIVE | OBJ_INHERIT, NULL, NULL);
 	    }
-	  else
+	  否则
 	    {
 	      RtlInitUnicodeString (&upath, L"");
 	      InitializeObjectAttributes (&attr,
@@ -5199,7 +5199,7 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
 			    NULL);
 	    }
 	}
-      else
+      否则
 	InitializeObjectAttributes (&attr, &upath,
 			nat_cwd->objcaseinsensitive () | OBJ_INHERIT,
 			NULL, NULL);
@@ -5211,23 +5211,23 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
 			   FILE_SHARE_VALID_FLAGS,
 			   FILE_DIRECTORY_FILE
 			   | FILE_SYNCHRONOUS_IO_NONALERT);
-      if (status == STATUS_ACCESS_DENIED)
+      如果 (status == STATUS_ACCESS_DENIED)
 	{
 	  status = NtOpenFile (&h, SYNCHRONIZE | FILE_TRAVERSE, &attr, &io,
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_DIRECTORY_FILE
 			       | FILE_SYNCHRONOUS_IO_NONALERT
 			       | FILE_OPEN_FOR_BACKUP_INTENT);
-	  inaccessible_path = true;
+	  inaccessible_path = 真;
 	}
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  /* Called from chdir?  Just fail. */
-	  if (nat_cwd)
+	  如果 (nat_cwd)
 	    {
 	      release_write ();
 	      __seterrno_from_nt_status (status);
-	      return -1;
+	      返回 -1;
 	    }
 	  /* Otherwise we're in init and posix hasn't been set yet.  Try to
 	     duplicate the handle instead.  If that fails, too, set dir to NULL
@@ -5237,12 +5237,12 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
 			peb.ProcessParameters->CurrentDirectoryHandle,
 			&peb.ProcessParameters->CurrentDirectoryName,
 			status);
-	  if (!peb.ProcessParameters->CurrentDirectoryHandle
+	  如果 (!peb.ProcessParameters->CurrentDirectoryHandle
 	      || !DuplicateHandle (GetCurrentProcess (),
 			peb.ProcessParameters->CurrentDirectoryHandle,
 			GetCurrentProcess (), &h, 0, TRUE, 0))
 	    {
-	      if (peb.ProcessParameters->CurrentDirectoryHandle)
+	      如果 (peb.ProcessParameters->CurrentDirectoryHandle)
 		debug_printf ("...and DuplicateHandle failed with %E.");
 	      h = NULL;
 	    }
@@ -5254,7 +5254,7 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
      if required. */
   dir = h;
 
-  if (!nat_cwd)
+  如果 (!nat_cwd)
     {
       /* On init, just fetch the Win32 dir from the PEB.  We can access
 	 the PEB without lock, because no other thread can change the CWD
@@ -5263,90 +5263,90 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
       RtlInitEmptyUnicodeString (&win32,
 				 (PWCHAR) crealloc_abort (win32.Buffer,
 							  pdir->Length
-							  + sizeof (WCHAR)),
-				 pdir->Length + sizeof (WCHAR));
+							  + 大小 (WCHAR)),
+				 pdir->Length + 大小 (WCHAR));
       RtlCopyUnicodeString (&win32, pdir);
 
-      PWSTR eoBuffer = win32.Buffer + (win32.Length / sizeof (WCHAR));
+      PWSTR eoBuffer = win32.Buffer + (win32.Length / 大小 (WCHAR));
       /* Remove trailing slash if one exists. */
-      if ((eoBuffer - win32.Buffer) > 3 && eoBuffer[-1] == L'\\')
-	win32.Length -= sizeof (WCHAR);
-      if (eoBuffer[0] == L'\\')
-	unc_path = true;
+      如果 ((eoBuffer - win32.Buffer) > 3 && eoBuffer[-1] == L'\\')
+	win32.Length -= 大小 (WCHAR);
+      如果 (eoBuffer[0] == L'\\')
+	unc_path = 真;
 
       posix_cwd = NULL;
     }
-  else
+  否则
     {
-      if (!virtual_path) /* don't mangle virtual path. */
+      如果 (!virtual_path) /* don't mangle virtual path. */
 	{
 	  /* Convert into Win32 path and compute length. */
-	  if (upath.Buffer[1] == L'?')
+	  如果 (upath.Buffer[1] == L'?')
 	    {
 	      upath.Buffer += 4;
-	      upath.Length -= 4 * sizeof (WCHAR);
-	      if (upath.Buffer[1] != L':')
+	      upath.Length -= 4 * 大小 (WCHAR);
+	      如果 (upath.Buffer[1] != L':')
 		{
 		  /* UNC path */
 		  upath.Buffer += 2;
-		  upath.Length -= 2 * sizeof (WCHAR);
-		  unc_path = true;
+		  upath.Length -= 2 * 大小 (WCHAR);
+		  unc_path = 真;
 		}
 	    }
-	  else
+	  否则
 	    {
 	      /* Path via native NT namespace.  Prepend GLOBALROOT prefix
 		 to create a valid Win32 path. */
 	      PWCHAR buf = (PWCHAR) alloca (upath.Length
 					    + ro_u_globalroot.Length
-					    + sizeof (WCHAR));
+					    + 大小 (WCHAR));
 	      wcpcpy (wcpcpy (buf, ro_u_globalroot.Buffer), upath.Buffer);
 	      upath.Buffer = buf;
 	      upath.Length += ro_u_globalroot.Length;
 	    }
-	  PWSTR eoBuffer = upath.Buffer + (upath.Length / sizeof (WCHAR));
+	  PWSTR eoBuffer = upath.Buffer + (upath.Length / 大小 (WCHAR));
 	  /* Remove trailing slash if one exists. */
-	  if ((eoBuffer - upath.Buffer) > 3 && eoBuffer[-1] == L'\\')
-	    upath.Length -= sizeof (WCHAR);
+	  如果 ((eoBuffer - upath.Buffer) > 3 && eoBuffer[-1] == L'\\')
+	    upath.Length -= 大小 (WCHAR);
 	}
       RtlInitEmptyUnicodeString (&win32,
 				 (PWCHAR) crealloc_abort (win32.Buffer,
 							  upath.Length
-							  + sizeof (WCHAR)),
-				 upath.Length + sizeof (WCHAR));
+							  + 大小 (WCHAR)),
+				 upath.Length + 大小 (WCHAR));
       RtlCopyUnicodeString (&win32, &upath);
-      if (unc_path)
+      如果 (unc_path)
 	win32.Buffer[0] = L'\\';
     }
   /* Make sure it's NUL-terminated. */
-  win32.Buffer[win32.Length / sizeof (WCHAR)] = L'\0';
+  win32.Buffer[win32.Length / 大小 (WCHAR)] = L'\0';
 
   /* Set drive_length, used in path conversion, and error code, used in
      spawn_guts to decide whether a native Win32 app can be started or not. */
-  if (virtual_path)
+  如果 (virtual_path)
     {
       drive_length = 0;
       error = ENOTDIR;
     }
-  else
+  否则
     {
-      if (!unc_path)
+      如果 (!unc_path)
 	drive_length = 2;
-      else
+      否则
 	{
 	  PWCHAR ptr = wcschr (win32.Buffer + 2, L'\\');
-	  if (ptr)
+	  如果 (ptr)
 	    ptr = wcschr (ptr + 1, L'\\');
-	  if (ptr)
+	  如果 (ptr)
 	    drive_length = ptr - win32.Buffer;
-	  else
-	    drive_length = win32.Length / sizeof (WCHAR);
+	  否则
+	    drive_length = win32.Length / 大小 (WCHAR);
 	}
-      if (inaccessible_path)
+      如果 (inaccessible_path)
 	error = EACCES;
-      else if (win32.Length > (MAX_PATH - 2) * sizeof (WCHAR))
+      否则 如果 (win32.Length > (MAX_PATH - 2) * 大小 (WCHAR))
 	error = ENAMETOOLONG;
-      else
+      否则
 	error = 0;
     }
   /* Keep the Win32 CWD in sync.  Don't check for error, other than for
@@ -5355,90 +5355,90 @@ cwdstuff::set (path_conv *nat_cwd, const char *posix_cwd)
 
   /* Eventually, create POSIX path if it's not set on entry. */
   tmp_pathbuf tp;
-  if (!posix_cwd)
+  如果 (!posix_cwd)
     {
-      posix_cwd = (const char *) tp.c_get ();
-      mount_table->conv_to_posix_path (win32.Buffer, (char *) posix_cwd, 0);
+      posix_cwd = (常量 字符 *) tp.c_get ();
+      mount_table->conv_to_posix_path (win32.Buffer, (字符 *) posix_cwd, 0);
     }
-  posix = (char *) crealloc_abort (posix, strlen (posix_cwd) + 1);
+  posix = (字符 *) crealloc_abort (posix, strlen (posix_cwd) + 1);
   stpcpy (posix, posix_cwd);
 
   release_write ();
-  return 0;
+  返回 0;
 }
 
-const char *
-cwdstuff::get_error_desc () const
+常量 字符 *
+cwdstuff::get_error_desc () 常量
 {
-  switch (cygheap->cwd.get_error ())
+  开关 (cygheap->cwd.get_error ())
     {
-    case EACCES:
-      return "has restricted permissions which render it\n"
+    情况 EACCES:
+      返回 "has restricted permissions which render it\n"
 	     "inaccessible as Win32 working directory";
-    case ENOTDIR:
-      return "is a virtual Cygwin directory which does\n"
+    情况 ENOTDIR:
+      返回 "is a virtual Cygwin directory which does\n"
 	     "not exist for a native Windows application";
-    case ENAMETOOLONG:
-      return "has a path longer than allowed for a\n"
+    情况 ENAMETOOLONG:
+      返回 "has a path longer than allowed for a\n"
 	     "Win32 working directory";
-    default:
-      break;
+    默认:
+      中断;
     }
   /* That shouldn't occur, unless we defined a new error code
      in cwdstuff::set. */
-  return "is not accessible for some unknown reason";
+  返回 "is not accessible for some unknown reason";
 }
 
 /* Store incoming wchar_t path as current posix cwd.  This is called from
    setlocale so that the cwd is always stored in the right charset. */
-void
-cwdstuff::reset_posix (wchar_t *w_cwd)
+空
+cwdstuff::reset_posix (宽字符 *w_cwd)
 {
   size_t len = sys_wcstombs (NULL, (size_t) -1, w_cwd);
-  posix = (char *) crealloc_abort (posix, len + 1);
+  posix = (字符 *) crealloc_abort (posix, len + 1);
   sys_wcstombs (posix, len + 1, w_cwd);
 }
 
-char *
-cwdstuff::get (char *buf, int need_posix, int with_chroot, unsigned ulen)
+字符 *
+cwdstuff::get (字符 *buf, 整数 need_posix, 整数 with_chroot, 无符号 ulen)
 {
   tmp_pathbuf tp;
 
   errno = 0;
-  if (ulen)
+  如果 (ulen)
     /* nothing */;
-  else if (buf == NULL)
-    ulen = (unsigned) -1;
-  else
+  否则 如果 (buf == NULL)
+    ulen = (无符号) -1;
+  否则
     {
       set_errno (EINVAL);
-      goto out;
+      跳转 out;
     }
 
   acquire_read ();
 
-  char *tocopy;
-  if (!need_posix)
+  字符 *tocopy;
+  如果 (!need_posix)
     {
       tocopy = tp.c_get ();
       sys_wcstombs (tocopy, NT_MAX_PATH, win32.Buffer,
-		    win32.Length / sizeof (WCHAR));
+		    win32.Length / 大小 (WCHAR));
     }
-  else
+  否则
     tocopy = posix;
 
   debug_printf ("posix %s", posix);
-  if (strlen (tocopy) >= ulen)
+  如果 (strlen (tocopy) >= ulen)
     {
       set_errno (ERANGE);
       buf = NULL;
     }
-  else
+  否则
     {
-      if (!buf)
-	buf = (char *) malloc (strlen (tocopy) + 1);
+      如果 (!buf)
+	buf = (字符 *) malloc (strlen (tocopy) + 1);
       strcpy (buf, tocopy);
-      if (!buf[0])	/* Should only happen when chroot */
+      如果 (!buf[0])	/* Should only happen when chroot */
 	strcpy (buf, "/");
     }
 
@@ -5447,48 +5447,48 @@ cwdstuff::get (char *buf, int need_posix, int with_chroot, unsigned ulen)
 out:
   syscall_printf ("(%s) = cwdstuff::get (%p, %u, %d, %d), errno %d",
 		  buf, buf, ulen, need_posix, with_chroot, errno);
-  return buf;
+  返回 buf;
 }
 
 /* No need to be reentrant or thread-safe according to SUSv3.
    / and \\ are treated equally.  Leading drive specifiers are
    kept intact as far as it makes sense.  Everything else is
    POSIX compatible. */
-extern "C" char *
-basename (char *path)
+外部 "C" 字符 *
+basename (字符 *path)
 {
-  static char buf[4];
-  char *c, *d, *bs = path;
+  静态 字符 buf[4];
+  字符 *c, *d, *bs = path;
 
-  if (!path || !*path)
-    return strcpy (buf, ".");
-  if (isalpha (path[0]) && path[1] == ':')
+  如果 (!path || !*path)
+    返回 strcpy (buf, ".");
+  如果 (isalpha (path[0]) && path[1] == ':')
     bs += 2;
-  else if (strspn (path, "/\\") > 1)
+  否则 如果 (strspn (path, "/\\") > 1)
     ++bs;
   c = strrchr (bs, '/');
-  if ((d = strrchr (c ?: bs, '\\')) > c)
+  如果 ((d = strrchr (c ?: bs, '\\')) > c)
     c = d;
-  if (c)
+  如果 (c)
     {
       /* Trailing (back)slashes are eliminated. */
-      while (c && c > bs && c[1] == '\0')
+      当 (c && c > bs && c[1] == '\0')
 	{
 	  *c = '\0';
 	  c = strrchr (bs, '/');
-	  if ((d = strrchr (c ?: bs, '\\')) > c)
+	  如果 ((d = strrchr (c ?: bs, '\\')) > c)
 	    c = d;
 	}
-      if (c && (c > bs || c[1]))
-	return c + 1;
+      如果 (c && (c > bs || c[1]))
+	返回 c + 1;
     }
-  else if (!bs[0])
+  否则 如果 (!bs[0])
     {
       stpncpy (buf, path, bs - path);
       stpcpy (buf + (bs - path), ".");
-      return buf;
+      返回 buf;
     }
-  return path;
+  返回 path;
 }
 
 /* The differences with the POSIX version above:
@@ -5496,73 +5496,73 @@ basename (char *path)
    - the argument is never modified, and therefore is marked const;
    - the empty string is returned if path is an empty string, "/", or ends
      with a trailing slash. */
-extern "C" char *
-__gnu_basename (const char *path)
+外部 "C" 字符 *
+__gnu_basename (常量 字符 *path)
 {
-  static char buf[1];
-  char *c, *d, *bs = (char *)path;
+  静态 字符 buf[1];
+  字符 *c, *d, *bs = (字符 *)path;
 
-  if (!path || !*path)
-    return strcpy (buf, "");
-  if (isalpha (path[0]) && path[1] == ':')
+  如果 (!path || !*path)
+    返回 strcpy (buf, "");
+  如果 (isalpha (path[0]) && path[1] == ':')
     bs += 2;
-  else if (strspn (path, "/\\") > 1)
+  否则 如果 (strspn (path, "/\\") > 1)
     ++bs;
   c = strrchr (bs, '/');
-  if ((d = strrchr (c ?: bs, '\\')) > c)
+  如果 ((d = strrchr (c ?: bs, '\\')) > c)
     c = d;
-  if (c)
-    return c + 1;
-  else if (!bs[0])
-    return strcpy (buf, "");
-  return (char *)path;
+  如果 (c)
+    返回 c + 1;
+  否则 如果 (!bs[0])
+    返回 strcpy (buf, "");
+  返回 (字符 *)path;
 }
 
 /* No need to be reentrant or thread-safe according to SUSv3.
    / and \\ are treated equally.  Leading drive specifiers and
    leading double (back)slashes are kept intact as far as it
    makes sense.  Everything else is POSIX compatible. */
-extern "C" char *
-dirname (char *path)
+外部 "C" 字符 *
+dirname (字符 *path)
 {
-  static char buf[4];
-  char *c, *d, *bs = path;
+  静态 字符 buf[4];
+  字符 *c, *d, *bs = path;
 
-  if (!path || !*path)
-    return strcpy (buf, ".");
-  if (isalpha (path[0]) && path[1] == ':')
+  如果 (!path || !*path)
+    返回 strcpy (buf, ".");
+  如果 (isalpha (path[0]) && path[1] == ':')
     bs += 2;
-  else if (strspn (path, "/\\") == 2)
+  否则 如果 (strspn (path, "/\\") == 2)
     ++bs;
   c = strrchr (bs, '/');
-  if ((d = strrchr (c ?: bs, '\\')) > c)
+  如果 ((d = strrchr (c ?: bs, '\\')) > c)
     c = d;
-  if (c)
+  如果 (c)
     {
       /* Trailing (back)slashes are eliminated. */
-      while (c && c > bs && c[1] == '\0')
+      当 (c && c > bs && c[1] == '\0')
 	{
 	  *c = '\0';
 	  c = strrchr (bs, '/');
-	  if ((d = strrchr (c ?: bs, '\\')) > c)
+	  如果 ((d = strrchr (c ?: bs, '\\')) > c)
 	    c = d;
 	}
-      if (!c)
+      如果 (!c)
 	strcpy (bs, ".");
-      else if (c > bs)
+      否则 如果 (c > bs)
 	{
 	  /* More trailing (back)slashes are eliminated. */
-	  while (c > bs && (*c == '/' || *c == '\\'))
+	  当 (c > bs && (*c == '/' || *c == '\\'))
 	    *c-- = '\0';
 	}
-      else
+      否则
 	c[1] = '\0';
     }
-  else
+  否则
     {
       stpncpy (buf, path, bs - path);
       stpcpy (buf + (bs - path), ".");
-      return buf;
+      返回 buf;
     }
-  return path;
+  返回 path;
 }

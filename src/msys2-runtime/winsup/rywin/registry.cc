@@ -19,8 +19,8 @@ details. */
 
 /* Opens a key under the appropriate Cygwin key.
    Do not use HKCU per MS KB 199190  */
-static NTSTATUS
-top_key (bool isHKLM, REGSAM access, PHANDLE top)
+静态 NTSTATUS
+top_key (布尔类型 isHKLM, REGSAM access, PHANDLE top)
 {
   WCHAR rbuf[PATH_MAX], *p;
   UNICODE_STRING rpath;
@@ -28,29 +28,29 @@ top_key (bool isHKLM, REGSAM access, PHANDLE top)
   NTSTATUS status;
 
   InitializeObjectAttributes (&attr, &rpath, OBJ_CASE_INSENSITIVE, NULL, NULL);
-  if (isHKLM)
+  如果 (isHKLM)
     {
       wcpcpy (rbuf, L"\\Registry\\Machine");
       RtlInitUnicodeString (&rpath, rbuf);
       status = NtOpenKey (top, access, &attr);
     }
-  else
+  否则
     {
       WCHAR name[128];
       PCWSTR names[2] = {cygheap->user.get_windows_id (name),
 			 L".DEFAULT"};
 
       p = wcpcpy (rbuf, L"\\Registry\\User\\");
-      for (int i = 0; i < 2; i++)
+      循环 (整数 i = 0; i < 2; i++)
 	{
 	  wcpcpy (p, names[i]);
 	  RtlInitUnicodeString (&rpath, rbuf);
 	  status = NtOpenKey (top, access, &attr);
-	  if (NT_SUCCESS (status))
-	    break;
+	  如果 (NT_SUCCESS (status))
+	    中断;
 	}
     }
-  return status;
+  返回 status;
 }
 
 reg_key::reg_key (HKEY top, REGSAM access, ...): _disposition (0)
@@ -61,29 +61,29 @@ reg_key::reg_key (HKEY top, REGSAM access, ...): _disposition (0)
   va_end (av);
 }
 
-reg_key::reg_key (bool isHKLM, REGSAM access, ...): _disposition (0)
+reg_key::reg_key (布尔类型 isHKLM, REGSAM access, ...): _disposition (0)
 {
   va_list av;
   HANDLE top;
 
   key_is_invalid = top_key (isHKLM, access, &top);
-  if (NT_SUCCESS (key_is_invalid))
+  如果 (NT_SUCCESS (key_is_invalid))
     {
-      new (this) reg_key ((HKEY) top, access, L"SOFTWARE",
+      新建 (这个) reg_key ((HKEY) top, access, L"SOFTWARE",
 			  _WIDE (CYGWIN_INFO_CYGWIN_REGISTRY_NAME), NULL);
       NtClose (top);
-      if (key_is_invalid)
-	return;
+      如果 (key_is_invalid)
+	返回;
       top = key;
       va_start (av, access);
       build_reg ((HKEY) top, access, av);
       va_end (av);
-      if (top != key)
+      如果 (top != key)
 	NtClose (top);
     }
 }
 
-void
+空
 reg_key::build_reg (HKEY top, REGSAM access, va_list av)
 {
   PWCHAR name;
@@ -92,12 +92,12 @@ reg_key::build_reg (HKEY top, REGSAM access, va_list av)
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
 
-  if (top != HKEY_LOCAL_MACHINE && top != HKEY_CURRENT_USER)
+  如果 (top != HKEY_LOCAL_MACHINE && top != HKEY_CURRENT_USER)
     r = (HANDLE) top;
-  else if (!NT_SUCCESS (top_key (top == HKEY_LOCAL_MACHINE, access, &r)))
-    return;
+  否则 如果 (!NT_SUCCESS (top_key (top == HKEY_LOCAL_MACHINE, access, &r)))
+    返回;
   key_is_invalid = 0;
-  while ((name = va_arg (av, PWCHAR)) != NULL)
+  当 ((name = va_arg (av, PWCHAR)) != NULL)
     {
       RtlInitUnicodeString (&uname, name);
       InitializeObjectAttributes (&attr, &uname,
@@ -105,14 +105,14 @@ reg_key::build_reg (HKEY top, REGSAM access, va_list av)
 
       status = NtCreateKey (&key, access, &attr, 0, NULL,
 			    REG_OPTION_NON_VOLATILE, &_disposition);
-      if (r != (HANDLE) top)
+      如果 (r != (HANDLE) top)
 	NtClose (r);
       r = key;
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  key_is_invalid = status;
 	  debug_printf ("failed to create key %S in the registry", &uname);
-	  break;
+	  中断;
 	}
     }
 }
@@ -123,12 +123,12 @@ reg_key::build_reg (HKEY top, REGSAM access, va_list av)
 DWORD
 reg_key::get_dword (PCWSTR name, DWORD def)
 {
-  if (key_is_invalid)
-    return def;
+  如果 (key_is_invalid)
+    返回 def;
 
   NTSTATUS status;
   UNICODE_STRING uname;
-  ULONG size = sizeof (KEY_VALUE_PARTIAL_INFORMATION) + sizeof (DWORD);
+  ULONG size = 大小 (KEY_VALUE_PARTIAL_INFORMATION) + 大小 (DWORD);
   ULONG rsize;
   PKEY_VALUE_PARTIAL_INFORMATION vbuf = (PKEY_VALUE_PARTIAL_INFORMATION)
 				      alloca (size);
@@ -136,10 +136,10 @@ reg_key::get_dword (PCWSTR name, DWORD def)
   RtlInitUnicodeString (&uname, name);
   status = NtQueryValueKey (key, &uname, KeyValuePartialInformation, vbuf,
 			    size, &rsize);
-  if (status != STATUS_SUCCESS || vbuf->Type != REG_DWORD)
-    return def;
+  如果 (status != STATUS_SUCCESS || vbuf->Type != REG_DWORD)
+    返回 def;
   DWORD *dst = (DWORD *) vbuf->Data;
-  return *dst;
+  返回 *dst;
 }
 
 /* Given the current registry key, set a specific DWORD value. */
@@ -147,13 +147,13 @@ reg_key::get_dword (PCWSTR name, DWORD def)
 NTSTATUS
 reg_key::set_dword (PCWSTR name, DWORD val)
 {
-  if (key_is_invalid)
-    return key_is_invalid;
+  如果 (key_is_invalid)
+    返回 key_is_invalid;
 
   DWORD value = (DWORD) val;
   UNICODE_STRING uname;
   RtlInitUnicodeString (&uname, name);
-  return NtSetValueKey (key, &uname, 0, REG_DWORD, &value, sizeof (value));
+  返回 NtSetValueKey (key, &uname, 0, REG_DWORD, &value, 大小 (value));
 }
 
 /* Given the current registry key, return the specific string value
@@ -164,16 +164,16 @@ reg_key::get_string (PCWSTR name, PWCHAR dst, size_t max, PCWSTR def)
 {
   NTSTATUS status;
 
-  if (key_is_invalid)
+  如果 (key_is_invalid)
     {
       status = key_is_invalid;
-      if (def != NULL)
+      如果 (def != NULL)
 	wcpncpy (dst, def, max);
     }
-  else
+  否则
     {
       UNICODE_STRING uname;
-      ULONG size = sizeof (KEY_VALUE_PARTIAL_INFORMATION) + max * sizeof (WCHAR);
+      ULONG size = 大小 (KEY_VALUE_PARTIAL_INFORMATION) + max * 大小 (WCHAR);
       ULONG rsize;
       PKEY_VALUE_PARTIAL_INFORMATION vbuf = (PKEY_VALUE_PARTIAL_INFORMATION)
 					  alloca (size);
@@ -181,12 +181,12 @@ reg_key::get_string (PCWSTR name, PWCHAR dst, size_t max, PCWSTR def)
       RtlInitUnicodeString (&uname, name);
       status = NtQueryValueKey (key, &uname, KeyValuePartialInformation, vbuf,
 				size, &rsize);
-      if (status != STATUS_SUCCESS || vbuf->Type != REG_SZ)
+      如果 (status != STATUS_SUCCESS || vbuf->Type != REG_SZ)
 	wcpncpy (dst, def, max);
-      else
+      否则
 	wcpncpy (dst, (PWCHAR) vbuf->Data, max);
     }
-  return status;
+  返回 status;
 }
 
 /* Given the current registry key, set a specific string value. */
@@ -194,18 +194,18 @@ reg_key::get_string (PCWSTR name, PWCHAR dst, size_t max, PCWSTR def)
 NTSTATUS
 reg_key::set_string (PCWSTR name, PCWSTR src)
 {
-  if (key_is_invalid)
-    return key_is_invalid;
+  如果 (key_is_invalid)
+    返回 key_is_invalid;
 
   UNICODE_STRING uname;
   RtlInitUnicodeString (&uname, name);
-  return NtSetValueKey (key, &uname, 0, REG_SZ, (PVOID) src,
-			(wcslen (src) + 1) * sizeof (WCHAR));
+  返回 NtSetValueKey (key, &uname, 0, REG_SZ, (PVOID) src,
+			(wcslen (src) + 1) * 大小 (WCHAR));
 }
 
 reg_key::~reg_key ()
 {
-  if (!key_is_invalid)
+  如果 (!key_is_invalid)
     NtClose (key);
   key_is_invalid = 1;
 }

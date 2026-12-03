@@ -22,136 +22,136 @@ details. */
 #include "cygtls.h"
 
 /* tcsendbreak: POSIX 7.2.2.1 */
-extern "C" int
-tcsendbreak (int fd, int duration)
+外部 "C" 整数
+tcsendbreak (整数 fd, 整数 duration)
 {
-  int res = -1;
+  整数 res = -1;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    goto out;
+  如果 (cfd < 0)
+    跳转 out;
 
-  if (!cfd->is_tty ())
+  如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else if ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
+  否则 如果 ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
     res = cfd->tcsendbreak (duration);
 
 out:
   syscall_printf ("%R = tcsendbreak(%d, %d)", res, fd, duration);
-  return res;
+  返回 res;
 }
 
 /* tcdrain: POSIX 7.2.2.1 */
-extern "C" int
-tcdrain (int fd)
+外部 "C" 整数
+tcdrain (整数 fd)
 {
   pthread_testcancel ();
 
-  int res = -1;
+  整数 res = -1;
 
   termios_printf ("tcdrain");
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    goto out;
+  如果 (cfd < 0)
+    跳转 out;
 
-  if (!cfd->is_tty ())
+  如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else if ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
+  否则 如果 ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
     res = cfd->tcdrain ();
 
 out:
   syscall_printf ("%R = tcdrain(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
 /* tcflush: POSIX 7.2.2.1 */
-extern "C" int
-tcflush (int fd, int queue)
+外部 "C" 整数
+tcflush (整数 fd, 整数 queue)
 {
-  int res = -1;
+  整数 res = -1;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    goto out;
+  如果 (cfd < 0)
+    跳转 out;
 
-  if (!cfd->is_tty ())
+  如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else if (queue != TCIFLUSH && queue != TCOFLUSH && queue != TCIOFLUSH)
+  否则 如果 (queue != TCIFLUSH && queue != TCOFLUSH && queue != TCIOFLUSH)
       set_errno (EINVAL);
-  else if ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
+  否则 如果 ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
     res = cfd->tcflush (queue);
 
 out:
   termios_printf ("%R = tcflush(%d, %d)", res, fd, queue);
-  return res;
+  返回 res;
 }
 
 /* tcflow: POSIX 7.2.2.1 */
-extern "C" int
-tcflow (int fd, int action)
+外部 "C" 整数
+tcflow (整数 fd, 整数 action)
 {
-  int res = -1;
+  整数 res = -1;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    goto out;
+  如果 (cfd < 0)
+    跳转 out;
 
-  if (!cfd->is_tty ())
+  如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else if ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
+  否则 如果 ((res = cfd->bg_check (-SIGTTOU)) > bg_eof)
     res = cfd->tcflow (action);
 
 out:
   syscall_printf ("%R = tcflow(%d, %d)", res, fd, action);
-  return res;
+  返回 res;
 }
 
 /* tcsetattr: POSIX96 7.2.1.1 */
-extern "C" int
-tcsetattr (int fd, int a, const struct termios *t)
+外部 "C" 整数
+tcsetattr (整数 fd, 整数 a, 常量 结构体 termios *t)
 {
-  int res;
-  int e = get_errno ();
+  整数 res;
+  整数 e = get_errno ();
 
-  while (1)
+  当 (1)
     {
       res = -1;
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	{
 	  e = get_errno ();
-	  break;
+	  中断;
 	}
 
-      if (!cfd->is_tty ())
+      如果 (!cfd->is_tty ())
 	{
 	  e = ENOTTY;
-	  break;
+	  中断;
 	}
 
       res = cfd->bg_check (-SIGTTOU);
 
-      switch (res)
+      开关 (res)
 	{
-	case bg_eof:
+	情况 bg_eof:
 	  e = get_errno ();
-	  break;
-	case bg_ok:
-	  if (cfd.isopen ())
+	  中断;
+	情况 bg_ok:
+	  如果 (cfd.isopen ())
 	    res = cfd->tcsetattr (a, t);
 	  e = get_errno ();
-	  break;
-	case bg_signalled:
-	  if (_my_tls.call_signal_handler ())
-	    continue;
+	  中断;
+	情况 bg_signalled:
+	  如果 (_my_tls.call_signal_handler ())
+	    继续;
 	  res = -1;
 	  fallthrough;
-	default:
+	默认:
 	  e = get_errno ();
-	  break;
+	  中断;
 	}
-      break;
+      中断;
     }
 
   set_errno (e);
@@ -159,80 +159,80 @@ tcsetattr (int fd, int a, const struct termios *t)
 	t->c_iflag, t->c_oflag, t->c_cflag, t->c_lflag, t->c_cc[VMIN],
 	t->c_cc[VTIME]);
   termios_printf ("%R = tcsetattr(%d, %d, %p)", res, fd, a, t);
-  return res;
+  返回 res;
 }
 
 /* tcgetattr: POSIX 7.2.1.1 */
-extern "C" int
-tcgetattr (int fd, struct termios *t)
+外部 "C" 整数
+tcgetattr (整数 fd, 结构体 termios *t)
 {
-  int res = -1;
+  整数 res = -1;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     /* saw an error */;
-  else if (!cfd->is_tty ())
+  否则 如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else
+  否则
     res = cfd->tcgetattr (t);
 
-  if (res)
+  如果 (res)
     termios_printf ("%R = tcgetattr(%d, %p)", res, fd, t);
-  else
+  否则
     termios_printf ("iflag %y, oflag %y, cflag %y, lflag %y, VMIN %d, VTIME %d",
 	  t->c_iflag, t->c_oflag, t->c_cflag, t->c_lflag, t->c_cc[VMIN],
 	  t->c_cc[VTIME]);
 
-  return res;
+  返回 res;
 }
 
 /* tcgetpgrp: POSIX 7.2.3.1 */
-extern "C" int
-tcgetpgrp (int fd)
+外部 "C" 整数
+tcgetpgrp (整数 fd)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else
+  否则
     res = cfd->tcgetpgrp ();
 
   termios_printf ("%R = tcgetpgrp(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
-extern "C" pid_t
-tcgetsid (int fd)
+外部 "C" pid_t
+tcgetsid (整数 fd)
 {
-  int res;
+  整数 res;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     res = -1;
-  else
+  否则
     res = cfd->tcgetsid ();
 
   termios_printf ("%R = tcgetsid(%d)", res, fd);
-  return res;
+  返回 res;
 }
 
 /* tcsetpgrp: POSIX 7.2.4.1 */
-extern "C" int
-tcsetpgrp (int fd, pid_t pgid)
+外部 "C" 整数
+tcsetpgrp (整数 fd, pid_t pgid)
 {
-  int res = -1;
+  整数 res = -1;
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
+  如果 (cfd < 0)
     /* saw an error */;
-  else if (!cfd->is_tty ())
+  否则 如果 (!cfd->is_tty ())
     set_errno (ENOTTY);
-  else
+  否则
     res = cfd->tcsetpgrp (pgid);
 
   termios_printf ("%R = tcsetpgrp(%d, %d)", res, fd, pgid);
-  return res;
+  返回 res;
 }
 
 /* NIST PCTS requires not macro-only implementation */
@@ -242,88 +242,88 @@ tcsetpgrp (int fd, pid_t pgid)
 #undef cfsetispeed
 
 /* cfgetospeed: POSIX96 7.1.3.1 */
-extern "C" speed_t
-cfgetospeed (const struct termios *tp)
+外部 "C" speed_t
+cfgetospeed (常量 结构体 termios *tp)
 {
-  return tp->c_ospeed;
+  返回 tp->c_ospeed;
 }
 
 /* cfgetispeed: POSIX96 7.1.3.1 */
-extern "C" speed_t
-cfgetispeed (const struct termios *tp)
+外部 "C" speed_t
+cfgetispeed (常量 结构体 termios *tp)
 {
-  return tp->c_ispeed;
+  返回 tp->c_ispeed;
 }
 
-static inline int
+静态 内联 整数
 setspeed (speed_t &set_speed, speed_t from_speed)
 {
-  int res;
-  switch (from_speed)
+  整数 res;
+  开关 (from_speed)
     {
-    case B0:
-    case B50:
-    case B75:
-    case B110:
-    case B134:
-    case B150:
-    case B200:
-    case B300:
-    case B600:
-    case B1200:
-    case B1800:
-    case B2400:
-    case B4800:
-    case B9600:
-    case B19200:
-    case B38400:
-    case B57600:
-    case B115200:
-    case B128000:
-    case B230400:
-    case B256000:
-    case B460800:
-    case B500000:
-    case B576000:
-    case B921600:
-    case B1000000:
-    case B1152000:
-    case B1500000:
-    case B2000000:
-    case B2500000:
-    case B3000000:
+    情况 B0:
+    情况 B50:
+    情况 B75:
+    情况 B110:
+    情况 B134:
+    情况 B150:
+    情况 B200:
+    情况 B300:
+    情况 B600:
+    情况 B1200:
+    情况 B1800:
+    情况 B2400:
+    情况 B4800:
+    情况 B9600:
+    情况 B19200:
+    情况 B38400:
+    情况 B57600:
+    情况 B115200:
+    情况 B128000:
+    情况 B230400:
+    情况 B256000:
+    情况 B460800:
+    情况 B500000:
+    情况 B576000:
+    情况 B921600:
+    情况 B1000000:
+    情况 B1152000:
+    情况 B1500000:
+    情况 B2000000:
+    情况 B2500000:
+    情况 B3000000:
       set_speed = from_speed;
       res = 0;
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
       res = -1;
-      break;
+      中断;
     }
-  return res;
+  返回 res;
 }
 
 /* cfsetospeed: POSIX96 7.1.3.1 */
-extern "C" int
-cfsetospeed (struct termios *tp, speed_t speed)
+外部 "C" 整数
+cfsetospeed (结构体 termios *tp, speed_t speed)
 {
-  return setspeed (tp->c_ospeed, speed);
+  返回 setspeed (tp->c_ospeed, speed);
 }
 
 /* cfsetispeed: POSIX96 7.1.3.1 */
-extern "C" int
-cfsetispeed (struct termios *tp, speed_t speed)
+外部 "C" 整数
+cfsetispeed (结构体 termios *tp, speed_t speed)
 {
-  return setspeed (tp->c_ispeed, speed);
+  返回 setspeed (tp->c_ispeed, speed);
 }
 
-struct speed_struct
+结构体 speed_struct
 {
   speed_t value;
   speed_t internal;
 };
 
-static const struct speed_struct speeds[] =
+静态 常量 结构体 speed_struct speeds[] =
   {
     { 0, B0 },
     { 50, B50 },
@@ -360,36 +360,36 @@ static const struct speed_struct speeds[] =
 
 /* Given a numerical baud rate (e.g., 9600), convert it to a Bnnn
    constant (e.g., B9600). */
-static speed_t
+静态 speed_t
 convert_speed (speed_t speed)
 {
-  for (size_t i = 0; i < sizeof speeds / sizeof speeds[0]; i++)
+  循环 (size_t i = 0; i < 大小 speeds / 大小 speeds[0]; i++)
     {
-      if (speed == speeds[i].internal)
-	return speed;
-      else if (speed == speeds[i].value)
-	return speeds[i].internal;
+      如果 (speed == speeds[i].internal)
+	返回 speed;
+      否则 如果 (speed == speeds[i].value)
+	返回 speeds[i].internal;
     }
-  return speed;
+  返回 speed;
 }
 
 /* cfsetspeed: 4.4BSD */
 /* Following Linux (undocumented), allow speed to be a numerical baud rate. */
-extern "C" int
-cfsetspeed (struct termios *tp, speed_t speed)
+外部 "C" 整数
+cfsetspeed (结构体 termios *tp, speed_t speed)
 {
-  int res;
+  整数 res;
 
   speed = convert_speed (speed);
   /* errors come only from unsupported baud rates, so setspeed() would return
      identical results in both calls */
-  if ((res = setspeed (tp->c_ospeed, speed)) == 0)
+  如果 ((res = setspeed (tp->c_ospeed, speed)) == 0)
     setspeed (tp->c_ispeed, speed);
-  return res;
+  返回 res;
 }
 
-extern "C" void
-cfmakeraw(struct termios *tp)
+外部 "C" 空
+cfmakeraw(结构体 termios *tp)
 {
   tp->c_iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP
 		 | INLCR | IGNCR | ICRNL | IXON);
@@ -399,14 +399,14 @@ cfmakeraw(struct termios *tp)
   tp->c_cflag |= CS8;
 }
 
-extern "C" int
-tcgetwinsize (int fd, struct winsize *winsz)
+外部 "C" 整数
+tcgetwinsize (整数 fd, 结构体 winsize *winsz)
 {
-  return ioctl (fd, TIOCGWINSZ, winsz);
+  返回 ioctl (fd, TIOCGWINSZ, winsz);
 }
 
-extern "C" int
-tcsetwinsize (int fd, const struct winsize *winsz)
+外部 "C" 整数
+tcsetwinsize (整数 fd, 常量 结构体 winsize *winsz)
 {
-  return ioctl (fd, TIOCSWINSZ, winsz);
+  返回 ioctl (fd, TIOCSWINSZ, winsz);
 }

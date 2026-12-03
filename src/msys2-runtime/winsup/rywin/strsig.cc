@@ -12,11 +12,11 @@ details. */
 #include <string.h>
 #include <sys/uio.h>
 
-struct sigdesc
+结构体 sigdesc
 {
-  int n;
-  const char *name;
-  const char *str;
+  整数 n;
+  常量 字符 *name;
+  常量 字符 *str;
 };
 
 #define __signals \
@@ -91,7 +91,7 @@ struct sigdesc
 
 #define _s(n, s) #n
 #define _s2(n, s, n1, s1) #n
-const char *sys_sigabbrev[] =
+常量 字符 *sys_sigabbrev[] =
 {
   NULL,
   __signals
@@ -101,7 +101,7 @@ const char *sys_sigabbrev[] =
 #undef _s2
 #define _s(n, s) s
 #define _s2(n, s, n1, s1) s
-const char *sys_siglist[] =
+常量 字符 *sys_siglist[] =
 {
   NULL,
   __signals
@@ -111,33 +111,33 @@ const char *sys_siglist[] =
 #undef _s2
 #define _s(n, s) {n, #n, s}
 #define _s2(n, s, n1, s1) {n, #n, s}, {n, #n1, #s1}
-static const sigdesc siglist[] =
+静态 常量 sigdesc siglist[] =
 {
   __signals,
   {0, NULL, NULL}
 };
 
-extern "C" char *
-strsignal (int signo)
+外部 "C" 字符 *
+strsignal (整数 signo)
 {
-  const char *sigstring = "Unknown signal %d";
-  for (int i = 0; siglist[i].n; i++)
-    if (siglist[i].n == signo)
+  常量 字符 *sigstring = "Unknown signal %d";
+  循环 (整数 i = 0; siglist[i].n; i++)
+    如果 (siglist[i].n == signo)
       {
 	sigstring = siglist[i].str;
-	break;
+	中断;
       }
   __small_sprintf (_my_tls.locals.signamebuf, sigstring, signo);
-  return _my_tls.locals.signamebuf;
+  返回 _my_tls.locals.signamebuf;
 }
 
-extern "C" int
-strtosigno (const char *name)
+外部 "C" 整数
+strtosigno (常量 字符 *name)
 {
-  for (int i = 0; siglist[i].n; i++)
-    if (strcmp (siglist[i].name, name) == 0)
-      return siglist[i].n;
-  return 0;
+  循环 (整数 i = 0; siglist[i].n; i++)
+    如果 (strcmp (siglist[i].name, name) == 0)
+      返回 siglist[i].n;
+  返回 0;
 }
 
 #define ADD(str) \
@@ -148,15 +148,15 @@ strtosigno (const char *name)
   iov_cnt ++; \
 }
 
-extern "C" void
-psiginfo (const siginfo_t *info, const char *s)
+外部 "C" 空
+psiginfo (常量 siginfo_t *info, 常量 字符 *s)
 {
-  struct iovec iov[5];
-  struct iovec *v = iov;
-  int iov_cnt = 0;
-  char buf[64];
+  结构体 iovec iov[5];
+  结构体 iovec *v = iov;
+  整数 iov_cnt = 0;
+  字符 buf[64];
 
-  if (s != NULL && *s != '\0')
+  如果 (s != NULL && *s != '\0')
     {
       ADD (s);
       ADD (": ");
@@ -164,29 +164,29 @@ psiginfo (const siginfo_t *info, const char *s)
 
   ADD (strsignal (info->si_signo));
 
-  if (info->si_signo > 0 && info->si_signo < _NSIG)
+  如果 (info->si_signo > 0 && info->si_signo < _NSIG)
     {
-      switch (info->si_signo)
+      开关 (info->si_signo)
 	{
-	  case SIGILL:
-	  case SIGBUS:
-	  case SIGFPE:
-	  case SIGSEGV:
-	    snprintf (buf, sizeof(buf),
+	  情况 SIGILL:
+	  情况 SIGBUS:
+	  情况 SIGFPE:
+	  情况 SIGSEGV:
+	    snprintf (buf, 大小(buf),
 		      " (%d [%p])", info->si_code, info->si_addr);
-	    break;
-	  case SIGCHLD:
-	    snprintf (buf, sizeof(buf),
+	    中断;
+	  情况 SIGCHLD:
+	    snprintf (buf, 大小(buf),
 		      " (%d %d %d %u)", info->si_code, info->si_pid,
 		     info->si_status, info->si_uid);
-	    break;
+	    中断;
 /* FIXME: implement si_band
 	  case SIGPOLL:
 	    fprintf (stderr, " (%d %ld)", info->si_code, info->si_band);
 	    break;
 */
-	  default:
-	    snprintf (buf, sizeof(buf),
+	  默认:
+	    snprintf (buf, 大小(buf),
 		      " (%d %d %u)", info->si_code, info->si_pid,
 		      info->si_uid);
 	}

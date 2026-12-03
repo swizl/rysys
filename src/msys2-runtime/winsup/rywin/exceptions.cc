@@ -54,15 +54,15 @@ details. */
 
 PWCHAR debugger_command;
 PWCHAR dumper_command;
-extern uint8_t _sigbe;
-extern uint8_t _sigdelayed_end;
+外部 uint8_t _sigbe;
+外部 uint8_t _sigdelayed_end;
 
-static BOOL ctrl_c_handler (DWORD);
+静态 BOOL ctrl_c_handler (DWORD);
 
-static const struct
+静态 常量 结构体
 {
   NTSTATUS code;
-  const char *name;
+  常量 字符 *name;
 } status_info[] =
 {
 #define X(s) s, #s
@@ -100,65 +100,65 @@ static const struct
 
 /* Initialization code.  */
 
-void
-init_console_handler (bool install_handler)
+空
+init_console_handler (布尔类型 install_handler)
 {
   BOOL res;
 
   SetConsoleCtrlHandler (ctrl_c_handler, FALSE);
   SetConsoleCtrlHandler (NULL, FALSE);
-  if (install_handler)
+  如果 (install_handler)
     res = SetConsoleCtrlHandler (ctrl_c_handler, TRUE);
-  else
+  否则
     res = SetConsoleCtrlHandler (NULL, TRUE);
-  if (!res)
+  如果 (!res)
     system_printf ("SetConsoleCtrlHandler failed, %E");
 }
 
-extern "C" void
-error_start_init (const char *buf)
+外部 "C" 空
+error_start_init (常量 字符 *buf)
 {
-  if (!buf || !*buf)
-    return;
-  if (!debugger_command &&
+  如果 (!buf || !*buf)
+    返回;
+  如果 (!debugger_command &&
       !(debugger_command = (PWCHAR) malloc ((2 * NT_MAX_PATH + 20)
-					    * sizeof (WCHAR))))
-    return;
+					    * 大小 (WCHAR))))
+    返回;
 
   PWCHAR cp = debugger_command
 	      + sys_mbstowcs (debugger_command, NT_MAX_PATH, buf) - 1;
   cp = wcpcpy (cp, L" \"");
   wcpcpy (cp, global_progname);
-  for (PWCHAR p = wcschr (cp, L'\\'); p; p = wcschr (p, L'\\'))
+  循环 (PWCHAR p = wcschr (cp, L'\\'); p; p = wcschr (p, L'\\'))
     *p = L'/';
   wcscat (cp, L"\"");
 }
 
-extern "C" void
-dumper_init (void)
+外部 "C" 空
+dumper_init (空)
 {
   WCHAR dll_dir[PATH_MAX];
-  if (!GetModuleFileNameW (cygwin_hmodule, dll_dir, PATH_MAX))
-    return;
+  如果 (!GetModuleFileNameW (cygwin_hmodule, dll_dir, PATH_MAX))
+    返回;
 
   /* Strip off last path component ("\\cygwin1.dll") */
   PWCHAR w = wcsrchr (dll_dir, L'\\');
-  if (!w)
-    return;
+  如果 (!w)
+    返回;
 
   *w = L'\0';
 
   /* Calculate the length of the command, allowing for an appended DWORD PID and
      terminating null */
-  int cmd_len = 1 + wcslen(dll_dir) + 11 + 5 + 1 + wcslen(global_progname) + 1 + 10 + 1;
-  if (cmd_len > 32767)
+  整数 cmd_len = 1 + wcslen(dll_dir) + 11 + 5 + 1 + wcslen(global_progname) + 1 + 10 + 1;
+  如果 (cmd_len > 32767)
     {
       /* If this comes to more than the 32,767 characters CreateProcess() can
            accept, we can't work, so don't set dumper_command */
-      return;
+      返回;
     }
 
-  dumper_command = (PWCHAR) malloc(cmd_len * sizeof (WCHAR));
+  dumper_command = (PWCHAR) malloc(cmd_len * 大小 (WCHAR));
 
   PWCHAR cp = dumper_command;
   cp = wcpcpy (cp, L"\"");
@@ -170,24 +170,24 @@ dumper_init (void)
   wcscat (cp, L"\"");
 }
 
-void
+空
 cygwin_exception::open_stackdumpfile ()
 {
   /* If we have no executable name, or if the CWD handle is NULL,
      which means, the CWD is a virtual path, don't even try to open
      a stackdump file. */
-  if (myself->progname[0] && cygheap->cwd.get_handle ())
+  如果 (myself->progname[0] && cygheap->cwd.get_handle ())
     {
-      const WCHAR *p;
+      常量 WCHAR *p;
       /* write to progname.stackdump if possible */
-      if (!myself->progname[0])
+      如果 (!myself->progname[0])
 	p = L"unknown";
-      else if ((p = wcsrchr (myself->progname, L'\\')))
+      否则 如果 ((p = wcsrchr (myself->progname, L'\\')))
 	p++;
-      else
+      否则
 	p = myself->progname;
 
-      WCHAR corefile[wcslen (p) + sizeof (".stackdump")];
+      WCHAR corefile[wcslen (p) + 大小 (".stackdump")];
       wcpcpy (wcpcpy(corefile, p), L".stackdump");
       UNICODE_STRING ucore;
       OBJECT_ATTRIBUTES attr;
@@ -204,11 +204,11 @@ cygwin_exception::open_stackdumpfile ()
 			     NULL, FILE_ATTRIBUTE_NORMAL, 0, FILE_OVERWRITE_IF,
 			     FILE_SYNCHRONOUS_IO_NONALERT
 			     | FILE_OPEN_FOR_BACKUP_INTENT, NULL, 0);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  if (!myself->cygstarted)
+	  如果 (!myself->cygstarted)
 	    system_printf ("Dumping stack trace to %S", &ucore);
-	  else
+	  否则
 	    debug_printf ("Dumping stack trace to %S", &ucore);
 	  SetStdHandle (STD_ERROR_HANDLE, h);
 	}
@@ -217,24 +217,24 @@ cygwin_exception::open_stackdumpfile ()
 
 /* Utilities for dumping the stack, etc.  */
 
-void
+空
 cygwin_exception::dump_exception ()
 {
-  const char *exception_name = NULL;
+  常量 字符 *exception_name = NULL;
 
-  for (int i = 0; status_info[i].name; i++)
+  循环 (整数 i = 0; status_info[i].name; i++)
     {
-      if (status_info[i].code == (NTSTATUS) e->ExceptionCode)
+      如果 (status_info[i].code == (NTSTATUS) e->ExceptionCode)
 	{
 	  exception_name = status_info[i].name;
-	  break;
+	  中断;
 	}
     }
 
 #ifdef __x86_64__
-  if (exception_name)
+  如果 (exception_name)
     small_printf ("Exception: %s at rip=%012X\r\n", exception_name, ctx->Rip);
-  else
+  否则
     small_printf ("Signal %d at rip=%012X\r\n", e->ExceptionCode, ctx->Rip);
   small_printf ("rax=%016X rbx=%016X rcx=%016X\r\n",
 		ctx->Rax, ctx->Rbx, ctx->Rcx);
@@ -257,59 +257,59 @@ cygwin_exception::dump_exception ()
 }
 
 /* A class for manipulating the stack. */
-class stack_info
+类 stack_info
 {
-  int walk ();			/* Uses the "old" method */
-  char *next_offset () {return *((char **) sf.AddrFrame.Offset);}
-  bool needargs;
+  整数 walk ();			/* Uses the "old" method */
+  字符 *next_offset () {返回 *((字符 **) sf.AddrFrame.Offset);}
+  布尔类型 needargs;
   PUINT_PTR dummy_frame;
   CONTEXT c;
   UNWIND_HISTORY_TABLE hist;
   __tlsstack_t *sigstackptr;
-public:
+公开:
   STACKFRAME sf;		 /* For storing the stack information */
-  void init (PUINT_PTR, bool, PCONTEXT); /* Called the first time that stack info is needed */
+  空 init (PUINT_PTR, 布尔类型, PCONTEXT); /* Called the first time that stack info is needed */
 
   /* Postfix ++ iterates over the stack, returning zero when nothing is left. */
-  int operator ++(int) { return walk (); }
+  整数 运算符 ++(整数) { 返回 walk (); }
 };
 
 /* The number of parameters used in STACKFRAME */
 #define NPARAMS (sizeof (thestack.sf.Params) / sizeof (thestack.sf.Params[0]))
 
 /* This is the main stack frame info for this process. */
-static NO_COPY stack_info thestack;
+静态 NO_COPY stack_info thestack;
 
 /* Initialize everything needed to start iterating. */
-void
-stack_info::init (PUINT_PTR framep, bool wantargs, PCONTEXT ctx)
+空
+stack_info::init (PUINT_PTR framep, 布尔类型 wantargs, PCONTEXT ctx)
 {
-  memset (&hist, 0, sizeof hist);
-  if (ctx)
-    memcpy (&c, ctx, sizeof c);
-  else
+  memset (&hist, 0, 大小 hist);
+  如果 (ctx)
+    memcpy (&c, ctx, 大小 c);
+  否则
     {
-      memset (&c, 0, sizeof c);
+      memset (&c, 0, 大小 c);
       c.ContextFlags = CONTEXT_ALL;
     }
   sigstackptr = _my_tls.stackptr;
-  memset (&sf, 0, sizeof (sf));
-  if (ctx)
+  memset (&sf, 0, 大小 (sf));
+  如果 (ctx)
     sf.AddrFrame.Offset = (UINT_PTR) framep;
-  else
+  否则
     {
       dummy_frame = framep;
       sf.AddrFrame.Offset = (UINT_PTR) &dummy_frame;
     }
-  if (framep)
+  如果 (framep)
     sf.AddrReturn.Offset = framep[1];
   sf.AddrFrame.Mode = AddrModeFlat;
   needargs = wantargs;
 }
 
-extern "C" void _cygwin_exit_return ();
+外部 "C" 空 _cygwin_exit_return ();
 
-static inline void
+静态 内联 空
 __unwind_single_frame (PCONTEXT ctx)
 {
   PRUNTIME_FUNCTION f;
@@ -319,10 +319,10 @@ __unwind_single_frame (PCONTEXT ctx)
   PVOID hdl;
 
   f = RtlLookupFunctionEntry (ctx->_CX_instPtr, &imagebase, &hist);
-  if (f)
+  如果 (f)
     RtlVirtualUnwind (0, imagebase, ctx->_CX_instPtr, f, ctx, &hdl,
 		      &establisher, NULL);
-  else
+  否则
     {
       ctx->_CX_instPtr = *(ULONG_PTR *) ctx->_CX_stackPtr;
       ctx->_CX_stackPtr += 8;
@@ -333,33 +333,33 @@ __unwind_single_frame (PCONTEXT ctx)
 
    On 32 bit we're doing this by looking at successive stored 'ebp' frames.
    This is not foolproof. */
-int
+整数
 stack_info::walk ()
 {
-  if (!c._CX_instPtr)
-    return 0;
+  如果 (!c._CX_instPtr)
+    返回 0;
 
   sf.AddrPC.Offset = c._CX_instPtr;
   sf.AddrStack.Offset = c._CX_stackPtr;
   sf.AddrFrame.Offset = c._CX_framePtr;
 
-  if ((c._CX_instPtr >= (DWORD64)&_sigbe)
+  如果 ((c._CX_instPtr >= (DWORD64)&_sigbe)
       && (c._CX_instPtr < (DWORD64)&_sigdelayed_end))
     {
       /* _sigbe and sigdelayed don't have SEH unwinding data, so virtually
          unwind the tls sigstack */
       c._CX_instPtr = sigstackptr[-1];
       sigstackptr--;
-      return 1;
+      返回 1;
     }
   __unwind_single_frame (&c);
-  if (needargs && c._CX_instPtr)
+  如果 (needargs && c._CX_instPtr)
     {
       PULONG_PTR p = (PULONG_PTR) c._CX_stackPtr;
-      for (unsigned i = 0; i < NPARAMS; ++i)
+      循环 (无符号 i = 0; i < NPARAMS; ++i)
 	sf.Params[i] = p[i + 1];
     }
-  return 1;
+  返回 1;
 }
 
 /*
@@ -369,53 +369,53 @@ stack_info::walk ()
    This implementation requires no allocation of memory and minimal system
    calls, so it should be safe in the context of an exception handler.
 */
-static char *
+静态 字符 *
 prettyprint_va (PVOID func_va)
 {
-  static char buf[256];
+  静态 字符 buf[256];
   buf[0] = '\0';
 
   PLIST_ENTRY head = &NtCurrentTeb()->Peb->Ldr->InMemoryOrderModuleList;
-  for (PLIST_ENTRY x = head->Flink; x != head; x = x->Flink)
+  循环 (PLIST_ENTRY x = head->Flink; x != head; x = x->Flink)
     {
       PLDR_DATA_TABLE_ENTRY mod = CONTAINING_RECORD (x, LDR_DATA_TABLE_ENTRY,
 						     InMemoryOrderLinks);
-      if ((func_va < mod->DllBase) ||
+      如果 ((func_va < mod->DllBase) ||
 	  (func_va > (PVOID)((DWORD_PTR)mod->DllBase + mod->SizeOfImage)))
-	continue;
+	继续;
 
       __small_sprintf (buf, "%S+0x%x", &mod->BaseDllName,
 		       (DWORD_PTR)func_va - (DWORD_PTR)mod->DllBase);
-      break;
+      中断;
     }
 
-  return buf;
+  返回 buf;
 }
 
-void
+空
 cygwin_exception::dumpstack ()
 {
-  static bool already_dumped;
+  静态 布尔类型 already_dumped;
 
   __try
     {
-      if (already_dumped || cygheap->rlim_core == 0Ul)
-	return;
-      already_dumped = true;
+      如果 (already_dumped || cygheap->rlim_core == 0Ul)
+	返回;
+      already_dumped = 真;
       open_stackdumpfile ();
 
-      if (e)
+      如果 (e)
 	dump_exception ();
 
-      int i;
+      整数 i;
 
       thestack.init (framep, 1, ctx);	/* Initialize from the input CONTEXT */
       small_printf ("Stack trace:\r\nFrame         Function      Args\r\n");
-      for (i = 0; i < DUMPSTACK_FRAME_LIMIT && thestack++; i++)
+      循环 (i = 0; i < DUMPSTACK_FRAME_LIMIT && thestack++; i++)
 	{
 	  small_printf ("%012X  %012X", thestack.sf.AddrFrame.Offset,
 			thestack.sf.AddrPC.Offset);
-	  for (unsigned j = 0; j < NPARAMS; j++)
+	  循环 (无符号 j = 0; j < NPARAMS; j++)
 	    small_printf ("%s%012X", j == 0 ? " (" : ", ",
 			  thestack.sf.Params[j]);
 	  small_printf (") %s\r\n", prettyprint_va((PVOID)thestack.sf.AddrPC.Offset));
@@ -426,65 +426,65 @@ cygwin_exception::dumpstack ()
 
       small_printf ("Loaded modules:\r\n");
       PLIST_ENTRY head = &NtCurrentTeb()->Peb->Ldr->InMemoryOrderModuleList;
-      for (PLIST_ENTRY x = head->Flink; x != head; x = x->Flink)
+      循环 (PLIST_ENTRY x = head->Flink; x != head; x = x->Flink)
 	{
 	  PLDR_DATA_TABLE_ENTRY mod = CONTAINING_RECORD (x, LDR_DATA_TABLE_ENTRY,
 							 InMemoryOrderLinks);
 	  small_printf ("%012X %S\r\n", mod->DllBase, &mod->BaseDllName);
 	}
 
-      if (h)
+      如果 (h)
 	NtClose (h);
     }
   __except (NO_ERROR) {}
   __endtry
 }
 
-bool
-_cygtls::inside_kernel (CONTEXT *cx, bool inside_cygwin)
+布尔类型
+_cygtls::inside_kernel (CONTEXT *cx, 布尔类型 inside_cygwin)
 {
-  int res;
+  整数 res;
   MEMORY_BASIC_INFORMATION m;
 
-  if (!isinitialized ())
-    return true;
+  如果 (!isinitialized ())
+    返回 真;
 
-  memset (&m, 0, sizeof m);
-  if (!VirtualQuery ((LPCVOID) cx->_CX_instPtr, &m, sizeof m))
+  memset (&m, 0, 大小 m);
+  如果 (!VirtualQuery ((LPCVOID) cx->_CX_instPtr, &m, 大小 m))
     sigproc_printf ("couldn't get memory info, pc %p, %E", cx->_CX_instPtr);
 
-  size_t size = (windows_system_directory_length + 6) * sizeof (WCHAR);
+  size_t size = (windows_system_directory_length + 6) * 大小 (WCHAR);
   PWCHAR checkdir = (PWCHAR) alloca (size);
   memset (checkdir, 0, size);
 
 # define h ((HMODULE) m.AllocationBase)
-  if (!h || m.State != MEM_COMMIT)	/* Be defensive */
-    res = true;
-  else if (h == hntdll)
-    res = true;				/* Calling GetModuleFilename on ntdll.dll
+  如果 (!h || m.State != MEM_COMMIT)	/* Be defensive */
+    res = 真;
+  否则 如果 (h == hntdll)
+    res = 真;				/* Calling GetModuleFilename on ntdll.dll
 					   can hang */
-  else if (h == cygwin_hmodule && inside_cygwin)
-    res = true;
-  else if (h == user_data->hmodule)
-    res = false;
-  else if (!GetModuleFileNameW (h, checkdir,
+  否则 如果 (h == cygwin_hmodule && inside_cygwin)
+    res = 真;
+  否则 如果 (h == user_data->hmodule)
+    res = 假;
+  否则 如果 (!GetModuleFileNameW (h, checkdir,
 				windows_system_directory_length + 6))
-    res = false;
-  else
+    res = 假;
+  否则
     {
       /* Skip potential long path prefix. */
-      if (!wcsncmp (checkdir, L"\\\\?\\", 4))
+      如果 (!wcsncmp (checkdir, L"\\\\?\\", 4))
 	checkdir += 4;
       res = wcsncasecmp (windows_system_directory, checkdir,
 			 windows_system_directory_length) == 0;
     }
   sigproc_printf ("pc %p, h %p, inside_kernel %d", cx->_CX_instPtr, h, res);
 # undef h
-  return res;
+  返回 res;
 }
 
 /* Temporary (?) function for external callers to get a stack dump */
-extern "C" void
+外部 "C" 空
 rywin_stackdump ()
 {
   CONTEXT c;
@@ -494,11 +494,11 @@ rywin_stackdump ()
   exc.dumpstack ();
 }
 
-static
-int exec_prepared_command (PWCHAR command)
+静态
+整数 exec_prepared_command (PWCHAR command)
 {
-  if (!command)
-    return 0;
+  如果 (!command)
+    返回 0;
   debug_printf ("executing prepared command '%W'", command);
 
   PWCHAR dbg_end = wcschr (command, L'\0');
@@ -513,7 +513,7 @@ int exec_prepared_command (PWCHAR command)
   si.lpReserved = NULL;
   si.lpDesktop = NULL;
   si.dwFlags = 0;
-  si.cb = sizeof (si);
+  si.cb = 大小 (si);
 
   /* FIXME: need to know handles of all running threads to
      suspend_all_threads_except (current_thread_id);
@@ -527,18 +527,18 @@ int exec_prepared_command (PWCHAR command)
 
   /* prevent recursive exception handling */
   PWCHAR rawenv = GetEnvironmentStringsW () ;
-  for (PWCHAR p = rawenv; *p != L'\0'; p = wcschr (p, L'\0') + 1)
+  循环 (PWCHAR p = rawenv; *p != L'\0'; p = wcschr (p, L'\0') + 1)
     {
-      if (wcsncmp (p, L"MSYS=", wcslen (L"MSYS=")) == 0)
+      如果 (wcsncmp (p, L"MSYS=", wcslen (L"MSYS=")) == 0)
 	{
 	  PWCHAR q = wcsstr (p, L"error_start") ;
 	  /* replace 'error_start=...' with '_rror_start=...' */
-	  if (q)
+	  如果 (q)
 	    {
 	      *q = L'_' ;
 	      SetEnvironmentVariableW (L"MSYS", p + wcslen (L"MSYS=")) ;
 	    }
-	  break;
+	  中断;
 	}
     }
   FreeEnvironmentStringsW (rawenv);
@@ -573,11 +573,11 @@ int exec_prepared_command (PWCHAR command)
   */
 
   *dbg_end = L'\0';
-  if (!dbg)
+  如果 (!dbg)
     system_printf ("Failed to start, %E");
-  else
+  否则
     {
-      while (!being_debugged () && GetTickCount64() < timeout)
+      当 (!being_debugged () && GetTickCount64() < timeout)
 	Sleep (0);
       Sleep (2000);
     }
@@ -586,23 +586,23 @@ int exec_prepared_command (PWCHAR command)
 		  cygwin_pid (GetCurrentProcessId ()));
 
   SetThreadPriority (GetCurrentThread (), prio);
-  return dbg;
+  返回 dbg;
 }
 
-extern "C" int
+外部 "C" 整数
 try_to_debug ()
 {
   /* If already being debugged, break into the debugger (Note that this function
      can be called from places other than an exception) */
-  if (being_debugged ())
+  如果 (being_debugged ())
     {
-      extern void break_here ();
+      外部 空 break_here ();
       break_here ();
-      return 0;
+      返回 0;
     }
 
   /* Otherwise, invoke the JIT debugger, if set */
-  return exec_prepared_command (debugger_command);
+  返回 exec_prepared_command (debugger_command);
 }
 
 /* myfault exception handler. */
@@ -612,10 +612,10 @@ exception::myfault (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
 {
   PSCOPE_TABLE table = (PSCOPE_TABLE) dispatch->HandlerData;
   RtlUnwindEx (frame,
-	       (char *) dispatch->ImageBase + table->ScopeRecord[0].JumpTarget,
+	       (字符 *) dispatch->ImageBase + table->ScopeRecord[0].JumpTarget,
 	       e, 0, in, dispatch->HistoryTable);
   /* NOTREACHED, make gcc happy. */
-  return ExceptionContinueSearch;
+  返回 ExceptionContinueSearch;
 }
 
 /* If another exception occurs while running a signal handler on an alternate
@@ -631,19 +631,19 @@ myfault_altstack_handler (EXCEPTION_POINTERS *exc)
 {
   _cygtls& me = _my_tls;
 
-  if (me.andreas)
+  如果 (me.andreas)
     {
       CONTEXT *c = exc->ContextRecord;
 
       /* Unwind the stack manually and call RtlRestoreContext.  This
 	 is necessary because RtlUnwindEx checks the stack for validity,
 	 which, as outlined above, fails for the alternate stack. */
-      while (c->_CX_stackPtr < me.andreas->frame)
+      当 (c->_CX_stackPtr < me.andreas->frame)
 	__unwind_single_frame (c);
       c->_CX_instPtr = me.andreas->ret;
       RtlRestoreContext (c, NULL);
     }
-  return EXCEPTION_CONTINUE_SEARCH;
+  返回 EXCEPTION_CONTINUE_SEARCH;
 }
 
 /* Main exception handler. */
@@ -651,148 +651,148 @@ EXCEPTION_DISPOSITION
 exception::handle (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
 		   PDISPATCHER_CONTEXT dispatch)
 {
-  static int NO_COPY debugging = 0;
+  静态 整数 NO_COPY debugging = 0;
   _cygtls& me = _my_tls;
 
-  if (debugging && ++debugging < 500000)
+  如果 (debugging && ++debugging < 500000)
     {
       SetThreadPriority (hMainThread, THREAD_PRIORITY_NORMAL);
-      return ExceptionContinueExecution;
+      返回 ExceptionContinueExecution;
     }
 
   /* If we're exiting, tell Windows to keep looking for an
      exception handler.  */
-  if (exit_state || (e->ExceptionFlags & ~EXCEPTION_SOFTWARE_ORIGINATE))
-    return ExceptionContinueSearch;
+  如果 (exit_state || (e->ExceptionFlags & ~EXCEPTION_SOFTWARE_ORIGINATE))
+    返回 ExceptionContinueSearch;
 
   siginfo_t si = {};
   si.si_code = SI_KERNEL;
   /* Coerce win32 value to posix value.  */
-  switch ((NTSTATUS) e->ExceptionCode)
+  开关 ((NTSTATUS) e->ExceptionCode)
     {
-    case STATUS_FLOAT_DIVIDE_BY_ZERO:
+    情况 STATUS_FLOAT_DIVIDE_BY_ZERO:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTDIV;
-      break;
-    case STATUS_FLOAT_DENORMAL_OPERAND:
-    case STATUS_FLOAT_INVALID_OPERATION:
+      中断;
+    情况 STATUS_FLOAT_DENORMAL_OPERAND:
+    情况 STATUS_FLOAT_INVALID_OPERATION:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTINV;
-      break;
-    case STATUS_FLOAT_STACK_CHECK:
+      中断;
+    情况 STATUS_FLOAT_STACK_CHECK:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTSUB;
-      break;
-    case STATUS_FLOAT_INEXACT_RESULT:
+      中断;
+    情况 STATUS_FLOAT_INEXACT_RESULT:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTRES;
-      break;
-    case STATUS_FLOAT_OVERFLOW:
+      中断;
+    情况 STATUS_FLOAT_OVERFLOW:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTOVF;
-      break;
-    case STATUS_FLOAT_UNDERFLOW:
+      中断;
+    情况 STATUS_FLOAT_UNDERFLOW:
       si.si_signo = SIGFPE;
       si.si_code = FPE_FLTUND;
-      break;
-    case STATUS_INTEGER_DIVIDE_BY_ZERO:
+      中断;
+    情况 STATUS_INTEGER_DIVIDE_BY_ZERO:
       si.si_signo = SIGFPE;
       si.si_code = FPE_INTDIV;
-      break;
-    case STATUS_INTEGER_OVERFLOW:
+      中断;
+    情况 STATUS_INTEGER_OVERFLOW:
       si.si_signo = SIGFPE;
       si.si_code = FPE_INTOVF;
-      break;
+      中断;
 
-    case STATUS_ILLEGAL_INSTRUCTION:
+    情况 STATUS_ILLEGAL_INSTRUCTION:
       si.si_signo = SIGILL;
       si.si_code = ILL_ILLOPC;
-      break;
+      中断;
 
-    case STATUS_PRIVILEGED_INSTRUCTION:
+    情况 STATUS_PRIVILEGED_INSTRUCTION:
       si.si_signo = SIGILL;
       si.si_code = ILL_PRVOPC;
-      break;
+      中断;
 
-    case STATUS_NONCONTINUABLE_EXCEPTION:
+    情况 STATUS_NONCONTINUABLE_EXCEPTION:
       si.si_signo = SIGILL;
       si.si_code = ILL_ILLADR;
-      break;
+      中断;
 
-    case STATUS_TIMEOUT:
+    情况 STATUS_TIMEOUT:
       si.si_signo = SIGALRM;
-      break;
+      中断;
 
-    case STATUS_GUARD_PAGE_VIOLATION:
+    情况 STATUS_GUARD_PAGE_VIOLATION:
       si.si_signo = SIGBUS;
       si.si_code = BUS_OBJERR;
-      break;
+      中断;
 
-    case STATUS_DATATYPE_MISALIGNMENT:
+    情况 STATUS_DATATYPE_MISALIGNMENT:
       si.si_signo = SIGBUS;
       si.si_code = BUS_ADRALN;
-      break;
+      中断;
 
-    case STATUS_ACCESS_VIOLATION:
-      switch (mmap_is_attached_or_noreserve ((void *)e->ExceptionInformation[1],
+    情况 STATUS_ACCESS_VIOLATION:
+      开关 (mmap_is_attached_or_noreserve ((空 *)e->ExceptionInformation[1],
 					     1))
 	{
-	case MMAP_NORESERVE_COMMITED:
-	  return ExceptionContinueExecution;
-	case MMAP_RAISE_SIGBUS:	/* MAP_NORESERVE page, commit failed, or
+	情况 MMAP_NORESERVE_COMMITED:
+	  返回 ExceptionContinueExecution;
+	情况 MMAP_RAISE_SIGBUS:	/* MAP_NORESERVE page, commit failed, or
 				   access to mmap page beyond EOF. */
 	  si.si_signo = SIGBUS;
 	  si.si_code = BUS_OBJERR;
-	  break;
-	default:
+	  中断;
+	默认:
 	  MEMORY_BASIC_INFORMATION m;
-	  VirtualQuery ((PVOID) e->ExceptionInformation[1], &m, sizeof m);
+	  VirtualQuery ((PVOID) e->ExceptionInformation[1], &m, 大小 m);
 	  si.si_signo = SIGSEGV;
 	  si.si_code = m.State == MEM_FREE ? SEGV_MAPERR : SEGV_ACCERR;
-	  break;
+	  中断;
 	}
-      break;
+      中断;
 
-    case STATUS_STACK_OVERFLOW:
+    情况 STATUS_STACK_OVERFLOW:
       /* If we encounter a stack overflow, and if the thread has no alternate
          stack, don't even try to call a signal handler.  This is in line with
 	 Linux behaviour and also makes a lot of sense on Windows. */
-      if (me.altstack.ss_flags)
+      如果 (me.altstack.ss_flags)
 	global_sigs[SIGSEGV].sa_handler = SIG_DFL;
       fallthrough;
-    case STATUS_ARRAY_BOUNDS_EXCEEDED:
-    case STATUS_IN_PAGE_ERROR:
-    case STATUS_NO_MEMORY:
-    case STATUS_INVALID_DISPOSITION:
+    情况 STATUS_ARRAY_BOUNDS_EXCEEDED:
+    情况 STATUS_IN_PAGE_ERROR:
+    情况 STATUS_NO_MEMORY:
+    情况 STATUS_INVALID_DISPOSITION:
       si.si_signo = SIGSEGV;
       si.si_code = SEGV_MAPERR;
-      break;
+      中断;
 
-    case STATUS_CONTROL_C_EXIT:
+    情况 STATUS_CONTROL_C_EXIT:
       si.si_signo = SIGINT;
-      break;
+      中断;
 
-    case STATUS_INVALID_HANDLE:
+    情况 STATUS_INVALID_HANDLE:
       /* CloseHandle will throw this exception if it is given an
 	 invalid handle.  We don't care about the exception; we just
 	 want CloseHandle to return an error.  This can be revisited
 	 if gcc ever supports Windows style structured exception
 	 handling.  */
-      return ExceptionContinueExecution;
+      返回 ExceptionContinueExecution;
 
-    case STATUS_GCC_THROW:
-    case STATUS_GCC_UNWIND:
-    case STATUS_GCC_FORCED:
+    情况 STATUS_GCC_THROW:
+    情况 STATUS_GCC_UNWIND:
+    情况 STATUS_GCC_FORCED:
       /* According to a comment in the GCC function
 	 _Unwind_RaiseException(), GCC expects us to continue all the
 	 (continuable) GCC exceptions that reach us. */
-      return ExceptionContinueExecution;
+      返回 ExceptionContinueExecution;
 
-    default:
+    默认:
       /* If we don't recognize the exception, we have to assume that
 	 we are doing structured exception handling, and we let
 	 something else handle it.  */
-      return ExceptionContinueSearch;
+      返回 ExceptionContinueSearch;
     }
 
   debug_printf ("In cygwin_except_handler exception %y at %p sp %p",
@@ -804,31 +804,31 @@ exception::handle (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
   /* Sometimes, when a stack is screwed up, the frame pointer tends to be NULL.
      In that case, base the stacktrace on the stack pointer.  In most cases,
      it allows to generate useful stack trace. */
-  if (!framep)
+  如果 (!framep)
     framep = (PUINT_PTR) in->_CX_stackPtr;
 
-  if (exit_state >= ES_SIGNAL_EXIT
+  如果 (exit_state >= ES_SIGNAL_EXIT
       && (NTSTATUS) e->ExceptionCode != STATUS_CONTROL_C_EXIT)
     api_fatal ("Exception during process exit");
-  else if (try_to_debug ())
+  否则 如果 (try_to_debug ())
     {
       debugging = 1;
       /* If a JIT debugger just attached, replay the exception for the benefit
 	 of that */
-      return ExceptionContinueExecution;
+      返回 ExceptionContinueExecution;
     }
 
   cygwin_exception exc (framep, in, e);
-  si.si_cyg = (void *) &exc;
+  si.si_cyg = (空 *) &exc;
   /* POSIX requires that for SIGSEGV and SIGBUS, si_addr should be set to the
      address of faulting memory reference.  For SIGILL and SIGFPE these should
      be the address of the faulting instruction.  Other signals are apparently
      undefined so we just set those to the faulting instruction too.  */
   si.si_addr = (si.si_signo == SIGSEGV || si.si_signo == SIGBUS)
-	       ? (void *) e->ExceptionInformation[1] : (void *) in->_CX_instPtr;
+	       ? (空 *) e->ExceptionInformation[1] : (空 *) in->_CX_instPtr;
   me.incyg = me.incyg + 1;
   sig_send (NULL, si, &me);	/* Signal myself */
-  if ((NTSTATUS) e->ExceptionCode == STATUS_STACK_OVERFLOW)
+  如果 ((NTSTATUS) e->ExceptionCode == STATUS_STACK_OVERFLOW)
     {
       /* If we catched a stack overflow, and if the signal handler didn't exit
 	 or longjmp, we're back here and about to continue, supposed to run the
@@ -843,7 +843,7 @@ exception::handle (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
     }
   me.incyg = me.incyg - 1;
   e->ExceptionFlags = 0;
-  return ExceptionContinueExecution;
+  返回 ExceptionContinueExecution;
 }
 
 /* Utilities to call a user supplied exception handler.  */
@@ -856,7 +856,7 @@ exception::handle (EXCEPTION_RECORD *e, exception_list *frame, CONTEXT *in,
    attempts to block unblockable signals will be silently ignored.
    This is counter to what appears to be documented in some UNIX
    man pages, e.g. Linux.  */
-int
+整数
 handle_sigsuspend (sigset_t tempmask)
 {
   sigset_t oldmask = _my_tls.sigmask;	// Remember for restoration
@@ -875,20 +875,20 @@ handle_sigsuspend (sigset_t tempmask)
 
   _my_tls.deltamask |= SIG_NONMASKABLE;
   _my_tls.oldmask = oldmask;	// Will be restored by signal handler
-  return -1;
+  返回 -1;
 }
 
-extern DWORD exec_exit;		// Possible exit value for exec
+外部 DWORD exec_exit;		// Possible exit value for exec
 
-extern "C" {
-static void
-sig_handle_tty_stop (int sig, siginfo_t *, void *)
+外部 "C" {
+静态 空
+sig_handle_tty_stop (整数 sig, siginfo_t *, 空 *)
 {
   /* Silently ignore attempts to suspend if there is no accommodating
      cygwin parent to deal with this behavior. */
-  if (!myself->cygstarted)
+  如果 (!myself->cygstarted)
     InterlockedAnd ((LONG *) &myself->process_state, ~PID_STOPPED);
-  else
+  否则
     {
       _my_tls.incyg = 1;
       myself->stopsig = sig;
@@ -902,15 +902,15 @@ sig_handle_tty_stop (int sig, siginfo_t *, void *)
       pthread::suspend_all_except_self ();
       DWORD res = cygwait (NULL, cw_infinite, cw_sig_cont);
       pthread::resume_all ();
-      switch (res)
+      开关 (res)
 	{
-	case WAIT_SIGNALED:
+	情况 WAIT_SIGNALED:
 	  myself->stopsig = SIGCONT;
 	  myself->alert_parent (SIGCONT);
-	  break;
-	default:
+	  中断;
+	默认:
 	  api_fatal ("WaitSingleObject returned %d", res);
-	  break;
+	  中断;
 	}
       _my_tls.incyg = 0;
     }
@@ -918,35 +918,35 @@ sig_handle_tty_stop (int sig, siginfo_t *, void *)
 } /* end extern "C" */
 
 #ifdef __x86_64__
-static LONG CALLBACK
+静态 LONG CALLBACK
 singlestep_handler (EXCEPTION_POINTERS *ep)
 {
-  if (_my_tls.suspend_on_exception)
+  如果 (_my_tls.suspend_on_exception)
     {
-      _my_tls.in_singlestep_handler = true;
-      RtlWakeAddressSingle ((void *) &_my_tls.in_singlestep_handler);
-      while (_my_tls.suspend_on_exception)
+      _my_tls.in_singlestep_handler = 真;
+      RtlWakeAddressSingle ((空 *) &_my_tls.in_singlestep_handler);
+      当 (_my_tls.suspend_on_exception)
 	; /* Don't call yield() to prevent the thread
 	     from being suspended in the kernel. */
-      if (ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP)
-	return EXCEPTION_CONTINUE_EXECUTION;
+      如果 (ep->ExceptionRecord->ExceptionCode == (DWORD) STATUS_SINGLE_STEP)
+	返回 EXCEPTION_CONTINUE_EXECUTION;
     }
-  return EXCEPTION_CONTINUE_SEARCH;
+  返回 EXCEPTION_CONTINUE_SEARCH;
 }
 #endif
 
-bool
-_cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
-			struct sigaction& siga)
+布尔类型
+_cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, 空 *handler,
+			结构体 sigaction& siga)
 {
-  bool interrupted;
+  布尔类型 interrupted;
 
   /* Delay the interrupt if we are
      1) somehow inside the DLL
      2) in a Windows DLL.  */
-  if (incyg || inside_kernel (cx))
-    interrupted = false;
-  else
+  如果 (incyg || inside_kernel (cx))
+    interrupted = 假;
+  否则
     {
 #ifdef __x86_64__
       /* When the Rip points to an instruction that causes an exception,
@@ -959,54 +959,54 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, void *handler,
 	 to the problematic instruction, allowing safe handling of the
 	 interrupt.  As a result, Rip can be adjusted appropriately,
 	 and the thread can resume execution without unexpected crashes. */
-      if (!inside_kernel (cx, true))
+      如果 (!inside_kernel (cx, 真))
 	{
 	  HANDLE h_veh = AddVectoredExceptionHandler (0, singlestep_handler);
 	  cx->EFlags |= 0x100; /* Set TF (setup single step execution) */
-	  SetThreadContext (*this, cx);
-	  suspend_on_exception = true;
-	  in_singlestep_handler = false;
-	  bool bool_false = false;
+	  SetThreadContext (*这个, cx);
+	  suspend_on_exception = 真;
+	  in_singlestep_handler = 假;
+	  布尔类型 bool_false = 假;
 	  NTSTATUS status = STATUS_SUCCESS;
-	  ResumeThread (*this);
-	  while (!in_singlestep_handler && NT_SUCCESS (status))
+	  ResumeThread (*这个);
+	  当 (!in_singlestep_handler && NT_SUCCESS (status))
 	    {
 	      LARGE_INTEGER timeout;
 	      timeout.QuadPart = -100000ULL; /* 10ms */
 	      status = RtlWaitOnAddress (&in_singlestep_handler, &bool_false,
-					 sizeof (bool), &timeout);
-	      if (status == STATUS_TIMEOUT)
-		break;
+					 大小 (布尔类型), &timeout);
+	      如果 (status == STATUS_TIMEOUT)
+		中断;
 	    }
-	  SuspendThread (*this);
-	  GetThreadContext (*this, cx);
+	  SuspendThread (*这个);
+	  GetThreadContext (*这个, cx);
 	  RemoveVectoredExceptionHandler (h_veh);
-	  suspend_on_exception = false;
-	  if (!NT_SUCCESS (status) || status == STATUS_TIMEOUT)
-	    return false; /* Not interrupted */
+	  suspend_on_exception = 假;
+	  如果 (!NT_SUCCESS (status) || status == STATUS_TIMEOUT)
+	    返回 假; /* Not interrupted */
 	}
 #endif
       DWORD64 &ip = cx->_CX_instPtr;
       push (ip);
       interrupt_setup (si, handler, siga);
       ip = pop ();
-      SetThreadContext (*this, cx); /* Restart the thread in a new location */
-      interrupted = true;
+      SetThreadContext (*这个, cx); /* Restart the thread in a new location */
+      interrupted = 真;
     }
-  return interrupted;
+  返回 interrupted;
 }
 
-void
-_cygtls::interrupt_setup (siginfo_t& si, void *handler, struct sigaction& siga)
+空
+_cygtls::interrupt_setup (siginfo_t& si, 空 *handler, 结构体 sigaction& siga)
 {
   push ((__tlsstack_t) sigdelayed);
   deltamask = siga.sa_mask & ~SIG_NONMASKABLE;
   sa_flags = siga.sa_flags;
-  func = (void (*) (int, siginfo_t *, void *)) handler;
-  if (siga.sa_flags & SA_RESETHAND)
+  func = (空 (*) (整数, siginfo_t *, 空 *)) handler;
+  如果 (siga.sa_flags & SA_RESETHAND)
     siga.sa_handler = SIG_DFL;
   saved_errno = -1;		// Flag: no errno to save
-  if (handler == sig_handle_tty_stop)
+  如果 (handler == sig_handle_tty_stop)
     {
       myself->stopsig = 0;
       InterlockedOr ((LONG *) &myself->process_state, PID_STOPPED);
@@ -1014,61 +1014,61 @@ _cygtls::interrupt_setup (siginfo_t& si, void *handler, struct sigaction& siga)
 
   infodata = si;
   /* current_sig should always be last thing set to avoid race */
-  this->current_sig = si.si_signo;
+  这个->current_sig = si.si_signo;
 
-  if (incyg)
+  如果 (incyg)
     set_signal_arrived ();
 
-  if (!have_execed && !(myself->exec_sendsig && !ch_spawn.iscygwin ()))
+  如果 (!have_execed && !(myself->exec_sendsig && !ch_spawn.iscygwin ()))
     proc_subproc (PROC_CLEARWAIT, 1);
   sigproc_printf ("armed signal_arrived %p, signal %d",
 		  signal_arrived, si.si_signo);
 }
 
-extern "C" void
-set_sig_errno (int e)
+外部 "C" 空
+set_sig_errno (整数 e)
 {
   *_my_tls.errno_addr = e;
   _my_tls.saved_errno = e;
 }
 
-int
-sigpacket::setup_handler (void *handler, struct sigaction& siga, _cygtls *tls)
+整数
+sigpacket::setup_handler (空 *handler, 结构体 sigaction& siga, _cygtls *tls)
 {
   CONTEXT cx;
-  bool interrupted = false;
+  布尔类型 interrupted = 假;
 
-  if (tls->current_sig)
+  如果 (tls->current_sig)
     {
       sigproc_printf ("trying to send signal %d but signal %d already armed",
 		      si.si_signo, tls->current_sig);
-      goto out;
+      跳转 out;
     }
 
-  for (int n = 0; n < CALL_HANDLER_RETRY_OUTER; n++)
+  循环 (整数 n = 0; n < CALL_HANDLER_RETRY_OUTER; n++)
     {
-      for (int i = 0; i < CALL_HANDLER_RETRY_INNER; i++)
+      循环 (整数 i = 0; i < CALL_HANDLER_RETRY_INNER; i++)
 	{
 	  tls->lock ();
-	  if (tls->incyg)
+	  如果 (tls->incyg)
 	    {
 	      sigproc_printf ("controlled interrupt. stackptr %p, stack %p, "
 			      "stackptr[-1] %p",
 			      tls->stackptr, tls->stack, tls->stackptr[-1]);
 	      tls->interrupt_setup (si, handler, siga);
-	      interrupted = true;
+	      interrupted = 真;
 	      tls->unlock ();
-	      goto out;
+	      跳转 out;
 	    }
 
 	  DWORD res;
 	  HANDLE hth = (HANDLE) *tls;
-	  if (!hth)
+	  如果 (!hth)
 	    {
 	      tls->unlock ();
 	      sigproc_printf ("thread handle NULL, not set up yet?");
 	    }
-	  else
+	  否则
 	    {
 	      /* Suspend the thread which will receive the signal.
 		 If one of these conditions is not true we loop.
@@ -1079,22 +1079,22 @@ sigpacket::setup_handler (void *handler, struct sigaction& siga, _cygtls *tls)
 			      tls, _main_tls);
 	      res = SuspendThread (hth);
 	      /* Just set pending if thread is already suspended */
-	      if (res)
+	      如果 (res)
 		{
 		  tls->unlock ();
 		  ResumeThread (hth);
-		  goto out;
+		  跳转 out;
 		}
 	      cx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
-	      if (!GetThreadContext (hth, &cx))
+	      如果 (!GetThreadContext (hth, &cx))
 		sigproc_printf ("couldn't get context of thread, %E");
-	      else
+	      否则
 		interrupted = tls->interrupt_now (&cx, si, handler, siga);
 
 	      tls->unlock ();
 	      ResumeThread (hth);
-	      if (interrupted)
-		goto out;
+	      如果 (interrupted)
+		跳转 out;
 	    }
 
 	  sigproc_printf ("couldn't interrupt.  trying again.");
@@ -1108,10 +1108,10 @@ sigpacket::setup_handler (void *handler, struct sigaction& siga, _cygtls *tls)
 out:
   sigproc_printf ("signal %d %sdelivered", si.si_signo,
 		  interrupted ? "" : "not ");
-  return interrupted;
+  返回 interrupted;
 }
 
-static inline bool
+静态 内联 布尔类型
 has_visible_window_station ()
 {
   HWINSTA station_hdl;
@@ -1124,19 +1124,19 @@ has_visible_window_station ()
      Processes running in a service session not explicitely associated
      with the desktop (using the "Allow service to interact with desktop"
      property) are running in an invisible window station. */
-  if ((station_hdl = GetProcessWindowStation ())
+  如果 ((station_hdl = GetProcessWindowStation ())
       && GetUserObjectInformationW (station_hdl, UOI_FLAGS, &uof,
-				    sizeof uof, &len)
+				    大小 uof, &len)
       && (uof.dwFlags & WSF_VISIBLE))
-    return true;
-  return false;
+    返回 真;
+  返回 假;
 }
 
 /* Keyboard interrupt handler.  */
-static BOOL
+静态 BOOL
 ctrl_c_handler (DWORD type)
 {
-  static bool saw_close;
+  静态 布尔类型 saw_close;
 
   /* Remove early or we could overthrow the threadlist in cygheap.
      Deleting this line causes ash to SEGV if CTRL-C is hit repeatedly.
@@ -1146,7 +1146,7 @@ ctrl_c_handler (DWORD type)
   _my_tls.remove (INFINITE);
 
 #if 0
-  if (type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT)
+  如果 (type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT)
     proc_subproc (PROC_KILLFORKED, 0);
 #endif
 
@@ -1154,7 +1154,7 @@ ctrl_c_handler (DWORD type)
      for each Cygwin process window that's open when the computer
      is shut down or console window is closed. */
 
-  if (type == CTRL_SHUTDOWN_EVENT)
+  如果 (type == CTRL_SHUTDOWN_EVENT)
     {
 #if 0
       /* Don't send a signal.  Only NT service applications and their child
@@ -1163,18 +1163,18 @@ ctrl_c_handler (DWORD type)
 	 control message. */
       sig_send (NULL, SIGTERM);
 #endif
-      return FALSE;
+      返回 FALSE;
     }
 
-  if (myself->ctty != CTTY_UNINITIALIZED)
+  如果 (myself->ctty != CTTY_UNINITIALIZED)
     {
-      if (type == CTRL_CLOSE_EVENT)
+      如果 (type == CTRL_CLOSE_EVENT)
 	{
 	  sig_send (NULL, SIGHUP);
-	  saw_close = true;
-	  return FALSE;
+	  saw_close = 真;
+	  返回 FALSE;
 	}
-      if (!saw_close && type == CTRL_LOGOFF_EVENT)
+      如果 (!saw_close && type == CTRL_LOGOFF_EVENT)
 	{
 	  /* The CTRL_LOGOFF_EVENT is sent when *any* user logs off.
 	     The below code sends a SIGHUP only if it is not performing the
@@ -1182,138 +1182,138 @@ ctrl_c_handler (DWORD type)
 	     SIGHUP signals to arrive if a process group leader is exiting
 	     too.  Getting this 100% right is saved for a future cygwin mailing
 	     list goad.  */
-	  if (global_sigs[SIGHUP].sa_handler != SIG_DFL)
+	  如果 (global_sigs[SIGHUP].sa_handler != SIG_DFL)
 	    {
 	      sig_send (myself, SIGHUP);
-	      return TRUE;
+	      返回 TRUE;
 	    }
-	  return FALSE;
+	  返回 FALSE;
 	}
     }
 
-  if (ch_spawn.set_saw_ctrl_c ())
+  如果 (ch_spawn.set_saw_ctrl_c ())
     {
-      if (myself->process_state & PID_NOTCYGWIN)
+      如果 (myself->process_state & PID_NOTCYGWIN)
 	sigExeced = SIGINT;
-      return TRUE;
+      返回 TRUE;
     }
 
   /* We're only the process group leader when we have a valid pinfo structure.
      If we don't have one, then the parent "stub" will handle the signal. */
-  if (!pinfo (cygwin_pid (GetCurrentProcessId ())))
-    return TRUE;
+  如果 (!pinfo (cygwin_pid (GetCurrentProcessId ())))
+    返回 TRUE;
 
-  if (type == CTRL_C_EVENT && !myself->is_cygwin_inferior_being_debugged ()
+  如果 (type == CTRL_C_EVENT && !myself->is_cygwin_inferior_being_debugged ()
       && ::cygheap->ctty && !cygheap->ctty->need_console_handler ())
     /* Ctrl-C is handled in fhandler_console::cons_master_thread(). */
-    return TRUE;
+    返回 TRUE;
 
   tty_min *t = cygwin_shared->tty.get_cttyp ();
 
-  if (!t)
-    return TRUE;
+  如果 (!t)
+    返回 TRUE;
 
   /* If process group leader is non-cygwin process or not exist,
      send signal to myself. */
   pinfo pi (t->getpgid ());
-  if ((!pi || (pi->process_state & PID_NOTCYGWIN))
+  如果 ((!pi || (pi->process_state & PID_NOTCYGWIN))
       && (!have_execed || have_execed_cygwin)
       && t->getpgid () == myself->pgid
       && type == CTRL_C_EVENT)
     {
-      t->output_stopped = false;
+      t->output_stopped = 假;
       sig_send(myself, SIGINT);
     }
 
   /* Ignore this if we're not the process group leader since it should be
      handled *by* the process group leader. */
-  if (t && (!have_execed || have_execed_cygwin)
+  如果 (t && (!have_execed || have_execed_cygwin)
       && t->getpgid () == myself->pid &&
       (GetTickCount64 () - t->last_ctrl_c) >= MIN_CTRL_C_SLOP)
     /* Otherwise we just send a SIGINT to the process group and return TRUE
        (to indicate that we have handled the signal).  At this point, type
        should be a CTRL_C_EVENT or CTRL_BREAK_EVENT. */
     {
-      int sig = SIGINT;
+      整数 sig = SIGINT;
       /* If intr and quit are both mapped to ^C, send SIGQUIT on ^BREAK */
-      if (type == CTRL_BREAK_EVENT
+      如果 (type == CTRL_BREAK_EVENT
 	  && t->ti.c_cc[VINTR] == 3 && t->ti.c_cc[VQUIT] == 3)
 	sig = SIGQUIT;
       t->last_ctrl_c = GetTickCount64 ();
       t->kill_pgrp (sig);
-      t->output_stopped = false;
+      t->output_stopped = 假;
       t->last_ctrl_c = GetTickCount64 ();
-      return TRUE;
+      返回 TRUE;
     }
 
-  return TRUE;
+  返回 TRUE;
 }
 
 /* Function used by low level sig wrappers. */
-extern "C" void
+外部 "C" 空
 set_process_mask (sigset_t newmask)
 {
   set_signal_mask (_my_tls.sigmask, newmask);
 }
 
-extern "C" int
-sighold (int sig)
+外部 "C" 整数
+sighold (整数 sig)
 {
   /* check that sig is in right range */
-  if (sig < 0 || sig >= _NSIG)
+  如果 (sig < 0 || sig >= _NSIG)
     {
       set_errno (EINVAL);
       syscall_printf ("signal %d out of range", sig);
-      return -1;
+      返回 -1;
     }
   sigset_t mask = _my_tls.sigmask;
   sigaddset (&mask, sig);
   set_signal_mask (_my_tls.sigmask, mask);
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-sigrelse (int sig)
+外部 "C" 整数
+sigrelse (整数 sig)
 {
   /* check that sig is in right range */
-  if (sig < 0 || sig >= _NSIG)
+  如果 (sig < 0 || sig >= _NSIG)
     {
       set_errno (EINVAL);
       syscall_printf ("signal %d out of range", sig);
-      return -1;
+      返回 -1;
     }
   sigset_t mask = _my_tls.sigmask;
   sigdelset (&mask, sig);
   set_signal_mask (_my_tls.sigmask, mask);
-  return 0;
+  返回 0;
 }
 
-extern "C" _sig_func_ptr
-sigset (int sig, _sig_func_ptr func)
+外部 "C" _sig_func_ptr
+sigset (整数 sig, _sig_func_ptr func)
 {
   sig_dispatch_pending ();
   _sig_func_ptr prev;
 
   /* check that sig is in right range */
-  if (sig < 0 || sig >= _NSIG || sig == SIGKILL || sig == SIGSTOP)
+  如果 (sig < 0 || sig >= _NSIG || sig == SIGKILL || sig == SIGSTOP)
     {
       set_errno (EINVAL);
       syscall_printf ("SIG_ERR = sigset (%d, %p)", sig, func);
-      return (_sig_func_ptr) SIG_ERR;
+      返回 (_sig_func_ptr) SIG_ERR;
     }
 
   sigset_t mask = _my_tls.sigmask;
   /* If sig was in the signal mask return SIG_HOLD, otherwise return the
      previous disposition. */
-  if (sigismember (&mask, sig))
+  如果 (sigismember (&mask, sig))
     prev = SIG_HOLD;
-  else
+  否则
     prev = global_sigs[sig].sa_handler;
   /* If func is SIG_HOLD, add sig to the signal mask, otherwise set the
      disposition to func and remove sig from the signal mask. */
-  if (func == SIG_HOLD)
+  如果 (func == SIG_HOLD)
     sigaddset (&mask, sig);
-  else
+  否则
     {
       /* No error checking.  The test which could return SIG_ERR has already
 	 been made above. */
@@ -1321,38 +1321,38 @@ sigset (int sig, _sig_func_ptr func)
       sigdelset (&mask, sig);
     }
   set_signal_mask (_my_tls.sigmask, mask);
-  return prev;
+  返回 prev;
 }
 
-extern "C" int
-sigignore (int sig)
+外部 "C" 整数
+sigignore (整数 sig)
 {
-  return sigset (sig, SIG_IGN) == SIG_ERR ? -1 : 0;
+  返回 sigset (sig, SIG_IGN) == SIG_ERR ? -1 : 0;
 }
 
 /* Update the signal mask for this process and return the old mask.
    Called from call_signal_handler */
-extern "C" sigset_t
+外部 "C" sigset_t
 set_process_mask_delta ()
 {
   sigset_t newmask, oldmask;
 
-  if (_my_tls.deltamask & SIG_NONMASKABLE)
+  如果 (_my_tls.deltamask & SIG_NONMASKABLE)
     oldmask = _my_tls.oldmask; /* from handle_sigsuspend */
-  else
+  否则
     oldmask = _my_tls.sigmask;
   newmask = (oldmask | _my_tls.deltamask) & ~SIG_NONMASKABLE;
   _my_tls.deltamask = 0;
   sigproc_printf ("oldmask %lx, newmask %lx, deltamask %lx", oldmask, newmask,
 		  _my_tls.deltamask);
   _my_tls.sigmask = newmask;
-  return oldmask;
+  返回 oldmask;
 }
 
 /* Set the signal mask for this process.
    Note that some signals are unmaskable, as in UNIX.  */
 
-void
+空
 set_signal_mask (sigset_t& setmask, sigset_t newmask)
 {
   newmask &= ~SIG_NONMASKABLE;
@@ -1360,8 +1360,8 @@ set_signal_mask (sigset_t& setmask, sigset_t newmask)
   sigproc_printf ("setmask %lx, newmask %lx, mask_bits %lx", setmask, newmask,
 		  mask_bits);
   setmask = newmask;
-  if (mask_bits)
-    sig_dispatch_pending (true);
+  如果 (mask_bits)
+    sig_dispatch_pending (真);
 }
 
 
@@ -1371,51 +1371,51 @@ dumpstack_overflow_wrapper (PVOID arg)
   cygwin_exception *exc = (cygwin_exception *) arg;
   SetThreadName (GetCurrentThreadId (), "__dumpstack_overflow");
   exc->dumpstack ();
-  return 0;
+  返回 0;
 }
 
 /* Exit due to a signal.  Should only be called from the signal thread.  */
-extern "C" {
-static void
-signal_exit (int sig, siginfo_t *si, void *)
+外部 "C" {
+静态 空
+signal_exit (整数 sig, siginfo_t *si, 空 *)
 {
   debug_printf ("exiting due to signal %d", sig);
   exit_state = ES_SIGNAL_EXIT;
 
-    switch (sig)
+    开关 (sig)
       {
-      case SIGABRT:
-      case SIGBUS:
-      case SIGFPE:
-      case SIGILL:
-      case SIGQUIT:
-      case SIGSEGV:
-      case SIGSYS:
-      case SIGTRAP:
-      case SIGXCPU:
-      case SIGXFSZ:
-	if (try_to_debug ())
-	  break;
+      情况 SIGABRT:
+      情况 SIGBUS:
+      情况 SIGFPE:
+      情况 SIGILL:
+      情况 SIGQUIT:
+      情况 SIGSEGV:
+      情况 SIGSYS:
+      情况 SIGTRAP:
+      情况 SIGXCPU:
+      情况 SIGXFSZ:
+	如果 (try_to_debug ())
+	  中断;
 
-	if (cygheap->rlim_core == 0Ul)
-	  break;
+	如果 (cygheap->rlim_core == 0Ul)
+	  中断;
 
 	sig |= __WCOREFLAG; /* Set flag in exit status to show that we've "dumped core" */
 
 	/* If core dump size is >1MB, try to invoke dumper to write a
 	   .core file */
-	if (cygheap->rlim_core > 1024*1024)
+	如果 (cygheap->rlim_core > 1024*1024)
 	  {
-	    if (exec_prepared_command (dumper_command))
-	      break;
+	    如果 (exec_prepared_command (dumper_command))
+	      中断;
 	    /* If that failed, fall-through to... */
 	  }
 
 	/* Otherwise write a .stackdump */
-	if (si->si_code != SI_USER && si->si_cyg)
+	如果 (si->si_code != SI_USER && si->si_cyg)
 	  {
 	    cygwin_exception *exc = (cygwin_exception *) si->si_cyg;
-	    if ((NTSTATUS) exc->exception_record ()->ExceptionCode
+	    如果 ((NTSTATUS) exc->exception_record ()->ExceptionCode
 		== STATUS_STACK_OVERFLOW)
 	      {
 		/* We're handling a stack overflow so we're running low
@@ -1425,16 +1425,16 @@ signal_exit (int sig, siginfo_t *si, void *)
 		HANDLE thread = CreateThread (&sec_none_nih, 0,
 					      dumpstack_overflow_wrapper,
 					      exc, 0, NULL);
-		if (thread)
+		如果 (thread)
 		  {
 		    WaitForSingleObject (thread, INFINITE);
 		    CloseHandle (thread);
 		  }
 	      }
-	    else
+	    否则
 	      ((cygwin_exception *) si->si_cyg)->dumpstack ();
 	  }
-	else
+	否则
 	  {
 	    CONTEXT c;
 	    c.ContextFlags = CONTEXT_FULL;
@@ -1442,12 +1442,12 @@ signal_exit (int sig, siginfo_t *si, void *)
 	    cygwin_exception exc ((PUINT_PTR) __builtin_frame_address (0), &c);
 	    exc.dumpstack ();
 	  }
-	break;
+	中断;
       }
 
-  lock_process until_exit (true);
+  lock_process until_exit (真);
 
-  if (have_execed || exit_state > ES_PROCESS_LOCKED)
+  如果 (have_execed || exit_state > ES_PROCESS_LOCKED)
     {
       debug_printf ("recursive exit?");
       myself.exit (sig);
@@ -1463,29 +1463,29 @@ signal_exit (int sig, siginfo_t *si, void *)
 } /* extern "C" */
 
 /* As above, but before exiting due to api_fatal */
-extern "C"
-void
+外部 "C"
+空
 api_fatal_debug ()
 {
-  if (try_to_debug ())
-    return;
+  如果 (try_to_debug ())
+    返回;
 
-  if (cygheap->rlim_core == 0Ul)
-    return;
+  如果 (cygheap->rlim_core == 0Ul)
+    返回;
 
-  if (cygheap->rlim_core > 1024*1024)
-    if (exec_prepared_command (dumper_command))
-      return;
+  如果 (cygheap->rlim_core > 1024*1024)
+    如果 (exec_prepared_command (dumper_command))
+      返回;
 
   rywin_stackdump();
 }
 
 /* Attempt to carefully handle SIGCONT when we are stopped. */
-void
+空
 _cygtls::handle_SIGCONT ()
 {
-  if (NOTSTATE (myself, PID_STOPPED))
-    return;
+  如果 (NOTSTATE (myself, PID_STOPPED))
+    返回;
 
   lock ();
   current_sig = SIGCONT;
@@ -1493,203 +1493,203 @@ _cygtls::handle_SIGCONT ()
   unlock ();
 
   /* Make sure that SIGCONT has been recognized before exiting the loop. */
-  while (current_sig == SIGCONT)
+  当 (current_sig == SIGCONT)
     yield ();
 
   myself->stopsig = 0;
   InterlockedAnd ((LONG *) &myself->process_state, ~PID_STOPPED);
 }
 
-inline static bool
-is_stop_or_cont (int sig)
+内联 静态 布尔类型
+is_stop_or_cont (整数 sig)
 {
-  switch (sig)
+  开关 (sig)
     {
-    case SIGSTOP:
-    case SIGTSTP:
-    case SIGTTIN:
-    case SIGTTOU:
-    case SIGCONT:
-      return true;
-    default:
-      break;
+    情况 SIGSTOP:
+    情况 SIGTSTP:
+    情况 SIGTTIN:
+    情况 SIGTTOU:
+    情况 SIGCONT:
+      返回 真;
+    默认:
+      中断;
     }
-  return false;
+  返回 假;
 }
 
-int
+整数
 sigpacket::process ()
 {
-  int rc = 1;
-  bool issig_wait = false;
-  struct sigaction& thissig = global_sigs[si.si_signo];
-  void *handler = have_execed ? NULL : (void *) thissig.sa_handler;
+  整数 rc = 1;
+  布尔类型 issig_wait = 假;
+  结构体 sigaction& thissig = global_sigs[si.si_signo];
+  空 *handler = have_execed ? NULL : (空 *) thissig.sa_handler;
 
   threadlist_t *tl_entry = NULL;
   _cygtls *tls = NULL;
 
   /* Don't try to send signals if we're just starting up since signal masks
      may not be available.  */
-  if (!cygwin_finished_initializing || exit_state > ES_EXIT_STARTING)
+  如果 (!cygwin_finished_initializing || exit_state > ES_EXIT_STARTING)
     {
       rc = -1;
-      goto done;
+      跳转 done;
     }
 
   sigproc_printf ("signal %d processing", si.si_signo);
 
   myself->rusage_self.ru_nsignals++;
 
-  if (si.si_signo == SIGCONT)
+  如果 (si.si_signo == SIGCONT)
     {
       /* Carefully tell sig_handle_tty_stop to wake up.
 	 Make sure that any pending signal is handled before trying to
 	 send a new one. */
-      if (_main_tls->current_sig)
+      如果 (_main_tls->current_sig)
 	{
 	  rc = -1;
-	  goto done;
+	  跳转 done;
 	}
       _main_tls->handle_SIGCONT ();
     }
 
   /* SIGKILL is special.  It always goes through.  */
-  if (si.si_signo == SIGKILL)
+  如果 (si.si_signo == SIGKILL)
     {
       tl_entry = cygheap->find_tls (_main_tls);
       tls = _main_tls;
     }
-  else if (ISSTATE (myself, PID_STOPPED))
+  否则 如果 (ISSTATE (myself, PID_STOPPED))
     {
-      if (si.si_signo == SIGSTOP)
+      如果 (si.si_signo == SIGSTOP)
 	rc = 1;		/* Ignore (discard) SIGSTOP */
-      else
+      否则
 	rc = -1;	/* Don't send signals when stopped */
-      goto done;
+      跳转 done;
     }
-  else if (!sigtls)
+  否则 如果 (!sigtls)
     {
       tl_entry = cygheap->find_tls (si.si_signo, issig_wait);
-      if (tl_entry)
+      如果 (tl_entry)
 	{
 	  tls = tl_entry->thread;
 	  sigproc_printf ("using tls %p", tls);
 	}
     }
-  else
+  否则
     {
       tl_entry = cygheap->find_tls (sigtls);
-      if (tl_entry)
+      如果 (tl_entry)
 	{
 	  tls = tl_entry->thread;
 	  tl_entry->thread->lock ();
-	  if (sigismember (&tls->sigwait_mask, si.si_signo))
-	    issig_wait = true;
-	  else if (!sigismember (&tls->sigmask, si.si_signo)
+	  如果 (sigismember (&tls->sigwait_mask, si.si_signo))
+	    issig_wait = 真;
+	  否则 如果 (!sigismember (&tls->sigmask, si.si_signo)
 		   && !sigismember (&tls->deltamask, si.si_signo))
-	    issig_wait = false;
-	  else
+	    issig_wait = 假;
+	  否则
 	    tls = NULL;
 	  tl_entry->thread->unlock ();
 	}
     }
 
   /* !tls means no threads available to catch a signal. */
-  if (!tls)
+  如果 (!tls)
     {
       sigproc_printf ("signal %d blocked", si.si_signo);
       rc = -1;
-      goto done;
+      跳转 done;
     }
 
   /* Do stuff for gdb */
-  if ((HANDLE) *tls)
+  如果 ((HANDLE) *tls)
     tls->signal_debugger (si);
 
   tls->lock ();
-  if (issig_wait && tls->sigwait_mask != 0)
+  如果 (issig_wait && tls->sigwait_mask != 0)
     {
       tls->sigwait_mask = 0;
       tls->unlock ();
-      goto dosig;
+      跳转 dosig;
     }
   tls->unlock ();
 
-  if (handler == SIG_IGN)
+  如果 (handler == SIG_IGN)
     {
-      if (si.si_code == SI_TIMER)
+      如果 (si.si_code == SI_TIMER)
 	((timer_tracker *) si.si_tid)->disarm_overrun_event ();
       sigproc_printf ("signal %d ignored", si.si_signo);
-      goto done;
+      跳转 done;
     }
 
-  if (si.si_signo == SIGKILL)
-    goto exit_sig;
-  if (si.si_signo == SIGSTOP)
-    goto stop;
+  如果 (si.si_signo == SIGKILL)
+    跳转 exit_sig;
+  如果 (si.si_signo == SIGSTOP)
+    跳转 stop;
 
-  if (handler == (void *) SIG_DFL)
+  如果 (handler == (空 *) SIG_DFL)
     {
-      if (si.si_signo == SIGCHLD || si.si_signo == SIGIO
+      如果 (si.si_signo == SIGCHLD || si.si_signo == SIGIO
 	  || si.si_signo == SIGCONT || si.si_signo == SIGWINCH
 	  || si.si_signo == SIGURG)
 	{
-	  if (si.si_code == SI_TIMER)
+	  如果 (si.si_code == SI_TIMER)
 	    ((timer_tracker *) si.si_tid)->disarm_overrun_event ();
 	  sigproc_printf ("signal %d default is currently ignore", si.si_signo);
-	  goto done;
+	  跳转 done;
 	}
 
-      if (si.si_signo == SIGTSTP || si.si_signo == SIGTTIN
+      如果 (si.si_signo == SIGTSTP || si.si_signo == SIGTTIN
 	  || si.si_signo == SIGTTOU)
-	goto stop;
+	跳转 stop;
 
-      goto exit_sig;
+      跳转 exit_sig;
     }
 
-  if (handler == (void *) SIG_ERR)
-    goto exit_sig;
+  如果 (handler == (空 *) SIG_ERR)
+    跳转 exit_sig;
 
-  goto dosig;
+  跳转 dosig;
 
 stop:
-  if (tls != _main_tls)
+  如果 (tls != _main_tls)
     {
       cygheap->unlock_tls (tl_entry);
       tl_entry = cygheap->find_tls (_main_tls);
       tls = _main_tls;
     }
-  handler = (void *) sig_handle_tty_stop;
+  handler = (空 *) sig_handle_tty_stop;
   thissig = global_sigs[SIGSTOP];
-  goto dosig;
+  跳转 dosig;
 
 exit_sig:
-  handler = (void *) signal_exit;
+  handler = (空 *) signal_exit;
   thissig.sa_flags |= SA_SIGINFO;
   /* Don't run signal_exit on alternate stack. */
   thissig.sa_flags &= ~SA_ONSTACK;
 
 dosig:
-  if (have_execed && (ch_spawn.iscygwin () || !is_stop_or_cont (si.si_signo)))
+  如果 (have_execed && (ch_spawn.iscygwin () || !is_stop_or_cont (si.si_signo)))
     {
-      switch (si.si_signo)
+      开关 (si.si_signo)
         {
-        case SIGUSR1:
-        case SIGUSR2:
-        case SIGCONT:
-        case SIGSTOP:
-        case SIGTSTP:
-        case SIGTTIN:
-        case SIGTTOU:
+        情况 SIGUSR1:
+        情况 SIGUSR2:
+        情况 SIGCONT:
+        情况 SIGSTOP:
+        情况 SIGTSTP:
+        情况 SIGTTIN:
+        情况 SIGTTOU:
           system_printf ("Suppressing signal %d to win32 process (pid %u)",
-              (int)si.si_signo, (unsigned int)GetProcessId(ch_spawn));
-          goto done;
-        default:
+              (整数)si.si_signo, (无符号 整数)GetProcessId(ch_spawn));
+          跳转 done;
+        默认:
           sigproc_printf ("terminating captive process");
-          if (::cygheap->ctty)
+          如果 (::cygheap->ctty)
 	    ::cygheap->ctty->cleanup_before_exit ();
           rc = exit_process_tree (ch_spawn, 128 + (sigExeced = si.si_signo));
-          goto done;
+          跳转 done;
         }
     }
   /* Dispatch to the appropriate function. */
@@ -1699,13 +1699,13 @@ dosig:
 done:
   cygheap->unlock_tls (tl_entry);
   sigproc_printf ("returning %d", rc);
-  return rc;
+  返回 rc;
 
 }
 
-static void
-altstack_wrapper (int sig, siginfo_t *siginfo, ucontext_t *sigctx,
-		  void (*handler) (int, siginfo_t *, void *))
+静态 空
+altstack_wrapper (整数 sig, siginfo_t *siginfo, ucontext_t *sigctx,
+		  空 (*handler) (整数, siginfo_t *, 空 *))
 {
   siginfo_t si = *siginfo;
   ULONG guard_size = 0;
@@ -1714,7 +1714,7 @@ altstack_wrapper (int sig, siginfo_t *siginfo, ucontext_t *sigctx,
   PVOID old_limit = NULL;
 
   /* Check if we're just handling a stack overflow.  If so... */
-  if (sig == SIGSEGV && si.si_cyg
+  如果 (sig == SIGSEGV && si.si_cyg
       && ((cygwin_exception *) si.si_cyg)->exception_record ()->ExceptionCode
 	  == (DWORD) STATUS_STACK_OVERFLOW)
     {
@@ -1724,20 +1724,20 @@ altstack_wrapper (int sig, siginfo_t *siginfo, ucontext_t *sigctx,
 	 Compute size of guard pages.  If SetThreadStackGuarantee returns 0,
 	 use the default guard page size. */
       SetThreadStackGuarantee (&guard_size);
-      if (!guard_size)
+      如果 (!guard_size)
 	guard_size = wincap.def_guard_page_size ();
-      else
+      否则
 	guard_size += wincap.page_size ();
       old_limit = teb->Tib.StackLimit;
       /* Amazing but true: This VirtualProtect call automatically fixes the
 	 value of teb->Tib.StackLimit on some systems.*/
-      if (VirtualProtect (teb->Tib.StackLimit, guard_size,
+      如果 (VirtualProtect (teb->Tib.StackLimit, guard_size,
 			  PAGE_READWRITE | PAGE_GUARD, &old_prot)
 	  && old_limit == teb->Tib.StackLimit)
 	teb->Tib.StackLimit = (caddr_t) old_limit + guard_size;
     }
   handler (sig, &si, sigctx);
-  if (old_prot != (DWORD) -1)
+  如果 (old_prot != (DWORD) -1)
     {
       /* Typically the handler would exit or at least perform a siglongjmp
 	 trying to overcome a SEGV condition.  However, if we return from a
@@ -1748,30 +1748,30 @@ altstack_wrapper (int sig, siginfo_t *siginfo, ucontext_t *sigctx,
 	 we can return to exception::handle.  exception::handle will then call
 	 sig_send again, this time with SIG_DFL action, so at least we get a
 	 stackdump. */
-      if (VirtualProtect ((caddr_t) teb->Tib.StackLimit - guard_size,
+      如果 (VirtualProtect ((caddr_t) teb->Tib.StackLimit - guard_size,
 			  guard_size, old_prot, &old_prot))
 	teb->Tib.StackLimit = old_limit;
     }
 }
 
-int
+整数
 _cygtls::call_signal_handler ()
 {
   ucontext_t context1 = context;
 
-  int this_sa_flags = SA_RESTART;
-  while (1)
+  整数 this_sa_flags = SA_RESTART;
+  当 (1)
     {
       lock ();
-      if (!current_sig || exit_state > ES_EXIT_STARTING)
+      如果 (!current_sig || exit_state > ES_EXIT_STARTING)
 	{
 	  unlock ();
-	  break;
+	  中断;
 	}
 
       /* Pop the stack if the next "return address" is sigdelayed, since
 	 this function is doing what sigdelayed would have done anyway. */
-      if (retaddr () == (__tlsstack_t) sigdelayed)
+      如果 (retaddr () == (__tlsstack_t) sigdelayed)
 	pop ();
 
       debug_only_printf ("dealing with signal %d", current_sig);
@@ -1779,7 +1779,7 @@ _cygtls::call_signal_handler ()
 
       sigset_t this_oldmask = set_process_mask_delta ();
 
-      if (infodata.si_code == SI_TIMER)
+      如果 (infodata.si_code == SI_TIMER)
 	{
 	  timer_tracker *tt = (timer_tracker *)
 			      infodata.si_tid;
@@ -1787,22 +1787,22 @@ _cygtls::call_signal_handler ()
 	}
 
       /* Save information locally on stack to pass to handler. */
-      int thissig = current_sig;
+      整数 thissig = current_sig;
       siginfo_t thissi = infodata;
-      void (*thisfunc) (int, siginfo_t *, void *) = func;
+      空 (*thisfunc) (整数, siginfo_t *, 空 *) = func;
 
       ucontext_t *thiscontext = NULL;
 
       /* Only make a context for SA_SIGINFO handlers */
-      if (this_sa_flags & SA_SIGINFO)
+      如果 (this_sa_flags & SA_SIGINFO)
 	{
 	  context1.uc_link = 0;
 	  context1.uc_flags = 0;
-	  if (thissi.si_cyg)
+	  如果 (thissi.si_cyg)
 	    memcpy (&context1.uc_mcontext,
 		    ((cygwin_exception *) thissi.si_cyg)->context (),
-		    sizeof (CONTEXT));
-	  else
+		    大小 (CONTEXT));
+	  否则
 	    {
 	      /* Software-generated signal.  We're fetching the current
 		 context, unwind to the caller and in case we're called
@@ -1812,7 +1812,7 @@ _cygtls::call_signal_handler ()
 	      RtlCaptureContext ((PCONTEXT) &context1.uc_mcontext);
 #pragma GCC diagnostic pop
 	      __unwind_single_frame ((PCONTEXT) &context1.uc_mcontext);
-	      if (stackptr > stack)
+	      如果 (stackptr > stack)
 		{
 #ifdef __x86_64__
 		  context1.uc_mcontext.rip = retaddr ();
@@ -1822,22 +1822,22 @@ _cygtls::call_signal_handler ()
 		}
 	    }
 
-	  if (this_sa_flags & SA_ONSTACK
+	  如果 (this_sa_flags & SA_ONSTACK
 	      && !_my_tls.altstack.ss_flags
 	      && _my_tls.altstack.ss_sp)
 	    {
 	      context1.uc_stack = _my_tls.altstack;
 	      context1.uc_stack.ss_flags = SS_ONSTACK;
 	    }
-	  else
+	  否则
 	    {
 	      context1.uc_stack.ss_sp = NtCurrentTeb ()->Tib.StackBase;
 	      context1.uc_stack.ss_flags = 0;
-	      if (!NtCurrentTeb ()->DeallocationStack)
+	      如果 (!NtCurrentTeb ()->DeallocationStack)
 		context1.uc_stack.ss_size
 		  = (uintptr_t) NtCurrentTeb ()->Tib.StackLimit
 		    - (uintptr_t) NtCurrentTeb ()->Tib.StackBase;
-	      else
+	      否则
 		context1.uc_stack.ss_size
 		  = (uintptr_t) NtCurrentTeb ()->DeallocationStack
 		    - (uintptr_t) NtCurrentTeb ()->Tib.StackBase;
@@ -1851,9 +1851,9 @@ _cygtls::call_signal_handler ()
 	  thiscontext = &context1;
 	}
 
-      int this_errno = saved_errno;
+      整数 this_errno = saved_errno;
       reset_signal_arrived ();
-      unsigned incyg_orig = incyg;
+      无符号 incyg_orig = incyg;
       incyg = 0;
       current_sig = 0;	/* Flag that we can accept another signal */
 
@@ -1866,7 +1866,7 @@ _cygtls::call_signal_handler ()
 
       /* Alternate signal stack requested for this signal and alternate signal
 	 stack set up for this thread? */
-      if (this_sa_flags & SA_ONSTACK
+      如果 (this_sa_flags & SA_ONSTACK
 	  && !_my_tls.altstack.ss_flags
 	  && _my_tls.altstack.ss_sp)
 	{
@@ -1892,8 +1892,8 @@ _cygtls::call_signal_handler ()
 	  /* Copy context1 to the alternate signal stack area, because the
 	     context1 allocated in the normal stack area is not accessible
 	     from the signal handler that uses alternate signal stack. */
-	  thiscontext = (ucontext_t *) ((new_sp - sizeof (ucontext_t)) & ~0xf);
-	  memcpy (thiscontext, &context1, sizeof (ucontext_t));
+	  thiscontext = (ucontext_t *) ((new_sp - 大小 (ucontext_t)) & ~0xf);
+	  memcpy (thiscontext, &context1, 大小 (ucontext_t));
 	  new_sp = (uintptr_t) thiscontext;
 
 	  /* In assembler: Save regs on new stack, move to alternate stack,
@@ -1939,30 +1939,30 @@ _cygtls::call_signal_handler ()
 #else
 #error unimplemented for this target
 #endif
-	  memcpy (&context1, thiscontext, sizeof (ucontext_t));
+	  memcpy (&context1, thiscontext, 大小 (ucontext_t));
 	}
-      else
+      否则
 	/* No alternate signal stack requested or available, just call
 	   signal handler. */
 	thisfunc (thissig, &thissi, thiscontext);
 
       lock ();
-      switch (stackptr - orig_stackptr)
+      开关 (stackptr - orig_stackptr)
 	{
-	case 2:	/* sigdelayed + added retaddr, pop sigdelayed */
+	情况 2:	/* sigdelayed + added retaddr, pop sigdelayed */
 	  pop ();
 	  fallthrough;
-	case 1:	/* added retaddr */
+	情况 1:	/* added retaddr */
 	  {
 	    __tlsstack_t added_retaddr = pop();
 	    push (orig_retaddr);
 	    push (added_retaddr);
 	  }
-	  break;
-	case 0:
+	  中断;
+	情况 0:
 	  push (orig_retaddr);
-	  break;
-	default:
+	  中断;
+	默认:
 	  api_fatal ("Signal stack corrupted (%D)?", stackptr - orig_stackptr);
 	}
       unlock ();
@@ -1971,7 +1971,7 @@ _cygtls::call_signal_handler ()
 
       set_signal_mask (_my_tls.sigmask, (this_sa_flags & SA_SIGINFO)
 					? context1.uc_sigmask : this_oldmask);
-      if (this_errno >= 0)
+      如果 (this_errno >= 0)
 	set_errno (this_errno);
     }
   context = context1;
@@ -1981,26 +1981,26 @@ _cygtls::call_signal_handler ()
      main thread.  We're disabling this check to enable EINTR behaviour
      on system calls not running in the main thread.  It's not quite clear
      if that has undesired side-effects, therefore this comment. */
-  return this_sa_flags & SA_RESTART;
+  返回 this_sa_flags & SA_RESTART;
 }
 
-void
+空
 _cygtls::signal_debugger (siginfo_t& si)
 {
   HANDLE th;
   /* If si.si_cyg is set then the signal was already sent to the debugger. */
-  if (isinitialized () && !si.si_cyg && (th = (HANDLE) *this)
+  如果 (isinitialized () && !si.si_cyg && (th = (HANDLE) *这个)
       && being_debugged () && SuspendThread (th) >= 0)
     {
       CONTEXT c;
       c.ContextFlags = CONTEXT_FULL;
-      if (GetThreadContext (th, &c))
+      如果 (GetThreadContext (th, &c))
 	{
-	  if (incyg)
+	  如果 (incyg)
 	    c._CX_instPtr = retaddr ();
-	  memcpy (&context.uc_mcontext, &c, sizeof (CONTEXT));
+	  memcpy (&context.uc_mcontext, &c, 大小 (CONTEXT));
 	  /* Enough space for 64 bit addresses */
-	  char sigmsg[2 * sizeof (_CYGWIN_SIGNAL_STRING
+	  字符 sigmsg[2 * 大小 (_CYGWIN_SIGNAL_STRING
 				  " ffffffff ffffffffffffffff")];
 	  __small_sprintf (sigmsg, _CYGWIN_SIGNAL_STRING " %d %y %p",
 			   si.si_signo, thread_id, &context.uc_mcontext);
@@ -2010,18 +2010,18 @@ _cygtls::signal_debugger (siginfo_t& si)
     }
 }
 
-extern "C" int
-setcontext (const ucontext_t *ucp)
+外部 "C" 整数
+setcontext (常量 ucontext_t *ucp)
 {
   PCONTEXT ctx = (PCONTEXT) &ucp->uc_mcontext;
   set_signal_mask (_my_tls.sigmask, ucp->uc_sigmask);
   RtlRestoreContext (ctx, NULL);
   /* If we got here, something was wrong. */
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
+外部 "C" 整数
 getcontext (ucontext_t *ucp)
 {
   PCONTEXT ctx = (PCONTEXT) &ucp->uc_mcontext;
@@ -2036,11 +2036,11 @@ getcontext (ucontext_t *ucp)
   ucp->uc_mcontext._MC_retReg = 0;
   ucp->uc_sigmask = ucp->uc_mcontext.oldmask = _my_tls.sigmask;
   /* Do not touch any other member of ucontext_t. */
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-swapcontext (ucontext_t *oucp, const ucontext_t *ucp)
+外部 "C" 整数
+swapcontext (ucontext_t *oucp, 常量 ucontext_t *ucp)
 {
   PCONTEXT ctx = (PCONTEXT) &oucp->uc_mcontext;
   ctx->ContextFlags = CONTEXT_FULL;
@@ -2049,7 +2049,7 @@ swapcontext (ucontext_t *oucp, const ucontext_t *ucp)
   /* See comment in getcontext. */
   oucp->uc_mcontext._MC_retReg = 0;
   oucp->uc_sigmask = oucp->uc_mcontext.oldmask = _my_tls.sigmask;
-  return setcontext (ucp);
+  返回 setcontext (ucp);
 }
 
 /* Trampoline function to set the context to uc_link.  The pointer to the
@@ -2089,10 +2089,10 @@ __cont_link_context:			\n\
    requirement to make this work is that rbx/ebx are callee-saved registers
    per the ABI.  If any function is called which doesn't follow the ABI
    conventions, e.g. assembler code, this method will break.  But that's ok. */
-extern "C" void
-makecontext (ucontext_t *ucp, void (*func) (void), int argc, ...)
+外部 "C" 空
+makecontext (ucontext_t *ucp, 空 (*func) (空), 整数 argc, ...)
 {
-  extern void __cont_link_context (void);
+  外部 空 __cont_link_context (空);
   uintptr_t *sp;
   va_list ap;
 
@@ -2122,25 +2122,25 @@ makecontext (ucontext_t *ucp, void (*func) (void), int argc, ...)
        the definition.  This potentially allows porting 32 bit applications
        providing pointer values to func without additional porting effort. */
   va_start (ap, argc);
-  for (int i = 0; i < argc; ++i)
+  循环 (整数 i = 0; i < argc; ++i)
 #ifdef __x86_64__
-    switch (i)
+    开关 (i)
       {
-      case 0:
+      情况 0:
 	ucp->uc_mcontext.rcx = va_arg (ap, uintptr_t);
-	break;
-      case 1:
+	中断;
+      情况 1:
 	ucp->uc_mcontext.rdx = va_arg (ap, uintptr_t);
-	break;
-      case 2:
+	中断;
+      情况 2:
 	ucp->uc_mcontext.r8 = va_arg (ap, uintptr_t);
-	break;
-      case 3:
+	中断;
+      情况 3:
 	ucp->uc_mcontext.r9 = va_arg (ap, uintptr_t);
-	break;
-      default:
+	中断;
+      默认:
 	sp[i + 1] = va_arg (ap, uintptr_t);
-	break;
+	中断;
       }
 #else
 #error unimplemented for this target

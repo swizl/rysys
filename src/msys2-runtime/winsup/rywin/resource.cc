@@ -24,12 +24,12 @@ details. */
 #include "ntdll.h"
 
 /* add timeval values */
-static void
-add_timeval (struct timeval *tv1, struct timeval *tv2)
+静态 空
+add_timeval (结构体 timeval *tv1, 结构体 timeval *tv2)
 {
   tv1->tv_sec += tv2->tv_sec;
   tv1->tv_usec += tv2->tv_usec;
-  if (tv1->tv_usec >= USPERSEC)
+  如果 (tv1->tv_usec >= USPERSEC)
     {
       tv1->tv_usec -= USPERSEC;
       tv1->tv_sec++;
@@ -37,8 +37,8 @@ add_timeval (struct timeval *tv1, struct timeval *tv2)
 }
 
 /* add rusage values of r2 to r1 */
-void
-add_rusage (struct rusage *r1, struct rusage *r2)
+空
+add_rusage (结构体 rusage *r1, 结构体 rusage *r2)
 {
   add_timeval (&r1->ru_utime, &r2->ru_utime);
   add_timeval (&r1->ru_stime, &r2->ru_stime);
@@ -59,16 +59,16 @@ add_rusage (struct rusage *r1, struct rusage *r2)
 }
 
 /* FIXME: what about other fields? */
-void
-fill_rusage (struct rusage *r, HANDLE h)
+空
+fill_rusage (结构体 rusage *r, HANDLE h)
 {
   KERNEL_USER_TIMES kut;
 
-  struct timeval tv;
+  结构体 timeval tv;
 
-  memset (&kut, 0, sizeof kut);
-  memset (r, 0, sizeof *r);
-  NtQueryInformationProcess (h, ProcessTimes, &kut, sizeof kut, NULL);
+  memset (&kut, 0, 大小 kut);
+  memset (r, 0, 大小 *r);
+  NtQueryInformationProcess (h, ProcessTimes, &kut, 大小 kut, NULL);
   totimeval (&tv, &kut.KernelTime, 0, 0);
   add_timeval (&r->ru_stime, &tv);
   totimeval (&tv, &kut.UserTime, 0, 0);
@@ -76,36 +76,36 @@ fill_rusage (struct rusage *r, HANDLE h)
 
   VM_COUNTERS vmc;
   NTSTATUS status = NtQueryInformationProcess (h, ProcessVmCounters, &vmc,
-					       sizeof vmc, NULL);
-  if (NT_SUCCESS (status))
+					       大小 vmc, NULL);
+  如果 (NT_SUCCESS (status))
     {
-      r->ru_maxrss += (long) (vmc.WorkingSetSize / 1024);
+      r->ru_maxrss += (长整型) (vmc.WorkingSetSize / 1024);
       r->ru_majflt += vmc.PageFaultCount;
     }
 }
 
-extern "C" int
-getrusage (int intwho, struct rusage *rusage_in)
+外部 "C" 整数
+getrusage (整数 intwho, 结构体 rusage *rusage_in)
 {
-  int res = 0;
-  struct rusage r;
+  整数 res = 0;
+  结构体 rusage r;
 
-  if (intwho == RUSAGE_SELF)
+  如果 (intwho == RUSAGE_SELF)
     {
-      memset (&r, 0, sizeof (r));
+      memset (&r, 0, 大小 (r));
       fill_rusage (&r, GetCurrentProcess ());
       *rusage_in = r;
     }
-  else if (intwho == RUSAGE_CHILDREN)
+  否则 如果 (intwho == RUSAGE_CHILDREN)
     *rusage_in = myself->rusage_children;
-  else
+  否则
     {
       set_errno (EINVAL);
       res = -1;
     }
 
   syscall_printf ("%R = getrusage(%d, %p)", res, intwho, rusage_in);
-  return res;
+  返回 res;
 }
 
 /* Default stacksize in case RLIMIT_STACK is RLIM_INFINITY is 2 Megs with
@@ -117,21 +117,21 @@ getrusage (int intwho, struct rusage *rusage_in)
 #define DEFAULT_STACKGUARD (wincap.def_guard_page_size() + wincap.page_size ())
 
 muto NO_COPY rlimit_stack_guard;
-static struct rlimit rlimit_stack = { 0, RLIM_INFINITY };
+静态 结构体 rlimit rlimit_stack = { 0, RLIM_INFINITY };
 
-static void
-__set_rlimit_stack (const struct rlimit *rlp)
+静态 空
+__set_rlimit_stack (常量 结构体 rlimit *rlp)
 {
   rlimit_stack_guard.init ("rlimit_stack_guard")->acquire ();
   rlimit_stack = *rlp;
   rlimit_stack_guard.release ();
 }
 
-static void
-__get_rlimit_stack (struct rlimit *rlp)
+静态 空
+__get_rlimit_stack (结构体 rlimit *rlp)
 {
   rlimit_stack_guard.init ("rlimit_stack_guard")->acquire ();
-  if (!rlimit_stack.rlim_cur)
+  如果 (!rlimit_stack.rlim_cur)
     {
       /* Fetch the default stacksize from the executable header... */
       PIMAGE_DOS_HEADER dosheader;
@@ -150,32 +150,32 @@ __get_rlimit_stack (struct rlimit *rlp)
 /* Interface to stack limit called from pthread_create and
    pthread_attr_getstacksize. */
 size_t
-get_rlimit_stack (void)
+get_rlimit_stack (空)
 {
-  struct rlimit rl;
+  结构体 rlimit rl;
 
   __get_rlimit_stack (&rl);
   /* RLIM_INFINITY doesn't make much sense.  As in glibc, use an
      "architecture-specific default". */
-  if (rl.rlim_cur == RLIM_INFINITY)
+  如果 (rl.rlim_cur == RLIM_INFINITY)
     rl.rlim_cur = DEFAULT_STACKSIZE - DEFAULT_STACKGUARD;
   /* Always return at least minimum stacksize. */
-  else if (rl.rlim_cur < PTHREAD_STACK_MIN)
+  否则 如果 (rl.rlim_cur < PTHREAD_STACK_MIN)
     rl.rlim_cur = PTHREAD_STACK_MIN;
-  return (size_t) rl.rlim_cur;
+  返回 (size_t) rl.rlim_cur;
 }
 
-static LONG job_serial_number __attribute__((section (".cygwin_dll_common"), shared));
+静态 LONG job_serial_number 属性((section (".cygwin_dll_common"), shared));
 
-static PWCHAR
+静态 PWCHAR
 job_shared_name (PWCHAR buf, LONG num)
 {
   __small_swprintf (buf, L"rlimit.%d", num);
-  return buf;
+  返回 buf;
 }
 
-static void
-__get_rlimit_as (struct rlimit *rlp)
+静态 空
+__get_rlimit_as (结构体 rlimit *rlp)
 {
   UNICODE_STRING uname;
   WCHAR jobname[32];
@@ -184,7 +184,7 @@ __get_rlimit_as (struct rlimit *rlp)
   NTSTATUS status;
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION jobinfo;
 
-  if (cygheap->rlim_as_id)
+  如果 (cygheap->rlim_as_id)
     {
       RtlInitUnicodeString (&uname,
 			    job_shared_name (jobname,
@@ -196,17 +196,17 @@ __get_rlimit_as (struct rlimit *rlp)
     }
   status = NtQueryInformationJobObject (job,
 			      JobObjectExtendedLimitInformation,
-			      &jobinfo, sizeof jobinfo, NULL);
-  if (NT_SUCCESS (status)
+			      &jobinfo, 大小 jobinfo, NULL);
+  如果 (NT_SUCCESS (status)
       && (jobinfo.BasicLimitInformation.LimitFlags
 	  & JOB_OBJECT_LIMIT_PROCESS_MEMORY))
     rlp->rlim_cur = rlp->rlim_max = jobinfo.ProcessMemoryLimit;
-  if (job)
+  如果 (job)
     NtClose (job);
 }
 
-static int
-__set_rlimit_as (unsigned long new_as_limit)
+静态 整数
+__set_rlimit_as (无符号 长整型 new_as_limit)
 {
   LONG new_as_id = 0;
   UNICODE_STRING uname;
@@ -219,17 +219,17 @@ __set_rlimit_as (unsigned long new_as_limit)
   /* If we already have a limit, we must not change it because that
      would potentially influence already running child processes.
      Just try to create another, nested job. */
-  while (new_as_id == 0)
+  当 (new_as_id == 0)
     new_as_id = InterlockedIncrement (&job_serial_number);
   RtlInitUnicodeString (&uname,
 			job_shared_name (jobname, new_as_id));
   InitializeObjectAttributes (&attr, &uname, 0,
 			      get_session_parent_dir (), NULL);
   status = NtCreateJobObject (&job, JOB_OBJECT_ALL_ACCESS, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   jobinfo.BasicLimitInformation.LimitFlags
     = JOB_OBJECT_LIMIT_PROCESS_MEMORY;
@@ -238,111 +238,111 @@ __set_rlimit_as (unsigned long new_as_limit)
     = rounddown (new_as_limit, wincap.allocation_granularity ());
   status = NtSetInformationJobObject (job,
 				JobObjectExtendedLimitInformation,
-				&jobinfo, sizeof jobinfo);
+				&jobinfo, 大小 jobinfo);
   /* If creating the job and setting up the job limits succeeded,
      try to add the process to the job.  This must be the last step,
      otherwise we couldn't remove the job if anything failed. */
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     status = NtAssignProcessToJobObject (job, NtCurrentProcess ());
   NtClose (job);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   cygheap->rlim_as_id = new_as_id;
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-getrlimit (int resource, struct rlimit *rlp)
+外部 "C" 整数
+getrlimit (整数 resource, 结构体 rlimit *rlp)
 {
   __try
     {
       rlp->rlim_cur = RLIM_INFINITY;
       rlp->rlim_max = RLIM_INFINITY;
 
-      switch (resource)
+      开关 (resource)
 	{
-	case RLIMIT_CPU:
-	case RLIMIT_FSIZE:
-	case RLIMIT_DATA:
-	  break;
-	case RLIMIT_AS:
+	情况 RLIMIT_CPU:
+	情况 RLIMIT_FSIZE:
+	情况 RLIMIT_DATA:
+	  中断;
+	情况 RLIMIT_AS:
 	  __get_rlimit_as (rlp);
-	  break;
-	case RLIMIT_STACK:
+	  中断;
+	情况 RLIMIT_STACK:
 	  __get_rlimit_stack (rlp);
-	  break;
-	case RLIMIT_NOFILE:
+	  中断;
+	情况 RLIMIT_NOFILE:
 	  rlp->rlim_cur = rlp->rlim_max = OPEN_MAX;
-	  break;
-	case RLIMIT_CORE:
+	  中断;
+	情况 RLIMIT_CORE:
 	  rlp->rlim_cur = cygheap->rlim_core;
-	  break;
-	default:
+	  中断;
+	默认:
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      return 0;
+      返回 0;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-setrlimit (int resource, const struct rlimit *rlp)
+外部 "C" 整数
+setrlimit (整数 resource, 常量 结构体 rlimit *rlp)
 {
-  struct rlimit oldlimits;
+  结构体 rlimit oldlimits;
 
   /* Check if the request is to actually change the resource settings.
      If it does not result in a change, take no action and do not fail. */
-  if (getrlimit (resource, &oldlimits) < 0)
-    return -1;
+  如果 (getrlimit (resource, &oldlimits) < 0)
+    返回 -1;
 
   __try
     {
-      if (oldlimits.rlim_cur == rlp->rlim_cur &&
+      如果 (oldlimits.rlim_cur == rlp->rlim_cur &&
 	  oldlimits.rlim_max == rlp->rlim_max)
 	/* No change in resource requirements, succeed immediately */
-	return 0;
+	返回 0;
 
-      if (rlp->rlim_cur > rlp->rlim_max)
+      如果 (rlp->rlim_cur > rlp->rlim_max)
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
 
-      if (rlp->rlim_cur > oldlimits.rlim_max)
+      如果 (rlp->rlim_cur > oldlimits.rlim_max)
 	{
 	  set_errno (EPERM);
 	  __leave;
 	}
 
-      switch (resource)
+      开关 (resource)
 	{
-	case RLIMIT_AS:
-	  if (rlp->rlim_cur != RLIM_INFINITY)
-	    return __set_rlimit_as (rlp->rlim_cur);
-	  break;
-	case RLIMIT_CORE:
+	情况 RLIMIT_AS:
+	  如果 (rlp->rlim_cur != RLIM_INFINITY)
+	    返回 __set_rlimit_as (rlp->rlim_cur);
+	  中断;
+	情况 RLIMIT_CORE:
 	  cygheap->rlim_core = rlp->rlim_cur;
-	  break;
-	case RLIMIT_NOFILE:
-	  if (rlp->rlim_cur != RLIM_INFINITY)
-	    return setdtablesize (rlp->rlim_cur);
-	  break;
-	case RLIMIT_STACK:
+	  中断;
+	情况 RLIMIT_NOFILE:
+	  如果 (rlp->rlim_cur != RLIM_INFINITY)
+	    返回 setdtablesize (rlp->rlim_cur);
+	  中断;
+	情况 RLIMIT_STACK:
 	  __set_rlimit_stack (rlp);
-	  break;
-	default:
+	  中断;
+	默认:
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      return 0;
+      返回 0;
     }
   __except (EFAULT)
   __endtry
-  return -1;
+  返回 -1;
 }

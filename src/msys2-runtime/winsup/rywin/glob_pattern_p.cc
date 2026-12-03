@@ -10,19 +10,19 @@
 
 #include <string.h>
 
-extern "C" {
+外部 "C" {
 
-int glob_pattern_p (const char *pattern, int quote)
+整数 glob_pattern_p (常量 字符 *pattern, 整数 quote)
 {
-  const char *quote_chars = "\\?*[]";
-  if (!quote)
+  常量 字符 *quote_chars = "\\?*[]";
+  如果 (!quote)
     quote_chars++;
-  while ((pattern = strpbrk (pattern, quote_chars)) != NULL)
-    if (*pattern == '\\')
+  当 ((pattern = strpbrk (pattern, quote_chars)) != NULL)
+    如果 (*pattern == '\\')
       pattern++;
-    else
-      return true;
-  return false;
+    否则
+      返回 真;
+  返回 假;
 }
 
 } /* extern "C" */

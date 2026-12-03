@@ -23,84 +23,84 @@ details. */
 #include "cygtls.h"
 #include "tls_pbuf.h"
 
-extern "C" int
+外部 "C" 整数
 dirfd (DIR *dir)
 {
   __try
     {
-      if (dir->__d_cookie == __DIRENT_COOKIE)
-	return dir->__d_fd;
+      如果 (dir->__d_cookie == __DIRENT_COOKIE)
+	返回 dir->__d_fd;
       syscall_printf ("-1 = dirfd (%p)", dir);
       set_errno (EINVAL);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Symbol kept for backward compatibility.  Don't remove.  Don't declare
    in public header file. */
-extern "C" DIR *
-__opendir_with_d_ino (const char *name)
+外部 "C" DIR *
+__opendir_with_d_ino (常量 字符 *name)
 {
-  return opendir (name);
+  返回 opendir (name);
 }
 
 /* opendir: POSIX 5.1.2.1 */
-extern "C" DIR *
-opendir (const char *name)
+外部 "C" DIR *
+opendir (常量 字符 *name)
 {
   fhandler_base *fh;
   DIR *res;
 
   fh = build_fh_name (name, PC_SYM_FOLLOW);
-  if (!fh)
+  如果 (!fh)
     res = NULL;
-  else if (fh->error ())
+  否则 如果 (fh->error ())
     {
       set_errno (fh->error ());
       res = NULL;
     }
-  else if (!fh->exists ())
+  否则 如果 (!fh->exists ())
     {
       set_errno (ENOENT);
       res = NULL;
     }
-  else if (!fh->pc.isdir ())
+  否则 如果 (!fh->pc.isdir ())
     {
       set_errno (ENOTDIR);
       res = NULL;
     }
-  else
+  否则
     res = fh->opendir (-1);
 
-  if (!res && fh)
-    delete fh;
+  如果 (!res && fh)
+    删除 fh;
   /* Applications calling flock(2) on dirfd(fd) need this... */
-  if (res && !fh->nohandle ())
+  如果 (res && !fh->nohandle ())
     fh->set_unique_id ();
-  return res;
+  返回 res;
 }
 
-extern "C" DIR *
-fdopendir (int fd)
+外部 "C" DIR *
+fdopendir (整数 fd)
 {
   DIR *res = NULL;
 
   cygheap_fdget cfd (fd);
-  if (cfd >= 0)
+  如果 (cfd >= 0)
     res = cfd->opendir (fd);
-  return res;
+  返回 res;
 }
 
-static int
+静态 整数
 readdir_worker (DIR *dir, dirent *de)
 {
-  int res = 0;
+  整数 res = 0;
 
   __try
     {
-      if (dir->__d_cookie != __DIRENT_COOKIE)
+      如果 (dir->__d_cookie != __DIRENT_COOKIE)
 	{
 	  syscall_printf ("%p = readdir (%p)", NULL, dir);
 	  res = EBADF;
@@ -109,21 +109,21 @@ readdir_worker (DIR *dir, dirent *de)
 
       de->d_ino = 0;
       de->d_type = DT_UNKNOWN;
-      de->d_reclen = sizeof *de;
-      memset (&de->__d_unused1, 0, sizeof (de->__d_unused1));
+      de->d_reclen = 大小 *de;
+      memset (&de->__d_unused1, 0, 大小 (de->__d_unused1));
 
       res = ((fhandler_base *) dir->__fh)->readdir (dir, de);
 
-      if (res == ENMFILE)
+      如果 (res == ENMFILE)
 	{
-	  if (!(dir->__flags & dirent_saw_dot))
+	  如果 (!(dir->__flags & dirent_saw_dot))
 	    {
 	      strcpy (de->d_name, ".");
 	      dir->__flags |= dirent_saw_dot;
 	      dir->__d_position++;
 	      res = 0;
 	    }
-	  else if (!(dir->__flags & dirent_saw_dot_dot))
+	  否则 如果 (!(dir->__flags & dirent_saw_dot_dot))
 	    {
 	      strcpy (de->d_name, "..");
 	      dir->__flags |= dirent_saw_dot_dot;
@@ -132,36 +132,36 @@ readdir_worker (DIR *dir, dirent *de)
 	    }
 	}
 
-      if (!res && !de->d_ino)
+      如果 (!res && !de->d_ino)
 	{
-	  bool is_dot = false;
-	  bool is_dot_dot = false;
+	  布尔类型 is_dot = 假;
+	  布尔类型 is_dot_dot = 假;
 
-	  if (de->d_name[0] == '.')
+	  如果 (de->d_name[0] == '.')
 	    {
-	      if (de->d_name[1] == '\0')
-		is_dot = true;
-	      else if (de->d_name[1] == '.' && de->d_name[2] == '\0')
-		is_dot_dot = true;
+	      如果 (de->d_name[1] == '\0')
+		is_dot = 真;
+	      否则 如果 (de->d_name[1] == '.' && de->d_name[2] == '\0')
+		is_dot_dot = 真;
 	    }
 
-	  if (is_dot_dot && !(dir->__flags & dirent_isroot))
+	  如果 (is_dot_dot && !(dir->__flags & dirent_isroot))
 	    de->d_ino = readdir_get_ino (((fhandler_base *)
 					 dir->__fh)->get_name (),
-					 true);
-	  else
+					 真);
+	  否则
 	    {
 	      /* Compute d_ino by combining filename hash with directory hash. */
 	      de->d_ino = ((fhandler_base *) dir->__fh)->get_ino ();
-	      if (!is_dot && !is_dot_dot)
+	      如果 (!is_dot && !is_dot_dot)
 		{
 		  PUNICODE_STRING w32name =
 		      ((fhandler_base *) dir->__fh)->pc.get_nt_native_path ();
 		  DWORD devn = ((fhandler_base *) dir->__fh)->get_device ();
 		  /* Paths below /proc don't have a Win32 pendant. */
-		  if (isproc_dev (devn))
+		  如果 (isproc_dev (devn))
 		    de->d_ino = hash_path_name (de->d_ino, L"/");
-		  else if (w32name->Buffer[w32name->Length / sizeof (WCHAR) - 1]
+		  否则 如果 (w32name->Buffer[w32name->Length / 大小 (WCHAR) - 1]
 			   != L'\\')
 		    de->d_ino = hash_path_name (de->d_ino, L"\\");
 		  de->d_ino = hash_path_name (de->d_ino, de->d_name);
@@ -174,120 +174,120 @@ readdir_worker (DIR *dir, dirent *de)
       res = EFAULT;
     }
   __endtry
-  return res;
+  返回 res;
 }
 
 /* readdir: POSIX 5.1.2.1 */
-extern "C" struct dirent *
+外部 "C" 结构体 dirent *
 readdir (DIR *dir)
 {
-  int res = readdir_worker (dir, dir->__d_dirent);
-  if (res == 0)
-    return dir->__d_dirent;
-  if (res != ENMFILE)
+  整数 res = readdir_worker (dir, dir->__d_dirent);
+  如果 (res == 0)
+    返回 dir->__d_dirent;
+  如果 (res != ENMFILE)
     set_errno (res);
-  return NULL;
+  返回 NULL;
 }
 
-extern "C" int
+外部 "C" 整数
 readdir_r (DIR *__restrict dir, dirent *__restrict de, dirent **__restrict ode)
 {
-  int res = readdir_worker (dir, de);
-  if (!res)
+  整数 res = readdir_worker (dir, de);
+  如果 (!res)
     *ode = de;
-  else
+  否则
     {
       *ode = NULL;
-      if (res == ENMFILE)
+      如果 (res == ENMFILE)
 	res = 0;
     }
-  return res;
+  返回 res;
 }
 
-extern "C"
-ssize_t posix_getdents(int fd, void *buf, size_t nbytes, int flags)
+外部 "C"
+ssize_t posix_getdents(整数 fd, 空 *buf, size_t nbytes, 整数 flags)
 {
-  struct posix_dent *dent_buf, *src;
+  结构体 posix_dent *dent_buf, *src;
   ssize_t cnt = 0;
 
   cygheap_fdget cfd (fd);
   /* Valid descriptor? */
-  if (cfd < 0)
-    return -1;
+  如果 (cfd < 0)
+    返回 -1;
   /* Valid flags?  Right now only DT_FORCE_TYPE is defined */
-  if ((flags & ~DT_FORCE_TYPE) != 0)
+  如果 ((flags & ~DT_FORCE_TYPE) != 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   /* Create type-safe buffer pointer */
-  dent_buf = (struct posix_dent *) buf;
+  dent_buf = (结构体 posix_dent *) buf;
   /* Check if nbytes is big enough to fit at least one struct posix_dent */
-  if (nbytes < sizeof (struct posix_dent))
+  如果 (nbytes < 大小 (结构体 posix_dent))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   /* Create internal DIR * on first invocation */
-  if (!cfd->getdents_dir ())
+  如果 (!cfd->getdents_dir ())
     {
       cfd->getdents_dir (cfd->opendir (fd));
-      if (!cfd->getdents_dir ())
-	return -1;
+      如果 (!cfd->getdents_dir ())
+	返回 -1;
     }
   /* Now loop until EOF or buf is full */
-  while (nbytes >= sizeof (struct posix_dent))
+  当 (nbytes >= 大小 (结构体 posix_dent))
     {
       /* Our struct posix_dent is identical to struct dirent */
-      src = (struct posix_dent *) readdir (cfd->getdents_dir ());
-      if (!src)
-	break;
+      src = (结构体 posix_dent *) readdir (cfd->getdents_dir ());
+      如果 (!src)
+	中断;
       /* Handle the suggested DT_FORCE_TYPE flag */
-      if (src->d_type == DT_UNKNOWN && (flags & DT_FORCE_TYPE))
+      如果 (src->d_type == DT_UNKNOWN && (flags & DT_FORCE_TYPE))
 	{
-	  struct stat st;
+	  结构体 stat st;
 
-	  if (!fstatat (fd, src->d_name, &st, AT_SYMLINK_NOFOLLOW))
+	  如果 (!fstatat (fd, src->d_name, &st, AT_SYMLINK_NOFOLLOW))
 	    src->d_type = IFTODT (st.st_mode);
 	}
       *dent_buf++ = *src;
       ++cnt;
-      nbytes -= sizeof (struct posix_dent);
+      nbytes -= 大小 (结构体 posix_dent);
     }
-  return cnt * sizeof (struct posix_dent);
+  返回 cnt * 大小 (结构体 posix_dent);
 }
 
 /* telldir */
-extern "C" long
+外部 "C" 长整型
 telldir (DIR *dir)
 {
   __try
     {
-      if (dir->__d_cookie == __DIRENT_COOKIE)
-	return ((fhandler_base *) dir->__fh)->telldir (dir);
+      如果 (dir->__d_cookie == __DIRENT_COOKIE)
+	返回 ((fhandler_base *) dir->__fh)->telldir (dir);
       set_errno (EBADF);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* telldir was never defined using off_t in POSIX, only in early versions
    of glibc.  We have to keep the function in as entry point for backward
    compatibility. */
-extern "C" off_t
+外部 "C" off_t
 telldir64 (DIR *dir)
 {
-  return (off_t) telldir (dir);
+  返回 (off_t) telldir (dir);
 }
 
 /* seekdir */
-extern "C" void
-seekdir (DIR *dir, long loc)
+外部 "C" 空
+seekdir (DIR *dir, 长整型 loc)
 {
   __try
     {
-      if (dir->__d_cookie == __DIRENT_COOKIE)
+      如果 (dir->__d_cookie == __DIRENT_COOKIE)
 	{
 	  dir->__flags &= dirent_info_mask;
 	  ((fhandler_base *) dir->__fh)->seekdir (dir, loc);
@@ -300,19 +300,19 @@ seekdir (DIR *dir, long loc)
 /* seekdir was never defined using off_t in POSIX, only in early versions
    of glibc.  We have to keep the function in as entry point for backward
    compatibility. */
-extern "C" void
+外部 "C" 空
 seekdir64 (DIR *dir, off_t loc)
 {
-  seekdir (dir, (long) loc);
+  seekdir (dir, (长整型) loc);
 }
 
 /* rewinddir: POSIX 5.1.2.1 */
-extern "C" void
+外部 "C" 空
 rewinddir (DIR *dir)
 {
   __try
     {
-      if (dir->__d_cookie == __DIRENT_COOKIE)
+      如果 (dir->__d_cookie == __DIRENT_COOKIE)
 	{
 	  dir->__flags &= dirent_info_mask;
 	  ((fhandler_base *) dir->__fh)->rewinddir (dir);
@@ -323,67 +323,67 @@ rewinddir (DIR *dir)
   __endtry
 }
 
-static int
-closedir_worker (DIR *dir, int *fdret)
+静态 整数
+closedir_worker (DIR *dir, 整数 *fdret)
 {
   __try
     {
-      if (dir->__d_cookie == __DIRENT_COOKIE)
+      如果 (dir->__d_cookie == __DIRENT_COOKIE)
 	{
 	  /* Reset the marker in case the caller tries to use `dir' again.  */
 	  dir->__d_cookie = 0;
 
-	  int res = ((fhandler_base *) dir->__fh)->closedir (dir);
+	  整数 res = ((fhandler_base *) dir->__fh)->closedir (dir);
 
-	  if (fdret)
+	  如果 (fdret)
 	    *fdret = dir->__d_fd;
-	  else
+	  否则
 	    close (dir->__d_fd);
 
 	  free (dir->__d_dirname);
 	  free (dir->__d_dirent);
 	  free (dir);
-	  return res;
+	  返回 res;
 	}
       set_errno (EBADF);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* closedir: POSIX 5.1.2.1 */
-extern "C" int
+外部 "C" 整数
 closedir (DIR *dir)
 {
-  int res;
+  整数 res;
 
   res = closedir_worker (dir, NULL);
   syscall_printf ("%R = closedir(%p)", res, dir);
-  return res;
+  返回 res;
 }
 
-extern "C" int
+外部 "C" 整数
 fdclosedir (DIR *dir)
 {
-  int fd = -1;
+  整数 fd = -1;
 
   closedir_worker (dir, &fd);
   syscall_printf ("%d = fdclosedir(%p)", fd, dir);
-  return fd;
+  返回 fd;
 }
 
 /* mkdir: POSIX 5.4.1.1 */
-extern "C" int
-mkdir (const char *dir, mode_t mode)
+外部 "C" 整数
+mkdir (常量 字符 *dir, mode_t mode)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh = NULL;
   tmp_pathbuf tp;
 
   __try
     {
-      if (!*dir)
+      如果 (!*dir)
 	{
 	  set_errno (ENOENT);
 	  __leave;
@@ -397,55 +397,55 @@ mkdir (const char *dir, mode_t mode)
 	 backslashes, and if there's at least one backslash, assume
 	 that the user is referring to the root directory of drive x.
 	 Retain one backslash in this case.  */
-      if (isdirsep (dir[strlen (dir) - 1]))
+      如果 (isdirsep (dir[strlen (dir) - 1]))
 	{
 	  /* This converts // to /, but since both give EEXIST, we're okay.  */
-	  char *buf;
-	  char *p = stpcpy (buf = tp.c_get (), dir) - 1;
-	  bool msdos = false;
+	  字符 *buf;
+	  字符 *p = stpcpy (buf = tp.c_get (), dir) - 1;
+	  布尔类型 msdos = 假;
 	  dir = buf;
-	  while (p > dir && isdirsep (*p))
+	  当 (p > dir && isdirsep (*p))
 	    {
-	      if (*p == '\\')
-		msdos = true;
+	      如果 (*p == '\\')
+		msdos = 真;
 	      *p-- = '\0';
 	    }
-	  if (msdos && p == dir + 1 && isdrive (dir))
+	  如果 (msdos && p == dir + 1 && isdrive (dir))
 	    p[1] = '\\';
 	}
-      if (!(fh = build_fh_name (dir, PC_SYM_NOFOLLOW)))
+      如果 (!(fh = build_fh_name (dir, PC_SYM_NOFOLLOW)))
 	__leave;   /* errno already set */;
 
-      if (fh->error ())
+      如果 (fh->error ())
 	{
 	  debug_printf ("got %d error from build_fh_name", fh->error ());
 	  set_errno (fh->error ());
 	}
-      else if (fh->exists ())
+      否则 如果 (fh->exists ())
 	set_errno (EEXIST);
-      else if (has_dot_last_component (dir, true))
+      否则 如果 (has_dot_last_component (dir, 真))
 	set_errno (ENOENT);
-      else if (!fh->mkdir (mode))
+      否则 如果 (!fh->mkdir (mode))
 	res = 0;
-      delete fh;
+      删除 fh;
     }
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%R = mkdir(%s, %d)", res, dir, mode);
-  return res;
+  返回 res;
 }
 
 /* rmdir: POSIX 5.5.2.1 */
-extern "C" int
-rmdir (const char *dir)
+外部 "C" 整数
+rmdir (常量 字符 *dir)
 {
-  int res = -1;
+  整数 res = -1;
   fhandler_base *fh = NULL;
   tmp_pathbuf tp;
 
   __try
     {
-      if (!*dir)
+      如果 (!*dir)
 	{
 	  set_errno (ENOENT);
 	  __leave;
@@ -459,41 +459,41 @@ rmdir (const char *dir)
 	 backslashes, and if there's at least one backslash, assume
 	 that the user is referring to the root directory of drive x.
 	 Retain one backslash in this case.  */
-      if (isdirsep (dir[strlen (dir) - 1]))
+      如果 (isdirsep (dir[strlen (dir) - 1]))
 	{
 	  /* This converts // to /, but since both give ENOTEMPTY,
 	     we're okay.  */
-	  char *buf;
-	  char *p = stpcpy (buf = tp.c_get (), dir) - 1;
-	  bool msdos = false;
+	  字符 *buf;
+	  字符 *p = stpcpy (buf = tp.c_get (), dir) - 1;
+	  布尔类型 msdos = 假;
 	  dir = buf;
-	  while (p > dir && isdirsep (*p))
+	  当 (p > dir && isdirsep (*p))
 	    {
-	      if (*p == '\\')
-		msdos = true;
+	      如果 (*p == '\\')
+		msdos = 真;
 	      *p-- = '\0';
 	    }
-	  if (msdos && p == dir + 1 && isdrive (dir))
+	  如果 (msdos && p == dir + 1 && isdrive (dir))
 	    p[1] = '\\';
 	}
-      if (!(fh = build_fh_name (dir, PC_SYM_NOFOLLOW)))
+      如果 (!(fh = build_fh_name (dir, PC_SYM_NOFOLLOW)))
 	__leave;   /* errno already set */;
 
-      if (fh->error ())
+      如果 (fh->error ())
 	{
 	  debug_printf ("got %d error from build_fh_name", fh->error ());
 	  set_errno (fh->error ());
 	}
-      else if (!fh->exists ())
+      否则 如果 (!fh->exists ())
 	set_errno (ENOENT);
-      else if (has_dot_last_component (dir, false))
+      否则 如果 (has_dot_last_component (dir, 假))
 	set_errno (EINVAL);
-      else if (!fh->rmdir ())
+      否则 如果 (!fh->rmdir ())
 	res = 0;
-      delete fh;
+      删除 fh;
     }
   __except (EFAULT) {}
   __endtry
   syscall_printf ("%R = rmdir(%s)", res, dir);
-  return res;
+  返回 res;
 }

@@ -27,9 +27,9 @@ details. */
 #include "child_info.h"
 #include "dll_init.h"
 
-class pinfo_basic: public _pinfo
+类 pinfo_basic: 公开 _pinfo
 {
-public:
+公开:
   pinfo_basic();
 };
 
@@ -37,7 +37,7 @@ pinfo_basic::pinfo_basic ()
 {
   dwProcessId = GetCurrentProcessId ();
   PWCHAR pend = wcpncpy (progname, global_progname,
-			 sizeof (progname) / sizeof (WCHAR) - 1);
+			 大小 (progname) / 大小 (WCHAR) - 1);
   *pend = L'\0';
   /* Default uid/gid are needed very early to initialize shared user info. */
   uid = ILLEGAL_UID;
@@ -46,20 +46,20 @@ pinfo_basic::pinfo_basic ()
 
 pinfo_basic myself_initial NO_COPY;
 
-pinfo NO_COPY myself (static_cast<_pinfo *> (&myself_initial));	// Avoid myself != NULL checks
+pinfo NO_COPY myself (静态转换<_pinfo *> (&myself_initial));	// Avoid myself != NULL checks
 
 /* Setup the pinfo structure for this process.  There may already be a
    _pinfo for this "pid" if h != NULL. */
 
-void
+空
 pinfo::thisproc (HANDLE h)
 {
   procinfo = NULL;
-  bool execed = !!h;
+  布尔类型 execed = !!h;
 
   DWORD flags = PID_IN_USE | PID_ACTIVE;
   /* Forked process or process started from non-Cygwin parent needs a pid. */
-  if (!execed)
+  如果 (!execed)
     {
       cygheap->pid = create_cygwin_pid ();
       flags |= PID_NEW;
@@ -73,7 +73,7 @@ pinfo::thisproc (HANDLE h)
   procinfo->dwProcessId = myself_initial.dwProcessId;
   procinfo->sendsig = myself_initial.sendsig;
   wcscpy (procinfo->progname, myself_initial.progname);
-  if (!execed)
+  如果 (!execed)
     create_winpid_symlink ();
   procinfo->exec_sendsig = NULL;
   procinfo->exec_dwProcessId = 0;
@@ -82,16 +82,16 @@ pinfo::thisproc (HANDLE h)
 
 /* Initialize the process table entry for the current task.
    This is not called for forked tasks, only execed ones.  */
-void
-pinfo_init (char **envp, int envc)
+空
+pinfo_init (字符 **envp, 整数 envc)
 {
-  if (envp)
+  如果 (envp)
     {
       environ_init (envp, envc);
       /* spawn has already set up a pid structure for us so we'll use that */
       InterlockedOr ((LONG *) &myself->process_state, PID_CYGPARENT);
     }
-  else
+  否则
     {
       /* Invent our own pid.  */
 
@@ -103,7 +103,7 @@ pinfo_init (char **envp, int envc)
       environ_init (NULL, 0);	/* call after myself has been set up */
       myself->nice = winprio_to_nice (GetPriorityClass (GetCurrentProcess ()));
       myself->sched_policy = SCHED_OTHER;
-      myself->sched_reset_on_fork = false;
+      myself->sched_reset_on_fork = 假;
       myself->ppid = 1;		/* always set last */
       debug_printf ("Set nice to %d", myself->nice);
     }
@@ -111,7 +111,7 @@ pinfo_init (char **envp, int envc)
   InterlockedOr ((LONG *) &myself->process_state, PID_ACTIVE);
   InterlockedAnd ((LONG *) &myself->process_state,
 		  ~(PID_INITIALIZING | PID_EXITED | PID_REAPED));
-  if (being_debugged ())
+  如果 (being_debugged ())
     InterlockedOr ((LONG *) &myself->process_state, PID_DEBUGGED);
   myself.preserve ();
   debug_printf ("pid %d, pgid %d, process_state %y",
@@ -121,14 +121,14 @@ pinfo_init (char **envp, int envc)
 DWORD
 pinfo::status_exit (DWORD x)
 {
-  switch ((NTSTATUS) x)
+  开关 ((NTSTATUS) x)
     {
-    case STATUS_DLL_NOT_FOUND:
+    情况 STATUS_DLL_NOT_FOUND:
       {
 	path_conv pc;
-	if (!procinfo)
+	如果 (!procinfo)
 	   pc.check ("/dev/null", PC_POSIX);
-	else
+	否则
 	  {
 	    UNICODE_STRING uc;
 	    RtlInitUnicodeString(&uc, procinfo->progname);
@@ -139,18 +139,18 @@ pinfo::status_exit (DWORD x)
 		      pc.get_posix (), find_first_notloaded_dll (pc));
 	x = 127 << 8;
       }
-      break;
-    case STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION: /* custom error value */
+      中断;
+    情况 STATUS_ILLEGAL_DLL_PSEUDO_RELOCATION: /* custom error value */
       /* We've already printed the error message in pseudo-reloc.c */
       x = 127 << 8;
-      break;
-    case STATUS_ACCESS_VIOLATION:
+      中断;
+    情况 STATUS_ACCESS_VIOLATION:
       x = SIGSEGV;
-      break;
-    case STATUS_ILLEGAL_INSTRUCTION:
+      中断;
+    情况 STATUS_ILLEGAL_INSTRUCTION:
       x = SIGILL;
-      break;
-    case STATUS_NO_MEMORY:
+      中断;
+    情况 STATUS_NO_MEMORY:
       /* If the PATH environment variable is longer than about 30K and the full
 	 Windows environment is > 32K, startup of an exec'ed process fails with
 	 STATUS_NO_MEMORY.  This happens with all Cygwin executables, as well
@@ -162,34 +162,34 @@ pinfo::status_exit (DWORD x)
 	 FIXME: For now, just return with SIGBUS set.  Maybe it's better to add
 	 a lengthy small_printf instead. */
       x = SIGBUS;
-      break;
-    case STATUS_CONTROL_C_EXIT:
+      中断;
+    情况 STATUS_CONTROL_C_EXIT:
       x = SIGINT;
-      break;
-    default:
+      中断;
+    默认:
       debug_printf ("*** STATUS_%y\n", x);
       x = 127 << 8;
     }
-  return EXITCODE_SET | x;
+  返回 EXITCODE_SET | x;
 }
 
 # define self (*this)
-void
+空
 pinfo::set_exit_code (DWORD x)
 {
-  if (x >= 0xc0000000UL)
+  如果 (x >= 0xc0000000UL)
     self->exitcode = status_exit (x);
-  else
+  否则
     self->exitcode = EXITCODE_SET | (sigExeced ?: (x & 0xff) << 8);
 }
 
-void
+空
 pinfo::maybe_set_exit_code_from_windows ()
 {
   DWORD x = 0xdeadbeef;
   DWORD oexitcode = self->exitcode;
 
-  if (hProcess && !(self->exitcode & EXITCODE_SET))
+  如果 (hProcess && !(self->exitcode & EXITCODE_SET))
     {
       WaitForSingleObject (hProcess, INFINITE);	/* just to be safe, in case
 						   process hasn't quite exited
@@ -201,40 +201,40 @@ pinfo::maybe_set_exit_code_from_windows ()
 		  self->pid, oexitcode, x, self->exitcode);
 }
 
-void
+空
 pinfo::exit (DWORD n)
 {
   debug_only_printf ("winpid %d, exit %d", GetCurrentProcessId (), n);
   proc_terminate ();
-  lock_process until_exit (true);
+  lock_process until_exit (真);
   cygthread::terminate ();
 
-  if (n != EXITCODE_NOSET)
+  如果 (n != EXITCODE_NOSET)
     self->exitcode = EXITCODE_SET | n;/* We're really exiting.  Record the UNIX exit code. */
-  else
+  否则
     maybe_set_exit_code_from_windows ();	/* may block */
   exit_state = ES_FINAL;
 
-  if (CTTY_IS_VALID (myself->ctty) && !iscons_dev (myself->ctty))
+  如果 (CTTY_IS_VALID (myself->ctty) && !iscons_dev (myself->ctty))
     {
       lock_ttys here;
       tty *t = cygwin_shared->tty[device::minor(myself->ctty)];
-      if (!t->slave_alive ())
+      如果 (!t->slave_alive ())
 	t->setpgid (0);
     }
 
   /* FIXME:  There is a potential race between an execed process and its
      parent here.  I hated to add a mutex just for that, though.  */
-  struct rusage r;
+  结构体 rusage r;
   fill_rusage (&r, GetCurrentProcess ());
   add_rusage (&self->rusage_self, &r);
-  int exitcode = self->exitcode & 0xffff;
-  if (!self->cygstarted)
+  整数 exitcode = self->exitcode & 0xffff;
+  如果 (!self->cygstarted)
     exitcode = ((exitcode & 0xff) << 8) | ((exitcode >> 8) & 0xff);
   sigproc_printf ("Calling dlls.cleanup_forkables n %y, exitcode %y", n, exitcode);
   dlls.cleanup_forkables ();
   sigproc_printf ("Calling ExitProcess n %y, exitcode %y", n, exitcode);
-  if (!TerminateProcess (GetCurrentProcess (), exitcode))
+  如果 (!TerminateProcess (GetCurrentProcess (), exitcode))
     system_printf ("TerminateProcess failed, %E");
   ExitProcess (exitcode);
 }
@@ -253,14 +253,14 @@ create_cygwin_pid ()
   HANDLE sym_hdl;
   NTSTATUS status;
 
-  do
+  做
     {
-      do
+      做
 	{
 	  pid = ((uint32_t) InterlockedIncrement (&cygwin_shared->pid_src))
 		% MAX_PID;
 	}
-      while (pid < 2);
+      当 (pid < 2);
       __small_swprintf (sym_name, L"cygpid.%u", pid);
       RtlInitUnicodeString (&sym_str, sym_name);
       InitializeObjectAttributes (&attr, &sym_str, OBJ_CASE_INSENSITIVE,
@@ -277,8 +277,8 @@ create_cygwin_pid ()
 	  we don't influence the lifetime of the section. */
       status = NtOpenSymbolicLinkObject (&sym_hdl, SYMBOLIC_LINK_QUERY, &attr);
     }
-  while (status == STATUS_OBJECT_TYPE_MISMATCH);
-  return pid;
+  当 (status == STATUS_OBJECT_TYPE_MISMATCH);
+  返回 pid;
 }
 
 /* Convert Windows WINPID into Cygwin PID.  Utilize the "winpid.WINPID"
@@ -301,26 +301,26 @@ cygwin_pid (DWORD dwProcessId)
   InitializeObjectAttributes (&attr, &sym_str, OBJ_CASE_INSENSITIVE,
 			      get_shared_parent_dir (), NULL);
   status = NtOpenSymbolicLinkObject (&sym_hdl, SYMBOLIC_LINK_QUERY, &attr);
-  if (!NT_SUCCESS (status))
-    return 0;
+  如果 (!NT_SUCCESS (status))
+    返回 0;
   RtlInitEmptyUnicodeString (&pid_str, pid_name,
-			     sizeof pid_name - sizeof (WCHAR));
+			     大小 pid_name - 大小 (WCHAR));
   status = NtQuerySymbolicLinkObject (sym_hdl, &pid_str, NULL);
   NtClose (sym_hdl);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       system_printf ("NtOpenSymbolicLinkObject: %y, PID %u, ret 0",
 		     status, dwProcessId);
-      return 0;
+      返回 0;
     }
-  pid_str.Buffer[pid_str.Length / sizeof (WCHAR)] = L'\0';
+  pid_str.Buffer[pid_str.Length / 大小 (WCHAR)] = L'\0';
   pid_t ret = (pid_t) wcstoul (pid_str.Buffer, NULL, 10);
-  return ret;
+  返回 ret;
 }
 
 /* Create "winpid.WINPID" symlinks with the Cygwin PID of that process as
    target.  This is used to find the Cygwin PID for a given Windows WINPID. */
-void
+空
 pinfo::create_winpid_symlink ()
 {
   WCHAR sym_name[24];
@@ -340,17 +340,17 @@ pinfo::create_winpid_symlink ()
 			      &attr, &pid_str);
 }
 
-inline void
+内联 空
 pinfo::_pinfo_release ()
 {
-  if (procinfo)
+  如果 (procinfo)
     {
-      void *unmap_procinfo = procinfo;
+      空 *unmap_procinfo = procinfo;
       procinfo = NULL;
       UnmapViewOfFile (unmap_procinfo);
     }
   HANDLE close_h;
-  if (h)
+  如果 (h)
     {
       close_h = h;
       h = NULL;
@@ -358,27 +358,27 @@ pinfo::_pinfo_release ()
     }
 }
 
-void
+空
 pinfo::init (pid_t n, DWORD flag, HANDLE h0)
 {
   shared_locations shloc;
   h = NULL;
-  if (myself && n == myself->pid)
+  如果 (myself && n == myself->pid)
     {
       procinfo = myself;
       destroy = 0;
-      return;
+      返回;
     }
 
-  int createit = (flag & PID_IN_USE);
+  整数 createit = (flag & PID_IN_USE);
   DWORD access = FILE_MAP_READ
 		 | (flag & (PID_IN_USE | PID_MAP_RW) ? FILE_MAP_WRITE : 0);
-  if (!h0 || myself.h)
+  如果 (!h0 || myself.h)
     shloc = (flag & PID_IN_USE) ? SH_JUSTCREATE : SH_JUSTOPEN;
-  else
+  否则
     {
       shloc = SH_MYSELF;
-      if (h0 == INVALID_HANDLE_VALUE)
+      如果 (h0 == INVALID_HANDLE_VALUE)
 	h0 = NULL;
     }
 
@@ -388,110 +388,110 @@ pinfo::init (pid_t n, DWORD flag, HANDLE h0)
 						   well_known_world_sid,
 						   FILE_MAP_READ);
 
-  for (int i = 0; i < 20; i++)
+  循环 (整数 i = 0; i < 20; i++)
     {
-      bool created;
+      布尔类型 created;
 
-      procinfo = (_pinfo *) open_shared (L"cygpid", n, h0, sizeof (_pinfo),
+      procinfo = (_pinfo *) open_shared (L"cygpid", n, h0, 大小 (_pinfo),
 					 shloc, created, sec_attribs, access);
-      if (!h0)
+      如果 (!h0)
 	{
-	  if (createit)
+	  如果 (createit)
 	    __seterrno ();
-	  return;
+	  返回;
 	}
 
-      if (!procinfo)
+      如果 (!procinfo)
 	{
-	  if (exit_state)
-	    return;
+	  如果 (exit_state)
+	    返回;
 
-	  if (GetLastError () == ERROR_INVALID_HANDLE)
+	  如果 (GetLastError () == ERROR_INVALID_HANDLE)
 	    api_fatal ("MapViewOfFileEx h0 %p, i %d failed, %E", h0, i);
 
 	  debug_printf ("MapViewOfFileEx h0 %p, i %d failed, %E", h0, i);
 	  yield ();
-	  continue;
+	  继续;
 	}
 
       /* Just fetching info for ps or /proc, don't do anything rash. */
-      if (!created && !(flag & PID_NEW) && !procinfo->ppid
+      如果 (!created && !(flag & PID_NEW) && !procinfo->ppid
 	  && (flag & PID_PROCINFO))
-	break;
+	中断;
 
-      if (!created && createit && (procinfo->process_state & PID_REAPED))
+      如果 (!created && createit && (procinfo->process_state & PID_REAPED))
 	{
-	  memset (procinfo, 0, sizeof (*procinfo));
-	  created = true;	/* Lie that we created this - just reuse old
+	  memset (procinfo, 0, 大小 (*procinfo));
+	  created = 真;	/* Lie that we created this - just reuse old
 				   shared memory */
 	}
 
-      if (procinfo->process_state & PID_REAPED)
+      如果 (procinfo->process_state & PID_REAPED)
 	{
 	  set_errno (ESRCH);
-	  break;
+	  中断;
 	}
 
       /* In certain pathological cases, it is possible for the shared memory
 	 region to exist for a while after a process has exited.  This should
 	 only be a brief occurrence, so rather than introduce some kind of
 	 locking mechanism, just loop.  */
-      if (!created && createit
+      如果 (!created && createit
 	  && (procinfo->process_state & (PID_EXITED | PID_REAPED)))
 	{
 	  debug_printf ("looping because pid %d, procinfo->pid %d, "
 			"procinfo->dwProcessid %u has PID_EXITED|PID_REAPED set",
 			n, procinfo->pid, procinfo->dwProcessId);
-	  goto loop;
+	  跳转 loop;
 	}
 
-      if (flag & PID_NEW)
+      如果 (flag & PID_NEW)
 	procinfo->start_time = time (NULL);
-      if (created)
+      如果 (created)
 	procinfo->pid = n;
 
       h = h0;	/* Success! */
-      break;
+      中断;
 
     loop:
       _pinfo_release ();
-      if (h0)
+      如果 (h0)
 	yield ();
     }
 
-  if (h)
+  如果 (h)
     {
       destroy = 1;
       ProtectHandle1 (h, pinfo_shared_handle);
     }
-  else
+  否则
     {
       h = h0;
       _pinfo_release ();
     }
-  if (shloc == SH_MYSELF)
+  如果 (shloc == SH_MYSELF)
     cygheap->shared_regions.myself_shared_addr = procinfo;
 }
 
-void
+空
 pinfo::set_acl()
 {
   PACL acl_buf = (PACL) alloca (1024);
   SECURITY_DESCRIPTOR sd;
   NTSTATUS status;
 
-  sec_acl (acl_buf, true, true, cygheap->user.sid (),
+  sec_acl (acl_buf, 真, 真, cygheap->user.sid (),
 	   well_known_world_sid, FILE_MAP_READ);
   RtlCreateSecurityDescriptor (&sd, SECURITY_DESCRIPTOR_REVISION);
   status = RtlSetDaclSecurityDescriptor (&sd, TRUE, acl_buf, FALSE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     debug_printf ("RtlSetDaclSecurityDescriptor %y", status);
-  else if ((status = NtSetSecurityObject (h, DACL_SECURITY_INFORMATION, &sd)))
+  否则 如果 ((status = NtSetSecurityObject (h, DACL_SECURITY_INFORMATION, &sd)))
     debug_printf ("NtSetSecurityObject %y", status);
 }
 
-void
-pinfo_minimal::set_inheritance (bool inherit)
+空
+pinfo_minimal::set_inheritance (布尔类型 inherit)
 {
   DWORD i_flag = inherit ? HANDLE_FLAG_INHERIT : 0;
 
@@ -501,7 +501,7 @@ pinfo_minimal::set_inheritance (bool inherit)
 }
 
 pinfo::pinfo (HANDLE parent, pinfo_minimal& from, pid_t pid):
-  pinfo_minimal (), destroy (false), procinfo (NULL), waiter_ready (false),
+  pinfo_minimal (), destroy (假), procinfo (NULL), waiter_ready (假),
   wait_thread (NULL)
 {
   /* cygheap_exec_info::record_children set the inheritance of the required
@@ -510,50 +510,50 @@ pinfo::pinfo (HANDLE parent, pinfo_minimal& from, pid_t pid):
   hProcess = from.hProcess;
   h = from.h;
   /* ...and reset their inheritance. */
-  set_inheritance (false);
+  set_inheritance (假);
   init (pid, PID_MAP_RW, h);
 }
 
-const char *
-_pinfo::_ctty (char *buf)
+常量 字符 *
+_pinfo::_ctty (字符 *buf)
 {
-  if (!CTTY_IS_VALID (ctty))
+  如果 (!CTTY_IS_VALID (ctty))
     stpcpy (buf, "no ctty");
-  else
+  否则
     {
       device d;
       d.parse (ctty);
       __small_sprintf (buf, "ctty %s", d.name ());
     }
-  return buf;
+  返回 buf;
 }
 
-bool
-_pinfo::set_ctty (fhandler_termios *fh, int flags)
+布尔类型
+_pinfo::set_ctty (fhandler_termios *fh, 整数 flags)
 {
   tty_min& tc = *fh->tc ();
   debug_printf ("old %s, ctty device number %y, tc.ntty device number %y flags & O_NOCTTY %y", __ctty (), ctty, tc.ntty, flags & O_NOCTTY);
-  if (fh && (!CTTY_IS_VALID (ctty) || ctty == tc.ntty) && !(flags & O_NOCTTY))
+  如果 (fh && (!CTTY_IS_VALID (ctty) || ctty == tc.ntty) && !(flags & O_NOCTTY))
     {
-      if (tc.getsid () && tc.getsid () != sid && ctty == CTTY_RELEASED)
+      如果 (tc.getsid () && tc.getsid () != sid && ctty == CTTY_RELEASED)
 	; /* Do nothing if another session is associated with the TTY. */
-      else
+      否则
 	{
 	  ctty = tc.ntty;
-	  if (cygheap->ctty != fh->archetype)
+	  如果 (cygheap->ctty != fh->archetype)
 	    {
 	      debug_printf ("cygheap->ctty %p, archetype %p",
 			    cygheap->ctty, fh->archetype);
-	      if (!cygheap->ctty)
+	      如果 (!cygheap->ctty)
 		syscall_printf ("ctty was NULL");
-	      else
+	      否则
 		{
 		  syscall_printf ("ctty %p, usecount %d", cygheap->ctty,
 				  cygheap->ctty->archetype_usecount (0));
 		  cygheap->ctty->close ();
 		}
 	      cygheap->ctty = (fhandler_termios *) fh->archetype;
-	      if (cygheap->ctty)
+	      如果 (cygheap->ctty)
 		{
 		  fh->archetype_usecount (1);
 		  /* guard ctty fh */
@@ -565,7 +565,7 @@ _pinfo::set_ctty (fhandler_termios *fh, int flags)
       lock_ttys here;
       syscall_printf ("attaching %s sid %d, pid %d, pgid %d, tty->pgid %d, tty->sid %d",
 		      __ctty (), sid, pid, pgid, tc.getpgid (), tc.getsid ());
-      if (!cygwin_finished_initializing && !myself->cygstarted
+      如果 (!cygwin_finished_initializing && !myself->cygstarted
 	  && pgid == pid && tc.getpgid () && tc.getsid ()
 	  /* Even GDB starts app via CreateProcess which changes cygstarted.
 	     This results in setting the wrong pgid here, so just skip this
@@ -579,238 +579,238 @@ _pinfo::set_ctty (fhandler_termios *fh, int flags)
 
 	 but testing for process existence is expensive so we avoid it until
 	 an obvious bug surfaces. */
-      if (sid == pid && !tc.getsid ())
+      如果 (sid == pid && !tc.getsid ())
 	tc.setsid (sid);
-      if (CTTY_IS_VALID (ctty))
+      如果 (CTTY_IS_VALID (ctty))
 	sid = tc.getsid ();
       /* See above */
-      if ((!tc.getpgid () || being_debugged ()) && pgid == pid)
+      如果 ((!tc.getpgid () || being_debugged ()) && pgid == pid)
 	tc.setpgid (pgid);
     }
   debug_printf ("cygheap->ctty now %p, archetype %p", cygheap->ctty, fh ? fh->archetype : NULL);
-  return CTTY_IS_VALID (ctty);
+  返回 CTTY_IS_VALID (ctty);
 }
 
 /* Test to determine if a process really exists and is processing signals.
  */
-bool
+布尔类型
 _pinfo::exists ()
 {
-  return process_state && !(process_state & (PID_EXITED | PID_REAPED));
+  返回 process_state && !(process_state & (PID_EXITED | PID_REAPED));
 }
 
-bool
+布尔类型
 _pinfo::alive ()
 {
-  HANDLE h = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, false,
+  HANDLE h = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, 假,
 			  dwProcessId);
-  if (h)
+  如果 (h)
     CloseHandle (h);
-  return !!h;
+  返回 !!h;
 }
 
-static commune_result
+静态 commune_result
 commune_process_siginfo ()
 {
   commune_result res = { 0 };
 
   res.pnd = sig_send (myself, __SIGPENDINGALL, NULL);
   res.blk = cygheap->compute_sigblkmask ();
-  for (int sig = 1; sig < NSIG; ++sig)
-    if (global_sigs[sig].sa_handler == SIG_IGN)
+  循环 (整数 sig = 1; sig < NSIG; ++sig)
+    如果 (global_sigs[sig].sa_handler == SIG_IGN)
       res.ign |= SIGTOMASK (sig);
-  return res;
+  返回 res;
 }
 
 DWORD
-commune_process (void *arg)
+commune_process (空 *arg)
 {
   siginfo_t& si = *((siginfo_t *) arg);
   tmp_pathbuf tp;
-  char *path = tp.c_get ();
+  字符 *path = tp.c_get ();
   DWORD nr;
   HANDLE& tothem = si._si_commune._si_write_handle;
   HANDLE process_sync =
-    OpenSemaphore (SYNCHRONIZE, false, shared_name (path, "commune", si.si_pid));
-  if (process_sync)		// FIXME: this test shouldn't be necessary
+    OpenSemaphore (SYNCHRONIZE, 假, shared_name (path, "commune", si.si_pid));
+  如果 (process_sync)		// FIXME: this test shouldn't be necessary
     ProtectHandle (process_sync);
 
   lock_process now;
-  if (si._si_commune._si_code & PICOM_EXTRASTR)
-    si._si_commune._si_str = (char *) (&si + 1);
+  如果 (si._si_commune._si_code & PICOM_EXTRASTR)
+    si._si_commune._si_str = (字符 *) (&si + 1);
 
-  switch (si._si_commune._si_code)
+  开关 (si._si_commune._si_code)
     {
-    case PICOM_CMDLINE:
+    情况 PICOM_CMDLINE:
       {
 	sigproc_printf ("processing PICOM_CMDLINE");
-	unsigned n = 0;
-	int argc = __argv0_orig ? 1 : __argc_safe;
-	const char *argv[argc + 1];
+	无符号 n = 0;
+	整数 argc = __argv0_orig ? 1 : __argc_safe;
+	常量 字符 *argv[argc + 1];
 
-	for (int i = 0; i < argc; i++)
+	循环 (整数 i = 0; i < argc; i++)
 	  {
 	    argv[i] = __argv[i] ?: "";
 	    n += strlen (argv[i]) + 1;
 	  }
 	argv[argc] = NULL;
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof argv failed, %E");
-	else for (int i = 0; i < argc; i++)
-	  if (!WritePipeOverlapped (tothem, __argv[i],
+	否则 循环 (整数 i = 0; i < argc; i++)
+	  如果 (!WritePipeOverlapped (tothem, __argv[i],
 				    strlen (__argv[i]) + 1, &nr, 1000L))
 	    {
 	      sigproc_printf ("WritePipeOverlapped arg %d failed, %E", i);
-	      break;
+	      中断;
 	    }
-	break;
+	中断;
       }
-    case PICOM_CWD:
+    情况 PICOM_CWD:
       {
 	sigproc_printf ("processing PICOM_CWD");
-	unsigned int n = strlen (cygheap->cwd.get (path, 1, 1, NT_MAX_PATH)) + 1;
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	无符号 整数 n = strlen (cygheap->cwd.get (path, 1, 1, NT_MAX_PATH)) + 1;
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof cwd failed, %E");
-	else if (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
+	否则 如果 (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped cwd failed, %E");
-	break;
+	中断;
       }
-    case PICOM_ROOT:
+    情况 PICOM_ROOT:
       {
 	sigproc_printf ("processing PICOM_ROOT");
-	unsigned n;
-	if (cygheap->root.exists ())
+	无符号 n;
+	如果 (cygheap->root.exists ())
 	  n = strlen (strcpy (path, cygheap->root.posix_path ())) + 1;
-	else
+	否则
 	  n = strlen (strcpy (path, "/")) + 1;
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof root failed, %E");
-	else if (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
+	否则 如果 (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped root failed, %E");
-	break;
+	中断;
       }
-    case PICOM_SIGINFO:
+    情况 PICOM_SIGINFO:
       {
 	sigproc_printf ("processing PICOM_SIGINFO");
 	commune_result cr = commune_process_siginfo ();
-	if (!WritePipeOverlapped (tothem, &cr, sizeof cr, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &cr, 大小 cr, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped siginfo failed, %E");
-	break;
+	中断;
       }
-    case PICOM_FDS:
+    情况 PICOM_FDS:
       {
 	sigproc_printf ("processing PICOM_FDS");
-	unsigned int n = 0;
-	int fd;
+	无符号 整数 n = 0;
+	整数 fd;
 	cygheap_fdenum cfd;
-	while ((fd = cfd.next ()) >= 0)
-	  n += sizeof (int);
+	当 ((fd = cfd.next ()) >= 0)
+	  n += 大小 (整数);
 	cfd.rewind ();
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof fds failed, %E");
-	else
-	  while ((fd = cfd.next ()) >= 0)
-	    if (!WritePipeOverlapped (tothem, &fd, sizeof fd, &nr, 1000L))
+	否则
+	  当 ((fd = cfd.next ()) >= 0)
+	    如果 (!WritePipeOverlapped (tothem, &fd, 大小 fd, &nr, 1000L))
 	      {
 		sigproc_printf ("WritePipeOverlapped fd %d failed, %E", fd);
-		break;
+		中断;
 	      }
-	break;
+	中断;
       }
-    case PICOM_PIPE_FHANDLER:
+    情况 PICOM_PIPE_FHANDLER:
       {
 	sigproc_printf ("processing PICOM_PIPE_FHANDLER");
 	int64_t unique_id = si._si_commune._si_pipe_unique_id;
-	unsigned int n = 0;
+	无符号 整数 n = 0;
 	cygheap_fdenum cfd;
-	while (cfd.next () >= 0)
-	  if (cfd->get_unique_id () == unique_id)
+	当 (cfd.next () >= 0)
+	  如果 (cfd->get_unique_id () == unique_id)
 	    {
 	      fhandler_pipe *fh = cfd;
-	      n = sizeof *fh;
-	      if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	      n = 大小 *fh;
+	      如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 		sigproc_printf ("WritePipeOverlapped sizeof hdl failed, %E");
-	      else if (!WritePipeOverlapped (tothem, fh, n, &nr, 1000L))
+	      否则 如果 (!WritePipeOverlapped (tothem, fh, n, &nr, 1000L))
 		sigproc_printf ("WritePipeOverlapped hdl failed, %E");
-	      break;
+	      中断;
 	    }
-	if (!n && !WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!n && !WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof hdl failed, %E");
-	break;
+	中断;
       }
-    case PICOM_FILE_PATHCONV:
+    情况 PICOM_FILE_PATHCONV:
       {
 	sigproc_printf ("processing PICOM_FILE_PATHCONV");
-	int fd = si._si_commune._si_fd;
+	整数 fd = si._si_commune._si_fd;
 	uint32_t flags = si._si_commune._si_flags;
-	unsigned int n = 0;
+	无符号 整数 n = 0;
 	cygheap_fdget cfd (fd);
-	if (cfd >= 0
+	如果 (cfd >= 0
 	    && (!(flags & FFH_LINKAT)
 		|| (cfd->get_flags () & (O_TMPFILE | O_EXCL))
 		    != (O_TMPFILE | O_EXCL)))
 	  {
 	    fhandler_base *fh = cfd;
-	    void *ser_buf = fh->pc.serialize (fh->get_handle (), n);
-	    if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	    空 *ser_buf = fh->pc.serialize (fh->get_handle (), n);
+	    如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	      sigproc_printf ("WritePipeOverlapped sizeof hdl failed, %E");
-	    else if (!WritePipeOverlapped (tothem, ser_buf, n, &nr, 1000L))
+	    否则 如果 (!WritePipeOverlapped (tothem, ser_buf, n, &nr, 1000L))
 	      sigproc_printf ("WritePipeOverlapped hdl failed, %E");
 	    cfree (ser_buf);
 	  }
-	else if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	否则 如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof hdl failed, %E");
-	break;
+	中断;
       }
-    case PICOM_FD:
+    情况 PICOM_FD:
       {
 	sigproc_printf ("processing PICOM_FD");
-	int fd = si._si_commune._si_fd;
-	unsigned int n = 0;
+	整数 fd = si._si_commune._si_fd;
+	无符号 整数 n = 0;
 	cygheap_fdget cfd (fd);
-	if (cfd < 0)
+	如果 (cfd < 0)
 	  n = strlen (strcpy (path, "")) + 1;
-	else
+	否则
 	  n = strlen (cfd->get_proc_fd_name (path)) + 1;
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof fd failed, %E");
-	else if (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
+	否则 如果 (!WritePipeOverlapped (tothem, path, n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped fd failed, %E");
-	break;
+	中断;
       }
-    case PICOM_ENVIRON:
+    情况 PICOM_ENVIRON:
       {
 	sigproc_printf ("processing PICOM_ENVIRON");
-	unsigned n = 0;
-	char **env = environ;
-	if (env)
-	  for (char **e = env; *e; e++)
+	无符号 n = 0;
+	字符 **env = environ;
+	如果 (env)
+	  循环 (字符 **e = env; *e; e++)
 	    n += strlen (*e) + 1;
-	if (!WritePipeOverlapped (tothem, &n, sizeof n, &nr, 1000L))
+	如果 (!WritePipeOverlapped (tothem, &n, 大小 n, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped sizeof argv failed, %E");
-	else if (env)
-	  for (char **e = env; *e; e++)
-	    if (!WritePipeOverlapped (tothem, *e, strlen (*e) + 1, &nr, 1000L))
+	否则 如果 (env)
+	  循环 (字符 **e = env; *e; e++)
+	    如果 (!WritePipeOverlapped (tothem, *e, strlen (*e) + 1, &nr, 1000L))
 	      {
 	        sigproc_printf ("WritePipeOverlapped arg %d failed, %E",
 				e - env);
-	        break;
+	        中断;
 	      }
-	break;
+	中断;
       }
     }
-  if (process_sync)
+  如果 (process_sync)
     {
       DWORD res = WaitForSingleObject (process_sync, 5000);
-      if (res != WAIT_OBJECT_0)
+      如果 (res != WAIT_OBJECT_0)
 	sigproc_printf ("WFSO failed - %u, %E", res);
-      else
+      否则
 	sigproc_printf ("synchronized with pid %d", si.si_pid);
       ForceCloseHandle (process_sync);
     }
   CloseHandle (tothem);
   _my_tls._ctinfo->auto_release ();
-  return 0;
+  返回 0;
 }
 
 commune_result
@@ -824,230 +824,230 @@ _pinfo::commune_request (__uint32_t code, ...)
   HANDLE& fromthem = si._si_commune._si_read_handle;
   HANDLE request_sync = NULL;
 
-  if (!pid)
+  如果 (!pid)
     {
       set_errno (ESRCH);
-      goto err;
+      跳转 err;
     }
-  if (ISSTATE (this, PID_NOTCYGWIN))
+  如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       set_errno (ENOTSUP);
-      goto err;
+      跳转 err;
     }
 
   va_start (args, code);
   si._si_commune._si_code = code;
-  switch (code)
+  开关 (code)
     {
-    case PICOM_PIPE_FHANDLER:
+    情况 PICOM_PIPE_FHANDLER:
       si._si_commune._si_pipe_unique_id = va_arg (args, int64_t);
-      break;
+      中断;
 
-    case PICOM_FD:
-    case PICOM_FILE_PATHCONV:
-      si._si_commune._si_fd = va_arg (args, int);
+    情况 PICOM_FD:
+    情况 PICOM_FILE_PATHCONV:
+      si._si_commune._si_fd = va_arg (args, 整数);
       si._si_commune._si_flags = va_arg (args, uint32_t);
-      break;
+      中断;
 
-    break;
+    中断;
     }
   va_end (args);
 
-  char name_buf[MAX_PATH];
+  字符 name_buf[MAX_PATH];
   request_sync = CreateSemaphore (&sec_none_nih, 0, INT32_MAX,
 				  shared_name (name_buf, "commune", myself->pid));
-  if (!request_sync)
-    goto err;
+  如果 (!request_sync)
+    跳转 err;
   ProtectHandle (request_sync);
 
   si.si_signo = __SIGCOMMUNE;
-  if (sig_send (this, si))
+  如果 (sig_send (这个, si))
     {
       ForceCloseHandle (request_sync);	/* don't signal semaphore since there was apparently no receiving process */
       request_sync = NULL;
-      goto err;
+      跳转 err;
     }
 
   DWORD n;
-  switch (code)
+  开关 (code)
     {
-    case PICOM_CMDLINE:
-    case PICOM_CWD:
-    case PICOM_ENVIRON:
-    case PICOM_ROOT:
-    case PICOM_FDS:
-    case PICOM_FD:
-    case PICOM_PIPE_FHANDLER:
-    case PICOM_FILE_PATHCONV:
-      if (!ReadPipeOverlapped (fromthem, &n, sizeof n, &nr, 1000L)
-	  || nr != sizeof n)
+    情况 PICOM_CMDLINE:
+    情况 PICOM_CWD:
+    情况 PICOM_ENVIRON:
+    情况 PICOM_ROOT:
+    情况 PICOM_FDS:
+    情况 PICOM_FD:
+    情况 PICOM_PIPE_FHANDLER:
+    情况 PICOM_FILE_PATHCONV:
+      如果 (!ReadPipeOverlapped (fromthem, &n, 大小 n, &nr, 1000L)
+	  || nr != 大小 n)
 	{
 	  __seterrno ();
-	  goto err;
+	  跳转 err;
 	}
-      if (!n)
+      如果 (!n)
 	res.s = NULL;
-      else
+      否则
 	{
-	  res.s = (char *) cmalloc_abort (HEAP_COMMUNE, n);
-	  char *p;
-	  for (p = res.s;
+	  res.s = (字符 *) cmalloc_abort (HEAP_COMMUNE, n);
+	  字符 *p;
+	  循环 (p = res.s;
 	       n && ReadPipeOverlapped (fromthem, p, n, &nr, 1000L);
 	       p += nr, n -= nr)
-	    continue;
-	  if (n)
+	    继续;
+	  如果 (n)
 	    {
 	      __seterrno ();
-	      goto err;
+	      跳转 err;
 	    }
 	  res.n = p - res.s;
 	}
-      break;
-    case PICOM_SIGINFO:
-      if (!ReadPipeOverlapped (fromthem, &res, sizeof res, &nr, 1000L)
-	  || nr != sizeof res)
+      中断;
+    情况 PICOM_SIGINFO:
+      如果 (!ReadPipeOverlapped (fromthem, &res, 大小 res, &nr, 1000L)
+	  || nr != 大小 res)
 	{
 	  __seterrno ();
-	  goto err;
+	  跳转 err;
 	}
-      break;
+      中断;
     }
-  goto out;
+  跳转 out;
 
 err:
-  memset (&res, 0, sizeof (res));
+  memset (&res, 0, 大小 (res));
 
 out:
-  if (request_sync)
+  如果 (request_sync)
     {
       LONG res;
       ReleaseSemaphore (request_sync, 1, &res);
       ForceCloseHandle (request_sync);
     }
-  if (hp)
+  如果 (hp)
     CloseHandle (hp);
-  if (fromthem)
+  如果 (fromthem)
     CloseHandle (fromthem);
-  return res;
+  返回 res;
 }
 
 fhandler_pipe *
 _pinfo::pipe_fhandler (int64_t unique_id, size_t &n)
 {
-  if (!pid)
-    return NULL;
-  if (pid == myself->pid)
-    return NULL;
+  如果 (!pid)
+    返回 NULL;
+  如果 (pid == myself->pid)
+    返回 NULL;
   commune_result cr = commune_request (PICOM_PIPE_FHANDLER, unique_id);
   n = cr.n;
-  return (fhandler_pipe *) cr.s;
+  返回 (fhandler_pipe *) cr.s;
 }
 
-void *
-_pinfo::file_pathconv (int fd, uint32_t flags, size_t &n)
+空 *
+_pinfo::file_pathconv (整数 fd, uint32_t flags, size_t &n)
 {
-  if (!pid)
-    return NULL;
-  if (pid == myself->pid)
-    return NULL;
+  如果 (!pid)
+    返回 NULL;
+  如果 (pid == myself->pid)
+    返回 NULL;
   commune_result cr = commune_request (PICOM_FILE_PATHCONV, fd, flags);
   n = cr.n;
-  return (void *) cr.s;
+  返回 (空 *) cr.s;
 }
 
-char *
-_pinfo::fd (int fd, size_t &n)
+字符 *
+_pinfo::fd (整数 fd, size_t &n)
 {
-  char *s;
-  if (!pid)
-    return NULL;
-  if (pid != myself->pid)
+  字符 *s;
+  如果 (!pid)
+    返回 NULL;
+  如果 (pid != myself->pid)
     {
       commune_result cr = commune_request (PICOM_FD, fd);
       s = cr.s;
       n = cr.n;
     }
-  else
+  否则
     {
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
+      如果 (cfd < 0)
 	s = cstrdup ("");
-      else
-	s = cfd->get_proc_fd_name ((char *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH));
+      否则
+	s = cfd->get_proc_fd_name ((字符 *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH));
       n = strlen (s) + 1;
     }
-  return s;
+  返回 s;
 }
 
-char *
+字符 *
 _pinfo::fds (size_t &n)
 {
-  char *s;
-  if (!pid)
-    return NULL;
-  if (pid != myself->pid)
+  字符 *s;
+  如果 (!pid)
+    返回 NULL;
+  如果 (pid != myself->pid)
     {
       commune_result cr = commune_request (PICOM_FDS);
       s = cr.s;
       n = cr.n;
     }
-  else
+  否则
     {
       n = 0;
-      int fd;
-      cygheap_fdenum cfd (true);
-      while ((fd = cfd.next ()) >= 0)
-	n += sizeof (int);
+      整数 fd;
+      cygheap_fdenum cfd (真);
+      当 ((fd = cfd.next ()) >= 0)
+	n += 大小 (整数);
       cfd.rewind ();
-      s = (char *) cmalloc_abort (HEAP_COMMUNE, n);
-      int *p = (int *) s;
-      while ((fd = cfd.next ()) >= 0 && (char *) p - s < (int) n)
+      s = (字符 *) cmalloc_abort (HEAP_COMMUNE, n);
+      整数 *p = (整数 *) s;
+      当 ((fd = cfd.next ()) >= 0 && (字符 *) p - s < (整数) n)
 	*p++ = fd;
     }
-  return s;
+  返回 s;
 }
 
-char *
+字符 *
 _pinfo::root (size_t& n)
 {
-  char *s;
-  if (!pid)
-    return NULL;
-  if (pid != myself->pid && !ISSTATE (this, PID_NOTCYGWIN))
+  字符 *s;
+  如果 (!pid)
+    返回 NULL;
+  如果 (pid != myself->pid && !ISSTATE (这个, PID_NOTCYGWIN))
     {
       commune_result cr = commune_request (PICOM_ROOT);
       s = cr.s;
       n = cr.n;
     }
-  else
+  否则
     {
-      if (cygheap->root.exists ())
+      如果 (cygheap->root.exists ())
 	s = cstrdup (cygheap->root.posix_path ());
-      else
+      否则
 	s = cstrdup ("/");
       n = strlen (s) + 1;
     }
-  return s;
+  返回 s;
 }
 
-int
+整数
 _pinfo::siginfo (sigset_t &pnd, sigset_t &blk, sigset_t &ign)
 {
   commune_result cr;
 
-  if (!pid)
-    return -1;
-  if (pid != myself->pid && !ISSTATE (this, PID_NOTCYGWIN))
+  如果 (!pid)
+    返回 -1;
+  如果 (pid != myself->pid && !ISSTATE (这个, PID_NOTCYGWIN))
     cr = commune_request (PICOM_SIGINFO);
-  else
+  否则
     cr = commune_process_siginfo ();
   pnd = cr.pnd;
   blk = cr.blk;
   ign = cr.ign;
-  return -1;
+  返回 -1;
 }
 
-static HANDLE
+静态 HANDLE
 open_commune_proc_parms (DWORD pid, PRTL_USER_PROCESS_PARAMETERS prupp)
 {
   HANDLE proc;
@@ -1057,145 +1057,145 @@ open_commune_proc_parms (DWORD pid, PRTL_USER_PROCESS_PARAMETERS prupp)
 
   proc = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ,
 		      FALSE, pid);
-  if (!proc)
-    return NULL;
+  如果 (!proc)
+    返回 NULL;
   status = NtQueryInformationProcess (proc, ProcessBasicInformation,
-				      &pbi, sizeof pbi, NULL);
-  if (NT_SUCCESS (status)
-      && ReadProcessMemory (proc, pbi.PebBaseAddress, &lpeb, sizeof lpeb, NULL)
-      && ReadProcessMemory (proc, lpeb.ProcessParameters, prupp, sizeof *prupp,
+				      &pbi, 大小 pbi, NULL);
+  如果 (NT_SUCCESS (status)
+      && ReadProcessMemory (proc, pbi.PebBaseAddress, &lpeb, 大小 lpeb, NULL)
+      && ReadProcessMemory (proc, lpeb.ProcessParameters, prupp, 大小 *prupp,
 			    NULL))
-	return proc;
+	返回 proc;
   NtClose (proc);
-  return NULL;
+  返回 NULL;
 }
 
-char *
+字符 *
 _pinfo::cwd (size_t& n)
 {
-  char *s = NULL;
-  if (!pid)
-    return NULL;
-  if (ISSTATE (this, PID_NOTCYGWIN))
+  字符 *s = NULL;
+  如果 (!pid)
+    返回 NULL;
+  如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
       HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
 
       n = 0;
-      if (!proc)
-	return NULL;
+      如果 (!proc)
+	返回 NULL;
 
       tmp_pathbuf tp;
       PWCHAR cwd = tp.w_get ();
 
-      if (ReadProcessMemory (proc, rupp.CurrentDirectoryName.Buffer,
+      如果 (ReadProcessMemory (proc, rupp.CurrentDirectoryName.Buffer,
 			     cwd, rupp.CurrentDirectoryName.Length,
 			     NULL))
 	{
 	  /* Drop trailing backslash, add trailing \0 in passing. */
-	  cwd[rupp.CurrentDirectoryName.Length / sizeof (WCHAR) - 1]
+	  cwd[rupp.CurrentDirectoryName.Length / 大小 (WCHAR) - 1]
 	  = L'\0';
-	  s = (char *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH);
+	  s = (字符 *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH);
 	  mount_table->conv_to_posix_path (cwd, s, 0);
 	  n = strlen (s) + 1;
 	}
       NtClose (proc);
     }
-  else if (pid != myself->pid)
+  否则 如果 (pid != myself->pid)
     {
       commune_result cr = commune_request (PICOM_CWD);
       s = cr.s;
       n = cr.n;
     }
-  else
+  否则
     {
-      s = (char *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH);
+      s = (字符 *) cmalloc_abort (HEAP_COMMUNE, NT_MAX_PATH);
       cygheap->cwd.get (s, 1, 1, NT_MAX_PATH);
       n = strlen (s) + 1;
     }
-  return s;
+  返回 s;
 }
 
-char *
+字符 *
 _pinfo::cmdline (size_t& n)
 {
-  char *s = NULL;
-  if (!pid)
-    return NULL;
-  if (ISSTATE (this, PID_NOTCYGWIN))
+  字符 *s = NULL;
+  如果 (!pid)
+    返回 NULL;
+  如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
       HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
 
       n = 0;
-      if (!proc)
-	return NULL;
+      如果 (!proc)
+	返回 NULL;
 
       tmp_pathbuf tp;
       PWCHAR cmdline = tp.w_get ();
 
-      if (ReadProcessMemory (proc, rupp.CommandLine.Buffer, cmdline,
+      如果 (ReadProcessMemory (proc, rupp.CommandLine.Buffer, cmdline,
 			     rupp.CommandLine.Length, NULL))
 	{
 	  /* Add trailing \0. */
-	  cmdline[rupp.CommandLine.Length / sizeof (WCHAR)]
+	  cmdline[rupp.CommandLine.Length / 大小 (WCHAR)]
 	  = L'\0';
 	  n = sys_wcstombs_alloc (&s, HEAP_COMMUNE, cmdline,
 				  rupp.CommandLine.Length
-				  / sizeof (WCHAR));
+				  / 大小 (WCHAR));
 	  /* Quotes & Spaces post-processing. */
-	  bool in_quote = false;
-	  for (char *c = s; *c; ++c)
-	    if (*c == '"')
+	  布尔类型 in_quote = 假;
+	  循环 (字符 *c = s; *c; ++c)
+	    如果 (*c == '"')
 	      in_quote = !in_quote;
-	    else if (*c == ' ' && !in_quote)
+	    否则 如果 (*c == ' ' && !in_quote)
 	     *c = '\0';
 	}
       NtClose (proc);
     }
-  else if (pid != myself->pid)
+  否则 如果 (pid != myself->pid)
     {
       commune_result cr = commune_request (PICOM_CMDLINE);
       s = cr.s;
       n = cr.n;
     }
-  else
+  否则
     {
       n = 0;
-      int argc = __argv0_orig ? 1 : __argc_safe;
+      整数 argc = __argv0_orig ? 1 : __argc_safe;
 
-      for (int i = 0; i < argc; ++i)
+      循环 (整数 i = 0; i < argc; ++i)
 	n += strlen (__argv[i]) + 1;
-      char *p;
-      p = s = (char *) cmalloc_abort (HEAP_COMMUNE, n);
-      for (int i = 0; i < argc; ++i)
+      字符 *p;
+      p = s = (字符 *) cmalloc_abort (HEAP_COMMUNE, n);
+      循环 (整数 i = 0; i < argc; ++i)
 	p = stpcpy (p, __argv[i]) + 1;
     }
-  return s;
+  返回 s;
 }
 
 
-char *
+字符 *
 _pinfo::environ (size_t& n)
 {
-  char **env = NULL;
-  if (!pid)
-    return NULL;
-  if (ISSTATE (this, PID_NOTCYGWIN))
+  字符 **env = NULL;
+  如果 (!pid)
+    返回 NULL;
+  如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
       HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
 
-      if (!proc)
-        return NULL;
+      如果 (!proc)
+        返回 NULL;
 
       MEMORY_BASIC_INFORMATION mbi;
       SIZE_T envsize;
       PWCHAR envblock;
-      if (!VirtualQueryEx (proc, rupp.Environment, &mbi, sizeof(mbi)))
+      如果 (!VirtualQueryEx (proc, rupp.Environment, &mbi, 大小(mbi)))
         {
           NtClose (proc);
-          return NULL;
+          返回 NULL;
         }
 
       SIZE_T read;
@@ -1203,32 +1203,32 @@ _pinfo::environ (size_t& n)
                 - ((ptrdiff_t) rupp.Environment - (ptrdiff_t) mbi.BaseAddress);
       envblock = (PWCHAR) cmalloc_abort (HEAP_COMMUNE, envsize);
 
-      if (ReadProcessMemory (proc, rupp.Environment, envblock, envsize, &read))
-        env = win32env_to_cygenv (envblock, false);
+      如果 (ReadProcessMemory (proc, rupp.Environment, envblock, envsize, &read))
+        env = win32env_to_cygenv (envblock, 假);
 
       NtClose (proc);
     }
-  else if (pid != myself->pid)
+  否则 如果 (pid != myself->pid)
     {
       commune_result cr = commune_request (PICOM_ENVIRON);
       n = cr.n;
-      return cr.s;
+      返回 cr.s;
     }
-  else
+  否则
     env = ::environ;
 
-  if (env == NULL)
-    return NULL;
+  如果 (env == NULL)
+    返回 NULL;
 
   n = 0;
-  for (char **e = env; *e; e++)
+  循环 (字符 **e = env; *e; e++)
     n += strlen (*e) + 1;
 
-  char *p, *s;
-  p = s = (char *) cmalloc_abort (HEAP_COMMUNE, n);
-  for (char **e = env; *e; e++)
+  字符 *p, *s;
+  p = s = (字符 *) cmalloc_abort (HEAP_COMMUNE, n);
+  循环 (字符 **e = env; *e; e++)
     p = stpcpy (p, *e) + 1;
-  return s;
+  返回 s;
 }
 
 /* This is the workhorse which waits for the write end of the pipe
@@ -1236,11 +1236,11 @@ _pinfo::environ (size_t& n)
    is received on the pipe, it is assumed that the cygwin pid has exited.
    Otherwise, various "signals" can be sent to the parent to inform the
    parent to perform a certain action. */
-static DWORD
-proc_waiter (void *arg)
+静态 DWORD
+proc_waiter (空 *arg)
 {
   pinfo vchild = *(pinfo *) arg;
-  ((pinfo *) arg)->waiter_ready = true;
+  ((pinfo *) arg)->waiter_ready = 真;
 
   siginfo_t si = {0};
   si.si_signo = SIGCHLD;
@@ -1251,60 +1251,60 @@ proc_waiter (void *arg)
   si.si_stime = pchildren[rc].rusage_self.ru_stime;
 #endif
   pid_t pid = vchild->pid;
-  bool its_me = vchild == myself;
+  布尔类型 its_me = vchild == myself;
 
-  for (;;)
+  循环 (;;)
     {
       DWORD nb;
-      char buf = '\0';
+      字符 buf = '\0';
 
-      if (!ReadFile (vchild.rd_proc_pipe, &buf, 1, &nb, NULL)
+      如果 (!ReadFile (vchild.rd_proc_pipe, &buf, 1, &nb, NULL)
 	  && GetLastError () != ERROR_BROKEN_PIPE)
 	{
 	  system_printf ("error on read of child wait pipe %p, %E", vchild.rd_proc_pipe);
-	  break;
+	  中断;
 	}
 
-      if (!its_me && have_execed_cygwin)
-	break;
+      如果 (!its_me && have_execed_cygwin)
+	中断;
 
       si.si_uid = vchild->uid;
 
-      switch (buf)
+      开关 (buf)
 	{
-	case __ALERT_ALIVE:
-	  continue;
-	case 0:
+	情况 __ALERT_ALIVE:
+	  继续;
+	情况 0:
 	  /* Child exited.  Do some cleanup and signal myself.  */
 	  vchild.maybe_set_exit_code_from_windows ();
-	  if (WIFEXITED (vchild->exitcode))
+	  如果 (WIFEXITED (vchild->exitcode))
 	    si.si_code = CLD_EXITED;
-	  else if (WCOREDUMP (vchild->exitcode))
+	  否则 如果 (WCOREDUMP (vchild->exitcode))
 	    si.si_code = CLD_DUMPED;
-	  else
+	  否则
 	    si.si_code = CLD_KILLED;
 	  si.si_status = vchild->exitcode;
 	  vchild->process_state = PID_EXITED;
 	  /* This should always be last.  Do not use vchild-> beyond this point */
-	  break;
-	case SIGTTIN:
-	case SIGTTOU:
-	case SIGTSTP:
-	case SIGSTOP:
-	  if (ISSTATE (myself, PID_NOCLDSTOP))	// FIXME: No need for this flag to be in _pinfo any longer
-	    continue;
+	  中断;
+	情况 SIGTTIN:
+	情况 SIGTTOU:
+	情况 SIGTSTP:
+	情况 SIGSTOP:
+	  如果 (ISSTATE (myself, PID_NOCLDSTOP))	// FIXME: No need for this flag to be in _pinfo any longer
+	    继续;
 	  /* Child stopped.  Signal myself.  */
 	  si.si_code = CLD_STOPPED;
-	  break;
-	case SIGCONT:
-	  continue;
-	default:
+	  中断;
+	情况 SIGCONT:
+	  继续;
+	默认:
 	  system_printf ("unknown value %d on proc pipe", buf);
-	  continue;
+	  继续;
 	}
 
-      if (its_me && ch_spawn.signal_myself_exited ())
-	break;
+      如果 (its_me && ch_spawn.signal_myself_exited ())
+	中断;
 
       /* Send a SIGCHLD to myself.   We do this here, rather than in proc_subproc
 	 to avoid the proc_subproc lock since the signal thread will eventually
@@ -1313,43 +1313,43 @@ proc_waiter (void *arg)
 
       /* If we're just stopped or got a continue signal, keep looping.
 	 Otherwise, return this thread to the pool. */
-      if (buf != '\0')
+      如果 (buf != '\0')
 	sigproc_printf ("looping");
-      else
-	break;
+      否则
+	中断;
     }
 
   sigproc_printf ("exiting wait thread for pid %d", pid);
   vchild.wait_thread = NULL;
   _my_tls._ctinfo->auto_release ();	/* automatically return the cygthread to the cygthread pool */
-  return 0;
+  返回 0;
 }
 
 /* function to set up the process pipe and kick off proc_waiter */
-bool
+布尔类型
 pinfo::wait ()
 {
   preserve ();		/* Preserve the shared memory associated with the pinfo */
 
-  waiter_ready = false;
+  waiter_ready = 假;
   /* Fire up a new thread to track the subprocess */
-  cygthread *h = new cygthread (proc_waiter, this, "waitproc");
-  if (!h)
-    sigproc_printf ("tracking thread creation failed for pid %d", (*this)->pid);
-  else
+  cygthread *h = 新建 cygthread (proc_waiter, 这个, "waitproc");
+  如果 (!h)
+    sigproc_printf ("tracking thread creation failed for pid %d", (*这个)->pid);
+  否则
     {
       wait_thread = h;
       sigproc_printf ("created tracking thread for pid %d, winpid %y, rd_proc_pipe %p",
-		      (*this)->pid, (*this)->dwProcessId, rd_proc_pipe);
+		      (*这个)->pid, (*这个)->dwProcessId, rd_proc_pipe);
     }
 
-  return true;
+  返回 真;
 }
 
 /* function to send a "signal" to the parent when something interesting happens
    in the child. */
-bool
-_pinfo::alert_parent (char sig)
+布尔类型
+_pinfo::alert_parent (字符 sig)
 {
   DWORD nb = 0;
 
@@ -1358,13 +1358,13 @@ _pinfo::alert_parent (char sig)
 
      FIXME: Is there a race here if we run this while another thread is attempting
      to exec()? */
-  if (my_wr_proc_pipe)
+  如果 (my_wr_proc_pipe)
     {
-      if (WriteFile (my_wr_proc_pipe, &sig, 1, &nb, NULL))
+      如果 (WriteFile (my_wr_proc_pipe, &sig, 1, &nb, NULL))
 	/* all is well */;
-      else if (GetLastError () != ERROR_BROKEN_PIPE)
+      否则 如果 (GetLastError () != ERROR_BROKEN_PIPE)
 	debug_printf ("sending %d notification to parent failed, %E", sig);
-      else
+      否则
 	{
 	  ppid = 1;
 	  HANDLE closeit = my_wr_proc_pipe;
@@ -1372,23 +1372,23 @@ _pinfo::alert_parent (char sig)
 	  ForceCloseHandle1 (closeit, wr_proc_pipe);
 	}
     }
-  return (bool) nb;
+  返回 (布尔类型) nb;
 }
 
-void
+空
 pinfo::release ()
 {
   _pinfo_release ();
-  if (winpid_hdl)
+  如果 (winpid_hdl)
     NtClose (winpid_hdl);
   HANDLE close_h;
-  if (rd_proc_pipe)
+  如果 (rd_proc_pipe)
     {
       close_h = rd_proc_pipe;
       rd_proc_pipe = NULL;
       ForceCloseHandle1 (close_h, rd_proc_pipe);
     }
-  if (hProcess)
+  如果 (hProcess)
     {
       close_h = hProcess;
       hProcess = NULL;
@@ -1423,108 +1423,108 @@ a cygwin pid.</para>
 
    DOCTOOL-END */
 
-extern "C" pid_t
-rywin_winpid_to_pid (int winpid)
+外部 "C" pid_t
+rywin_winpid_to_pid (整数 winpid)
 {
   pinfo p (cygwin_pid (winpid));
-  if (p)
-    return p->pid;
+  如果 (p)
+    返回 p->pid;
 
   set_errno (ESRCH);
-  return (pid_t) -1;
+  返回 (pid_t) -1;
 }
 
 
 #define slop_pidlist 200
 #define size_pidlist(i) (sizeof (pidlist[0]) * ((i) + 1))
 #define size_pinfolist(i) (sizeof (pinfolist[0]) * ((i) + 1))
-class _onreturn
+类 _onreturn
 {
   HANDLE h;
-public:
+公开:
   ~_onreturn ()
   {
-    if (h)
+    如果 (h)
       {
 	CloseHandle (h);
       }
   }
-  void no_close_handle (pinfo& p)
+  空 no_close_handle (pinfo& p)
   {
     p.hProcess = h;
     h = NULL;
   }
   _onreturn (): h (NULL) {}
-  void operator = (HANDLE h0) {h = h0;}
-  operator HANDLE () const {return h;}
+  空 运算符 = (HANDLE h0) {h = h0;}
+  运算符 HANDLE () 常量 {返回 h;}
 };
 
-inline void
-winpids::add (DWORD& nelem, bool winpid, DWORD pid)
+内联 空
+winpids::add (DWORD& nelem, 布尔类型 winpid, DWORD pid)
 {
   pid_t cygpid = cygwin_pid (pid);
 
-  if (nelem >= npidlist)
+  如果 (nelem >= npidlist)
     {
       npidlist += slop_pidlist;
       pidlist = (DWORD *) realloc (pidlist, size_pidlist (npidlist + 1));
-      pinfolist = (pinfo *) realloc ((void *) pinfolist, size_pinfolist (npidlist + 1));
+      pinfolist = (pinfo *) realloc ((空 *) pinfolist, size_pinfolist (npidlist + 1));
     }
 
   _onreturn onreturn;
   pinfo& p = pinfolist[nelem];
-  memset ((void *) &p, 0, sizeof (p));
+  memset ((空 *) &p, 0, 大小 (p));
 
-  bool perform_copy;
-  if (cygpid == myself->pid)
+  布尔类型 perform_copy;
+  如果 (cygpid == myself->pid)
     {
       p = myself;
-      perform_copy = false;
+      perform_copy = 假;
     }
-  else
+  否则
     {
       /* Open a process to prevent a subsequent exit from invalidating the
 	 shared memory region. */
-      onreturn = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+      onreturn = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, 假, pid);
 
       /* If we couldn't open the process then we don't have rights to it
 	 and should make a copy of the shared memory area when it exists
 	 (it may not).  */
-      perform_copy = onreturn ? make_copy : true;
+      perform_copy = onreturn ? make_copy : 真;
 
       p.init (cygpid, PID_PROCINFO | pinfo_access, NULL);
     }
   /* Did we catch the process during exec?  Try to fix. */
-  if (p && p->dwProcessId != pid)
+  如果 (p && p->dwProcessId != pid)
     pid = p->dwProcessId;
 
   /* If we're just looking for winpids then don't do any special cygwin "stuff* */
-  if (winpid)
+  如果 (winpid)
     {
-      perform_copy = true;
-      goto out;
+      perform_copy = 真;
+      跳转 out;
     }
 
   /* !p means that we couldn't find shared memory for this pid.  Probably means
      that it isn't a cygwin process. */
-  if (!p)
+  如果 (!p)
     {
-      if (!pinfo_access || !cygpid)
-	return;
+      如果 (!pinfo_access || !cygpid)
+	返回;
       p.init (cygpid, PID_PROCINFO, NULL);
-      if (!p)
-	return;
+      如果 (!p)
+	返回;
     }
 
 out:
   /* Scan list of previously recorded pids to make sure that this pid hasn't
      shown up before.  This can happen when a process execs. */
-  for (unsigned i = 0; i < nelem; i++)
-    if (pidlist[i] == pid)
+  循环 (无符号 i = 0; i < nelem; i++)
+    如果 (pidlist[i] == pid)
       {
-	if (p && (_pinfo *) p != (_pinfo *) myself)
+	如果 (p && (_pinfo *) p != (_pinfo *) myself)
 	  p.release ();
-	return;
+	返回;
       }
   /* If p is "false" then, eventually any opened process handle will be closed
      and the function will exit without adding anything to the pid list.
@@ -1543,139 +1543,139 @@ out:
      If malloc succeeds, copy the procinfo we just grabbed into the new region,
      release the shared memory and allow the handle to be closed when this
      function returns. */
-  if (p)
+  如果 (p)
     {
-      if (p == (_pinfo *) myself)
+      如果 (p == (_pinfo *) myself)
 	/* handle specially.  Close the handle but (eventually) don't
 	   deallocate procinfo in release call */;
-      else if (!perform_copy)
+      否则 如果 (!perform_copy)
 	onreturn.no_close_handle (p);	/* Don't close the handle until release */
-      else
+      否则
 	{
-	  _pinfo *pnew = (_pinfo *) malloc (sizeof (*p.procinfo));
-	  if (!pnew)
+	  _pinfo *pnew = (_pinfo *) malloc (大小 (*p.procinfo));
+	  如果 (!pnew)
 	    onreturn.no_close_handle (p);
-	  else
+	  否则
 	    {
 	      *pnew = *p.procinfo;
 	      p.release ();
 	      p.procinfo = pnew;
-	      p.destroy = false;
-	      if (winpid)
+	      p.destroy = 假;
+	      如果 (winpid)
 		p->dwProcessId = pid;
 	    }
 	}
     }
   /* Add pid to the list and bump the number of elements.  */
-  if (p || winpid)
+  如果 (p || winpid)
     pidlist[nelem++] = pid;
 }
 
 DWORD
-winpids::enum_processes (bool winpid)
+winpids::enum_processes (布尔类型 winpid)
 {
   DWORD nelem = 0;
 
-  if (!winpid)
+  如果 (!winpid)
     {
       tmp_pathbuf tp;
       NTSTATUS status;
       HANDLE dir = get_shared_parent_dir ();
       BOOLEAN restart = TRUE;
-      bool last_run = false;
+      布尔类型 last_run = 假;
       ULONG context = 0;
       PDIRECTORY_BASIC_INFORMATION dbi_buf = (PDIRECTORY_BASIC_INFORMATION)
 					     tp.w_get ();
-      while (!last_run)
+      当 (!last_run)
 	{
 	  status = NtQueryDirectoryObject (dir, dbi_buf, 65536, FALSE, restart,
 					   &context, NULL);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      debug_printf ("NtQueryDirectoryObject, status %y", status);
-	      break;
+	      中断;
 	    }
-	  if (status != STATUS_MORE_ENTRIES)
-	    last_run = true;
+	  如果 (status != STATUS_MORE_ENTRIES)
+	    last_run = 真;
 	  restart = FALSE;
-	  for (PDIRECTORY_BASIC_INFORMATION dbi = dbi_buf;
+	  循环 (PDIRECTORY_BASIC_INFORMATION dbi = dbi_buf;
 	       dbi->ObjectName.Length > 0;
 	       dbi++)
 	    {
-	      if (wcsncmp (dbi->ObjectName.Buffer, L"winpid.", 7) == 0)
+	      如果 (wcsncmp (dbi->ObjectName.Buffer, L"winpid.", 7) == 0)
 		{
 		  DWORD pid = wcstoul (dbi->ObjectName.Buffer + 7, NULL, 10);
-		  add (nelem, false, pid);
+		  add (nelem, 假, pid);
 		}
 	    }
 	}
     }
-  else
+  否则
     {
-      static DWORD szprocs;
-      static PSYSTEM_PROCESS_INFORMATION procs;
+      静态 DWORD szprocs;
+      静态 PSYSTEM_PROCESS_INFORMATION procs;
 
-      while (1)
+      当 (1)
 	{
 	  PSYSTEM_PROCESS_INFORMATION new_p = (PSYSTEM_PROCESS_INFORMATION)
-	    realloc (procs, szprocs += 200 * sizeof (*procs));
-	  if (!new_p)
+	    realloc (procs, szprocs += 200 * 大小 (*procs));
+	  如果 (!new_p)
 	    {
 	      system_printf ("out of memory reading system process "
 			     "information");
-	      return 0;
+	      返回 0;
 	    }
 	  procs = new_p;
 	  NTSTATUS status = NtQuerySystemInformation (SystemProcessInformation,
 						      procs, szprocs, NULL);
-	  if (NT_SUCCESS (status))
-	    break;
+	  如果 (NT_SUCCESS (status))
+	    中断;
 
-	  if (status != STATUS_INFO_LENGTH_MISMATCH)
+	  如果 (status != STATUS_INFO_LENGTH_MISMATCH)
 	    {
 	      system_printf ("error %y reading system process information",
 			     status);
-	      return 0;
+	      返回 0;
 	    }
 	}
 
       PSYSTEM_PROCESS_INFORMATION px = procs;
-      while (1)
+      当 (1)
 	{
-	  if (px->UniqueProcessId)
-	    add (nelem, true, (DWORD) (uintptr_t) px->UniqueProcessId);
-	  if (!px->NextEntryOffset)
-	    break;
-          px = (PSYSTEM_PROCESS_INFORMATION) ((char *) px + px->NextEntryOffset);
+	  如果 (px->UniqueProcessId)
+	    add (nelem, 真, (DWORD) (uintptr_t) px->UniqueProcessId);
+	  如果 (!px->NextEntryOffset)
+	    中断;
+          px = (PSYSTEM_PROCESS_INFORMATION) ((字符 *) px + px->NextEntryOffset);
 	}
     }
-  return nelem;
+  返回 nelem;
 }
 
-void
-winpids::set (bool winpid)
+空
+winpids::set (布尔类型 winpid)
 {
   npids = enum_processes (winpid);
-  if (pidlist)
+  如果 (pidlist)
     pidlist[npids] = 0;
 }
 
 DWORD
-winpids::enum_init (bool winpid)
+winpids::enum_init (布尔类型 winpid)
 {
-  return enum_processes (winpid);
+  返回 enum_processes (winpid);
 }
 
-void
+空
 winpids::release ()
 {
   _pinfo *p;
-  for (unsigned i = 0; i < npids; i++)
-    if (pinfolist[i] == (_pinfo *) myself)
-      continue;
-    else if (pinfolist[i].hProcess)
+  循环 (无符号 i = 0; i < npids; i++)
+    如果 (pinfolist[i] == (_pinfo *) myself)
+      继续;
+    否则 如果 (pinfolist[i].hProcess)
       pinfolist[i].release ();
-    else if ((p = pinfolist[i]))
+    否则 如果 ((p = pinfolist[i]))
       {
 	pinfolist[i].procinfo = NULL;
 	free (p);
@@ -1684,7 +1684,7 @@ winpids::release ()
 
 winpids::~winpids ()
 {
-  if (npidlist)
+  如果 (npidlist)
     {
       release ();
       free (pidlist);

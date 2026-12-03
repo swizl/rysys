@@ -31,57 +31,57 @@ details. */
 
    ATTENTION: Requesting memory from an instance of tmp_pathbuf breaks
    when another instance on a newer stack frame has provided memory. */
-class tmp_pathbuf_allocator
-  : public allocator_interface
+类 tmp_pathbuf_allocator
+  : 公开 allocator_interface
 {
   tmp_pathbuf & tp_;
-  union
+  联合体
     {
       PWCHAR wideptr;
-      void * voidptr;
-      char * byteptr;
+      空 * voidptr;
+      字符 * byteptr;
     }    freemem_;
   size_t freesize_;
 
   /* allocator_interface */
-  virtual void * alloc (size_t need)
+  虚函数 空 * alloc (size_t need)
   {
-    if (need == 0)
+    如果 (need == 0)
       need = 1; /* GNU-ish */
-    size_t chunksize = NT_MAX_PATH * sizeof (WCHAR);
-    if (need > chunksize)
+    size_t chunksize = NT_MAX_PATH * 大小 (WCHAR);
+    如果 (need > chunksize)
       api_fatal ("temporary buffer too small for %d bytes", need);
-    if (need > freesize_)
+    如果 (need > freesize_)
       {
 	/* skip remaining, use next chunk */
 	freemem_.wideptr = tp_.w_get ();
 	freesize_ = chunksize;
       }
 
-    void * ret = freemem_.voidptr;
+    空 * ret = freemem_.voidptr;
 
     /* adjust remaining, aligned at 8 byte boundary */
     need = need + 7 - (need - 1) % 8;
     freemem_.byteptr += need;
-    if (need > freesize_)
+    如果 (need > freesize_)
       freesize_ = 0;
-    else
+    否则
       freesize_ -= need;
 
-    return ret;
+    返回 ret;
   }
 
   /* allocator_interface */
-  virtual void free (void *)
+  虚函数 空 free (空 *)
   {
     /* no-op: released by tmp_pathbuf at end of scope */
   }
 
   tmp_pathbuf_allocator ();
-  tmp_pathbuf_allocator (tmp_pathbuf_allocator const &);
-  tmp_pathbuf_allocator & operator = (tmp_pathbuf_allocator const &);
+  tmp_pathbuf_allocator (tmp_pathbuf_allocator 常量 &);
+  tmp_pathbuf_allocator & 运算符 = (tmp_pathbuf_allocator 常量 &);
 
-public:
+公开:
   /* use tmp_pathbuf of current stack frame */
   tmp_pathbuf_allocator (tmp_pathbuf & tp)
     : allocator_interface ()
@@ -91,8 +91,8 @@ public:
   {}
 };
 
-static void
-set_dl_error (const char *str)
+静态 空
+set_dl_error (常量 字符 *str)
 {
   strcpy (_my_tls.locals.dl_buffer, strerror (get_errno ()));
   _my_tls.locals.dl_error = 1;
@@ -100,43 +100,43 @@ set_dl_error (const char *str)
 
 /* Identify basename and baselen within name,
    return true if there is a dir in name. */
-static bool
-spot_basename (const char * &basename, int &baselen, const char * name)
+静态 布尔类型
+spot_basename (常量 字符 * &basename, 整数 &baselen, 常量 字符 * name)
 {
   basename = strrchr (name, '/');
   basename = basename ? basename + 1 : name;
   baselen = name + strlen (name) - basename;
-  return basename > name;
+  返回 basename > name;
 }
 
 /* Setup basenames using basename and baselen,
    return true if basenames do have some suffix. */
-static void
+静态 空
 collect_basenames (pathfinder::basenamelist & basenames,
-		   const char * basename, int baselen)
+		   常量 字符 * basename, 整数 baselen)
 {
   /* like strrchr (basename, '.'), but limited to baselen */
-  const char *suffix = basename + baselen;
-  while (--suffix >= basename)
-    if (*suffix == '.')
-      break;
+  常量 字符 *suffix = basename + baselen;
+  当 (--suffix >= basename)
+    如果 (*suffix == '.')
+      中断;
 
-  int suffixlen;
-  if (suffix >= basename)
+  整数 suffixlen;
+  如果 (suffix >= basename)
     suffixlen = basename + baselen - suffix;
-  else
+  否则
     {
       suffixlen = 0;
       suffix = NULL;
     }
 
-  char const * ext = "";
+  字符 常量 * ext = "";
   /* Without some suffix, reserve space for a trailing dot to override
      GetModuleHandleExA's automatic adding of the ".dll" suffix. */
-  int extlen = suffix ? 0 : 1;
+  整数 extlen = suffix ? 0 : 1;
 
   /* If we have the ".so" suffix, ... */
-  if (suffixlen == 3 && !strncmp (suffix, ".so", 3))
+  如果 (suffixlen == 3 && !strncmp (suffix, ".so", 3))
     {
       /* ... keep the basename with original suffix, before ... */
       basenames.appendv (basename, baselen, NULL);
@@ -146,7 +146,7 @@ collect_basenames (pathfinder::basenamelist & basenames,
       extlen = 4;
     }
   /* If the basename starts with "lib", ... */
-  if (!strncmp (basename, "lib", 3))
+  如果 (!strncmp (basename, "lib", 3))
     {
 #ifdef __日月系统__
       /* ... replace "lib" with "msys-", before ... */
@@ -162,42 +162,42 @@ collect_basenames (pathfinder::basenamelist & basenames,
 
 /* Identify dir of current executable into exedirbuf using wpathbuf buffer.
    Return length of exedirbuf on success, or zero on error. */
-static int
-get_exedir (char * exedirbuf, wchar_t * wpathbuf)
+静态 整数
+get_exedir (字符 * exedirbuf, 宽字符 * wpathbuf)
 {
   /* Unless we have a special cygwin loader, there is no such thing like
      DT_RUNPATH on Windows we can use to search for dlls, except for the
      directory of the main executable. */
   *exedirbuf = '\0';
 
-  wchar_t * wlastsep = wcpcpy (wpathbuf, global_progname);
+  宽字符 * wlastsep = wcpcpy (wpathbuf, global_progname);
   /* like wcsrchr(L'\\'), but we know the wcslen already */
-  while (--wlastsep > wpathbuf)
-    if (*wlastsep == L'\\')
-      break;
-  if (wlastsep <= wpathbuf)
-    return 0;
+  当 (--wlastsep > wpathbuf)
+    如果 (*wlastsep == L'\\')
+      中断;
+  如果 (wlastsep <= wpathbuf)
+    返回 0;
   *wlastsep = L'\0';
 
-  if (mount_table->conv_to_posix_path (wpathbuf, exedirbuf, 0))
-    return 0;
+  如果 (mount_table->conv_to_posix_path (wpathbuf, exedirbuf, 0))
+    返回 0;
 
-  return strlen (exedirbuf);
+  返回 strlen (exedirbuf);
 }
 
-extern "C" void *
-dlopen (const char *name, int flags)
+外部 "C" 空 *
+dlopen (常量 字符 *name, 整数 flags)
 {
-  void *ret = NULL;
+  空 *ret = NULL;
 
-  do
+  做
     {
-      if (name == NULL || *name == '\0')
+      如果 (name == NULL || *name == '\0')
 	{
-	  ret = (void *) GetModuleHandle (NULL); /* handle for the current module */
-	  if (!ret)
+	  ret = (空 *) GetModuleHandle (NULL); /* handle for the current module */
+	  如果 (!ret)
 	    __seterrno ();
-	  break;
+	  中断;
 	}
 
       DWORD nodelete = (flags & RTLD_NODELETE) ? GET_MODULE_HANDLE_EX_FLAG_PIN
@@ -207,29 +207,29 @@ dlopen (const char *name, int flags)
       tmp_pathbuf_allocator allocator (tp);
       pathfinder::basenamelist basenames (allocator);
 
-      const char *basename;
-      int baselen;
-      bool have_dir = spot_basename (basename, baselen, name);
+      常量 字符 *basename;
+      整数 baselen;
+      布尔类型 have_dir = spot_basename (basename, baselen, name);
       collect_basenames (basenames, basename, baselen);
 
       /* handle for the named library */
       path_conv real_filename;
-      wchar_t *wpath = tp.w_get ();
-      char *cpath = tp.c_get ();
+      宽字符 *wpath = tp.w_get ();
+      字符 *cpath = tp.c_get ();
 
       pathfinder finder (allocator, basenames); /* eats basenames */
 
-      if (have_dir)
+      如果 (have_dir)
 	{
-	  int dirlen = basename - 1 - name;
+	  整数 dirlen = basename - 1 - name;
 
 	  /* if the specified dir is x/lib, and the current executable
 	     dir is x/bin, do the /lib -> /bin mapping, which is the
 	     same actually as adding the executable dir */
-	  if (dirlen >= 4 && !strncmp (name + dirlen - 4, "/lib", 4))
+	  如果 (dirlen >= 4 && !strncmp (name + dirlen - 4, "/lib", 4))
 	    {
-	      int exedirlen = get_exedir (cpath, wpath);
-	      if (exedirlen == dirlen &&
+	      整数 exedirlen = get_exedir (cpath, wpath);
+	      如果 (exedirlen == dirlen &&
 		  !strncmp (cpath, name, dirlen - 4) &&
 		  !strcmp (cpath + dirlen - 4, "/bin"))
 		finder.add_searchdir (cpath, exedirlen);
@@ -238,7 +238,7 @@ dlopen (const char *name, int flags)
 	  /* search the specified dir */
 	  finder.add_searchdir (name, dirlen);
 	}
-      else
+      否则
 	{
 	  /* NOTE: The Windows loader (for linked dlls) does
 	     not use the LD_LIBRARY_PATH environment variable. */
@@ -250,7 +250,7 @@ dlopen (const char *name, int flags)
 	}
 
       /* now search the file system */
-      if (!finder.find (pathfinder::
+      如果 (!finder.find (pathfinder::
 			exists_and_not_dir (real_filename,
 					    PC_SYM_FOLLOW | PC_POSIX)))
 	{
@@ -258,39 +258,39 @@ dlopen (const char *name, int flags)
 	     incoming filename and let LoadLibrary search for it using the
 	     system default DLL search path. */
 	  real_filename.check (name, PC_SYM_FOLLOW | PC_NOFULL | PC_NULLEMPTY);
-	  if (real_filename.error)
-	    break;
+	  如果 (real_filename.error)
+	    中断;
 	}
 
       real_filename.get_wide_win32_path (wpath);
       /* Check if the last path component contains a dot.  If so,
 	 leave the filename alone.  Otherwise add a trailing dot
 	 to override LoadLibrary's automatic adding of a ".dll" suffix. */
-      wchar_t *last_bs = wcsrchr (wpath, L'\\') ?: wpath;
-      if (last_bs && !wcschr (last_bs, L'.'))
+      宽字符 *last_bs = wcsrchr (wpath, L'\\') ?: wpath;
+      如果 (last_bs && !wcschr (last_bs, L'.'))
 	wcscat (last_bs, L".");
 
-      if (flags & RTLD_NOLOAD)
+      如果 (flags & RTLD_NOLOAD)
 	{
 	  GetModuleHandleExW (nodelete, wpath, (HMODULE *) &ret);
-	  if (ret)
-	    break;
+	  如果 (ret)
+	    中断;
 	}
 
-      ret = (void *) LoadLibraryW (wpath);
+      ret = (空 *) LoadLibraryW (wpath);
       /* reference counting */
-      if (ret)
+      如果 (ret)
 	{
-	  dll *d = dlls.find (ret, true);
-	  if (d)
+	  dll *d = dlls.find (ret, 真);
+	  如果 (d)
 	    {
 	      /* count == INT_MIN is used to specify RTLD_NODELETE */
-	      if (d->count == INT_MIN || nodelete)
+	      如果 (d->count == INT_MIN || nodelete)
 		d->count = INT_MIN;
-	      else
+	      否则
 		++d->count;
 	    }
-	  else
+	  否则
 	    {
 	      /* All Cygwin DLLs loaded or linked into this process get a dll
 	         record when they call dll_dllcrt0 on init.  So if we don't
@@ -302,110 +302,110 @@ dlopen (const char *name, int flags)
 	    }
 	}
 
-      if (ret && nodelete)
+      如果 (ret && nodelete)
 	GetModuleHandleExW (nodelete, wpath, (HMODULE *) &ret);
 
-      if (!ret)
+      如果 (!ret)
 	__seterrno ();
     }
-  while (0);
+  当 (0);
 
-  if (!ret)
+  如果 (!ret)
     set_dl_error ("dlopen");
   debug_printf ("ret %p", ret);
 
-  return ret;
+  返回 ret;
 }
 
-extern "C" void *
-dlsym (void *handle, const char *name)
+外部 "C" 空 *
+dlsym (空 *handle, 常量 字符 *name)
 {
-  void *ret = NULL;
+  空 *ret = NULL;
 
-  if (handle == RTLD_DEFAULT)
+  如果 (handle == RTLD_DEFAULT)
     { /* search all modules */
       HMODULE *modules;
       tmp_pathbuf tp;
       DWORD size;
 
       modules = (HMODULE *) tp.w_get ();
-      if (!EnumProcessModules (GetCurrentProcess (), modules,
+      如果 (!EnumProcessModules (GetCurrentProcess (), modules,
 			       2 * NT_MAX_PATH, &size))
 	__seterrno ();
-      else
-	for (uint32_t i = 0; i < size / sizeof (HMODULE); ++i)
-	  if ((ret = (void *) GetProcAddress (modules[i], name)))
-	    break;
+      否则
+	循环 (uint32_t i = 0; i < size / 大小 (HMODULE); ++i)
+	  如果 ((ret = (空 *) GetProcAddress (modules[i], name)))
+	    中断;
     }
-  else
+  否则
     {
-      ret = (void *) GetProcAddress ((HMODULE) handle, name);
-      if (!ret)
+      ret = (空 *) GetProcAddress ((HMODULE) handle, name);
+      如果 (!ret)
 	__seterrno ();
     }
-  if (!ret)
+  如果 (!ret)
     set_dl_error ("dlsym");
   debug_printf ("ret %p", ret);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-dlclose (void *handle)
+外部 "C" 整数
+dlclose (空 *handle)
 {
-  int ret = 0;
-  if (handle != GetModuleHandle (NULL))
+  整数 ret = 0;
+  如果 (handle != GetModuleHandle (NULL))
     {
       /* Reference counting.
 	 count == INT_MIN is used to specify RTLD_NODELETE */
-      dll *d = dlls.find (handle, true);
-      if (!d || (d->count <= 0 && d->count != INT_MIN))
+      dll *d = dlls.find (handle, 真);
+      如果 (!d || (d->count <= 0 && d->count != INT_MIN))
 	{
 	  errno = ENOENT;
 	  ret = -1;
 	}
-      else if (d->count != INT_MIN)
+      否则 如果 (d->count != INT_MIN)
 	{
 	  --d->count;
 	  /* Native DLLs don't call cygwin_detach_dll so they have to be
 	     detached explicitely. */
-	  if (d->type == DLL_NATIVE && d->count <= 0)
+	  如果 (d->type == DLL_NATIVE && d->count <= 0)
 	    dlls.detach (handle);
-	  if (!FreeLibrary ((HMODULE) handle))
+	  如果 (!FreeLibrary ((HMODULE) handle))
 	    {
 	      __seterrno ();
 	      ret = -1;
 	    }
 	}
     }
-  if (ret)
+  如果 (ret)
     set_dl_error ("dlclose");
-  return ret;
+  返回 ret;
 }
 
-extern "C" char *
+外部 "C" 字符 *
 dlerror ()
 {
-  char *res;
-  if (!_my_tls.locals.dl_error)
+  字符 *res;
+  如果 (!_my_tls.locals.dl_error)
     res = NULL;
-  else
+  否则
     {
       _my_tls.locals.dl_error = 0;
       res = _my_tls.locals.dl_buffer;
     }
-  return res;
+  返回 res;
 }
 
-extern "C" int
-dladdr (const void *addr, Dl_info *info)
+外部 "C" 整数
+dladdr (常量 空 *addr, Dl_info *info)
 {
   HMODULE hModule;
   BOOL ret = GetModuleHandleEx (GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT|
 				GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS,
 				(LPCSTR) addr,
 				&hModule);
-  if (!ret)
-    return 0;
+  如果 (!ret)
+    返回 0;
 
   /* Module handle happens to be equal to it's base load address. */
   info->dli_fbase = hModule;
@@ -416,19 +416,19 @@ dladdr (const void *addr, Dl_info *info)
   tmp_pathbuf tp;
   PWCHAR fname = tp.w_get ();
   DWORD length = GetModuleFileNameW (hModule, fname, NT_MAX_PATH);
-  if ((length == 0) || (length == NT_MAX_PATH))
-    return 0;
+  如果 ((length == 0) || (length == NT_MAX_PATH))
+    返回 0;
 
   /* Convert to a cygwin pathname */
-  static_assert (sizeof (info->dli_fname) == PATH_MAX);
+  断言 (大小 (info->dli_fname) == PATH_MAX);
   ssize_t conv = rywin_conv_path (CCP_WIN_W_TO_POSIX | CCP_ABSOLUTE, fname,
 				   info->dli_fname, PATH_MAX);
-  if (conv)
-    return 0;
+  如果 (conv)
+    返回 0;
 
   /* Always indicate no symbol matching addr could be found. */
   info->dli_sname = NULL;
   info->dli_saddr = NULL;
 
-  return 1;
+  返回 1;
 }

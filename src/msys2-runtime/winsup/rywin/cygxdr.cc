@@ -11,12 +11,12 @@ details. */
 #include <stdio.h>
 #include "cygxdr.h"
 
-extern "C" void
-cygxdr_vwarnx (const char * fmt, va_list ap)
+外部 "C" 空
+cygxdr_vwarnx (常量 字符 * fmt, va_list ap)
 {
   /* Imitate glibc behavior for xdr: messages are printed to stderr */
-  (void) fputs ("xdr-routines: ", stderr);
-  (void) vfprintf (stderr, fmt, ap);
-  (void) fputs ("\n", stderr);
+  (空) fputs ("xdr-routines: ", stderr);
+  (空) vfprintf (stderr, fmt, ap);
+  (空) fputs ("\n", stderr);
 }
 

@@ -95,34 +95,34 @@ details. */
 
 #undef CloseHandle
 
-static cygthread NO_COPY threads[64];
+静态 cygthread NO_COPY threads[64];
 #define NTHREADS (sizeof (threads) / sizeof (threads[0]))
 
 DWORD NO_COPY cygthread::main_thread_id;
-bool NO_COPY cygthread::exiting;
+布尔类型 NO_COPY cygthread::exiting;
 
-void
-cygthread::callfunc (bool issimplestub)
+空
+cygthread::callfunc (布尔类型 issimplestub)
 {
-  void *pass_arg;
-  if (arg == cygself)
-    pass_arg = this;
-  else if (!arglen)
+  空 *pass_arg;
+  如果 (arg == cygself)
+    pass_arg = 这个;
+  否则 如果 (!arglen)
     pass_arg = arg;
-  else
+  否则
     {
-      if (issimplestub)
+      如果 (issimplestub)
 	ev = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
       pass_arg = alloca (arglen);
       memcpy (pass_arg, arg, arglen);
       SetEvent (ev);
     }
-  if (issimplestub)
+  如果 (issimplestub)
     {
       /* Wait for main thread to assign 'h' */
-      while (!h)
+      当 (!h)
 	yield ();
-      if (ev)
+      如果 (ev)
 	CloseHandle (ev);
       ev = h;
     }
@@ -139,47 +139,47 @@ cygthread::stub (VOID *arg)
 {
   cygthread *info = (cygthread *) arg;
   _my_tls._ctinfo = info;
-  if (info->arg == cygself)
+  如果 (info->arg == cygself)
     {
-      if (info->ev)
+      如果 (info->ev)
 	{
 	  CloseHandle (info->ev);
 	  CloseHandle (info->thread_sync);
 	}
       info->ev = info->thread_sync = info->stack_ptr = NULL;
     }
-  else
+  否则
     {
       info->stack_ptr = &arg;
       debug_printf ("thread '%s', id %y, stack_ptr %p", info->name (), info->id, info->stack_ptr);
-      if (!info->ev)
+      如果 (!info->ev)
 	{
 	  info->ev = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
 	  info->thread_sync = CreateEvent (&sec_none_nih, FALSE, FALSE, NULL);
 	}
     }
 
-  while (1)
+  当 (1)
     {
-      if (!info->__name)
+      如果 (!info->__name)
 #ifdef DEBUGGING
 	system_printf ("erroneous thread activation, name is NULL prev thread name = '%s'", info->__oldname);
 #else
 	system_printf ("erroneous thread activation, name is NULL");
 #endif
-      else
+      否则
 	{
 	  SetThreadName (info->id, info->__name);
-	  info->callfunc (false);
+	  info->callfunc (假);
 
 	  HANDLE notify = info->notify_detached;
 	  /* If func is NULL, the above function has set that to indicate
 	     that it doesn't want to alert anyone with a SetEvent and should
 	     just be marked as no longer inuse.  Hopefully the function knows
 	     what it is doing.  */
-	  if (!info->func)
-	    info->release (false);
-	  else
+	  如果 (!info->func)
+	    info->release (假);
+	  否则
 	    {
 #ifdef DEBUGGING
 	      info->func = NULL;	// catch erroneous activation
@@ -188,16 +188,16 @@ cygthread::stub (VOID *arg)
 	      info->__name = NULL;
 	      SetEvent (info->ev);
 	    }
-	  if (notify)
+	  如果 (notify)
 	    SetEvent (notify);
 	}
-      switch (WaitForSingleObject (info->thread_sync, INFINITE))
+      开关 (WaitForSingleObject (info->thread_sync, INFINITE))
 	{
-	case WAIT_OBJECT_0:
-	  continue;
-	default:
+	情况 WAIT_OBJECT_0:
+	  继续;
+	默认:
 	  api_fatal ("WFSO failed, %E");
-	  break;
+	  中断;
 	}
     }
 }
@@ -212,14 +212,14 @@ cygthread::simplestub (VOID *arg)
   info->stack_ptr = &arg;
   HANDLE notify = info->notify_detached;
   SetThreadName (info->id, info->__name);
-  info->callfunc (true);
-  if (notify)
+  info->callfunc (真);
+  如果 (notify)
      SetEvent (notify);
-  return 0;
+  返回 0;
 }
 
 /* Start things going.  Called from dll_crt0_1. */
-void
+空
 cygthread::init ()
 {
   main_thread_id = GetCurrentThreadId ();
@@ -228,45 +228,45 @@ cygthread::init ()
 cygthread *
 cygthread::freerange ()
 {
-  cygthread *self = (cygthread *) calloc (1, sizeof (*self));
-  self->is_freerange = true;
+  cygthread *self = (cygthread *) calloc (1, 大小 (*self));
+  self->is_freerange = 真;
   self->inuse = 1;
-  return self;
+  返回 self;
 }
 
-void * cygthread::operator
-new (size_t)
+空 * cygthread::运算符
+新建 (size_t)
 {
   cygthread *info;
 
   /* Search the threads array for an empty slot to use */
-  for (info = threads; info < threads + NTHREADS; info++)
-    if (!InterlockedExchange (&info->inuse, 1))
+  循环 (info = threads; info < threads + NTHREADS; info++)
+    如果 (!InterlockedExchange (&info->inuse, 1))
       {
 	/* available */
 #ifdef DEBUGGING
-	if (info->__name)
+	如果 (info->__name)
 	  api_fatal ("name not NULL? %s, id %y, i %ld", info->__name, info->id, info - threads);
 #endif
-	goto out;
+	跳转 out;
       }
 
 #ifdef DEBUGGING
-  if (!getenv ("CYGWIN_FREERANGE_NOCHECK"))
+  如果 (!getenv ("CYGWIN_FREERANGE_NOCHECK"))
     api_fatal ("overflowed cygwin thread pool");
-  else
+  否则
     thread_printf ("overflowed cygwin thread pool");
 #endif
 
   info = freerange ();	/* exhausted thread pool */
 
 out:
-  return info;
+  返回 info;
 }
 
 /* This function is called via QueueUserAPC.  Apparently creating threads
    asynchronously is a huge performance win on Win64.  */
-void CALLBACK
+空 CALLBACK
 cygthread::async_create (ULONG_PTR arg)
 {
   cygthread *that = (cygthread *) arg;
@@ -278,37 +278,37 @@ cygthread::async_create (ULONG_PTR arg)
   that->zap_h ();
 }
 
-void
+空
 cygthread::create ()
 {
-  thread_printf ("name %s, id %y, this %p", __name, id, this);
+  thread_printf ("name %s, id %y, this %p", __name, id, 这个);
   HANDLE htobe;
-  if (h)
+  如果 (h)
     {
-      if (ev)
+      如果 (ev)
 	ResetEvent (ev);
-      while (!thread_sync)
+      当 (!thread_sync)
 	yield ();
       SetEvent (thread_sync);
       thread_printf ("activated name '%s', thread_sync %p for id %y", __name, thread_sync, id);
       htobe = h;
     }
-  else
+  否则
     {
       stack_ptr = NULL;
       htobe = CreateThread (&sec_none_nih, 0, is_freerange ? simplestub : stub,
-			    this, 0, &id);
-      if (!htobe)
+			    这个, 0, &id);
+      如果 (!htobe)
 	api_fatal ("CreateThread failed for %s - %p<%y>, %E", __name, h, id);
       thread_printf ("created name '%s', thread %p, id %y", __name, h, id);
 #ifdef DEBUGGING
-      terminated = false;
+      terminated = 假;
 #endif
     }
 
-  if (arglen)
+  如果 (arglen)
     {
-      while (!ev)
+      当 (!ev)
 	yield ();
       WaitForSingleObject (ev, INFINITE);
       ResetEvent (ev);
@@ -318,47 +318,47 @@ cygthread::create ()
 
 /* Return the symbolic name of the current thread for debugging.
  */
-const char *
+常量 字符 *
 cygthread::name (DWORD tid)
 {
-  const char *res = NULL;
-  if (!tid)
+  常量 字符 *res = NULL;
+  如果 (!tid)
     tid = GetCurrentThreadId ();
 
-  if (tid == main_thread_id)
-    return "main";
+  如果 (tid == main_thread_id)
+    返回 "main";
 
-  for (DWORD i = 0; i < NTHREADS; i++)
-    if (threads[i].id == tid)
+  循环 (DWORD i = 0; i < NTHREADS; i++)
+    如果 (threads[i].id == tid)
       {
 	res = threads[i].__name ?: "exiting thread";
-	break;
+	中断;
       }
 
-  if (res)
+  如果 (res)
     /* ok */;
-  else if (!_main_tls)
+  否则 如果 (!_main_tls)
     res = "main";
-  else
+  否则
     {
       __small_sprintf (_my_tls.locals.unknown_thread_name, "unknown (%y)", tid);
       res = _my_tls.locals.unknown_thread_name;
     }
-  return res;
+  返回 res;
 }
 
-cygthread::operator
+cygthread::运算符
 HANDLE ()
 {
-  while (!ev)
+  当 (!ev)
     yield ();
-  return ev;
+  返回 ev;
 }
 
-void
-cygthread::release (bool nuke_h)
+空
+cygthread::release (布尔类型 nuke_h)
 {
-  if (nuke_h)
+  如果 (nuke_h)
     h = NULL;
 #ifdef DEBUGGING
   __oldname = __name;
@@ -367,7 +367,7 @@ cygthread::release (bool nuke_h)
   __name = NULL;
   func = NULL;
   /* Must be last */
-  if (!InterlockedExchange (&inuse, 0))
+  如果 (!InterlockedExchange (&inuse, 0))
 #ifdef DEBUGGING
     api_fatal ("released a thread that was not inuse");
 #else
@@ -376,18 +376,18 @@ cygthread::release (bool nuke_h)
 }
 
 /* Forcibly terminate a thread. */
-bool
+布尔类型
 cygthread::terminate_thread ()
 {
-  bool terminated = true;
+  布尔类型 terminated = 真;
   debug_printf ("thread '%s', id %y, inuse %d, stack_ptr %p", __name, id, inuse, stack_ptr);
-  while (inuse && !stack_ptr)
+  当 (inuse && !stack_ptr)
     yield ();
 
-  if (!inuse)
-    goto force_notterminated;
+  如果 (!inuse)
+    跳转 force_notterminated;
 
-  if (_my_tls._ctinfo != this)
+  如果 (_my_tls._ctinfo != 这个)
     {
       CONTEXT context;
       context.ContextFlags = CONTEXT_CONTROL;
@@ -405,50 +405,50 @@ cygthread::terminate_thread ()
   WaitForSingleObject (h, INFINITE);
   CloseHandle (h);
 
-  if (!inuse || exiting)
-    goto force_notterminated;
+  如果 (!inuse || exiting)
+    跳转 force_notterminated;
 
-  if (ev && !(terminated = !IsEventSignalled (ev)))
+  如果 (ev && !(terminated = !IsEventSignalled (ev)))
     ResetEvent (ev);
 
-  if (is_freerange)
-    free (this);
-  else
+  如果 (is_freerange)
+    free (这个);
+  否则
     {
 #ifdef DEBUGGING
-      terminated = true;
+      terminated = 真;
 #endif
-      release (true);
+      release (真);
     }
 
-  goto out;
+  跳转 out;
 
 force_notterminated:
-  terminated = false;
+  terminated = 假;
 out:
-  return terminated;
+  返回 terminated;
 }
 
 /* Detach the cygthread from the current thread.  Note that the
    theory is that cygthreads are only associated with one thread.
    So, there should be never be multiple threads doing waits
    on the same cygthread. */
-bool
+布尔类型
 cygthread::detach (HANDLE sigwait)
 {
-  bool signalled = false;
-  bool thread_was_reset = false;
-  if (!inuse)
+  布尔类型 signalled = 假;
+  布尔类型 thread_was_reset = 假;
+  如果 (!inuse)
     system_printf ("called detach but inuse %d, thread %y?", inuse, id);
-  else
+  否则
     {
       DWORD res;
 
-      if (!sigwait)
+      如果 (!sigwait)
 	/* If the caller specified a special handle for notification, wait for that.
 	   This assumes that the thread in question is auto releasing. */
-	res = WaitForSingleObject (*this, INFINITE);
-      else
+	res = WaitForSingleObject (*这个, INFINITE);
+      否则
 	{
 	  /* Lower our priority and give priority to the read thread */
 	  HANDLE hth = GetCurrentThread ();
@@ -456,48 +456,48 @@ cygthread::detach (HANDLE sigwait)
 	  ::SetThreadPriority (hth, THREAD_PRIORITY_BELOW_NORMAL);
 
 	  HANDLE w4[2];
-	  unsigned n = 2;
+	  无符号 n = 2;
 	  DWORD howlong = INFINITE;
 	  w4[0] = sigwait;
 	  wait_signal_arrived here (w4[1]);
 	  /* For a description of the below loop see the end of this file */
-	  for (int i = 0; i < 2; i++)
-	    switch (res = WaitForMultipleObjects (n, w4, FALSE, howlong))
+	  循环 (整数 i = 0; i < 2; i++)
+	    开关 (res = WaitForMultipleObjects (n, w4, FALSE, howlong))
 	      {
-	      case WAIT_OBJECT_0:
-		if (n == 1)
+	      情况 WAIT_OBJECT_0:
+		如果 (n == 1)
 		  howlong = 50;
-		break;
-	      case WAIT_OBJECT_0 + 1:
+		中断;
+	      情况 WAIT_OBJECT_0 + 1:
 		n = 1;
-		if (i--)
+		如果 (i--)
 		  howlong = 50;
-		break;
-	      case WAIT_TIMEOUT:
-		break;
-	      default:
-		if (!exiting)
+		中断;
+	      情况 WAIT_TIMEOUT:
+		中断;
+	      默认:
+		如果 (!exiting)
 		  {
 		    system_printf ("WFMO failed waiting for cygthread '%s', %E", __name);
-		    for (unsigned j = 0; j < n; j++)
-		      switch (WaitForSingleObject (w4[j], 0))
+		    循环 (无符号 j = 0; j < n; j++)
+		      开关 (WaitForSingleObject (w4[j], 0))
 			{
-			case WAIT_OBJECT_0:
-			case WAIT_TIMEOUT:
-			  break;
-			default:
+			情况 WAIT_OBJECT_0:
+			情况 WAIT_TIMEOUT:
+			  中断;
+			默认:
 			  system_printf ("%s handle %p is bad", (j ? "signal_arrived" : "semaphore"), w4[j]);
-			  break;
+			  中断;
 			}
 		    api_fatal ("exiting on fatal error");
 		  }
-		break;
+		中断;
 	      }
 	  /* WAIT_OBJECT_0 means that the thread successfully read something,
 	     so wait for the cygthread to "terminate". */
-	  if (res == WAIT_OBJECT_0)
-	    WaitForSingleObject (*this, INFINITE);
-	  else
+	  如果 (res == WAIT_OBJECT_0)
+	    WaitForSingleObject (*这个, INFINITE);
+	  否则
 	    {
 	      /* Thread didn't terminate on its own, so maybe we have to
 		 do it. */
@@ -505,11 +505,11 @@ cygthread::detach (HANDLE sigwait)
 	      /* Possibly the thread completed *just* before it was
 		 terminated.  Detect this. If this happened then the
 		 read was not terminated on a signal. */
-	      if (WaitForSingleObject (sigwait, 0) == WAIT_OBJECT_0)
-		signalled = false;
-	      if (signalled)
+	      如果 (WaitForSingleObject (sigwait, 0) == WAIT_OBJECT_0)
+		signalled = 假;
+	      如果 (signalled)
 		set_sig_errno (EINTR);
-	      thread_was_reset = true;
+	      thread_was_reset = 真;
 	    }
 	  ::SetThreadPriority (hth, prio);
 	}
@@ -517,24 +517,24 @@ cygthread::detach (HANDLE sigwait)
       thread_printf ("%s returns %d, id %y", sigwait ? "WFMO" : "WFSO",
 		     res, id);
 
-      if (thread_was_reset)
+      如果 (thread_was_reset)
 	/* already handled */;
-      else if (is_freerange)
+      否则 如果 (is_freerange)
 	{
 	  CloseHandle (h);
-	  free (this);
+	  free (这个);
 	}
-      else
+      否则
 	{
-	  ResetEvent (*this);
+	  ResetEvent (*这个);
 	  /* Mark the thread as available by setting inuse to zero */
 	  InterlockedExchange (&inuse, 0);
 	}
     }
-  return signalled;
+  返回 signalled;
 }
 
-void
+空
 cygthread::terminate ()
 {
   exiting = 1;

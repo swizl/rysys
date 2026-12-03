@@ -41,40 +41,40 @@ details. */
 
 #define PREMAIN_LEN (sizeof (user_data->premain) / sizeof (user_data->premain[0]))
 
-extern "C" void cygwin_exit (int) __attribute__ ((noreturn));
-extern "C" void __sinit (_reent *);
+外部 "C" 空 cygwin_exit (整数) 属性 ((noreturn));
+外部 "C" 空 __sinit (_reent *);
 
-static int NO_COPY envc;
-static char NO_COPY **envp;
+静态 整数 NO_COPY envc;
+静态 字符 NO_COPY **envp;
 
-bool NO_COPY jit_debug;
+布尔类型 NO_COPY jit_debug;
 
-static void
+静态 空
 do_global_dtors ()
 {
-  void (**pfunc) () = user_data->dtors;
-  if (pfunc)
+  空 (**pfunc) () = user_data->dtors;
+  如果 (pfunc)
     {
       user_data->dtors = NULL;
-      while (*++pfunc)
+      当 (*++pfunc)
 	(*pfunc) ();
     }
 }
 
-static void
-do_global_ctors (void (**in_pfunc)(), int force)
+静态 空
+do_global_ctors (空 (**in_pfunc)(), 整数 force)
 {
-  if (!force && __in_forkee == FORKING)
-    return;		// inherit constructed stuff from parent pid
+  如果 (!force && __in_forkee == FORKING)
+    返回;		// inherit constructed stuff from parent pid
 
   /* Run ctors backwards, so skip the first entry and find how many
      there are, then run them. */
 
-  void (**pfunc) () = in_pfunc;
+  空 (**pfunc) () = in_pfunc;
 
-  while (*++pfunc)
+  当 (*++pfunc)
     ;
-  while (--pfunc > in_pfunc)
+  当 (--pfunc > in_pfunc)
     (*pfunc) ();
 }
 
@@ -84,8 +84,8 @@ do_global_ctors (void (**in_pfunc)(), int force)
  * A \@file is replaced with @file so that echo \@foo would print
  * @foo and not the contents of foo.
  */
-static bool
-insert_file (char *name, char *&cmd)
+静态 布尔类型
+insert_file (字符 *name, 字符 *&cmd)
 {
   HANDLE f;
   DWORD size;
@@ -101,30 +101,30 @@ insert_file (char *name, char *&cmd)
 		   FILE_ATTRIBUTE_NORMAL,	/* normal file		*/
 		   NULL);			/* no attr. template	*/
 
-  if (f == INVALID_HANDLE_VALUE)
+  如果 (f == INVALID_HANDLE_VALUE)
     {
       debug_printf ("couldn't open file '%s', %E", name);
-      return false;
+      返回 假;
     }
 
   /* This only supports files up to about 4 billion bytes in
      size.  I am making the bold assumption that this is big
      enough for this feature */
   size = GetFileSize (f, NULL);
-  if (size == 0xFFFFFFFF)
+  如果 (size == 0xFFFFFFFF)
     {
       CloseHandle (f);
       debug_printf ("couldn't get file size for '%s', %E", name);
-      return false;
+      返回 假;
     }
 
-  int new_size = strlen (cmd) + size + 2;
-  char *tmp = (char *) malloc (new_size);
-  if (!tmp)
+  整数 new_size = strlen (cmd) + size + 2;
+  字符 *tmp = (字符 *) malloc (new_size);
+  如果 (!tmp)
     {
       CloseHandle (f);
       debug_printf ("malloc failed, %E");
-      return false;
+      返回 假;
     }
 
   /* realloc passed as it should */
@@ -132,64 +132,64 @@ insert_file (char *name, char *&cmd)
   BOOL rf_result;
   rf_result = ReadFile (f, tmp, size, &rf_read, NULL);
   CloseHandle (f);
-  if (!rf_result || (rf_read != size))
+  如果 (!rf_result || (rf_read != size))
     {
       free (tmp);
       debug_printf ("ReadFile failed, %E");
-      return false;
+      返回 假;
     }
 
   tmp[size++] = ' ';
   strcpy (tmp + size, cmd);
   cmd = tmp;
-  return true;
+  返回 真;
 }
 
-static inline int
-isquote (char c)
+静态 内联 整数
+isquote (字符 c)
 {
-  char ch = c;
-  return ch == '"' || ch == '\'';
+  字符 ch = c;
+  返回 ch == '"' || ch == '\'';
 }
 
 /* Step over a run of characters delimited by quotes */
-static /*__inline*/ char *
-quoted (char *cmd, int winshell, int glob)
+静态 /*__inline*/ 字符 *
+quoted (字符 *cmd, 整数 winshell, 整数 glob)
 {
-  char *p;
-  char quote = *cmd;
+  字符 *p;
+  字符 quote = *cmd;
 
-  if (!winshell || !glob)
+  如果 (!winshell || !glob)
     {
-      char *p;
+      字符 *p;
       strcpy (cmd, cmd + 1);
-      if (*(p = strchrnul (cmd, quote)))
+      如果 (*(p = strchrnul (cmd, quote)))
 	strcpy (p, p + 1);
-      return p;
+      返回 p;
     }
 
-  const char *s = quote == '\'' ? "'" : "\\\"";
+  常量 字符 *s = quote == '\'' ? "'" : "\\\"";
   /* This must have been run from a Windows shell and globbing is enabled,
      so preserve quotes for globify to play with later. */
-  while (*cmd && *++cmd)
-    if ((p = strpbrk (cmd, s)) == NULL)
+  当 (*cmd && *++cmd)
+    如果 ((p = strpbrk (cmd, s)) == NULL)
       {
 	cmd = strchr (cmd, '\0');	// no closing quote
-	break;
+	中断;
       }
-    else if (*p == '\\')
+    否则 如果 (*p == '\\')
       cmd = ++p;
-    else if (quote == '"' && p[1] == '"')
+    否则 如果 (quote == '"' && p[1] == '"')
       {
 	*p = '\\';
 	cmd = ++p;			// a quoted quote
       }
-    else
+    否则
       {
 	cmd = p + 1;		// point to after end
-	break;
+	中断;
       }
-  return cmd;
+  返回 cmd;
 }
 
 /* Perform a glob on word if it contains wildcard characters.
@@ -203,38 +203,38 @@ quoted (char *cmd, int winshell, int glob)
 			    && isalpha ((s)[2]) \
 			    && strchr ((s) + 3, '\\')))
 
-static int
-globify (char *word, char **&argv, int &argc, int &argvlen)
+静态 整数
+globify (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
 {
-  if (*word != '~' && strpbrk (word, "?*[\"\'(){}") == NULL)
-    return 0;
+  如果 (*word != '~' && strpbrk (word, "?*[\"\'(){}") == NULL)
+    返回 0;
 
-  int n = 0;
-  char *p, *s;
-  int dos_spec = is_dos_path (word);
-  if (!dos_spec && isquote (*word) && word[1] && word[2])
+  整数 n = 0;
+  字符 *p, *s;
+  整数 dos_spec = is_dos_path (word);
+  如果 (!dos_spec && isquote (*word) && word[1] && word[2])
     dos_spec = is_dos_path (word + 1);
 
   /* We'll need more space if there are quoting characters in
      word.  If that is the case, doubling the size of the
      string should provide more than enough space. */
-  if (strpbrk (word, "'\""))
+  如果 (strpbrk (word, "'\""))
     n = strlen (word);
-  char pattern[strlen (word) + ((dos_spec + 1) * n) + 1];
+  字符 pattern[strlen (word) + ((dos_spec + 1) * n) + 1];
 
   /* Fill pattern with characters from word, quoting any
      characters found within quotes. */
-  for (p = pattern, s = word; *s != '\000'; s++, p++)
-    if (!isquote (*s))
+  循环 (p = pattern, s = word; *s != '\000'; s++, p++)
+    如果 (!isquote (*s))
       {
-	if (dos_spec && *s == '\\')
+	如果 (dos_spec && *s == '\\')
 	  *p++ = '\\';
 	*p = *s;
       }
-    else
+    否则
       {
-	char quote = *s;
-	while (*++s && *s != quote)
+	字符 quote = *s;
+	当 (*++s && *s != quote)
 	  {
 	    mbstate_t mbs = { 0 };
 	    /* This used to be:
@@ -249,23 +249,23 @@ globify (char *word, char **&argv, int &argc, int &argvlen)
 	    giving:    'C:/test.exe SOME_VAR=\literal quotes\' (with \'s between each character)
 	    instead of 'C:/test.exe SOME_VAR="literal quotes"' (with \'s between each character)
 	    */
-	    if (*s == '\\' && (s[1] == quote || s[1] == '\\'))
+	    如果 (*s == '\\' && (s[1] == quote || s[1] == '\\'))
 	      s++;
 	    *p++ = '\\';
 	    size_t cnt = isascii (*s) ? 1 : mbrtowi (NULL, s, MB_CUR_MAX, &mbs);
-	    if (cnt <= 1 || cnt == (size_t)-1)
+	    如果 (cnt <= 1 || cnt == (size_t)-1)
 	      *p++ = *s;
-	    else
+	    否则
 	      {
 		--s;
-		while (cnt-- > 0)
+		当 (cnt-- > 0)
 		  *p++ = *++s;
 	      }
 	  }
-	if (*s == quote)
+	如果 (*s == quote)
 	  p--;
-	if (*s == '\0')
-	    break;
+	如果 (*s == '\0')
+	    中断;
       }
 
   *p = '\0';
@@ -274,21 +274,21 @@ globify (char *word, char **&argv, int &argc, int &argvlen)
   gl.gl_offs = 0;
 
   /* Attempt to match the argument.  Return just word (minus quoting) if no match. */
-  if (glob (pattern, GLOB_TILDE | GLOB_NOCHECK | GLOB_BRACE | GLOB_QUOTE, NULL, &gl) || !gl.gl_pathc)
-    return 0;
+  如果 (glob (pattern, GLOB_TILDE | GLOB_NOCHECK | GLOB_BRACE | GLOB_QUOTE, NULL, &gl) || !gl.gl_pathc)
+    返回 0;
 
   /* Allocate enough space in argv for the matched filenames. */
   n = argc;
-  if ((argc += gl.gl_pathc) > argvlen)
+  如果 ((argc += gl.gl_pathc) > argvlen)
     {
       argvlen = argc + 10;
-      argv = (char **) realloc (argv, (1 + argvlen) * sizeof (argv[0]));
+      argv = (字符 **) realloc (argv, (1 + argvlen) * 大小 (argv[0]));
     }
 
   /* Copy the matched filenames to argv. */
-  char **gv = gl.gl_pathv;
-  char **av = argv + n;
-  while (*gv)
+  字符 **gv = gl.gl_pathv;
+  字符 **av = argv + n;
+  当 (*gv)
     {
       debug_printf ("argv[%d] = '%s'", n++, *gv);
       *av++ = *gv++;
@@ -296,16 +296,16 @@ globify (char *word, char **&argv, int &argc, int &argvlen)
 
   /* Clean up after glob. */
   free (gl.gl_pathv);
-  return 1;
+  返回 1;
 }
 
 /* Build argv, argc from string passed from Windows.  */
 
-static void
-build_argv (char *cmd, char **&argv, int &argc, int winshell, int glob)
+静态 空
+build_argv (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 glob)
 {
-  int argvlen = 0;
-  int nesting = 0;		// monitor "nesting" from insert_file
+  整数 argvlen = 0;
+  整数 nesting = 0;		// monitor "nesting" from insert_file
 
   argc = 0;
   argvlen = 0;
@@ -314,23 +314,23 @@ build_argv (char *cmd, char **&argv, int &argc, int winshell, int glob)
   debug_printf ("cmd = '%s', winshell = %d, glob = %d", cmd, winshell, glob);
 
   /* Scan command line until there is nothing left. */
-  while (*cmd)
+  当 (*cmd)
     {
       /* Ignore spaces */
-      if (issep (*cmd))
+      如果 (issep (*cmd))
 	{
 	  cmd++;
-	  continue;
+	  继续;
 	}
 
       /* Found the beginning of an argument. */
-      char *word = cmd;
-      char *sawquote = NULL;
-      while (*cmd)
+      字符 *word = cmd;
+      字符 *sawquote = NULL;
+      当 (*cmd)
 	{
-	  if (*cmd != '"' && (!winshell || *cmd != '\''))
+	  如果 (*cmd != '"' && (!winshell || *cmd != '\''))
 	    cmd++;		// Skip over this character
-	  else
+	  否则
 	    /* Skip over characters until the closing quote */
 	    {
 	      sawquote = cmd;
@@ -340,60 +340,60 @@ build_argv (char *cmd, char **&argv, int &argc, int winshell, int glob)
 		 DOS filename and globbing isn't performed anyway. */
 	      cmd = quoted (cmd, winshell && argc > 0 && *word != '@', glob);
 	    }
-	  if (issep (*cmd))	// End of argument if space
-	    break;
+	  如果 (issep (*cmd))	// End of argument if space
+	    中断;
 	}
-      if (*cmd)
+      如果 (*cmd)
 	*cmd++ = '\0';		// Terminate `word'
 
       /* Possibly look for @file construction assuming that this isn't
 	 the very first argument and the @ wasn't quoted */
-      if (argc && sawquote != word && *word == '@')
+      如果 (argc && sawquote != word && *word == '@')
 	{
-	  if (++nesting > MAX_AT_FILE_LEVEL)
+	  如果 (++nesting > MAX_AT_FILE_LEVEL)
 	    api_fatal ("Too many levels of nesting for %s", word);
-	  if (insert_file (word, cmd))
-	      continue;			// There's new stuff in cmd now
+	  如果 (insert_file (word, cmd))
+	      继续;			// There's new stuff in cmd now
 	}
 
       /* See if we need to allocate more space for argv */
-      if (argc >= argvlen)
+      如果 (argc >= argvlen)
 	{
 	  argvlen = argc + 10;
-	  argv = (char **) realloc (argv, (1 + argvlen) * sizeof (argv[0]));
+	  argv = (字符 **) realloc (argv, (1 + argvlen) * 大小 (argv[0]));
 	}
 
       /* Add word to argv file after (optional) wildcard expansion. */
-      if (!glob || !argc || !globify (word, argv, argc, argvlen))
+      如果 (!glob || !argc || !globify (word, argv, argc, argvlen))
 	{
 	  debug_printf ("argv[%d] = '%s'", argc, word);
 	  argv[argc++] = word;
 	}
     }
 
-  if (argv)
+  如果 (argv)
     argv[argc] = NULL;
 
   debug_printf ("argc %d", argc);
 }
 
 /* sanity and sync check */
-void
+空
 check_sanity_and_sync (per_process *p)
 {
   /* Sanity check to make sure developers didn't change the per_process    */
   /* struct without updating SIZEOF_PER_PROCESS [it makes them think twice */
   /* about changing it].						   */
-  if (sizeof (per_process) != SIZEOF_PER_PROCESS)
+  如果 (大小 (per_process) != SIZEOF_PER_PROCESS)
     api_fatal ("per_process sanity check failed");
 
   /* magic_biscuit must be SIZEOF_PER_PROCESS.  */
-  if (p->magic_biscuit != SIZEOF_PER_PROCESS)
+  如果 (p->magic_biscuit != SIZEOF_PER_PROCESS)
     api_fatal ("Incompatible cygwin .dll -- incompatible per_process info %u != %u",
 	       p->magic_biscuit, SIZEOF_PER_PROCESS);
 
   /* Complain if incompatible API changes made */
-  if (p->api_major > cygwin_version.api_major)
+  如果 (p->api_major > cygwin_version.api_major)
     api_fatal ("cygwin DLL and APP are out of sync -- API version mismatch %u > %u",
 	       p->api_major, cygwin_version.api_major);
 }
@@ -401,22 +401,22 @@ check_sanity_and_sync (per_process *p)
 child_info NO_COPY *child_proc_info;
 
 /* Extend the stack prior to fork longjmp. */
-void
+空
 child_info_fork::alloc_stack ()
 {
   PTEB teb = NtCurrentTeb ();
-  if (teb->Tib.StackBase != stackbase)
+  如果 (teb->Tib.StackBase != stackbase)
     {
-      void *stack_ptr;
+      空 *stack_ptr;
       size_t stacksize;
 
       /* If guardsize is -1, we have been started from a pthread with an
 	 application-provided stack, and the stack has just to be used as is. */
-      if (guardsize == (size_t) -1)
-	return;
+      如果 (guardsize == (size_t) -1)
+	返回;
       /* Reserve entire stack. */
       stacksize = (PBYTE) stackbase - (PBYTE) stackaddr;
-      if (!VirtualAlloc (stackaddr, stacksize, MEM_RESERVE, PAGE_NOACCESS))
+      如果 (!VirtualAlloc (stackaddr, stacksize, MEM_RESERVE, PAGE_NOACCESS))
 	{
 	  api_fatal ("fork: can't reserve memory for parent stack "
 		     "%p - %p, (child has %p - %p), %E",
@@ -427,43 +427,43 @@ child_info_fork::alloc_stack ()
       stacksize = (PBYTE) stackbase - (PBYTE) stacklimit;
       stack_ptr = VirtualAlloc (stacklimit, stacksize, MEM_COMMIT,
 				PAGE_READWRITE);
-      if (!stack_ptr)
+      如果 (!stack_ptr)
 	api_fatal ("can't commit memory for stack %p(%ly), %E",
 		   stacklimit, stacksize);
       /* Set up guardpages. */
       ULONG real_guardsize = guardsize
 			     ? roundup2 (guardsize, wincap.page_size ())
 			     : wincap.def_guard_page_size ();
-      if (stack_ptr > stackaddr)
+      如果 (stack_ptr > stackaddr)
 	{
-	  stack_ptr = (void *) ((PBYTE) stack_ptr - real_guardsize);
-	  if (!VirtualAlloc (stack_ptr, real_guardsize, MEM_COMMIT,
+	  stack_ptr = (空 *) ((PBYTE) stack_ptr - real_guardsize);
+	  如果 (!VirtualAlloc (stack_ptr, real_guardsize, MEM_COMMIT,
 			     PAGE_READWRITE | PAGE_GUARD))
 	    api_fatal ("fork: couldn't allocate new stack guard page %p, %E",
 		       stack_ptr);
 	}
       /* Set thread stack guarantee matching the guardsize.
 	 Note that the guardsize is one page bigger than the guarantee. */
-      if (real_guardsize > wincap.def_guard_page_size ())
+      如果 (real_guardsize > wincap.def_guard_page_size ())
 	{
 	  real_guardsize -= wincap.page_size ();
 	  SetThreadStackGuarantee (&real_guardsize);
 	}
     }
-  else
+  否则
     {
       /* Fork has been called from main thread.  Simply commit the region
 	 of the stack commited in the parent but not yet commited in the
 	 child and create new guardpages. */
-      if (NtCurrentTeb ()->Tib.StackLimit > stacklimit)
+      如果 (NtCurrentTeb ()->Tib.StackLimit > stacklimit)
 	{
 	  SIZE_T commitsize = (PBYTE) NtCurrentTeb ()->Tib.StackLimit
 			      - (PBYTE) stacklimit;
-	  if (!VirtualAlloc (stacklimit, commitsize, MEM_COMMIT, PAGE_READWRITE))
+	  如果 (!VirtualAlloc (stacklimit, commitsize, MEM_COMMIT, PAGE_READWRITE))
 	    api_fatal ("can't commit child memory for stack %p(%ly), %E",
 		       stacklimit, commitsize);
 	  PVOID guardpage = (PBYTE) stacklimit - wincap.def_guard_page_size ();
-	  if (!VirtualAlloc (guardpage, wincap.def_guard_page_size (),
+	  如果 (!VirtualAlloc (guardpage, wincap.def_guard_page_size (),
 			     MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD))
 	    api_fatal ("fork: couldn't allocate new stack guard page %p, %E",
 		       guardpage);
@@ -477,43 +477,43 @@ child_info_fork::alloc_stack ()
     }
 }
 
-extern "C" void
+外部 "C" 空
 break_here ()
 {
-  static int NO_COPY sent_break;
-  if (!sent_break++)
+  静态 整数 NO_COPY sent_break;
+  如果 (!sent_break++)
     DebugBreak ();
   debug_printf ("break here");
 }
 
-static void
+静态 空
 initial_env ()
 {
-  if (GetEnvironmentVariableA ("CYGWIN_TESTING", NULL, 0))
+  如果 (GetEnvironmentVariableA ("CYGWIN_TESTING", NULL, 0))
     _cygwin_testing = 1;
 
 #ifdef DEBUGGING
-  char buf[PATH_MAX];
-  if (GetEnvironmentVariableA ("CYGWIN_DEBUG", buf, sizeof (buf) - 1))
+  字符 buf[PATH_MAX];
+  如果 (GetEnvironmentVariableA ("CYGWIN_DEBUG", buf, 大小 (buf) - 1))
     {
-      char buf1[PATH_MAX];
+      字符 buf1[PATH_MAX];
       GetModuleFileName (NULL, buf1, PATH_MAX);
-      char *p = strpbrk (buf, ":=");
-      if (!p)
-	p = (char *) "gdb.exe -nw";
-      else
+      字符 *p = strpbrk (buf, ":=");
+      如果 (!p)
+	p = (字符 *) "gdb.exe -nw";
+      否则
 	*p++ = '\0';
-      if (strcasestr (buf1, buf))
+      如果 (strcasestr (buf1, buf))
 	{
-	  extern PWCHAR debugger_command;
+	  外部 PWCHAR debugger_command;
 
 	  debugger_command = (PWCHAR) HeapAlloc (GetProcessHeap (), 0,
 						 (2 * NT_MAX_PATH + 20)
-						 * sizeof (WCHAR));
-	  if (!debugger_command)
-	    return;
+						 * 大小 (WCHAR));
+	  如果 (!debugger_command)
+	    返回;
 	  error_start_init (p);
-	  jit_debug = true;
+	  jit_debug = 真;
 	  try_to_debug ();
 	  console_printf ("*** Sending Break.  gdb may issue spurious SIGTRAP message.\n");
 	  break_here ();
@@ -530,50 +530,50 @@ get_cygwin_startup_info ()
   GetStartupInfo (&si);
   child_info *res = (child_info *) si.lpReserved2;
 
-  if (si.cbReserved2 < EXEC_MAGIC_SIZE || !res
+  如果 (si.cbReserved2 < EXEC_MAGIC_SIZE || !res
       || res->intro != PROC_MAGIC_GENERIC || res->magic != (CHILD_INFO_MAGIC ^ RYWIN_RUNTIME_COMMIT_HEX))
     {
-      strace.activate (false);
+      strace.activate (假);
       res = NULL;
     }
-  else
+  否则
     {
-      if ((res->intro & OPROC_MAGIC_MASK) == OPROC_MAGIC_GENERIC)
+      如果 ((res->intro & OPROC_MAGIC_MASK) == OPROC_MAGIC_GENERIC)
 	multiple_cygwin_problem ("proc intro", res->intro, 0);
 
-      unsigned should_be_cb = 0;
-      switch (res->type)
+      无符号 should_be_cb = 0;
+      开关 (res->type)
 	{
-	  case _CH_FORK:
+	  情况 _CH_FORK:
 	    __in_forkee = FORKING;
-	    should_be_cb = sizeof (child_info_fork);
+	    should_be_cb = 大小 (child_info_fork);
 	    fallthrough;
-	  case _CH_SPAWN:
-	  case _CH_EXEC:
-	    if (!should_be_cb)
-	      should_be_cb = sizeof (child_info_spawn);
-	    if (should_be_cb != res->cb)
+	  情况 _CH_SPAWN:
+	  情况 _CH_EXEC:
+	    如果 (!should_be_cb)
+	      should_be_cb = 大小 (child_info_spawn);
+	    如果 (should_be_cb != res->cb)
 	      multiple_cygwin_problem ("proc size", res->cb, should_be_cb);
-	    else if (sizeof (fhandler_union) != res->fhandler_union_cb)
+	    否则 如果 (大小 (fhandler_union) != res->fhandler_union_cb)
 	      multiple_cygwin_problem ("fhandler size", res->fhandler_union_cb,
-				       sizeof (fhandler_union));
-	    if (res->isstraced ())
+				       大小 (fhandler_union));
+	    如果 (res->isstraced ())
 	      {
-		while (!being_debugged ())
+		当 (!being_debugged ())
 		  yield ();
 		strace.activate (res->type == _CH_FORK);
 	      }
-	    break;
-	  default:
+	    中断;
+	  默认:
 	    system_printf ("unknown exec type %u", res->type);
 	    fallthrough;
-	  case _CH_WHOOPS:
+	  情况 _CH_WHOOPS:
 	    res = NULL;
-	    break;
+	    中断;
 	}
     }
 
-  return res;
+  返回 res;
 }
 
 #define dll_data_start &__data_start__
@@ -581,10 +581,10 @@ get_cygwin_startup_info ()
 #define dll_bss_start &__bss_start__
 #define dll_bss_end &__bss_end__
 
-void
+空
 child_info_fork::handle_fork ()
 {
-  cygheap_fixup_in_child (false);
+  cygheap_fixup_in_child (假);
   memory_init ();
   myself.thisproc (NULL);
   /* The fork child never runs pinfo_init, so mirror its preserve () here.
@@ -594,7 +594,7 @@ child_info_fork::handle_fork ()
   myself->uid = cygheap->user.real_uid;
   myself->gid = cygheap->user.real_gid;
 
-  child_copy (parent, false, silentfail (),
+  child_copy (parent, 假, silentfail (),
 	      "dll data", dll_data_start, dll_data_end,
 	      "dll bss", dll_bss_start, dll_bss_end,
 	      "user heap", cygheap->user_heap.base, cygheap->user_heap.ptr,
@@ -603,7 +603,7 @@ child_info_fork::handle_fork ()
   /* If my_wr_proc_pipe != NULL then it's a leftover handle from a previously
      forked process.  Close it now or suffer confusion with the parent of our
      parent.  */
-  if (my_wr_proc_pipe)
+  如果 (my_wr_proc_pipe)
     ForceCloseHandle1 (my_wr_proc_pipe, wr_proc_pipe);
 
   /* Setup our write end of the process pipe.  Clear the one in the structure.
@@ -618,12 +618,12 @@ child_info_fork::handle_fork ()
 
   /* step 2 now that the dll has its heap filled in, we can fill in the
      user's data and bss since user_data is now filled out. */
-  child_copy (parent, false, silentfail (),
+  child_copy (parent, 假, silentfail (),
 	      "data", user_data->data_start, user_data->data_end,
 	      "bss", user_data->bss_start, user_data->bss_end,
 	      NULL);
 
-  if (fixup_mmaps_after_fork (parent))
+  如果 (fixup_mmaps_after_fork (parent))
     api_fatal ("recreate_mmaps_after_fork_failed");
 
   /* We need to occupy the address space for dynamically loaded dlls
@@ -633,21 +633,21 @@ child_info_fork::handle_fork ()
   dlls.reserve_space ();
 }
 
-bool
+布尔类型
 child_info_spawn::get_parent_handle ()
 {
   parent = OpenProcess (PROCESS_VM_READ, FALSE, parent_winpid);
-  return !!parent;
+  返回 !!parent;
 }
 
-void
+空
 child_info_spawn::handle_spawn ()
 {
-  extern void fixup_lockf_after_exec (bool);
+  外部 空 fixup_lockf_after_exec (布尔类型);
   HANDLE h = INVALID_HANDLE_VALUE;
-  if (!dynamically_loaded || get_parent_handle ())
+  如果 (!dynamically_loaded || get_parent_handle ())
       {
-	cygheap_fixup_in_child (true);
+	cygheap_fixup_in_child (真);
 	memory_init ();
 	/* The constructors above already allocated mmap records on the fresh
 	   cygheap; cygheap_fixup_in_child just replaced that heap with the
@@ -660,7 +660,7 @@ child_info_spawn::handle_spawn ()
 
   /* Spawned process sets h to INVALID_HANDLE_VALUE to notify
      pinfo::thisproc not to create another pid. */
-  if (!moreinfo->myself_pinfo ||
+  如果 (!moreinfo->myself_pinfo ||
       !DuplicateHandle (GetCurrentProcess (), moreinfo->myself_pinfo,
 			GetCurrentProcess (), &h, 0,
 			FALSE, DUPLICATE_SAME_ACCESS | DUPLICATE_CLOSE_SOURCE))
@@ -677,23 +677,23 @@ child_info_spawn::handle_spawn ()
   __argv = moreinfo->argv;
   envp = moreinfo->envp;
   envc = moreinfo->envc;
-  if (!dynamically_loaded)
+  如果 (!dynamically_loaded)
     cygheap->fdtab.fixup_after_exec ();
-  if (__stdin >= 0)
+  如果 (__stdin >= 0)
     cygheap->fdtab.move_fd (__stdin, 0);
-  if (__stdout >= 0)
+  如果 (__stdout >= 0)
     cygheap->fdtab.move_fd (__stdout, 1);
   cygheap->user.groups.clear_supp ();
 
   /* If we're execing we may have "inherited" a list of children forked by the
      previous process executing under this pid.  Reattach them here so that we
      can wait for them.  */
-  if (type == _CH_EXEC)
+  如果 (type == _CH_EXEC)
     reattach_children ();
 
-  ready (true);
+  ready (真);
 
-  if (child_proc_info->parent)
+  如果 (child_proc_info->parent)
     {
       /* We no longer need this handle so close it.  Need to do
 	 this after debug_fixup_after_fork_exec or DEBUGGING handling of
@@ -708,14 +708,14 @@ child_info_spawn::handle_spawn ()
 
 /* Retrieve and store system directory for later use.  Note that the
    directory is stored with a trailing backslash! */
-static void
+静态 空
 init_windows_system_directory ()
 {
-  if (!windows_system_directory_length)
+  如果 (!windows_system_directory_length)
     {
       windows_system_directory_length =
 	    GetSystemDirectoryW (windows_system_directory, MAX_PATH);
-      if (windows_system_directory_length == 0)
+      如果 (windows_system_directory_length == 0)
 	api_fatal ("can't find windows system directory");
       windows_system_directory[windows_system_directory_length++] = L'\\';
       windows_system_directory[windows_system_directory_length] = L'\0';
@@ -727,11 +727,11 @@ init_windows_system_directory ()
 	    GetSystemWindowsDirectoryW (windows_directory, MAX_PATH - 4);
       RtlInitCountedUnicodeString (&windows_directory_path,
 	    windows_directory_buf,
-	    (windows_directory_length + 4) * sizeof (WCHAR));
+	    (windows_directory_length + 4) * 大小 (WCHAR));
     }
 }
 
-void
+空
 dll_crt0_0 ()
 {
   wincap.init ();
@@ -748,7 +748,7 @@ dll_crt0_0 ()
 
   DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
 		   GetCurrentProcess (), &hMainThread,
-		   0, false, DUPLICATE_SAME_ACCESS);
+		   0, 假, DUPLICATE_SAME_ACCESS);
 
   NtOpenProcessToken (NtCurrentProcess (), MAXIMUM_ALLOWED, &hProcToken);
   set_cygwin_privileges (hProcToken);
@@ -760,23 +760,23 @@ dll_crt0_0 ()
   do_global_ctors (&__CTOR_LIST__, 1);
   cygthread::init ();
 
-  if (!child_proc_info)
+  如果 (!child_proc_info)
     {
       setup_cygheap ();
       memory_init ();
     }
-  else
+  否则
     {
       cygwin_user_h = child_proc_info->user_h;
-      switch (child_proc_info->type)
+      开关 (child_proc_info->type)
 	{
-	case _CH_FORK:
+	情况 _CH_FORK:
 	  fork_info->handle_fork ();
-	  break;
-	case _CH_SPAWN:
-	case _CH_EXEC:
+	  中断;
+	情况 _CH_SPAWN:
+	情况 _CH_EXEC:
 	  spawn_info->handle_spawn ();
-	  break;
+	  中断;
 	}
     }
 
@@ -787,7 +787,7 @@ dll_crt0_0 ()
   /* Initialize signal processing here, early, in the hopes that the creation
      of a thread early in the process will cause more predictability in memory
      layout for the main thread. */
-  if (!dynamically_loaded)
+  如果 (!dynamically_loaded)
     sigproc_init ();
 
   /* See comment preceeding myfault_altstack_handler in exception.cc. */
@@ -796,7 +796,7 @@ dll_crt0_0 ()
   debug_printf ("finished dll_crt0_0 initialization");
 }
 
-static inline void
+静态 内联 空
 main_thread_sinit ()
 {
   __sinit (_impure_ptr);
@@ -821,17 +821,17 @@ main_thread_sinit ()
    various special cases when Cygwin DLL is being runtime loaded (as
    opposed to being link-time loaded by Cygwin apps) from a non
    cygwin app via LoadLibrary.  */
-void
-dll_crt0_1 (void *)
+空
+dll_crt0_1 (空 *)
 {
-  extern void initial_setlocale ();
+  外部 空 initial_setlocale ();
 
   _my_tls.incyg = _my_tls.incyg + 1;
   /* Inherit "parent" exec'ed process sigmask */
-  if (spawn_info && __in_forkee != FORKING)
+  如果 (spawn_info && __in_forkee != FORKING)
     _my_tls.sigmask = spawn_info->sigmask;
 
-  if (dynamically_loaded)
+  如果 (dynamically_loaded)
     sigproc_init ();
 
   /* Call this before accessing any files. */
@@ -847,17 +847,17 @@ dll_crt0_1 (void *)
   user_shared->initialize ();
 
 #ifdef CYGHEAP_DEBUG
-  int i = 0;
-  const int n = 2 * 1024 * 1024;
-  while (i--)
+  整数 i = 0;
+  常量 整数 n = 2 * 1024 * 1024;
+  当 (i--)
     {
-      void *p = cmalloc (HEAP_STR, n);
-      if (p)
+      空 *p = cmalloc (HEAP_STR, n);
+      如果 (p)
 	small_printf ("cmalloc returns %p\n", cmalloc (HEAP_STR, n));
-      else
+      否则
 	{
 	  small_printf ("total allocated %y\n", (i - 1) * n);
-	  break;
+	  中断;
 	}
     }
 #endif
@@ -868,7 +868,7 @@ dll_crt0_1 (void *)
 
   /* Initialize pthread mainthread when not forked and it is safe to call new,
      otherwise it is reinitalized in fixup_after_fork */
-  if (__in_forkee != FORKING)
+  如果 (__in_forkee != FORKING)
     {
       pthread::init_mainthread ();
       _pei386_runtime_relocator (user_data);
@@ -879,7 +879,7 @@ dll_crt0_1 (void *)
 #endif
 
   cygbench ("pre-forkee");
-  if (__in_forkee == FORKING)
+  如果 (__in_forkee == FORKING)
     {
       /* Make sure to restore the TEB's stack info.  If guardsize is -1 the
 	 stack has been provided by the application and must not be deallocated
@@ -896,14 +896,14 @@ dll_crt0_1 (void *)
 
       /* Not resetting _my_tls.incyg here because presumably fork will overwrite
 	 it with the value of the forker and all will be good.   */
-      longjmp (fork_info->jmp, true);
+      longjmp (fork_info->jmp, 真);
     }
 
   main_thread_sinit ();
 
 #ifdef DEBUGGING
   {
-  extern void fork_init ();
+  外部 空 fork_init ();
   fork_init ();
   }
 #endif
@@ -921,11 +921,11 @@ dll_crt0_1 (void *)
   /* Connect to tty. */
   tty::init_session ();
 
-  if (!__argc)
+  如果 (!__argc)
     {
       PWCHAR wline = GetCommandLineW ();
       size_t size = sys_wcstombs_no_path (NULL, 0, wline) + 1;
-      char *line = (char *) alloca (size);
+      字符 *line = (字符 *) alloca (size);
       sys_wcstombs_no_path (line, size, wline);
 
       /* Scan the command line and build argv.  Expand wildcards if not
@@ -936,18 +936,18 @@ dll_crt0_1 (void *)
 
       /* Convert argv[0] to posix rules if it's currently blatantly
 	 win32 style. */
-      if ((strchr (__argv[0], ':')) || (strchr (__argv[0], '\\')))
+      如果 ((strchr (__argv[0], ':')) || (strchr (__argv[0], '\\')))
 	{
-	  char *new_argv0 = (char *) malloc (NT_MAX_PATH);
+	  字符 *new_argv0 = (字符 *) malloc (NT_MAX_PATH);
 	  rywin_conv_path (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, __argv[0],
 			    new_argv0, NT_MAX_PATH);
-	  __argv[0] = (char *) realloc (new_argv0, strlen (new_argv0) + 1);
+	  __argv[0] = (字符 *) realloc (new_argv0, strlen (new_argv0) + 1);
 	}
     }
 
   __argc_safe = __argc;
-  if (user_data->premain[0])
-    for (unsigned int i = 0; i < PREMAIN_LEN / 2; i++)
+  如果 (user_data->premain[0])
+    循环 (无符号 整数 i = 0; i < PREMAIN_LEN / 2; i++)
       user_data->premain[i] (__argc, __argv, user_data);
 
   /* Set up standard fds in file descriptor table. */
@@ -956,38 +956,38 @@ dll_crt0_1 (void *)
   /* Set up program_invocation_name and program_invocation_short_name.
      __progname is an export alias for program_invocation_short_name. */
   program_invocation_name = __argv[0];
-  if (__argv[0] && (program_invocation_short_name = strrchr (__argv[0], '/')))
+  如果 (__argv[0] && (program_invocation_short_name = strrchr (__argv[0], '/')))
     ++program_invocation_short_name;
-  else
+  否则
     program_invocation_short_name = __argv[0];
-  if (program_invocation_short_name)
+  如果 (program_invocation_short_name)
     {
-      char *cp = strchr (program_invocation_short_name, '\0') - 4;
-      if (cp > program_invocation_short_name && ascii_strcasematch (cp, ".exe"))
+      字符 *cp = strchr (program_invocation_short_name, '\0') - 4;
+      如果 (cp > program_invocation_short_name && ascii_strcasematch (cp, ".exe"))
 	*cp = '\0';
     }
   SetThreadName (GetCurrentThreadId (), program_invocation_short_name);
 
-  (void) xdr_set_vprintf (&cygxdr_vwarnx);
-  cygwin_finished_initializing = true;
+  (空) xdr_set_vprintf (&cygxdr_vwarnx);
+  cygwin_finished_initializing = 真;
   /* Call init of loaded dlls. */
   dlls.init ();
 
   /* Execute any specified "premain" functions */
-  if (user_data->premain[PREMAIN_LEN / 2])
-    for (unsigned int i = PREMAIN_LEN / 2; i < PREMAIN_LEN; i++)
+  如果 (user_data->premain[PREMAIN_LEN / 2])
+    循环 (无符号 整数 i = PREMAIN_LEN / 2; i < PREMAIN_LEN; i++)
       user_data->premain[i] (__argc, __argv, user_data);
 
   set_errno (0);
 
-  if (dynamically_loaded)
+  如果 (dynamically_loaded)
     {
       _setlocale_r (_REENT, LC_CTYPE, "C");
-      return;
+      返回;
     }
 
   /* Disable case-insensitive globbing */
-  ignore_case_with_glob = false;
+  ignore_case_with_glob = 假;
 
   cygbench (__progname);
 
@@ -995,13 +995,13 @@ dll_crt0_1 (void *)
   /* Per POSIX set the default application locale back to "C". */
   _setlocale_r (_REENT, LC_CTYPE, "C");
 
-  if (!user_data->main)
+  如果 (!user_data->main)
     {
       /* Handle any signals which may have arrived */
       _my_tls.call_signal_handler ();
       _my_tls.incyg = _my_tls.incyg - 1;	/* Not in Cygwin anymore */
     }
-  else
+  否则
     {
       /* Create a copy of Cygwin's version of __argv so that, if the user makes
 	 a change to an element of argv[] it does not affect Cygwin's argv.
@@ -1016,13 +1016,13 @@ dll_crt0_1 (void *)
 	 fail the entire process execution, or we could proceed with the
 	 original argv and potentially affect output of /proc/self/cmdline.
 	 We opt for the latter here because it's the lesser evil. */
-      char **newargv = (char **) malloc ((__argc + 1) * sizeof (char *));
-      if (newargv)
-	memcpy (newargv, __argv, (__argc + 1) * sizeof (char *));
-      else
+      字符 **newargv = (字符 **) malloc ((__argc + 1) * 大小 (字符 *));
+      如果 (newargv)
+	memcpy (newargv, __argv, (__argc + 1) * 大小 (字符 *));
+      否则
 	newargv = __argv;
       /* Handle any signals which may have arrived */
-      sig_dispatch_pending (false);
+      sig_dispatch_pending (假);
       _my_tls.call_signal_handler ();
       _my_tls.incyg = _my_tls.incyg - 1;	/* Not in Cygwin anymore */
       cygwin_exit (user_data->main (__argc, newargv, environ));
@@ -1036,7 +1036,7 @@ __cygwin_exit_return:			\n\
 ");
 }
 
-extern "C" void
+外部 "C" 空
 _dll_crt0 ()
 {
   /* Starting with Windows 10 rel 1511, the main stack of an application is
@@ -1045,15 +1045,15 @@ _dll_crt0 ()
      anyway, we now always move the main thread stack to the stack area
      reserved for pthread stacks.  This allows a reproducible stack space
      under our own control and avoids collision with the OS. */
-  if (!dynamically_loaded)
+  如果 (!dynamically_loaded)
     {
-      if (__in_forkee != FORKING)
+      如果 (__in_forkee != FORKING)
 	{
 	  /* Must be static since it's referenced after the stack and frame
 	     pointer registers have been changed. */
-	  static PVOID allocationbase;
+	  静态 PVOID allocationbase;
 	  PVOID stackaddr = create_new_main_thread_stack (allocationbase);
-	  if (stackaddr)
+	  如果 (stackaddr)
 	    {
 #ifdef __x86_64__
 	      /* Set stack pointer to new address.  Set frame pointer to
@@ -1072,20 +1072,20 @@ _dll_crt0 ()
 	      NtCurrentTeb ()->DeallocationStack = allocationbase;
 	    }
 	}
-      else
+      否则
 	fork_info->alloc_stack ();
     }
 
   fesetenv (FE_DFL_ENV);
   _main_tls = &_my_tls;
-  _main_tls->call ((DWORD (*) (void *, void *)) dll_crt0_1, NULL);
+  _main_tls->call ((DWORD (*) (空 *, 空 *)) dll_crt0_1, NULL);
 }
 
-void
+空
 dll_crt0 (per_process *uptr)
 {
   /* Set the local copy of the pointer into the user space. */
-  if (__in_forkee != FORKING && uptr && uptr != user_data)
+  如果 (__in_forkee != FORKING && uptr && uptr != user_data)
     {
       memcpy (user_data, uptr, per_process_overwrite);
       *(user_data->impure_ptr_ptr) = _GLOBAL_REENT;
@@ -1101,28 +1101,28 @@ dll_crt0 (per_process *uptr)
 
    See winsup/testsuite/cygload for an example of how to use cygwin1.dll
    from MSVC and non-cygwin MinGW applications.  */
-extern "C" void
+外部 "C" 空
 #ifdef __日月系统__
 msys_dll_init ()
 #else
 cygwin_dll_init ()
 #endif
 {
-  static int _fmode;
+  静态 整数 _fmode;
 
-  user_data->magic_biscuit = sizeof (per_process);
+  user_data->magic_biscuit = 大小 (per_process);
   user_data->fmode_ptr = &_fmode;
   _dll_crt0 ();
 }
 
-extern "C" void
-__main (void)
+外部 "C" 空
+__main (空)
 {
   /* Ordering is critical here.  DLL ctors have already been
      run as they were being loaded, so we should stack the
      queued call to DLL dtors now.  */
   atexit (dll_global_dtors);
-  do_global_ctors (user_data->ctors, false);
+  do_global_ctors (user_data->ctors, 假);
   /* Now we have run global ctors, register their dtors.
 
      At exit, global dtors will run first, so the app can still
@@ -1130,20 +1130,20 @@ __main (void)
      DLLs will be destroyed; finally newlib will shut down stdio
      and terminate itself.  */
   atexit (do_global_dtors);
-  sig_dispatch_pending (true);
+  sig_dispatch_pending (真);
 }
 
-void
-do_exit (int status)
+空
+do_exit (整数 status)
 {
   syscall_printf ("do_exit (%d), exit_state %d", status, exit_state);
 
-  lock_process until_exit (true);
+  lock_process until_exit (真);
 
-  if (exit_state < ES_EVENTS_TERMINATE)
+  如果 (exit_state < ES_EVENTS_TERMINATE)
     exit_state = ES_EVENTS_TERMINATE;
 
-  if (exit_state < ES_SIGNAL)
+  如果 (exit_state < ES_SIGNAL)
     {
       exit_state = ES_SIGNAL;
       signal (SIGCHLD, SIG_IGN);
@@ -1152,14 +1152,14 @@ do_exit (int status)
       signal (SIGQUIT, SIG_IGN);
     }
 
-  if (exit_state < ES_CLOSEALL)
+  如果 (exit_state < ES_CLOSEALL)
     {
       exit_state = ES_CLOSEALL;
       close_all_files ();
     }
 
   UINT n = (UINT) status;
-  if (exit_state < ES_THREADTERM)
+  如果 (exit_state < ES_THREADTERM)
     {
       exit_state = ES_THREADTERM;
       cygthread::terminate ();
@@ -1167,11 +1167,11 @@ do_exit (int status)
 
   myself->stopsig = 0;
 
-  if (exit_state < ES_HUP_PGRP)
+  如果 (exit_state < ES_HUP_PGRP)
     {
       exit_state = ES_HUP_PGRP;
       /* Kill orphaned children on group leader exit */
-      if (myself->has_pgid_children && myself->pid == myself->pgid)
+      如果 (myself->has_pgid_children && myself->pid == myself->pgid)
 	{
 	  siginfo_t si = {0};
 	  si.si_signo = -SIGHUP;
@@ -1182,18 +1182,18 @@ do_exit (int status)
 	}
     }
 
-  if (exit_state < ES_HUP_SID)
+  如果 (exit_state < ES_HUP_SID)
     {
       exit_state = ES_HUP_SID;
       /* Kill the foreground process group on session leader exit */
-      if (getpgrp () > 0 && myself->pid == myself->sid && real_tty_attached (myself))
+      如果 (getpgrp () > 0 && myself->pid == myself->sid && real_tty_attached (myself))
 	{
 	  tty *tp = cygwin_shared->tty[myself->ctty];
 	  sigproc_printf ("%u == sid %u, send SIGHUP to children",
 			  myself->pid, myself->sid);
 
 	/* CGF FIXME: This can't be right. */
-	  if (tp->getsid () == myself->sid)
+	  如果 (tp->getsid () == myself->sid)
 	    tp->kill_pgrp (SIGHUP);
 	}
 
@@ -1215,11 +1215,11 @@ do_exit (int status)
    handle value in calls to __cxa_atexit and __cxa_finalize.
    Thus, __cxa_atexit becomes entirely independent of the incoming value of
    dso_handle, as long as it's *some* pointer into the DSO's address space. */
-extern "C" int
-cygwin__cxa_atexit (void (*fn)(void *), void *obj, void *dso_handle)
+外部 "C" 整数
+cygwin__cxa_atexit (空 (*fn)(空 *), 空 *obj, 空 *dso_handle)
 {
   dll *d = dso_handle ? dlls.find (dso_handle) : NULL;
-  return __cxa_atexit (fn, obj, d ? d->handle : NULL);
+  返回 __cxa_atexit (fn, obj, d ? d->handle : NULL);
 }
 
 /* This function is only called for applications built with Cygwin versions
@@ -1229,12 +1229,12 @@ cygwin__cxa_atexit (void (*fn)(void *), void *obj, void *dso_handle)
    ability to perform tail call elimination.  For the details, see the below
    comment.  The atexit replacement is defined in libcygwin.a to allow reliable
    access to the correct DSO handle. */
-extern "C" int
-cygwin_atexit (void (*fn) (void))
+外部 "C" 整数
+cygwin_atexit (空 (*fn) (空))
 {
-  int res;
+  整数 res;
 
-  dll *d = dlls.find ((void *) _my_tls.retaddr ());
+  dll *d = dlls.find ((空 *) _my_tls.retaddr ());
   /* x86_64 DLLs created with GCC 4.8.3-3 register __gcc_deregister_frame
      as atexit function using a call to atexit, rather than __cxa_atexit.
      Due to GCC's tail call optimizing, cygwin_atexit doesn't get the correct
@@ -1254,32 +1254,32 @@ cygwin_atexit (void (*fn) (void))
 
      This *should* be sufficiently safe.  Ultimately, new applications will
      use the statically linked atexit function though, as outlined above. */
-  if (!d)
-    d = dlls.find ((void *) fn);
-  res = d ? __cxa_atexit ((void (*) (void *)) fn, NULL, d->handle) : atexit (fn);
-  return res;
+  如果 (!d)
+    d = dlls.find ((空 *) fn);
+  res = d ? __cxa_atexit ((空 (*) (空 *)) fn, NULL, d->handle) : atexit (fn);
+  返回 res;
 }
 
-extern "C" void
-cygwin_exit (int n)
+外部 "C" 空
+cygwin_exit (整数 n)
 {
   exit_state = ES_EXIT_STARTING;
   exit (n);
 }
 
-extern "C" void
-_exit (int n)
+外部 "C" 空
+_exit (整数 n)
 {
   do_exit (((DWORD) n & 0xff) << 8);
 }
 
-extern "C" void rywin_stackdump ();
+外部 "C" 空 rywin_stackdump ();
 
-extern "C" void
-vapi_fatal (const char *fmt, va_list ap)
+外部 "C" 空
+vapi_fatal (常量 字符 *fmt, va_list ap)
 {
-  char buf[4096];
-  int n = __small_sprintf (buf, "%P: *** fatal error %s- ",
+  字符 buf[4096];
+  整数 n = __small_sprintf (buf, "%P: *** fatal error %s- ",
 				(__in_forkee == FORKING)
 				? "in forked process " : "");
   __small_vsprintf (buf + n, fmt, ap);
@@ -1289,8 +1289,8 @@ vapi_fatal (const char *fmt, va_list ap)
   myself.exit (__api_fatal_exit_val);
 }
 
-extern "C" void
-api_fatal (const char *fmt, ...)
+外部 "C" 空
+api_fatal (常量 字符 *fmt, ...)
 {
   va_list ap;
 
@@ -1298,21 +1298,21 @@ api_fatal (const char *fmt, ...)
   vapi_fatal (fmt, ap);
 }
 
-void
-multiple_cygwin_problem (const char *what, uintptr_t magic_version, uintptr_t version)
+空
+multiple_cygwin_problem (常量 字符 *what, uintptr_t magic_version, uintptr_t version)
 {
-  if (_cygwin_testing && (strstr (what, "proc")))
+  如果 (_cygwin_testing && (strstr (what, "proc")))
     {
       child_proc_info->type = _CH_WHOOPS;
-      return;
+      返回;
     }
 
-  if (GetEnvironmentVariableA ("CYGWIN_MISMATCH_OK", NULL, 0))
-    return;
+  如果 (GetEnvironmentVariableA ("CYGWIN_MISMATCH_OK", NULL, 0))
+    返回;
 
-  if (CYGWIN_VERSION_MAGIC_VERSION (magic_version) == version)
+  如果 (CYGWIN_VERSION_MAGIC_VERSION (magic_version) == version)
     system_printf ("%s magic number mismatch detected - %p/%ly", what, magic_version, version);
-  else
+  否则
     api_fatal ("%s mismatch detected - %ly/%ly.\n\
 This problem is probably due to using incompatible versions of the cygwin DLL.\n\
 Search for cygwin1.dll using the Windows Start->Find/Search facility\n\
@@ -1324,10 +1324,10 @@ are unable to find another cygwin DLL.",
 }
 
 #ifdef DEBUGGING
-void
-cygbench (const char *s)
+空
+cygbench (常量 字符 *s)
 {
-  if (GetEnvironmentVariableA ("CYGWIN_BENCH", NULL, 0))
+  如果 (GetEnvironmentVariableA ("CYGWIN_BENCH", NULL, 0))
     small_printf ("%05u ***** %s : %10d\n", GetCurrentProcessId (), s, strace.microseconds ());
 }
 #endif

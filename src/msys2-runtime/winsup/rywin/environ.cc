@@ -31,14 +31,14 @@ details. */
 #include "ntdll.h"
 
 /* If this is not NULL, it points to memory allocated by us. */
-static char **lastenviron;
+静态 字符 **lastenviron;
 
 /* Parse CYGWIN options */
 
-static NO_COPY bool export_settings = false;
-static bool emptyenvvalues = true;
+静态 NO_COPY 布尔类型 export_settings = 假;
+静态 布尔类型 emptyenvvalues = 真;
 
-enum settings
+枚举 settings
   {
     isfunc,
     setdword,
@@ -51,118 +51,118 @@ enum settings
    null or empty: disables globbing
    "ignorecase": enables case-insensitive globbing
    anything else: enables case-sensitive globbing */
-static void
-glob_init (const char *buf)
+静态 空
+glob_init (常量 字符 *buf)
 {
-  if (!buf || !*buf)
+  如果 (!buf || !*buf)
     {
-      allow_glob = false;
-      ignore_case_with_glob = false;
+      allow_glob = 假;
+      ignore_case_with_glob = 假;
     }
-  else if (ascii_strncasematch (buf, "ignorecase", 10))
+  否则 如果 (ascii_strncasematch (buf, "ignorecase", 10))
     {
-      allow_glob = true;
-      ignore_case_with_glob = true;
+      allow_glob = 真;
+      ignore_case_with_glob = 真;
     }
-  else
+  否则
     {
-      allow_glob = true;
-      ignore_case_with_glob = false;
+      allow_glob = 真;
+      ignore_case_with_glob = 假;
     }
 }
 
-static void
-set_proc_retry (const char *buf)
+静态 空
+set_proc_retry (常量 字符 *buf)
 {
   child_info::retry_count = strtoul (buf, NULL, 0);
 }
 
-static void
-set_winsymlinks (const char *buf)
+静态 空
+set_winsymlinks (常量 字符 *buf)
 {
-  if (!buf || !*buf)
+  如果 (!buf || !*buf)
     allow_winsymlinks = WSYM_lnk;
-  else if (ascii_strncasematch (buf, "lnk", 3))
+  否则 如果 (ascii_strncasematch (buf, "lnk", 3))
     allow_winsymlinks = WSYM_lnk;
-  else if (ascii_strncasematch (buf, "sys", 3))
+  否则 如果 (ascii_strncasematch (buf, "sys", 3))
     allow_winsymlinks = WSYM_sysfile;
   /* Make sure to try native symlinks only on systems supporting them. */
-  else if (ascii_strncasematch (buf, "native", 6))
+  否则 如果 (ascii_strncasematch (buf, "native", 6))
     allow_winsymlinks = ascii_strcasematch (buf + 6, "strict")
 			? WSYM_nativestrict : WSYM_native;
-  else if (ascii_strncasematch (buf, "deepcopy", 8))
+  否则 如果 (ascii_strncasematch (buf, "deepcopy", 8))
     allow_winsymlinks = WSYM_deepcopy;
-  else
+  否则
     allow_winsymlinks = WSYM_sysfile;
 }
 
 /* The structure below is used to set up an array which is used to
    parse the CYGWIN environment variable or, if enabled, options from
    the registry.  */
-static struct parse_thing
+静态 结构体 parse_thing
   {
-    const char *name;
-    union parse_setting
+    常量 字符 *name;
+    联合体 parse_setting
       {
-	bool *b;
+	布尔类型 *b;
 	DWORD *x;
-	int *i;
-	void (*func)(const char *);
+	整数 *i;
+	空 (*func)(常量 字符 *);
       } setting;
 
-    enum settings disposition;
-    char *remember;
-    union parse_values
+    枚举 settings disposition;
+    字符 *remember;
+    联合体 parse_values
       {
 	DWORD i;
-	const char *s;
+	常量 字符 *s;
       } values[2];
   } known[] NO_COPY =
 {
-  {"disable_pcon", {&disable_pcon}, setbool, NULL, {{false}, {true}}},
-  {"emptyenvvalues", {&emptyenvvalues}, setbool, NULL, {{false}, {true}}},
-  {"enable_pcon", {&disable_pcon}, setnegbool, NULL, {{true}, {false}}},
+  {"disable_pcon", {&disable_pcon}, setbool, NULL, {{假}, {真}}},
+  {"emptyenvvalues", {&emptyenvvalues}, setbool, NULL, {{假}, {真}}},
+  {"enable_pcon", {&disable_pcon}, setnegbool, NULL, {{真}, {假}}},
   {"error_start", {func: error_start_init}, isfunc, NULL, {{0}, {0}}},
-  {"export", {&export_settings}, setbool, NULL, {{false}, {true}}},
+  {"export", {&export_settings}, setbool, NULL, {{假}, {真}}},
   {"glob", {func: glob_init}, isfunc, NULL, {{0}, {s: "normal"}}},
-  {"nativeinnerlinks", {&nativeinnerlinks}, setbool, NULL, {{false}, {true}}},
-  {"pipe_byte", {&pipe_byte}, setbool, NULL, {{false}, {true}}},
+  {"nativeinnerlinks", {&nativeinnerlinks}, setbool, NULL, {{假}, {真}}},
+  {"pipe_byte", {&pipe_byte}, setbool, NULL, {{假}, {真}}},
   {"proc_retry", {func: set_proc_retry}, isfunc, NULL, {{0}, {5}}},
-  {"reset_com", {&reset_com}, setbool, NULL, {{false}, {true}}},
-  {"wincmdln", {&wincmdln}, setbool, NULL, {{false}, {true}}},
-  {"winjitdebug", {&winjitdebug}, setbool, NULL, {{false}, {true}}},
+  {"reset_com", {&reset_com}, setbool, NULL, {{假}, {真}}},
+  {"wincmdln", {&wincmdln}, setbool, NULL, {{假}, {真}}},
+  {"winjitdebug", {&winjitdebug}, setbool, NULL, {{假}, {真}}},
   {"winsymlinks", {func: set_winsymlinks}, isfunc, NULL, {{0}, {0}}},
   {NULL, {0}, setdword, 0, {{0}, {0}}}
 };
 
 /* Return a possibly-quoted token.
    Returns NULL when no more tokens available.  */
-static char *
-strbrk(char *&buf)
+静态 字符 *
+strbrk(字符 *&buf)
 {
   buf += strspn(buf, " \t");
-  if (!*buf)
-    return NULL;
-  char *tok = buf;
-  char *sep = buf + strcspn(buf, " \t");
-  char *quotestart = strchr(buf, '"');
-  if (!quotestart || quotestart > sep)
+  如果 (!*buf)
+    返回 NULL;
+  字符 *tok = buf;
+  字符 *sep = buf + strcspn(buf, " \t");
+  字符 *quotestart = strchr(buf, '"');
+  如果 (!quotestart || quotestart > sep)
     {
       buf = sep + !!*sep;	/* Don't point beyond EOS */
       quotestart = NULL;
     }
-  else
+  否则
     {
-      char *quote = quotestart;
+      字符 *quote = quotestart;
       sep = NULL;
-      while (!sep)
+      当 (!sep)
 	{
-	  char *clquote = strchr (quote + 1, '"');
-	  if (!clquote)
+	  字符 *clquote = strchr (quote + 1, '"');
+	  如果 (!clquote)
 	    sep = strchr (quote, '\0');
-	  else if (clquote[-1] != '\\')
+	  否则 如果 (clquote[-1] != '\\')
 	    sep = clquote;
-	  else
+	  否则
 	    {
 	      memmove (clquote - 1, clquote, 1 + strchr (clquote, '\0') - clquote);
 	      quote = clquote - 1;
@@ -173,32 +173,32 @@ strbrk(char *&buf)
       sep--;
     }
   *sep = '\0';
-  return tok;
+  返回 tok;
 }
 
 
 /* Parse a string of the form "something=stuff somethingelse=more-stuff",
    silently ignoring unknown "somethings".  */
-static void
-parse_options (const char *inbuf)
+静态 空
+parse_options (常量 字符 *inbuf)
 {
-  int istrue;
+  整数 istrue;
   parse_thing *k;
 
-  if (inbuf == NULL)
+  如果 (inbuf == NULL)
     {
       tmp_pathbuf tp;
-      char *newbuf = tp.c_get ();
+      字符 *newbuf = tp.c_get ();
       newbuf[0] = '\0';
-      for (k = known; k->name != NULL; k++)
-	if (k->remember)
+      循环 (k = known; k->name != NULL; k++)
+	如果 (k->remember)
 	  {
 	    strcat (strcat (newbuf, " "), k->remember);
 	    free (k->remember);
 	    k->remember = NULL;
 	  }
 
-      if (export_settings)
+      如果 (export_settings)
 	{
 	  debug_printf ("%s", newbuf + 1);
 #ifdef __日月系统__
@@ -207,74 +207,74 @@ parse_options (const char *inbuf)
 	  setenv ("CYGWIN", newbuf + 1, 1);
 #endif
 	}
-      return;
+      返回;
     }
 
-  char *buf = strcpy ((char *) alloca (strlen (inbuf) + 1), inbuf);
+  字符 *buf = strcpy ((字符 *) alloca (strlen (inbuf) + 1), inbuf);
 
-  while (char *p = strbrk (buf))
+  当 (字符 *p = strbrk (buf))
     {
-      char *keyword_here = p;
-      if (!(istrue = !ascii_strncasematch (p, "no", 2)))
+      字符 *keyword_here = p;
+      如果 (!(istrue = !ascii_strncasematch (p, "no", 2)))
 	p += 2;
-      else if (!(istrue = *p != '-'))
+      否则 如果 (!(istrue = *p != '-'))
 	p++;
 
-      char ch, *eq;
-      if ((eq = strchr (p, '=')) != NULL || (eq = strchr (p, ':')) != NULL)
+      字符 ch, *eq;
+      如果 ((eq = strchr (p, '=')) != NULL || (eq = strchr (p, ':')) != NULL)
 	ch = *eq, *eq++ = '\0';
-      else
+      否则
 	ch = 0;
 
-      for (parse_thing *k = known; k->name != NULL; k++)
-	if (ascii_strcasematch (p, k->name))
+      循环 (parse_thing *k = known; k->name != NULL; k++)
+	如果 (ascii_strcasematch (p, k->name))
 	  {
-	    switch (k->disposition)
+	    开关 (k->disposition)
 	      {
-	      case isfunc:
+	      情况 isfunc:
 		k->setting.func ((!eq || !istrue) ?  k->values[istrue].s : eq);
 		debug_printf ("%s (called func)", k->name);
-		break;
-	      case setdword:
-		if (!istrue || !eq)
+		中断;
+	      情况 setdword:
+		如果 (!istrue || !eq)
 		  *k->setting.x = k->values[istrue].i;
-		else
+		否则
 		  *k->setting.x = strtol (eq, NULL, 0);
 		debug_printf ("%s %u", k->name, *k->setting.x);
-		break;
-	      case setbool:
-		if (!istrue || !eq)
+		中断;
+	      情况 setbool:
+		如果 (!istrue || !eq)
 		  *k->setting.b = k->values[istrue].i;
-		else
+		否则
 		  *k->setting.b = !!strtol (eq, NULL, 0);
 		debug_printf ("%s%s", *k->setting.b ? "" : "no", k->name);
-		break;
-	      case setnegbool:
-		if (!istrue || !eq)
+		中断;
+	      情况 setnegbool:
+		如果 (!istrue || !eq)
 		  *k->setting.b = k->values[istrue].i;
-		else
+		否则
 		  *k->setting.b = !strtol (eq, NULL, 0);
 		debug_printf ("%s%s", !*k->setting.b ? "" : "no", k->name);
-		break;
-	      case setbit:
+		中断;
+	      情况 setbit:
 		*k->setting.x &= ~k->values[istrue].i;
-		if (istrue || (eq && strtol (eq, NULL, 0)))
+		如果 (istrue || (eq && strtol (eq, NULL, 0)))
 		  *k->setting.x |= k->values[istrue].i;
 		debug_printf ("%s %x", k->name, *k->setting.x);
-		break;
+		中断;
 	      }
 
-	    int n = 0;
-	    if (eq)
+	    整数 n = 0;
+	    如果 (eq)
 	      {
 		*--eq = ch;
 		n = eq - p;
 	      }
 	    p = strdup (keyword_here);
-	    if (n > 0)
+	    如果 (n > 0)
 	      p[n] = ':';
 	    k->remember = p;
-	    break;
+	    中断;
 	  }
       }
   debug_printf ("returning");
@@ -282,33 +282,33 @@ parse_options (const char *inbuf)
 
 /* Helper functions for the below environment variables which have to
    be converted Win32<->POSIX. */
-extern "C" ssize_t env_PATH_to_posix (const void *, void *, size_t);
+外部 "C" ssize_t env_PATH_to_posix (常量 空 *, 空 *, size_t);
 
 ssize_t
-env_plist_to_posix (const void *win32, void *posix, size_t size)
+env_plist_to_posix (常量 空 *win32, 空 *posix, size_t size)
 {
-  return rywin_conv_path_list (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, win32,
+  返回 rywin_conv_path_list (CCP_WIN_A_TO_POSIX | CCP_RELATIVE, win32,
 				posix, size);
 }
 
 ssize_t
-env_plist_to_win32 (const void *posix, void *win32, size_t size)
+env_plist_to_win32 (常量 空 *posix, 空 *win32, size_t size)
 {
-  return rywin_conv_path_list (CCP_POSIX_TO_WIN_A | CCP_RELATIVE, posix,
+  返回 rywin_conv_path_list (CCP_POSIX_TO_WIN_A | CCP_RELATIVE, posix,
 				win32, size);
 }
 
 ssize_t
-env_path_to_posix (const void *win32, void *posix, size_t size)
+env_path_to_posix (常量 空 *win32, 空 *posix, size_t size)
 {
-  return rywin_conv_path (CCP_WIN_A_TO_POSIX | CCP_ABSOLUTE, win32,
+  返回 rywin_conv_path (CCP_WIN_A_TO_POSIX | CCP_ABSOLUTE, win32,
 			   posix, size);
 }
 
 ssize_t
-env_path_to_win32 (const void *posix, void *win32, size_t size)
+env_path_to_win32 (常量 空 *posix, 空 *win32, size_t size)
 {
-  return rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE, posix,
+  返回 rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_ABSOLUTE, posix,
 			   win32, size);
 }
 
@@ -319,17 +319,17 @@ env_path_to_win32 (const void *posix, void *win32, size_t size)
    PATH needs to be here because CreateProcess uses it and gdb uses
    CreateProcess.  HOME is here because most shells use it and would be
    confused by Windows style path names.  */
-static win_env conv_envvars[] =
+静态 win_env conv_envvars[] =
   {
-    {NL ("PATH="), NULL, NULL, env_PATH_to_posix, env_plist_to_win32, true},
-    {NL ("HOME="), NULL, NULL, env_path_to_posix, env_path_to_win32, false},
+    {NL ("PATH="), NULL, NULL, env_PATH_to_posix, env_plist_to_win32, 真},
+    {NL ("HOME="), NULL, NULL, env_path_to_posix, env_path_to_win32, 假},
     {NL ("LD_LIBRARY_PATH="), NULL, NULL,
-			       env_plist_to_posix, env_plist_to_win32, true},
-    {NL ("ORIGINAL_PATH="), NULL, NULL, env_PATH_to_posix, env_plist_to_win32, true},
-    {NL ("SHELL="), NULL, NULL, env_path_to_posix, env_path_to_win32, true, true},
-    {NL ("TMPDIR="), NULL, NULL, env_path_to_posix, env_path_to_win32, false},
-    {NL ("TMP="), NULL, NULL, env_path_to_posix, env_path_to_win32, false},
-    {NL ("TEMP="), NULL, NULL, env_path_to_posix, env_path_to_win32, false},
+			       env_plist_to_posix, env_plist_to_win32, 真},
+    {NL ("ORIGINAL_PATH="), NULL, NULL, env_PATH_to_posix, env_plist_to_win32, 真},
+    {NL ("SHELL="), NULL, NULL, env_path_to_posix, env_path_to_win32, 真, 真},
+    {NL ("TMPDIR="), NULL, NULL, env_path_to_posix, env_path_to_win32, 假},
+    {NL ("TMP="), NULL, NULL, env_path_to_posix, env_path_to_win32, 假},
+    {NL ("TEMP="), NULL, NULL, env_path_to_posix, env_path_to_win32, 假},
     {NULL, 0, NULL, NULL, 0, 0}
   };
 
@@ -338,7 +338,7 @@ static win_env conv_envvars[] =
    character of the above environment variable names to 1.
    This table is intended to speed up lookup of these variables. */
 
-static const unsigned char conv_start_chars[256] =
+静态 常量 无符号 字符 conv_start_chars[256] =
   {
     0,        0,        0,        0,        0,        0,        0,        0,
     0,        0,        0,        0,        0,        0,        0,        0,
@@ -370,56 +370,56 @@ static const unsigned char conv_start_chars[256] =
     WC,       0,        0,        0,        WC,       0,        0,        0,
   };
 
-static inline char
-match_first_char (const char *s, unsigned char m)
+静态 内联 字符
+match_first_char (常量 字符 *s, 无符号 字符 m)
 {
-  return conv_start_chars[*(unsigned char *)s] & m;
+  返回 conv_start_chars[*(无符号 字符 *)s] & m;
 }
 
-struct win_env&
-win_env::operator = (struct win_env& x)
+结构体 win_env&
+win_env::运算符 = (结构体 win_env& x)
 {
   name = x.name;
   namelen = x.namelen;
   toposix = x.toposix;
   towin32 = x.towin32;
-  immediate = false;
+  immediate = 假;
   skip_if_empty = x.skip_if_empty;
-  return *this;
+  返回 *这个;
 }
 
 win_env::~win_env ()
 {
-  if (posix)
+  如果 (posix)
     free (posix);
-  if (native)
+  如果 (native)
     free (native);
 }
 
-void
-win_env::add_cache (const char *in_posix, const char *in_native)
+空
+win_env::add_cache (常量 字符 *in_posix, 常量 字符 *in_native)
 {
-  posix = (char *) realloc (posix, strlen (in_posix) + 1);
+  posix = (字符 *) realloc (posix, strlen (in_posix) + 1);
   strcpy (posix, in_posix);
-  if (in_native)
+  如果 (in_native)
     {
-      native = (char *) realloc (native, namelen + 1 + strlen (in_native));
+      native = (字符 *) realloc (native, namelen + 1 + strlen (in_native));
       stpcpy (stpcpy (native, name), in_native);
     }
-  else if (skip_if_empty && !*in_posix)
-    native = (char *) calloc(1, 1);
-  else
+  否则 如果 (skip_if_empty && !*in_posix)
+    native = (字符 *) calloc(1, 1);
+  否则
     {
       tmp_pathbuf tp;
-      char *buf = tp.c_get ();
+      字符 *buf = tp.c_get ();
       towin32 (in_posix, buf, NT_MAX_PATH);
-      native = (char *) realloc (native, namelen + 1 + strlen (buf));
+      native = (字符 *) realloc (native, namelen + 1 + strlen (buf));
       stpcpy (stpcpy (native, name), buf);
     }
-  if (immediate && cygwin_finished_initializing)
+  如果 (immediate && cygwin_finished_initializing)
     {
-      wchar_t s[sys_mbstowcs (NULL, 0, native) + 1];
-      sys_mbstowcs (s, sizeof s, native);
+      宽字符 s[sys_mbstowcs (NULL, 0, native) + 1];
+      sys_mbstowcs (s, 大小 s, native);
       /* Hack. Relies on affected variables only having ASCII names. */
       s[namelen - 1] = L'\0';
       SetEnvironmentVariableW (s, s + namelen);
@@ -434,61 +434,61 @@ win_env::add_cache (const char *in_posix, const char *in_native)
   known posix value for the environment variable. Returns a pointer to
   the appropriate conversion structure.  */
 win_env *
-getwinenv (const char *env, const char *in_posix, win_env *temp)
+getwinenv (常量 字符 *env, 常量 字符 *in_posix, win_env *temp)
 {
-  if (!match_first_char (env, WC))
-    return NULL;
+  如果 (!match_first_char (env, WC))
+    返回 NULL;
 
-  for (int i = 0; conv_envvars[i].name != NULL; i++)
-    if (strncmp (env, conv_envvars[i].name, conv_envvars[i].namelen) == 0)
+  循环 (整数 i = 0; conv_envvars[i].name != NULL; i++)
+    如果 (strncmp (env, conv_envvars[i].name, conv_envvars[i].namelen) == 0)
       {
 	win_env *we = conv_envvars + i;
-	const char *val;
-	if (!environ || !(val = in_posix ?: getenv (we->name)))
+	常量 字符 *val;
+	如果 (!environ || !(val = in_posix ?: getenv (we->name)))
 	  debug_printf ("can't set native for %s since no environ yet",
 			we->name);
-	else if (!we->posix || strcmp (val, we->posix) != 0)
+	否则 如果 (!we->posix || strcmp (val, we->posix) != 0)
 	  {
-	    if (temp)
+	    如果 (temp)
 	      {
 		*temp = *we;
 		we = temp;
 	      }
 	    we->add_cache (val);
 	  }
-	return we;
+	返回 we;
       }
-  return NULL;
+  返回 NULL;
 }
 
 /* Convert windows path specs to POSIX, if appropriate.
  */
-inline static void
-posify_maybe (char **here, const char *value, char *outenv)
+内联 静态 空
+posify_maybe (字符 **here, 常量 字符 *value, 字符 *outenv)
 {
-  char *src = *here;
+  字符 *src = *here;
   win_env *conv;
 
-  if (!(conv = getwinenv (src)))
-    return;
+  如果 (!(conv = getwinenv (src)))
+    返回;
 
-  int len = strcspn (src, "=") + 1;
-  if (conv->skip_if_empty && !src[len])
-    return;
+  整数 len = strcspn (src, "=") + 1;
+  如果 (conv->skip_if_empty && !src[len])
+    返回;
 
   /* Turn all the items from c:<foo>;<bar> into their
      mounted equivalents - if there is one.  */
 
   memcpy (outenv, src, len);
-  char *newvalue = outenv + len;
-  if (!conv->toposix (value, newvalue, NT_MAX_PATH - len) || errno != EIDRM)
+  字符 *newvalue = outenv + len;
+  如果 (!conv->toposix (value, newvalue, NT_MAX_PATH - len) || errno != EIDRM)
     conv->add_cache (newvalue, *value != '/' ? value : NULL);
-  else
+  否则
     {
       /* The conversion routine removed elements from a path list so we have
 	 to recalculate the windows path to remove elements there, too. */
       tmp_pathbuf tp;
-      char *cleanvalue = tp.c_get ();
+      字符 *cleanvalue = tp.c_get ();
       conv->towin32 (newvalue, cleanvalue, NT_MAX_PATH);
       conv->add_cache (newvalue, cleanvalue);
     }
@@ -503,170 +503,170 @@ posify_maybe (char **here, const char *value, char *outenv)
   environment array, for use by setenv(3) and unsetenv(3).
   Explicitly removes '=' in argument name.  */
 
-static char *
-my_findenv (const char *name, int *offset)
+静态 字符 *
+my_findenv (常量 字符 *name, 整数 *offset)
 {
-  int len;
-  char **p;
-  const char *c;
+  整数 len;
+  字符 **p;
+  常量 字符 *c;
 
-  if (!environ)
-    return NULL;
+  如果 (!environ)
+    返回 NULL;
 
   c = name;
   len = 0;
-  while (*c && *c != '=')
+  当 (*c && *c != '=')
     {
       c++;
       len++;
     }
 
-  for (p = environ; *p; ++p)
-    if (!strncmp (*p, name, len))
-      if (*(c = *p + len) == '=')
+  循环 (p = environ; *p; ++p)
+    如果 (!strncmp (*p, name, len))
+      如果 (*(c = *p + len) == '=')
 	{
 	  *offset = p - environ;
-	  return (char *) (++c);
+	  返回 (字符 *) (++c);
 	}
-  return NULL;
+  返回 NULL;
 }
 
 /* Primitive getenv before the environment is built.  */
 
-static char *
-getearly (const char * name, int *)
+静态 字符 *
+getearly (常量 字符 * name, 整数 *)
 {
-  char *ret;
-  char **ptr;
-  int len;
+  字符 *ret;
+  字符 **ptr;
+  整数 len;
 
-  if (spawn_info && (ptr = spawn_info->moreinfo->envp))
+  如果 (spawn_info && (ptr = spawn_info->moreinfo->envp))
     {
       len = strlen (name);
-      for (; *ptr; ptr++)
-	if (strncasematch (name, *ptr, len) && (*ptr)[len] == '=')
-	  return *ptr + len + 1;
+      循环 (; *ptr; ptr++)
+	如果 (strncasematch (name, *ptr, len) && (*ptr)[len] == '=')
+	  返回 *ptr + len + 1;
     }
-  else if ((len = GetEnvironmentVariableA (name, NULL, 0))
-	   && (ret = (char *) cmalloc_abort (HEAP_2_STR, len))
+  否则 如果 ((len = GetEnvironmentVariableA (name, NULL, 0))
+	   && (ret = (字符 *) cmalloc_abort (HEAP_2_STR, len))
 	   && GetEnvironmentVariableA (name, ret, len))
-    return ret;
+    返回 ret;
 
-  return NULL;
+  返回 NULL;
 }
 
-static char * (*findenv_func)(const char *, int *) = getearly;
+静态 字符 * (*findenv_func)(常量 字符 *, 整数 *) = getearly;
 
 /* Returns ptr to value associated with name, if any, else NULL.  */
 
-extern "C" char *
-getenv (const char *name)
+外部 "C" 字符 *
+getenv (常量 字符 *name)
 {
-  int offset;
-  return findenv_func (name, &offset);
+  整数 offset;
+  返回 findenv_func (name, &offset);
 }
 
 /* This function is required so that newlib uses the same environment
    as Cygwin. */
-extern "C" char *
-_getenv_r (struct _reent *, const char *name)
+外部 "C" 字符 *
+_getenv_r (结构体 _reent *, 常量 字符 *name)
 {
-  int offset;
-  return findenv_func (name, &offset);
+  整数 offset;
+  返回 findenv_func (name, &offset);
 }
 
 /* Like getenv, but returns NULL if effective and real UID/GIDs do not match */
-extern "C" char *
-secure_getenv (const char *name)
+外部 "C" 字符 *
+secure_getenv (常量 字符 *name)
 {
-  int offset;
-  if (cygheap->user.issetuid ())
-    return NULL;
-  return findenv_func (name, &offset);
+  整数 offset;
+  如果 (cygheap->user.issetuid ())
+    返回 NULL;
+  返回 findenv_func (name, &offset);
 }
 
 /* Return number of environment entries, including terminating NULL. */
-static int
-envsize (const char * const *in_envp)
+静态 整数
+envsize (常量 字符 * 常量 *in_envp)
 {
-  const char * const *envp;
+  常量 字符 * 常量 *envp;
 
-  if (in_envp == NULL)
-    return 0;
+  如果 (in_envp == NULL)
+    返回 0;
 
-  for (envp = in_envp; *envp; envp++)
-    continue;
-  return 1 + envp - in_envp;
+  循环 (envp = in_envp; *envp; envp++)
+    继续;
+  返回 1 + envp - in_envp;
 }
 
 /* Takes similar arguments to setenv except that overwrite is
    either -1, 0, or 1.  0 or 1 signify that the function should
    perform similarly to setenv.  Otherwise putenv is assumed. */
-static int
-_addenv (const char *name, const char *value, int overwrite)
+静态 整数
+_addenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
 {
-  int issetenv = overwrite >= 0;
-  int offset;
-  char *p;
+  整数 issetenv = overwrite >= 0;
+  整数 offset;
+  字符 *p;
 
-  unsigned int valuelen = strlen (value);
-  if ((p = my_findenv (name, &offset)))
+  无符号 整数 valuelen = strlen (value);
+  如果 ((p = my_findenv (name, &offset)))
     {				/* Already exists. */
-      if (!overwrite)		/* Ok to overwrite? */
-	return 0;		/* No.  Wanted to add new value.  FIXME: Right return value? */
+      如果 (!overwrite)		/* Ok to overwrite? */
+	返回 0;		/* No.  Wanted to add new value.  FIXME: Right return value? */
 
       /* We've found the offset into environ.  If this is a setenv call and
 	 there is room in the current environment entry then just overwrite it.
 	 Otherwise handle this case below. */
-      if (issetenv && strlen (p) >= valuelen)
+      如果 (issetenv && strlen (p) >= valuelen)
 	{
 	  strcpy (p, value);
-	  return 0;
+	  返回 0;
 	}
     }
-  else
+  否则
     {				/* Create new slot. */
-      int sz = envsize (environ);
+      整数 sz = envsize (environ);
 
       /* If sz == 0, we need two new slots, one for the terminating NULL. */
-      int newsz = sz == 0 ? 2 : sz + 1;
-      int allocsz = newsz * sizeof (char *);
+      整数 newsz = sz == 0 ? 2 : sz + 1;
+      整数 allocsz = newsz * 大小 (字符 *);
 
       offset = newsz - 2;
 
       /* Allocate space for additional element. */
-      if (environ == lastenviron)
-	lastenviron = environ = (char **) realloc (lastenviron,
+      如果 (environ == lastenviron)
+	lastenviron = environ = (字符 **) realloc (lastenviron,
 							    allocsz);
-      else if ((lastenviron = (char **) realloc (lastenviron, allocsz)) != NULL)
-	environ = (char **) memcpy (lastenviron, environ,
-					     sz * sizeof (char *));
-      if (!lastenviron)
+      否则 如果 ((lastenviron = (字符 **) realloc (lastenviron, allocsz)) != NULL)
+	environ = (字符 **) memcpy (lastenviron, environ,
+					     sz * 大小 (字符 *));
+      如果 (!lastenviron)
 	{
 #ifdef DEBUGGING
 	  try_to_debug ();
 #endif
-	  return -1;				/* Oops.  No more memory. */
+	  返回 -1;				/* Oops.  No more memory. */
 	}
 
       environ[offset + 1] = NULL;	/* NULL terminate. */
     }
 
-  char *envhere;
-  if (!issetenv)
+  字符 *envhere;
+  如果 (!issetenv)
     /* Not setenv. Just overwrite existing. */
-    envhere = environ[offset] = (char *) name;
-  else
+    envhere = environ[offset] = (字符 *) name;
+  否则
     {				/* setenv */
       /* Look for an '=' in the name and ignore anything after that if found. */
-      for (p = (char *) name; *p && *p != '='; p++)
-	continue;
+      循环 (p = (字符 *) name; *p && *p != '='; p++)
+	继续;
 
-      int namelen = p - name;	/* Length of name. */
+      整数 namelen = p - name;	/* Length of name. */
       /* Allocate enough space for name + '=' + value + '\0' */
-      envhere = environ[offset] = (char *) malloc (namelen + valuelen + 2);
-      if (!envhere)
-	return -1;		/* Oops.  No more memory. */
+      envhere = environ[offset] = (字符 *) malloc (namelen + valuelen + 2);
+      如果 (!envhere)
+	返回 -1;		/* Oops.  No more memory. */
 
       /* Put name '=' value into current slot. */
       memcpy (envhere, name, namelen);
@@ -676,108 +676,108 @@ _addenv (const char *name, const char *value, int overwrite)
 
   /* Update cygwin's cache, if appropriate */
   win_env *spenv;
-  if ((spenv = getwinenv (envhere)))
+  如果 ((spenv = getwinenv (envhere)))
     spenv->add_cache (value);
-  if (strcmp (name, "MSYS") == 0)
+  如果 (strcmp (name, "MSYS") == 0)
     parse_options (value);
 
-  return 0;
+  返回 0;
 }
 
 /* Set an environment variable */
-extern "C" int
-putenv (char *str)
+外部 "C" 整数
+putenv (字符 *str)
 {
   __try
     {
-      if (*str)
+      如果 (*str)
 	{
-	  char *eq = strchr (str, '=');
-	  if (eq)
-	    return _addenv (str, eq + 1, -1);
+	  字符 *eq = strchr (str, '=');
+	  如果 (eq)
+	    返回 _addenv (str, eq + 1, -1);
 
 	  /* Remove str from the environment. */
 	  unsetenv (str);
 	}
-      return 0;
+      返回 0;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Set the value of the environment variable "name" to be
    "value".  If overwrite is set, replace any current value.  */
-extern "C" int
-setenv (const char *name, const char *value, int overwrite)
+外部 "C" 整数
+setenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
 {
   __try
     {
-      if (!name || !*name || strchr (name, '='))
+      如果 (!name || !*name || strchr (name, '='))
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      return _addenv (name, value, !!overwrite);
+      返回 _addenv (name, value, !!overwrite);
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Delete environment variable "name".  */
-extern "C" int
-unsetenv (const char *name)
+外部 "C" 整数
+unsetenv (常量 字符 *name)
 {
-  char **e;
-  int offset;
+  字符 **e;
+  整数 offset;
 
   __try
     {
-      if (!name || *name == '\0' || strchr (name, '='))
+      如果 (!name || *name == '\0' || strchr (name, '='))
 	{
 	  set_errno (EINVAL);
 	  __leave;
 	}
 
-      while (my_findenv (name, &offset))	/* if set multiple times */
+      当 (my_findenv (name, &offset))	/* if set multiple times */
 	/* Move up the rest of the array */
-	for (e = environ + offset; ; e++)
-	  if (!(*e = *(e + 1)))
-	    break;
+	循环 (e = environ + offset; ; e++)
+	  如果 (!(*e = *(e + 1)))
+	    中断;
 
-      return 0;
+      返回 0;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Clear the environment.  */
-extern "C" int
-clearenv (void)
+外部 "C" 整数
+clearenv (空)
 {
   __try
     {
-      if (environ == lastenviron)
+      如果 (environ == lastenviron)
 	{
 	  free (lastenviron);
 	  lastenviron = NULL;
 	}
       environ = NULL;
-      return 0;
+      返回 0;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* Minimal list of Windows vars which must be converted to uppercase.
    Either for POSIX compatibility of for backward compatibility with
    existing applications. */
-static struct renv {
-	const char *name;
-	const size_t namelen;
+静态 结构体 renv {
+	常量 字符 *name;
+	常量 size_t namelen;
 } renv_arr[] = {
 	{ NL("COMMONPROGRAMFILES=") },		// 0
 	{ NL("COMSPEC=") },
@@ -795,7 +795,7 @@ static struct renv {
 #define RENV_SIZE (sizeof (renv_arr) / sizeof (renv_arr[0]))
 
 /* Set of first characters of the above list of variables. */
-static const char idx_arr[] =
+静态 常量 字符 idx_arr[] =
 #ifdef __日月系统__
 	"CMPSTW";
 #else
@@ -803,7 +803,7 @@ static const char idx_arr[] =
 #endif
 /* Index into renv_arr at which the variables with this specific character
    starts. */
-static const int start_at[] = {
+静态 常量 整数 start_at[] = {
 #ifdef __日月系统__
 				0, 2, 3, 5, 7, 9
 #else
@@ -813,42 +813,42 @@ static const int start_at[] = {
 
 /* Turn environment variable part of a=b string into uppercase - for some
    environment variables only. */
-static __inline__ void
-ucenv (char *p, const char *eq)
+静态 __inline__ 空
+ucenv (字符 *p, 常量 字符 *eq)
 {
   /* Hopefully as quickly as possible - only upper case specific set of important
      Windows variables. */
-  char first = cyg_toupper (*p);
-  const char *idx = strchr (idx_arr, first);
-  if (idx)
-    for (size_t i = start_at[idx - idx_arr];
+  字符 first = cyg_toupper (*p);
+  常量 字符 *idx = strchr (idx_arr, first);
+  如果 (idx)
+    循环 (size_t i = start_at[idx - idx_arr];
 	 i < RENV_SIZE && renv_arr[i].name[0] == first;
 	 ++i)
-      if (strncasematch (p, renv_arr[i].name, renv_arr[i].namelen))
+      如果 (strncasematch (p, renv_arr[i].name, renv_arr[i].namelen))
 	{
 	  strncpy (p, renv_arr[i].name, renv_arr[i].namelen);
-	  break;
+	  中断;
 	}
 }
 
 /* Initialize the environ array.  Look for the CYGWIN environment variable and
    set appropriate options from it.  */
-void
-environ_init (char **envp, int envc)
+空
+environ_init (字符 **envp, 整数 envc)
 {
   PWCHAR rawenv;
-  char *p;
-  bool envp_passed_in;
+  字符 *p;
+  布尔类型 envp_passed_in;
 
   __try
     {
-      if (!envp)
+      如果 (!envp)
 	envp_passed_in = 0;
-      else
+      否则
 	{
 	  envc++;
-	  envc *= sizeof (char *);
-	  char **newenv = (char **) malloc (envc);
+	  envc *= 大小 (字符 *);
+	  字符 **newenv = (字符 **) malloc (envc);
 	  memcpy (newenv, envp, envc);
 	  cfree (envp);
 
@@ -856,33 +856,33 @@ environ_init (char **envp, int envc)
 	     environment list.  */
 	  envp = newenv;
 	  envp_passed_in = 1;
-	  goto out;
+	  跳转 out;
 	}
 
       rawenv = GetEnvironmentStringsW ();
-      if (!rawenv)
+      如果 (!rawenv)
 	{
 	  system_printf ("GetEnvironmentStrings returned NULL, %E");
-	  return;
+	  返回;
 	}
       debug_printf ("GetEnvironmentStrings returned %p", rawenv);
 
-      lastenviron = envp = win32env_to_cygenv (rawenv, true);
+      lastenviron = envp = win32env_to_cygenv (rawenv, 真);
 
       FreeEnvironmentStringsW (rawenv);
 
     out:
-      findenv_func = (char * (*)(const char*, int*)) my_findenv;
+      findenv_func = (字符 * (*)(常量 字符*, 整数*)) my_findenv;
       environ = envp;
       dumper_init ();
-      if (envp_passed_in)
+      如果 (envp_passed_in)
 	{
 #ifdef __日月系统__
 	  p = getenv ("MSYS");
 #else
 	  p = getenv ("CYGWIN");
 #endif
-	  if (p)
+	  如果 (p)
 	    parse_options (p);
 	}
     }
@@ -894,205 +894,205 @@ environ_init (char **envp, int envc)
   __endtry
 }
 
-int sawTERM = 0;
+整数 sawTERM = 0;
 
-char **
-win32env_to_cygenv (PWCHAR rawenv, bool posify)
+字符 **
+win32env_to_cygenv (PWCHAR rawenv, 布尔类型 posify)
 {
   tmp_pathbuf tp;
-  char **envp;
-  int envc;
-  char *newp;
-  int i;
-  const char cygterm[] = "TERM=cygwin";
-  const char xterm[] = "TERM=xterm-256color";
-  char *tmpbuf = tp.t_get ();
+  字符 **envp;
+  整数 envc;
+  字符 *newp;
+  整数 i;
+  常量 字符 cygterm[] = "TERM=cygwin";
+  常量 字符 xterm[] = "TERM=xterm-256color";
+  字符 *tmpbuf = tp.t_get ();
   PWCHAR w;
 
   /* Allocate space for environment + trailing NULL + CYGWIN env. */
-  envp = (char **) malloc ((4 + (envc = 100)) * sizeof (char *));
+  envp = (字符 **) malloc ((4 + (envc = 100)) * 大小 (字符 *));
 
   /* Current directory information is recorded as variables of the
      form "=X:=X:\foo\bar; these must be changed into something legal
      (we could just ignore them but maybe an application will
      eventually want to use them).  */
-  for (i = 0, w = rawenv; *w != L'\0'; w = wcschr (w, L'\0') + 1, i++)
+  循环 (i = 0, w = rawenv; *w != L'\0'; w = wcschr (w, L'\0') + 1, i++)
     {
       sys_wcstombs_alloc_no_path (&newp, HEAP_NOTHEAP, w);
-      if (i >= envc)
-        envp = (char **) realloc (envp, (4 + (envc += 100)) * sizeof (char *));
+      如果 (i >= envc)
+        envp = (字符 **) realloc (envp, (4 + (envc += 100)) * 大小 (字符 *));
       envp[i] = newp;
-      if (*newp == '=')
+      如果 (*newp == '=')
         *newp = '!';
-      char *eq = strchrnul (newp, '=');
+      字符 *eq = strchrnul (newp, '=');
       ucenv (newp, eq);    /* uppercase env vars which need it */
-      if (*newp == 'T' && strncmp (newp, "TERM=", 5) == 0)
+      如果 (*newp == 'T' && strncmp (newp, "TERM=", 5) == 0)
 	    {
 	      /* backwards compatibility: override TERM=msys by TERM=cygwin */
-	      if (strcmp (newp + 5, "msys") == 0)
+	      如果 (strcmp (newp + 5, "msys") == 0)
 		{
 		  free(newp);
 		  i--;
-		  continue;
+		  继续;
 		}
 	      sawTERM = 1;
 	    }
 #ifdef __日月系统__
-      else if (*newp == 'M' && strncmp (newp, "MSYS=", 5) == 0)
+      否则 如果 (*newp == 'M' && strncmp (newp, "MSYS=", 5) == 0)
         parse_options (newp + 5);
 #else
-      else if (*newp == 'C' && strncmp (newp, "CYGWIN=", 7) == 0)
+      否则 如果 (*newp == 'C' && strncmp (newp, "CYGWIN=", 7) == 0)
         parse_options (newp + 7);
 #endif
-      if (*eq && posify)
+      如果 (*eq && posify)
         posify_maybe (envp + i, *++eq ? eq : --eq, tmpbuf);
       debug_printf ("%p: %s", envp[i], envp[i]);
     }
 
   /* If console has 24 bit color capability, TERM=xterm-256color,
      otherwise, TERM=cygwin */
-  if (!sawTERM)
+  如果 (!sawTERM)
     envp[i++] = strdup (wincap.has_con_24bit_colors () ? xterm : cygterm);
 
   envp[i] = NULL;
-  return envp;
+  返回 envp;
 }
 
 /* Function called by qsort to sort environment strings.  */
-static int
-env_sort (const void *a, const void *b)
+静态 整数
+env_sort (常量 空 *a, 常量 空 *b)
 {
-  const char **p = (const char **) a;
-  const char **q = (const char **) b;
+  常量 字符 **p = (常量 字符 **) a;
+  常量 字符 **q = (常量 字符 **) b;
 
-  return strcmp (*p, *q);
+  返回 strcmp (*p, *q);
 }
 
-char *
-getwinenveq (const char *name, size_t namelen, int x)
+字符 *
+getwinenveq (常量 字符 *name, size_t namelen, 整数 x)
 {
   WCHAR name0[namelen - 1];
   WCHAR valbuf[32768]; /* Max size of an env.var including trailing '\0'. */
 
-  name0[sys_mbstowcs (name0, sizeof name0, name, namelen - 1)] = L'\0';
-  int totlen = GetEnvironmentVariableW (name0, valbuf, 32768);
-  if (totlen > 0)
+  name0[sys_mbstowcs (name0, 大小 name0, name, namelen - 1)] = L'\0';
+  整数 totlen = GetEnvironmentVariableW (name0, valbuf, 32768);
+  如果 (totlen > 0)
     {
       totlen = sys_wcstombs_no_path (NULL, 0, valbuf) + 1;
-      if (x == HEAP_1_STR)
+      如果 (x == HEAP_1_STR)
 	totlen += namelen;
-      else
+      否则
 	namelen = 0;
-      char *p = (char *) cmalloc_abort ((cygheap_types) x, totlen);
-      if (namelen)
+      字符 *p = (字符 *) cmalloc_abort ((cygheap_types) x, totlen);
+      如果 (namelen)
 	strcpy (p, name);
       sys_wcstombs_no_path (p + namelen, totlen, valbuf);
       debug_printf ("using value from GetEnvironmentVariable for '%W'", name0);
-      return p;
+      返回 p;
     }
 
   debug_printf ("warning: %s not present in environment", name);
-  return NULL;
+  返回 NULL;
 }
 
-struct spenv
+结构体 spenv
 {
-  const char *name;
+  常量 字符 *name;
   size_t namelen;
-  bool force_into_environment;	/* If true, always add to env if missing */
-  bool add_if_exists;		/* if true, retrieve value from cache */
-  const char * (cygheap_user::*from_cygheap) (const char *, size_t);
+  布尔类型 force_into_environment;	/* If true, always add to env if missing */
+  布尔类型 add_if_exists;		/* if true, retrieve value from cache */
+  常量 字符 * (cygheap_user::*from_cygheap) (常量 字符 *, size_t);
 
-  char *retrieve (bool, const char * const = NULL);
+  字符 *retrieve (布尔类型, 常量 字符 * 常量 = NULL);
 };
 
 #define env_dontadd almost_null
 
 /* Keep this list in upper case and sorted */
-static NO_COPY spenv spenvs[] =
+静态 NO_COPY spenv spenvs[] =
 {
 #ifdef DEBUGGING
-  {NL ("CYGWIN_DEBUG="), false, true, NULL},
+  {NL ("CYGWIN_DEBUG="), 假, 真, NULL},
 #endif
-  {NL ("HOMEDRIVE="), false, false, &cygheap_user::env_homedrive},
-  {NL ("HOMEPATH="), false, false, &cygheap_user::env_homepath},
-  {NL ("LOGONSERVER="), false, false, &cygheap_user::env_logsrv},
-  {NL ("PATH="), false, true, NULL},
-  {NL ("MSYSTEM="), true, true, NULL},
-  {NL ("SYSTEMDRIVE="), false, true, NULL},
-  {NL ("SYSTEMROOT="), true, true, &cygheap_user::env_systemroot},
-  {NL ("USERDOMAIN="), false, false, &cygheap_user::env_domain},
-  {NL ("USERNAME="), false, false, &cygheap_user::env_name},
-  {NL ("USERPROFILE="), false, false, &cygheap_user::env_userprofile},
-  {NL ("WINDIR="), true, true, &cygheap_user::env_systemroot}
+  {NL ("HOMEDRIVE="), 假, 假, &cygheap_user::env_homedrive},
+  {NL ("HOMEPATH="), 假, 假, &cygheap_user::env_homepath},
+  {NL ("LOGONSERVER="), 假, 假, &cygheap_user::env_logsrv},
+  {NL ("PATH="), 假, 真, NULL},
+  {NL ("MSYSTEM="), 真, 真, NULL},
+  {NL ("SYSTEMDRIVE="), 假, 真, NULL},
+  {NL ("SYSTEMROOT="), 真, 真, &cygheap_user::env_systemroot},
+  {NL ("USERDOMAIN="), 假, 假, &cygheap_user::env_domain},
+  {NL ("USERNAME="), 假, 假, &cygheap_user::env_name},
+  {NL ("USERPROFILE="), 假, 假, &cygheap_user::env_userprofile},
+  {NL ("WINDIR="), 真, 真, &cygheap_user::env_systemroot}
 };
 
-char *
-spenv::retrieve (bool no_envblock, const char *const env)
+字符 *
+spenv::retrieve (布尔类型 no_envblock, 常量 字符 *常量 env)
 {
-  if (env && !ascii_strncasematch (env, name, namelen))
-    return NULL;
+  如果 (env && !ascii_strncasematch (env, name, namelen))
+    返回 NULL;
 
   debug_printf ("no_envblock %d", no_envblock);
 
-  if (from_cygheap)
+  如果 (from_cygheap)
     {
-      const char *p;
-      if (env && !cygheap->user.issetuid ())
+      常量 字符 *p;
+      如果 (env && !cygheap->user.issetuid ())
 	{
 	  debug_printf ("duping existing value for '%s'", name);
 	  /* Don't really care what it's set to if we're calling a cygwin program */
-	  return cstrdup1 (env);
+	  返回 cstrdup1 (env);
 	}
 
       /* Calculate (potentially) value for given environment variable.  */
       p = (cygheap->user.*from_cygheap) (name, namelen);
-      if (!p || (no_envblock && !env) || (p == env_dontadd))
-	return env_dontadd;
-      char *s = (char *) cmalloc_abort (HEAP_1_STR, namelen + strlen (p) + 1);
+      如果 (!p || (no_envblock && !env) || (p == env_dontadd))
+	返回 env_dontadd;
+      字符 *s = (字符 *) cmalloc_abort (HEAP_1_STR, namelen + strlen (p) + 1);
       strcpy (s, name);
       strcpy (s + namelen, p);
       debug_printf ("using computed value for '%s'", name);
-      return s;
+      返回 s;
     }
 
-  if (env)
-    return cstrdup1 (env);
+  如果 (env)
+    返回 cstrdup1 (env);
 
-  return getwinenveq (name, namelen, HEAP_1_STR);
+  返回 getwinenveq (name, namelen, HEAP_1_STR);
 }
 
-static inline int
-raise_envblock (int new_tl, PWCHAR &envblock, PWCHAR &s)
+静态 内联 整数
+raise_envblock (整数 new_tl, PWCHAR &envblock, PWCHAR &s)
 {
-  int tl = new_tl + 100;
+  整数 tl = new_tl + 100;
   PWCHAR new_envblock =
-	    (PWCHAR) realloc (envblock, (2 + tl) * sizeof (WCHAR));
+	    (PWCHAR) realloc (envblock, (2 + tl) * 大小 (WCHAR));
   /* If realloc moves the block, move `s' with it. */
-  if (new_envblock != envblock)
+  如果 (new_envblock != envblock)
     {
       s += new_envblock - envblock;
       envblock = new_envblock;
     }
-  return tl;
+  返回 tl;
 }
 
 #define SPENVS_SIZE (sizeof (spenvs) / sizeof (spenvs[0]))
 
-int
-env_compare (const void *key, const void *memb)
+整数
+env_compare (常量 空 *key, 常量 空 *memb)
 {
-  const char *k = *(const char **) key;
-  const char *m = *(const char **) memb;
+  常量 字符 *k = *(常量 字符 **) key;
+  常量 字符 *m = *(常量 字符 **) memb;
 
-  char *ke = strchr (k, '=');
-  char *me = strchr (m, '=');
-  if (ke == NULL || me == NULL)
-    return strcasecmp (k, m);
-  int ret = strncasecmp (k, m, MIN (ke - k, me - m));
-  if (!ret)
+  字符 *ke = strchr (k, '=');
+  字符 *me = strchr (m, '=');
+  如果 (ke == NULL || me == NULL)
+    返回 strcasecmp (k, m);
+  整数 ret = strncasecmp (k, m, MIN (ke - k, me - m));
+  如果 (!ret)
     ret = (ke - k) - (me - m);
-  return ret;
+  返回 ret;
 }
 
 /* Create a Windows-style environment block, i.e. a typical character buffer
@@ -1104,44 +1104,44 @@ env_compare (const void *key, const void *memb)
    child_info_spawn::worker.  If so, we're also fetching the Windows default
    environment for the new user, and merge it into the environment we propage
    to the child. */
-char **
-build_env (const char * const *envp, PWCHAR &envblock, int &envc,
-	   bool no_envblock, HANDLE new_token, bool keep_posix)
+字符 **
+build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
+	   布尔类型 no_envblock, HANDLE new_token, 布尔类型 keep_posix)
 {
   PWCHAR cwinenv = NULL;
   size_t winnum = 0;
-  char **winenv = NULL;
+  字符 **winenv = NULL;
 
-  int len, n;
-  const char * const *srcp;
-  char **dstp;
-  bool saw_spenv[SPENVS_SIZE] = {0};
+  整数 len, n;
+  常量 字符 * 常量 *srcp;
+  字符 **dstp;
+  布尔类型 saw_spenv[SPENVS_SIZE] = {0};
 
-  static char *const empty_env[] = { NULL };
+  静态 字符 *常量 empty_env[] = { NULL };
 
   debug_printf ("envp %p", envp);
 
-  if (!envp)
+  如果 (!envp)
     envp = empty_env;
 
   /* How many elements? */
-  for (n = 0; envp[n]; n++)
-    continue;
+  循环 (n = 0; envp[n]; n++)
+    继续;
 
   /* Fetch windows env and convert to POSIX-style env. */
-  if (new_token
+  如果 (new_token
       && CreateEnvironmentBlock ((LPVOID *) &cwinenv, new_token, FALSE))
     {
       PWCHAR var = cwinenv;
-      while (*var)
+      当 (*var)
 	{
 	  ++winnum;
 	  var = wcschr (var, L'\0') + 1;
 	}
-      winenv = (char **) calloc (winnum + 1, sizeof (char *));
-      if (winenv)
+      winenv = (字符 **) calloc (winnum + 1, 大小 (字符 *));
+      如果 (winenv)
 	{
-	  for (winnum = 0, var = cwinenv;
+	  循环 (winnum = 0, var = cwinenv;
 	       *var;
 	       ++winnum, var = wcschr (var, L'\0') + 1)
 	    sys_wcstombs_alloc_no_path (&winenv[winnum], HEAP_NOTHEAP, var);
@@ -1152,33 +1152,33 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
 	 potentially collide.  The windows env is sorted, so we can use
 	 bsearch.  We're doing this first step, so the following code doesn't
 	 allocate too much memory. */
-      if (winenv)
+      如果 (winenv)
 	{
-	  for (srcp = envp; *srcp; srcp++)
+	  循环 (srcp = envp; *srcp; srcp++)
 	    {
-	      char **elem = (char **) bsearch (srcp, winenv, winnum,
-					       sizeof *winenv, env_compare);
-	      if (elem)
+	      字符 **elem = (字符 **) bsearch (srcp, winenv, winnum,
+					       大小 *winenv, env_compare);
+	      如果 (elem)
 		{
 		  free (*elem);
 		  /* Use memmove to keep array sorted.
 		     winnum - (elem - winenv) copies all elements following
 		     elem, including the trailing NULL pointer. */
 		  memmove (elem, elem + 1,
-			   (winnum - (elem - winenv)) * sizeof *elem);
+			   (winnum - (elem - winenv)) * 大小 *elem);
 		  --winnum;
 		}
 	    }
-	  for (char **elem = winenv; *elem; elem++)
+	  循环 (字符 **elem = winenv; *elem; elem++)
 	    {
-	      if (match_first_char (*elem, WC))
-		for (int i = 0; conv_envvars[i].name != NULL; i++)
-		  if (strncmp (*elem, conv_envvars[i].name,
+	      如果 (match_first_char (*elem, WC))
+		循环 (整数 i = 0; conv_envvars[i].name != NULL; i++)
+		  如果 (strncmp (*elem, conv_envvars[i].name,
 			       conv_envvars[i].namelen) == 0)
 		    {
 		      free (*elem);
 		      memmove (elem, elem + 1,
-			       (winnum - (elem - winenv)) * sizeof *elem);
+			       (winnum - (elem - winenv)) * 大小 *elem);
 		      --winnum;
 		      --elem;
 		    }
@@ -1187,95 +1187,95 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
     }
 
   /* Allocate a new "argv-style" environ list with room for extra stuff. */
-  char **newenv = (char **) cmalloc_abort (HEAP_1_ARGV, sizeof (char *) *
+  字符 **newenv = (字符 **) cmalloc_abort (HEAP_1_ARGV, 大小 (字符 *) *
 				     (n + winnum + SPENVS_SIZE + 1));
 
-  int tl = 0;
-  char **pass_dstp;
+  整数 tl = 0;
+  字符 **pass_dstp;
 #ifdef __日月系统__
-  char *msys2_env_conv_excl_env = NULL;
+  字符 *msys2_env_conv_excl_env = NULL;
   size_t msys2_env_conv_excl_count = 0;
 #endif
-  char **pass_env = (char **) alloca (sizeof (char *)
+  字符 **pass_env = (字符 **) alloca (大小 (字符 *)
 				      * (n + winnum + SPENVS_SIZE + 1));
   /* Iterate over input list, generating a new environment list and refreshing
      "special" entries, if necessary. */
-  for (srcp = envp, dstp = newenv, pass_dstp = pass_env; *srcp; srcp++)
+  循环 (srcp = envp, dstp = newenv, pass_dstp = pass_env; *srcp; srcp++)
     {
-      bool calc_tl = !no_envblock;
+      布尔类型 calc_tl = !no_envblock;
 #ifdef __日月系统__
-      if (ascii_strncasematch(*srcp, "MSYS=", 5))
+      如果 (ascii_strncasematch(*srcp, "MSYS=", 5))
         {
           parse_options (*srcp + 5);
 	}
-      else if (!keep_posix)
+      否则 如果 (!keep_posix)
         {
           /* Don't pass timezone environment to non-msys applications */
-          if (ascii_strncasematch(*srcp, "TZ=", 3))
+          如果 (ascii_strncasematch(*srcp, "TZ=", 3))
             {
-              const char *v = *srcp + 3;
-              if (*v == ':')
-                goto next1;
-              for (; *v; v++)
-                if (!isalpha(*v) && !isdigit(*v) &&
+              常量 字符 *v = *srcp + 3;
+              如果 (*v == ':')
+                跳转 next1;
+              循环 (; *v; v++)
+                如果 (!isalpha(*v) && !isdigit(*v) &&
                     *v != '-' && *v != '+' && *v != ':')
-                  goto next1;
+                  跳转 next1;
             }
-          else if (ascii_strncasematch(*srcp, "MSYS2_ENV_CONV_EXCL=", 20))
+          否则 如果 (ascii_strncasematch(*srcp, "MSYS2_ENV_CONV_EXCL=", 20))
             {
-              msys2_env_conv_excl_env = (char*)alloca (strlen(&(*srcp)[20])+1);
+              msys2_env_conv_excl_env = (字符*)alloca (strlen(&(*srcp)[20])+1);
               strcpy (msys2_env_conv_excl_env, &(*srcp)[20]);
               msys2_env_conv_excl_count = string_split_delimited (msys2_env_conv_excl_env, ';');
             }
         }
 #endif
       /* Look for entries that require special attention */
-      for (unsigned i = 0; i < SPENVS_SIZE; i++)
-	if (!saw_spenv[i] && (*dstp = spenvs[i].retrieve (no_envblock, *srcp)))
+      循环 (无符号 i = 0; i < SPENVS_SIZE; i++)
+	如果 (!saw_spenv[i] && (*dstp = spenvs[i].retrieve (no_envblock, *srcp)))
 	  {
 	    saw_spenv[i] = 1;
-	    if (*dstp == env_dontadd)
-	      goto next1;
-	    if (spenvs[i].add_if_exists)
-	      calc_tl = true;
-	    goto  next0;
+	    如果 (*dstp == env_dontadd)
+	      跳转 next1;
+	    如果 (spenvs[i].add_if_exists)
+	      calc_tl = 真;
+	    跳转  next0;
 	  }
 
       /* Add entry to new environment */
       *dstp = cstrdup1 (*srcp);
 
     next0:
-      if (calc_tl)
+      如果 (calc_tl)
 	{
 	  *pass_dstp++ = *dstp;
 	  tl += strlen (*dstp) + 1;
 	}
       dstp++;
     next1:
-      continue;
+      继续;
     }
 
   assert ((srcp - envp) == n);
   /* Fill in any required-but-missing environment variables. */
-  for (unsigned i = 0; i < SPENVS_SIZE; i++)
-    if (!saw_spenv[i] && (spenvs[i].force_into_environment
+  循环 (无符号 i = 0; i < SPENVS_SIZE; i++)
+    如果 (!saw_spenv[i] && (spenvs[i].force_into_environment
 			  || cygheap->user.issetuid ()))
       {
-	*dstp = spenvs[i].retrieve (false);
-	if (*dstp && *dstp != env_dontadd)
+	*dstp = spenvs[i].retrieve (假);
+	如果 (*dstp && *dstp != env_dontadd)
 	  {
 	    *pass_dstp++ = *dstp;
 	    tl += strlen (*dstp) + 1;
 	    /* Eliminate from winenv. */
-	    if (winenv)
+	    如果 (winenv)
 	      {
-		char **elem = (char **) bsearch (dstp, winenv, winnum,
-						 sizeof *winenv, env_compare);
-		if (elem)
+		字符 **elem = (字符 **) bsearch (dstp, winenv, winnum,
+						 大小 *winenv, env_compare);
+		如果 (elem)
 		  {
 		    free (*elem);
 		    memmove (elem, elem + 1,
-			     (winnum - (elem - winenv)) * sizeof *elem);
+			     (winnum - (elem - winenv)) * 大小 *elem);
 		    --winnum;
 		  }
 	      }
@@ -1284,10 +1284,10 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
       }
 
   /* Fill in any Windows environment vars still missing. */
-  if (winenv)
+  如果 (winenv)
     {
-      char **elem;
-      for (elem = winenv; *elem; ++elem)
+      字符 **elem;
+      循环 (elem = winenv; *elem; ++elem)
 	{
 	  *dstp = cstrdup1 (*elem);
 	  free (*elem);
@@ -1303,9 +1303,9 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
   *dstp = NULL;			/* Terminate */
 
   size_t pass_envc = pass_dstp - pass_env;
-  if (!pass_envc)
+  如果 (!pass_envc)
     envblock = NULL;
-  else
+  否则
     {
       *pass_dstp = NULL;
       debug_printf ("env count %ld, bytes %d", pass_envc, tl);
@@ -1313,60 +1313,60 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
       temp.reset ();
 
       /* Windows programs expect the environment block to be sorted.  */
-      qsort (pass_env, pass_envc, sizeof (char *), env_sort);
+      qsort (pass_env, pass_envc, 大小 (字符 *), env_sort);
 
       /* Create an environment block suitable for passing to CreateProcess.  */
       PWCHAR s;
-      envblock = (PWCHAR) malloc ((2 + tl) * sizeof (WCHAR));
-      int new_tl = 0;
-      bool saw_PATH = false;
-      for (srcp = pass_env, s = envblock; *srcp; srcp++)
+      envblock = (PWCHAR) malloc ((2 + tl) * 大小 (WCHAR));
+      整数 new_tl = 0;
+      布尔类型 saw_PATH = 假;
+      循环 (srcp = pass_env, s = envblock; *srcp; srcp++)
 	{
-	  const char *p;
+	  常量 字符 *p;
 	  win_env *conv;
 	  len = strcspn (*srcp, "=") + 1;
-	  const char *rest = *srcp + len;
+	  常量 字符 *rest = *srcp + len;
 
 	  /* Check for a bad entry.  This is necessary to get rid of empty
 	     strings, induced by putenv and changing the string afterwards.
 	     Note that this doesn't stop invalid strings without '=' in it
 	     etc., but we're opting for speed here for now.  Adding complete
 	     checking would be pretty expensive. */
-	  if (len == 1 || (!emptyenvvalues && !*rest))
-	    continue;
+	  如果 (len == 1 || (!emptyenvvalues && !*rest))
+	    继续;
 
 	  /* See if this entry requires posix->win32 conversion. */
 	  conv = !*rest ? NULL : getwinenv (*srcp, rest, &temp);
-	  if (conv)
+	  如果 (conv)
 	    {
 	      p = conv->native;	/* Use win32 path */
 	      /* Does PATH exist in the environment? */
-	      if (**srcp == 'P')
+	      如果 (**srcp == 'P')
 		{
 		  /* And is it non-empty? */
-		  if (!conv->native || !conv->native[0])
-		    continue;
-		  saw_PATH = true;
+		  如果 (!conv->native || !conv->native[0])
+		    继续;
+		  saw_PATH = 真;
 		}
 	    }
 #ifdef __日月系统__
-	  else if (!keep_posix && *rest) {
-	    char *win_arg = arg_heuristic_with_exclusions
+	  否则 如果 (!keep_posix && *rest) {
+	    字符 *win_arg = arg_heuristic_with_exclusions
 		   (*srcp, msys2_env_conv_excl_env, msys2_env_conv_excl_count);
 	    debug_printf("WIN32_PATH is %s", win_arg);
 	    p = cstrdup1(win_arg);
-	    if (win_arg != *srcp)
+	    如果 (win_arg != *srcp)
 	      free (win_arg);
 	  }
 #endif
-	  else
+	  否则
 	    p = *srcp;		/* Don't worry about it */
 
 	  len = sys_mbstowcs (NULL, 0, p);
 	  new_tl += len;	/* Keep running total of block length so far */
 
 	  /* See if we need to increase the size of the block. */
-	  if (new_tl > tl)
+	  如果 (new_tl > tl)
 	    tl = raise_envblock (new_tl, envblock, s);
 
 	  len = sys_mbstowcs (s, len, p);
@@ -1375,7 +1375,7 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
 	     Under NT, the current directories for visited drives are stored
 	     as =C:=\bar.  Cygwin converts the '=' to '!' for hopefully obvious
 	     reasons.  We need to convert it back when building the envblock */
-	  if (s[0] == L'!' && (iswdrive (s + 1) || (s[1] == L':' && s[2] == L':'))
+	  如果 (s[0] == L'!' && (iswdrive (s + 1) || (s[1] == L':' && s[2] == L':'))
 	      && s[3] == L'=')
 	    *s = L'=';
 	  s += len + 1;
@@ -1383,10 +1383,10 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
       /* If PATH doesn't exist in the environment, add a PATH with just
 	 Cygwin's bin dir to the Windows env to allow loading system DLLs
 	 during execve. */
-      if (!saw_PATH)
+      如果 (!saw_PATH)
 	{
-	  new_tl += cygheap->installation_dir.Length / sizeof (WCHAR) + 5 + 1;
-	  if (new_tl > tl)
+	  new_tl += cygheap->installation_dir.Length / 大小 (WCHAR) + 5 + 1;
+	  如果 (new_tl > tl)
 	    tl = raise_envblock (new_tl, envblock, s);
 	  s = wcpcpy (wcpcpy (s, L"PATH="),
 		      cygheap->installation_dir.Buffer) + 1;
@@ -1397,5 +1397,5 @@ build_env (const char * const *envp, PWCHAR &envblock, int &envc,
     }
 
   debug_printf ("envp %p, envc %d", newenv, envc);
-  return newenv;
+  返回 newenv;
 }

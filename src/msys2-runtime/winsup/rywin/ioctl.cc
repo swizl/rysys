@@ -16,50 +16,50 @@ details. */
 #include "dtable.h"
 #include "cygheap.h"
 
-extern "C" int
-ioctl (int fd, int cmd, ...)
+外部 "C" 整数
+ioctl (整数 fd, 整数 cmd, ...)
 {
 
   cygheap_fdget cfd (fd);
-  if (cfd < 0)
-    return -1;
+  如果 (cfd < 0)
+    返回 -1;
 
   /* check for optional mode argument */
   va_list ap;
   va_start (ap, cmd);
-  char *argp = va_arg (ap, char *);
+  字符 *argp = va_arg (ap, 字符 *);
   va_end (ap);
 
   debug_printf ("ioctl(fd %d, cmd %y)", fd, cmd);
-  int res;
-  if (cfd->get_flags () & O_PATH)
+  整数 res;
+  如果 (cfd->get_flags () & O_PATH)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
   /* FIXME: This stinks.  There are collisions between cmd types
      depending on whether fd is associated with a pty master or not.
      Something to fix for Cygwin2.  CGF 2006-06-04 */
-  if (cfd->is_tty () && cfd->get_major () != DEV_PTYM_MAJOR)
-    switch (cmd)
+  如果 (cfd->is_tty () && cfd->get_major () != DEV_PTYM_MAJOR)
+    开关 (cmd)
       {
-	case TCGETA:
-	  res = tcgetattr (fd, (struct termios *) argp);
-	  goto out;
-	case TCSETA:
-	  res = tcsetattr (fd, TCSANOW, (struct termios *) argp);
-	  goto out;
-	case TCSETAW:
-	  res = tcsetattr (fd, TCSADRAIN, (struct termios *) argp);
-	  goto out;
-	case TCSETAF:
-	  res = tcsetattr (fd, TCSAFLUSH, (struct termios *) argp);
-	  goto out;
+	情况 TCGETA:
+	  res = tcgetattr (fd, (结构体 termios *) argp);
+	  跳转 out;
+	情况 TCSETA:
+	  res = tcsetattr (fd, TCSANOW, (结构体 termios *) argp);
+	  跳转 out;
+	情况 TCSETAW:
+	  res = tcsetattr (fd, TCSADRAIN, (结构体 termios *) argp);
+	  跳转 out;
+	情况 TCSETAF:
+	  res = tcsetattr (fd, TCSAFLUSH, (结构体 termios *) argp);
+	  跳转 out;
       }
 
   res = cfd->ioctl (cmd, argp);
 
 out:
   syscall_printf ("%R = ioctl(%d, %y, ...)", res, fd, cmd);
-  return res;
+  返回 res;
 }

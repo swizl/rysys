@@ -81,30 +81,30 @@ details. */
       return -1; \
     }
 
-static int select (int, fd_set *, fd_set *, fd_set *, LONGLONG);
+静态 整数 select (整数, fd_set *, fd_set *, fd_set *, LONGLONG);
 
 /* The main select code.  */
-extern "C" int
-pselect (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-	const struct timespec *to, const sigset_t *set)
+外部 "C" 整数
+pselect (整数 maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
+	常量 结构体 timespec *to, 常量 sigset_t *set)
 {
   sigset_t oldset = _my_tls.sigmask;
 
   __try
     {
-      if (set)
+      如果 (set)
 	set_signal_mask (_my_tls.sigmask, *set);
 
       select_printf ("pselect (%d, %p, %p, %p, %p, %p)", maxfds, readfds, writefds, exceptfds, to, set);
 
       pthread_testcancel ();
-      int res;
-      if (maxfds < 0)
+      整数 res;
+      如果 (maxfds < 0)
 	{
 	  set_errno (EINVAL);
 	  res = -1;
 	}
-      else
+      否则
 	{
 	  /* Convert to microseconds or -1 if to == NULL */
 	  LONGLONG us = to ? to->tv_sec * USPERSEC
@@ -112,9 +112,9 @@ pselect (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 			       / (NSPERSEC/USPERSEC)
 			   : -1LL;
 
-	  if (to)
+	  如果 (to)
 	    select_printf ("to->tv_sec %ld, to->tv_nsec %ld, us %D", to->tv_sec, to->tv_nsec, us);
-	  else
+	  否则
 	    select_printf ("to NULL, us %D", us);
 
 	  res = select (maxfds, readfds ?: allocfd_set (maxfds),
@@ -124,39 +124,39 @@ pselect (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
       syscall_printf ("%R = select (%d, %p, %p, %p, %p)", res, maxfds, readfds,
 		      writefds, exceptfds, to);
 
-      if (set)
+      如果 (set)
 	set_signal_mask (_my_tls.sigmask, oldset);
-      return res;
+      返回 res;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
 /* select () is just a wrapper on pselect (). */
-extern "C" int
-cygwin_select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-	       struct timeval *to)
+外部 "C" 整数
+cygwin_select (整数 maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
+	       结构体 timeval *to)
 {
-  struct timespec ts;
-  if (to)
+  结构体 timespec ts;
+  如果 (to)
     {
       ts.tv_sec = to->tv_sec;
       ts.tv_nsec = to->tv_usec * 1000;
     }
-  return pselect (maxfds, readfds, writefds, exceptfds,
+  返回 pselect (maxfds, readfds, writefds, exceptfds,
 		  to ? &ts : NULL, NULL);
 }
 
 /* This function is arbitrarily split out from cygwin_select to avoid odd
    gcc issues with the use of allocfd_set and improper constructor handling
    for the sel variable.  */
-static int
-select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
+静态 整数
+select (整数 maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	LONGLONG us)
 {
   select_stuff::wait_states wait_state = select_stuff::select_set_zero;
-  int ret = 0;
+  整数 ret = 0;
 
   /* Record the current time for later use. */
   LONGLONG start_time = get_clock (CLOCK_REALTIME)->usecs ();
@@ -172,28 +172,28 @@ select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
   memcpy (writefds_in, writefds, sizeof_fd_set (maxfds));
   memcpy (exceptfds_in, exceptfds, sizeof_fd_set (maxfds));
 
-  do
+  做
     {
       /* Build the select record per fd linked list and set state as
 	 needed. */
-      for (int i = 0; i < maxfds; i++)
-	if (!sel.test_and_set (i, readfds_in, writefds_in, exceptfds_in))
+      循环 (整数 i = 0; i < maxfds; i++)
+	如果 (!sel.test_and_set (i, readfds_in, writefds_in, exceptfds_in))
 	  {
 	    select_printf ("aborting due to test_and_set error");
-	    return -1;	/* Invalid fd, maybe? */
+	    返回 -1;	/* Invalid fd, maybe? */
 	  }
       select_printf ("sel.always_ready %d", sel.always_ready);
 
-      if (sel.always_ready || us == 0)
+      如果 (sel.always_ready || us == 0)
 	/* Catch any active fds via sel.poll () below */
 	wait_state = select_stuff::select_ok;
-      else
+      否则
 	/* wait for an fd to become active or time out */
 	wait_state = sel.wait (readfds, writefds, exceptfds, us);
 
       select_printf ("sel.wait returns %d", wait_state);
 
-      if (wait_state == select_stuff::select_ok)
+      如果 (wait_state == select_stuff::select_ok)
 	{
 	  UNIX_FD_ZERO (readfds, maxfds);
 	  UNIX_FD_ZERO (writefds, maxfds);
@@ -202,9 +202,9 @@ select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	     right value >= 0, matching the number of bits set in the
 	     fds records.  if ret is 0, continue to loop. */
 	  ret = sel.poll (readfds, writefds, exceptfds);
-	  if (ret < 0)
+	  如果 (ret < 0)
 	    wait_state = select_stuff::select_signalled;
-	  else if (!ret)
+	  否则 如果 (!ret)
 	    wait_state = select_stuff::select_set_zero;
 	}
       /* Always clean up everything here.  If we're looping then build it
@@ -212,11 +212,11 @@ select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
       sel.cleanup ();
       sel.destroy ();
       /* Check and recalculate timeout. */
-      if (us != -1LL && wait_state == select_stuff::select_set_zero)
+      如果 (us != -1LL && wait_state == select_stuff::select_set_zero)
 	{
 	  select_printf ("recalculating us");
 	  LONGLONG now = get_clock (CLOCK_REALTIME)->usecs ();
-	  if (now >= (start_time + us))
+	  如果 (now >= (start_time + us))
 	    {
 	      select_printf ("timed out after verification");
 	      /* Set descriptor bits to zero per POSIX. */
@@ -226,7 +226,7 @@ select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	      wait_state = select_stuff::select_ok;
 	      ret = 0;
 	    }
-	  else
+	  否则
 	    {
 	      us -= (now - start_time);
 	      start_time = now;
@@ -234,41 +234,41 @@ select (int maxfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	    }
 	}
     }
-  while (wait_state == select_stuff::select_set_zero);
+  当 (wait_state == select_stuff::select_set_zero);
 
-  if (wait_state < select_stuff::select_ok)
+  如果 (wait_state < select_stuff::select_ok)
     ret = -1;
-  return ret;
+  返回 ret;
 }
 
 /* Call cleanup functions for all inspected fds.  Gets rid of any
    executing threads. */
-void
+空
 select_stuff::cleanup ()
 {
   select_record *s = &start;
 
   select_printf ("calling cleanup routines");
-  while ((s = s->next))
-    if (s->cleanup)
+  当 ((s = s->next))
+    如果 (s->cleanup)
       {
-	s->cleanup (s, this);
+	s->cleanup (s, 这个);
 	s->cleanup = NULL;
       }
 }
 
 /* Destroy all storage associated with select stuff. */
-inline void
+内联 空
 select_stuff::destroy ()
 {
   select_record *s;
   select_record *snext = start.next;
 
   select_printf ("deleting select records");
-  while ((s = snext))
+  当 ((s = snext))
     {
       snext = s->next;
-      delete s;
+      删除 s;
     }
   start.next = NULL;
 }
@@ -280,7 +280,7 @@ select_stuff::~select_stuff ()
 }
 
 #ifdef DEBUGGING
-void
+空
 select_record::dump_select_record ()
 {
   select_printf ("fd %d, h %p, fh %p, thread_errno %d, windows_handle %p",
@@ -296,43 +296,43 @@ select_record::dump_select_record ()
 #endif /*DEBUGGING*/
 
 /* Add a record to the select chain */
-bool
-select_stuff::test_and_set (int i, fd_set *readfds, fd_set *writefds,
+布尔类型
+select_stuff::test_and_set (整数 i, fd_set *readfds, fd_set *writefds,
 			    fd_set *exceptfds)
 {
-  if (!UNIX_FD_ISSET (i, readfds) && !UNIX_FD_ISSET (i, writefds)
+  如果 (!UNIX_FD_ISSET (i, readfds) && !UNIX_FD_ISSET (i, writefds)
       && ! UNIX_FD_ISSET (i, exceptfds))
-    return true;
+    返回 真;
 
-  select_record *s = new select_record;
-  if (!s)
-    return false;
+  select_record *s = 新建 select_record;
+  如果 (!s)
+    返回 假;
 
   s->next = start.next;
   start.next = s;
 
-  if (UNIX_FD_ISSET (i, readfds) && !cygheap->fdtab.select_read (i, this))
-    goto err;
-  if (UNIX_FD_ISSET (i, writefds) && !cygheap->fdtab.select_write (i, this))
-    goto err;
-  if (UNIX_FD_ISSET (i, exceptfds) && !cygheap->fdtab.select_except (i, this))
-    goto err; /* error */
+  如果 (UNIX_FD_ISSET (i, readfds) && !cygheap->fdtab.select_read (i, 这个))
+    跳转 err;
+  如果 (UNIX_FD_ISSET (i, writefds) && !cygheap->fdtab.select_write (i, 这个))
+    跳转 err;
+  如果 (UNIX_FD_ISSET (i, exceptfds) && !cygheap->fdtab.select_except (i, 这个))
+    跳转 err; /* error */
 
-  if (s->read_ready || s->write_ready || s->except_ready)
-    always_ready = true;
+  如果 (s->read_ready || s->write_ready || s->except_ready)
+    always_ready = 真;
 
-  if (s->windows_handle)
-    windows_used = true;
+  如果 (s->windows_handle)
+    windows_used = 真;
 
 #ifdef DEBUGGING
   s->dump_select_record ();
 #endif
-  return true;
+  返回 真;
 
 err:
   start.next = s->next;
-  delete s;
-  return false;
+  删除 s;
+  返回 假;
 }
 
 /* The heart of select.  Waits for an fd to do something interesting. */
@@ -351,30 +351,30 @@ select_stuff::wait (fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
   DWORD wmfo_timeout = us ? INFINITE : 0;
 
   /* Optionally wait for pthread cancellation. */
-  if ((w4[m] = pthread::get_cancel_event ()) != NULL)
+  如果 ((w4[m] = pthread::get_cancel_event ()) != NULL)
     cancel_idx = m++;
 
   /* Loop through the select chain, starting up anything appropriate and
      counting the number of active fds. */
   DWORD startfds = m;
-  while ((s = s->next))
+  当 ((s = s->next))
     {
       /* Make sure to leave space for the timer, if we have a finite timeout. */
-      if (m >= MAXIMUM_WAIT_OBJECTS - (us > 0LL ? 1 : 0))
+      如果 (m >= MAXIMUM_WAIT_OBJECTS - (us > 0LL ? 1 : 0))
 	{
 	  set_sig_errno (EINVAL);
-	  return select_error;
+	  返回 select_error;
 	}
-      if (!s->startup (s, this))
+      如果 (!s->startup (s, 这个))
 	{
 	  s->set_select_errno ();
-	  return select_error;
+	  返回 select_error;
 	}
-      if (s->h != NULL)
+      如果 (s->h != NULL)
 	{
-	  for (DWORD i = startfds; i < m; i++)
-	    if (w4[i] == s->h)
-	      goto next_while;
+	  循环 (DWORD i = startfds; i < m; i++)
+	    如果 (w4[i] == s->h)
+	      跳转 next_while;
 	  w4[m++] = s->h;
 	}
 next_while:;
@@ -388,29 +388,29 @@ next_while:;
   HANDLE local_timer = NULL;
   HANDLE &wait_timer =
     _my_tls.locals.cw_timer_inuse ? local_timer : _my_tls.locals.cw_timer;
-  if (us > 0LL)
+  如果 (us > 0LL)
     {
       NTSTATUS status;
-      if (!_my_tls.locals.cw_timer_inuse)
-	_my_tls.locals.cw_timer_inuse = true;
-      if (!wait_timer)
+      如果 (!_my_tls.locals.cw_timer_inuse)
+	_my_tls.locals.cw_timer_inuse = 真;
+      如果 (!wait_timer)
 	{
 	  status = NtCreateTimer (&wait_timer, TIMER_ALL_ACCESS, NULL,
 				  NotificationTimer);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      select_printf ("%y = NtCreateTimer ()\n", status);
-	      return select_error;
+	      返回 select_error;
 	    }
 	}
       LARGE_INTEGER ms_clock_ticks = { .QuadPart = -us * 10 };
       status = NtSetTimer (wait_timer, &ms_clock_ticks, NULL, NULL, FALSE,
 			   0, NULL);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  select_printf ("%y = NtSetTimer (%D)\n",
 			 status, ms_clock_ticks.QuadPart);
-	  return select_error;
+	  返回 select_error;
 	}
       w4[m] = wait_timer;
       timer_idx = m++;
@@ -419,9 +419,9 @@ next_while:;
   debug_printf ("m %d, us %U, wmfo_timeout %d", m, us, wmfo_timeout);
 
   DWORD wait_ret;
-  if (!windows_used)
+  如果 (!windows_used)
     wait_ret = WaitForMultipleObjects (m, w4, FALSE, wmfo_timeout);
-  else
+  否则
     /* Using MWMO_INPUTAVAILABLE is the officially supported solution for
        the problem that the call to PeekMessage disarms the queue state
        so that a subsequent MWFMO hangs, even if there are still messages
@@ -431,20 +431,20 @@ next_while:;
 					    MWMO_INPUTAVAILABLE);
   select_printf ("wait_ret %d, m = %d.  verifying", wait_ret, m);
 
-  if (timer_idx)
+  如果 (timer_idx)
     {
       BOOLEAN current_state;
       NtCancelTimer (wait_timer, &current_state);
-      if (local_timer)
+      如果 (local_timer)
 	NtClose (local_timer);
-      else
-	_my_tls.locals.cw_timer_inuse = false;
+      否则
+	_my_tls.locals.cw_timer_inuse = 假;
     }
 
   wait_states res;
-  switch (wait_ret)
+  开关 (wait_ret)
     {
-    case WAIT_OBJECT_0:
+    情况 WAIT_OBJECT_0:
       select_printf ("signal received");
       /* Need to get rid of everything when a signal occurs since we can't
 	 be assured that a signal handler won't jump out of select entirely. */
@@ -456,21 +456,21 @@ next_while:;
       _my_tls.call_signal_handler ();
       set_sig_errno (EINTR);
       res = select_signalled;	/* Cause loop exit in cygwin_select */
-      break;
-    case WAIT_FAILED:
+      中断;
+    情况 WAIT_FAILED:
       system_printf ("WaitForMultipleObjects failed, %E");
       s = &start;
       s->set_select_errno ();
       res = select_error;
-      break;
-    case WAIT_TIMEOUT:
+      中断;
+    情况 WAIT_TIMEOUT:
 was_timeout:
       select_printf ("timed out");
       res = select_set_zero;
-      break;
-    case WAIT_OBJECT_0 + 1:
+      中断;
+    情况 WAIT_OBJECT_0 + 1:
       /* Cancel event? */
-      if (wait_ret == cancel_idx)
+      如果 (wait_ret == cancel_idx)
 	{
 	  cleanup ();
 	  destroy ();
@@ -478,10 +478,10 @@ was_timeout:
 	  /*NOTREACHED*/
 	}
       fallthrough;
-    default:
+    默认:
       /* Timer event? */
-      if (wait_ret == timer_idx)
-	goto was_timeout;
+      如果 (wait_ret == timer_idx)
+	跳转 was_timeout;
 
       s = &start;
       res = select_set_zero;
@@ -489,51 +489,51 @@ was_timeout:
 	 events like mouse movements.  The verify function will detect these
 	 situations.  If it returns false, then this wakeup was a false alarm
 	 and we should go back to waiting. */
-      int ret = 0;
-      while ((s = s->next))
-	if (s->saw_error ())
+      整数 ret = 0;
+      当 ((s = s->next))
+	如果 (s->saw_error ())
 	  {
 	    set_errno (s->saw_error ());
 	    res = select_error;		/* Somebody detected an error */
-	    goto out;
+	    跳转 out;
 	  }
-	else if ((((wait_ret >= m && s->windows_handle)
+	否则 如果 ((((wait_ret >= m && s->windows_handle)
 	           || s->h == w4[wait_ret]))
 		 && (ret = s->verify (s, readfds, writefds, exceptfds)) > 0)
 	  res = select_ok;
-	else if (ret < 0)
+	否则 如果 (ret < 0)
 	  {
 	    res = select_signalled;
-	    goto out;
+	    跳转 out;
 	  }
 
       select_printf ("res after verify %d", res);
-      break;
+      中断;
     }
 out:
   select_printf ("returning %d", res);
-  return res;
+  返回 res;
 }
 
-static int
+静态 整数
 set_bits (select_record *me, fd_set *readfds, fd_set *writefds,
 	  fd_set *exceptfds)
 {
-  int ready = 0;
+  整数 ready = 0;
   fhandler_socket_wsock *sock;
   select_printf ("me %p, testing fd %d (%s)", me, me->fd, me->fh->get_name ());
-  if (me->read_selected && me->read_ready)
+  如果 (me->read_selected && me->read_ready)
     {
       UNIX_FD_SET (me->fd, readfds);
       ready++;
     }
-  if (me->write_selected && me->write_ready)
+  如果 (me->write_selected && me->write_ready)
     {
       UNIX_FD_SET (me->fd, writefds);
-      if (me->except_on_write && (sock = me->fh->is_wsock_socket ()))
+      如果 (me->except_on_write && (sock = me->fh->is_wsock_socket ()))
 	{
 	  /* Set readfds entry in case of a failed connect. */
-	  if (!me->read_ready && me->read_selected
+	  如果 (!me->read_ready && me->read_selected
 	      && sock->connect_state () == connect_failed)
 	    {
 	      UNIX_FD_SET (me->fd, readfds);
@@ -542,78 +542,78 @@ set_bits (select_record *me, fd_set *readfds, fd_set *writefds,
 	}
       ready++;
     }
-  if (me->except_selected && me->except_ready)
+  如果 (me->except_selected && me->except_ready)
     {
       UNIX_FD_SET (me->fd, exceptfds);
       ready++;
     }
   select_printf ("ready %d", ready);
-  return ready;
+  返回 ready;
 }
 
 /* Poll every fd in the select chain.  Set appropriate fd in mask. */
-int
+整数
 select_stuff::poll (fd_set *readfds, fd_set *writefds, fd_set *exceptfds)
 {
-  int n = 0;
+  整数 n = 0;
   select_record *s = &start;
-  while ((s = s->next))
+  当 ((s = s->next))
     {
-      int ret = s->peek ? s->peek (s, true) : 1;
-      if (ret < 0)
+      整数 ret = s->peek ? s->peek (s, 真) : 1;
+      如果 (ret < 0)
 	{
 	  set_errno (s->thread_errno);
-	  return -1;
+	  返回 -1;
 	}
       n += (ret > 0) ?  set_bits (s, readfds, writefds, exceptfds) : 0;
     }
-  return n;
+  返回 n;
 }
 
-static int
+静态 整数
 verify_true (select_record *, fd_set *, fd_set *, fd_set *)
 {
-  return 1;
+  返回 1;
 }
 
-static int
+静态 整数
 verify_ok (select_record *me, fd_set *readfds, fd_set *writefds,
 	   fd_set *exceptfds)
 {
-  return set_bits (me, readfds, writefds, exceptfds);
+  返回 set_bits (me, readfds, writefds, exceptfds);
 }
 
-static int
+静态 整数
 no_startup (select_record *, select_stuff *)
 {
-  return 1;
+  返回 1;
 }
 
-static int
+静态 整数
 no_verify (select_record *, fd_set *, fd_set *, fd_set *)
 {
-  return 0;
+  返回 0;
 }
 
 ssize_t
-pipe_data_available (int fd, fhandler_base *fh, HANDLE h, int mode)
+pipe_data_available (整数 fd, fhandler_base *fh, HANDLE h, 整数 mode)
 {
-  if (fh->get_device () == FH_PIPER)
+  如果 (fh->get_device () == FH_PIPER)
     {
       DWORD nbytes_in_pipe;
-      if (mode == PDA_READ
+      如果 (mode == PDA_READ
 	  && PeekNamedPipe (h, NULL, 0, NULL, &nbytes_in_pipe, NULL))
-	return nbytes_in_pipe;
-      return PDA_ERROR;
+	返回 nbytes_in_pipe;
+      返回 PDA_ERROR;
     }
 
   IO_STATUS_BLOCK iosb = {{0}, 0};
   FILE_PIPE_LOCAL_INFORMATION fpli = {0};
   NTSTATUS status;
 
-  status = NtQueryInformationFile (h, &iosb, &fpli, sizeof (fpli),
+  status = NtQueryInformationFile (h, &iosb, &fpli, 大小 (fpli),
 				   FilePipeLocalInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       /* If NtQueryInformationFile fails, optimistically assume the
 	 pipe is writable.  This could happen if we somehow
@@ -621,9 +621,9 @@ pipe_data_available (int fd, fhandler_base *fh, HANDLE h, int mode)
 	 access on the write end.  */
       select_printf ("fd %d, %s, NtQueryInformationFile failed, status %y",
 		     fd, fh->get_name (), status);
-      return (mode == PDA_WRITE) ? PDA_UNKNOWN : PDA_ERROR;
+      返回 (mode == PDA_WRITE) ? PDA_UNKNOWN : PDA_ERROR;
     }
-  if (mode == PDA_WRITE)
+  如果 (mode == PDA_WRITE)
     {
       /* If there is anything available in the pipe buffer then signal
 	 that.  This means that a pipe could still block since you could
@@ -654,322 +654,322 @@ pipe_data_available (int fd, fhandler_base *fh, HANDLE h, int mode)
 	 blocking(true). If it returns success, the pipe is empty, so we
 	 return the pipe buffer size. Otherwise, we return the value of
 	 WriteQuotaAvailable as is. */
-      if (fh->get_device () == FH_PIPEW
+      如果 (fh->get_device () == FH_PIPEW
 	  && fpli.WriteQuotaAvailable < fpli.InboundQuota)
 	{
-	  bool orig_mode = ((fhandler_pipe *) fh)->real_non_blocking_mode;
+	  布尔类型 orig_mode = ((fhandler_pipe *) fh)->real_non_blocking_mode;
 	  NTSTATUS status =
 	    ((fhandler_pipe *) fh)->set_pipe_non_blocking (!orig_mode);
-	  if (status == STATUS_PIPE_BUSY)
-	    return fpli.WriteQuotaAvailable; /* Not empty */
-	  else if (!NT_SUCCESS (status))
+	  如果 (status == STATUS_PIPE_BUSY)
+	    返回 fpli.WriteQuotaAvailable; /* Not empty */
+	  否则 如果 (!NT_SUCCESS (status))
 	    /* We cannot know actual write pipe space. */
-	    return PDA_UNKNOWN;
+	    返回 PDA_UNKNOWN;
 	  /* Restore pipe mode to original blocking mode */
 	  ((fhandler_pipe *) fh)->set_pipe_non_blocking (orig_mode);
 	  /* Empty */
 	  fpli.WriteQuotaAvailable = fpli.InboundQuota;
 	}
-      if (fpli.WriteQuotaAvailable > 0)
+      如果 (fpli.WriteQuotaAvailable > 0)
 	{
 	  paranoid_printf ("fd %d, %s, write: size %u, avail %u", fd,
 			   fh->get_name (), fpli.InboundQuota,
 			   fpli.WriteQuotaAvailable);
-	  return fpli.WriteQuotaAvailable;
+	  返回 fpli.WriteQuotaAvailable;
 	}
-      return PIPE_BUF; /* Workaround for native ninja. Native ninja creates
+      返回 PIPE_BUF; /* Workaround for native ninja. Native ninja creates
 			  pipe with size == 0, and starts cygwin process
 			  with that pipe. */
     }
-  else if (fpli.ReadDataAvailable)
+  否则 如果 (fpli.ReadDataAvailable)
     {
       paranoid_printf ("fd %d, %s, read avail %u", fd, fh->get_name (),
 		       fpli.ReadDataAvailable);
-      return fpli.ReadDataAvailable;
+      返回 fpli.ReadDataAvailable;
     }
-  if (fpli.NamedPipeState & FILE_PIPE_CLOSING_STATE)
-    return PDA_ERROR;
-  return 0;
+  如果 (fpli.NamedPipeState & FILE_PIPE_CLOSING_STATE)
+    返回 PDA_ERROR;
+  返回 0;
 }
 
 SRWLOCK ptym_peek_lock = SRWLOCK_INIT;
 
-static int
-peek_pipe (select_record *s, bool from_select)
+静态 整数
+peek_pipe (select_record *s, 布尔类型 from_select)
 {
   HANDLE h;
   set_handle_or_return_if_not_open (h, s);
 
-  int gotone = 0;
+  整数 gotone = 0;
   fhandler_base *fh = (fhandler_base *) s->fh;
 
   DWORD dev = fh->get_device ();
-  if (s->read_selected && dev != FH_PIPEW)
+  如果 (s->read_selected && dev != FH_PIPEW)
     {
-      if (s->read_ready)
+      如果 (s->read_ready)
 	{
 	  select_printf ("%s, already ready for read", fh->get_name ());
 	  gotone = 1;
-	  goto out;
+	  跳转 out;
 	}
 
-      switch (fh->get_major ())
+      开关 (fh->get_major ())
 	{
-	case DEV_PTYM_MAJOR:
+	情况 DEV_PTYM_MAJOR:
 	  {
 	    fhandler_pty_master *fhm = (fhandler_pty_master *) fh;
 	    fhm->flush_to_slave ();
 	  }
-	  break;
-	default:
-	  if (fh->get_readahead_valid ())
+	  中断;
+	默认:
+	  如果 (fh->get_readahead_valid ())
 	    {
 	      select_printf ("readahead");
-	      gotone = s->read_ready = true;
-	      goto out;
+	      gotone = s->read_ready = 真;
+	      跳转 out;
 	    }
 	}
 
-      if (fh->bg_check (SIGTTIN, true) <= bg_eof)
+      如果 (fh->bg_check (SIGTTIN, 真) <= bg_eof)
 	{
-	  gotone = s->read_ready = true;
-	  goto out;
+	  gotone = s->read_ready = 真;
+	  跳转 out;
 	}
-      if (fh->get_major () == DEV_PTYM_MAJOR)
+      如果 (fh->get_major () == DEV_PTYM_MAJOR)
 	AcquireSRWLockExclusive (&ptym_peek_lock);
       ssize_t n = pipe_data_available (s->fd, fh, h, PDA_READ);
       /* On PTY masters, check if input from the echo pipe is available. */
-      if (n == 0 && fh->get_echo_handle ())
+      如果 (n == 0 && fh->get_echo_handle ())
 	n = pipe_data_available (s->fd, fh, fh->get_echo_handle (), PDA_READ);
-      if (fh->get_major () == DEV_PTYM_MAJOR)
+      如果 (fh->get_major () == DEV_PTYM_MAJOR)
 	{
 	  fhandler_pty_master *fhm = (fhandler_pty_master *) fh;
-	  while (n > 0 && (fhm->tc ()->ti.c_lflag & FLUSHO))
+	  当 (n > 0 && (fhm->tc ()->ti.c_lflag & FLUSHO))
 	    n = fhm->process_slave_output (NULL, n, 0); /* Discard pipe data */
 	  ReleaseSRWLockExclusive (&ptym_peek_lock);
 	}
 
-      if (n == PDA_ERROR)
+      如果 (n == PDA_ERROR)
 	{
 	  select_printf ("read: %s, n %d", fh->get_name (), n);
-	  if (s->except_selected)
-	    gotone += s->except_ready = true;
-	  if (s->read_selected)
-	    gotone += s->read_ready = true;
+	  如果 (s->except_selected)
+	    gotone += s->except_ready = 真;
+	  如果 (s->read_selected)
+	    gotone += s->read_ready = 真;
 	}
-      else if (n > 0)
+      否则 如果 (n > 0)
 	{
 	  select_printf ("read: %s, ready for read: avail %d", fh->get_name (), n);
-	  gotone += s->read_ready = true;
+	  gotone += s->read_ready = 真;
 	}
-      if (!gotone && s->fh->hit_eof ())
+      如果 (!gotone && s->fh->hit_eof ())
 	{
 	  select_printf ("read: %s, saw EOF", fh->get_name ());
-	  if (s->except_selected)
-	    gotone += s->except_ready = true;
-	  if (s->read_selected)
-	    gotone += s->read_ready = true;
+	  如果 (s->except_selected)
+	    gotone += s->except_ready = 真;
+	  如果 (s->read_selected)
+	    gotone += s->read_ready = 真;
 	}
     }
 
 out:
   h = fh->get_output_handle ();
-  if (s->write_selected && dev != FH_PIPER)
+  如果 (s->write_selected && dev != FH_PIPER)
     {
-      if (dev == FH_PIPEW && ((fhandler_pipe *) fh)->reader_closed ())
+      如果 (dev == FH_PIPEW && ((fhandler_pipe *) fh)->reader_closed ())
 	{
-	  gotone += s->write_ready = true;
-	  if (s->except_selected)
-	    gotone += s->except_ready = true;
-	  return gotone;
+	  gotone += s->write_ready = 真;
+	  如果 (s->except_selected)
+	    gotone += s->except_ready = 真;
+	  返回 gotone;
 	}
       ssize_t n = pipe_data_available (s->fd, fh, h, PDA_WRITE);
       select_printf ("write: %s, n %d", fh->get_name (), n);
       gotone += s->write_ready = (n > 0 || n == PDA_UNKNOWN);
-      if (n == PDA_ERROR && s->except_selected)
-	gotone += s->except_ready = true;
+      如果 (n == PDA_ERROR && s->except_selected)
+	gotone += s->except_ready = 真;
     }
-  return gotone;
+  返回 gotone;
 }
 
-static int start_thread_pipe (select_record *me, select_stuff *stuff);
+静态 整数 start_thread_pipe (select_record *me, select_stuff *stuff);
 
-static DWORD
-thread_pipe (void *arg)
+静态 DWORD
+thread_pipe (空 *arg)
 {
   select_pipe_info *pi = (select_pipe_info *) arg;
   DWORD sleep_time = 0;
-  bool looping = true;
+  布尔类型 looping = 真;
 
-  while (looping)
+  当 (looping)
     {
-      for (select_record *s = pi->start; (s = s->next); )
-	if (s->startup == start_thread_pipe)
+      循环 (select_record *s = pi->start; (s = s->next); )
+	如果 (s->startup == start_thread_pipe)
 	  {
-	    if (peek_pipe (s, true))
-	      looping = false;
-	    if (pi->stop_thread)
+	    如果 (peek_pipe (s, 真))
+	      looping = 假;
+	    如果 (pi->stop_thread)
 	      {
 		select_printf ("stopping");
-		looping = false;
-		break;
+		looping = 假;
+		中断;
 	      }
 	  }
-      if (!looping)
-	break;
+      如果 (!looping)
+	中断;
       cygwait (pi->bye, sleep_time >> 3);
-      if (sleep_time < 80)
+      如果 (sleep_time < 80)
 	++sleep_time;
-      if (pi->stop_thread)
-	break;
+      如果 (pi->stop_thread)
+	中断;
     }
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 start_thread_pipe (select_record *me, select_stuff *stuff)
 {
   select_pipe_info *pi = stuff->device_specific_pipe;
-  if (pi->start)
+  如果 (pi->start)
     me->h = *((select_pipe_info *) stuff->device_specific_pipe)->thread;
-  else
+  否则
     {
       pi->start = &stuff->start;
-      pi->stop_thread = false;
+      pi->stop_thread = 假;
       pi->bye = me->fh->get_select_sem ();
-      if (pi->bye)
+      如果 (pi->bye)
 	DuplicateHandle (GetCurrentProcess (), pi->bye,
 			 GetCurrentProcess (), &pi->bye,
 			 0, 0, DUPLICATE_SAME_ACCESS);
-      else
+      否则
 	pi->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-      pi->thread = new cygthread (thread_pipe, pi, "pipesel");
+      pi->thread = 新建 cygthread (thread_pipe, pi, "pipesel");
       me->h = *pi->thread;
-      if (!me->h)
-	return 0;
+      如果 (!me->h)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static void
+静态 空
 pipe_cleanup (select_record *, select_stuff *stuff)
 {
   select_pipe_info *pi = (select_pipe_info *) stuff->device_specific_pipe;
-  if (!pi)
-    return;
-  if (pi->thread)
+  如果 (!pi)
+    返回;
+  如果 (pi->thread)
     {
-      pi->stop_thread = true;
+      pi->stop_thread = 真;
       ReleaseSemaphore (pi->bye, get_obj_handle_count (pi->bye), NULL);
       pi->thread->detach ();
       CloseHandle (pi->bye);
     }
-  delete pi;
+  删除 pi;
   stuff->device_specific_pipe = NULL;
 }
 
 select_record *
 fhandler_pipe::select_read (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
 
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_pipe::select_write (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->write_selected = true;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_pipe::select_except (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_fifo (select_record *s, bool from_select)
+静态 整数
+peek_fifo (select_record *s, 布尔类型 from_select)
 {
-  if (cygheap->fdtab.not_open (s->fd))
+  如果 (cygheap->fdtab.not_open (s->fd))
     {
       s->thread_errno = EBADF;
-      return -1;
+      返回 -1;
     }
 
-  int gotone = 0;
+  整数 gotone = 0;
   fhandler_fifo *fh = (fhandler_fifo *) s->fh;
 
-  if (s->read_selected)
+  如果 (s->read_selected)
     {
-      if (s->read_ready)
+      如果 (s->read_ready)
 	{
 	  select_printf ("%s, already ready for read", fh->get_name ());
 	  gotone = 1;
-	  goto out;
+	  跳转 out;
 	}
 
-      if (fh->get_readahead_valid ())
+      如果 (fh->get_readahead_valid ())
 	{
 	  select_printf ("readahead");
-	  gotone = s->read_ready = true;
-	  goto out;
+	  gotone = s->read_ready = 真;
+	  跳转 out;
 	}
 
       fh->reading_lock ();
-      if (fh->take_ownership (1) < 0)
+      如果 (fh->take_ownership (1) < 0)
 	{
 	  fh->reading_unlock ();
-	  goto out;
+	  跳转 out;
 	}
       fh->fifo_client_lock ();
-      int nconnected = 0;
-      for (int i = 0; i < fh->get_nhandlers (); i++)
+      整数 nconnected = 0;
+      循环 (整数 i = 0; i < fh->get_nhandlers (); i++)
 	{
 	  fifo_client_handler &fc = fh->get_fc_handler (i);
 	  fifo_client_connect_state prev_state = fc.query_and_set_state ();
-	  if (fc.get_state () >= fc_connected)
+	  如果 (fc.get_state () >= fc_connected)
 	    {
 	      nconnected++;
-	      if (prev_state == fc_listening)
+	      如果 (prev_state == fc_listening)
 		/* The connection was not recorded by the fifo_reader_thread. */
-		fh->record_connection (fc, false);
-	      if (fc.get_state () == fc_input_avail)
+		fh->record_connection (fc, 假);
+	      如果 (fc.get_state () == fc_input_avail)
 		{
 		  select_printf ("read: %s, ready for read", fh->get_name ());
 		  fh->fifo_client_unlock ();
 		  fh->reading_unlock ();
-		  gotone += s->read_ready = true;
-		  goto out;
+		  gotone += s->read_ready = 真;
+		  跳转 out;
 		}
 	    }
 	}
@@ -984,309 +984,309 @@ peek_fifo (select_record *s, bool from_select)
 	 before any writers have opened.  To be consistent with other
 	 platforms, we use a special EOF test that returns false if
 	 there's never been a writer opened. */
-      if (!nconnected && fh->select_hit_eof ())
+      如果 (!nconnected && fh->select_hit_eof ())
 	{
 	  select_printf ("read: %s, saw EOF", fh->get_name ());
-	  gotone += s->read_ready = true;
-	  if (s->except_selected)
-	    gotone += s->except_ready = true;
+	  gotone += s->read_ready = 真;
+	  如果 (s->except_selected)
+	    gotone += s->except_ready = 真;
 	}
       fh->reading_unlock ();
     }
 out:
-  if (s->write_selected)
+  如果 (s->write_selected)
     {
       ssize_t n = pipe_data_available (s->fd, fh, fh->get_handle (), PDA_WRITE);
       select_printf ("write: %s, n %d", fh->get_name (), n);
       gotone += s->write_ready = (n > 0);
-      if (n == PDA_ERROR && s->except_selected)
-	gotone += s->except_ready = true;
+      如果 (n == PDA_ERROR && s->except_selected)
+	gotone += s->except_ready = 真;
     }
-  return gotone;
+  返回 gotone;
 }
 
-static int start_thread_fifo (select_record *me, select_stuff *stuff);
+静态 整数 start_thread_fifo (select_record *me, select_stuff *stuff);
 
-static DWORD
-thread_fifo (void *arg)
+静态 DWORD
+thread_fifo (空 *arg)
 {
   select_fifo_info *pi = (select_fifo_info *) arg;
   DWORD sleep_time = 0;
-  bool looping = true;
+  布尔类型 looping = 真;
 
-  while (looping)
+  当 (looping)
     {
-      for (select_record *s = pi->start; (s = s->next); )
-	if (s->startup == start_thread_fifo)
+      循环 (select_record *s = pi->start; (s = s->next); )
+	如果 (s->startup == start_thread_fifo)
 	  {
-	    if (peek_fifo (s, true))
-	      looping = false;
-	    if (pi->stop_thread)
+	    如果 (peek_fifo (s, 真))
+	      looping = 假;
+	    如果 (pi->stop_thread)
 	      {
 		select_printf ("stopping");
-		looping = false;
-		break;
+		looping = 假;
+		中断;
 	      }
 	  }
-      if (!looping)
-	break;
+      如果 (!looping)
+	中断;
       cygwait (pi->bye, sleep_time >> 3);
-      if (sleep_time < 80)
+      如果 (sleep_time < 80)
 	++sleep_time;
-      if (pi->stop_thread)
-	break;
+      如果 (pi->stop_thread)
+	中断;
     }
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 start_thread_fifo (select_record *me, select_stuff *stuff)
 {
   select_fifo_info *pi = stuff->device_specific_fifo;
-  if (pi->start)
+  如果 (pi->start)
     me->h = *((select_fifo_info *) stuff->device_specific_fifo)->thread;
-  else
+  否则
     {
       pi->start = &stuff->start;
-      pi->stop_thread = false;
+      pi->stop_thread = 假;
       pi->bye = me->fh->get_select_sem ();
-      if (pi->bye)
+      如果 (pi->bye)
 	DuplicateHandle (GetCurrentProcess (), pi->bye,
 			 GetCurrentProcess (), &pi->bye,
 			 0, 0, DUPLICATE_SAME_ACCESS);
-      else
+      否则
 	pi->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-      pi->thread = new cygthread (thread_fifo, pi, "fifosel");
+      pi->thread = 新建 cygthread (thread_fifo, pi, "fifosel");
       me->h = *pi->thread;
-      if (!me->h)
-	return 0;
+      如果 (!me->h)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static void
+静态 空
 fifo_cleanup (select_record *, select_stuff *stuff)
 {
   select_fifo_info *pi = (select_fifo_info *) stuff->device_specific_fifo;
-  if (!pi)
-    return;
-  if (pi->thread)
+  如果 (!pi)
+    返回;
+  如果 (pi->thread)
     {
-      pi->stop_thread = true;
+      pi->stop_thread = 真;
       ReleaseSemaphore (pi->bye, get_obj_handle_count (pi->bye), NULL);
       pi->thread->detach ();
       CloseHandle (pi->bye);
     }
-  delete pi;
+  删除 pi;
   stuff->device_specific_fifo = NULL;
 }
 
 select_record *
 fhandler_fifo::select_read (select_stuff *ss)
 {
-  if (!ss->device_specific_fifo
-      && (ss->device_specific_fifo = new select_fifo_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_fifo
+      && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_fifo;
   s->peek = peek_fifo;
   s->verify = verify_ok;
   s->cleanup = fifo_cleanup;
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_fifo::select_write (select_stuff *ss)
 {
-  if (!ss->device_specific_fifo
-      && (ss->device_specific_fifo = new select_fifo_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_fifo
+      && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_fifo;
   s->peek = peek_fifo;
   s->verify = verify_ok;
   s->cleanup = fifo_cleanup;
-  s->write_selected = true;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_fifo::select_except (select_stuff *ss)
 {
-  if (!ss->device_specific_fifo
-      && (ss->device_specific_fifo = new select_fifo_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_fifo
+      && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_fifo;
   s->peek = peek_fifo;
   s->verify = verify_ok;
   s->cleanup = fifo_cleanup;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_console (select_record *me, bool)
+静态 整数
+peek_console (select_record *me, 布尔类型)
 {
   fhandler_console *fh = (fhandler_console *) me->fh;
 
-  if (!me->read_selected)
-    return me->write_ready;
+  如果 (!me->read_selected)
+    返回 me->write_ready;
 
-  if (fh->get_cons_readahead_valid ())
-    return me->read_ready = true;
+  如果 (fh->get_cons_readahead_valid ())
+    返回 me->read_ready = 真;
 
-  if (fh->input_ready ())
-    return me->read_ready = true;
+  如果 (fh->input_ready ())
+    返回 me->read_ready = 真;
 
-  if (me->read_ready)
+  如果 (me->read_ready)
     {
       select_printf ("already ready");
-      return 1;
+      返回 1;
     }
 
   HANDLE h;
   set_handle_or_return_if_not_open (h, me);
 
-  while (!fh->input_ready () && !fh->get_cons_readahead_valid ())
+  当 (!fh->input_ready () && !fh->get_cons_readahead_valid ())
     {
-      if (fh->bg_check (SIGTTIN, true) <= bg_eof)
-	return me->read_ready = true;
-      else
+      如果 (fh->bg_check (SIGTTIN, 真) <= bg_eof)
+	返回 me->read_ready = 真;
+      否则
 	{
 	  fh->acquire_input_mutex (mutex_timeout);
-	  if (WaitForSingleObject (h, 0) != WAIT_OBJECT_0)
+	  如果 (WaitForSingleObject (h, 0) != WAIT_OBJECT_0)
 	    {
 	      fh->release_input_mutex ();
-	      break;
+	      中断;
 	    }
 	}
       fhandler_console::input_states ret = fh->process_input_message (0);
-      if (ret == fhandler_console::input_error)
+      如果 (ret == fhandler_console::input_error)
 	me->thread_errno = get_errno ();
       fh->release_input_mutex ();
       fh->fix_input_mode_if_necessary (); /* for win32_input_mode */
 
-      switch (ret)
+      开关 (ret)
 	{
-	case fhandler_console::input_processing:
-	case fhandler_console::input_ok:
-	  break;
-	case fhandler_console::input_winch:
-	  if (global_sigs[SIGWINCH].sa_handler != SIG_IGN
+	情况 fhandler_console::input_processing:
+	情况 fhandler_console::input_ok:
+	  中断;
+	情况 fhandler_console::input_winch:
+	  如果 (global_sigs[SIGWINCH].sa_handler != SIG_IGN
 	      && global_sigs[SIGWINCH].sa_handler != SIG_DFL)
 	    {
 	      set_sig_errno (EINTR);
-	      return -1;
+	      返回 -1;
 	    }
-	  break;
-	case fhandler_console::input_signalled:
+	  中断;
+	情况 fhandler_console::input_signalled:
 	  set_sig_errno (EINTR);
-	  return -1;
-	case fhandler_console::input_error:
+	  返回 -1;
+	情况 fhandler_console::input_error:
 	  /* thread_errno is already set */
-	  return -1;
-	case fhandler_console::input_empty:
-	  goto out;
+	  返回 -1;
+	情况 fhandler_console::input_empty:
+	  跳转 out;
 	}
     }
 out:
-  if (fh->input_ready () || fh->get_cons_readahead_valid ())
-    return me->read_ready = true;
+  如果 (fh->input_ready () || fh->get_cons_readahead_valid ())
+    返回 me->read_ready = 真;
 
-  return me->write_ready;
+  返回 me->write_ready;
 }
 
-static int
+静态 整数
 verify_console (select_record *me, fd_set *rfds, fd_set *wfds,
 	      fd_set *efds)
 {
-  return peek_console (me, true);
+  返回 peek_console (me, 真);
 }
 
-static int console_startup (select_record *me, select_stuff *stuff);
+静态 整数 console_startup (select_record *me, select_stuff *stuff);
 
-static DWORD
-thread_console (void *arg)
+静态 DWORD
+thread_console (空 *arg)
 {
   select_console_info *ci = (select_console_info *) arg;
   DWORD sleep_time = 0;
-  bool looping = true;
+  布尔类型 looping = 真;
 
-  while (looping)
+  当 (looping)
     {
-      for (select_record *s = ci->start; (s = s->next); )
-	if (s->startup == console_startup)
+      循环 (select_record *s = ci->start; (s = s->next); )
+	如果 (s->startup == console_startup)
 	  {
-	    if (peek_console (s, true))
-	      looping = false;
-	    if (ci->stop_thread)
+	    如果 (peek_console (s, 真))
+	      looping = 假;
+	    如果 (ci->stop_thread)
 	      {
 		select_printf ("stopping");
-		looping = false;
-		break;
+		looping = 假;
+		中断;
 	      }
 	  }
-      if (!looping)
-	break;
+      如果 (!looping)
+	中断;
       cygwait (ci->bye, sleep_time >> 3);
-      if (sleep_time < 80)
+      如果 (sleep_time < 80)
 	++sleep_time;
-      if (ci->stop_thread)
-	break;
+      如果 (ci->stop_thread)
+	中断;
     }
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 console_startup (select_record *me, select_stuff *stuff)
 {
   select_console_info *ci = stuff->device_specific_console;
-  if (ci->start)
+  如果 (ci->start)
     me->h = *(stuff->device_specific_console)->thread;
-  else
+  否则
     {
       ci->start = &stuff->start;
-      ci->stop_thread = false;
+      ci->stop_thread = 假;
       ci->bye = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
-      ci->thread = new cygthread (thread_console, ci, "conssel");
+      ci->thread = 新建 cygthread (thread_console, ci, "conssel");
       me->h = *ci->thread;
-      if (!me->h)
-	return 0;
+      如果 (!me->h)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static void
+静态 空
 console_cleanup (select_record *me, select_stuff *stuff)
 {
   select_console_info *ci = stuff->device_specific_console;
-  if (!ci)
-    return;
-  if (ci->thread)
+  如果 (!ci)
+    返回;
+  如果 (ci->thread)
     {
-      ci->stop_thread = true;
+      ci->stop_thread = 真;
       SetEvent (ci->bye);
       ci->thread->detach ();
       CloseHandle (ci->bye);
     }
-  delete ci;
+  删除 ci;
   stuff->device_specific_console = NULL;
 }
 
 select_record *
 fhandler_console::select_read (select_stuff *ss)
 {
-  if (!ss->device_specific_console
-      && (ss->device_specific_console = new select_console_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_console
+      && (ss->device_specific_console = 新建 select_console_info) == NULL)
+    返回 NULL;
 
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = console_startup;
       s->verify = verify_console;
@@ -1294,17 +1294,17 @@ fhandler_console::select_read (select_stuff *ss)
     }
 
   s->peek = peek_console;
-  s->read_selected = true;
+  s->read_selected = 真;
   s->read_ready = input_ready () || get_cons_readahead_valid ();
   s->cleanup = console_cleanup;
-  return s;
+  返回 s;
 }
 
 select_record *
 fhandler_console::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
@@ -1312,16 +1312,16 @@ fhandler_console::select_write (select_stuff *ss)
     }
 
   s->peek = peek_console;
-  s->write_selected = true;
-  s->write_ready = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_console::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
@@ -1329,295 +1329,295 @@ fhandler_console::select_except (select_stuff *ss)
     }
 
   s->peek = peek_console;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_pty_common::select_read (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
 
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_pty_common::select_write (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->write_selected = true;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_pty_common::select_except (select_stuff *ss)
 {
-  if (!ss->device_specific_pipe
-      && (ss->device_specific_pipe = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_pipe
+      && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = start_thread_pipe;
   s->peek = peek_pipe;
   s->verify = verify_ok;
   s->cleanup = pipe_cleanup;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
+静态 整数
 verify_tty_slave (select_record *me, fd_set *readfds, fd_set *writefds,
 	   fd_set *exceptfds)
 {
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) me->fh;
-  if (me->read_selected && IsEventSignalled (ptys->input_available_event))
-    me->read_ready = true;
-  return set_bits (me, readfds, writefds, exceptfds);
+  如果 (me->read_selected && IsEventSignalled (ptys->input_available_event))
+    me->read_ready = 真;
+  返回 set_bits (me, readfds, writefds, exceptfds);
 }
 
-static int
-peek_pty_slave (select_record *s, bool from_select)
+静态 整数
+peek_pty_slave (select_record *s, 布尔类型 from_select)
 {
-  int gotone = 0;
+  整数 gotone = 0;
   fhandler_base *fh = (fhandler_base *) s->fh;
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) fh;
 
-  if (s->read_selected)
+  如果 (s->read_selected)
     {
-      if (s->read_ready)
+      如果 (s->read_ready)
 	{
 	  select_printf ("%s, already ready for read", fh->get_name ());
 	  gotone = 1;
-	  goto out;
+	  跳转 out;
 	}
 
-      if (fh->bg_check (SIGTTIN, true) <= bg_eof)
+      如果 (fh->bg_check (SIGTTIN, 真) <= bg_eof)
 	{
-	  gotone = s->read_ready = true;
-	  goto out;
+	  gotone = s->read_ready = 真;
+	  跳转 out;
 	}
 
-      if (IsEventSignalled (ptys->input_available_event))
+      如果 (IsEventSignalled (ptys->input_available_event))
 	{
-	  gotone = s->read_ready = true;
-	  goto out;
+	  gotone = s->read_ready = 真;
+	  跳转 out;
 	}
 
-      if (!gotone && s->fh->hit_eof ())
+      如果 (!gotone && s->fh->hit_eof ())
 	{
 	  select_printf ("read: %s, saw EOF", fh->get_name ());
-	  if (s->except_selected)
-	    gotone += s->except_ready = true;
-	  if (s->read_selected)
-	    gotone += s->read_ready = true;
+	  如果 (s->except_selected)
+	    gotone += s->except_ready = 真;
+	  如果 (s->read_selected)
+	    gotone += s->read_ready = 真;
 	}
     }
 
 out:
   HANDLE h = ptys->get_output_handle ();
-  if (s->write_selected)
+  如果 (s->write_selected)
     {
       ssize_t n = pipe_data_available (s->fd, fh, h, PDA_WRITE);
       select_printf ("write: %s, n %d", fh->get_name (), n);
       gotone += s->write_ready = (n > 0);
-      if (n == PDA_ERROR && s->except_selected)
-	gotone += s->except_ready = true;
+      如果 (n == PDA_ERROR && s->except_selected)
+	gotone += s->except_ready = 真;
     }
-  return gotone;
+  返回 gotone;
 }
 
-static int pty_slave_startup (select_record *me, select_stuff *stuff);
+静态 整数 pty_slave_startup (select_record *me, select_stuff *stuff);
 
-static DWORD
-thread_pty_slave (void *arg)
+静态 DWORD
+thread_pty_slave (空 *arg)
 {
   select_pipe_info *pi = (select_pipe_info *) arg;
   DWORD sleep_time = 0;
-  bool looping = true;
+  布尔类型 looping = 真;
 
-  while (looping)
+  当 (looping)
     {
-      for (select_record *s = pi->start; (s = s->next); )
-	if (s->startup == pty_slave_startup)
+      循环 (select_record *s = pi->start; (s = s->next); )
+	如果 (s->startup == pty_slave_startup)
 	  {
-	    if (peek_pty_slave (s, true))
-	      looping = false;
-	    if (pi->stop_thread)
+	    如果 (peek_pty_slave (s, 真))
+	      looping = 假;
+	    如果 (pi->stop_thread)
 	      {
 		select_printf ("stopping");
-		looping = false;
-		break;
+		looping = 假;
+		中断;
 	      }
 	  }
-      if (!looping)
-	break;
+      如果 (!looping)
+	中断;
       cygwait (pi->bye, sleep_time >> 3);
-      if (sleep_time < 80)
+      如果 (sleep_time < 80)
 	++sleep_time;
-      if (pi->stop_thread)
-	break;
+      如果 (pi->stop_thread)
+	中断;
     }
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 pty_slave_startup (select_record *me, select_stuff *stuff)
 {
   fhandler_base *fh = (fhandler_base *) me->fh;
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) fh;
-  if (me->read_selected)
-    ptys->mask_switch_to_nat_pipe (true, true);
+  如果 (me->read_selected)
+    ptys->mask_switch_to_nat_pipe (真, 真);
 
   select_pipe_info *pi = stuff->device_specific_ptys;
-  if (pi->start)
+  如果 (pi->start)
     me->h = *((select_pipe_info *) stuff->device_specific_ptys)->thread;
-  else
+  否则
     {
       pi->start = &stuff->start;
-      pi->stop_thread = false;
+      pi->stop_thread = 假;
       pi->bye = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
-      pi->thread = new cygthread (thread_pty_slave, pi, "ptyssel");
+      pi->thread = 新建 cygthread (thread_pty_slave, pi, "ptyssel");
       me->h = *pi->thread;
-      if (!me->h)
-	return 0;
+      如果 (!me->h)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static void
+静态 空
 pty_slave_cleanup (select_record *me, select_stuff *stuff)
 {
   fhandler_base *fh = (fhandler_base *) me->fh;
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) fh;
   select_pipe_info *pi = (select_pipe_info *) stuff->device_specific_ptys;
-  if (!pi)
-    return;
-  if (me->read_selected && pi->start)
-    ptys->mask_switch_to_nat_pipe (false, false);
-  if (pi->thread)
+  如果 (!pi)
+    返回;
+  如果 (me->read_selected && pi->start)
+    ptys->mask_switch_to_nat_pipe (假, 假);
+  如果 (pi->thread)
     {
-      pi->stop_thread = true;
+      pi->stop_thread = 真;
       SetEvent (pi->bye);
       pi->thread->detach ();
       CloseHandle (pi->bye);
     }
-  delete pi;
+  删除 pi;
   stuff->device_specific_ptys = NULL;
 }
 
 select_record *
 fhandler_pty_slave::select_read (select_stuff *ss)
 {
-  if (!ss->device_specific_ptys
-      && (ss->device_specific_ptys = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_ptys
+      && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = pty_slave_startup;
   s->peek = peek_pty_slave;
   s->verify = verify_tty_slave;
-  s->read_selected = true;
-  s->read_ready = false;
+  s->read_selected = 真;
+  s->read_ready = 假;
   s->cleanup = pty_slave_cleanup;
-  return s;
+  返回 s;
 }
 
 select_record *
 fhandler_pty_slave::select_write (select_stuff *ss)
 {
-  if (!ss->device_specific_ptys
-      && (ss->device_specific_ptys = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_ptys
+      && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = pty_slave_startup;
   s->peek = peek_pty_slave;
   s->verify = verify_tty_slave;
-  s->write_selected = true;
-  s->write_ready = false;
+  s->write_selected = 真;
+  s->write_ready = 假;
   s->cleanup = pty_slave_cleanup;
-  return s;
+  返回 s;
 }
 
 select_record *
 fhandler_pty_slave::select_except (select_stuff *ss)
 {
-  if (!ss->device_specific_ptys
-      && (ss->device_specific_ptys = new select_pipe_info) == NULL)
-    return NULL;
+  如果 (!ss->device_specific_ptys
+      && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
+    返回 NULL;
   select_record *s = ss->start.next;
   s->startup = pty_slave_startup;
   s->peek = peek_pty_slave;
   s->verify = verify_tty_slave;
-  s->except_selected = true;
-  s->except_ready = false;
+  s->except_selected = 真;
+  s->except_ready = 假;
   s->cleanup = pty_slave_cleanup;
-  return s;
+  返回 s;
 }
 
 select_record *
 fhandler_dev_null::select_read (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->h = get_handle ();
-  s->read_selected = true;
-  s->read_ready = true;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_dev_null::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->h = get_handle ();
-  s->write_selected = true;
-  s->write_ready = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_dev_null::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->h = get_handle ();
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_serial (select_record *s, bool)
+静态 整数
+peek_serial (select_record *s, 布尔类型)
 {
   HANDLE h;
   COMSTAT st;
@@ -1627,59 +1627,59 @@ peek_serial (select_record *s, bool)
 
   set_handle_or_return_if_not_open (h, s);
 
-  if ((s->read_selected && s->read_ready)
+  如果 ((s->read_selected && s->read_ready)
       || (s->write_selected && s->write_ready))
     {
       select_printf ("already ready");
-      return true;
+      返回 真;
     }
 
-  if (fh->get_readahead_valid ())
-    return s->read_ready = true;
+  如果 (fh->get_readahead_valid ())
+    返回 s->read_ready = 真;
 
-  if (!ClearCommError (h, &io_err, &st))
+  如果 (!ClearCommError (h, &io_err, &st))
     {
       select_printf ("ClearCommError %E");
-      goto err;
+      跳转 err;
     }
-  if (st.cbInQue)
-    return s->read_ready = true;
+  如果 (st.cbInQue)
+    返回 s->read_ready = 真;
 
-  return 0;
+  返回 0;
 
 err:
-  if (GetLastError () == ERROR_OPERATION_ABORTED)
+  如果 (GetLastError () == ERROR_OPERATION_ABORTED)
     {
       select_printf ("operation aborted");
-      return false;
+      返回 假;
     }
 
   s->set_select_errno ();
-  return -1;
+  返回 -1;
 }
 
-static void
+静态 空
 serial_read_cleanup (select_record *s, select_stuff *stuff)
 {
-  if (s->h)
+  如果 (s->h)
     {
       HANDLE h = ((fhandler_serial *) s->fh)->get_handle ();
       DWORD undefined;
 
-      if (h)
+      如果 (h)
 	{
 	  CancelIo (h);
 	  GetOverlappedResult (h, &s->fh_data_serial->ov, &undefined, TRUE);
 	}
       CloseHandle (s->fh_data_serial->ov.hEvent);
-      delete s->fh_data_serial;
+      删除 s->fh_data_serial;
     }
 }
 
-static int
+静态 整数
 verify_serial (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
 {
-  return peek_serial (me, true);
+  返回 peek_serial (me, 真);
 }
 
 select_record *
@@ -1694,33 +1694,33 @@ fhandler_serial::select_read (select_stuff *ss)
   s->verify = verify_serial;
   s->cleanup = serial_read_cleanup;
   s->peek = peek_serial;
-  s->read_selected = true;
-  s->read_ready = false;
+  s->read_selected = 真;
+  s->read_ready = 假;
 
-  s->fh_data_serial = new (fh_select_data_serial);
+  s->fh_data_serial = 新建 (fh_select_data_serial);
   s->fh_data_serial->ov.hEvent = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
 
   /* This is apparently necessary for the com0com driver.
      See: http://cygwin.com/ml/cygwin/2009-01/msg00667.html */
   SetCommMask (get_handle (), 0);
   SetCommMask (get_handle (), EV_RXCHAR);
-  if (ClearCommError (get_handle (), &io_err, &st) && st.cbInQue)
-    s->read_ready = true;
-  else if (WaitCommEvent (get_handle (), &s->fh_data_serial->event,
+  如果 (ClearCommError (get_handle (), &io_err, &st) && st.cbInQue)
+    s->read_ready = 真;
+  否则 如果 (WaitCommEvent (get_handle (), &s->fh_data_serial->event,
 			  &s->fh_data_serial->ov))
-    s->read_ready = true;
-  else if (GetLastError () == ERROR_IO_PENDING)
+    s->read_ready = 真;
+  否则 如果 (GetLastError () == ERROR_IO_PENDING)
     s->h = s->fh_data_serial->ov.hEvent;
-  else
+  否则
     select_printf ("WaitCommEvent %E");
 
   /* No overlapped operation?  Destroy the helper struct */
-  if (!s->h)
+  如果 (!s->h)
     {
       CloseHandle (s->fh_data_serial->ov.hEvent);
-      delete s->fh_data_serial;
+      删除 s->fh_data_serial;
     }
-  return s;
+  返回 s;
 }
 
 select_record *
@@ -1731,9 +1731,9 @@ fhandler_serial::select_write (select_stuff *ss)
   s->startup = no_startup;
   s->verify = verify_serial;
   s->peek = peek_serial;
-  s->write_selected = true;
-  s->write_ready = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  返回 s;
 }
 
 select_record *
@@ -1744,171 +1744,171 @@ fhandler_serial::select_except (select_stuff *ss)
   s->startup = no_startup;
   s->verify = verify_serial;
   s->peek = peek_serial;
-  s->except_selected = false;	// Can't do this
-  s->except_ready = false;
-  return s;
+  s->except_selected = 假;	// Can't do this
+  s->except_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_base::select_read (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = get_handle ();
-  s->read_selected = true;
-  s->read_ready = true;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_base::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = get_output_handle ();
-  s->write_selected = true;
-  s->write_ready = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_base::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = NULL;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_socket (select_record *me, bool)
+静态 整数
+peek_socket (select_record *me, 布尔类型)
 {
   fhandler_socket_wsock *fh = (fhandler_socket_wsock *) me->fh;
-  long events;
+  长整型 events;
   /* Don't play with the settings again, unless having taken a deep look into
      Richard W. Stevens Network Programming book and how these flags are
      defined in Winsock.  Thank you. */
-  long evt_mask = (me->read_selected ? (FD_READ | FD_ACCEPT | FD_CLOSE) : 0)
+  长整型 evt_mask = (me->read_selected ? (FD_READ | FD_ACCEPT | FD_CLOSE) : 0)
 		| (me->write_selected ? (FD_WRITE | FD_CONNECT | FD_CLOSE) : 0)
 		| (me->except_selected ? FD_OOB : 0);
-  int ret = fh->evaluate_events (evt_mask, events, false);
-  if (me->read_selected)
+  整数 ret = fh->evaluate_events (evt_mask, events, 假);
+  如果 (me->read_selected)
     me->read_ready |= ret || !!(events & (FD_READ | FD_ACCEPT | FD_CLOSE));
-  if (me->write_selected)
+  如果 (me->write_selected)
     /* Don't check for FD_CLOSE here.  Only an error case (ret == -1)
        will set ready for writing. */
     me->write_ready |= ret || !!(events & (FD_WRITE | FD_CONNECT));
-  if (me->except_selected)
+  如果 (me->except_selected)
     me->except_ready |= !!(events & FD_OOB);
 
   select_printf ("read_ready: %d, write_ready: %d, except_ready: %d",
 		 me->read_ready, me->write_ready, me->except_ready);
-  return me->read_ready || me->write_ready || me->except_ready;
+  返回 me->read_ready || me->write_ready || me->except_ready;
 }
 
-static int start_thread_socket (select_record *, select_stuff *);
+静态 整数 start_thread_socket (select_record *, select_stuff *);
 
-static DWORD
-thread_socket (void *arg)
+静态 DWORD
+thread_socket (空 *arg)
 {
   select_socket_info *si = (select_socket_info *) arg;
   DWORD timeout = (si->num_w4 <= MAXIMUM_WAIT_OBJECTS)
 		  ? INFINITE
 		  : (64 / (roundup2 (si->num_w4, MAXIMUM_WAIT_OBJECTS)
 			   / MAXIMUM_WAIT_OBJECTS));
-  bool event = false;
+  布尔类型 event = 假;
 
   select_printf ("stuff_start %p, timeout %u", si->start, timeout);
-  while (!event)
+  当 (!event)
     {
-      for (select_record *s = si->start; (s = s->next); )
-	if (s->startup == start_thread_socket)
-	  if (peek_socket (s, false))
-	    event = true;
-      if (!event)
-	for (int i = 0; i < si->num_w4; i += MAXIMUM_WAIT_OBJECTS)
-	  switch (WaitForMultipleObjects (MIN (si->num_w4 - i,
+      循环 (select_record *s = si->start; (s = s->next); )
+	如果 (s->startup == start_thread_socket)
+	  如果 (peek_socket (s, 假))
+	    event = 真;
+      如果 (!event)
+	循环 (整数 i = 0; i < si->num_w4; i += MAXIMUM_WAIT_OBJECTS)
+	  开关 (WaitForMultipleObjects (MIN (si->num_w4 - i,
 					       MAXIMUM_WAIT_OBJECTS),
 					  si->w4 + i, FALSE, timeout))
 	    {
-	    case WAIT_FAILED:
-	      goto out;
-	    case WAIT_TIMEOUT:
-	      continue;
-	    case WAIT_OBJECT_0:
-	      if (!i)	/* Socket event set. */
-		goto out;
+	    情况 WAIT_FAILED:
+	      跳转 out;
+	    情况 WAIT_TIMEOUT:
+	      继续;
+	    情况 WAIT_OBJECT_0:
+	      如果 (!i)	/* Socket event set. */
+		跳转 out;
 	      fallthrough;
-	    default:
-	      break;
+	    默认:
+	      中断;
 	    }
     }
 out:
   select_printf ("leaving thread_socket");
-  return 0;
+  返回 0;
 }
 
-static inline bool init_tls_select_info () __attribute__ ((always_inline));
-static inline bool
+静态 内联 布尔类型 init_tls_select_info () 属性 ((always_inline));
+静态 内联 布尔类型
 init_tls_select_info ()
 {
-  if (!_my_tls.locals.select.sockevt)
+  如果 (!_my_tls.locals.select.sockevt)
     {
       _my_tls.locals.select.sockevt = CreateEvent (&sec_none_nih, TRUE, FALSE,
 						   NULL);
-      if (!_my_tls.locals.select.sockevt)
-	return false;
+      如果 (!_my_tls.locals.select.sockevt)
+	返回 假;
     }
-  if (!_my_tls.locals.select.ser_num)
+  如果 (!_my_tls.locals.select.ser_num)
     {
       _my_tls.locals.select.ser_num
-	      = (LONG *) malloc (MAXIMUM_WAIT_OBJECTS * sizeof (LONG));
-      if (!_my_tls.locals.select.ser_num)
-	return false;
+	      = (LONG *) malloc (MAXIMUM_WAIT_OBJECTS * 大小 (LONG));
+      如果 (!_my_tls.locals.select.ser_num)
+	返回 假;
       _my_tls.locals.select.w4
-	      = (HANDLE *) malloc (MAXIMUM_WAIT_OBJECTS * sizeof (HANDLE));
-      if (!_my_tls.locals.select.w4)
+	      = (HANDLE *) malloc (MAXIMUM_WAIT_OBJECTS * 大小 (HANDLE));
+      如果 (!_my_tls.locals.select.w4)
 	{
 	  free (_my_tls.locals.select.ser_num);
 	  _my_tls.locals.select.ser_num = NULL;
-	  return false;
+	  返回 假;
 	}
       _my_tls.locals.select.max_w4 = MAXIMUM_WAIT_OBJECTS;
     }
-  return true;
+  返回 真;
 }
 
-static int
+静态 整数
 start_thread_socket (select_record *me, select_stuff *stuff)
 {
   select_socket_info *si;
 
-  if ((si = (select_socket_info *) stuff->device_specific_socket))
+  如果 ((si = (select_socket_info *) stuff->device_specific_socket))
     {
       me->h = *si->thread;
-      return 1;
+      返回 1;
     }
 
-  si = new select_socket_info;
+  si = 新建 select_socket_info;
 
-  if (!init_tls_select_info ())
+  如果 (!init_tls_select_info ())
     {
-      delete si;
-      return 0;
+      删除 si;
+      返回 0;
     }
 
   si->ser_num = _my_tls.locals.select.ser_num;
@@ -1918,36 +1918,36 @@ start_thread_socket (select_record *me, select_stuff *stuff)
   si->num_w4 = 1;
 
   select_record *s = &stuff->start;
-  while ((s = s->next))
-    if (s->startup == start_thread_socket)
+  当 ((s = s->next))
+    如果 (s->startup == start_thread_socket)
       {
 	/* No event/socket should show up multiple times.  Every socket
 	   is uniquely identified by its serial number in the global
 	   wsock_events record. */
-	const LONG ser_num = ((fhandler_socket_wsock *) s->fh)->serial_number ();
-	for (int i = 1; i < si->num_w4; ++i)
-	  if (si->ser_num[i] == ser_num)
-	    goto continue_outer_loop;
-	if (si->num_w4 >= _my_tls.locals.select.max_w4)
+	常量 LONG ser_num = ((fhandler_socket_wsock *) s->fh)->serial_number ();
+	循环 (整数 i = 1; i < si->num_w4; ++i)
+	  如果 (si->ser_num[i] == ser_num)
+	    跳转 continue_outer_loop;
+	如果 (si->num_w4 >= _my_tls.locals.select.max_w4)
 	  {
 	    LONG *nser = (LONG *) realloc (si->ser_num,
 					   (_my_tls.locals.select.max_w4
 					    + MAXIMUM_WAIT_OBJECTS)
-					   * sizeof (LONG));
-	    if (!nser)
+					   * 大小 (LONG));
+	    如果 (!nser)
 	      {
-		delete si;
-		return 0;
+		删除 si;
+		返回 0;
 	      }
 	    _my_tls.locals.select.ser_num = si->ser_num = nser;
 	    HANDLE *nw4 = (HANDLE *) realloc (si->w4,
 					   (_my_tls.locals.select.max_w4
 					    + MAXIMUM_WAIT_OBJECTS)
-					   * sizeof (HANDLE));
-	    if (!nw4)
+					   * 大小 (HANDLE));
+	    如果 (!nw4)
 	      {
-		delete si;
-		return 0;
+		删除 si;
+		返回 0;
 	      }
 	    _my_tls.locals.select.w4 = si->w4 = nw4;
 	    _my_tls.locals.select.max_w4 += MAXIMUM_WAIT_OBJECTS;
@@ -1960,26 +1960,26 @@ start_thread_socket (select_record *me, select_stuff *stuff)
   stuff->device_specific_socket = si;
   si->start = &stuff->start;
   select_printf ("stuff_start %p", &stuff->start);
-  si->thread = new cygthread (thread_socket, si, "socksel");
+  si->thread = 新建 cygthread (thread_socket, si, "socksel");
   me->h = *si->thread;
-  return 1;
+  返回 1;
 }
 
-void
+空
 socket_cleanup (select_record *, select_stuff *stuff)
 {
   select_socket_info *si = (select_socket_info *) stuff->device_specific_socket;
   select_printf ("si %p si->thread %p", si, si ? si->thread : NULL);
-  if (!si)
-    return;
-  if (si->thread)
+  如果 (!si)
+    返回;
+  如果 (si->thread)
     {
       SetEvent (si->w4[0]);
       /* Wait for thread to go away */
       si->thread->detach ();
       ResetEvent (si->w4[0]);
     }
-  delete si;
+  删除 si;
   stuff->device_specific_socket = NULL;
   select_printf ("returning");
 }
@@ -1988,7 +1988,7 @@ select_record *
 fhandler_socket_wsock::select_read (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = start_thread_socket;
       s->verify = verify_true;
@@ -1996,15 +1996,15 @@ fhandler_socket_wsock::select_read (select_stuff *ss)
     }
   s->peek = peek_socket;
   s->read_ready = saw_shutdown_read ();
-  s->read_selected = true;
-  return s;
+  s->read_selected = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_socket_wsock::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = start_thread_socket;
       s->verify = verify_true;
@@ -2012,25 +2012,25 @@ fhandler_socket_wsock::select_write (select_stuff *ss)
     }
   s->peek = peek_socket;
   s->write_ready = saw_shutdown_write () || connect_state () == unconnected;
-  s->write_selected = true;
-  if (connect_state () != unconnected)
-    s->except_on_write = true;
-  return s;
+  s->write_selected = 真;
+  如果 (connect_state () != unconnected)
+    s->except_on_write = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_socket_wsock::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = start_thread_socket;
       s->verify = verify_true;
       s->cleanup = socket_cleanup;
     }
   s->peek = peek_socket;
-  s->except_selected = true;
-  return s;
+  s->except_selected = 真;
+  返回 s;
 }
 
 #ifdef __WITH_AF_UNIX
@@ -2039,51 +2039,51 @@ select_record *
 fhandler_socket_unix::select_read (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = get_handle ();
-  s->read_selected = true;
-  s->read_ready = true;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_socket_unix::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = get_handle ();
-  s->write_selected = true;
-  s->write_ready = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_socket_unix::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->h = NULL;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }
 
 #endif /* __WITH_AF_UNIX */
 
-static int
-peek_windows (select_record *me, bool)
+静态 整数
+peek_windows (select_record *me, 布尔类型)
 {
   MSG m;
   HANDLE h;
@@ -2091,346 +2091,346 @@ peek_windows (select_record *me, bool)
   /* We need the hWnd value, not the io_handle. */
   h = ((fhandler_windows *) me->fh)->get_hwnd ();
 
-  if (me->read_selected && me->read_ready)
-    return 1;
+  如果 (me->read_selected && me->read_ready)
+    返回 1;
 
-  if (PeekMessageW (&m, (HWND) h, 0, 0, PM_NOREMOVE))
+  如果 (PeekMessageW (&m, (HWND) h, 0, 0, PM_NOREMOVE))
     {
-      me->read_ready = true;
+      me->read_ready = 真;
       select_printf ("window %d(%p) ready", me->fd, h);
-      return 1;
+      返回 1;
     }
 
   select_printf ("window %d(%p) not ready", me->fd, h);
-  return me->write_ready;
+  返回 me->write_ready;
 }
 
-static int
+静态 整数
 verify_windows (select_record *me, fd_set *rfds, fd_set *wfds,
 		fd_set *efds)
 {
-  return peek_windows (me, true);
+  返回 peek_windows (me, 真);
 }
 
 select_record *
 fhandler_windows::select_read (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
     }
   s->verify = verify_windows;
   s->peek = peek_windows;
-  s->read_selected = true;
-  s->read_ready = false;
-  s->windows_handle = true;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  s->windows_handle = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_windows::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->peek = peek_windows;
-  s->write_selected = true;
-  s->write_ready = true;
-  s->windows_handle = true;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 真;
+  s->windows_handle = 真;
+  返回 s;
 }
 
 select_record *
 fhandler_windows::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_ok;
     }
   s->peek = peek_windows;
-  s->except_selected = true;
-  s->except_ready = false;
-  s->windows_handle = true;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  s->windows_handle = 真;
+  返回 s;
 }
 
-static int
-peek_signalfd (select_record *me, bool)
+静态 整数
+peek_signalfd (select_record *me, 布尔类型)
 {
-  if (((fhandler_signalfd *) me->fh)->poll () == 0)
+  如果 (((fhandler_signalfd *) me->fh)->poll () == 0)
     {
       select_printf ("signalfd %d ready", me->fd);
-      me->read_ready = true;
-      return 1;
+      me->read_ready = 真;
+      返回 1;
     }
   select_printf ("signalfd %d not ready", me->fd);
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 verify_signalfd (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
 {
-  return peek_signalfd (me, true);
+  返回 peek_signalfd (me, 真);
 }
 
-extern HANDLE my_pendingsigs_evt;
+外部 HANDLE my_pendingsigs_evt;
 
 select_record *
 fhandler_signalfd::select_read (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_signalfd;
     }
   s->peek = peek_signalfd;
   s->h = my_pendingsigs_evt;	/* wait_sig sets this if signal are pending */
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_signalfd::select_write (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->peek = NULL;
-  s->write_selected = false;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 假;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_signalfd::select_except (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->peek = NULL;
-  s->except_selected = false;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 假;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_timerfd (select_record *me, bool)
+静态 整数
+peek_timerfd (select_record *me, 布尔类型)
 {
-  if (WaitForSingleObject (me->h, 0) == WAIT_OBJECT_0)
+  如果 (WaitForSingleObject (me->h, 0) == WAIT_OBJECT_0)
     {
       select_printf ("timerfd %d ready", me->fd);
-      me->read_ready = true;
-      return 1;
+      me->read_ready = 真;
+      返回 1;
     }
   select_printf ("timerfd %d not ready", me->fd);
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 verify_timerfd (select_record *me, fd_set *rfds, fd_set *wfds,
 		fd_set *efds)
 {
-  return peek_timerfd (me, true);
+  返回 peek_timerfd (me, 真);
 }
 
 select_record *
 fhandler_timerfd::select_read (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = verify_timerfd;
     }
   s->h = get_timerfd_handle ();
   s->peek = peek_timerfd;
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_timerfd::select_write (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->peek = NULL;
-  s->write_selected = false;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 假;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_timerfd::select_except (select_stuff *stuff)
 {
   select_record *s = stuff->start.next;
-  if (!s->startup)
+  如果 (!s->startup)
     {
       s->startup = no_startup;
       s->verify = no_verify;
     }
   s->peek = NULL;
-  s->except_selected = false;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 假;
+  s->except_ready = 假;
+  返回 s;
 }
 
-static int
-peek_dsp (select_record *s, bool from_select)
+静态 整数
+peek_dsp (select_record *s, 布尔类型 from_select)
 {
-  int gotone = 0;
+  整数 gotone = 0;
   fhandler_dev_dsp *fh = (fhandler_dev_dsp *)(fhandler_base *) s->fh;
 
-  if (s->read_selected)
-      if (s->read_ready || fh->read_ready ())
-	gotone += s->read_ready = true;
-  if (s->write_selected)
-      if (s->write_ready || fh->write_ready ())
-	gotone += s->write_ready = true;
-  if (s->except_selected)
-      if (s->except_ready || fh->is_closed ())
-	gotone += s->except_ready = true;
-  return gotone;
+  如果 (s->read_selected)
+      如果 (s->read_ready || fh->read_ready ())
+	gotone += s->read_ready = 真;
+  如果 (s->write_selected)
+      如果 (s->write_ready || fh->write_ready ())
+	gotone += s->write_ready = 真;
+  如果 (s->except_selected)
+      如果 (s->except_ready || fh->is_closed ())
+	gotone += s->except_ready = 真;
+  返回 gotone;
 }
 
-static int start_thread_dsp (select_record *me, select_stuff *stuff);
+静态 整数 start_thread_dsp (select_record *me, select_stuff *stuff);
 
-static DWORD
-thread_dsp (void *arg)
+静态 DWORD
+thread_dsp (空 *arg)
 {
   select_dsp_info *di = (select_dsp_info *) arg;
   DWORD sleep_time = 0;
-  bool looping = true;
+  布尔类型 looping = 真;
 
-  while (looping)
+  当 (looping)
     {
-      for (select_record *s = di->start; (s = s->next); )
-	if (s->startup == start_thread_dsp)
+      循环 (select_record *s = di->start; (s = s->next); )
+	如果 (s->startup == start_thread_dsp)
 	  {
-	    if (peek_dsp (s, true))
-	      looping = false;
-	    if (di->stop_thread)
+	    如果 (peek_dsp (s, 真))
+	      looping = 假;
+	    如果 (di->stop_thread)
 	      {
 		select_printf ("stopping");
-		looping = false;
-		break;
+		looping = 假;
+		中断;
 	      }
 	  }
-      if (!looping)
-	break;
+      如果 (!looping)
+	中断;
       cygwait (di->bye, sleep_time >> 3);
-      if (sleep_time < 80)
+      如果 (sleep_time < 80)
 	++sleep_time;
-      if (di->stop_thread)
-	break;
+      如果 (di->stop_thread)
+	中断;
     }
-  return 0;
+  返回 0;
 }
 
-static int
+静态 整数
 start_thread_dsp (select_record *me, select_stuff *stuff)
 {
   select_dsp_info *di = stuff->device_specific_dsp;
-  if (di->start)
+  如果 (di->start)
     me->h = *((select_dsp_info *) stuff->device_specific_dsp)->thread;
-  else
+  否则
     {
       di->bye = me->fh->get_select_sem ();
-      if (di->bye)
+      如果 (di->bye)
 	DuplicateHandle (GetCurrentProcess (), di->bye,
 			 GetCurrentProcess (), &di->bye,
 			 0, 0, DUPLICATE_SAME_ACCESS);
-      else
+      否则
 	di->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
       di->start = &stuff->start;
-      di->stop_thread = false;
-      di->thread = new cygthread (thread_dsp, di, "dspsel");
+      di->stop_thread = 假;
+      di->thread = 新建 cygthread (thread_dsp, di, "dspsel");
       me->h = *di->thread;
-      if (!me->h)
-	return 0;
+      如果 (!me->h)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
-static void
+静态 空
 dsp_cleanup (select_record *, select_stuff *stuff)
 {
   select_dsp_info *di = (select_dsp_info *) stuff->device_specific_dsp;
-  if (!di)
-    return;
-  if (di->thread)
+  如果 (!di)
+    返回;
+  如果 (di->thread)
     {
-      di->stop_thread = true;
+      di->stop_thread = 真;
       ReleaseSemaphore (di->bye, get_obj_handle_count (di->bye), NULL);
       di->thread->detach ();
       CloseHandle (di->bye);
     }
-  delete di;
+  删除 di;
   stuff->device_specific_dsp = NULL;
 }
 
 select_record *
 fhandler_dev_dsp::select_read (select_stuff *stuff)
 {
-  if (!stuff->device_specific_dsp
-      && (stuff->device_specific_dsp = new select_dsp_info) == NULL)
-    return NULL;
+  如果 (!stuff->device_specific_dsp
+      && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
+    返回 NULL;
   select_record *s = stuff->start.next;
   s->startup = start_thread_dsp;
   s->peek = peek_dsp;
   s->verify = verify_ok;
   s->cleanup = dsp_cleanup;
-  s->read_selected = true;
-  s->read_ready = false;
-  return s;
+  s->read_selected = 真;
+  s->read_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_dev_dsp::select_write (select_stuff *stuff)
 {
-  if (!stuff->device_specific_dsp
-      && (stuff->device_specific_dsp = new select_dsp_info) == NULL)
-    return NULL;
+  如果 (!stuff->device_specific_dsp
+      && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
+    返回 NULL;
   select_record *s = stuff->start.next;
   s->startup = start_thread_dsp;
   s->peek = peek_dsp;
   s->verify = verify_ok;
   s->cleanup = dsp_cleanup;
-  s->write_selected = true;
-  s->write_ready = false;
-  return s;
+  s->write_selected = 真;
+  s->write_ready = 假;
+  返回 s;
 }
 
 select_record *
 fhandler_dev_dsp::select_except (select_stuff *stuff)
 {
-  if (!stuff->device_specific_dsp
-      && (stuff->device_specific_dsp = new select_dsp_info) == NULL)
-    return NULL;
+  如果 (!stuff->device_specific_dsp
+      && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
+    返回 NULL;
   select_record *s = stuff->start.next;
   s->startup = start_thread_dsp;
   s->peek = peek_dsp;
   s->verify = verify_ok;
   s->cleanup = dsp_cleanup;
-  s->except_selected = true;
-  s->except_ready = false;
-  return s;
+  s->except_selected = 真;
+  s->except_ready = 假;
+  返回 s;
 }

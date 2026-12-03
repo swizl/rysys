@@ -27,7 +27,7 @@ RevertToSelf ()
   HANDLE tok = NULL;
   NTSTATUS status = NtSetInformationThread (NtCurrentThread (),
 					    ThreadImpersonationToken,
-					    &tok, sizeof tok);
+					    &tok, 大小 tok);
   DEFAULT_NTSTATUS_TO_BOOL_RETURN
 }
 
@@ -37,9 +37,9 @@ DuplicateTokenEx (HANDLE tok, DWORD access, LPSECURITY_ATTRIBUTES sec_attr,
 		  PHANDLE new_tok)
 {
   SECURITY_QUALITY_OF_SERVICE sqos =
-    { sizeof sqos, level, SECURITY_STATIC_TRACKING, FALSE };
+    { 大小 sqos, level, SECURITY_STATIC_TRACKING, FALSE };
   OBJECT_ATTRIBUTES attr =
-    { sizeof attr, NULL, NULL,
+    { 大小 attr, NULL, NULL,
       (sec_attr && sec_attr->bInheritHandle) ? OBJ_INHERIT : 0U,
       sec_attr ? sec_attr->lpSecurityDescriptor : NULL, &sqos };
   NTSTATUS status = NtDuplicateToken (tok, access, &attr, FALSE, type, new_tok);
@@ -54,34 +54,34 @@ ImpersonateLoggedOnUser (HANDLE tok)
   TOKEN_TYPE type;
   ULONG size;
 
-  status = NtQueryInformationToken (tok, TokenType, &type, sizeof type, &size);
-  if (!NT_SUCCESS (status))
+  status = NtQueryInformationToken (tok, TokenType, &type, 大小 type, &size);
+  如果 (!NT_SUCCESS (status))
     {
       SetLastError (RtlNtStatusToDosError (status));
-      return FALSE;
+      返回 FALSE;
     }
-  if (type == TokenPrimary)
+  如果 (type == TokenPrimary)
     {
       /* If its a primary token it must be converted to an impersonated
 	 token. */
       SECURITY_QUALITY_OF_SERVICE sqos =
-	{ sizeof sqos, SecurityImpersonation, SECURITY_DYNAMIC_TRACKING, FALSE};
+	{ 大小 sqos, SecurityImpersonation, SECURITY_DYNAMIC_TRACKING, FALSE};
       OBJECT_ATTRIBUTES attr =
-	{ sizeof attr, NULL, NULL, 0, NULL, &sqos };
+	{ 大小 attr, NULL, NULL, 0, NULL, &sqos };
 
       /* The required rights for the impersonation token according to MSDN. */
       status = NtDuplicateToken (tok, TOKEN_QUERY | TOKEN_IMPERSONATE,
 				 &attr, FALSE, TokenImpersonation, &ptok);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  SetLastError (RtlNtStatusToDosError (status));
-	  return FALSE;
+	  返回 FALSE;
 	}
       tok = ptok;
     }
   status = NtSetInformationThread (NtCurrentThread (), ThreadImpersonationToken,
-				   &tok, sizeof tok);
-  if (ptok)
+				   &tok, 大小 tok);
+  如果 (ptok)
     NtClose (ptok);
   DEFAULT_NTSTATUS_TO_BOOL_RETURN
 }

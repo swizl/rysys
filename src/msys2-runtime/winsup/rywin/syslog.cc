@@ -32,34 +32,34 @@ details. */
 #define CYGWIN_LOG_NAME L"Cygwin"
 #endif
 
-static struct
+静态 结构体
 {
-  wchar_t *process_ident;
-  int process_logopt;
-  int process_facility;
-  int process_logmask;
+  宽字符 *process_ident;
+  整数 process_logopt;
+  整数 process_facility;
+  整数 process_logmask;
 } syslog_globals = { NULL, 0, 0, LOG_UPTO (LOG_DEBUG) };
 
 /* openlog: save the passed args. Don't open the system log or /dev/log yet.  */
-extern "C" void
-openlog (const char *ident, int logopt, int facility)
+外部 "C" 空
+openlog (常量 字符 *ident, 整数 logopt, 整数 facility)
 {
-    wchar_t *new_ident = NULL;
+    宽字符 *new_ident = NULL;
 
     debug_printf ("openlog called with (%s, %d, %d)",
 		  ident ? ident : "<NULL>", logopt, facility);
 
-    if (ident)
+    如果 (ident)
       {
 	sys_mbstowcs_alloc (&new_ident, HEAP_NOTHEAP, ident);
-	if (!new_ident)
+	如果 (!new_ident)
 	    debug_printf ("failed to allocate memory for "
 			  "syslog_globals.process_ident");
-	else
+	否则
 	  {
-	    wchar_t *old_ident = syslog_globals.process_ident;
+	    宽字符 *old_ident = syslog_globals.process_ident;
 	    syslog_globals.process_ident = new_ident;
-	    if (old_ident)
+	    如果 (old_ident)
 	      free (old_ident);
 	  }
       }
@@ -69,16 +69,16 @@ openlog (const char *ident, int logopt, int facility)
 
 /* setlogmask: set the log priority mask and return previous mask.
    If maskpri is zero, just return previous. */
-int
-setlogmask (int maskpri)
+整数
+setlogmask (整数 maskpri)
 {
-  if (maskpri == 0)
-    return syslog_globals.process_logmask;
+  如果 (maskpri == 0)
+    返回 syslog_globals.process_logmask;
 
-  int old_mask = syslog_globals.process_logmask;
+  整数 old_mask = syslog_globals.process_logmask;
   syslog_globals.process_logmask = maskpri;
 
-  return old_mask;
+  返回 old_mask;
 }
 
 /* Private class used to handle formatting of syslog message
@@ -86,29 +86,29 @@ setlogmask (int maskpri)
    strings.  The first pass counts the length of the string, and the second
    one builds the string. */
 
-class pass_handler
+类 pass_handler
 {
-  private:
+  私有:
     FILE *fp_;
-    char *message_;
-    int total_len_;
+    字符 *message_;
+    整数 total_len_;
 
-    void shutdown ();
+    空 shutdown ();
 
     /* Explicitly disallow copies */
-    pass_handler (const pass_handler &);
-    pass_handler & operator = (const pass_handler &);
+    pass_handler (常量 pass_handler &);
+    pass_handler & 运算符 = (常量 pass_handler &);
 
-  public:
+  公开:
     pass_handler ();
     ~pass_handler ();
 
-    int initialize (int);
+    整数 initialize (整数);
 
-    int print (const char *,...);
-    int print_va (const char *, va_list);
-    char *get_message () const { return message_; }
-    void set_message (char *s) { message_ = s; *message_ = '\0'; }
+    整数 print (常量 字符 *,...);
+    整数 print_va (常量 字符 *, va_list);
+    字符 *get_message () 常量 { 返回 message_; }
+    空 set_message (字符 *s) { message_ = s; *message_ = '\0'; }
 };
 
 pass_handler::pass_handler () : fp_ (0), message_ (0), total_len_ (0)
@@ -121,101 +121,101 @@ pass_handler::~pass_handler ()
   shutdown ();
 }
 
-void
+空
 pass_handler::shutdown ()
 {
-  if (fp_ != NULL)
+  如果 (fp_ != NULL)
     {
       fclose (fp_);
       fp_ = 0;
     }
 }
 
-int
-pass_handler::initialize (int pass_number)
+整数
+pass_handler::initialize (整数 pass_number)
 {
     shutdown ();
-    if (pass_number)
-      return total_len_ + 1;
+    如果 (pass_number)
+      返回 total_len_ + 1;
 
     fp_ = fopen ("/dev/null", "wb");
     setbuf (fp_, NULL);
-    if (fp_ == NULL)
+    如果 (fp_ == NULL)
       {
 	debug_printf ("failed to open /dev/null");
-	return -1;
+	返回 -1;
       }
     total_len_ = 0;
-    return 0;
+    返回 0;
 }
 
-int
-pass_handler::print (const char *fmt, ...)
+整数
+pass_handler::print (常量 字符 *fmt, ...)
 {
     va_list ap;
     va_start (ap, fmt);
-    int ret = print_va (fmt, ap);
+    整数 ret = print_va (fmt, ap);
     va_end (ap);
-    return ret;
+    返回 ret;
 }
 
-int
-pass_handler::print_va (const char *fmt, va_list list)
+整数
+pass_handler::print_va (常量 字符 *fmt, va_list list)
 {
-    if (fp_ != NULL)
+    如果 (fp_ != NULL)
       {
-	int len = vfprintf (fp_, fmt, list);
-	if (len < 0)
-	  return -1;
+	整数 len = vfprintf (fp_, fmt, list);
+	如果 (len < 0)
+	  返回 -1;
 	total_len_ += len;
-	return 0;
+	返回 0;
       }
-    else if (message_ != NULL)
+    否则 如果 (message_ != NULL)
       {
-	char *printpos = &message_[strlen (message_)];
+	字符 *printpos = &message_[strlen (message_)];
 	vsprintf (printpos, fmt, list);
-	return 0;
+	返回 0;
       }
     debug_printf ("FAILURE ! fp_ and message_ both 0!! ");
-    return -1;
+    返回 -1;
 }
 
-static NO_COPY muto try_connect_guard;
-static enum {
+静态 NO_COPY muto try_connect_guard;
+静态 枚举 {
   not_inited,
   inited_failed,
   inited_dgram,
   inited_stream
 } syslogd_inited;
-static int syslogd_sock = -1;
-extern "C" int cygwin_socket (int, int, int);
-extern "C" int cygwin_connect (int, const struct sockaddr *, int);
-extern int get_inet_addr_local (const struct sockaddr *, int,
-			  struct sockaddr_storage *, int *,
-			  int * = NULL, int * = NULL);
+静态 整数 syslogd_sock = -1;
+外部 "C" 整数 cygwin_socket (整数, 整数, 整数);
+外部 "C" 整数 cygwin_connect (整数, 常量 结构体 sockaddr *, 整数);
+外部 整数 get_inet_addr_local (常量 结构体 sockaddr *, 整数,
+			  结构体 sockaddr_storage *, 整数 *,
+			  整数 * = NULL, 整数 * = NULL);
 
-static void
+静态 空
 connect_syslogd ()
 {
-  int fd;
-  struct sockaddr_un sun;
-  struct sockaddr_storage sst;
-  int len, type;
+  整数 fd;
+  结构体 sockaddr_un sun;
+  结构体 sockaddr_storage sst;
+  整数 len, type;
 
-  if (syslogd_inited != not_inited && syslogd_sock >= 0)
+  如果 (syslogd_inited != not_inited && syslogd_sock >= 0)
     close (syslogd_sock);
   syslogd_inited = inited_failed;
   syslogd_sock = -1;
   sun.sun_family = AF_LOCAL;
-  strncpy (sun.sun_path, _PATH_LOG, sizeof sun.sun_path);
-  if (get_inet_addr_local ((struct sockaddr *) &sun, sizeof sun,
+  strncpy (sun.sun_path, _PATH_LOG, 大小 sun.sun_path);
+  如果 (get_inet_addr_local ((结构体 sockaddr *) &sun, 大小 sun,
 			   &sst, &len, &type))
-    return;
-  if ((fd = cygwin_socket (AF_LOCAL, type | SOCK_CLOEXEC, 0)) < 0)
-    return;
-  if (cygwin_connect (fd, (struct sockaddr *) &sun, sizeof sun) == 0)
+    返回;
+  如果 ((fd = cygwin_socket (AF_LOCAL, type | SOCK_CLOEXEC, 0)) < 0)
+    返回;
+  如果 (cygwin_connect (fd, (结构体 sockaddr *) &sun, 大小 sun) == 0)
     {
-      if (type == SOCK_DGRAM)
+      如果 (type == SOCK_DGRAM)
 	{
 	  /*
 	   * FIXME
@@ -229,74 +229,74 @@ connect_syslogd ()
 	  tmp_pathbuf tp;
 	  PMIB_UDPTABLE tab = (PMIB_UDPTABLE) tp.w_get ();
 	  DWORD size = 65536;
-	  bool found = false;
-	  struct sockaddr_in *sa = (struct sockaddr_in *) &sst;
+	  布尔类型 found = 假;
+	  结构体 sockaddr_in *sa = (结构体 sockaddr_in *) &sst;
 
-	  if (GetUdpTable (tab, &size, FALSE) == NO_ERROR)
+	  如果 (GetUdpTable (tab, &size, FALSE) == NO_ERROR)
 	    {
-	      for (DWORD i = 0; i < tab->dwNumEntries; ++i)
-		if (tab->table[i].dwLocalAddr == sa->sin_addr.s_addr
+	      循环 (DWORD i = 0; i < tab->dwNumEntries; ++i)
+		如果 (tab->table[i].dwLocalAddr == sa->sin_addr.s_addr
 		    && tab->table[i].dwLocalPort == sa->sin_port)
 		  {
-		    found = true;
-		    break;
+		    found = 真;
+		    中断;
 		  }
-	      if (!found)
+	      如果 (!found)
 		{
 		  /* No syslogd is listening. */
 		  close (fd);
-		  return;
+		  返回;
 		}
 	    }
 	}
       syslogd_inited = type == SOCK_DGRAM ? inited_dgram : inited_stream;
     }
-  else
+  否则
     {
       close (fd);
-      return;
+      返回;
     }
   syslogd_sock = fd;
   debug_printf ("found /dev/log, fd = %d, type = %s",
 		fd, syslogd_inited == inited_stream ? "STREAM" : "DGRAM");
-  return;
+  返回;
 }
 
-static int
-try_connect_syslogd (int priority, const char *msg, size_t len)
+静态 整数
+try_connect_syslogd (整数 priority, 常量 字符 *msg, size_t len)
 {
   ssize_t ret = -1;
 
   try_connect_guard.init ("try_connect_guard")->acquire ();
-  if (syslogd_inited == not_inited)
+  如果 (syslogd_inited == not_inited)
     connect_syslogd ();
-  if (syslogd_inited != inited_failed)
+  如果 (syslogd_inited != inited_failed)
     {
-      char pribuf[16];
+      字符 pribuf[16];
       sprintf (pribuf, "<%d>", priority);
-      struct iovec iv[2] =
+      结构体 iovec iv[2] =
       {
 	{ pribuf, strlen (pribuf) },
-	{ (char *) msg, len }
+	{ (字符 *) msg, len }
       };
 
       ret = writev (syslogd_sock, iv, 2);
       /* If the syslog daemon has been restarted and /dev/log was
 	 a stream socket, the connection is broken.  In this case,
 	 try to reopen the socket and try again. */
-      if (ret < 0 && syslogd_inited == inited_stream)
+      如果 (ret < 0 && syslogd_inited == inited_stream)
 	{
 	  connect_syslogd ();
-	  if (syslogd_sock >= 0)
+	  如果 (syslogd_sock >= 0)
 	    ret = writev (syslogd_sock, iv, 2);
 	}
       /* If write fails and LOG_CONS is set, return failure to vsyslog so
 	 it falls back to the usual logging method for this OS. */
-      if (ret >= 0 || !(syslog_globals.process_logopt & LOG_CONS))
+      如果 (ret >= 0 || !(syslog_globals.process_logopt & LOG_CONS))
 	ret = syslogd_sock;
     }
   try_connect_guard.release ();
-  return ret;
+  返回 ret;
 }
 
 /* syslog: creates the log message and writes to /dev/log, or to the
@@ -307,54 +307,54 @@ try_connect_syslogd (int priority, const char *msg, size_t len)
    registry where we are, blech (what happens if we move ?).  We could,
    however, add the resources in Cygwin and always point to that. */
 
-extern "C" void
-vsyslog (int priority, const char *message, va_list ap)
+外部 "C" 空
+vsyslog (整数 priority, 常量 字符 *message, va_list ap)
 {
   debug_printf ("%y %s", priority, message);
   /* If the priority fails the current mask, reject */
-  if ((LOG_MASK (LOG_PRI (priority)) & syslog_globals.process_logmask) == 0)
+  如果 ((LOG_MASK (LOG_PRI (priority)) & syslog_globals.process_logmask) == 0)
     {
       debug_printf ("failing message %y due to priority mask %y",
 		    priority, syslog_globals.process_logmask);
-      return;
+      返回;
     }
 
   /* Set default facility to LOG_USER if not yet set via openlog. */
-  if (!syslog_globals.process_facility)
+  如果 (!syslog_globals.process_facility)
     syslog_globals.process_facility = LOG_USER;
 
   /* Add default facility if not in the given priority. */
-  if (!(priority & LOG_FACMASK))
+  如果 (!(priority & LOG_FACMASK))
     priority |= syslog_globals.process_facility;
 
   /* Translate %m in the message to error text */
-  char *errtext = strerror (get_errno ());
-  int errlen = strlen (errtext);
-  int numfound = 0;
+  字符 *errtext = strerror (get_errno ());
+  整数 errlen = strlen (errtext);
+  整数 numfound = 0;
 
-  for (const char *cp = message; *cp; cp++)
-    if (*cp == '%' && cp[1] == 'm')
+  循环 (常量 字符 *cp = message; *cp; cp++)
+    如果 (*cp == '%' && cp[1] == 'm')
       numfound++;
 
-  char *newmessage = (char *) alloca (strlen (message) +
+  字符 *newmessage = (字符 *) alloca (strlen (message) +
 				      (errlen * numfound) + 1);
 
-  if (newmessage == NULL)
+  如果 (newmessage == NULL)
     {
       debug_printf ("failed to allocate newmessage");
-      return;
+      返回;
     }
 
-  char *dst = newmessage;
-  for (const char *cp2 = message; *cp2; cp2++)
-    if (*cp2 == '%' && cp2[1] == 'm')
+  字符 *dst = newmessage;
+  循环 (常量 字符 *cp2 = message; *cp2; cp2++)
+    如果 (*cp2 == '%' && cp2[1] == 'm')
       {
 	cp2++;
 	strcpy (dst, errtext);
-	while (*dst)
+	当 (*dst)
 	  dst++;
       }
-    else
+    否则
       *dst++ = *cp2;
 
   *dst = '\0';
@@ -362,25 +362,25 @@ vsyslog (int priority, const char *message, va_list ap)
 
   /* Work out the priority type - we ignore the facility for now.. */
   WORD eventType;
-  switch (LOG_PRI (priority))
+  开关 (LOG_PRI (priority))
     {
-    case LOG_EMERG:
-    case LOG_ALERT:
-    case LOG_CRIT:
-    case LOG_ERR:
+    情况 LOG_EMERG:
+    情况 LOG_ALERT:
+    情况 LOG_CRIT:
+    情况 LOG_ERR:
       eventType = EVENTLOG_ERROR_TYPE;
-      break;
-    case LOG_WARNING:
+      中断;
+    情况 LOG_WARNING:
       eventType = EVENTLOG_WARNING_TYPE;
-      break;
-    case LOG_NOTICE:
-    case LOG_INFO:
-    case LOG_DEBUG:
+      中断;
+    情况 LOG_NOTICE:
+    情况 LOG_INFO:
+    情况 LOG_DEBUG:
       eventType = EVENTLOG_INFORMATION_TYPE;
-      break;
-    default:
+      中断;
+    默认:
       eventType = EVENTLOG_ERROR_TYPE;
-      break;
+      中断;
     }
 
   /* We need to know how long the buffer needs to be.
@@ -390,68 +390,68 @@ vsyslog (int priority, const char *message, va_list ap)
      is ugly, slow, but prevents core dumps :-).
    */
   pass_handler pass;
-  for (int pass_number = 0; pass_number < 2; ++pass_number)
+  循环 (整数 pass_number = 0; pass_number < 2; ++pass_number)
     {
-      int n = pass.initialize (pass_number);
-      if (n == -1)
-	return;
-      else if (n > 0)
-	pass.set_message ((char *) alloca (n));
+      整数 n = pass.initialize (pass_number);
+      如果 (n == -1)
+	返回;
+      否则 如果 (n > 0)
+	pass.set_message ((字符 *) alloca (n));
 
       /* Deal with ident_string */
-      if (syslog_globals.process_ident != NULL)
+      如果 (syslog_globals.process_ident != NULL)
 	{
-	  if (pass.print ("%ls: ", syslog_globals.process_ident) == -1)
-	    return;
+	  如果 (pass.print ("%ls: ", syslog_globals.process_ident) == -1)
+	    返回;
 	}
-      if (syslog_globals.process_logopt & LOG_PID)
+      如果 (syslog_globals.process_logopt & LOG_PID)
 	{
-	  if (pass.print ("PID %u: ", getpid ()) == -1)
-	    return;
+	  如果 (pass.print ("PID %u: ", getpid ()) == -1)
+	    返回;
 	}
 
       /* Print out the variable part */
-      if (pass.print_va (message, ap) == -1)
-	return;
+      如果 (pass.print_va (message, ap) == -1)
+	返回;
 
     }
-  char *total_msg = pass.get_message ();
+  字符 *total_msg = pass.get_message ();
   size_t len = strlen (total_msg);
-  if (len != 0 && (total_msg[len - 1] == '\n'))
+  如果 (len != 0 && (total_msg[len - 1] == '\n'))
     total_msg[--len] = '\0';
 
-  if (syslog_globals.process_logopt & LOG_PERROR)
+  如果 (syslog_globals.process_logopt & LOG_PERROR)
     {
       write (STDERR_FILENO, total_msg, len);
       write (STDERR_FILENO, "\n", 1);
     }
 
-  int fd;
-  if ((fd = try_connect_syslogd (priority, total_msg, len + 1)) < 0)
+  整数 fd;
+  如果 ((fd = try_connect_syslogd (priority, total_msg, len + 1)) < 0)
     {
       /* If syslogd isn't present, open the event log and send the message */
       HANDLE hEventSrc;
 
       hEventSrc = RegisterEventSourceW (NULL, syslog_globals.process_ident
 					      ?: CYGWIN_LOG_NAME);
-      if (!hEventSrc)
+      如果 (!hEventSrc)
 	debug_printf ("RegisterEventSourceW, %E");
-      else
+      否则
 	{
-	  wchar_t *msg_strings[1];
+	  宽字符 *msg_strings[1];
 	  tmp_pathbuf tp;
 	  msg_strings[0] = tp.w_get ();
 	  sys_mbstowcs (msg_strings[0], NT_MAX_PATH, total_msg);
-	  if (!ReportEventW (hEventSrc, eventType, 0, 0, cygheap->user.sid (),
-			     1, 0, (const wchar_t **) msg_strings, NULL))
+	  如果 (!ReportEventW (hEventSrc, eventType, 0, 0, cygheap->user.sid (),
+			     1, 0, (常量 宽字符 **) msg_strings, NULL))
 	    debug_printf ("ReportEventW, %E");
 	  DeregisterEventSource (hEventSrc);
 	}
     }
 }
 
-extern "C" void
-syslog (int priority, const char *message, ...)
+外部 "C" 空
+syslog (整数 priority, 常量 字符 *message, ...)
 {
   va_list ap;
   va_start (ap, message);
@@ -459,11 +459,11 @@ syslog (int priority, const char *message, ...)
   va_end (ap);
 }
 
-extern "C" void
-closelog (void)
+外部 "C" 空
+closelog (空)
 {
   try_connect_guard.init ("try_connect_guard")->acquire ();
-  if (syslogd_inited != not_inited && syslogd_sock >= 0)
+  如果 (syslogd_inited != not_inited && syslogd_sock >= 0)
     {
       close (syslogd_sock);
       syslogd_sock = -1;
