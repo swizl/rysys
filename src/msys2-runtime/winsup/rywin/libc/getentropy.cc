@@ -13,58 +13,58 @@ details. */
 #include "cygtls.h"
 #include "ntdll.h"
 
-extern "C" int
-getentropy (void *ptr, size_t len)
+外部 "C" 整数
+getentropy (空 *ptr, size_t len)
 {
   /* Per BSD man page: The maximum buffer size permitted is 256 bytes.
      If buflen exceeds this, an error of EIO will be indicated. */
-  if (len > 256)
+  如果 (len > 256)
     {
       debug_printf ("len (%U) > 256", len);
       set_errno (EIO);
-      return -1;
+      返回 -1;
     }
   __try
     {
-      if (!RtlGenRandom (ptr, len))
+      如果 (!RtlGenRandom (ptr, len))
 	{
 	  debug_printf ("RtlGenRandom() = FALSE");
 	  set_errno (EIO);
-	  return -1;
+	  返回 -1;
 	}
     }
   __except (EFAULT)
     {
-      return -1;
+      返回 -1;
     }
   __endtry
-  return 0;
+  返回 0;
 }
 
-extern "C" ssize_t
-getrandom (void *ptr, size_t len, unsigned int flags)
+外部 "C" ssize_t
+getrandom (空 *ptr, size_t len, 无符号 整数 flags)
 {
-  if (flags & ~(GRND_NONBLOCK | GRND_RANDOM))
+  如果 (flags & ~(GRND_NONBLOCK | GRND_RANDOM))
     {
       debug_printf ("invalid flags: %y", flags);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   /* Max. bytes returned by Linux call. */
   len = MIN (len, (flags & GRND_RANDOM) ? 512 : 33554431);
   __try
     {
-      if (!RtlGenRandom (ptr, len))
+      如果 (!RtlGenRandom (ptr, len))
 	{
 	  debug_printf ("RtlGenRandom() = FALSE");
 	  set_errno (EIO);
-	  return -1;
+	  返回 -1;
 	}
     }
   __except (EFAULT)
     {
-      return -1;
+      返回 -1;
     }
   __endtry
-  return len;
+  返回 len;
 }

@@ -8,39 +8,39 @@ details. */
 
 #include <search.h>
 
-extern "C" void
-insque (void *velement, void *vpred)
+外部 "C" 空
+insque (空 *velement, 空 *vpred)
 {
-  if (!velement)
-    return;
+  如果 (!velement)
+    返回;
 
-  struct qelem *element = (struct qelem *) velement;
-  struct qelem *pred = (struct qelem *) vpred;
-  struct qelem *succ;
+  结构体 qelem *element = (结构体 qelem *) velement;
+  结构体 qelem *pred = (结构体 qelem *) vpred;
+  结构体 qelem *succ;
 
-  if (pred)
+  如果 (pred)
     {
-      if ((succ = element->q_forw = pred->q_forw))
+      如果 ((succ = element->q_forw = pred->q_forw))
 	succ->q_back = element;
       pred->q_forw = element;
     }
-  else
+  否则
     element->q_forw = NULL;
   element->q_back = pred;
 }
 
-extern "C" void
-remque (void *velement)
+外部 "C" 空
+remque (空 *velement)
 {
-  if (!velement)
-    return;
+  如果 (!velement)
+    返回;
 
-  struct qelem *pred = ((struct qelem *) velement)->q_back;
-  struct qelem *succ = ((struct qelem *) velement)->q_forw;
+  结构体 qelem *pred = ((结构体 qelem *) velement)->q_back;
+  结构体 qelem *succ = ((结构体 qelem *) velement)->q_forw;
 
-  if (succ)
+  如果 (succ)
     succ->q_back = pred;
-  if (pred)
+  如果 (pred)
     pred->q_forw = succ;
 }
 

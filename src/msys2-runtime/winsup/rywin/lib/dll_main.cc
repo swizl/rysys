@@ -7,7 +7,7 @@ details. */
 
 #include "winlean.h"
 
-extern "C"
+外部 "C"
 BOOL APIENTRY DllMain (HINSTANCE hInst, DWORD reason,
 		       LPVOID reserved /* Not used. */);
 
@@ -17,19 +17,19 @@ DllMain (
 	 DWORD reason /* Reason this function is being called. */ ,
 	 LPVOID reserved /* Not used. */)
 {
-  switch (reason)
+  开关 (reason)
     {
-    case DLL_PROCESS_ATTACH:
-      break;
+    情况 DLL_PROCESS_ATTACH:
+      中断;
 
-    case DLL_PROCESS_DETACH:
-      break;
+    情况 DLL_PROCESS_DETACH:
+      中断;
 
-    case DLL_THREAD_ATTACH:
-      break;
+    情况 DLL_THREAD_ATTACH:
+      中断;
 
-    case DLL_THREAD_DETACH:
-      break;
+    情况 DLL_THREAD_DETACH:
+      中断;
     }
-  return TRUE;
+  返回 TRUE;
 }

@@ -32,7 +32,7 @@
 /* CV 2006-07-04: Tweaked for inclusion into Cygwin. */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)rexec.c	8.1 (Berkeley) 6/4/93";
+静态 字符 sccsid[] = "@(#)rexec.c	8.1 (Berkeley) 6/4/93";
 #endif /* LIBC_SCCS and not lint */
 
 #ifdef __日月__
@@ -60,30 +60,30 @@ static char sccsid[] = "@(#)rexec.c	8.1 (Berkeley) 6/4/93";
 #include <stdlib.h>
 #include <unistd.h>
 
-extern "C" {
-  int cygwin_accept (int, struct sockaddr *, socklen_t *);
-  int cygwin_connect (int, const struct sockaddr *, socklen_t);
-  int cygwin_gethostname (char *__name, size_t __len);
-  int cygwin_getsockname (int, struct sockaddr *, socklen_t *);
-  void cygwin_herror (const char *);
-  int cygwin_listen (int, int);
-  int cygwin_socket (int, int, int);
+外部 "C" {
+  整数 cygwin_accept (整数, 结构体 sockaddr *, socklen_t *);
+  整数 cygwin_connect (整数, 常量 结构体 sockaddr *, socklen_t);
+  整数 cygwin_gethostname (字符 *__name, size_t __len);
+  整数 cygwin_getsockname (整数, 结构体 sockaddr *, socklen_t *);
+  空 cygwin_herror (常量 字符 *);
+  整数 cygwin_listen (整数, 整数);
+  整数 cygwin_socket (整数, 整数, 整数);
 }
 
 /*
  * Options and other state info.
  */
-struct macel {
-	char mac_name[9];	/* macro name */
-	char *mac_start;	/* start of macro in macbuf */
-	char *mac_end;		/* end of macro in macbuf */
+结构体 macel {
+	字符 mac_name[9];	/* macro name */
+	字符 *mac_start;	/* start of macro in macbuf */
+	字符 *mac_end;		/* end of macro in macbuf */
 };
 
-int macnum;			/* number of defined macros */
-struct macel macros[16];
-char macbuf[4096];
+整数 macnum;			/* number of defined macros */
+结构体 macel macros[16];
+字符 macbuf[4096];
 
-static	FILE *cfile;
+静态	FILE *cfile;
 
 #define	DEFAULT	1
 #define	LOGIN	2
@@ -93,11 +93,11 @@ static	FILE *cfile;
 #define	ID	10
 #define	MACH	11
 
-static char tokval[100];
+静态 字符 tokval[100];
 
-static struct toktab {
-	const char *tokstr;
-	int tval;
+静态 结构体 toktab {
+	常量 字符 *tokstr;
+	整数 tval;
 } toktab[]= {
 	{ "default",	DEFAULT },
 	{ "login",	LOGIN },
@@ -109,305 +109,305 @@ static struct toktab {
 	{ NULL,		0 }
 };
 
-static int
-token()
+静态 整数
+解析令牌()
 {
-	char *cp;
-	int c;
-	struct toktab *t;
+	字符 *cp;
+	整数 c;
+	结构体 toktab *t;
 
-	if (feof(cfile) || ferror(cfile))
-		return (0);
-	while ((c = getc(cfile)) != EOF &&
+	如果 (feof(cfile) || ferror(cfile))
+		返回 (0);
+	当 ((c = getc(cfile)) != EOF &&
 	    (c == '\n' || c == '\t' || c == ' ' || c == ','))
-		continue;
-	if (c == EOF)
-		return (0);
+		继续;
+	如果 (c == EOF)
+		返回 (0);
 	cp = tokval;
-	if (c == '"') {
-		while ((c = getc(cfile)) != EOF && c != '"') {
-			if (c == '\\')
+	如果 (c == '"') {
+		当 ((c = getc(cfile)) != EOF && c != '"') {
+			如果 (c == '\\')
 				c = getc(cfile);
 			*cp++ = c;
 		}
-	} else {
+	} 否则 {
 		*cp++ = c;
-		while ((c = getc(cfile)) != EOF
+		当 ((c = getc(cfile)) != EOF
 		    && c != '\n' && c != '\t' && c != ' ' && c != ',') {
-			if (c == '\\')
+			如果 (c == '\\')
 				c = getc(cfile);
 			*cp++ = c;
 		}
 	}
 	*cp = 0;
-	if (tokval[0] == 0)
-		return (0);
-	for (t = toktab; t->tokstr; t++)
-		if (!strcmp(t->tokstr, tokval))
-			return (t->tval);
-	return (ID);
+	如果 (tokval[0] == 0)
+		返回 (0);
+	循环 (t = toktab; t->tokstr; t++)
+		如果 (!strcmp(t->tokstr, tokval))
+			返回 (t->tval);
+	返回 (ID);
 }
 
-static int
-ruserpass(const char *host, char **aname, char **apass, char **aacct)
+静态 整数
+读取用户口令(常量 字符 *host, 字符 **aname, 字符 **apass, 字符 **aacct)
 {
-	const char *hdir;
-	char buf[BUFSIZ], *tmp;
-	char myname[INTERNET_MAX_HOST_NAME_LENGTH + 1];
-	const char *mydomain;
-	int t, i, c, usedefault = 0;
-	struct stat stb;
+	常量 字符 *hdir;
+	字符 buf[BUFSIZ], *tmp;
+	字符 myname[INTERNET_MAX_HOST_NAME_LENGTH + 1];
+	常量 字符 *mydomain;
+	整数 t, i, c, usedefault = 0;
+	结构体 stat stb;
 
 	hdir = getenv("HOME");
-	if (hdir == NULL)
+	如果 (hdir == NULL)
 		hdir = ".";
-	if (strlen(hdir) + 8 > sizeof(buf))
-		return (0);
-	(void) sprintf(buf, "%s/.netrc", hdir);
+	如果 (strlen(hdir) + 8 > 大小(buf))
+		返回 (0);
+	(空) sprintf(buf, "%s/.netrc", hdir);
 	cfile = fopen(buf, "r");
-	if (cfile == NULL) {
-		if (errno != ENOENT)
+	如果 (cfile == NULL) {
+		如果 (errno != ENOENT)
 			warn("%s", buf);
-		return (0);
+		返回 (0);
 	}
-	if (cygwin_gethostname(myname, sizeof(myname)) < 0)
+	如果 (cygwin_gethostname(myname, 大小(myname)) < 0)
 		myname[0] = '\0';
-	if ((mydomain = strchr(myname, '.')) == NULL)
+	如果 ((mydomain = strchr(myname, '.')) == NULL)
 		mydomain = "";
 next:
-	while ((t = token())) switch(t) {
+	当 ((t = 解析令牌())) 开关(t) {
 
-	case DEFAULT:
+	情况 DEFAULT:
 		usedefault = 1;
 		fallthrough;
 
-	case MACH:
-		if (!usedefault) {
-			if (token() != ID)
-				continue;
+	情况 MACH:
+		如果 (!usedefault) {
+			如果 (解析令牌() != ID)
+				继续;
 			/*
 			 * Allow match either for user's input host name
 			 * or official hostname.  Also allow match of
 			 * incompletely-specified host in local domain.
 			 */
-			if (strcasecmp(host, tokval) == 0)
-				goto match;
-			if ((tmp = strchr(host, '.')) != NULL &&
+			如果 (strcasecmp(host, tokval) == 0)
+				跳转 match;
+			如果 ((tmp = strchr(host, '.')) != NULL &&
 			    strcasecmp(tmp, mydomain) == 0 &&
 			    strncasecmp(host, tokval, tmp - host) == 0 &&
 			    tokval[tmp - host] == '\0')
-				goto match;
-			continue;
+				跳转 match;
+			继续;
 		}
 	match:
-		while ((t = token()) && t != MACH && t != DEFAULT) switch(t) {
+		当 ((t = 解析令牌()) && t != MACH && t != DEFAULT) 开关(t) {
 
-		case LOGIN:
-			if (token()) {
-				if (*aname == 0) {
-					*aname = (char *) malloc((unsigned) strlen(tokval) + 1);
-					(void) strcpy(*aname, tokval);
-				} else {
-					if (strcmp(*aname, tokval))
-						goto next;
+		情况 LOGIN:
+			如果 (解析令牌()) {
+				如果 (*aname == 0) {
+					*aname = (字符 *) malloc((无符号) strlen(tokval) + 1);
+					(空) strcpy(*aname, tokval);
+				} 否则 {
+					如果 (strcmp(*aname, tokval))
+						跳转 next;
 				}
 			}
-			break;
-		case PASSWD:
-			if ((*aname == 0 || strcmp(*aname, "anonymous")) &&
+			中断;
+		情况 PASSWD:
+			如果 ((*aname == 0 || strcmp(*aname, "anonymous")) &&
 			    fstat(fileno(cfile), &stb) >= 0 &&
 			    (stb.st_mode & 077) != 0) {
 	warnx("Error: .netrc file is readable by others.");
 	warnx("Remove password or make file unreadable by others.");
-				goto bad;
+				跳转 bad;
 			}
-			if (token() && *apass == 0) {
-				*apass = (char *) malloc((unsigned) strlen(tokval) + 1);
-				(void) strcpy(*apass, tokval);
+			如果 (解析令牌() && *apass == 0) {
+				*apass = (字符 *) malloc((无符号) strlen(tokval) + 1);
+				(空) strcpy(*apass, tokval);
 			}
-			break;
-		case ACCOUNT:
-			if (fstat(fileno(cfile), &stb) >= 0
+			中断;
+		情况 ACCOUNT:
+			如果 (fstat(fileno(cfile), &stb) >= 0
 			    && (stb.st_mode & 077) != 0) {
 	warnx("Error: .netrc file is readable by others.");
 	warnx("Remove account or make file unreadable by others.");
-				goto bad;
+				跳转 bad;
 			}
-			if (token() && aacct && *aacct == 0) {
-				*aacct = (char *) malloc((unsigned) strlen(tokval) + 1);
-				(void) strcpy(*aacct, tokval);
+			如果 (解析令牌() && aacct && *aacct == 0) {
+				*aacct = (字符 *) malloc((无符号) strlen(tokval) + 1);
+				(空) strcpy(*aacct, tokval);
 			}
-			break;
-		case MACDEF:
-			while ((c=getc(cfile)) != EOF &&
+			中断;
+		情况 MACDEF:
+			当 ((c=getc(cfile)) != EOF &&
 						(c == ' ' || c == '\t'))
 				;
-			if (c == EOF || c == '\n') {
+			如果 (c == EOF || c == '\n') {
 				printf("Missing macdef name argument.\n");
-				goto bad;
+				跳转 bad;
 			}
-			if (macnum == 16) {
+			如果 (macnum == 16) {
 				printf("Limit of 16 macros have already been defined\n");
-				goto bad;
+				跳转 bad;
 			}
 			tmp = macros[macnum].mac_name;
 			*tmp++ = c;
-			for (i=0; i < 8 && (c=getc(cfile)) != EOF &&
+			循环 (i=0; i < 8 && (c=getc(cfile)) != EOF &&
 			    !isspace(c); ++i) {
 				*tmp++ = c;
 			}
-			if (c == EOF) {
+			如果 (c == EOF) {
 				printf("Macro definition missing null line terminator.\n");
-				goto bad;
+				跳转 bad;
 			}
 			*tmp = '\0';
-			if (c != '\n') {
-				while ((c=getc(cfile)) != EOF && c != '\n');
+			如果 (c != '\n') {
+				当 ((c=getc(cfile)) != EOF && c != '\n');
 			}
-			if (c == EOF) {
+			如果 (c == EOF) {
 				printf("Macro definition missing null line terminator.\n");
-				goto bad;
+				跳转 bad;
 			}
-			if (macnum == 0) {
+			如果 (macnum == 0) {
 				macros[macnum].mac_start = macbuf;
 			}
-			else {
+			否则 {
 				macros[macnum].mac_start = macros[macnum-1].mac_end + 1;
 			}
 			tmp = macros[macnum].mac_start;
-			while (tmp != macbuf + 4096) {
-				if ((c=getc(cfile)) == EOF) {
+			当 (tmp != macbuf + 4096) {
+				如果 ((c=getc(cfile)) == EOF) {
 				printf("Macro definition missing null line terminator.\n");
-					goto bad;
+					跳转 bad;
 				}
 				*tmp = c;
-				if (*tmp == '\n') {
-					if (*(tmp-1) == '\0') {
+				如果 (*tmp == '\n') {
+					如果 (*(tmp-1) == '\0') {
 					   macros[macnum++].mac_end = tmp - 1;
-					   break;
+					   中断;
 					}
 					*tmp = '\0';
 				}
 				tmp++;
 			}
-			if (tmp == macbuf + 4096) {
+			如果 (tmp == macbuf + 4096) {
 				printf("4K macro buffer exceeded\n");
-				goto bad;
+				跳转 bad;
 			}
-			break;
-		default:
+			中断;
+		默认:
 			warnx("Unknown .netrc keyword %s", tokval);
-			break;
+			中断;
 		}
-		goto done;
+		跳转 done;
 	}
 done:
-	(void) fclose(cfile);
-	return (0);
+	(空) fclose(cfile);
+	返回 (0);
 bad:
-	(void) fclose(cfile);
-	return (-1);
+	(空) fclose(cfile);
+	返回 (-1);
 }
 
-extern "C" int
-cygwin_rexec (char **ahost, unsigned short rport, char *name, char *pass,
-	      char *cmd, int *fd2p)
+外部 "C" 整数
+cygwin_rexec (字符 **ahost, 无符号 短整型 rport, 字符 *name, 字符 *pass,
+	      字符 *cmd, 整数 *fd2p)
 {
-  struct sockaddr_in sin, sin2, from;
-  struct hostent *hp;
+  结构体 sockaddr_in sin, sin2, from;
+  结构体 hostent *hp;
   uint16_t port = 0;
-  int s, timo = 1, s3;
-  char c;
-  static char ahostbuf[INTERNET_MAX_HOST_NAME_LENGTH + 1];
+  整数 s, timo = 1, s3;
+  字符 c;
+  静态 字符 ahostbuf[INTERNET_MAX_HOST_NAME_LENGTH + 1];
 
   __try
     {
       hp = cygwin_gethostbyname(*ahost);
-      if (hp == 0) {
+      如果 (hp == 0) {
 	      cygwin_herror(*ahost);
-	      return (-1);
+	      返回 (-1);
       }
       *ahost = strcpy (ahostbuf, hp->h_name);
-      ruserpass(hp->h_name, &name, &pass, NULL);
-      if (!name)
+      读取用户口令(hp->h_name, &name, &pass, NULL);
+      如果 (!name)
 	      name = getlogin ();
-      if (!pass)
+      如果 (!pass)
 	      pass = almost_null;
 retry:
       s = cygwin_socket(AF_INET, SOCK_STREAM, 0);
-      if (s < 0) {
+      如果 (s < 0) {
 	      perror("rexec: socket");
-	      return (-1);
+	      返回 (-1);
       }
       sin.sin_family = hp->h_addrtype;
       sin.sin_port = rport;
       bcopy(hp->h_addr, (caddr_t)&sin.sin_addr, hp->h_length);
-      if (cygwin_connect(s, (struct sockaddr *)&sin, sizeof(sin)) < 0) {
-	      if (errno == ECONNREFUSED && timo <= 16) {
-		      (void) close(s);
+      如果 (cygwin_connect(s, (结构体 sockaddr *)&sin, 大小(sin)) < 0) {
+	      如果 (errno == ECONNREFUSED && timo <= 16) {
+		      (空) close(s);
 		      sleep(timo);
 		      timo *= 2;
-		      goto retry;
+		      跳转 retry;
 	      }
 	      perror(hp->h_name);
-	      return (-1);
+	      返回 (-1);
       }
-      if (fd2p == 0) {
-	      (void) write(s, "", 1);
-      } else {
-	      char num[8];
-	      int s2, sin2len;
+      如果 (fd2p == 0) {
+	      (空) write(s, "", 1);
+      } 否则 {
+	      字符 num[8];
+	      整数 s2, sin2len;
 
 	      s2 = cygwin_socket(AF_INET, SOCK_STREAM, 0);
-	      if (s2 < 0) {
-		      (void) close(s);
-		      return (-1);
+	      如果 (s2 < 0) {
+		      (空) close(s);
+		      返回 (-1);
 	      }
 	      cygwin_listen(s2, 1);
-	      sin2len = sizeof (sin2);
-	      if (cygwin_getsockname(s2, (struct sockaddr *)&sin2, &sin2len) < 0 ||
-		sin2len != sizeof (sin2)) {
+	      sin2len = 大小 (sin2);
+	      如果 (cygwin_getsockname(s2, (结构体 sockaddr *)&sin2, &sin2len) < 0 ||
+		sin2len != 大小 (sin2)) {
 		      perror("getsockname");
-		      (void) close(s2);
-		      goto bad;
+		      (空) close(s2);
+		      跳转 bad;
 	      }
 	      port = ntohs((uint16_t)sin2.sin_port);
-	      (void) sprintf(num, "%u", port);
-	      (void) write(s, num, strlen(num)+1);
-	      { int len = sizeof (from);
-		s3 = cygwin_accept(s2, (struct sockaddr *)&from, &len);
+	      (空) sprintf(num, "%u", port);
+	      (空) write(s, num, strlen(num)+1);
+	      { 整数 len = 大小 (from);
+		s3 = cygwin_accept(s2, (结构体 sockaddr *)&from, &len);
 		close(s2);
-		if (s3 < 0) {
+		如果 (s3 < 0) {
 		      perror("accept");
 		      port = 0;
-		      goto bad;
+		      跳转 bad;
 		}
 	      }
 	      *fd2p = s3;
       }
-      (void) write(s, name, strlen(name) + 1);
+      (空) write(s, name, strlen(name) + 1);
       /* should public key encypt the password here */
-      (void) write(s, pass, strlen(pass) + 1);
-      (void) write(s, cmd, strlen(cmd) + 1);
-      if (read(s, &c, 1) != 1) {
+      (空) write(s, pass, strlen(pass) + 1);
+      (空) write(s, cmd, strlen(cmd) + 1);
+      如果 (read(s, &c, 1) != 1) {
 	      perror(*ahost);
-	      goto bad;
+	      跳转 bad;
       }
-      if (c != 0) {
-	      while (read(s, &c, 1) == 1) {
-		      (void) write(2, &c, 1);
-		      if (c == '\n')
-			      break;
+      如果 (c != 0) {
+	      当 (read(s, &c, 1) == 1) {
+		      (空) write(2, &c, 1);
+		      如果 (c == '\n')
+			      中断;
 	      }
-	      goto bad;
+	      跳转 bad;
       }
-      return (s);
+      返回 (s);
 bad:
-      if (port)
-	      (void) close(*fd2p);
-      (void) close(s);
+      如果 (port)
+	      (空) close(*fd2p);
+      (空) close(s);
     }
   __except (EFAULT) {}
   __endtry
-  return (-1);
+  返回 (-1);
 }

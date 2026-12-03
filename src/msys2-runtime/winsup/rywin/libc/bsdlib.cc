@@ -41,41 +41,41 @@
 #include "cygheap.h"
 #include "cygtls.h"
 
-extern "C" int
-daemon (int nochdir, int noclose)
+外部 "C" 整数
+daemon (整数 nochdir, 整数 noclose)
 {
-  int fd;
+  整数 fd;
 
-  switch (fork ())
+  开关 (fork ())
     {
-      case -1:
-	return -1;
-      case 0:
-	break;
-      default:
+      情况 -1:
+	返回 -1;
+      情况 0:
+	中断;
+      默认:
 	/* This sleep avoids a race condition which kills the
 	   child process if parent is started by a service process.
 	   FIXME: Is that still true? */
 	Sleep (1000L);
 	_exit (0);
     }
-  if (setsid () == -1)
-    return -1;
-  if (!nochdir)
+  如果 (setsid () == -1)
+    返回 -1;
+  如果 (!nochdir)
     chdir ("/");
-  if (!noclose && (fd = open (_PATH_DEVNULL, O_RDWR, 0)) >= 0)
+  如果 (!noclose && (fd = open (_PATH_DEVNULL, O_RDWR, 0)) >= 0)
     {
       dup2 (fd, STDIN_FILENO);
       dup2 (fd, STDOUT_FILENO);
       dup2 (fd, STDERR_FILENO);
-      if (fd > 2)
+      如果 (fd > 2)
 	close (fd);
     }
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-login_tty (int fd)
+外部 "C" 整数
+login_tty (整数 fd)
 {
   /* If setsid fails, FreeBSD uses the current sid returned by getsid(0),
      then calls tcsetsid, which we don't provide (just as Linux doesn't).
@@ -84,105 +84,105 @@ login_tty (int fd)
      simply ignore the return value from setsid and just perform the
      ioctl call tcsetsid does. */
   setsid ();
-  if (ioctl (fd, TIOCSCTTY, NULL) == -1)
-    return -1;
+  如果 (ioctl (fd, TIOCSCTTY, NULL) == -1)
+    返回 -1;
   dup2 (fd, STDIN_FILENO);
   dup2 (fd, STDOUT_FILENO);
   dup2 (fd, STDERR_FILENO);
-  if (fd > 2)
+  如果 (fd > 2)
     close (fd);
-  return 0;
+  返回 0;
 }
 
-extern "C" int
-openpty (int *amaster, int *aslave, char *name, const struct termios *termp,
-	 const struct winsize *winp)
+外部 "C" 整数
+openpty (整数 *amaster, 整数 *aslave, 字符 *name, 常量 结构体 termios *termp,
+	 常量 结构体 winsize *winp)
 {
-  int master, slave;
-  char pts[TTY_NAME_MAX];
+  整数 master, slave;
+  字符 pts[TTY_NAME_MAX];
 
-  if ((master = open ("/dev/ptmx", O_RDWR | O_NOCTTY)) >= 0)
+  如果 ((master = open ("/dev/ptmx", O_RDWR | O_NOCTTY)) >= 0)
     {
       grantpt (master);
       unlockpt (master);
       __ptsname (pts, cygheap->fdtab[master]->get_minor ());
       revoke (pts);
-      if ((slave = open (pts, O_RDWR | O_NOCTTY)) >= 0)
+      如果 ((slave = open (pts, O_RDWR | O_NOCTTY)) >= 0)
 	{
-	  if (amaster)
+	  如果 (amaster)
 	    *amaster = master;
-	  if (name)
+	  如果 (name)
 	    strcpy (name, pts);
-	  if (termp)
+	  如果 (termp)
 	    tcsetattr (slave, TCSAFLUSH, termp);
-	  if (winp)
-	    ioctl (slave, TIOCSWINSZ, (char *) winp);
+	  如果 (winp)
+	    ioctl (slave, TIOCSWINSZ, (字符 *) winp);
 	  /* The man page doesn't say that aslave can be NULL but we have
 	     allowed it for years.  As of 2011-11-08 we now avoid a handle
 	     leak in this case.  */
-	  if (aslave)
+	  如果 (aslave)
 	    *aslave = slave;
-	  else
+	  否则
 	    close (slave);
-	  return 0;
+	  返回 0;
 	}
       close (master);
     }
   set_errno (ENOENT);
-  return -1;
+  返回 -1;
 }
 
-extern "C" int
-forkpty (int *amaster, char *name, const struct termios *termp,
-	 const struct winsize *winp)
+外部 "C" 整数
+forkpty (整数 *amaster, 字符 *name, 常量 结构体 termios *termp,
+	 常量 结构体 winsize *winp)
 {
-  int master, slave, pid;
+  整数 master, slave, pid;
 
-  if (openpty (&master, &slave, name, termp, winp) == -1)
-    return -1;
-  switch (pid = fork ())
+  如果 (openpty (&master, &slave, name, termp, winp) == -1)
+    返回 -1;
+  开关 (pid = fork ())
     {
-      case -1:
+      情况 -1:
 	close (master);
 	close (slave);
-	return -1;
-      case 0:
+	返回 -1;
+      情况 0:
 	close (master);
 	login_tty (slave);
-	return 0;
+	返回 0;
     }
-  if (amaster)
+  如果 (amaster)
     *amaster = master;
   close (slave);
-  return pid;
+  返回 pid;
 }
 
-extern "C" char *__progname;
+外部 "C" 字符 *__progname;
 
-static void
-_vwarnx (const char *fmt, va_list ap)
+静态 空
+警告输出核心 (常量 字符 *fmt, va_list ap)
 {
   fprintf (stderr, "%s: ", __progname);
   vfprintf (stderr, fmt, ap);
 }
 
-extern "C" void
-vwarn (const char *fmt, va_list ap)
+外部 "C" 空
+vwarn (常量 字符 *fmt, va_list ap)
 {
-  _vwarnx (fmt, ap);
+  警告输出核心 (fmt, ap);
   fprintf (stderr, ": %s", strerror (get_errno ()));
   fputc ('\n', stderr);
 }
 
-extern "C" void
-vwarnx (const char *fmt, va_list ap)
+外部 "C" 空
+vwarnx (常量 字符 *fmt, va_list ap)
 {
-  _vwarnx (fmt, ap);
+  警告输出核心 (fmt, ap);
   fputc ('\n', stderr);
 }
 
-extern "C" void
-warn (const char *fmt, ...)
+外部 "C" 空
+warn (常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -190,8 +190,8 @@ warn (const char *fmt, ...)
   va_end (ap);
 }
 
-extern "C" void
-warnx (const char *fmt, ...)
+外部 "C" 空
+warnx (常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -199,22 +199,22 @@ warnx (const char *fmt, ...)
   va_end (ap);
 }
 
-extern "C" void
-verr (int eval, const char *fmt, va_list ap)
+外部 "C" 空
+verr (整数 eval, 常量 字符 *fmt, va_list ap)
 {
   vwarn (fmt, ap);
   exit (eval);
 }
 
-extern "C" void
-verrx (int eval, const char *fmt, va_list ap)
+外部 "C" 空
+verrx (整数 eval, 常量 字符 *fmt, va_list ap)
 {
   vwarnx (fmt, ap);
   exit (eval);
 }
 
-extern "C" void
-err (int eval, const char *fmt, ...)
+外部 "C" 空
+err (整数 eval, 常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -223,8 +223,8 @@ err (int eval, const char *fmt, ...)
   exit (eval);
 }
 
-extern "C" void
-errx (int eval, const char *fmt, ...)
+外部 "C" 空
+errx (整数 eval, 常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -233,14 +233,14 @@ errx (int eval, const char *fmt, ...)
   exit (eval);
 }
 
-extern "C" const char *
-getprogname (void)
+外部 "C" 常量 字符 *
+getprogname (空)
 {
-  return __progname;
+  返回 __progname;
 }
 
-extern "C" void
-setprogname (const char *newprogname)
+外部 "C" 空
+setprogname (常量 字符 *newprogname)
 {
   __try
     {
@@ -248,94 +248,94 @@ setprogname (const char *newprogname)
 	 path component of the argument.  It does *not* copy the
 	 argument before. */
       __progname = strrchr (newprogname, '/');
-      if (__progname)
+      如果 (__progname)
 	++__progname;
-      else
-	__progname = (char *)newprogname;
+      否则
+	__progname = (字符 *)newprogname;
     }
   __except (EFAULT) {}
   __endtry
 }
 
-extern "C" void
-setproctitle (const char *fmt, ...)
+外部 "C" 空
+setproctitle (常量 字符 *fmt, ...)
 {
-  char buf[MAX_PATH];	/* Max len of a new proc title */
+  字符 buf[MAX_PATH];	/* Max len of a new proc title */
   va_list ap;
-  int len;
-  char *tmp;
+  整数 len;
+  字符 *tmp;
 
-  if (__argv0_orig)
+  如果 (__argv0_orig)
     {
       tmp = __argv[0];
       __argv[0] = __argv0_orig;
       __argv0_orig = NULL;
       cfree (tmp);
     }
-  if (fmt)
+  如果 (fmt)
     {
-      if (fmt[0] == '-') /* Skip program name prefix. */
+      如果 (fmt[0] == '-') /* Skip program name prefix. */
         {
 	  fmt++;
 	  len = 0;
 	}
-      else /* Print program name heading for grep. */
-	len = snprintf (buf, sizeof buf, "%s: ", getprogname ());
+      否则 /* Print program name heading for grep. */
+	len = snprintf (buf, 大小 buf, "%s: ", getprogname ());
       va_start (ap, fmt);
-      vsnprintf (buf + len, sizeof buf - len, fmt, ap);
+      vsnprintf (buf + len, 大小 buf - len, fmt, ap);
       va_end (ap);
 
-      tmp = (char *) cstrdup1 (buf);
+      tmp = (字符 *) cstrdup1 (buf);
       __argv0_orig = __argv[0];
       __argv[0] = tmp;
     }
 }
 
-extern "C" void
-logwtmp (const char *line, const char *user, const char *host)
+外部 "C" 空
+logwtmp (常量 字符 *line, 常量 字符 *user, 常量 字符 *host)
 {
-  struct utmp ut;
-  memset (&ut, 0, sizeof ut);
+  结构体 utmp ut;
+  memset (&ut, 0, 大小 ut);
   ut.ut_type = USER_PROCESS;
   ut.ut_pid = getpid ();
-  if (line)
-    strncpy (ut.ut_line, line, sizeof ut.ut_line);
+  如果 (line)
+    strncpy (ut.ut_line, line, 大小 ut.ut_line);
   time (&ut.ut_time);
-  if (user)
-    strncpy (ut.ut_user, user, sizeof ut.ut_user);
-  if (host)
-    strncpy (ut.ut_host, host, sizeof ut.ut_host);
+  如果 (user)
+    strncpy (ut.ut_user, user, 大小 ut.ut_user);
+  如果 (host)
+    strncpy (ut.ut_host, host, 大小 ut.ut_host);
   updwtmp (_PATH_WTMP, &ut);
 }
 
-extern "C" void
-login (const struct utmp *ut)
+外部 "C" 空
+login (常量 结构体 utmp *ut)
 {
   pututline (ut);
   endutent ();
   updwtmp (_PATH_WTMP, ut);
 }
 
-extern "C" int
-logout (const char *line)
+外部 "C" 整数
+logout (常量 字符 *line)
 {
-  struct utmp ut_buf, *ut;
+  结构体 utmp ut_buf, *ut;
 
-  memset (&ut_buf, 0, sizeof ut_buf);
-  strncpy (ut_buf.ut_line, line, sizeof ut_buf.ut_line);
+  memset (&ut_buf, 0, 大小 ut_buf);
+  strncpy (ut_buf.ut_line, line, 大小 ut_buf.ut_line);
   setutent ();
   ut = getutline (&ut_buf);
 
-  if (ut)
+  如果 (ut)
     {
       ut->ut_type = DEAD_PROCESS;
-      memset (ut->ut_user, 0, sizeof ut->ut_user);
-      memset (ut->ut_host, 0, sizeof ut->ut_host);
+      memset (ut->ut_user, 0, 大小 ut->ut_user);
+      memset (ut->ut_host, 0, 大小 ut->ut_host);
       time (&ut->ut_time);
       debug_printf ("set logout time for %s", line);
       pututline (ut);
       endutent ();
-      return 1;
+      返回 1;
     }
-  return 0;
+  返回 0;
 }

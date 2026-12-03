@@ -68,7 +68,7 @@ __weak_alias(strptime,_strptime)
 #define ALT_O			0x02
 #define	LEGAL_ALT(x)		{ if (alt_format & ~(x)) return NULL; }
 
-static const int _DAYS_BEFORE_MONTH[12] =
+静态 常量 整数 _DAYS_BEFORE_MONTH[12] =
 {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
 
 #define SET_MDAY 1
@@ -78,25 +78,25 @@ static const int _DAYS_BEFORE_MONTH[12] =
 #define SET_YDAY 16
 #define SET_YMD  (SET_YEAR | SET_MON | SET_MDAY)
 
-static const char gmt[4] = { "GMT" };
+静态 常量 字符 gmt[4] = { "GMT" };
 
-typedef struct _era_info_t {
+类型定义 结构体 _era_info_t {
   size_t num;		/* Only in first entry: Number of entries,
 			   1 otherwise. */
-  int dir;		/* Direction */
-  long offset;		/* Number of year closest to start_date in the era. */
-  struct tm start;	/* Start date of era */
-  struct tm end;	/* End date of era */
+  整数 dir;		/* Direction */
+  长整型 offset;		/* Number of year closest to start_date in the era. */
+  结构体 tm start;	/* Start date of era */
+  结构体 tm end;	/* End date of era */
   CHAR *era_C;		/* Era string */
   CHAR *era_Y;		/* Replacement for %EY */
 } era_info_t;
 
-static void
-free_era_info (era_info_t *era_info)
+静态 空
+释放纪元信息 (era_info_t *era_info)
 {
   size_t num = era_info->num;
 
-  for (size_t i = 0; i < num; ++i)
+  循环 (size_t i = 0; i < num; ++i)
     {
       free (era_info[i].era_C);
       free (era_info[i].era_Y);
@@ -104,22 +104,22 @@ free_era_info (era_info_t *era_info)
   free (era_info);
 }
 
-static era_info_t *
-get_era_info (const char *era, locale_t locale)
+静态 era_info_t *
+取纪元信息 (常量 字符 *era, locale_t locale)
 {
-  char *c;
+  字符 *c;
   era_info_t *ei = NULL;
   size_t num = 0, cur = 0, len;
 
-  while (*era)
+  当 (*era)
     {
       ++num;
-      era_info_t *tmp = (era_info_t *) realloc (ei, num * sizeof (era_info_t));
-      if (!tmp)
+      era_info_t *tmp = (era_info_t *) realloc (ei, num * 大小 (era_info_t));
+      如果 (!tmp)
 	{
 	  ei->num = cur;
-	  free_era_info (ei);
-	  return NULL;
+	  释放纪元信息 (ei);
+	  返回 NULL;
 	}
       ei = tmp;
       ei[cur].num = 1;
@@ -129,13 +129,13 @@ get_era_info (const char *era, locale_t locale)
       era = c + 1;
       ei[cur].start.tm_year = strtol_l (era, &c, 10, locale);
       /* Adjust offset for negative gregorian dates. */
-      if (ei[cur].start.tm_year < 0)
+      如果 (ei[cur].start.tm_year < 0)
 	++ei[cur].start.tm_year;
       ei[cur].start.tm_mon = strtol_l (c + 1, &c, 10, locale);
       ei[cur].start.tm_mday = strtol_l (c + 1, &c, 10, locale);
       ei[cur].start.tm_hour = ei[cur].start.tm_min = ei[cur].start.tm_sec = 0;
       era = c + 1;
-      if (era[0] == '-' && era[1] == '*')
+      如果 (era[0] == '-' && era[1] == '*')
 	{
 	  ei[cur].end = ei[cur].start;
 	  ei[cur].start.tm_year = INT_MIN;
@@ -143,7 +143,7 @@ get_era_info (const char *era, locale_t locale)
 	  = ei[cur].start.tm_min = ei[cur].start.tm_sec = 0;
 	  era += 3;
 	}
-      else if (era[0] == '+' && era[1] == '*')
+      否则 如果 (era[0] == '+' && era[1] == '*')
 	{
 	  ei[cur].end.tm_year = INT_MAX;
 	  ei[cur].end.tm_mon = 12;
@@ -152,11 +152,11 @@ get_era_info (const char *era, locale_t locale)
 	  ei[cur].end.tm_min = ei[cur].end.tm_sec = 59;
 	  era += 3;
 	}
-      else
+      否则
 	{
 	  ei[cur].end.tm_year = strtol_l (era, &c, 10, locale);
 	  /* Adjust offset for negative gregorian dates. */
-	  if (ei[cur].end.tm_year < 0)
+	  如果 (ei[cur].end.tm_year < 0)
 	    ++ei[cur].end.tm_year;
 	  ei[cur].end.tm_mon = strtol_l (c + 1, &c, 10, locale);
 	  ei[cur].end.tm_mday = strtol_l (c + 1, &c, 10, locale);
@@ -168,12 +168,12 @@ get_era_info (const char *era, locale_t locale)
       /* era_C */
       c = strchr (era, ':');
       len = c - era;
-      ei[cur].era_C = (CHAR *) malloc ((len + 1) * sizeof (CHAR));
-      if (!ei[cur].era_C)
+      ei[cur].era_C = (CHAR *) malloc ((len + 1) * 大小 (CHAR));
+      如果 (!ei[cur].era_C)
 	{
 	  ei->num = cur;
-	  free_era_info (ei);
-	  return NULL;
+	  释放纪元信息 (ei);
+	  返回 NULL;
 	}
       strncpy (ei[cur].era_C, era, len);
       era += len;
@@ -181,91 +181,91 @@ get_era_info (const char *era, locale_t locale)
       /* era_Y */
       ++era;
       c = strchr (era, ';');
-      if (!c)
+      如果 (!c)
 	c = strchr (era, '\0');
       len = c - era;
-      ei[cur].era_Y = (CHAR *) malloc ((len + 1) * sizeof (CHAR));
-      if (!ei[cur].era_Y)
+      ei[cur].era_Y = (CHAR *) malloc ((len + 1) * 大小 (CHAR));
+      如果 (!ei[cur].era_Y)
 	{
 	  free (ei[cur].era_C);
 	  ei->num = cur;
-	  free_era_info (ei);
-	  return NULL;
+	  释放纪元信息 (ei);
+	  返回 NULL;
 	}
       strncpy (ei[cur].era_Y, era, len);
       era += len;
       ei[cur].era_Y[len] = '\0';
       ++cur;
-      if (*c)
+      如果 (*c)
 	era = c + 1;
     }
   ei->num = num;
-  return ei;
+  返回 ei;
 }
 
-typedef struct _alt_digits_t {
+类型定义 结构体 _alt_digits_t {
   size_t num;
-  char **digit;
-  char *buffer;
+  字符 **digit;
+  字符 *buffer;
 } alt_digits_t;
 
-static alt_digits_t *
-get_alt_digits (const char *alt_digits)
+静态 alt_digits_t *
+取替代数字 (常量 字符 *alt_digits)
 {
   alt_digits_t *adi;
-  const char *a, *e;
-  char *aa, *ae;
+  常量 字符 *a, *e;
+  字符 *aa, *ae;
   size_t len;
 
-  adi = (alt_digits_t *) calloc (1, sizeof (alt_digits_t));
-  if (!adi)
-    return NULL;
+  adi = (alt_digits_t *) calloc (1, 大小 (alt_digits_t));
+  如果 (!adi)
+    返回 NULL;
 
   /* Compute number of alt_digits. */
   adi->num = 1;
-  for (a = alt_digits; (e = strchr (a, ';')) != NULL; a = e + 1)
+  循环 (a = alt_digits; (e = strchr (a, ';')) != NULL; a = e + 1)
       ++adi->num;
   /* Allocate the `digit' array, which is an array of `num' pointers into
      `buffer'. */
-  adi->digit = (CHAR **) calloc (adi->num, sizeof (CHAR **));
-  if (!adi->digit)
+  adi->digit = (CHAR **) calloc (adi->num, 大小 (CHAR **));
+  如果 (!adi->digit)
     {
       free (adi);
-      return NULL;
+      返回 NULL;
     }
   /* Compute memory required for `buffer'. */
   len = strlen (alt_digits);
   /* Allocate it. */
-  adi->buffer = (CHAR *) malloc ((len + 1) * sizeof (CHAR));
-  if (!adi->buffer)
+  adi->buffer = (CHAR *) malloc ((len + 1) * 大小 (CHAR));
+  如果 (!adi->buffer)
     {
       free (adi->digit);
       free (adi);
-      return NULL;
+      返回 NULL;
     }
   /* Store digits in it. */
   strcpy (adi->buffer, alt_digits);
   /* Store the pointers into `buffer' into the appropriate `digit' slot. */
-  for (len = 0, aa = adi->buffer; (ae = strchr (aa, ';')) != NULL;
+  循环 (len = 0, aa = adi->buffer; (ae = strchr (aa, ';')) != NULL;
        ++len, aa = ae + 1)
     {
       *ae = '\0';
       adi->digit[len] = aa;
     }
   adi->digit[len] = aa;
-  return adi;
+  返回 adi;
 }
 
-static void
-free_alt_digits (alt_digits_t *adi)
+静态 空
+释放替代数字 (alt_digits_t *adi)
 {
   free (adi->digit);
   free (adi->buffer);
   free (adi);
 }
 
-static const unsigned char *
-find_alt_digits (const unsigned char *bp, alt_digits_t *adi, uint *pval)
+静态 常量 无符号 字符 *
+查找替代数字 (常量 无符号 字符 *bp, alt_digits_t *adi, uint *pval)
 {
   /* This is rather error-prone, but the entire idea of alt_digits
      isn't thought out well.  If you start to look for matches at the
@@ -273,32 +273,32 @@ find_alt_digits (const unsigned char *bp, alt_digits_t *adi, uint *pval)
      the entire translation is wrong.  So we scan the alt_digits array
      from the highest to the lowest digits instead, hoping that it's
      more likely to catch digits consisting of multiple characters. */
-  for (int i = (int) adi->num - 1; i >= 0; --i)
+  循环 (整数 i = (整数) adi->num - 1; i >= 0; --i)
     {
       size_t len = strlen (adi->digit[i]);
-      if (!strncmp ((const char *) bp, adi->digit[i], len))
+      如果 (!strncmp ((常量 字符 *) bp, adi->digit[i], len))
 	{
 	  *pval = i;
-	  return bp + len;
+	  返回 bp + len;
 	}
     }
-  return NULL;
+  返回 NULL;
 }
 
-static int
-is_leap_year (int year)
+静态 整数
+是否闰年 (整数 year)
 {
-  return (year % 4) == 0 && ((year % 100) != 0 || (year % 400) == 0);
+  返回 (year % 4) == 0 && ((year % 100) != 0 || (year % 400) == 0);
 }
 
-static int
-first_day (int year)
+静态 整数
+首日 (整数 year)
 {
-  int ret = 4;
+  整数 ret = 4;
 
-  while (--year >= 1970)
-    ret = (ret + 365 + is_leap_year (year)) % 7;
-  return ret;
+  当 (--year >= 1970)
+    ret = (ret + 365 + 是否闰年 (year)) % 7;
+  返回 ret;
 }
 
 /* This simplifies the calls to __conv_num enormously. */
@@ -307,41 +307,41 @@ first_day (int year)
 #define conv_num(_b,_d,_l,_u,_a)	\
 		({							\
 		  const unsigned char *_ret;				\
-		  _ret = __conv_num((_b),(_d),(_l),(_u),(_a));		\
+		  _ret = 转换数字((_b),(_d),(_l),(_u),(_a));		\
 		  if (!_ret)						\
 		    return NULL;					\
 		  _ret;							\
 		})
 
-static const unsigned char *__conv_num(const unsigned char *, int *, uint, uint,
+静态 常量 无符号 字符 *转换数字(常量 无符号 字符 *, 整数 *, uint, uint,
 				     alt_digits_t *);
-static const unsigned char *find_string(const unsigned char *, int *,
-					const char * const *,
-					const char * const *, int,
+静态 常量 无符号 字符 *查找字符串(常量 无符号 字符 *, 整数 *,
+					常量 字符 * 常量 *,
+					常量 字符 * 常量 *, 整数,
 					locale_t);
 
-static char *
-__strptime(const char *buf, const char *fmt, struct tm *tm,
+静态 字符 *
+解析时间(常量 字符 *buf, 常量 字符 *fmt, 结构体 tm *tm,
 	   era_info_t **era_info, alt_digits_t **alt_digits,
 	   locale_t locale)
 {
-	unsigned char c;
-	const unsigned char *bp;
-	int alt_format, i, split_year = 0;
+	无符号 字符 c;
+	常量 无符号 字符 *bp;
+	整数 alt_format, i, split_year = 0;
 	era_info_t *era = NULL;
-	int era_offset, got_eoff = 0;
-	int saw_padding;
-	unsigned long width;
-	const char *new_fmt;
+	整数 era_offset, got_eoff = 0;
+	整数 saw_padding;
+	无符号 长整型 width;
+	常量 字符 *new_fmt;
 	uint ulim;
-	int ymd = 0;
-	bool got_I = false;
-	bool got_pm = false;
+	整数 ymd = 0;
+	布尔类型 got_I = 假;
+	布尔类型 got_pm = 假;
 
-	bp = (const unsigned char *)buf;
-	const struct lc_time_T *_CurrentTimeLocale = __get_time_locale (locale);
+	bp = (常量 无符号 字符 *)buf;
+	常量 结构体 lc_time_T *_CurrentTimeLocale = __get_time_locale (locale);
 
-	while (bp != NULL && (c = *fmt++) != '\0') {
+	当 (bp != NULL && (c = *fmt++) != '\0') {
 		/* Clear `alternate' modifier prior to new conversion. */
 		saw_padding = 0;
 		width = 0;
@@ -349,149 +349,149 @@ __strptime(const char *buf, const char *fmt, struct tm *tm,
 		i = 0;
 
 		/* Eat up white-space. */
-		if (isspace_l(c, locale)) {
-			while (isspace_l(*bp, locale))
+		如果 (isspace_l(c, locale)) {
+			当 (isspace_l(*bp, locale))
 				bp++;
-			continue;
+			继续;
 		}
 
-		if (c != '%')
-			goto literal;
+		如果 (c != '%')
+			跳转 literal;
 
 
-again:		switch (c = *fmt++) {
-		case '%':	/* "%%" is converted to "%". */
+again:		开关 (c = *fmt++) {
+		情况 '%':	/* "%%" is converted to "%". */
 literal:
-			if (c != *bp++)
-				return NULL;
+			如果 (c != *bp++)
+				返回 NULL;
 			LEGAL_ALT(0);
-			continue;
+			继续;
 
 		/*
 		 * "Alternative" modifiers. Just set the appropriate flag
 		 * and start over again.
 		 */
-		case 'E':	/* "%E?" alternative conversion modifier. */
+		情况 'E':	/* "%E?" alternative conversion modifier. */
 			LEGAL_ALT(0);
 			alt_format |= ALT_E;
-			if (!*era_info && *_CurrentTimeLocale->era)
-			  *era_info = get_era_info (_CurrentTimeLocale->era,
+			如果 (!*era_info && *_CurrentTimeLocale->era)
+			  *era_info = 取纪元信息 (_CurrentTimeLocale->era,
 						    locale);
-			goto again;
+			跳转 again;
 
-		case 'O':	/* "%O?" alternative conversion modifier. */
+		情况 'O':	/* "%O?" alternative conversion modifier. */
 			LEGAL_ALT(0);
 			alt_format |= ALT_O;
-			if (!*alt_digits && *_CurrentTimeLocale->alt_digits)
+			如果 (!*alt_digits && *_CurrentTimeLocale->alt_digits)
 			  *alt_digits =
-			      get_alt_digits (_CurrentTimeLocale->alt_digits);
-			goto again;
-		case '0':
-		case '+':
+			      取替代数字 (_CurrentTimeLocale->alt_digits);
+			跳转 again;
+		情况 '0':
+		情况 '+':
 			LEGAL_ALT(0);
-			if (saw_padding)
-			  return NULL;
+			如果 (saw_padding)
+			  返回 NULL;
 			saw_padding = 1;
-			goto again;
-		case '1': case '2': case '3': case '4': case '5':
-		case '6': case '7': case '8': case '9':
+			跳转 again;
+		情况 '1': 情况 '2': 情况 '3': 情况 '4': 情况 '5':
+		情况 '6': 情况 '7': 情况 '8': 情况 '9':
 			/* POSIX-1.2008 maximum field width.  Per POSIX,
 			   the width is only defined for the 'C', 'F', and 'Y'
 			   conversion specifiers. */
 			LEGAL_ALT(0);
 			{
-			  char *end;
+			  字符 *end;
 			  width = strtoul_l (fmt - 1, &end, 10, locale);
-			  fmt = (const char *) end;
-			  goto again;
+			  fmt = (常量 字符 *) end;
+			  跳转 again;
 			}
 		/*
 		 * "Complex" conversion rules, implemented through recursion.
 		 */
-		case 'c':	/* Date and time, using the locale's format. */
+		情况 'c':	/* Date and time, using the locale's format. */
 			new_fmt = (alt_format & ALT_E)
 				  ? _ctloc (era_d_t_fmt) : _ctloc(c_fmt);
 			LEGAL_ALT(ALT_E);
 			ymd |= SET_WDAY | SET_YMD;
-			goto recurse;
+			跳转 recurse;
 
-		case 'D':	/* The date as "%m/%d/%y". */
+		情况 'D':	/* The date as "%m/%d/%y". */
 			new_fmt = "%m/%d/%y";
 			LEGAL_ALT(0);
 			ymd |= SET_YMD;
-			goto recurse;
+			跳转 recurse;
 
-		case 'F':	/* The date as "%Y-%m-%d". */
+		情况 'F':	/* The date as "%Y-%m-%d". */
 			{
 			  LEGAL_ALT(0);
-			  char *tmp = __strptime ((const char *) bp, "%Y-%m-%d",
+			  字符 *tmp = 解析时间 ((常量 字符 *) bp, "%Y-%m-%d",
 						  tm, era_info, alt_digits,
 						  locale);
 			  /* width max chars converted, default 10, < 6 => 6 */
-			  if (tmp && (char *) bp +
+			  如果 (tmp && (字符 *) bp +
 				(!width ? 10 : width < 6 ? 6 : width) < tmp)
-			    return NULL;
-			  bp = (const unsigned char *) tmp;
+			    返回 NULL;
+			  bp = (常量 无符号 字符 *) tmp;
 			  ymd |= SET_YMD;
-			  continue;
+			  继续;
 			}
 
-		case 'R':	/* The time as "%H:%M". */
+		情况 'R':	/* The time as "%H:%M". */
 			new_fmt = "%H:%M";
 			LEGAL_ALT(0);
-			goto recurse;
+			跳转 recurse;
 
-		case 'r':	/* The time in 12-hour clock representation. */
+		情况 'r':	/* The time in 12-hour clock representation. */
 			new_fmt =_ctloc(ampm_fmt);
 			LEGAL_ALT(0);
-			goto recurse;
+			跳转 recurse;
 
-		case 'T':	/* The time as "%H:%M:%S". */
+		情况 'T':	/* The time as "%H:%M:%S". */
 			new_fmt = "%H:%M:%S";
 			LEGAL_ALT(0);
-			goto recurse;
+			跳转 recurse;
 
-		case 'X':	/* The time, using the locale's format. */
+		情况 'X':	/* The time, using the locale's format. */
 			new_fmt = (alt_format & ALT_E)
 				  ? _ctloc (era_t_fmt) : _ctloc(X_fmt);
 			LEGAL_ALT(ALT_E);
-			goto recurse;
+			跳转 recurse;
 
-		case 'x':	/* The date, using the locale's format. */
+		情况 'x':	/* The date, using the locale's format. */
 			new_fmt = (alt_format & ALT_E)
 				  ? _ctloc (era_d_fmt) : _ctloc(x_fmt);
 			LEGAL_ALT(ALT_E);
 			ymd |= SET_YMD;
 		    recurse:
-			bp = (const unsigned char *)
-			     __strptime((const char *)bp, new_fmt, tm,
+			bp = (常量 无符号 字符 *)
+			     解析时间((常量 字符 *)bp, new_fmt, tm,
 					era_info, alt_digits, locale);
-			continue;
+			继续;
 
 		/*
 		 * "Elementary" conversion rules.
 		 */
-		case 'A':	/* The day of week, using the locale's form. */
-		case 'a':
-			bp = find_string(bp, &tm->tm_wday, _ctloc(weekday),
+		情况 'A':	/* The day of week, using the locale's form. */
+		情况 'a':
+			bp = 查找字符串(bp, &tm->tm_wday, _ctloc(weekday),
 					_ctloc(wday), 7, locale);
 			LEGAL_ALT(0);
 			ymd |= SET_WDAY;
-			continue;
+			继续;
 
-		case 'B':	/* The month, using the locale's form. */
-		case 'b':
-		case 'h':
-			bp = find_string(bp, &tm->tm_mon, _ctloc(month),
+		情况 'B':	/* The month, using the locale's form. */
+		情况 'b':
+		情况 'h':
+			bp = 查找字符串(bp, &tm->tm_mon, _ctloc(month),
 					_ctloc(mon), 12, locale);
 			LEGAL_ALT(0);
 			ymd |= SET_WDAY;
-			continue;
+			继续;
 
-		case 'C':	/* The century number. */
+		情况 'C':	/* The century number. */
 			LEGAL_ALT(ALT_E);
 			ymd |= SET_YEAR;
-			if ((alt_format & ALT_E) && *era_info)
+			如果 ((alt_format & ALT_E) && *era_info)
 			  {
 			    /* With E modifier, an era.  We potentially
 			       don't know the era offset yet, so we have to
@@ -499,123 +499,123 @@ literal:
 			       The final computation of tm_year is only done
 			       right before this function returns. */
 			    size_t num = (*era_info)->num;
-			    for (size_t i = 0; i < num; ++i)
-			      if (!strncmp ((const char *) bp,
+			    循环 (size_t i = 0; i < num; ++i)
+			      如果 (!strncmp ((常量 字符 *) bp,
 					    (*era_info)[i].era_C,
 					    strlen ((*era_info)[i].era_C)))
 				{
 				  era = (*era_info) + i;
 				  bp += strlen (era->era_C);
-				  break;
+				  中断;
 				}
-			    if (!era)
-			      return NULL;
-			    continue;
+			    如果 (!era)
+			      返回 NULL;
+			    继续;
 			  }
 			i = 20;
-			for (ulim = 99; width && width < 2; ++width)
+			循环 (ulim = 99; width && width < 2; ++width)
 			  ulim /= 10;
 			bp = conv_num(bp, &i, 0, ulim, NULL);
 
 			i = i * 100 - TM_YEAR_BASE;
-			if (split_year)
+			如果 (split_year)
 				i += tm->tm_year % 100;
 			split_year = 1;
 			tm->tm_year = i;
 			era = NULL;
 			got_eoff = 0;
-			continue;
+			继续;
 
-		case 'd':	/* The day of month. */
-		case 'e':
+		情况 'd':	/* The day of month. */
+		情况 'e':
 			LEGAL_ALT(ALT_O);
 			ymd |= SET_MDAY;
 			bp = conv_num(bp, &tm->tm_mday, 1, 31, ALT_DIGITS);
-			continue;
+			继续;
 
-		case 'k':	/* The hour (24-hour clock representation). */
+		情况 'k':	/* The hour (24-hour clock representation). */
 			LEGAL_ALT(0);
 			fallthrough;
-		case 'H':
+		情况 'H':
 			LEGAL_ALT(ALT_O);
 			bp = conv_num(bp, &tm->tm_hour, 0, 23, ALT_DIGITS);
-			got_I = false;
-			continue;
+			got_I = 假;
+			继续;
 
-		case 'l':	/* The hour (12-hour clock representation). */
+		情况 'l':	/* The hour (12-hour clock representation). */
 			LEGAL_ALT(0);
 			fallthrough;
-		case 'I':
+		情况 'I':
 			LEGAL_ALT(ALT_O);
 			bp = conv_num(bp, &tm->tm_hour, 1, 12, ALT_DIGITS);
-			if (tm->tm_hour == 12)
+			如果 (tm->tm_hour == 12)
 				tm->tm_hour = 0;
-			got_I = true;
-			continue;
+			got_I = 真;
+			继续;
 
-		case 'j':	/* The day of year. */
+		情况 'j':	/* The day of year. */
 			i = 1;
 			bp = conv_num(bp, &i, 1, 366, NULL);
 			tm->tm_yday = i - 1;
 			LEGAL_ALT(0);
 			ymd |= SET_YDAY;
-			continue;
+			继续;
 
-		case 'M':	/* The minute. */
+		情况 'M':	/* The minute. */
 			LEGAL_ALT(ALT_O);
 			bp = conv_num(bp, &tm->tm_min, 0, 59, ALT_DIGITS);
-			continue;
+			继续;
 
-		case 'm':	/* The month. */
+		情况 'm':	/* The month. */
 			LEGAL_ALT(ALT_O);
 			ymd |= SET_MON;
 			i = 1;
 			bp = conv_num(bp, &i, 1, 12, ALT_DIGITS);
 			tm->tm_mon = i - 1;
-			continue;
+			继续;
 
-		case 'p':	/* The locale's equivalent of AM/PM. */
-			bp = find_string(bp, &i, _ctloc(am_pm), NULL, 2,
+		情况 'p':	/* The locale's equivalent of AM/PM. */
+			bp = 查找字符串(bp, &i, _ctloc(am_pm), NULL, 2,
 					 locale);
 			got_pm = (i == 1);
 			LEGAL_ALT(0);
-			continue;
+			继续;
 
-		case 'q':	/* The quarter year. GNU extension. */
+		情况 'q':	/* The quarter year. GNU extension. */
 			LEGAL_ALT(0);
 			i = 1;
 			bp = conv_num(bp, &i, 1, 4, ALT_DIGITS);
 			tm->tm_mon = (i - 1)*3;
 			ymd |= SET_MON;
-			continue;
+			继续;
 
-		case 'S':	/* The seconds. */
+		情况 'S':	/* The seconds. */
 			LEGAL_ALT(ALT_O);
 			bp = conv_num(bp, &tm->tm_sec, 0, 61, ALT_DIGITS);
-			continue;
+			继续;
 
-		case 's' :	/* The seconds since Unix epoch - GNU extension */
+		情况 's' :	/* The seconds since Unix epoch - GNU extension */
 		    {
-			long long sec;
+			长整型 长整型 sec;
 			time_t t;
-			char *end;
+			字符 *end;
 			save_errno save;
 
 			LEGAL_ALT(0);
-			sec = strtoll_l ((char *)bp, &end, 10, locale);
+			sec = strtoll_l ((字符 *)bp, &end, 10, locale);
 			t = sec;
-			if (end == (char *)bp
+			如果 (end == (字符 *)bp
 			    || errno != 0
 			    || t != sec
 			    || localtime_r (&t, tm) != tm)
-			    return NULL;
-			bp = (const unsigned char *)end;
+			    返回 NULL;
+			bp = (常量 无符号 字符 *)end;
 			ymd |= SET_YDAY | SET_WDAY | SET_YMD;
-			break;
+			中断;
 		    }
 
-		case 'U':	/* The week of year, beginning on sunday. */
-		case 'W':	/* The week of year, beginning on monday. */
+		情况 'U':	/* The week of year, beginning on sunday. */
+		情况 'W':	/* The week of year, beginning on monday. */
 			/*
 			 * XXX This is bogus, as we can not assume any valid
 			 * information present in the tm structure at this
@@ -624,60 +624,60 @@ literal:
 			 */
 			 LEGAL_ALT(ALT_O);
 			 bp = conv_num(bp, &i, 0, 53, ALT_DIGITS);
-			 continue;
+			 继续;
 
-		case 'u':	/* The day of week, beginning on monday. */
+		情况 'u':	/* The day of week, beginning on monday. */
 			LEGAL_ALT(ALT_O);
 			ymd |= SET_WDAY;
 			bp = conv_num(bp, &i, 1, 7, ALT_DIGITS);
 			tm->tm_wday = i % 7;
-			continue;
-		case 'w':	/* The day of week, beginning on sunday. */
+			继续;
+		情况 'w':	/* The day of week, beginning on sunday. */
 			LEGAL_ALT(ALT_O);
 			ymd |= SET_WDAY;
 			bp = conv_num(bp, &tm->tm_wday, 0, 6, ALT_DIGITS);
-			continue;
+			继续;
 
-		case 'Y':	/* The year. */
+		情况 'Y':	/* The year. */
 			LEGAL_ALT(ALT_E);
 			ymd |= SET_YEAR;
-			if ((alt_format & ALT_E) && *era_info)
+			如果 ((alt_format & ALT_E) && *era_info)
 			  {
-			    bool gotit = false;
+			    布尔类型 gotit = 假;
 			    size_t num = (*era_info)->num;
 			    (*era_info)->num = 1;
-			    for (size_t i = 0; i < num; ++i)
+			    循环 (size_t i = 0; i < num; ++i)
 			      {
 				era_info_t *tmp_ei = (*era_info) + i;
-				char *tmp = __strptime ((const char *) bp,
+				字符 *tmp = 解析时间 ((常量 字符 *) bp,
 							tmp_ei->era_Y,
 							tm, &tmp_ei,
 							alt_digits, locale);
-				if (tmp)
+				如果 (tmp)
 				  {
-				    bp = (const unsigned char *) tmp;
-				    gotit = true;
-				    break;
+				    bp = (常量 无符号 字符 *) tmp;
+				    gotit = 真;
+				    中断;
 				  }
 			      }
 			    (*era_info)->num = num;
-			    if (gotit)
-			      continue;
-			    return NULL;
+			    如果 (gotit)
+			      继续;
+			    返回 NULL;
 			  }
 			i = TM_YEAR_BASE;	/* just for data sanity... */
-			for (ulim = 9999; width && width < 4; ++width)
+			循环 (ulim = 9999; width && width < 4; ++width)
 			  ulim /= 10;
 			bp = conv_num(bp, &i, 0, ulim, NULL);
 			tm->tm_year = i - TM_YEAR_BASE;
 			era = NULL;
 			got_eoff = 0;
-			continue;
+			继续;
 
-		case 'y':	/* The year within 100 years of the century or era. */
+		情况 'y':	/* The year within 100 years of the century or era. */
 			/* LEGAL_ALT(ALT_E | ALT_O); */
 			ymd |= SET_YEAR;
-			if ((alt_format & ALT_E) && *era_info)
+			如果 ((alt_format & ALT_E) && *era_info)
 			  {
 			    /* With E modifier, the offset to the start date
 			       of the era specified with %EC.  We potentially
@@ -687,227 +687,227 @@ literal:
 			       right before this function returns. */
 			    bp = conv_num(bp, &era_offset, 0, UINT_MAX, NULL);
 			    got_eoff = 1;
-			    continue;
+			    继续;
 			  }
 			bp = conv_num(bp, &i, 0, 99, ALT_DIGITS);
 
-			if (split_year) /* preserve century */
+			如果 (split_year) /* preserve century */
 				i += (tm->tm_year / 100) * 100;
-			else {
+			否则 {
 				split_year = 1;
-				if (i <= 68)
+				如果 (i <= 68)
 					i = i + 2000 - TM_YEAR_BASE;
-				else
+				否则
 					i = i + 1900 - TM_YEAR_BASE;
 			}
 			tm->tm_year = i;
 			era = NULL;
 			got_eoff = 0;
-			continue;
+			继续;
 
-		case 'Z':
+		情况 'Z':
 			tzset();
-			if (strncmp((const char *)bp, gmt, 3) == 0) {
+			如果 (strncmp((常量 字符 *)bp, gmt, 3) == 0) {
 				tm->tm_isdst = 0;
 #ifdef TM_GMTOFF
-				if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+				如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
 				  tm->TM_GMTOFF = 0;
 #endif
 #ifdef TM_ZONE
-				if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+				如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
 				  tm->TM_ZONE = gmt;
 #endif
 				bp += 3;
-			} else {
-				const unsigned char *ep;
+			} 否则 {
+				常量 无符号 字符 *ep;
 
-				ep = find_string(bp, &i,
-						 (const char * const *)tzname,
+				ep = 查找字符串(bp, &i,
+						 (常量 字符 * 常量 *)tzname,
 						  NULL, 2, locale);
-				if (ep != NULL) {
+				如果 (ep != NULL) {
 					tm->tm_isdst = i;
 #ifdef TM_GMTOFF
-					if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+					如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
 					  tm->TM_GMTOFF = -(timezone);
 #endif
 #ifdef TM_ZONE
-					if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+					如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
 					  tm->TM_ZONE = tzname[i];
 #endif
 				}
 				bp = ep;
 			}
-			continue;
+			继续;
 
 		/*
 		 * Miscellaneous conversions.
 		 */
-		case 'n':	/* Any kind of white-space. */
-		case 't':
-			while (isspace_l(*bp, locale))
+		情况 'n':	/* Any kind of white-space. */
+		情况 't':
+			当 (isspace_l(*bp, locale))
 				bp++;
 			LEGAL_ALT(0);
-			continue;
+			继续;
 
 
-		default:	/* Unknown/unsupported conversion. */
-			return NULL;
+		默认:	/* Unknown/unsupported conversion. */
+			返回 NULL;
 		}
 
 	}
 
-	if (got_I && got_pm)
+	如果 (got_I && got_pm)
 	  tm->tm_hour += 12;
 
-	if (bp && (era || got_eoff))
+	如果 (bp && (era || got_eoff))
 	  {
 	    /* Default to current era. */
-	    if (!era)
+	    如果 (!era)
 	      era = *era_info;
 	    /* Default to first year of era if offset is missing */
-	    if (!got_eoff)
+	    如果 (!got_eoff)
 	      era_offset = era->offset;
 	    tm->tm_year = (era->start.tm_year != INT_MIN
 			   ? era->start.tm_year : era->end.tm_year)
 			   + (era_offset - era->offset) * era->dir;
 	    /* Check if year falls into the era.  If not, it's an
 	       invalid combination of era and offset. */
-	    if (era->start.tm_year > tm->tm_year
+	    如果 (era->start.tm_year > tm->tm_year
 		|| era->end.tm_year < tm->tm_year)
-	      return NULL;
+	      返回 NULL;
 	    tm->tm_year -= TM_YEAR_BASE;
 	  }
 
-	if ((ymd & SET_YMD) == SET_YMD)
+	如果 ((ymd & SET_YMD) == SET_YMD)
 	  {
 	    /* all of tm_year, tm_mon and tm_mday, but... */
-	    if (!(ymd & SET_YDAY))
+	    如果 (!(ymd & SET_YDAY))
 	      {
 		/* ...not tm_yday, so fill it in */
 		tm->tm_yday = _DAYS_BEFORE_MONTH[tm->tm_mon] + tm->tm_mday;
-		if (!is_leap_year (tm->tm_year + TM_YEAR_BASE)
+		如果 (!是否闰年 (tm->tm_year + TM_YEAR_BASE)
 		    || tm->tm_mon < 2)
 		  tm->tm_yday--;
 		ymd |= SET_YDAY;
 	      }
 	  }
-	else if ((ymd & (SET_YEAR | SET_YDAY)) == (SET_YEAR | SET_YDAY))
+	否则 如果 ((ymd & (SET_YEAR | SET_YDAY)) == (SET_YEAR | SET_YDAY))
 	  {
 	    /* both of tm_year and tm_yday, but... */
-	    if (!(ymd & SET_MON))
+	    如果 (!(ymd & SET_MON))
 	      {
 		/* ...not tm_mon, so fill it in, and/or... */
-		if (tm->tm_yday < _DAYS_BEFORE_MONTH[1])
+		如果 (tm->tm_yday < _DAYS_BEFORE_MONTH[1])
 		  tm->tm_mon = 0;
-		else
+		否则
 		  {
-		    int leap = is_leap_year (tm->tm_year + TM_YEAR_BASE);
-		    for (i = 2; i < 12; ++i)
-		      if (tm->tm_yday < _DAYS_BEFORE_MONTH[i] + leap)
-			break;
+		    整数 leap = 是否闰年 (tm->tm_year + TM_YEAR_BASE);
+		    循环 (i = 2; i < 12; ++i)
+		      如果 (tm->tm_yday < _DAYS_BEFORE_MONTH[i] + leap)
+			中断;
 		    tm->tm_mon = i - 1;
 		  }
 	      }
-	    if (!(ymd & SET_MDAY))
+	    如果 (!(ymd & SET_MDAY))
 	      {
 		/* ...not tm_mday, so fill it in */
 		tm->tm_mday = tm->tm_yday - _DAYS_BEFORE_MONTH[tm->tm_mon];
-		if (!is_leap_year (tm->tm_year + TM_YEAR_BASE)
+		如果 (!是否闰年 (tm->tm_year + TM_YEAR_BASE)
 		    || tm->tm_mon < 2)
 		  tm->tm_mday++;
 	      }
 	  }
 
-	if ((ymd & (SET_YEAR | SET_YDAY | SET_WDAY)) == (SET_YEAR | SET_YDAY))
+	如果 ((ymd & (SET_YEAR | SET_YDAY | SET_WDAY)) == (SET_YEAR | SET_YDAY))
 	  {
 	    /* fill in tm_wday */
-	    int fday = first_day (tm->tm_year + TM_YEAR_BASE);
+	    整数 fday = 首日 (tm->tm_year + TM_YEAR_BASE);
 	    tm->tm_wday = (fday + tm->tm_yday) % 7;
 	  }
-	return (char *) bp;
+	返回 (字符 *) bp;
 }
 
-char *
-strptime_l (const char *__restrict buf, const char *__restrict fmt,
-	    struct tm *__restrict tm, locale_t locale)
+字符 *
+strptime_l (常量 字符 *__restrict buf, 常量 字符 *__restrict fmt,
+	    结构体 tm *__restrict tm, locale_t locale)
 {
   era_info_t *era_info = NULL;
   alt_digits_t *alt_digits = NULL;
-  char *ret = __strptime (buf, fmt, tm, &era_info, &alt_digits, locale);
-  if (era_info)
-    free_era_info (era_info);
-  if (alt_digits)
-    free_alt_digits (alt_digits);
-  return ret;
+  字符 *ret = 解析时间 (buf, fmt, tm, &era_info, &alt_digits, locale);
+  如果 (era_info)
+    释放纪元信息 (era_info);
+  如果 (alt_digits)
+    释放替代数字 (alt_digits);
+  返回 ret;
 }
 
-char *
-strptime (const char *__restrict buf, const char *__restrict fmt,
-	  struct tm *__restrict tm)
+字符 *
+strptime (常量 字符 *__restrict buf, 常量 字符 *__restrict fmt,
+	  结构体 tm *__restrict tm)
 {
   era_info_t *era_info = NULL;
   alt_digits_t *alt_digits = NULL;
-  char *ret = __strptime (buf, fmt, tm, &era_info, &alt_digits,
+  字符 *ret = 解析时间 (buf, fmt, tm, &era_info, &alt_digits,
 			  __get_current_locale ());
-  if (era_info)
-    free_era_info (era_info);
-  if (alt_digits)
-    free_alt_digits (alt_digits);
-  return ret;
+  如果 (era_info)
+    释放纪元信息 (era_info);
+  如果 (alt_digits)
+    释放替代数字 (alt_digits);
+  返回 ret;
 }
 
-static const unsigned char *
-__conv_num(const unsigned char *buf, int *dest, uint llim, uint ulim,
+静态 常量 无符号 字符 *
+转换数字(常量 无符号 字符 *buf, 整数 *dest, uint llim, uint ulim,
 	 alt_digits_t *alt_digits)
 {
 	uint result = 0;
-	unsigned char ch;
+	无符号 字符 ch;
 
-	if (alt_digits)
-	  buf = find_alt_digits (buf, alt_digits, &result);
-	else
+	如果 (alt_digits)
+	  buf = 查找替代数字 (buf, alt_digits, &result);
+	否则
 	  {
 	    /* The limit also determines the number of valid digits. */
 	    uint rulim = ulim;
 
 	    ch = *buf;
-	    if (ch < '0' || ch > '9')
-		    return NULL;
+	    如果 (ch < '0' || ch > '9')
+		    返回 NULL;
 
-	    do {
+	    做 {
 		    result *= 10;
 		    result += ch - '0';
 		    rulim /= 10;
 		    ch = *++buf;
-	    } while ((result * 10 <= ulim) && rulim && ch >= '0' && ch <= '9');
+	    } 当 ((result * 10 <= ulim) && rulim && ch >= '0' && ch <= '9');
 	  }
 
-	if (result < llim || result > ulim)
-		return NULL;
+	如果 (result < llim || result > ulim)
+		返回 NULL;
 
 	*dest = result;
-	return buf;
+	返回 buf;
 }
 
-static const unsigned char *
-find_string(const unsigned char *bp, int *tgt, const char * const *n1,
-	    const char * const *n2, int c, locale_t locale)
+静态 常量 无符号 字符 *
+查找字符串(常量 无符号 字符 *bp, 整数 *tgt, 常量 字符 * 常量 *n1,
+	    常量 字符 * 常量 *n2, 整数 c, locale_t locale)
 {
-	int i;
-	unsigned int len;
+	整数 i;
+	无符号 整数 len;
 
 	/* check full name - then abbreviated ones */
-	for (; n1 != NULL; n1 = n2, n2 = NULL) {
-		for (i = 0; i < c; i++, n1++) {
+	循环 (; n1 != NULL; n1 = n2, n2 = NULL) {
+		循环 (i = 0; i < c; i++, n1++) {
 			len = strlen(*n1);
-			if (strncasecmp_l(*n1, (const char *)bp, len,
+			如果 (strncasecmp_l(*n1, (常量 字符 *)bp, len,
 					  locale) == 0) {
 				*tgt = i;
-				return bp + len;
+				返回 bp + len;
 			}
 		}
 	}
 
 	/* Nothing matched */
-	return NULL;
+	返回 NULL;
 }
