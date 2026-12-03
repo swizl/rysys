@@ -52,7 +52,7 @@
 静态 PDH_HCOUNTER counter2;
 静态 HANDLE mutex;
 
-静态 布尔类型 load_init (空)
+静态 布尔类型 负载初始化 (空)
 {
   静态 NO_COPY 布尔类型 tried = 假;
   静态 NO_COPY 布尔类型 initialized = 假;
@@ -116,7 +116,7 @@
 }
 
 /* estimate the current load */
-静态 布尔类型 get_load (双精度 *load)
+静态 布尔类型 取负载 (双精度 *load)
 {
   *load = 0.0;
 
@@ -166,7 +166,7 @@
 {
   双精度 active_tasks;
 
-  如果 (!get_load (&active_tasks))
+  如果 (!取负载 (&active_tasks))
     返回;
 
   /* Don't recalculate the load average if less than 5 seconds has elapsed since
@@ -194,7 +194,7 @@
 
 整数 loadavginfo::fetch (双精度 _loadavg[], 整数 nelem)
 {
-  如果 (!load_init ())
+  如果 (!负载初始化 ())
     返回 0;
 
   WaitForSingleObject(mutex, INFINITE);

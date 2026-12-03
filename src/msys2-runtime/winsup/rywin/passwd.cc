@@ -190,7 +190,7 @@ internal_getpwuid (uid_t uid, cyg_ldap *pldap)
 } app_pw;
 
 静态 结构体 passwd *
-getpw_cp (结构体 passwd *temppw)
+复制口令项 (结构体 passwd *temppw)
 {
   如果 (!temppw)
     返回 NULL;
@@ -222,7 +222,7 @@ getpwuid (uid_t uid)
 {
   结构体 passwd *temppw = internal_getpwuid (uid);
   pthread_testcancel ();
-  返回 getpw_cp (temppw);
+  返回 复制口令项 (temppw);
 }
 
 外部 "C" 整数
@@ -263,7 +263,7 @@ getpwnam (常量 字符 *name)
 {
   结构体 passwd *temppw = internal_getpwnam (name);
   pthread_testcancel ();
-  返回 getpw_cp (temppw);
+  返回 复制口令项 (temppw);
 }
 
 
@@ -744,7 +744,7 @@ setpassent (整数)
 }
 
 静态 空
-_getpass_close_fd (空 *arg)
+关闭口令文件描述符 (空 *arg)
 {
   如果 (arg)
     fclose ((FILE *) arg);
@@ -761,7 +761,7 @@ getpass (常量 字符 * prompt)
      only as fallback. */
   FILE *in = stdin, *err = stderr;
   FILE *tty = fopen ("/dev/tty", "w+b");
-  pthread_cleanup_push  (_getpass_close_fd, tty);
+  pthread_cleanup_push  (关闭口令文件描述符, tty);
   如果 (tty)
     {
       /* Set close-on-exec for obvious reasons. */

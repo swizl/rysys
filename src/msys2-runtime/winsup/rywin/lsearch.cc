@@ -8,25 +8,25 @@
 #include <stdint.h>	/* for uint8_t */
 #include <string.h>	/* for memcpy () prototype */
 
-静态 空 *lwork (常量 空 *, 常量 空 *, size_t *, size_t,
+静态 空 *线性查找工作 (常量 空 *, 常量 空 *, size_t *, size_t,
 		    整数 (*) (常量 空 *, 常量 空 *), 整数);
 
 外部 "C" 空 *
 lsearch (常量 空 *key, 空 *base, size_t *nelp, size_t width,
 	       整数 (*compar) (常量 空 *, 常量 空 *))
 {
-  返回 lwork (key, base, nelp, width, compar, 1);
+  返回 线性查找工作 (key, base, nelp, width, compar, 1);
 }
 
 外部 "C" 空 *
 lfind (常量 空 *key, 常量 空 *base, size_t *nelp, size_t width,
 	     整数 (*compar) (常量 空 *, 常量 空 *))
 {
-  返回 lwork (key, base, nelp, width, compar, 0);
+  返回 线性查找工作 (key, base, nelp, width, compar, 0);
 }
 
 静态 空 *
-lwork (常量 空 *key, 常量 空 *base, size_t *nelp, size_t width,
+线性查找工作 (常量 空 *key, 常量 空 *base, size_t *nelp, size_t width,
        整数 (*compar) (常量 空 *, 常量 空 *), 整数 addelem)
 {
   uint8_t *ep, *endp;

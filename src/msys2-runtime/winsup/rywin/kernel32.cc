@@ -416,7 +416,7 @@ OpenFileMappingA (DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
 
 /* Construct a unicode version of the Cygwin command line from __argv) */
 静态 UNICODE_STRING *
-ucmd ()
+取命令行 ()
 {
   静态 UNICODE_STRING wcmd;
   tmp_pathbuf tp;
@@ -442,7 +442,7 @@ ucmd ()
 外部 "C" LPWSTR
 cygwin_GetCommandLineW (空)
 {
-  返回 ucmd ()->Buffer;
+  返回 取命令行 ()->Buffer;
 }
 
 /* Cygwin replacement for GetCommandLineA.  Returns a concatenated string
@@ -453,6 +453,6 @@ cygwin_GetCommandLineA (空)
 {
   静态 ANSI_STRING cmd;
   如果 (!cmd.Buffer)
-    RtlUnicodeStringToAnsiString (&cmd, ucmd (), TRUE);
+    RtlUnicodeStringToAnsiString (&cmd, 取命令行 (), TRUE);
   返回 cmd.Buffer;
 }

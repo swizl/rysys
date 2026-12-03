@@ -31,7 +31,7 @@ details. */
 /* FIXME: Once things stabilize, bump up to a few minutes.  */
 #define FORK_WAIT_TIMEOUT (300 * 1000)     /* 300 seconds */
 
-静态 整数 dofork (空 **proc, 布尔类型 *with_forkables);
+静态 整数 执行派生 (空 **proc, 布尔类型 *with_forkables);
 类 frok
 {
   frok (布尔类型 *forkables)
@@ -47,11 +47,11 @@ details. */
   整数 parent (易变 字符 *here);
   整数 child (易变 字符 *here);
   布尔类型 error (常量 字符 *fmt, ...);
-  友元 整数 dofork (空 **proc, 布尔类型 *with_forkables);
+  友元 整数 执行派生 (空 **proc, 布尔类型 *with_forkables);
 };
 
 静态 空
-resume_child (HANDLE forker_finished)
+恢复子进程 (HANDLE forker_finished)
 {
   SetEvent (forker_finished);
   debug_printf ("signalled child");
@@ -60,7 +60,7 @@ resume_child (HANDLE forker_finished)
 
 /* Notify parent that it is time for the next step. */
 静态 空
-sync_with_parent (常量 字符 *s, 布尔类型 hang_self)
+与父同步 (常量 字符 *s, 布尔类型 hang_self)
 {
   debug_printf ("signalling parent: %s", s);
   fork_info->ready (假);
@@ -136,7 +136,7 @@ frok::child (易变 字符 *here)
 {
   HANDLE& hParent = ch.parent;
 
-  sync_with_parent ("after longjmp", 真);
+  与父同步 ("after longjmp", 真);
   debug_printf ("child is running.  pid %d, ppid %d, stack here %p",
 		myself->pid, myself->ppid, __builtin_frame_address (0));
   sigproc_printf ("hParent %p, load_dlls %d", hParent, load_dlls);
@@ -183,7 +183,7 @@ frok::child (易变 字符 *here)
   /* Signal that we have successfully initialized, so the parent can
      - transfer data/bss for dynamically loaded dlls (if any), or
      - terminate the current fork call even if the child is initialized. */
-  sync_with_parent ("performed fork fixups and dynamic dll loading", 真);
+  与父同步 ("performed fork fixups and dynamic dll loading", 真);
 
   ForceCloseHandle1 (fork_info->forker_finished, forker_finished);
 
@@ -511,7 +511,7 @@ frok::parent (易变 字符 *stack_here)
 
   /* Start the child up, and then wait for it to
      perform fork fixups and dynamic dll loading (if any). */
-  resume_child (forker_finished);
+  恢复子进程 (forker_finished);
   如果 (!ch.sync (child->pid, hchild, FORK_WAIT_TIMEOUT))
     {
       this_errno = EAGAIN;
@@ -555,7 +555,7 @@ frok::parent (易变 字符 *stack_here)
     }
 
   /* Finally start the child up. */
-  resume_child (forker_finished);
+  恢复子进程 (forker_finished);
 
   ForceCloseHandle (forker_finished);
   forker_finished = NULL;
@@ -592,13 +592,13 @@ cleanup:
 fork ()
 {
   布尔类型 with_forkables = 假; /* do not force hardlinks on first try */
-  整数 res = dofork (NULL, &with_forkables);
+  整数 res = 执行派生 (NULL, &with_forkables);
   如果 (res >= 0)
     返回 res;
   如果 (with_forkables)
     返回 res; /* no need for second try when already enabled */
   with_forkables = 真; /* enable hardlinks for second try */
-  返回 dofork (NULL, &with_forkables);
+  返回 执行派生 (NULL, &with_forkables);
 }
 
 
@@ -611,17 +611,17 @@ fork ()
 __posix_spawn_fork (空 **proc)
 {
   布尔类型 with_forkables = 假; /* do not force hardlinks on first try */
-  整数 res = dofork (proc, &with_forkables);
+  整数 res = 执行派生 (proc, &with_forkables);
   如果 (res >= 0)
     返回 res;
   如果 (with_forkables)
     返回 res; /* no need for second try when already enabled */
   with_forkables = 真; /* enable hardlinks for second try */
-  返回 dofork (proc, &with_forkables);
+  返回 执行派生 (proc, &with_forkables);
 }
 
 静态 整数
-dofork (空 **proc, 布尔类型 *with_forkables)
+执行派生 (空 **proc, 布尔类型 *with_forkables)
 {
   frok grouped (with_forkables);
 

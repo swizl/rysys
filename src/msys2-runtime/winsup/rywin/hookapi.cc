@@ -29,7 +29,7 @@ details. */
 
 /* Given an HMODULE, returns a pointer to the PE header. */
 静态 PIMAGE_NT_HEADERS
-PEHeaderFromHModule (HMODULE hModule)
+取模块PE头 (HMODULE hModule)
 {
   如果 (PIMAGE_DOS_HEADER (hModule) ->e_magic != IMAGE_DOS_SIGNATURE)
     返回 NULL;
@@ -53,7 +53,7 @@ PEHeaderFromHModule (HMODULE hModule)
 }
 
 静态 长整型
-rvadelta (PIMAGE_NT_HEADERS pnt, DWORD import_rva, DWORD &max_size)
+相对虚拟地址差 (PIMAGE_NT_HEADERS pnt, DWORD import_rva, DWORD &max_size)
 {
   PIMAGE_SECTION_HEADER section = (PIMAGE_SECTION_HEADER) (pnt + 1);
   循环 (整数 i = 0; i < pnt->FileHeader.NumberOfSections; i++)
@@ -70,7 +70,7 @@ rvadelta (PIMAGE_NT_HEADERS pnt, DWORD import_rva, DWORD &max_size)
 /* This function is only used for the current architecture.
    Just the size of the IMAGE_THUNK_DATA Function member differs. */
 静态 空 *
-putmem (PIMAGE_THUNK_DATA pi, 常量 空 *hookfn)
+写入内存 (PIMAGE_THUNK_DATA pi, 常量 空 *hookfn)
 {
 #define THUNK_FUNC_TYPE ULONGLONG
 
@@ -89,7 +89,7 @@ putmem (PIMAGE_THUNK_DATA pi, 常量 空 *hookfn)
    This function is only used for the current architecture. */
 
 静态 布尔类型
-RedirectIAT (function_hook& fh, PIMAGE_IMPORT_DESCRIPTOR pImportDesc,
+重定向导入表 (function_hook& fh, PIMAGE_IMPORT_DESCRIPTOR pImportDesc,
 	     HMODULE hm)
 {
   // If no import names table, we can't redirect this, so bail
@@ -113,7 +113,7 @@ RedirectIAT (function_hook& fh, PIMAGE_IMPORT_DESCRIPTOR pImportDesc,
 
       如果 (strcmp (fh.name, (字符 *) pimp->Name) == 0)
 	{
-	  fh.origfn = putmem (pi, fh.hookfn);
+	  fh.origfn = 写入内存 (pi, fh.hookfn);
 	  如果 (!fh.origfn)
 	    返回 假;
 	  hook_chain *hc;
@@ -132,7 +132,7 @@ RedirectIAT (function_hook& fh, PIMAGE_IMPORT_DESCRIPTOR pImportDesc,
 
 /* This function is only used for the current architecture. */
 静态 空
-get_export (function_hook& fh)
+取导出 (function_hook& fh)
 {
   PIMAGE_DOS_HEADER pdh = (PIMAGE_DOS_HEADER) cygwin_hmodule;
   如果 (pdh->e_magic != IMAGE_DOS_SIGNATURE)
@@ -157,7 +157,7 @@ get_export (function_hook& fh)
 }
 
 静态 常量 字符 *
-makename (常量 字符 *name, 字符 *&buf, 整数& i, 整数 inc)
+构造名 (常量 字符 *name, 字符 *&buf, 整数& i, 整数 inc)
 {
   i += inc;
   静态 常量 字符 *testers[] = {"NOTUSED", "64", "32"};
@@ -172,7 +172,7 @@ makename (常量 字符 *name, 字符 *&buf, 整数& i, 整数 inc)
 }
 
 静态 HMODULE
-remap (PIMAGE_IMPORT_DESCRIPTOR &pdfirst, 长整型 &delta, HANDLE hc,
+重映射 (PIMAGE_IMPORT_DESCRIPTOR &pdfirst, 长整型 &delta, HANDLE hc,
        DWORD importRVA, DWORD importRVASize, DWORD importRVAMaxSize)
 {
   /* If h is not NULL, the calling function only mapped at most the first
@@ -275,7 +275,7 @@ find_first_notloaded_dll (path_conv& pc)
   如果 (!hm)
     跳转 out;
 
-  pExeNTHdr = PEHeaderFromHModule (hm);
+  pExeNTHdr = 取模块PE头 (hm);
   如果 (!pExeNTHdr)
     跳转 out;
 
@@ -286,7 +286,7 @@ find_first_notloaded_dll (path_conv& pc)
   如果 (!importRVA)
     跳转 out;
 
-  delta = rvadelta (pExeNTHdr, importRVA, importRVAMaxSize);
+  delta = 相对虚拟地址差 (pExeNTHdr, importRVA, importRVAMaxSize);
   如果 (delta < 0)
     跳转 out;
   importRVA -= delta;
@@ -296,7 +296,7 @@ find_first_notloaded_dll (path_conv& pc)
 
   如果 (importRVA + importRVAMaxSize > wincap.allocation_granularity ())
     {
-      map = remap (pdfirst, delta, hc, importRVA, importRVASize,
+      map = 重映射 (pdfirst, delta, hc, importRVA, importRVASize,
 		   importRVAMaxSize);
       如果 (!map)
 	跳转 out;
@@ -333,7 +333,7 @@ out:
 hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE h)
 {
   HMODULE hm = fn ? GetModuleHandle (NULL) : (HMODULE) name;
-  PIMAGE_NT_HEADERS pExeNTHdr = PEHeaderFromHModule (hm);
+  PIMAGE_NT_HEADERS pExeNTHdr = 取模块PE头 (hm);
 
   /* Shortcut.  We don't have to do anything further from here, if the
      executable's architecture doesn't match. */
@@ -350,7 +350,7 @@ hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE
     返回 NULL;
 
   DWORD importRVAMaxSize = 0;
-  长整型 delta = fn ? 0 : rvadelta (pExeNTHdr, importRVA, importRVAMaxSize);
+  长整型 delta = fn ? 0 : 相对虚拟地址差 (pExeNTHdr, importRVA, importRVAMaxSize);
   如果 (delta < 0)
     返回 NULL;
   importRVA -= delta;
@@ -360,7 +360,7 @@ hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE
   字符 *map = NULL;
   如果 (h && importRVA + importRVAMaxSize > wincap.allocation_granularity ())
     {
-      map = (字符 *) remap (pdfirst, delta, h, importRVA, importRVASize,
+      map = (字符 *) 重映射 (pdfirst, delta, h, importRVA, importRVASize,
 			    importRVAMaxSize);
       如果 (!map)
 	返回 NULL;
@@ -393,8 +393,8 @@ hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE
 	  返回 (空 *) "found it";
 	}
       i = -1;
-      当 (!fh.origfn && (fh.name = makename (name, buf, i, 1)))
-	RedirectIAT (fh, pd, hm);
+      当 (!fh.origfn && (fh.name = 构造名 (name, buf, i, 1)))
+	重定向导入表 (fh, pd, hm);
       如果 (fh.origfn)
 	中断;
     }
@@ -404,8 +404,8 @@ hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE
   如果 (!fn)
     返回 NULL;
 
-  当 (!fh.origfn && (fh.name = makename (name, buf, i, -1)))
-    get_export (fh);
+  当 (!fh.origfn && (fh.name = 构造名 (name, buf, i, -1)))
+    取导出 (fh);
 
   返回 fh.origfn;
 }
@@ -437,7 +437,7 @@ hook_or_detect_cygwin (常量 字符 *name, 常量 空 *fn, WORD& subsys, HANDLE
 	    rva (PIMAGE_IMPORT_BY_NAME, hm, pn->u1.AddressOfData);
 	  如果 (strcmp (name, (字符 *) pimp->Name) != 0)
 	    继续;
-	  空 *origfn = putmem (pi, fn);
+	  空 *origfn = 写入内存 (pi, fn);
 	  返回 origfn;
 	}
     }
@@ -471,5 +471,5 @@ ld_preload ()
 fixup_hooks_after_fork ()
 {
   循环 (hook_chain *hc = &cygheap->hooks; (hc = hc->next); )
-    putmem ((PIMAGE_THUNK_DATA) hc->loc, hc->func);
+    写入内存 ((PIMAGE_THUNK_DATA) hc->loc, hc->func);
 }

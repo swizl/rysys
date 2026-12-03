@@ -21,7 +21,7 @@ details. */
 
  It is the callers responsibility to close the file.  */
 静态 FILE *
-open_system_file (常量 字符 *relative_path)
+打开系统文件 (常量 字符 *relative_path)
 {
   /* system dir path is never longer. */
   字符 win32_name[MAX_PATH];
@@ -36,24 +36,24 @@ open_system_file (常量 字符 *relative_path)
 }
 
 内联 静态 FILE *
-open_protocol_file ()
+打开协议文件 ()
 {
-  返回 open_system_file ("protocol");
+  返回 打开系统文件 ("protocol");
 }
 
 /* Wrapper for open_system_file(), fixing the constant name
 "services".  Returns the open file. */
 内联 静态 FILE *
-open_services_file ()
+打开服务文件 ()
 {
-  返回 open_system_file ("services");
+  返回 打开系统文件 ("services");
 }
 
 /* Read an entire line up till the next \n character.  Memory for the
 line is dynamically allocated, and the caller must call free() to
 deallocate it.  When the end of file is reached, NULL is returned.  */
 静态 字符 *
-get_entire_line (FILE *fd)
+取完整行 (FILE *fd)
 {
   静态 常量 整数 BUFF_SIZE = 1024;
   结构体 line_fragment
@@ -118,7 +118,7 @@ delimit tokens.  */
 /* Parse a list aliases from a network database file.  Returns a
 char** structure terminated by a NULL. */
 静态 空
-parse_alias_list (字符 ***aliases, 字符 **lasts)
+解析别名列表 (字符 ***aliases, 字符 **lasts)
 {
   结构体 alias_t
   {
@@ -171,10 +171,10 @@ to indicate that a line was successfully read and parsed.  False is
 used to indicate that no more lines can be read and parsed.  This
 should also interpreted as end of file. */
 静态 布尔类型
-parse_services_line (FILE *svc_file, 结构体 servent *sep)
+解析服务行 (FILE *svc_file, 结构体 servent *sep)
 {
   字符 *line;
-  当 ((line = get_entire_line (svc_file)))
+  当 ((line = 取完整行 (svc_file)))
     {
       字符 *name, *port, *protocol, *lasts;
 
@@ -195,7 +195,7 @@ parse_services_line (FILE *svc_file, 结构体 servent *sep)
       paranoid_printf ("sep->s_proto strdup %p", sep->s_proto);
       /* parse_alias_list relies on side effects.  Read the comments
 	 for that function.*/
-      parse_alias_list (& sep->s_aliases, &lasts);
+      解析别名列表 (& sep->s_aliases, &lasts);
       free (line);
       返回 真;
     }
@@ -209,7 +209,7 @@ parse_services_line (FILE *svc_file, 结构体 servent *sep)
 /* Steps through a struct servent, and frees all of the internal
 structures.*/
 静态 空
-free_servent (结构体 servent *sep)
+释放服务项 (结构体 servent *sep)
 {
   free (sep->s_name);
   free (sep->s_proto);
@@ -232,8 +232,8 @@ cygwin_setservent (整数 stay_open)
   如果 (svc_file)
     fclose (svc_file);
   如果 (stay_open)
-    svc_file = open_services_file ();
-  free_servent (&current_servent);
+    svc_file = 打开服务文件 ();
+  释放服务项 (&current_servent);
   svc_read_pos = 0;
   syscall_printf ("setservent (%d)", stay_open);
 }
@@ -246,7 +246,7 @@ cygwin_getservent (空)
     fd = svc_file;
   否则
     {
-      fd = open_services_file ();
+      fd = 打开服务文件 ();
       如果 (!fd)
 	{
 	  syscall_printf ("%p = getservent()", NULL);
@@ -254,8 +254,8 @@ cygwin_getservent (空)
 	}
       fseek (fd, svc_read_pos, SEEK_SET);
     }
-  free_servent (&current_servent);
-  布尔类型 found = parse_services_line (fd, &current_servent);
+  释放服务项 (&current_servent);
+  布尔类型 found = 解析服务行 (fd, &current_servent);
   如果 (!svc_file)
     {
       svc_read_pos = ftell (fd);
@@ -278,7 +278,7 @@ cygwin_endservent (空)
       fclose (svc_file);
       svc_file = NULL;
     }
-  free_servent (&current_servent);
+  释放服务项 (&current_servent);
   svc_read_pos = 0;
   syscall_printf ("endservent ()");
 }
@@ -292,10 +292,10 @@ to indicate that a line was successfully read and parsed.  False is
 used to indicate that no more lines can be read and parsed.  This
 should also interpreted as end of file. */
 静态 布尔类型
-parse_protocol_line (FILE *proto_file, 结构体 protoent *pep)
+解析协议行 (FILE *proto_file, 结构体 protoent *pep)
 {
   字符 *line;
-  当 ((line = get_entire_line (proto_file)))
+  当 ((line = 取完整行 (proto_file)))
     {
       字符 *name, *protocol, *lasts;
 
@@ -312,7 +312,7 @@ parse_protocol_line (FILE *proto_file, 结构体 protoent *pep)
       pep->p_proto = atoi (protocol);
       /* parse_alias_list relies on side effects.  Read the comments
 	 for that function.*/
-      parse_alias_list (& pep->p_aliases, &lasts);
+      解析别名列表 (& pep->p_aliases, &lasts);
       free (line);
       返回 真;
     }
@@ -326,7 +326,7 @@ parse_protocol_line (FILE *proto_file, 结构体 protoent *pep)
 /* Steps through a struct protoent, and frees all the internal
 structures.  */
 静态 空
-free_protoent (结构体 protoent *pep)
+释放协议项 (结构体 protoent *pep)
 {
   free (pep->p_name);
   字符 ** current = pep->p_aliases;
@@ -348,9 +348,9 @@ cygwin_setprotoent (整数 stay_open)
     fclose (proto_file);
 
   如果 (stay_open)
-    proto_file = open_protocol_file ();
+    proto_file = 打开协议文件 ();
 
-  free_protoent (&current_protoent);
+  释放协议项 (&current_protoent);
   proto_read_pos = 0;
   syscall_printf ("setprotoent (%d)", stay_open);
 }
@@ -364,7 +364,7 @@ cygwin_getprotoent (空)
     fd = proto_file;
   否则
     {
-      fd = open_protocol_file ();
+      fd = 打开协议文件 ();
       如果 (!fd)
 	{
 	  syscall_printf ("%p = getprotoent()", NULL);
@@ -372,9 +372,9 @@ cygwin_getprotoent (空)
 	}
       fseek (fd, proto_read_pos, SEEK_SET);
     }
-  free_protoent (&current_protoent);
+  释放协议项 (&current_protoent);
 
-  布尔类型 found = parse_protocol_line (fd, &current_protoent);
+  布尔类型 found = 解析协议行 (fd, &current_protoent);
   如果 (!proto_file)
     {
       proto_read_pos = ftell (fd);
@@ -400,7 +400,7 @@ cygwin_endprotoent (空)
       proto_file = NULL;
     }
 
-  free_protoent (&current_protoent);
+  释放协议项 (&current_protoent);
   proto_read_pos = 0;
   syscall_printf ("endprotoent ()");
 }

@@ -10,7 +10,7 @@ See the copyright at the bottom of this file. */
 #include <sys/stat.h>
 #include <unistd.h>
 
-静态 整数 _gettemp(字符 *, 整数 *, 整数, size_t, 整数);
+静态 整数 取临时名(字符 *, 整数 *, 整数, size_t, 整数);
 
 静态 常量 字符 padchar[] =
 "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -19,44 +19,44 @@ See the copyright at the bottom of this file. */
 mkstemp(字符 *path)
 {
   整数 fd;
-  返回 _gettemp(path, &fd, 0, 0, O_BINARY) ? fd : -1;
+  返回 取临时名(path, &fd, 0, 0, O_BINARY) ? fd : -1;
 }
 
 外部 "C" 字符 *
 mkdtemp(字符 *path)
 {
-  返回 _gettemp(path, NULL, 1, 0, 0) ? path : NULL;
+  返回 取临时名(path, NULL, 1, 0, 0) ? path : NULL;
 }
 
 外部 "C" 整数
 mkstemps(字符 *path, 整数 len)
 {
   整数 fd;
-  返回 _gettemp(path, &fd, 0, len, O_BINARY) ? fd : -1;
+  返回 取临时名(path, &fd, 0, len, O_BINARY) ? fd : -1;
 }
 
 外部 "C" 整数
 mkostemp(字符 *path, 整数 flags)
 {
   整数 fd;
-  返回 _gettemp(path, &fd, 0, 0, flags & ~O_ACCMODE) ? fd : -1;
+  返回 取临时名(path, &fd, 0, 0, flags & ~O_ACCMODE) ? fd : -1;
 }
 
 外部 "C" 整数
 mkostemps(字符 *path, 整数 len, 整数 flags)
 {
   整数 fd;
-  返回 _gettemp(path, &fd, 0, len, flags & ~O_ACCMODE) ? fd : -1;
+  返回 取临时名(path, &fd, 0, len, flags & ~O_ACCMODE) ? fd : -1;
 }
 
 外部 "C" 字符 *
 mktemp(字符 *path)
 {
-  返回 _gettemp(path, NULL, 0, 0, 0) ? path : (字符 *) NULL;
+  返回 取临时名(path, NULL, 0, 0, 0) ? path : (字符 *) NULL;
 }
 
 静态 整数
-_gettemp(字符 *path, 整数 *doopen, 整数 domkdir, size_t suffixlen, 整数 flags)
+取临时名(字符 *path, 整数 *doopen, 整数 domkdir, size_t suffixlen, 整数 flags)
 {
   字符 *start, *trv, *suffp;
   字符 *pad;

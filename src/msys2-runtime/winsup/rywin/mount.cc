@@ -72,7 +72,7 @@ details. */
 	})
 
 静态 内联 布尔类型
-is_native_path (常量 字符 *path)
+是否原生路径 (常量 字符 *path)
 {
   返回 isdirsep (path[0])
 	 && (isdirsep (path[1]) || path[1] == '?')
@@ -97,7 +97,7 @@ is_unc_share (常量 字符 *path)
    dev is appropriately filled with device information. */
 
 静态 布尔类型
-win32_device_name (常量 字符 *src_path, 字符 *win32_path, device& dev)
+窗口设备名 (常量 字符 *src_path, 字符 *win32_path, device& dev)
 {
   dev.parse (src_path);
   如果 (dev == FH_FS || dev == FH_DEV)
@@ -662,7 +662,7 @@ mount_info::conv_to_win32_path (常量 字符 *src_path, 字符 *dst, device& de
      appropriate drive in the mount table.  */
 
   /* See if this is a cygwin "device" */
-  如果 (win32_device_name (src_path, dst, dev))
+  如果 (窗口设备名 (src_path, dst, dev))
     {
       debug_printf ("win32_device_name (%s)", src_path);
       *flags = 0;
@@ -1132,7 +1132,7 @@ conv_fstab_spaces (字符 *field)
 };
 
 静态 整数
-compare_flags (常量 空 *a, 常量 空 *b)
+比较标志 (常量 空 *a, 常量 空 *b)
 {
   常量 opt *oa = (常量 opt *) a;
   常量 opt *ob = (常量 opt *) b;
@@ -1156,7 +1156,7 @@ fstab_read_flags (字符 **options, 无符号 &flags, 布尔类型 external)
       key.name = *options;
       opt *o = (opt *) bsearch (&key, oopts,
 				大小 oopts / 大小 (opt),
-				大小 (opt), compare_flags);
+				大小 (opt), 比较标志);
       如果 (!o)
 	{
 	  如果 (!external)
@@ -1386,7 +1386,7 @@ mount_info::get_cygdrive_info (字符 *user, 字符 *system, 字符 *user_flags,
 /* FIXME: should the user be able to choose whether to prefer user or
    system mounts??? */
 静态 整数
-sort_by_posix_name (常量 空 *a, 常量 空 *b)
+按POSIX名排序 (常量 空 *a, 常量 空 *b)
 {
   mount_item *ap = mounts_for_sort + (*((整数*) a));
   mount_item *bp = mounts_for_sort + (*((整数*) b));
@@ -1422,7 +1422,7 @@ sort_by_posix_name (常量 空 *a, 常量 空 *b)
 /* FIXME: should the user be able to choose whether to prefer user or
    system mounts??? */
 静态 整数
-sort_by_native_name (常量 空 *a, 常量 空 *b)
+按原生名排序 (常量 空 *a, 常量 空 *b)
 {
   mount_item *ap = mounts_for_sort + (*((整数*) a));
   mount_item *bp = mounts_for_sort + (*((整数*) b));
@@ -1458,7 +1458,7 @@ sort_by_native_name (常量 空 *a, 常量 空 *b)
 /* FIXME: should the user should be able to choose whether to
    prefer user or system mounts??? */
 静态 整数
-sort_by_longest_posix_name (常量 空 *a, 常量 空 *b)
+按最长POSIX名排序 (常量 空 *a, 常量 空 *b)
 {
   mount_item *ap = mounts_for_sort + (*((整数*) a));
   mount_item *bp = mounts_for_sort + (*((整数*) b));
@@ -1494,7 +1494,7 @@ sort_by_longest_posix_name (常量 空 *a, 常量 空 *b)
 /* FIXME: should the user should be able to choose whether to
    prefer user or system mounts??? */
 静态 整数
-sort_by_shortest_native_name (常量 空 *a, 常量 空 *b)
+按最短原生名排序 (常量 空 *a, 常量 空 *b)
 {
   mount_item *ap = mounts_for_sort + (*((整数*) a));
   mount_item *bp = mounts_for_sort + (*((整数*) b));
@@ -1526,7 +1526,7 @@ sort_by_shortest_native_name (常量 空 *a, 常量 空 *b)
 }
 
 静态 整数
-sort_posix_subdirs_before_parents (常量 空 *a, 常量 空 *b)
+POSIX子目录先于父目录排序 (常量 空 *a, 常量 空 *b)
 {
     mount_item *ap = mounts_for_sort + (*((整数*) a));
     mount_item *bp = mounts_for_sort + (*((整数*) b));
@@ -1561,11 +1561,11 @@ mount_info::sort ()
   /* Sort them into reverse length order, otherwise we won't
      be able to look for /foo in /.  */
   mounts_for_sort = mount;	/* ouch. */
-  qsort (posix_sorted, nmounts, 大小 (posix_sorted[0]), sort_by_posix_name);
-  qsort (native_sorted, nmounts, 大小 (native_sorted[0]), sort_by_native_name);
-  qsort (longest_posix_sorted, nmounts, 大小 (longest_posix_sorted[0]), sort_by_longest_posix_name);
-  qsort (shortest_native_sorted, nmounts, 大小 (shortest_native_sorted[0]), sort_by_shortest_native_name);
-  qsort (shortest_native_sorted, nmounts, 大小 (shortest_native_sorted[0]), sort_posix_subdirs_before_parents);
+  qsort (posix_sorted, nmounts, 大小 (posix_sorted[0]), 按POSIX名排序);
+  qsort (native_sorted, nmounts, 大小 (native_sorted[0]), 按原生名排序);
+  qsort (longest_posix_sorted, nmounts, 大小 (longest_posix_sorted[0]), 按最长POSIX名排序);
+  qsort (shortest_native_sorted, nmounts, 大小 (shortest_native_sorted[0]), 按最短原生名排序);
+  qsort (shortest_native_sorted, nmounts, 大小 (shortest_native_sorted[0]), POSIX子目录先于父目录排序);
   /* Disabling my new crap. */
   #if DISABLE_NEW_STUFF
   循环 (整数 i = 0; i < nmounts; i++)
@@ -1616,7 +1616,7 @@ mount_info::add_item (常量 字符 *native, 常量 字符 *posix,
      not a UNC or absolute path. */
 
   如果 (native == NULL || !isabspath (native) ||
-      !(is_native_path (native) || is_unc_share (native) || isdrive (native)))
+      !(是否原生路径 (native) || is_unc_share (native) || isdrive (native)))
     nativeerr = EINVAL;
   否则
     nativeerr = normalize_win32_path (native, nativetmp, nativetail);
@@ -1778,7 +1778,7 @@ fs_names_t fs_names[] = {
 };
 
 静态 mntent *
-fillout_mntent (常量 字符 *native_path, 常量 字符 *posix_path, 无符号 flags)
+填充挂载项 (常量 字符 *native_path, 常量 字符 *posix_path, 无符号 flags)
 {
   结构体 mntent& ret=_my_tls.locals.mntbuf;
   布尔类型 append_bs = 假;
@@ -1873,7 +1873,7 @@ fillout_mntent (常量 字符 *native_path, 常量 字符 *posix_path, 无符号
 结构体 mntent *
 mount_item::getmntent ()
 {
-  返回 fillout_mntent (native_path, posix_path, flags);
+  返回 填充挂载项 (native_path, posix_path, flags);
 }
 
 结构体 mntent *
@@ -1893,7 +1893,7 @@ mount_info::cygdrive_getmntent ()
       sys_wcstombs (win32_path, NT_MAX_PATH, wide_path);
       posix_path = tp.c_get ();
       cygdrive_posix_path (win32_path, posix_path, 0);
-      返回 fillout_mntent (win32_path, posix_path, cygdrive_flags);
+      返回 填充挂载项 (win32_path, posix_path, cygdrive_flags);
     }
   否则
     {
@@ -2132,7 +2132,7 @@ endmntent (FILE *)
 }
 
 静态 布尔类型
-resolve_dos_device (常量 宽字符 *dosname, 宽字符 *devpath)
+解析DOS设备 (常量 宽字符 *dosname, 宽字符 *devpath)
 {
   如果 (QueryDosDeviceW (dosname, devpath, NT_MAX_PATH))
     {
@@ -2187,7 +2187,7 @@ dos_drive_mappings::dos_drive_mappings (布尔类型 with_floppies)
       {
 	len = wcslen (mount);
 	mount[--len] = L'\0'; /* Drop trailing backslash */
-	如果 (resolve_dos_device (mount, devpath))
+	如果 (解析DOS设备 (mount, devpath))
 	  {
 	    如果 (!with_floppies && get_device_type (devpath) == DT_FLOPPY)
 	      继续;
@@ -2233,7 +2233,7 @@ dos_drive_mappings::dos_drive_mappings (布尔类型 with_floppies)
 	  继续;
 
 	*wcsrchr (vol, L'\\') = L'\0';
-	如果 (resolve_dos_device (vol + 4, devpath))
+	如果 (解析DOS设备 (vol + 4, devpath))
 	  {
 	    如果 (!with_floppies && get_device_type (devpath) == DT_FLOPPY)
 	      继续;

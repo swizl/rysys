@@ -20,7 +20,7 @@ details. */
 #define OLDFUNC_OFFSET -1
 
 静态 空
-threadfunc_fe (VOID *arg)
+线程函数前端 (VOID *arg)
 {
   _cygtls::call ((DWORD (*)  (空 *, 空 *)) TlsGetValue (_my_oldfunc), arg);
 }
@@ -28,7 +28,7 @@ threadfunc_fe (VOID *arg)
 /* If possible, redirect the thread entry point to a cygwin routine which
    adds tls stuff to the stack. */
 静态 空
-munge_threadfunc ()
+调整线程函数 ()
 {
   整数 i;
   字符 **ebp = (字符 **) __builtin_frame_address (0);
@@ -58,7 +58,7 @@ munge_threadfunc ()
 	  search_for = NULL;
 	  循环 (i = 0; threadfunc_ix[i]; i++)
 	    如果 (!threadfunc || ebp[threadfunc_ix[i]] == threadfunc)
-	       ebp[threadfunc_ix[i]] = (字符 *) threadfunc_fe;
+	       ebp[threadfunc_ix[i]] = (字符 *) 线程函数前端;
 	  TlsSetValue (_my_oldfunc, threadfunc);
 	}
     }
@@ -103,7 +103,7 @@ dll_entry (HANDLE h, DWORD reason, 空 *static_load)
       中断;
     情况 DLL_THREAD_ATTACH:
       如果 (dll_finished_loading)
-	munge_threadfunc ();
+	调整线程函数 ();
       中断;
     情况 DLL_THREAD_DETACH:
       如果 (dll_finished_loading

@@ -209,7 +209,7 @@ cyg_ldap::connect_non_ssl (PCWSTR domain)
 }
 
 静态 DWORD
-ldap_init_thr (LPVOID param)
+ldap初始化线程 (LPVOID param)
 {
   cyg_ldap_init *cl = (cyg_ldap_init *) param;
   cl->ret = cl->ssl ? cl->that->connect_ssl (cl->domain)
@@ -223,7 +223,7 @@ cyg_ldap::connect (PCWSTR domain)
   /* FIXME?  connect_ssl can take ages even when failing, so we're trying to
      do everything the non-SSL (but still encrypted) way. */
   cyg_ldap_init cl = { 这个, domain, 假, NO_ERROR };
-  cygthread *thr = 新建 cygthread (ldap_init_thr, &cl, "ldap_init");
+  cygthread *thr = 新建 cygthread (ldap初始化线程, &cl, "ldap_init");
   返回 wait (thr) ?: map_ldaperr_to_errno (cl.ret);
 }
 
@@ -252,7 +252,7 @@ cyg_ldap::search_s (PWCHAR base, ULONG scope, PWCHAR filter, PWCHAR *attrs)
 }
 
 静态 DWORD
-ldap_search_thr (LPVOID param)
+ldap搜索线程 (LPVOID param)
 {
   cyg_ldap_search *cl = (cyg_ldap_search *) param;
   cl->ret = cl->that->search_s (cl->base, cl->scope, cl->filter, cl->attrs);
@@ -263,7 +263,7 @@ ldap_search_thr (LPVOID param)
 cyg_ldap::search (PWCHAR base, ULONG scope, PWCHAR filter, PWCHAR *attrs)
 {
   cyg_ldap_search cl = { 这个, base, scope, filter, attrs, NO_ERROR };
-  cygthread *thr = 新建 cygthread (ldap_search_thr, &cl, "ldap_search");
+  cygthread *thr = 新建 cygthread (ldap搜索线程, &cl, "ldap_search");
   返回 wait (thr) ?: map_ldaperr_to_errno (cl.ret);
 }
 
@@ -294,7 +294,7 @@ cyg_ldap::next_page_s ()
 }
 
 静态 DWORD
-ldap_next_page_thr (LPVOID param)
+ldap下一页线程 (LPVOID param)
 {
   cyg_ldap_next_page *cl = (cyg_ldap_next_page *) param;
   cl->ret = cl->that->next_page_s ();
@@ -305,7 +305,7 @@ ldap_next_page_thr (LPVOID param)
 cyg_ldap::next_page ()
 {
   cyg_ldap_next_page cl = { 这个, NO_ERROR };
-  cygthread *thr = 新建 cygthread (ldap_next_page_thr, &cl, "ldap_next_page");
+  cygthread *thr = 新建 cygthread (ldap下一页线程, &cl, "ldap_next_page");
   返回 wait (thr) ?: map_ldaperr_to_errno (cl.ret);
 }
 

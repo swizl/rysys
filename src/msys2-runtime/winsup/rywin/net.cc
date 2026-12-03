@@ -254,7 +254,7 @@ __set_winsock_errno (常量 字符 *fn, 整数 ln)
 };
 
 静态 空
-set_host_errno ()
+设置主机错误码 ()
 {
   整数 i;
 
@@ -297,7 +297,7 @@ strlen_round (常量 字符 *s)
 静态 常量 字符 *entnames[] = {"host", "proto", "serv"};
 
 静态 unionent *
-realloc_ent (unionent *&dst, 整数 sz)
+重分配实体 (unionent *&dst, 整数 sz)
 {
   /* Allocate the storage needed.  Allocate a rounded size to attempt to force
      reuse of this buffer so that a poorly-written caller will not be using
@@ -310,9 +310,9 @@ realloc_ent (unionent *&dst, 整数 sz)
 }
 
 静态 内联 hostent *
-realloc_ent (整数 sz, hostent *)
+重分配实体 (整数 sz, hostent *)
 {
-  返回 (hostent *) realloc_ent (_my_tls.locals.hostent_buf, sz);
+  返回 (hostent *) 重分配实体 (_my_tls.locals.hostent_buf, sz);
 }
 
 /* Generic "dup a {host,proto,serv}ent structure" function.
@@ -341,7 +341,7 @@ realloc_ent (整数 sz, hostent *)
 #else
 静态 内联 空 *
 #endif
-dup_ent (unionent *&dst, unionent *src, unionent::struct_type type)
+复制实体 (unionent *&dst, unionent *src, unionent::struct_type type)
 {
   如果 (dst)
     debug_printf ("old %sent structure \"%s\" %p\n", entnames[type],
@@ -419,7 +419,7 @@ dup_ent (unionent *&dst, unionent *src, unionent::struct_type type)
     }
 
   /* Allocate the storage needed.  */
-  如果 (realloc_ent (dst, sz))
+  如果 (重分配实体 (dst, sz))
     {
       memset (dst, 0, sz);
       /* This field is common to all *ent structures but named differently
@@ -483,21 +483,21 @@ dup_ent (unionent *&dst, unionent *src, unionent::struct_type type)
 }
 
 静态 内联 hostent *
-dup_ent (hostent *src)
+复制实体 (hostent *src)
 {
-  返回 (hostent *) dup_ent (_my_tls.locals.hostent_buf, (unionent *) src, unionent::t_hostent);
+  返回 (hostent *) 复制实体 (_my_tls.locals.hostent_buf, (unionent *) src, unionent::t_hostent);
 }
 
 静态 内联 protoent *
-dup_ent (protoent *src)
+复制实体 (protoent *src)
 {
-  返回 (protoent *) dup_ent (_my_tls.locals.protoent_buf, (unionent *) src, unionent::t_protoent);
+  返回 (protoent *) 复制实体 (_my_tls.locals.protoent_buf, (unionent *) src, unionent::t_protoent);
 }
 
 静态 内联 servent *
-dup_ent (servent *src)
+复制实体 (servent *src)
 {
-  返回 (servent *) dup_ent (_my_tls.locals.servent_buf, (unionent *) src, unionent::t_servent);
+  返回 (servent *) 复制实体 (_my_tls.locals.servent_buf, (unionent *) src, unionent::t_servent);
 }
 
 /* exported as getprotobyname: POSIX.1-2001, POSIX.1-2008, 4.3BSD */
@@ -506,7 +506,7 @@ cygwin_getprotobyname (常量 字符 *p)
 {
   __try
     {
-      返回 dup_ent (getprotobyname (p));
+      返回 复制实体 (getprotobyname (p));
     }
   __except (EFAULT) {}
   __endtry
@@ -517,7 +517,7 @@ cygwin_getprotobyname (常量 字符 *p)
 外部 "C" 结构体 protoent *
 cygwin_getprotobynumber (整数 number)
 {
-  返回 dup_ent (getprotobynumber (number));
+  返回 复制实体 (getprotobynumber (number));
 }
 
 /* exported as socket: POSIX.1-2001, POSIX.1-2008, 4.4BSD */
@@ -727,7 +727,7 @@ cygwin_getservbyname (常量 字符 *name, 常量 字符 *proto)
 
   __try
     {
-      res = dup_ent (getservbyname (name, proto));
+      res = 复制实体 (getservbyname (name, proto));
     }
   __except (EFAULT) {}
   __endtry
@@ -743,7 +743,7 @@ cygwin_getservbyport (整数 port, 常量 字符 *proto)
 
   __try
     {
-      res = dup_ent (getservbyport (port, proto));
+      res = 复制实体 (getservbyport (port, proto));
     }
   __except (EFAULT) {}
   __endtry
@@ -846,13 +846,13 @@ cygwin_gethostbyname (常量 字符 *name)
 	  h = &tmp;
 	}
 
-      res = dup_ent (h);
+      res = 复制实体 (h);
       如果 (res)
 	debug_printf ("h_name %s", res->h_name);
       否则
 	{
 	  debug_printf ("dup_ent returned NULL for name %s, h %p", name, h);
-	  set_host_errno ();
+	  设置主机错误码 ();
 	}
     }
   __except (EFAULT)
@@ -871,11 +871,11 @@ cygwin_gethostbyaddr (常量 空 *addr, socklen_t len, 整数 type)
 
   __try
     {
-      res = dup_ent (gethostbyaddr ((常量 字符 *) addr, len, type));
+      res = 复制实体 (gethostbyaddr ((常量 字符 *) addr, len, type));
       如果 (res)
 	debug_printf ("h_name %s", res->h_name);
       否则
-	set_host_errno ();
+	设置主机错误码 ();
     }
   __except (EFAULT)
     {
@@ -886,7 +886,7 @@ cygwin_gethostbyaddr (常量 空 *addr, socklen_t len, 整数 type)
 }
 
 静态 空
-memcpy4to6 (字符 *dst, 常量 u_int8_t *src)
+内存拷4转6 (字符 *dst, 常量 u_int8_t *src)
 {
   常量 无符号 整数 h[] = {0, 0, htonl (0xFFFF)};
   memcpy (dst, h, 12);
@@ -896,7 +896,7 @@ memcpy4to6 (字符 *dst, 常量 u_int8_t *src)
 /* gethostby_specials: RFC 6761
    Handles numerical addresses and special names for gethostbyname2 */
 静态 hostent *
-gethostby_specials (常量 字符 *name, 常量 整数 af,
+取特殊主机 (常量 字符 *name, 常量 整数 af,
 		    常量 整数 addrsize_in, 常量 整数 addrsize_out)
 {
   整数 namelen = strlen (name);
@@ -957,7 +957,7 @@ gethostby_specials (常量 字符 *name, 常量 整数 af,
     + 大小 (字符 *) * (alias_count + address_count + 2)
     + namelen + 1
     + address_count * addrsize_out;
-  hostent *ret = realloc_ent (sz,  (hostent *) NULL);
+  hostent *ret = 重分配实体 (sz,  (hostent *) NULL);
   如果 (!ret)
     {
       /* errno is already set */
@@ -979,7 +979,7 @@ gethostby_specials (常量 字符 *name, 常量 整数 af,
   ret->h_addr_list[0] = string_ptr;
   如果 (addrsize_in != addrsize_out)
     {
-      memcpy4to6 (string_ptr, address);
+      内存拷4转6 (string_ptr, address);
       ret->h_addrtype = AF_INET6;
     }
   否则
@@ -992,7 +992,7 @@ gethostby_specials (常量 字符 *name, 常量 整数 af,
 }
 
 静态 hostent *
-gethostby_helper (常量 字符 *name, 常量 整数 af, 常量 整数 type,
+取主机辅助 (常量 字符 *name, 常量 整数 af, 常量 整数 type,
 		  常量 整数 addrsize_in, 常量 整数 addrsize_out)
 {
   /* Get the data from the name server */
@@ -1137,7 +1137,7 @@ gethostby_helper (常量 字符 *name, 常量 整数 af, 常量 整数 type,
        + string_size
        + address_count * addrsize_out;
 
-  ret = realloc_ent (sz,  (hostent *) NULL);
+  ret = 重分配实体 (sz,  (hostent *) NULL);
   如果 (! ret)
     {
       old_errno = errno;
@@ -1178,7 +1178,7 @@ gethostby_helper (常量 字符 *name, 常量 整数 af, 常量 整数 type,
 	  ret->h_addr_list[address_count++] = string_ptr;
 	  如果 (addrsize_in != addrsize_out)
 	    {
-	      memcpy4to6 (string_ptr, curptr->data);
+	      内存拷4转6 (string_ptr, curptr->data);
 	      ret->h_addrtype =  AF_INET6;
 	    }
 	  否则
@@ -1234,9 +1234,9 @@ gethostbyname2 (常量 字符 *name, 整数 af)
 	}
 
       h_errno = NETDB_SUCCESS;
-      res = gethostby_specials (name, af, addrsize_in, addrsize_out);
+      res = 取特殊主机 (name, af, addrsize_in, addrsize_out);
       如果 ((res == NULL) && (h_errno == NETDB_SUCCESS))
-	  res = gethostby_helper (name, af, type, addrsize_in, addrsize_out);
+	  res = 取主机辅助 (name, af, type, addrsize_in, addrsize_out);
     }
   __except (EFAULT) {}
   __endtry
@@ -1504,7 +1504,7 @@ get_adapters_addresses (PIP_ADAPTER_ADDRESSES *pa_ret, ULONG family)
 }
 
 静态 in_addr_t
-get_routedst (DWORD if_index)
+取路由目标 (DWORD if_index)
 {
   PMIB_IPFORWARDTABLE pift;
   ULONG size = 0;
@@ -1551,7 +1551,7 @@ get_flags (PIP_ADAPTER_ADDRESSES pap)
 }
 
 静态 ULONG
-get_ipv4fromreg_ipcnt (常量 字符 *name)
+从注册表取IPv4计数 (常量 字符 *name)
 {
   WCHAR regkey[256], *c;
 
@@ -1585,7 +1585,7 @@ get_ipv4fromreg_ipcnt (常量 字符 *name)
 }
 
 静态 空
-get_ipv4fromreg (结构体 ifall *ifp, 常量 字符 *name, DWORD idx)
+从注册表取IPv4 (结构体 ifall *ifp, 常量 字符 *name, DWORD idx)
 {
   WCHAR regkey[256], *c;
   布尔类型 got_addr = 假, got_mask = 假;
@@ -1690,7 +1690,7 @@ get_ipv4fromreg (结构体 ifall *ifp, 常量 字符 *name, DWORD idx)
 }
 
 静态 空
-get_friendlyname (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
+取友好名 (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
 {
   结构体 ifreq_frndlyname *iff = (结构体 ifreq_frndlyname *)
 				 &ifp->ifa_hwdata.ifa_frndlyname;
@@ -1700,7 +1700,7 @@ get_friendlyname (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
 }
 
 静态 空
-get_hwaddr (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
+取硬件地址 (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
 {
   循环 (UINT i = 0; i < IFHWADDRLEN; ++i)
     如果 (i >= pap->PhysicalAddressLength)
@@ -1713,7 +1713,7 @@ get_hwaddr (结构体 ifall *ifp, PIP_ADAPTER_ADDRESSES pap)
  * Get network interfaces.  Use IP Helper function GetAdaptersAddresses.
  */
 静态 结构体 ifall *
-get_ifs (ULONG family)
+取接口列表 (ULONG family)
 {
   PIP_ADAPTER_ADDRESSES pa0 = NULL, pap;
   PIP_ADAPTER_UNICAST_ADDRESS pua;
@@ -1731,7 +1731,7 @@ get_ifs (ULONG family)
 	/* FirstUnicastAddress is NULL for interfaces which are disconnected.
 	   Fetch number of configured IPv4 addresses from registry and
 	   store in an unused member of the adapter addresses structure. */
-	pap->Ipv6IfIndex = get_ipv4fromreg_ipcnt (pap->AdapterName);
+	pap->Ipv6IfIndex = 从注册表取IPv4计数 (pap->AdapterName);
 	cnt += pap->Ipv6IfIndex;
       }
     否则 循环 (pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
@@ -1771,9 +1771,9 @@ get_ifs (ULONG family)
 	    ifp->ifa_netmask.ss_family = AF_INET;
 	    ifp->ifa_ifa.ifa_netmask = NULL;
 	    /* Try to fetch real IPv4 address information from registry. */
-	    get_ipv4fromreg (ifp, pap->AdapterName, idx);
+	    从注册表取IPv4 (ifp, pap->AdapterName, idx);
 	    /* Hardware address */
-	    get_hwaddr (ifp, pap);
+	    取硬件地址 (ifp, pap);
 	    /* Metric */
 	    ifp->ifa_hwdata.ifa_metric = 1;
 	    /* MTU */
@@ -1781,7 +1781,7 @@ get_ifs (ULONG family)
 	    /* Interface index */
 	    ifp->ifa_hwdata.ifa_ifindex = pap->IfIndex;
 	    /* Friendly name */
-	    get_friendlyname (ifp, pap);
+	    取友好名 (ifp, pap);
 	    /* Let ifa_data member point to "ifaddrs_hwdata" data. */
 	    ifp->ifa_ifa.ifa_data = &ifp->ifa_hwdata;
 	    ++ifp;
@@ -1840,7 +1840,7 @@ get_ifs (ULONG family)
 		如果 (sa->sa_family == AF_INET)
 		  {
 		    if_sin = (结构体 sockaddr_in *) &ifp->ifa_brddstaddr;
-		    if_sin->sin_addr.s_addr = get_routedst (pap->IfIndex);
+		    if_sin->sin_addr.s_addr = 取路由目标 (pap->IfIndex);
 		    if_sin->sin_family = AF_INET;
 		  }
 		否则
@@ -1867,7 +1867,7 @@ get_ifs (ULONG family)
 		  ifp->ifa_ifa.ifa_broadaddr = NULL;
 	      }
 	    /* Hardware address */
-	    get_hwaddr (ifp, pap);
+	    取硬件地址 (ifp, pap);
 	    /* Metric */
 	    ifp->ifa_hwdata.ifa_metric = (sa->sa_family == AF_INET
 					 ? pap->Ipv4Metric : pap->Ipv6Metric);
@@ -1876,7 +1876,7 @@ get_ifs (ULONG family)
 	    /* Interface index */
 	    ifp->ifa_hwdata.ifa_ifindex = pap->IfIndex;
 	    /* Friendly name */
-	    get_friendlyname (ifp, pap);
+	    取友好名 (ifp, pap);
 	    /* Let ifa_data member point to "ifaddrs_hwdata" data. */
 	    ifp->ifa_ifa.ifa_data = &ifp->ifa_hwdata;
 	    ++ifp;
@@ -1904,7 +1904,7 @@ getifaddrs (结构体 ifaddrs **ifap)
       返回 -1;
     }
   结构体 ifall *ifp;
-  ifp = get_ifs (AF_UNSPEC);
+  ifp = 取接口列表 (AF_UNSPEC);
   *ifap = &ifp->ifa_ifa;
   返回 ifp ? 0 : -1;
 }
@@ -1929,7 +1929,7 @@ get_ifconf (结构体 ifconf *ifc, 无符号 整数 what)
 	}
 
       结构体 ifall *ifret, *ifp;
-      ifret = get_ifs (AF_INET);
+      ifret = 取接口列表 (AF_INET);
       如果 (!ifret)
 	__leave;
 
@@ -2113,7 +2113,7 @@ if_freenameindex (结构体 if_nameindex *ptr)
 
 /* port is in host byte order */
 静态 in_port_t
-next_free_port (sa_family_t family, in_port_t in_port)
+下一个空闲端口 (sa_family_t family, in_port_t in_port)
 {
   DWORD ret;
   ULONG size = 0;
@@ -2233,7 +2233,7 @@ cygwin_bindresvport_sa (整数 fd, 结构体 sockaddr *sa)
 	  如果 (next_port == 0 || --next_port < PORT_LOW)
 	    next_port = PORT_HIGH;
 	  /* Returns 0 if no reserved port is free. */
-	  next_port = next_free_port (sa->sa_family, next_port);
+	  next_port = 下一个空闲端口 (sa->sa_family, next_port);
 	  如果 (next_port)
 	    port = next_port;
 	  InterlockedExchange (&cygwin_shared->last_used_bindresvport, port);
@@ -2443,7 +2443,7 @@ cygwin_sendmsg (整数 fd, 常量 结构体 msghdr *msg, 整数 flags)
  *	Paul Vixie, 1996.
  */
 静态 整数
-inet_pton4 (常量 字符 *src, u_int8_t *dst)
+IPv4文本转二进制 (常量 字符 *src, u_int8_t *dst)
 {
   静态 常量 字符 digits[] = "0123456789";
   整数 saw_digit, octets, ch;
@@ -2501,7 +2501,7 @@ inet_pton4 (常量 字符 *src, u_int8_t *dst)
  *	Paul Vixie, 1996.
  */
 静态 整数
-inet_pton6 (常量 字符 *src, u_int8_t *dst)
+IPv6文本转二进制 (常量 字符 *src, u_int8_t *dst)
 {
   静态 常量 字符 xdigits_l[] = "0123456789abcdef",
 		    xdigits_u[] = "0123456789ABCDEF";
@@ -2553,7 +2553,7 @@ inet_pton6 (常量 字符 *src, u_int8_t *dst)
 	  val = 0;
 	  继续;
 	}
-      如果 (ch == '.' && ((tp + INADDRSZ) <= endp) && inet_pton4(curtok, tp) > 0)
+      如果 (ch == '.' && ((tp + INADDRSZ) <= endp) && IPv4文本转二进制(curtok, tp) > 0)
 	{
 	  tp += INADDRSZ;
 	  saw_xdigit = 0;
@@ -2608,9 +2608,9 @@ cygwin_inet_pton (整数 af, 常量 字符 *src, 空 *dst)
   开关 (af)
     {
     情况 AF_INET:
-      返回 (inet_pton4(src, (u_int8_t *) dst));
+      返回 (IPv4文本转二进制(src, (u_int8_t *) dst));
     情况 AF_INET6:
-      返回 (inet_pton6(src, (u_int8_t *) dst));
+      返回 (IPv6文本转二进制(src, (u_int8_t *) dst));
     默认:
       errno = EAFNOSUPPORT;
       返回 (-1);
@@ -2630,7 +2630,7 @@ cygwin_inet_pton (整数 af, 常量 字符 *src, 空 *dst)
  *	Paul Vixie, 1996.
  */
 静态 常量 字符 *
-inet_ntop4 (常量 u_int8_t *src, 字符 *dst, size_t size)
+IPv4二进制转文本 (常量 u_int8_t *src, 字符 *dst, size_t size)
 {
   静态 常量 字符 fmt[] = "%u.%u.%u.%u";
   字符 tmp[大小 "255.255.255.255"];
@@ -2652,7 +2652,7 @@ inet_ntop4 (常量 u_int8_t *src, 字符 *dst, size_t size)
  *	Paul Vixie, 1996.
  */
 静态 常量 字符 *
-inet_ntop6 (常量 u_int8_t *src, 字符 *dst, size_t size)
+IPv6二进制转文本 (常量 u_int8_t *src, 字符 *dst, size_t size)
 {
   /*
    * Note that int32_t and int16_t need only be "at least" large enough
@@ -2725,7 +2725,7 @@ inet_ntop6 (常量 u_int8_t *src, 字符 *dst, size_t size)
       如果 (i == 6 && best.base == 0 &&
 	  (best.len == 6 || (best.len == 5 && words[5] == 0xffff)))
 	{
-	  如果 (!inet_ntop4(src+12, tp, 大小 tmp - (tp - tmp)))
+	  如果 (!IPv4二进制转文本(src+12, tp, 大小 tmp - (tp - tmp)))
 	    返回 (NULL);
 	  tp += strlen(tp);
 	  中断;
@@ -2769,9 +2769,9 @@ cygwin_inet_ntop (整数 af, 常量 空 *src, 字符 *dst, socklen_t size)
   开关 (af)
     {
     情况 AF_INET:
-      返回 (inet_ntop4((常量 u_int8_t *) src, dst, size));
+      返回 (IPv4二进制转文本((常量 u_int8_t *) src, dst, size));
     情况 AF_INET6:
-      返回 (inet_ntop6((常量 u_int8_t *) src, dst, size));
+      返回 (IPv6二进制转文本((常量 u_int8_t *) src, dst, size));
     默认:
       errno = EAFNOSUPPORT;
       返回 (NULL);
@@ -2799,7 +2799,7 @@ cygwin_freeaddrinfo (结构体 addrinfo *addr)
 }
 
 静态 结构体 addrinfo *
-ga_dup (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, 整数 &err)
+复制地址信息 (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, 整数 &err)
 {
   结构体 addrinfo *nai;
 
@@ -2878,7 +2878,7 @@ ga_dup (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, 整数
 }
 
 静态 结构体 addrinfo *
-ga_duplist (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, 整数 &err)
+复制地址信息列表 (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, 整数 &err)
 {
   结构体 addrinfo *tmp, *nai = NULL, *nai0 = NULL;
 
@@ -2914,7 +2914,7 @@ ga_duplist (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, �
 	    情况 0:
 	      ai->ai_socktype = SOCK_STREAM;
 	      ai->ai_protocol = IPPROTO_TCP;
-	      如果 (!(tmp = ga_dup (ai, v4mapped, idn_flags, err)))
+	      如果 (!(tmp = 复制地址信息 (ai, v4mapped, idn_flags, err)))
 		跳转 bad;
 	      如果 (!nai0)
 		nai0 = tmp;
@@ -2931,7 +2931,7 @@ ga_duplist (结构体 addrinfoW *ai, 布尔类型 v4mapped, 整数 idn_flags, �
 	默认:
 	  中断;
 	}
-      如果 (!(tmp = ga_dup (ai, v4mapped, idn_flags, err)))
+      如果 (!(tmp = 复制地址信息 (ai, v4mapped, idn_flags, err)))
 	跳转 bad;
       如果 (!nai0)
 	nai0 = tmp;
@@ -2996,7 +2996,7 @@ cygwin_gai_strerror (整数 err)
 }
 
 静态 整数
-w32_to_gai_err (整数 w32_err)
+窗口错误转地址错误 (整数 w32_err)
 {
   如果 (w32_err >= WSABASEERR)
     循环 (无符号 i = 0; i < 大小 gai_errmap / 大小 *gai_errmap; ++i)
@@ -3108,11 +3108,11 @@ cygwin_getaddrinfo (常量 字符 *hostname, 常量 字符 *servname,
 	  whints.ai_flags &= ~AI_ALL;
 	  ret = GetAddrInfoW (whost, wserv, &whints, &wres);
 	}
-      ret = w32_to_gai_err (ret);
+      ret = 窗口错误转地址错误 (ret);
       /* Always copy over to self-allocated memory. */
       如果 (!ret)
 	{
-	  *res = ga_duplist (wres, 假, idn_flags, ret);
+	  *res = 复制地址信息列表 (wres, 假, idn_flags, ret);
 	  FreeAddrInfoW (wres);
 	  如果 (!*res)
 	    __leave;
@@ -3158,7 +3158,7 @@ cygwin_getnameinfo (常量 结构体 sockaddr *sa, socklen_t salen,
 	  wslen = NT_MAX_PATH;
 	}
 
-      ret = w32_to_gai_err (GetNameInfoW (sa, salen, whost, whlen,
+      ret = 窗口错误转地址错误 (GetNameInfoW (sa, salen, whost, whlen,
 					  wserv, wslen, flags));
       如果 (!ret)
 	{

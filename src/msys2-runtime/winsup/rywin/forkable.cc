@@ -35,7 +35,7 @@ details. */
    Returns true when these directories exist afterwards, false otherways.
    The ntdirname is used for the path-splitting. */
 静态 布尔类型
-mkdirs (PWCHAR ntdirname, 整数 lastsepcount)
+建目录 (PWCHAR ntdirname, 整数 lastsepcount)
 {
   布尔类型 success = 真;
   整数 i = lastsepcount;
@@ -80,7 +80,7 @@ mkdirs (PWCHAR ntdirname, 整数 lastsepcount)
 /* Recursively remove the directory specified in ntmaxpathbuf,
    using ntmaxpathbuf as the buffer to form subsequent filenames. */
 静态 空
-rmdirs (WCHAR ntmaxpathbuf[NT_MAX_PATH])
+删目录 (WCHAR ntmaxpathbuf[NT_MAX_PATH])
 {
   PWCHAR basebuf = wcsrchr (ntmaxpathbuf, L'\\'); /* find last pathsep */
   如果 (basebuf && *(basebuf+1))
@@ -120,7 +120,7 @@ rmdirs (WCHAR ntmaxpathbuf[NT_MAX_PATH])
 	  如果 (pfdi->FileAttributes & FILE_ATTRIBUTE_DIRECTORY)
 	    {
 	      如果 (wcscmp (basebuf, L".") && wcscmp (basebuf, L".."))
-		rmdirs (ntmaxpathbuf);
+		删目录 (ntmaxpathbuf);
 	    }
 	  否则
 	    {
@@ -241,7 +241,7 @@ dll_list::read_fii (HANDLE fh, PFILE_INTERNAL_INFORMATION pfii)
 /* Into buf if not NULL, write the IndexNumber in pli.
    Return the number of characters (that would be) written. */
 静态 整数
-format_IndexNumber (PWCHAR buf, ssize_t bufsize, LARGE_INTEGER 常量 *pli)
+格式化索引号 (PWCHAR buf, ssize_t bufsize, LARGE_INTEGER 常量 *pli)
 {
   如果 (!buf)
     返回 16;
@@ -253,7 +253,7 @@ format_IndexNumber (PWCHAR buf, ssize_t bufsize, LARGE_INTEGER 常量 *pli)
 /* Into buf if not NULL, write the ntname of cygwin installation_root.
    Return the number of characters (that would be) written. */
 静态 整数
-rootname (PWCHAR buf, ssize_t bufsize)
+根名 (PWCHAR buf, ssize_t bufsize)
 {
   UNICODE_STRING &cygroot = cygheap->installation_root;
   如果 (!buf)
@@ -264,7 +264,7 @@ rootname (PWCHAR buf, ssize_t bufsize)
 /* Into buf if not NULL, write the string representation of current user sid.
    Return the number of characters (that would be) written. */
 静态 整数
-sidname (PWCHAR buf, ssize_t bufsize)
+安全标识名 (PWCHAR buf, ssize_t bufsize)
 {
   如果 (!buf)
     返回 128;
@@ -280,18 +280,18 @@ sidname (PWCHAR buf, ssize_t bufsize)
 /* Into buf if not NULL, write the IndexNumber of the main executable.
    Return the number of characters (that would be) written. */
 静态 整数
-exename (PWCHAR buf, ssize_t bufsize)
+可执行名 (PWCHAR buf, ssize_t bufsize)
 {
   如果 (!buf)
-    返回 format_IndexNumber (NULL, bufsize, NULL);
+    返回 格式化索引号 (NULL, bufsize, NULL);
   dll *d = dlls.main_executable;
-  返回 format_IndexNumber (buf, bufsize, &d->fii.IndexNumber);
+  返回 格式化索引号 (buf, bufsize, &d->fii.IndexNumber);
 }
 
 /* Into buf if not NULL, write the current Windows Thread Identifier.
    Return the number of characters (that would be) written. */
 静态 整数
-winthrname (PWCHAR buf, ssize_t bufsize)
+窗口线程名 (PWCHAR buf, ssize_t bufsize)
 {
   如果 (!buf)
     返回 大小 (DWORD) * 4;
@@ -312,13 +312,13 @@ winthrname (PWCHAR buf, ssize_t bufsize)
 静态 namepart 常量
 forkable_nameparts[] = {
  /* text             textfunc  mutex_from_dir  create */
-  { L"<cygroot>",    rootname,          假, 假, },
+  { L"<cygroot>",    根名,          假, 假, },
   { L"\\var\\run\\",     NULL,          假, 假, },
   { L"cygfork",          NULL,          真,  假, },
-  { L"<sid>",         sidname,          真,  真,  },
-  { L"<exe>",         exename,          假, 假, },
+  { L"<sid>",         安全标识名,          真,  真,  },
+  { L"<exe>",         可执行名,          假, 假, },
   { MUTEXSEP,            NULL,          假, 假, },
-  { L"<winthr>",   winthrname,          真,  真,  },
+  { L"<winthr>",   窗口线程名,          真,  真,  },
 
   { NULL, NULL },
 };
@@ -351,7 +351,7 @@ dll::nominate_forkable (PCWCHAR dirx_name)
        * basename may serve as linked dependency for another dynamically
        * loaded dll.  So we have to create a separate directory for the
        * dynamically loaded dll - using the dll's IndexNumber as name. */
-      next += format_IndexNumber (next, -1, &fii.IndexNumber);
+      next += 格式化索引号 (next, -1, &fii.IndexNumber);
       next = wcpcpy (next, L"\\");
     }
   wcpcpy (next, modname);
@@ -382,7 +382,7 @@ dll::create_forkable ()
       如果 (!last)
 	返回 假;
       *last = L'\0';
-      success = mkdirs (ntname, 1);
+      success = 建目录 (ntname, 1);
       *last = L'\\';
       如果 (!success)
 	返回 假;
@@ -548,7 +548,7 @@ dll_list::forkable_ntnamesize (dll_type type, PCWCHAR fullntname, PCWCHAR modnam
 
   size_t ret = forkables_dirx_size;
   如果 (type >= DLL_LOAD)
-    ret += format_IndexNumber (NULL, -1, NULL) + 1; /* one more directory */
+    ret += 格式化索引号 (NULL, -1, NULL) + 1; /* one more directory */
   返回 ret + wcslen (modname);
 }
 
@@ -688,7 +688,7 @@ dll_list::create_forkables ()
   PWCHAR ntname = nt_max_path_buf ();
   wcsncpy (ntname, forkables_dirx_ntname, NT_MAX_PATH);
 
-  如果 (!mkdirs (ntname, lastsepcount))
+  如果 (!建目录 (ntname, lastsepcount))
     success = 假;
 
   如果 (success)
@@ -732,7 +732,7 @@ dll_list::create_forkables ()
 }
 
 静态 空
-rmdirs_synchronized (WCHAR ntbuf[NT_MAX_PATH], 整数 depth, 整数 maxdepth,
+同步删目录 (WCHAR ntbuf[NT_MAX_PATH], 整数 depth, 整数 maxdepth,
 		     PFILE_DIRECTORY_INFORMATION pfdi, ULONG fdisize)
 {
   如果 (depth == maxdepth)
@@ -777,7 +777,7 @@ rmdirs_synchronized (WCHAR ntbuf[NT_MAX_PATH], 整数 depth, 整数 maxdepth,
 	  如果 (lasterror != ERROR_ALREADY_EXISTS)
 	    {
 	      debug_printf ("cleaning up for mutex %W", mutexname);
-	      rmdirs (ntbuf);
+	      删目录 (ntbuf);
 	    }
 	  BOOL bret = CloseHandle (mutex);
 	  debug_printf ("%d = CloseHandle (%p, %W): %E",
@@ -810,7 +810,7 @@ rmdirs_synchronized (WCHAR ntbuf[NT_MAX_PATH], 整数 depth, 整数 maxdepth,
 	*plast = L'\\';
 	wcsncpy (plast+1, pfdi->FileName, namelen);
 	plast[1+namelen] = L'\0';
-	rmdirs_synchronized (ntbuf, depth+1, maxdepth, pfdi, fdisize);
+	同步删目录 (ntbuf, depth+1, maxdepth, pfdi, fdisize);
 	*plast = L'\0';
       }
   如果 (status != STATUS_NO_MORE_FILES)
@@ -906,7 +906,7 @@ dll_list::try_remove_forkables (PWCHAR dirbuf, size_t dirlen, size_t dirbufsize)
     FILE_DIRECTORY_INFORMATION fdi;
     WCHAR buf[NAME_MAX];
   } fdibuf;
-  rmdirs_synchronized (dirbuf, 0, backcount, &fdibuf.fdi, 大小 (fdibuf));
+  同步删目录 (dirbuf, 0, backcount, &fdibuf.fdi, 大小 (fdibuf));
 }
 
 空

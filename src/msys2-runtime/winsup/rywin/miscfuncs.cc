@@ -34,7 +34,7 @@ get_obj_handle_count (HANDLE h)
 }
 
 静态 字符 属性 ((noinline))
-dummytest (易变 字符 *p)
+测试桩 (易变 字符 *p)
 {
   返回 *p;
 }
@@ -65,9 +65,9 @@ check_iovec (常量 结构体 iovec *iov, 整数 iovcnt, 布尔类型 forwrite)
 	  如果 (!iov->iov_len)
 	    /* nothing to do */;
 	  否则 如果 (!forwrite)
-	    *p  = dummytest (p);
+	    *p  = 测试桩 (p);
 	  否则
-	    dummytest (p);
+	    测试桩 (p);
 
 	  iov++;
 	  iovcnt--;
@@ -452,7 +452,7 @@ string_split_delimited (字符 * string, 字符 delimiter)
 #define MS_VC_EXCEPTION 0x406D1388
 
 静态 空
-SetThreadNameExc (DWORD dwThreadID, 常量 字符* threadName)
+设置线程名异常 (DWORD dwThreadID, 常量 字符* threadName)
 {
   如果 (!IsDebuggerPresent ())
     返回;
@@ -496,7 +496,7 @@ SetThreadName (DWORD dwThreadID, 常量 字符* threadName)
 
   /* also use the older, exception-based method of setting threadname for the
      benefit of things which don't known about GetThreadDescription. */
-  SetThreadNameExc (dwThreadID, threadName);
+  设置线程名异常 (dwThreadID, threadName);
 }
 
 #define add_size(p,s) ((p) = ((__typeof__(p))((PBYTE)(p)+(s))))

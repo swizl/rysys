@@ -414,10 +414,10 @@ path_conv::add_ext_from_sym (symlink_info &sym)
     }
 }
 
-静态 空 mkrelpath (字符 *dst, 布尔类型 caseinsensitive);
+静态 空 建相对路径 (字符 *dst, 布尔类型 caseinsensitive);
 
 静态 空
-mkrelpath (字符 *path, 布尔类型 caseinsensitive)
+建相对路径 (字符 *path, 布尔类型 caseinsensitive)
 {
   tmp_pathbuf tp;
   字符 *cwd_win32 = tp.c_get ();
@@ -455,7 +455,7 @@ path_conv::set_posix (常量 字符 *path_copy)
 }
 
 静态 内联 空
-str2uni_cat (UNICODE_STRING &tgt, 常量 字符 *srcstr)
+字符串转Uni连接 (UNICODE_STRING &tgt, 常量 字符 *srcstr)
 {
   整数 len = sys_mbstowcs (tgt.Buffer + tgt.Length / 大小 (WCHAR),
 			  (tgt.MaximumLength - tgt.Length) / 大小 (WCHAR),
@@ -469,36 +469,36 @@ get_nt_native_path (常量 字符 *path, UNICODE_STRING& upath, 布尔类型 dos
 {
   upath.Length = 0;
   如果 (path[0] == '/')		/* special path w/o NT path representation. */
-    str2uni_cat (upath, path);
+    字符串转Uni连接 (upath, path);
   否则 如果 (path[0] != '\\')	/* X:\...  or relative path. */
     {
       如果 (path[1] == ':')	/* X:\... */
 	{
 	  RtlAppendUnicodeStringToString (&upath, &ro_u_natp);
-	  str2uni_cat (upath, path);
+	  字符串转Uni连接 (upath, path);
 	  /* The drive letter must be upper case. */
 	  upath.Buffer[4] = towupper (upath.Buffer[4]);
 	  transform_chars (&upath, 7);
 	}
       否则			/* relative path */
 	{
-	  str2uni_cat (upath, path);
+	  字符串转Uni连接 (upath, path);
 	  transform_chars (&upath, 0);
 	}
     }
   否则 如果 (path[1] != '\\')	/* \Device\... */
-    str2uni_cat (upath, path);
+    字符串转Uni连接 (upath, path);
   否则 如果 ((path[2] != '.' && path[2] != '?')
 	   || path[3] != '\\')	/* \\server\share\... */
     {
       RtlAppendUnicodeStringToString (&upath, &ro_u_uncp);
-      str2uni_cat (upath, path + 2);
+      字符串转Uni连接 (upath, path + 2);
       transform_chars (&upath, 8);
     }
   否则				/* \\.\device or \\?\foo */
     {
       RtlAppendUnicodeStringToString (&upath, &ro_u_natp);
-      str2uni_cat (upath, path + 4);
+      字符串转Uni连接 (upath, path + 4);
     }
   如果 (dos)
     {
@@ -574,7 +574,7 @@ path_conv::get_wide_win32_path (PWCHAR wc)
 }
 
 静态 DWORD
-getfileattr (常量 字符 *path, 布尔类型 caseinsensitive) /* path has to be always absolute. */
+取文件属性 (常量 字符 *path, 布尔类型 caseinsensitive) /* path has to be always absolute. */
 {
   tmp_pathbuf tp;
   UNICODE_STRING upath;
@@ -811,7 +811,7 @@ path_conv::check (常量 字符 *src, 无符号 opt,
 			       | FILE_ATTRIBUTE_READONLY;
 		  否则
 		    {
-		      fileattr = getfileattr (THIS_path,
+		      fileattr = 取文件属性 (THIS_path,
 					    sym.mount_flags () & MOUNT_NOPOSIX);
 		      dev = FH_FS;
 		    }
@@ -1287,7 +1287,7 @@ path_conv::check (常量 字符 *src, 无符号 opt,
 	{
 	  如果 (is_relpath)
 	    {
-	      mkrelpath (这个->modifiable_path (), !!caseinsensitive);
+	      建相对路径 (这个->modifiable_path (), !!caseinsensitive);
 	      /* Invalidate wide_path so that wide relpath can be created
 		 in later calls to get_nt_native_path or get_wide_win32_path. */
 	      如果 (wide_path)
@@ -1634,7 +1634,7 @@ nofinalslash (常量 字符 *src, 字符 *dst)
 /* conv_path_list: Convert a list of path names to/from Win32/POSIX. */
 
 静态 整数
-conv_path_list (常量 字符 *src, 字符 *dst, size_t size,
+转换路径列表 (常量 字符 *src, 字符 *dst, size_t size,
 		cygwin_conv_path_t what)
 {
   tmp_pathbuf tp;
@@ -1730,7 +1730,7 @@ conv_path_list (常量 字符 *src, 字符 *dst, size_t size,
 /********************** Symbolic Link Support **************************/
 
 静态 整数
-recursiveCopyCheckSymlink(PUNICODE_STRING src, 布尔类型& isdirlink)
+递归复制检查符号链接(PUNICODE_STRING src, 布尔类型& isdirlink)
 {
   path_conv pc (src, PC_SYM_NOFOLLOW|PC_SYM_NOFOLLOW_REP);
   如果 (pc.error)
@@ -1746,7 +1746,7 @@ recursiveCopyCheckSymlink(PUNICODE_STRING src, 布尔类型& isdirlink)
   Create a deep copy of src as dst, while avoiding descending in origpath.
 */
 静态 整数
-recursiveCopy (PUNICODE_STRING src, PUNICODE_STRING dst, USHORT origsrclen,
+递归复制 (PUNICODE_STRING src, PUNICODE_STRING dst, USHORT origsrclen,
 	       USHORT origdstlen, PWIN32_FIND_DATAW dHfile = NULL)
 {
   HANDLE dH = INVALID_HANDLE_VALUE;
@@ -1836,7 +1836,7 @@ recursiveCopy (PUNICODE_STRING src, PUNICODE_STRING dst, USHORT origsrclen,
 	  /* I was really hoping to avoid using path_conv in the recursion,
 	     but maybe putting it in its own function will prevent it from
 	     taking up space in the stack frame */
-	  如果 (recursiveCopyCheckSymlink (src, isdirlink))
+	  如果 (递归复制检查符号链接 (src, isdirlink))
 	    跳转 done;
 	}
       如果 (isdirlink)
@@ -1862,7 +1862,7 @@ recursiveCopy (PUNICODE_STRING src, PUNICODE_STRING dst, USHORT origsrclen,
 	      set_errno (ELOOP);
 	      跳转 done;
 	    }
-	  如果 (recursiveCopy (src, dst, origsrclen, origdstlen, dHfile))
+	  如果 (递归复制 (src, dst, origsrclen, origdstlen, dHfile))
 	    跳转 done;
 	}
       否则
@@ -1935,7 +1935,7 @@ symlink (常量 字符 *oldpath, 常量 字符 *newpath)
    created, not relative to the cwd.  Therefore we have to mangle the path
    quite a bit before calling path_conv. */
 静态 布尔类型
-resolve_symlink_target (常量 字符 *oldpath, 常量 path_conv &win32_newpath,
+解析符号链接目标 (常量 字符 *oldpath, 常量 path_conv &win32_newpath,
 			path_conv &win32_oldpath)
 {
   如果 (isabspath (oldpath))
@@ -1957,7 +1957,7 @@ resolve_symlink_target (常量 字符 *oldpath, 常量 path_conv &win32_newpath,
 }
 
 静态 整数
-symlink_nfs (常量 字符 *oldpath, path_conv &win32_newpath)
+NFS符号链接 (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   /* On NFS, create symlinks by calling NtCreateFile with an EA of type
      NfsSymlinkTargetName containing ... the symlink target name. */
@@ -1993,7 +1993,7 @@ symlink_nfs (常量 字符 *oldpath, path_conv &win32_newpath)
 
 /* Count backslashes between s and e. */
 静态 内联 整数
-cnt_bs (PWCHAR s, PWCHAR e)
+数反斜杠 (PWCHAR s, PWCHAR e)
 {
   整数 num = 0;
 
@@ -2008,7 +2008,7 @@ cnt_bs (PWCHAR s, PWCHAR e)
 #endif
 
 静态 整数
-symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
+原生符号链接 (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   tmp_pathbuf tp;
   path_conv win32_oldpath;
@@ -2016,7 +2016,7 @@ symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
   UNICODE_STRING final_oldpath_buf;
   DWORD flags;
 
-  如果 (resolve_symlink_target (oldpath, win32_newpath, win32_oldpath))
+  如果 (解析符号链接目标 (oldpath, win32_newpath, win32_oldpath))
     final_oldpath = win32_oldpath.get_nt_native_path ();
   否则
     {
@@ -2046,7 +2046,7 @@ symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
       /* 2. Check if prefix is long enough.  The prefix must at least points to
             a complete device:  \\?\X:\ or \\?\UNC\server\share\ are the minimum
 	    prefix strings.  We start counting behind the \\?\ for speed. */
-      整数 num = cnt_bs (win32_oldpath.get_nt_native_path ()->Buffer + 4, c_old);
+      整数 num = 数反斜杠 (win32_oldpath.get_nt_native_path ()->Buffer + 4, c_old);
       如果 (num < 1		/* locale drive. */
 	  || (win32_oldpath.get_nt_native_path ()->Buffer[5] != L':'
 	      && num < 3))	/* UNC path. */
@@ -2062,7 +2062,7 @@ symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
 	  PWCHAR e_new = win32_newpath.get_nt_native_path ()->Buffer
 			 + win32_newpath.get_nt_native_path ()->Length
 			   / 大小 (WCHAR);
-	  num = cnt_bs (c_new, e_new);
+	  num = 数反斜杠 (c_new, e_new);
 	  final_oldpath = &final_oldpath_buf;
 	  final_oldpath->Buffer = tp.w_get ();
 	  PWCHAR e_old = final_oldpath->Buffer;
@@ -2148,7 +2148,7 @@ symlink_native (常量 字符 *oldpath, path_conv &win32_newpath)
 } REPARSE_LX_SYMLINK_BUFFER,*PREPARSE_LX_SYMLINK_BUFFER;
 
 静态 整数
-symlink_wsl (常量 字符 *oldpath, path_conv &win32_newpath)
+WSL符号链接 (常量 字符 *oldpath, path_conv &win32_newpath)
 {
   tmp_pathbuf tp;
   PREPARSE_LX_SYMLINK_BUFFER rpl = (PREPARSE_LX_SYMLINK_BUFFER) tp.c_get ();
@@ -2228,7 +2228,7 @@ symlink_deepcopy (常量 字符 *oldpath, path_conv &win32_newpath)
   tmp_pathbuf tp;
   path_conv win32_oldpath;
 
-  resolve_symlink_target (oldpath, win32_newpath, win32_oldpath);
+  解析符号链接目标 (oldpath, win32_newpath, win32_oldpath);
   如果 (win32_oldpath.error)
     {
       set_errno (win32_oldpath.error);
@@ -2258,7 +2258,7 @@ symlink_deepcopy (常量 字符 *oldpath, path_conv &win32_newpath)
       UNICODE_STRING u_oldpath, u_newpath;
       RtlCopyUnicodeString (tp.u_get (&u_oldpath), w_oldpath);
       RtlCopyUnicodeString (tp.u_get (&u_newpath), w_newpath);
-      返回 recursiveCopy (&u_oldpath, &u_newpath,
+      返回 递归复制 (&u_oldpath, &u_newpath,
 			    u_oldpath.Length, u_newpath.Length);
     }
   否则
@@ -2268,7 +2268,7 @@ symlink_deepcopy (常量 字符 *oldpath, path_conv &win32_newpath)
 	  win32_oldpath.is_known_reparse_point ())
 	{
 	  /* Is there a better way to know this? */
-	  DWORD attr = getfileattr (win32_oldpath.get_win32 (),
+	  DWORD attr = 取文件属性 (win32_oldpath.get_win32 (),
 				    !!win32_oldpath.objcaseinsensitive ());
 	  如果 (attr == INVALID_FILE_ATTRIBUTES)
 	    {
@@ -2365,7 +2365,7 @@ symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 i
       开关 (wsym_type)
 	{
 	情况 WSYM_nfs:
-	  res = symlink_nfs (oldpath, win32_newpath);
+	  res = NFS符号链接 (oldpath, win32_newpath);
 	  __leave;
 	情况 WSYM_deepcopy:
 	  res = symlink_deepcopy (oldpath, win32_newpath);
@@ -2376,7 +2376,7 @@ symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 i
 	  中断;
 	情况 WSYM_native:
 	情况 WSYM_nativestrict:
-	  res = symlink_native (oldpath, win32_newpath);
+	  res = 原生符号链接 (oldpath, win32_newpath);
 	  如果 (!res)
 	    __leave;
 	  /* Strictly native?  Too bad, unless the target is a Cygwin
@@ -2392,7 +2392,7 @@ symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 i
 	情况 WSYM_default:
 	  如果 (win32_newpath.fs_flags () & FILE_SUPPORTS_REPARSE_POINTS)
 	    {
-	      res = symlink_wsl (oldpath, win32_newpath);
+	      res = WSL符号链接 (oldpath, win32_newpath);
 	      如果 (!res)
 		__leave;
 	    }
@@ -2419,7 +2419,7 @@ symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 i
 		 going to be. */
 	      IShellFolder *psl;
 
-	      resolve_symlink_target (oldpath, win32_newpath, win32_oldpath);
+	      解析符号链接目标 (oldpath, win32_newpath, win32_oldpath);
 	      如果 (SUCCEEDED (SHGetDesktopFolder (&psl)))
 		{
 		  WCHAR wc_path[win32_oldpath.get_wide_win32_path_len () + 1];
@@ -2622,7 +2622,7 @@ symlink_worker (常量 字符 *oldpath, path_conv &win32_newpath, 布尔类型 i
 }
 
 静态 布尔类型
-cmp_shortcut_header (win_shortcut_hdr *file_header)
+比较快捷方式头 (win_shortcut_hdr *file_header)
 {
   /* A Cygwin or U/Win shortcut only contains a description and a relpath.
      Cygwin shortcuts also might contain an ITEMIDLIST. The run type is
@@ -2671,7 +2671,7 @@ symlink_info::check_shortcut (HANDLE h)
     }
   file_header = (win_shortcut_hdr *) buf;
   如果 (io.Information != fsi.EndOfFile.LowPart
-      || !cmp_shortcut_header (file_header))
+      || !比较快捷方式头 (file_header))
     返回 0;
   cp = buf + 大小 (win_shortcut_hdr);
   如果 (file_header->flags & WSH_FLAG_IDLIST) /* Skip ITEMIDLIST */
@@ -2807,7 +2807,7 @@ symlink_info::check_sysfile (HANDLE h)
 } REPARSE_APPEXECLINK_BUFFER,*PREPARSE_APPEXECLINK_BUFFER;
 
 静态 布尔类型
-check_reparse_point_string (PUNICODE_STRING subst)
+检查重解析点字符串 (PUNICODE_STRING subst)
 {
   /* Native mount points, or native non-relative symbolic links,
      can be treated as posix symlinks only if the SubstituteName
@@ -2881,7 +2881,7 @@ check_reparse_point_target (HANDLE h, 布尔类型 remote, PREPARSE_DATA_BUFFER 
 			 + rp->SymbolicLinkReparseBuffer.SubstituteNameOffset),
 		rp->SymbolicLinkReparseBuffer.SubstituteNameLength);
       如果 ((rp->SymbolicLinkReparseBuffer.Flags & SYMLINK_FLAG_RELATIVE) ||
-          check_reparse_point_string (psymbuf))
+          检查重解析点字符串 (psymbuf))
 	返回 PATH_SYMLINK | PATH_REP;
     }
   否则 如果 (!remote && rp->ReparseTag == IO_REPARSE_TAG_MOUNT_POINT)
@@ -2902,7 +2902,7 @@ check_reparse_point_target (HANDLE h, 布尔类型 remote, PREPARSE_DATA_BUFFER 
 	     volume mount point. */
 	  返回 -EPERM;
 	}
-      如果 (check_reparse_point_string (psymbuf))
+      如果 (检查重解析点字符串 (psymbuf))
 	返回 PATH_SYMLINK | PATH_REP;
     }
   否则 如果 (!remote && rp->ReparseTag == IO_REPARSE_TAG_APPEXECLINK)
@@ -3321,7 +3321,7 @@ symlink_info::parse_device (常量 字符 *contents)
    drive and try to revert what GetFinalPathNameByHandleW did to the
    drive letter. */
 静态 布尔类型
-revert_virtual_drive (PUNICODE_STRING upath, PUNICODE_STRING fpath,
+还原虚拟驱动器 (PUNICODE_STRING upath, PUNICODE_STRING fpath,
 		      布尔类型 is_remote, ULONG ci_flag)
 {
   /* Get the drive's target path. */
@@ -3886,7 +3886,7 @@ restart:
 			 drive letter path syntax. */
 		      如果 (RtlEqualUnicodePathPrefix (&fpath, &ro_u_uncp, TRUE))
 			{
-			  如果 (!revert_virtual_drive (&upath, &fpath, 真,
+			  如果 (!还原虚拟驱动器 (&upath, &fpath, 真,
 						     ci_flag))
 			    跳转 file_not_symlink;
 			}
@@ -3897,7 +3897,7 @@ restart:
 			       && (WCHAR) towupper (upath.Buffer[4])
 				  != (WCHAR) towupper (fpath.Buffer[4]))
 			{
-			  如果 (!revert_virtual_drive (&upath, &fpath, 假,
+			  如果 (!还原虚拟驱动器 (&upath, &fpath, 假,
 						     ci_flag))
 			    跳转 file_not_symlink;
 			}
@@ -4549,7 +4549,7 @@ rywin_posix_path_list_p (常量 字符 *path)
    allows the caller to use alloca if it wants.  */
 
 静态 整数
-conv_path_list_buf_size (常量 字符 *path_list, 布尔类型 to_posix)
+转换路径列表缓冲大小 (常量 字符 *path_list, 布尔类型 to_posix)
 {
   整数 i, num_elms, max_mount_path_len, size;
   常量 字符 *p;
@@ -4591,7 +4591,7 @@ conv_path_list_buf_size (常量 字符 *path_list, 布尔类型 to_posix)
 外部 "C" ssize_t
 env_PATH_to_posix (常量 空 *win32, 空 *posix, size_t size)
 {
-  return_with_errno (conv_path_list ((常量 字符 *) win32, (字符 *) posix,
+  return_with_errno (转换路径列表 ((常量 字符 *) win32, (字符 *) posix,
 				     size, ENV_CVT));
 }
 
@@ -4615,7 +4615,7 @@ rywin_conv_path_list (cygwin_conv_path_t what, 常量 空 *from, 空 *to,
       中断;
     情况 CCP_POSIX_TO_WIN_W:
       如果 (size == 0)
-	返回 conv_path_list_buf_size ((常量 字符 *) from, 0)
+	返回 转换路径列表缓冲大小 ((常量 字符 *) from, 0)
 	       * 大小 (WCHAR);
       what = (what & ~CCP_CONVTYPE_MASK) | CCP_POSIX_TO_WIN_A;
       orig_to = to;
@@ -4628,9 +4628,9 @@ rywin_conv_path_list (cygwin_conv_path_t what, 常量 空 *from, 空 *to,
     情况 CCP_WIN_A_TO_POSIX:
     情况 CCP_POSIX_TO_WIN_A:
       如果 (size == 0)
-	返回 conv_path_list_buf_size ((常量 字符 *) from,
+	返回 转换路径列表缓冲大小 ((常量 字符 *) from,
 					what == CCP_WIN_A_TO_POSIX);
-      ret = conv_path_list ((常量 字符 *) from, (字符 *) to, size, what);
+      ret = 转换路径列表 ((常量 字符 *) from, (字符 *) to, size, what);
       /* Free winp buffer in case of CCP_WIN_W_TO_POSIX. */
       如果 (winp)
 	free (winp);
@@ -4843,7 +4843,7 @@ fcwd_access_t::SetDirHandleFromBufferPointer (PWCHAR buf_p, HANDLE dir)
 #define peek32(x)	(*(int32_t *)(x))
 
 静态 fcwd_access_t **
-find_fast_cwd_pointer ()
+查找快速当前目录指针 ()
 {
   /* Fetch entry points of relevant functions in ntdll.dll. */
   HMODULE ntdll = GetModuleHandle ("ntdll.dll");
@@ -4965,7 +4965,7 @@ find_fast_cwd_pointer ()
 }
 
 静态 fcwd_access_t **
-find_fast_cwd ()
+查找快速当前目录 ()
 {
   fcwd_access_t **f_cwd_ptr;
 
@@ -4978,7 +4978,7 @@ find_fast_cwd ()
   /* Fetch the pointer but don't set the global fast_cwd_ptr yet.  First
      we have to make sure we know the version of the FAST_CWD structure
      used on the system. */
-  f_cwd_ptr = find_fast_cwd_pointer ();
+  f_cwd_ptr = 查找快速当前目录指针 ();
   如果 (!f_cwd_ptr)
     small_printf ("Cygwin WARNING:\n"
 "  Couldn't compute FAST_CWD pointer.  This typically occurs if you're using\n"
@@ -5001,7 +5001,7 @@ cwdstuff::override_win32_cwd (布尔类型 init, ULONG old_dismount_count)
   PUNICODE_STRING win32_cwd_ptr = error ? &ro_u_pipedir : &win32;
 
   如果 (fast_cwd_ptr == (fcwd_access_t **) -1)
-    fast_cwd_ptr = find_fast_cwd ();
+    fast_cwd_ptr = 查找快速当前目录 ();
   如果 (fast_cwd_ptr)
     {
       /* If we got a valid value for fast_cwd_ptr, we can simply replace

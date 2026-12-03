@@ -367,7 +367,7 @@ write_ea (HANDLE hdl, path_conv &pc, 常量 字符 *name, 常量 字符 *value,
 }
 
 静态 ssize_t
-getxattr_worker (path_conv &pc, 常量 字符 *name, 空 *value, size_t size)
+取扩展属性工作 (path_conv &pc, 常量 字符 *name, 空 *value, size_t size)
 {
   整数 res = -1;
 
@@ -400,7 +400,7 @@ getxattr (常量 字符 *path, 常量 字符 *name, 空 *value, size_t size)
       返回 -1;
     }
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  返回 getxattr_worker (pc, name, value, size);
+  返回 取扩展属性工作 (pc, name, value, size);
 }
 
 外部 "C" ssize_t
@@ -412,7 +412,7 @@ lgetxattr (常量 字符 *path, 常量 字符 *name, 空 *value, size_t size)
       返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  返回 getxattr_worker (pc, name, value, size);
+  返回 取扩展属性工作 (pc, name, value, size);
 }
 
 外部 "C" ssize_t
@@ -442,14 +442,14 @@ fgetxattr (整数 fd, 常量 字符 *name, 空 *value, size_t size)
 listxattr (常量 字符 *path, 字符 *list, size_t size)
 {
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  返回 getxattr_worker (pc, NULL, list, size);
+  返回 取扩展属性工作 (pc, NULL, list, size);
 }
 
 外部 "C" ssize_t
 llistxattr (常量 字符 *path, 字符 *list, size_t size)
 {
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  返回 getxattr_worker (pc, NULL, list, size);
+  返回 取扩展属性工作 (pc, NULL, list, size);
 }
 
 外部 "C" ssize_t
@@ -471,7 +471,7 @@ flistxattr (整数 fd, 字符 *list, size_t size)
 }
 
 静态 整数
-setxattr_worker (path_conv &pc, 常量 字符 *name, 常量 空 *value,
+设置扩展属性工作 (path_conv &pc, 常量 字符 *name, 常量 空 *value,
 		 size_t size, 整数 flags)
 {
   整数 res = -1;
@@ -506,7 +506,7 @@ setxattr (常量 字符 *path, 常量 字符 *name, 常量 空 *value, size_t si
       返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  返回 setxattr_worker (pc, name, value, size, flags);
+  返回 设置扩展属性工作 (pc, name, value, size, flags);
 }
 
 外部 "C" 整数
@@ -519,7 +519,7 @@ lsetxattr (常量 字符 *path, 常量 字符 *name, 常量 空 *value, size_t s
       返回 -1;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  返回 setxattr_worker (pc, name, value, size, flags);
+  返回 设置扩展属性工作 (pc, name, value, size, flags);
 }
 
 外部 "C" 整数
@@ -549,14 +549,14 @@ fsetxattr (整数 fd, 常量 字符 *name, 常量 空 *value, size_t size, 整�
 removexattr (常量 字符 *path, 常量 字符 *name)
 {
   path_conv pc (path, PC_SYM_FOLLOW | PC_POSIX, stat_suffixes);
-  返回 setxattr_worker (pc, name, NULL, 0, 0);
+  返回 设置扩展属性工作 (pc, name, NULL, 0, 0);
 }
 
 外部 "C" 整数
 lremovexattr (常量 字符 *path, 常量 字符 *name)
 {
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX, stat_suffixes);
-  返回 setxattr_worker (pc, name, NULL, 0, 0);
+  返回 设置扩展属性工作 (pc, name, NULL, 0, 0);
 }
 
 外部 "C" 整数

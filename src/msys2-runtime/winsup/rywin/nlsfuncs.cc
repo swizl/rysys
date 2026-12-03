@@ -26,16 +26,16 @@ details. */
 #define _LC(x)	&lc_##x##_ptr,lc_##x##_end-lc_##x##_ptr
 
 #define getlocaleinfo(category,type) \
-	    __getlocaleinfo(win_locale,(type),_LC(category))
+	    取区域信息(win_locale,(type),_LC(category))
 #define getlocaleint(type) \
-	    __getlocaleint(win_locale,(type))
+	    取区域整数(win_locale,(type))
 #define setlocaleinfo(category,val) \
-	    __setlocaleinfo(_LC(category),(val))
+	    设置区域信息(_LC(category),(val))
 #define eval_datetimefmt(type,flags) \
-	    __eval_datetimefmt(win_locale,(type),(flags),&lc_time_ptr,\
+	    求值日期时间格式(win_locale,(type),(flags),&lc_time_ptr,\
 			       lc_time_end-lc_time_ptr)
 #define charfromwchar(category,in) \
-	    __charfromwchar (_##category##_locale->in,_LC(category),f_wctomb)
+	    宽字符转字符 (_##category##_locale->in,_LC(category),f_wctomb)
 
 /* Check for @cjk* modifier.  Try to be as fast as possible */
 #define __is_cjk_modifier(_in, _cmp, _L) ({ \
@@ -64,7 +64,7 @@ details. */
 };
 
 静态 BOOL
-resolve_locale_proc (LPWSTR win_locale, DWORD info, LPARAM param)
+解析区域过程 (LPWSTR win_locale, DWORD info, LPARAM param)
 {
   res_loc_t *loc = (res_loc_t *) param;
   宽字符 *iso639, *iso639_end;
@@ -92,7 +92,7 @@ resolve_locale_proc (LPWSTR win_locale, DWORD info, LPARAM param)
 }
 
 静态 整数
-resolve_locale_name (常量 宽字符 *search, 宽字符 *result, 整数 rlen)
+解析区域名 (常量 宽字符 *search, 宽字符 *result, 整数 rlen)
 {
   res_loc_t loc;
 
@@ -101,7 +101,7 @@ resolve_locale_name (常量 宽字符 *search, 宽字符 *result, 整数 rlen)
   loc.resolved_locale = result;
   loc.res_len = rlen;
   result[0] = L'\0';
-  EnumSystemLocalesEx (resolve_locale_proc,
+  EnumSystemLocalesEx (解析区域过程,
 		       LOCALE_WINDOWS | LOCALE_SUPPLEMENTAL,
 		       (LPARAM) &loc, NULL);
   返回 wcslen (result);
@@ -115,7 +115,7 @@ resolve_locale_name (常量 宽字符 *search, 宽字符 *result, 整数 rlen)
       1: valid locale
 */
 静态 整数
-__get_rfc5646_from_locale (常量 字符 *name, 宽字符 *win_locale)
+从区域取RFC5646 (常量 字符 *name, 宽字符 *win_locale)
 {
   宽字符 wlocale[ENCODING_LEN + 1] = { 0 };
   宽字符 locale[ENCODING_LEN + 1];
@@ -186,7 +186,7 @@ __get_rfc5646_from_locale (常量 字符 *name, 宽字符 *win_locale)
   /* If resolve_locale_name returns with error, or if it returns a
      locale other than the input locale, we don't support this locale. */
   如果 (!wlocale[0]
-      && !resolve_locale_name (locale, wlocale, ENCODING_LEN + 1))
+      && !解析区域名 (locale, wlocale, ENCODING_LEN + 1))
     {
       set_errno (ENOENT);
       返回 -1;
@@ -231,7 +231,7 @@ __get_rfc5646_from_locale (常量 字符 *name, 宽字符 *win_locale)
    is set, s==NULL returns -1 since then it's used to recognize invalid strings
    in the used charset. */
 静态 size_t
-lc_wcstombs (wctomb_p f_wctomb, 字符 *s, 常量 宽字符 *pwcs, size_t n,
+区域宽转多字节 (wctomb_p f_wctomb, 字符 *s, 常量 宽字符 *pwcs, size_t n,
 	     布尔类型 return_invalid = 假)
 {
   字符 *ptr = s;
@@ -278,7 +278,7 @@ lc_wcstombs (wctomb_p f_wctomb, 字符 *s, 常量 宽字符 *pwcs, size_t n,
 /* Never returns -1.  Invalid sequences are translated to replacement
    wide-chars. */
 静态 size_t
-lc_mbstowcs (mbtowc_p f_mbtowc, 宽字符 *pwcs, 常量 字符 *s, size_t n)
+区域多字节转宽 (mbtowc_p f_mbtowc, 宽字符 *pwcs, 常量 字符 *s, size_t n)
 {
   size_t ret = 0;
   字符 *t = (字符 *) s;
@@ -312,7 +312,7 @@ lc_mbstowcs (mbtowc_p f_mbtowc, 宽字符 *pwcs, 常量 字符 *s, size_t n)
 }
 
 静态 整数
-locale_cmp (常量 空 *a, 常量 空 *b)
+区域比较 (常量 空 *a, 常量 空 *b)
 {
   字符 **la = (字符 **) a;
   字符 **lb = (字符 **) b;
@@ -324,7 +324,7 @@ locale_cmp (常量 空 *a, 常量 空 *b)
    arrays.  What we do here is just treat the lc_foo pointers as char ** and
    rebase all char * pointers within, up to the given size of the structure. */
 静态 空
-rebase_locale_buf (常量 空 *ptrv, 常量 空 *ptrvend, 常量 字符 *newbase,
+重定位区域缓冲 (常量 空 *ptrv, 常量 空 *ptrvend, 常量 字符 *newbase,
 		   常量 字符 *oldbase, 常量 字符 *oldend)
 {
   常量 字符 **ptrsend = (常量 字符 **) ptrvend;
@@ -335,7 +335,7 @@ rebase_locale_buf (常量 空 *ptrv, 常量 空 *ptrvend, 常量 字符 *newbase
 
 /* Helper function to shrink an lc_foo buffer, adjusting pointers */
 静态 整数
-shrink_locale_buf (常量 空 *ptrv, 常量 空 *ptrvend,
+收缩区域缓冲 (常量 空 *ptrv, 常量 空 *ptrvend,
 		   字符 *oldbase, 常量 字符 *oldend,
 		   字符 **result)
 {
@@ -348,7 +348,7 @@ shrink_locale_buf (常量 空 *ptrv, 常量 空 *ptrvend,
     }
 
   memcpy (tmp, oldbase, minsize);
-  rebase_locale_buf (ptrv, ptrvend, tmp, oldbase, oldend);
+  重定位区域缓冲 (ptrv, ptrvend, tmp, oldbase, oldend);
   free (oldbase);
 
   *result = tmp;
@@ -356,7 +356,7 @@ shrink_locale_buf (常量 空 *ptrv, 常量 空 *ptrvend,
 }
 
 静态 宽字符 *
-__getlocaleinfo (宽字符 *loc, LCTYPE type, 字符 **ptr, size_t size)
+取区域信息 (宽字符 *loc, LCTYPE type, 字符 **ptr, size_t size)
 {
   size_t num;
   宽字符 *ret;
@@ -370,7 +370,7 @@ __getlocaleinfo (宽字符 *loc, LCTYPE type, 字符 **ptr, size_t size)
 }
 
 静态 宽字符 *
-__setlocaleinfo (字符 **ptr, size_t size, 宽字符 val)
+设置区域信息 (字符 **ptr, size_t size, 宽字符 val)
 {
   宽字符 *ret;
 
@@ -384,18 +384,18 @@ __setlocaleinfo (字符 **ptr, size_t size, 宽字符 val)
 }
 
 静态 字符 *
-__charfromwchar (常量 宽字符 *in, 字符 **ptr, size_t size, wctomb_p f_wctomb)
+宽字符转字符 (常量 宽字符 *in, 字符 **ptr, size_t size, wctomb_p f_wctomb)
 {
   size_t num;
   字符 *ret;
 
-  num = lc_wcstombs (f_wctomb, ret = *ptr, in, size);
+  num = 区域宽转多字节 (f_wctomb, ret = *ptr, in, size);
   *ptr += num + 1;
   返回 ret;
 }
 
 静态 UINT
-__getlocaleint (宽字符 *loc, LCTYPE type)
+取区域整数 (宽字符 *loc, LCTYPE type)
 {
   UINT val;
   返回 GetLocaleInfoEx (loc, type | LOCALE_RETURN_NUMBER, (PWCHAR) &val,
@@ -409,7 +409,7 @@ __getlocaleint (宽字符 *loc, LCTYPE type)
 };
 
 静态 宽字符 *
-__eval_datetimefmt (宽字符 *loc, LCTYPE type, dt_flags flags, 字符 **ptr,
+求值日期时间格式 (宽字符 *loc, LCTYPE type, dt_flags flags, 字符 **ptr,
 		    size_t size)
 {
   宽字符 buf[80];
@@ -489,7 +489,7 @@ __eval_datetimefmt (宽字符 *loc, LCTYPE type, dt_flags flags, 字符 **ptr,
 
 /* Convert Windows grouping format into POSIX grouping format. */
 静态 字符 *
-conv_grouping (宽字符 *loc, LCTYPE type, 字符 **lc_ptr)
+转换分组 (宽字符 *loc, LCTYPE type, 字符 **lc_ptr)
 {
   宽字符 buf[10]; /* Per MSDN max size of LOCALE_SGROUPING element incl. NUL */
   布尔类型 repeat = 假;
@@ -530,7 +530,7 @@ __set_lc_time_from_win (常量 字符 *name,
 			常量 字符 *charset)
 {
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (!ret && !strcmp (charset, "ASCII"))
@@ -574,7 +574,7 @@ __set_lc_time_from_win (常量 字符 *name,
       lc_era_t *era = (lc_era_t *) bsearch ((空 *) &locale_key,
 					    (空 *) lc_era,
 					    大小 lc_era / 大小 *lc_era,
-					    大小 *lc_era, locale_cmp);
+					    大小 *lc_era, 区域比较);
 
       /* mon */
       /* Windows has a bug in "ja-JP" and "ko-KR" (but not in "ko-KP").
@@ -697,11 +697,11 @@ __set_lc_time_from_win (常量 字符 *name,
 	  /* Evaluate string length in target charset.  Characters invalid in the
 	     target charset are simply ignored, as on Linux. */
 	  len = 0;
-	  len += lc_wcstombs (f_wctomb, NULL, era->era, 0) + 1;
-	  len += lc_wcstombs (f_wctomb, NULL, era->era_d_fmt, 0) + 1;
-	  len += lc_wcstombs (f_wctomb, NULL, era->era_d_t_fmt, 0) + 1;
-	  len += lc_wcstombs (f_wctomb, NULL, era->era_t_fmt, 0) + 1;
-	  len += lc_wcstombs (f_wctomb, NULL, era->alt_digits, 0) + 1;
+	  len += 区域宽转多字节 (f_wctomb, NULL, era->era, 0) + 1;
+	  len += 区域宽转多字节 (f_wctomb, NULL, era->era_d_fmt, 0) + 1;
+	  len += 区域宽转多字节 (f_wctomb, NULL, era->era_d_t_fmt, 0) + 1;
+	  len += 区域宽转多字节 (f_wctomb, NULL, era->era_t_fmt, 0) + 1;
+	  len += 区域宽转多字节 (f_wctomb, NULL, era->alt_digits, 0) + 1;
 	  len += (wcslen (era->era) + 1) * 大小 (宽字符);
 	  len += (wcslen (era->era_d_fmt) + 1) * 大小 (宽字符);
 	  len += (wcslen (era->era_d_t_fmt) + 1) * 大小 (宽字符);
@@ -718,7 +718,7 @@ __set_lc_time_from_win (常量 字符 *name,
 	      否则
 		{
 		  memcpy (tmp, new_lc_time_buf, MAX_TIME_BUFFER_SIZE);
-		  rebase_locale_buf (_time_locale, _time_locale + 1, tmp,
+		  重定位区域缓冲 (_time_locale, _time_locale + 1, tmp,
 				     new_lc_time_buf, lc_time_ptr);
 		  lc_time_ptr = tmp + (lc_time_ptr - new_lc_time_buf);
 		  free(new_lc_time_buf);
@@ -774,7 +774,7 @@ __set_lc_time_from_win (常量 字符 *name,
 	}
     }
 
-  返回 shrink_locale_buf(_time_locale, _time_locale + 1,
+  返回 收缩区域缓冲(_time_locale, _time_locale + 1,
 			   new_lc_time_buf, lc_time_ptr,
 			   lc_time_buf);
 }
@@ -791,7 +791,7 @@ __set_lc_ctype_from_win (常量 字符 *name,
 			 常量 字符 *charset, 整数 mb_cur_max)
 {
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (!ret && !strcmp (charset, "ASCII"))
@@ -838,7 +838,7 @@ __set_lc_ctype_from_win (常量 字符 *name,
 	}
     }
 
-  返回 shrink_locale_buf(_ctype_locale, _ctype_locale + 1,
+  返回 收缩区域缓冲(_ctype_locale, _ctype_locale + 1,
 			   new_lc_ctype_buf, lc_ctype_ptr,
 			   lc_ctype_buf);
 }
@@ -855,7 +855,7 @@ __set_lc_numeric_from_win (常量 字符 *name,
 			   常量 字符 *charset)
 {
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (!ret && !strcmp (charset, "ASCII"))
@@ -898,14 +898,14 @@ __set_lc_numeric_from_win (常量 字符 *name,
       _numeric_locale->decimal_point = charfromwchar (numeric, wdecimal_point);
       _numeric_locale->thousands_sep = charfromwchar (numeric, wthousands_sep);
       /* grouping */
-      _numeric_locale->grouping = conv_grouping (win_locale, LOCALE_SGROUPING,
+      _numeric_locale->grouping = 转换分组 (win_locale, LOCALE_SGROUPING,
 						 &lc_numeric_ptr);
     }
   /* codeset */
   _numeric_locale->codeset = lc_numeric_ptr;
   lc_numeric_ptr = stpcpy (lc_numeric_ptr, charset) + 1;
 
-  返回 shrink_locale_buf(_numeric_locale, _numeric_locale + 1,
+  返回 收缩区域缓冲(_numeric_locale, _numeric_locale + 1,
 			   new_lc_numeric_buf, lc_numeric_ptr,
 			   lc_numeric_buf);
 }
@@ -922,7 +922,7 @@ __set_lc_monetary_from_win (常量 字符 *name,
 			    常量 字符 *charset)
 {
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (!ret && !strcmp (charset, "ASCII"))
@@ -959,7 +959,7 @@ __set_lc_monetary_from_win (常量 字符 *name,
 							  LOCALE_SCURRENCY);
       /* As on Linux:  If the currency_symbol can't be represented in the
 	 given charset, use int_curr_symbol. */
-      如果 (lc_wcstombs (f_wctomb, NULL, _monetary_locale->wcurrency_symbol,
+      如果 (区域宽转多字节 (f_wctomb, NULL, _monetary_locale->wcurrency_symbol,
 		       0, 真) == (size_t) -1)
 	_monetary_locale->currency_symbol = _monetary_locale->int_curr_symbol;
       否则
@@ -989,7 +989,7 @@ __set_lc_monetary_from_win (常量 字符 *name,
       _monetary_locale->mon_thousands_sep = charfromwchar (monetary,
 							   wmon_thousands_sep);
       /* mon_grouping */
-      _monetary_locale->mon_grouping = conv_grouping (win_locale,
+      _monetary_locale->mon_grouping = 转换分组 (win_locale,
 						      LOCALE_SMONGROUPING,
 						      &lc_monetary_ptr);
       /* positive_sign */
@@ -1035,7 +1035,7 @@ __set_lc_monetary_from_win (常量 字符 *name,
   _monetary_locale->codeset = lc_monetary_ptr;
   lc_monetary_ptr = stpcpy (lc_monetary_ptr, charset) + 1;
 
-  返回 shrink_locale_buf(_monetary_locale, _monetary_locale + 1,
+  返回 收缩区域缓冲(_monetary_locale, _monetary_locale + 1,
 			   new_lc_monetary_buf, lc_monetary_ptr,
 			   lc_monetary_buf);
 }
@@ -1048,7 +1048,7 @@ __set_lc_messages_from_win (常量 字符 *name,
 			    wctomb_p f_wctomb, 常量 字符 *charset)
 {
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (!ret && !strcmp (charset, "ASCII"))
@@ -1080,7 +1080,7 @@ __set_lc_messages_from_win (常量 字符 *name,
       lc_msg_t locale_key = { locale, NULL, NULL, NULL, NULL };
       msg = (lc_msg_t *) bsearch ((空 *) &locale_key, (空 *) lc_msg,
 				  大小 lc_msg / 大小 *lc_msg,
-				  大小 *lc_msg, locale_cmp);
+				  大小 *lc_msg, 区域比较);
       如果 (!msg)
 	返回 0;
     }
@@ -1091,10 +1091,10 @@ __set_lc_messages_from_win (常量 字符 *name,
   len += (strlen (charset) + 1);
   如果 (ret)
     {
-      len += lc_wcstombs (f_wctomb, NULL, msg->yesexpr, 0) + 1;
-      len += lc_wcstombs (f_wctomb, NULL, msg->noexpr, 0) + 1;
-      len += lc_wcstombs (f_wctomb, NULL, msg->yesstr, 0) + 1;
-      len += lc_wcstombs (f_wctomb, NULL, msg->nostr, 0) + 1;
+      len += 区域宽转多字节 (f_wctomb, NULL, msg->yesexpr, 0) + 1;
+      len += 区域宽转多字节 (f_wctomb, NULL, msg->noexpr, 0) + 1;
+      len += 区域宽转多字节 (f_wctomb, NULL, msg->yesstr, 0) + 1;
+      len += 区域宽转多字节 (f_wctomb, NULL, msg->nostr, 0) + 1;
       len += (wcslen (msg->yesexpr) + 1) * 大小 (宽字符);
       len += (wcslen (msg->noexpr) + 1) * 大小 (宽字符);
       len += (wcslen (msg->yesstr) + 1) * 大小 (宽字符);
@@ -1116,13 +1116,13 @@ __set_lc_messages_from_win (常量 字符 *name,
   如果 (ret)
     {
       _messages_locale->yesexpr = (常量 字符 *) c;
-      len = lc_wcstombs (f_wctomb, c, msg->yesexpr, lc_messages_end - c);
+      len = 区域宽转多字节 (f_wctomb, c, msg->yesexpr, lc_messages_end - c);
       _messages_locale->noexpr = (常量 字符 *) (c += len + 1);
-      len = lc_wcstombs (f_wctomb, c, msg->noexpr, lc_messages_end - c);
+      len = 区域宽转多字节 (f_wctomb, c, msg->noexpr, lc_messages_end - c);
       _messages_locale->yesstr = (常量 字符 *) (c += len + 1);
-      len = lc_wcstombs (f_wctomb, c, msg->yesstr, lc_messages_end - c);
+      len = 区域宽转多字节 (f_wctomb, c, msg->yesstr, lc_messages_end - c);
       _messages_locale->nostr = (常量 字符 *) (c += len + 1);
-      len = lc_wcstombs (f_wctomb, c, msg->nostr, lc_messages_end - c);
+      len = 区域宽转多字节 (f_wctomb, c, msg->nostr, lc_messages_end - c);
       c += len + 1;
       如果 ((uintptr_t) c % 1)
 	++c;
@@ -1158,7 +1158,7 @@ __collate_load_locale (结构体 __locale_t *locale, 常量 字符 *name,
   结构体 lc_collate_T *cop = NULL;
 
   宽字符 win_locale[ENCODING_LEN + 1];
-  整数 ret = __get_rfc5646_from_locale (name, win_locale);
+  整数 ret = 从区域取RFC5646 (name, win_locale);
   如果 (ret < 0)
     返回 ret;
   如果 (ret)
@@ -1226,14 +1226,14 @@ strcoll_l (常量 字符 *__restrict s1, 常量 字符 *__restrict s2,
   如果 (!collate_locale[0])
     返回 strcmp (s1, s2);
   mbtowc_p collate_mbtowc = __get_collate_locale (locale)->mbtowc;
-  n1 = lc_mbstowcs (collate_mbtowc, NULL, s1, 0) + 1;
+  n1 = 区域多字节转宽 (collate_mbtowc, NULL, s1, 0) + 1;
   ws1 = (n1 > NT_MAX_PATH ? (宽字符 *) malloc (n1 * 大小 (宽字符))
 			  : tp.w_get ());
-  lc_mbstowcs (collate_mbtowc, ws1, s1, n1);
-  n2 = lc_mbstowcs (collate_mbtowc, NULL, s2, 0) + 1;
+  区域多字节转宽 (collate_mbtowc, ws1, s1, n1);
+  n2 = 区域多字节转宽 (collate_mbtowc, NULL, s2, 0) + 1;
   ws2 = (n2 > NT_MAX_PATH ? (宽字符 *) malloc (n2 * 大小 (宽字符))
 			  : tp.w_get ());
-  lc_mbstowcs (collate_mbtowc, ws2, s2, n2);
+  区域多字节转宽 (collate_mbtowc, ws2, s2, n2);
   ret = CompareStringEx (collate_locale, 0, ws1, -1, ws2, -1, NULL, NULL, 0);
   如果 (n1 > NT_MAX_PATH)
     free (ws1);
@@ -1347,7 +1347,7 @@ is_unicode_equiv (wint_t test, wint_t eqv)
 }
 
 静态 整数
-comp_coll_elem (常量 空 *key, 常量 空 *array_member)
+比较排序元素 (常量 空 *key, 常量 空 *array_member)
 {
   collating_element_t *ckey = (collating_element_t *) key;
   collating_element_t *carray_member = (collating_element_t *) array_member;
@@ -1377,12 +1377,12 @@ is_unicode_coll_elem (常量 wint_t *test)
   如果 (wcilen (test) == 1)
     返回 1;
   cmatch = (collating_element_t *)
-	   bsearch (&ct, collating_element, ce_size, ce_e_size, comp_coll_elem);
+	   bsearch (&ct, collating_element, ce_size, ce_e_size, 比较排序元素);
   返回 !!cmatch;
 }
 
 静态 整数
-comp_coll_elem_n (常量 空 *key, 常量 空 *array_member)
+比较排序元素N (常量 空 *key, 常量 空 *array_member)
 {
   collating_element_t *ckey = (collating_element_t *) key;
   collating_element_t *carray_member = (collating_element_t *) array_member;
@@ -1416,7 +1416,7 @@ next_unicode_char (wint_t *inp)
     {
       cmatch = (collating_element_t *)
 	       bsearch (&ct, collating_element, ce_size, ce_e_size,
-			comp_coll_elem_n);
+			比较排序元素N);
       如果 (cmatch)
 	返回 wcilen ((常量 wint_t *) cmatch->element);
     }
@@ -1485,12 +1485,12 @@ strxfrm_l (字符 *__restrict s1, 常量 字符 *__restrict s2, size_t sn,
   如果 (!collate_locale[0])
     返回 strlcpy (s1, s2, sn);
   mbtowc_p collate_mbtowc = __get_collate_locale (locale)->mbtowc;
-  n2 = lc_mbstowcs (collate_mbtowc, NULL, s2, 0) + 1;
+  n2 = 区域多字节转宽 (collate_mbtowc, NULL, s2, 0) + 1;
   ws2 = (n2 > NT_MAX_PATH ? (宽字符 *) malloc (n2 * 大小 (宽字符))
 			  : tp.w_get ());
   如果 (ws2)
     {
-      lc_mbstowcs (collate_mbtowc, ws2, s2, n2);
+      区域多字节转宽 (collate_mbtowc, ws2, s2, n2);
       /* The sort key is a NUL-terminated byte string. */
       ret = LCMapStringEx (collate_locale, LCMAP_SORTKEY, ws2, -1,
 			  (PWCHAR) s1, sn, NULL, NULL, 0);
@@ -1543,7 +1543,7 @@ __set_charset_from_locale (常量 字符 *loc, 字符 *charset)
   default_codeset_t *dc = (default_codeset_t *)
 	 bsearch ((空 *) &srch_dc, (空 *) default_codeset,
 		  大小 default_codeset / 大小 *default_codeset,
-		  大小 *default_codeset, locale_cmp);
+		  大小 *default_codeset, 区域比较);
   如果 (dc)
     {
       stpcpy (charset, dc->codeset);
@@ -1551,7 +1551,7 @@ __set_charset_from_locale (常量 字符 *loc, 字符 *charset)
     }
 
   /* "C" locale, or invalid locale? */
-  如果 (__get_rfc5646_from_locale (locale, win_locale) <= 0)
+  如果 (从区域取RFC5646 (locale, win_locale) <= 0)
     cp = 20127;
   否则 如果 (GetLocaleInfoEx (win_locale,
 			    LOCALE_IDEFAULTANSICODEPAGE | LOCALE_RETURN_NUMBER,
@@ -1723,7 +1723,7 @@ __set_locale_from_locale_alias (常量 字符 *locale, 字符 *new_locale)
       如果 (strlen (replace) > ENCODING_LEN)
 	继续;
       /* The file is latin1 encoded */
-      lc_mbstowcs (__iso_mbtowc (1), walias, alias, ENCODING_LEN + 1);
+      区域多字节转宽 (__iso_mbtowc (1), walias, alias, ENCODING_LEN + 1);
       walias[ENCODING_LEN] = L'\0';
       如果 (!wcscmp (wlocale, walias))
 	{

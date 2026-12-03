@@ -120,7 +120,7 @@ internal_getgrsid (cygpsid &sid, cyg_ldap *pldap)
 /* Like internal_getgrsid but return only already cached data,
    NULL otherwise. */
 静态 结构体 group *
-internal_getgrsid_cachedonly (cygpsid &sid)
+内部按标识取组仅缓存 (cygpsid &sid)
 {
   结构体 group *ret;
 
@@ -275,7 +275,7 @@ getgrgid_r (gid_t gid, 结构体 group *grp, 字符 *buffer, size_t bufsize,
 } app_gr;
 
 静态 结构体 group *
-getgr_cp (结构体 group *tempgr)
+复制组项 (结构体 group *tempgr)
 {
   如果 (!tempgr)
     返回 NULL;
@@ -304,7 +304,7 @@ getgrgid (gid_t gid)
 {
   结构体 group *tempgr = internal_getgrgid (gid);
   pthread_testcancel ();
-  返回 getgr_cp (tempgr);
+  返回 复制组项 (tempgr);
 }
 
 外部 "C" 整数
@@ -342,7 +342,7 @@ getgrnam (常量 字符 *name)
 {
   结构体 group *tempgr = internal_getgrnam (name);
   pthread_testcancel ();
-  返回 getgr_cp (tempgr);
+  返回 复制组项 (tempgr);
 }
 
 /* getgrent functions are not reentrant. */
@@ -558,7 +558,7 @@ internal_getgroups (整数 gidsetsize, gid_t *grouplist, cyg_ldap *pldap)
 	  & (SE_GROUP_ENABLED | SE_GROUP_INTEGRITY_ENABLED)) == 0
 	  || sid == well_known_world_sid)
 	继续;
-      如果 ((grp = internal_getgrsid_cachedonly (sid)))
+      如果 ((grp = 内部按标识取组仅缓存 (sid)))
 	{
 	  如果 (cnt < gidsetsize)
 	    grouplist[cnt] = grp->gr_gid;
@@ -660,7 +660,7 @@ getgroups (整数 gidsetsize, gid_t *grouplist)
 
 /* Core functionality of initgroups and getgrouplist. */
 静态 空
-get_groups (常量 字符 *user, gid_t gid, cygsidlist &gsids)
+取组列表 (常量 字符 *user, gid_t gid, cygsidlist &gsids)
 {
   cyg_ldap cldap;
 
@@ -680,7 +680,7 @@ initgroups (常量 字符 *user, gid_t gid)
 {
   assert (user != NULL);
   cygsidlist tmp_gsids (cygsidlist_auto, 12);
-  get_groups (user, gid, tmp_gsids);
+  取组列表 (user, gid, tmp_gsids);
   cygsidlist new_gsids (cygsidlist_alloc, tmp_gsids.count ());
   循环 (整数 i = 0; i < tmp_gsids.count (); i++)
     new_gsids.sids[i] = tmp_gsids.sids[i];
@@ -707,7 +707,7 @@ getgrouplist (常量 字符 *user, gid_t gid, gid_t *groups, 整数 *ngroups)
   assert (ngroups != NULL);
 
   cygsidlist tmp_gsids (cygsidlist_auto, 12);
-  get_groups (user, gid, tmp_gsids);
+  取组列表 (user, gid, tmp_gsids);
   循环 (整数 i = 0; i < tmp_gsids.count (); i++)
     如果 ((grp = internal_getgrsid (tmp_gsids.sids[i], &cldap)) != NULL)
       {

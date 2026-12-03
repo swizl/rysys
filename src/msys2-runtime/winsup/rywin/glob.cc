@@ -159,32 +159,32 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/glob.c,v 1.28 2010/05/12 17:44:00 gordon Ex
 #define	ismeta(c)	(((c)&M_QUOTE) != 0)
 
 静态 整数	 compare(常量 空 *, 常量 空 *);
-静态 整数	 g_Ctoc(常量 Char *, 字符 *, size_t);
-静态 整数	 g_lstat(Char *, 结构体 stat *, glob_t *);
-静态 DIR	*g_opendir(Char *, glob_t *);
-静态 常量 Char *g_strchr(常量 Char *, wint_t);
+静态 整数	 字符转换(常量 Char *, 字符 *, size_t);
+静态 整数	 取链接状态(Char *, 结构体 stat *, glob_t *);
+静态 DIR	*打开目录(Char *, glob_t *);
+静态 常量 Char *查找字符(常量 Char *, wint_t);
 #ifdef notdef
-静态 Char	*g_strcat(Char *, 常量 Char *);
+静态 Char	*连接字符串(Char *, 常量 Char *);
 #endif
-静态 整数	 g_stat(Char *, 结构体 stat *, glob_t *);
-静态 整数	 glob0(常量 Char *, glob_t *, size_t *);
-静态 整数	 glob1(Char *, glob_t *, size_t *);
-静态 整数	 glob2(Char *, Char *, Char *, Char *, glob_t *, size_t *);
-静态 整数	 glob3(Char *, Char *, Char *, Char *, Char *, glob_t *, size_t *);
-静态 整数	 globextend(常量 Char *, glob_t *, size_t *);
+静态 整数	 取文件状态(Char *, 结构体 stat *, glob_t *);
+静态 整数	 通配0(常量 Char *, glob_t *, size_t *);
+静态 整数	 通配1(Char *, glob_t *, size_t *);
+静态 整数	 通配2(Char *, Char *, Char *, Char *, glob_t *, size_t *);
+静态 整数	 通配3(Char *, Char *, Char *, Char *, Char *, glob_t *, size_t *);
+静态 整数	 通配扩展(常量 Char *, glob_t *, size_t *);
 静态 常量 Char *
-		 globtilde(常量 Char *, Char *, size_t, glob_t *);
-静态 整数	 globexp1(常量 Char *, glob_t *, size_t *);
-静态 整数	 globexp2(常量 Char *, 常量 Char *, glob_t *, 整数 *, size_t *);
+		 通配波浪号(常量 Char *, Char *, size_t, glob_t *);
+静态 整数	 通配展开1(常量 Char *, glob_t *, size_t *);
+静态 整数	 通配展开2(常量 Char *, 常量 Char *, glob_t *, 整数 *, size_t *);
 静态 整数	 match(Char *, Char *, Char *);
 #ifdef DEBUG
-静态 空	 qprintf(常量 字符 *, Char *);
+静态 空	 静默打印(常量 字符 *, Char *);
 #endif
 
 /* Return value is either EOS, COLON, DOT, EQUALS, or LBRACKET if no class
    expression found. */
 静态 内联 Char
-check_classes_expr(常量 Char *&cptr, wint_t *classbuf = NULL,
+检查字符类表达式(常量 Char *&cptr, wint_t *classbuf = NULL,
 		   size_t classbufsize = 0)
 {
 	常量 Char *ctype = NULL;
@@ -275,9 +275,9 @@ glob(常量 字符 *__restrict pattern, 整数 flags, 整数 (*errfunc)(常量 �
 	*bufnext = EOS;
 
 	如果 (flags & GLOB_BRACE)
-	    返回 globexp1(patbuf, pglob, &limit);
+	    返回 通配展开1(patbuf, pglob, &limit);
 	否则
-	    返回 glob0(patbuf, pglob, &limit);
+	    返回 通配0(patbuf, pglob, &limit);
 }
 
 /*
@@ -286,20 +286,20 @@ glob(常量 字符 *__restrict pattern, 整数 flags, 整数 (*errfunc)(常量 �
  * characters
  */
 静态 整数
-globexp1(常量 Char *pattern, glob_t *pglob, size_t *limit)
+通配展开1(常量 Char *pattern, glob_t *pglob, size_t *limit)
 {
 	常量 Char* ptr = pattern;
 	整数 rv;
 
 	/* Protect a single {}, for find(1), like csh */
 	如果 (pattern[0] == LBRACE && pattern[1] == RBRACE && pattern[2] == EOS)
-		返回 glob0(pattern, pglob, limit);
+		返回 通配0(pattern, pglob, limit);
 
-	当 ((ptr = g_strchr(ptr, LBRACE)) != NULL)
-		如果 (!globexp2(ptr, pattern, pglob, &rv, limit))
+	当 ((ptr = 查找字符(ptr, LBRACE)) != NULL)
+		如果 (!通配展开2(ptr, pattern, pglob, &rv, limit))
 			返回 rv;
 
-	返回 glob0(pattern, pglob, limit);
+	返回 通配0(pattern, pglob, limit);
 }
 
 
@@ -309,7 +309,7 @@ globexp1(常量 Char *pattern, glob_t *pglob, size_t *limit)
  * If it fails then it tries to glob the rest of the pattern and returns.
  */
 静态 整数
-globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size_t *limit)
+通配展开2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size_t *limit)
 {
 	整数     i;
 	Char   *lm, *ls;
@@ -327,7 +327,7 @@ globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size
 		如果 (*pe == LBRACKET) {
 			/* Ignore everything between [] */
 			循环 (pm = pe++; *pe != RBRACKET && *pe != EOS; pe++) {
-				如果 (check_classes_expr (pe) == EOS)
+				如果 (检查字符类表达式 (pe) == EOS)
 					中断;
 			}
 			如果 (*pe == EOS) {
@@ -348,7 +348,7 @@ globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size
 
 	/* Non matching braces; just glob the pattern */
 	如果 (i != 0 || *pe == EOS) {
-		*rv = glob0(patbuf, pglob, limit);
+		*rv = 通配0(patbuf, pglob, limit);
 		返回 0;
 	}
 
@@ -357,7 +357,7 @@ globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size
 		情况 LBRACKET:
 			/* Ignore everything between [] */
 			循环 (pm1 = pm++; *pm != RBRACKET && *pm != EOS; pm++) {
-				如果 (check_classes_expr (pm) == EOS)
+				如果 (检查字符类表达式 (pm) == EOS)
 					中断;
 			}
 			如果 (*pm == EOS) {
@@ -395,9 +395,9 @@ globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size
 
 				/* Expand the current pattern */
 #ifdef DEBUG
-				qprintf("globexp2:", patbuf);
+				静默打印("globexp2:", patbuf);
 #endif
-				*rv = globexp1(patbuf, pglob, limit);
+				*rv = 通配展开1(patbuf, pglob, limit);
 
 				/* move after the comma, to the next string */
 				pl = pm + 1;
@@ -417,7 +417,7 @@ globexp2(常量 Char *ptr, 常量 Char *pattern, glob_t *pglob, 整数 *rv, size
  * expand tilde from the passwd file.
  */
 静态 常量 Char *
-globtilde(常量 Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
+通配波浪号(常量 Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
 {
 	结构体 passwd *pwd;
 	字符 *h;
@@ -482,14 +482,14 @@ globtilde(常量 Char *pattern, Char *patbuf, size_t patbuf_len, glob_t *pglob)
  * if things went well, nonzero if errors occurred.
  */
 静态 整数
-glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
+通配0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 {
 	常量 Char *qpatnext, *qpatrbsrch;
 	整数 err;
 	size_t oldpathc;
 	Char *bufnext, c, patbuf[MAXPATHLEN];
 
-	qpatnext = globtilde(pattern, patbuf, MAXPATHLEN, pglob);
+	qpatnext = 通配波浪号(pattern, patbuf, MAXPATHLEN, pglob);
 	oldpathc = pglob->gl_pathc;
 	bufnext = patbuf;
 
@@ -503,7 +503,7 @@ glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 			循环 (qpatrbsrch = qpatnext;
 			     *qpatrbsrch != RBRACKET && *qpatrbsrch != EOS;
 			     ++qpatrbsrch) {
-				如果 (check_classes_expr (qpatrbsrch) == EOS)
+				如果 (检查字符类表达式 (qpatrbsrch) == EOS)
 					中断;
 			}
 			如果 (*qpatrbsrch == EOS) {
@@ -520,7 +520,7 @@ glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 				wint_t wclass[64];
 				Char ctype;
 
-				ctype = check_classes_expr(--qpatnext, wclass,
+				ctype = 检查字符类表达式(--qpatnext, wclass,
 							   64);
 				++qpatnext;
 				如果 (ctype == COLON) {
@@ -557,7 +557,7 @@ glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 				    (c = qpatnext[1]) != RBRACKET) {
 					*bufnext++ = M_RNG;
 
-					ctype = check_classes_expr(++qpatnext,
+					ctype = 检查字符类表达式(++qpatnext,
 								   wclass, 64);
 					如果 (ctype == DOT &&
 					    is_unicode_coll_elem (wclass)) {
@@ -594,10 +594,10 @@ glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 	}
 	*bufnext = EOS;
 #ifdef DEBUG
-	qprintf("glob0:", patbuf);
+	静默打印("glob0:", patbuf);
 #endif
 
-	如果 ((err = glob1(patbuf, pglob, limit)) != 0)
+	如果 ((err = 通配1(patbuf, pglob, limit)) != 0)
 		返回(err);
 
 	/*
@@ -610,7 +610,7 @@ glob0(常量 Char *pattern, glob_t *pglob, size_t *limit)
 		如果 (((pglob->gl_flags & GLOB_NOCHECK) ||
 		    ((pglob->gl_flags & GLOB_NOMAGIC) &&
 			!(pglob->gl_flags & GLOB_MAGCHAR))))
-			返回(globextend(pattern, pglob, limit));
+			返回(通配扩展(pattern, pglob, limit));
 		否则
 			返回(GLOB_NOMATCH);
 	}
@@ -627,14 +627,14 @@ compare(常量 空 *p, 常量 空 *q)
 }
 
 静态 整数
-glob1(Char *pattern, glob_t *pglob, size_t *limit)
+通配1(Char *pattern, glob_t *pglob, size_t *limit)
 {
 	Char pathbuf[MAXPATHLEN];
 
 	/* A null pathname is invalid -- POSIX 1003.1 sect. 2.4. */
 	如果 (*pattern == EOS)
 		返回(0);
-	返回(glob2(pathbuf, pathbuf, pathbuf + MAXPATHLEN - 1,
+	返回(通配2(pathbuf, pathbuf, pathbuf + MAXPATHLEN - 1,
 	    pattern, pglob, limit));
 }
 
@@ -644,7 +644,7 @@ glob1(Char *pattern, glob_t *pglob, size_t *limit)
  * meta characters.
  */
 静态 整数
-glob2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
+通配2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
       glob_t *pglob, size_t *limit)
 {
 	结构体 stat sb;
@@ -658,13 +658,13 @@ glob2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
 	循环 (anymeta = 0;;) {
 		如果 (*pattern == EOS) {		/* End of pattern? */
 			*pathend = EOS;
-			如果 (g_lstat(pathbuf, &sb, pglob))
+			如果 (取链接状态(pathbuf, &sb, pglob))
 				返回(0);
 
 			如果 (((pglob->gl_flags & GLOB_MARK) &&
 			    pathend[-1] != SEP) && (S_ISDIR(sb.st_mode)
 			    || (S_ISLNK(sb.st_mode) &&
-			    (g_stat(pathbuf, &sb, pglob) == 0) &&
+			    (取文件状态(pathbuf, &sb, pglob) == 0) &&
 			    S_ISDIR(sb.st_mode)))) {
 				如果 (pathend + 1 > pathend_last)
 					返回 (GLOB_ABORTED);
@@ -672,7 +672,7 @@ glob2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
 				*pathend = EOS;
 			}
 			++pglob->gl_matchc;
-			返回(globextend(pathbuf, pglob, limit));
+			返回(通配扩展(pathbuf, pglob, limit));
 		}
 
 		/* Find end of next segment, copy tentatively to pathend. */
@@ -695,14 +695,14 @@ glob2(Char *pathbuf, Char *pathend, Char *pathend_last, Char *pattern,
 				*pathend++ = *pattern++;
 			}
 		} 否则			/* Need expansion, recurse. */
-			返回(glob3(pathbuf, pathend, pathend_last, pattern, p,
+			返回(通配3(pathbuf, pathend, pathend_last, pattern, p,
 			    pglob, limit));
 	}
 	/* NOTREACHED */
 }
 
 静态 整数
-glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
+通配3(Char *pathbuf, Char *pathend, Char *pathend_last,
       Char *pattern, Char *restpattern,
       glob_t *pglob, size_t *limit)
 {
@@ -726,10 +726,10 @@ glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
 	*pathend = EOS;
 	errno = 0;
 
-	如果 ((dirp = g_opendir(pathbuf, pglob)) == NULL) {
+	如果 ((dirp = 打开目录(pathbuf, pglob)) == NULL) {
 		/* TODO: don't call for ENOENT or ENOTDIR? */
 		如果 (pglob->gl_errfunc) {
-			如果 (g_Ctoc(pathbuf, buf, 大小(buf)))
+			如果 (字符转换(pathbuf, buf, 大小(buf)))
 				返回 (GLOB_ABORTED);
 			如果 (pglob->gl_errfunc(buf, errno) ||
 			    pglob->gl_flags & GLOB_ERR)
@@ -773,7 +773,7 @@ glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
 			*pathend = EOS;
 			继续;
 		}
-		err = glob2(pathbuf, --dc, pathend_last, restpattern,
+		err = 通配2(pathbuf, --dc, pathend_last, restpattern,
 		    pglob, limit);
 		如果 (err)
 			中断;
@@ -802,7 +802,7 @@ glob3(Char *pathbuf, Char *pathend, Char *pathend_last,
  *	gl_pathv points to (gl_offs + gl_pathc + 1) items.
  */
 静态 整数
-globextend(常量 Char *path, glob_t *pglob, size_t *limit)
+通配扩展(常量 Char *path, glob_t *pglob, size_t *limit)
 {
 	字符 **pathv;
 	size_t i, newsize, len;
@@ -838,7 +838,7 @@ globextend(常量 Char *path, glob_t *pglob, size_t *limit)
 		继续;
 	len = MB_CUR_MAX * (size_t)(p - path);	/* XXX overallocation */
 	如果 ((copy = (字符 *) malloc(len)) != NULL) {
-		如果 (g_Ctoc(path, copy, len)) {
+		如果 (字符转换(path, copy, len)) {
 			free(copy);
 			返回 (GLOB_NOSPACE);
 		}
@@ -948,14 +948,14 @@ globfree(glob_t *pglob)
 }
 
 静态 DIR *
-g_opendir(Char *str, glob_t *pglob)
+打开目录(Char *str, glob_t *pglob)
 {
 	字符 buf[MAXPATHLEN];
 
 	如果 (!*str)
 		strcpy(buf, ".");
 	否则 {
-		如果 (g_Ctoc(str, buf, 大小(buf)))
+		如果 (字符转换(str, buf, 大小(buf)))
 			返回 (NULL);
 	}
 
@@ -968,11 +968,11 @@ g_opendir(Char *str, glob_t *pglob)
 #define CYGWIN_gl_stat(sfptr) ((*pglob->sfptr) (buf, sb))
 
 静态 整数
-g_lstat(Char *fn, 结构体 stat *sb, glob_t *pglob)
+取链接状态(Char *fn, 结构体 stat *sb, glob_t *pglob)
 {
 	字符 buf[MAXPATHLEN];
 
-	如果 (g_Ctoc(fn, buf, 大小(buf))) {
+	如果 (字符转换(fn, buf, 大小(buf))) {
 		errno = ENAMETOOLONG;
 		返回 (-1);
 	}
@@ -982,11 +982,11 @@ g_lstat(Char *fn, 结构体 stat *sb, glob_t *pglob)
 }
 
 静态 整数
-g_stat(Char *fn, 结构体 stat *sb, glob_t *pglob)
+取文件状态(Char *fn, 结构体 stat *sb, glob_t *pglob)
 {
 	字符 buf[MAXPATHLEN];
 
-	如果 (g_Ctoc(fn, buf, 大小(buf))) {
+	如果 (字符转换(fn, buf, 大小(buf))) {
 		errno = ENAMETOOLONG;
 		返回 (-1);
 	}
@@ -996,7 +996,7 @@ g_stat(Char *fn, 结构体 stat *sb, glob_t *pglob)
 }
 
 静态 常量 Char *
-g_strchr(常量 Char *str, wint_t ch)
+查找字符(常量 Char *str, wint_t ch)
 {
 
 	做 {
@@ -1007,7 +1007,7 @@ g_strchr(常量 Char *str, wint_t ch)
 }
 
 静态 整数
-g_Ctoc(常量 Char *str, 字符 *buf, size_t len)
+字符转换(常量 Char *str, 字符 *buf, size_t len)
 {
 	mbstate_t mbs;
 	size_t clen;
@@ -1028,7 +1028,7 @@ g_Ctoc(常量 Char *str, 字符 *buf, size_t len)
 
 #ifdef DEBUG
 静态 空
-qprintf(常量 字符 *str, Char *s)
+静默打印(常量 字符 *str, Char *s)
 {
 	Char *p;
 
