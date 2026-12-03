@@ -27,11 +27,11 @@ details. */
 fhandler_serial::fhandler_serial ()
   : fhandler_base (), vmin_ (0), vtime_ (0), pgrp_ (myself->pgid)
 {
-  need_fork_fixup (true);
+  need_fork_fixup (真);
 }
 
-void
-fhandler_serial::raw_read (void *ptr, size_t& ulen)
+空
+fhandler_serial::raw_read (空 *ptr, size_t& ulen)
 {
   OVERLAPPED ov = { 0 };
   DWORD io_err;
@@ -39,10 +39,10 @@ fhandler_serial::raw_read (void *ptr, size_t& ulen)
   DWORD bytes_to_read, read_bytes;
   ssize_t tot = 0;
 
-  if (ulen > SSIZE_MAX)
+  如果 (ulen > SSIZE_MAX)
     ulen = SSIZE_MAX;
-  if (ulen == 0)
-    return;
+  如果 (ulen == 0)
+    返回;
 
   /* If MIN > 0 in blocking mode, we have to read at least VMIN chars,
      otherwise we're in polling mode and there's no minimum chars. */
@@ -52,80 +52,80 @@ fhandler_serial::raw_read (void *ptr, size_t& ulen)
 
   ov.hEvent = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
 
-  do
+  做
     {
       /* First check if chars are already in the inbound queue. */
-      if (!ClearCommError (get_handle (), &io_err, &st))
-	goto err;
+      如果 (!ClearCommError (get_handle (), &io_err, &st))
+	跳转 err;
       /* FIXME: In case of I/O error, do we really want to bail out or is it
 		better just trying to pull through? */
-      if (io_err)
+      如果 (io_err)
 	{
 	  termios_printf ("error detected %x", io_err);
 	  SetLastError (ERROR_IO_DEVICE);
-	  goto err;
+	  跳转 err;
 	}
       /* ReadFile only handles up to DWORD bytes. */
       bytes_to_read = MIN (ulen, UINT32_MAX);
-      if (is_nonblocking ())
+      如果 (is_nonblocking ())
 	{
 	  /* In O_NONBLOCK mode we just care for the number of chars already
 	     in the inbound queue. */
-	  if (!st.cbInQue)
-	    break;
+	  如果 (!st.cbInQue)
+	    中断;
 	  bytes_to_read = MIN (st.cbInQue, bytes_to_read);
 	}
-      else
+      否则
 	{
 	  /* If the number of chars in the inbound queue is sufficent
 	     (minchars defines the minimum), set bytes_to_read accordingly
 	     and don't wait. */
-	  if (st.cbInQue && (ssize_t) st.cbInQue >= minchars)
+	  如果 (st.cbInQue && (ssize_t) st.cbInQue >= minchars)
 	    bytes_to_read = MIN (st.cbInQue, bytes_to_read);
 	}
 
       ResetEvent (ov.hEvent);
-      if (!ReadFile (get_handle (), ptr, bytes_to_read, &read_bytes, &ov))
+      如果 (!ReadFile (get_handle (), ptr, bytes_to_read, &read_bytes, &ov))
 	{
-	  if (GetLastError () != ERROR_IO_PENDING)
-	    goto err;
-	  if (is_nonblocking ())
+	  如果 (GetLastError () != ERROR_IO_PENDING)
+	    跳转 err;
+	  如果 (is_nonblocking ())
 	    {
 	      CancelIo (get_handle ());
-	      if (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
+	      如果 (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
 					TRUE))
-		goto err;
+		跳转 err;
 	    }
-	  else
+	  否则
 	    {
-	      switch (cygwait (ov.hEvent))
+	      开关 (cygwait (ov.hEvent))
 		{
-		default: /* Handle an error case from cygwait basically like
+		默认: /* Handle an error case from cygwait basically like
 			    a cancel condition and see if we got "something" */
 		  CancelIo (get_handle ());
 		  fallthrough;
-		case WAIT_OBJECT_0:
-		  if (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
+		情况 WAIT_OBJECT_0:
+		  如果 (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
 					    TRUE))
-		    goto err;
+		    跳转 err;
 		  debug_printf ("got %u bytes from ReadFile", read_bytes);
-		  break;
-		case WAIT_SIGNALED:
+		  中断;
+		情况 WAIT_SIGNALED:
 		  CancelIo (get_handle ());
-		  if (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
+		  如果 (!GetOverlappedResult (get_handle (), &ov, &read_bytes,
 					    TRUE))
-		    goto err;
+		    跳转 err;
 		  /* Only if no bytes read, return with EINTR. */
-		  if (!tot && !read_bytes)
+		  如果 (!tot && !read_bytes)
 		    {
 		      tot = -1;
 		      set_sig_errno (EINTR);
 		      debug_printf ("signal received, set EINTR");
 		    }
-		  else
+		  否则
 		    debug_printf ("signal received but ignored");
-		  goto out;
-		case WAIT_CANCELED:
+		  跳转 out;
+		情况 WAIT_CANCELED:
 		  CancelIo (get_handle ());
 		  GetOverlappedResult (get_handle (), &ov, &read_bytes, TRUE);
 		  debug_printf ("thread canceled");
@@ -135,23 +135,23 @@ fhandler_serial::raw_read (void *ptr, size_t& ulen)
 	    }
 	}
       tot += read_bytes;
-      ptr = (void *) ((caddr_t) ptr + read_bytes);
+      ptr = (空 *) ((caddr_t) ptr + read_bytes);
       ulen -= read_bytes;
       minchars -= read_bytes;
       debug_printf ("vtime_ %u, vmin_ %u, read_bytes %u, tot %D",
 		    vtime_, vmin_, read_bytes, tot);
-      continue;
+      继续;
 
     err:
       debug_printf ("err %E");
-      if (GetLastError () != ERROR_OPERATION_ABORTED)
+      如果 (GetLastError () != ERROR_OPERATION_ABORTED)
 	{
-	  if (tot == 0)
+	  如果 (tot == 0)
 	    {
 	      tot = -1;
 	      __seterrno ();
 	    }
-	  break;
+	  中断;
 	}
     }
   /* ALL of these are required to loop:
@@ -159,12 +159,12 @@ fhandler_serial::raw_read (void *ptr, size_t& ulen)
      Still room in user space buffer
      AND still a minchars requirement (implies blocking mode)
      AND vtime_ is not set. */
-  while (ulen > 0 && minchars > 0 && vtime_ == 0);
+  当 (ulen > 0 && minchars > 0 && vtime_ == 0);
 
 out:
   CloseHandle (ov.hEvent);
   ulen = (size_t) tot;
-  if (is_nonblocking () && ulen == 0)
+  如果 (is_nonblocking () && ulen == 0)
     {
       ulen = (size_t) -1;
       set_errno (EAGAIN);
@@ -174,93 +174,93 @@ out:
 /* Cover function to WriteFile to provide Posix interface and semantics
    (as much as possible).  */
 ssize_t
-fhandler_serial::raw_write (const void *ptr, size_t len)
+fhandler_serial::raw_write (常量 空 *ptr, size_t len)
 {
   DWORD bytes_written;
   OVERLAPPED write_status;
 
-  memset (&write_status, 0, sizeof (write_status));
+  memset (&write_status, 0, 大小 (write_status));
   write_status.hEvent = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
   ProtectHandle (write_status.hEvent);
 
-  for (;;)
+  循环 (;;)
     {
-      if (WriteFile (get_handle (), ptr, len, &bytes_written, &write_status))
-	break;
+      如果 (WriteFile (get_handle (), ptr, len, &bytes_written, &write_status))
+	中断;
 
-      switch (GetLastError ())
+      开关 (GetLastError ())
 	{
-	case ERROR_OPERATION_ABORTED:
+	情况 ERROR_OPERATION_ABORTED:
 	  DWORD ev;
-	  if (!ClearCommError (get_handle (), &ev, NULL))
-	    goto err;
-	  if (ev)
+	  如果 (!ClearCommError (get_handle (), &ev, NULL))
+	    跳转 err;
+	  如果 (ev)
 	    termios_printf ("error detected %x", ev);
-	  continue;
-	case ERROR_IO_PENDING:
-	  break;
-	default:
-	  goto err;
+	  继续;
+	情况 ERROR_IO_PENDING:
+	  中断;
+	默认:
+	  跳转 err;
 	}
 
-      if (!is_nonblocking ())
+      如果 (!is_nonblocking ())
 	{
-	  switch (cygwait (write_status.hEvent))
+	  开关 (cygwait (write_status.hEvent))
 	    {
-	    case WAIT_OBJECT_0:
-	      break;
-	    case WAIT_SIGNALED:
+	    情况 WAIT_OBJECT_0:
+	      中断;
+	    情况 WAIT_SIGNALED:
 	      PurgeComm (get_handle (), PURGE_TXABORT);
 	      set_sig_errno (EINTR);
 	      ForceCloseHandle (write_status.hEvent);
-	      return -1;
-	    case WAIT_CANCELED:
+	      返回 -1;
+	    情况 WAIT_CANCELED:
 	      PurgeComm (get_handle (), PURGE_TXABORT);
 	      pthread::static_cancel_self ();
 	      /*NOTREACHED*/
-	    default:
-	      goto err;
+	    默认:
+	      跳转 err;
 	    }
 	}
-      if (!GetOverlappedResult (get_handle (), &write_status, &bytes_written, TRUE))
-	goto err;
+      如果 (!GetOverlappedResult (get_handle (), &write_status, &bytes_written, TRUE))
+	跳转 err;
 
-      break;
+      中断;
     }
 
   ForceCloseHandle (write_status.hEvent);
 
-  return bytes_written;
+  返回 bytes_written;
 
 err:
   __seterrno ();
   ForceCloseHandle (write_status.hEvent);
-  return -1;
+  返回 -1;
 }
 
-int
+整数
 fhandler_serial::init (HANDLE f, DWORD flags, mode_t bin, int64_t dummy)
 {
-  return open (flags, bin & (O_BINARY | O_TEXT));
+  返回 open (flags, bin & (O_BINARY | O_TEXT));
 }
 
-int
-fhandler_serial::open (int flags, mode_t mode)
+整数
+fhandler_serial::open (整数 flags, mode_t mode)
 {
-  int res;
+  整数 res;
   COMMTIMEOUTS to;
 
   syscall_printf ("fhandler_serial::open (%s, %y, 0%o)",
 		  get_name (), flags, mode);
 
-  if (!fhandler_base::open (flags, mode))
-    return 0;
+  如果 (!fhandler_base::open (flags, mode))
+    返回 0;
 
   res = 1;
 
   SetCommMask (get_handle (), EV_RXCHAR);
 
-  memset (&to, 0, sizeof (to));
+  memset (&to, 0, 大小 (to));
   SetCommTimeouts (get_handle (), &to);
 
   /* Reset serial port to known state of 9600-8-1-no flow control
@@ -272,7 +272,7 @@ fhandler_serial::open (int flags, mode_t mode)
      along in the initialization we are, is really a terrible kludge and
      should be fixed ASAP.
   */
-  if (reset_com && program_invocation_short_name)
+  如果 (reset_com && program_invocation_short_name)
     {
       DCB state;
       GetCommState (get_handle (), &state);
@@ -299,7 +299,7 @@ fhandler_serial::open (int flags, mode_t mode)
       state.fDtrControl = DTR_CONTROL_ENABLE; /* assert DTR */
       state.fDsrSensitivity = FALSE; /* don't assert DSR */
       state.fAbortOnError = TRUE;
-      if (!SetCommState (get_handle (), &state))
+      如果 (!SetCommState (get_handle (), &state))
 	system_printf ("couldn't set initial state for %s, %E", get_name ());
     }
 
@@ -307,263 +307,263 @@ fhandler_serial::open (int flags, mode_t mode)
   set_open_status ();
   syscall_printf ("%p = fhandler_serial::open (%s, %y, 0%o)",
 		  res, get_name (), flags, mode);
-  return res;
+  返回 res;
 }
 
 /* tcsendbreak: POSIX 7.2.2.1 */
 /* Break for 250-500 milliseconds if duration == 0 */
 /* Otherwise, units for duration are undefined */
-int
-fhandler_serial::tcsendbreak (int duration)
+整数
+fhandler_serial::tcsendbreak (整数 duration)
 {
-  unsigned int sleeptime = 300000;
+  无符号 整数 sleeptime = 300000;
 
-  if (duration > 0)
+  如果 (duration > 0)
     sleeptime *= duration;
 
-  if (SetCommBreak (get_handle ()) == 0)
-    return -1;
+  如果 (SetCommBreak (get_handle ()) == 0)
+    返回 -1;
 
   /* FIXME: need to send zero bits during duration */
   usleep (sleeptime);
 
-  if (ClearCommBreak (get_handle ()) == 0)
-    return -1;
+  如果 (ClearCommBreak (get_handle ()) == 0)
+    返回 -1;
 
   syscall_printf ("0 = fhandler_serial:tcsendbreak (%d)", duration);
 
-  return 0;
+  返回 0;
 }
 
 /* tcdrain: POSIX 7.2.2.1 */
-int
+整数
 fhandler_serial::tcdrain ()
 {
-  if (FlushFileBuffers (get_handle ()) == 0)
-    return -1;
+  如果 (FlushFileBuffers (get_handle ()) == 0)
+    返回 -1;
 
-  return 0;
+  返回 0;
 }
 
 /* tcflow: POSIX 7.2.2.1 */
-int
-fhandler_serial::tcflow (int action)
+整数
+fhandler_serial::tcflow (整数 action)
 {
   DWORD win32action = 0;
   DCB dcb;
-  char xchar;
+  字符 xchar;
 
   termios_printf ("action %d", action);
 
-  switch (action)
+  开关 (action)
     {
-    case TCOOFF:
+    情况 TCOOFF:
       win32action = SETXOFF;
-      break;
-    case TCOON:
+      中断;
+    情况 TCOON:
       win32action = SETXON;
-      break;
-    case TCION:
-    case TCIOFF:
-      if (GetCommState (get_handle (), &dcb) == 0)
-	return -1;
-      if (action == TCION)
+      中断;
+    情况 TCION:
+    情况 TCIOFF:
+      如果 (GetCommState (get_handle (), &dcb) == 0)
+	返回 -1;
+      如果 (action == TCION)
 	xchar = (dcb.XonChar ? dcb.XonChar : 0x11);
-      else
+      否则
 	xchar = (dcb.XoffChar ? dcb.XoffChar : 0x13);
-      if (TransmitCommChar (get_handle (), xchar) == 0)
-	return -1;
-      return 0;
-      break;
-    default:
-      return -1;
-      break;
+      如果 (TransmitCommChar (get_handle (), xchar) == 0)
+	返回 -1;
+      返回 0;
+      中断;
+    默认:
+      返回 -1;
+      中断;
     }
 
-  if (EscapeCommFunction (get_handle (), win32action) == 0)
-    return -1;
+  如果 (EscapeCommFunction (get_handle (), win32action) == 0)
+    返回 -1;
 
-  return 0;
+  返回 0;
 }
 
 
 /* switch_modem_lines: set or clear RTS and/or DTR */
-int
-fhandler_serial::switch_modem_lines (int set, int clr)
+整数
+fhandler_serial::switch_modem_lines (整数 set, 整数 clr)
 {
-  if ((set & (TIOCM_RTS | TIOCM_DTR)) || (clr & (TIOCM_RTS | TIOCM_DTR)))
+  如果 ((set & (TIOCM_RTS | TIOCM_DTR)) || (clr & (TIOCM_RTS | TIOCM_DTR)))
     {
       DCB dcb;
 
-      memset(&dcb,0,sizeof(dcb));
-      dcb.DCBlength = sizeof(dcb);
+      memset(&dcb,0,大小(dcb));
+      dcb.DCBlength = 大小(dcb);
 
-      if (!GetCommState(get_handle(), &dcb))
+      如果 (!GetCommState(get_handle(), &dcb))
         {
           __seterrno ();
-          return -1;
+          返回 -1;
         }
 
-      if (set & TIOCM_RTS)
+      如果 (set & TIOCM_RTS)
         dcb.fRtsControl = RTS_CONTROL_ENABLE;
-      else
-      if (clr & TIOCM_RTS)
+      否则
+      如果 (clr & TIOCM_RTS)
         dcb.fRtsControl = RTS_CONTROL_DISABLE;
 
-      if (set & TIOCM_DTR)
+      如果 (set & TIOCM_DTR)
         dcb.fDtrControl = DTR_CONTROL_ENABLE;
-      else
-      if (clr & TIOCM_DTR)
+      否则
+      如果 (clr & TIOCM_DTR)
         dcb.fDtrControl = DTR_CONTROL_DISABLE;
 
-      if (!SetCommState(get_handle(), &dcb))
+      如果 (!SetCommState(get_handle(), &dcb))
         {
           __seterrno ();
-          return -1;
+          返回 -1;
         }
     }
 
-  return 0;
+  返回 0;
 }
 
 /* ioctl: */
-int
-fhandler_serial::ioctl (unsigned int cmd, void *buf)
+整数
+fhandler_serial::ioctl (无符号 整数 cmd, 空 *buf)
 {
-  int res = 0;
+  整数 res = 0;
 
 # define ibuf ((int) (intptr_t) buf)
 # define ipbuf (*(int *) buf)
 
   DWORD ev;
   COMSTAT st;
-  if (!ClearCommError (get_handle (), &ev, &st))
+  如果 (!ClearCommError (get_handle (), &ev, &st))
     {
       __seterrno ();
       res = -1;
     }
-  else
-    switch (cmd)
+  否则
+    开关 (cmd)
       {
-      case TCFLSH:
+      情况 TCFLSH:
 	res = tcflush (ibuf);
-	break;
-      case TIOCMGET:
+	中断;
+      情况 TIOCMGET:
 	DWORD modem_lines;
-	if (!GetCommModemStatus (get_handle (), &modem_lines))
+	如果 (!GetCommModemStatus (get_handle (), &modem_lines))
 	  {
 	    __seterrno ();
 	    res = -1;
 	  }
-	else
+	否则
 	  {
 	    ipbuf = 0;
-	    if (modem_lines & MS_CTS_ON)
+	    如果 (modem_lines & MS_CTS_ON)
 	      ipbuf |= TIOCM_CTS;
-	    if (modem_lines & MS_DSR_ON)
+	    如果 (modem_lines & MS_DSR_ON)
 	      ipbuf |= TIOCM_DSR;
-	    if (modem_lines & MS_RING_ON)
+	    如果 (modem_lines & MS_RING_ON)
 	      ipbuf |= TIOCM_RI;
-	    if (modem_lines & MS_RLSD_ON)
+	    如果 (modem_lines & MS_RLSD_ON)
 	      ipbuf |= TIOCM_CD;
 
 	    DWORD cb;
 	    DWORD mcr;
-	    if (!DeviceIoControl (get_handle (), IOCTL_SERIAL_GET_DTRRTS,
+	    如果 (!DeviceIoControl (get_handle (), IOCTL_SERIAL_GET_DTRRTS,
 				  NULL, 0, &mcr, 4, &cb, 0) || cb != 4)
 	      ipbuf |= rts | dtr;
-	    else
+	    否则
 	      {
-		if (mcr & 2)
+		如果 (mcr & 2)
 		  ipbuf |= TIOCM_RTS;
-		if (mcr & 1)
+		如果 (mcr & 1)
 		  ipbuf |= TIOCM_DTR;
 	      }
 	  }
-	break;
-      case TIOCMSET:
-	if (switch_modem_lines (ipbuf, ~ipbuf))
+	中断;
+      情况 TIOCMSET:
+	如果 (switch_modem_lines (ipbuf, ~ipbuf))
 	  res = -1;
-	break;
-      case TIOCMBIS:
-	if (switch_modem_lines (ipbuf, 0))
+	中断;
+      情况 TIOCMBIS:
+	如果 (switch_modem_lines (ipbuf, 0))
 	  res = -1;
-	break;
-      case TIOCMBIC:
-	if (switch_modem_lines (0, ipbuf))
+	中断;
+      情况 TIOCMBIC:
+	如果 (switch_modem_lines (0, ipbuf))
 	  res = -1;
-	break;
-      case TIOCCBRK:
-	if (ClearCommBreak (get_handle ()) == 0)
+	中断;
+      情况 TIOCCBRK:
+	如果 (ClearCommBreak (get_handle ()) == 0)
 	  {
 	    __seterrno ();
 	    res = -1;
 	  }
-	break;
-      case TIOCSBRK:
-	if (SetCommBreak (get_handle ()) == 0)
+	中断;
+      情况 TIOCSBRK:
+	如果 (SetCommBreak (get_handle ()) == 0)
 	  {
 	    __seterrno ();
 	    res = -1;
 	  }
-	break;
-     case TIOCINQ:
+	中断;
+     情况 TIOCINQ:
        ipbuf = st.cbInQue;
-       break;
-     case TIOCGWINSZ:
-       ((struct winsize *) buf)->ws_row = 0;
-       ((struct winsize *) buf)->ws_col = 0;
-       break;
-     case FIONREAD:
+       中断;
+     情况 TIOCGWINSZ:
+       ((结构体 winsize *) buf)->ws_row = 0;
+       ((结构体 winsize *) buf)->ws_col = 0;
+       中断;
+     情况 FIONREAD:
        set_errno (ENOTSUP);
        res = -1;
-       break;
-     default:
+       中断;
+     默认:
        res = fhandler_base::ioctl (cmd, buf);
-       break;
+       中断;
      }
 
   termios_printf ("%d = ioctl(%x, %p)", res, cmd, buf);
 # undef ibuf
 # undef ipbuf
-  return res;
+  返回 res;
 }
 
 /* tcflush: POSIX 7.2.2.1 */
-int
-fhandler_serial::tcflush (int queue)
+整数
+fhandler_serial::tcflush (整数 queue)
 {
   DWORD flags;
 
-  switch (queue)
+  开关 (queue)
     {
-    case TCOFLUSH:
+    情况 TCOFLUSH:
       flags = PURGE_TXABORT | PURGE_TXCLEAR;
-      break;
-    case TCIFLUSH:
+      中断;
+    情况 TCIFLUSH:
       flags = PURGE_RXABORT | PURGE_RXCLEAR;
-      break;
-    case TCIOFLUSH:
+      中断;
+    情况 TCIOFLUSH:
       flags = PURGE_TXABORT | PURGE_TXCLEAR | PURGE_RXABORT | PURGE_RXCLEAR;
-      break;
-    default:
+      中断;
+    默认:
       termios_printf ("Invalid tcflush queue %d", queue);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
-  if (!PurgeComm (get_handle (), flags))
+  如果 (!PurgeComm (get_handle (), flags))
     {
       __seterrno ();
-      return -1;
+      返回 -1;
     }
 
-  return 0;
+  返回 0;
 }
 
 /* tcsetattr: POSIX 7.2.1.1 */
-int
-fhandler_serial::tcsetattr (int action, const struct termios *t)
+整数
+fhandler_serial::tcsetattr (整数 action, 常量 结构体 termios *t)
 {
   /* Possible actions:
     TCSANOW:   immediately change attributes.
@@ -571,24 +571,24 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
     TCSAFLUSH: flush output and discard input, then change attributes.
   */
 
-  bool dropDTR = false;
+  布尔类型 dropDTR = 假;
   COMMTIMEOUTS to;
   DCB ostate, state;
-  int tmpDtr, tmpRts, res;
+  整数 tmpDtr, tmpRts, res;
   res = tmpDtr = tmpRts = 0;
 
   termios_printf ("action %d", action);
-  if ((action == TCSADRAIN) || (action == TCSAFLUSH))
+  如果 ((action == TCSADRAIN) || (action == TCSAFLUSH))
     {
       FlushFileBuffers (get_handle ());
       termios_printf ("flushed file buffers");
     }
-  if (action == TCSAFLUSH)
+  如果 (action == TCSAFLUSH)
     PurgeComm (get_handle (), (PURGE_RXABORT | PURGE_RXCLEAR));
 
   /* get default/last comm state */
-  if (!GetCommState (get_handle (), &ostate))
-    return -1;
+  如果 (!GetCommState (get_handle (), &ostate))
+    返回 -1;
 
   state = ostate;
 
@@ -596,133 +596,133 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
   /* FIXME: WIN32 also has 14400, 56000, 128000, and 256000.
      Unix also has 230400. */
 
-  switch (t->c_ospeed)
+  开关 (t->c_ospeed)
     {
-    case B0:
+    情况 B0:
       /* Drop DTR - but leave DCB-resident bitrate as-is since
 	 0 is an invalid bitrate in Win32 */
-      dropDTR = true;
-      break;
-    case B110:
+      dropDTR = 真;
+      中断;
+    情况 B110:
       state.BaudRate = CBR_110;
-      break;
-    case B300:
+      中断;
+    情况 B300:
       state.BaudRate = CBR_300;
-      break;
-    case B600:
+      中断;
+    情况 B600:
       state.BaudRate = CBR_600;
-      break;
-    case B1200:
+      中断;
+    情况 B1200:
       state.BaudRate = CBR_1200;
-      break;
-    case B2400:
+      中断;
+    情况 B2400:
       state.BaudRate = CBR_2400;
-      break;
-    case B4800:
+      中断;
+    情况 B4800:
       state.BaudRate = CBR_4800;
-      break;
-    case B9600:
+      中断;
+    情况 B9600:
       state.BaudRate = CBR_9600;
-      break;
-    case B19200:
+      中断;
+    情况 B19200:
       state.BaudRate = CBR_19200;
-      break;
-    case B38400:
+      中断;
+    情况 B38400:
       state.BaudRate = CBR_38400;
-      break;
-    case B57600:
+      中断;
+    情况 B57600:
       state.BaudRate = CBR_57600;
-      break;
-    case B115200:
+      中断;
+    情况 B115200:
       state.BaudRate = CBR_115200;
-      break;
-    case B128000:
+      中断;
+    情况 B128000:
       state.BaudRate = CBR_128000;
-      break;
-    case B230400:
+      中断;
+    情况 B230400:
       state.BaudRate = 230400 /* CBR_230400 - not defined */;
-      break;
-    case B256000:
+      中断;
+    情况 B256000:
       state.BaudRate = CBR_256000;
-      break;
-    case B460800:
+      中断;
+    情况 B460800:
       state.BaudRate = 460800 /* CBR_460800 - not defined */;
-      break;
-    case B500000:
+      中断;
+    情况 B500000:
       state.BaudRate = 500000 /* CBR_500000 - not defined */;
-      break;
-    case B576000:
+      中断;
+    情况 B576000:
       state.BaudRate = 576000 /* CBR_576000 - not defined */;
-      break;
-    case B921600:
+      中断;
+    情况 B921600:
       state.BaudRate = 921600 /* CBR_921600 - not defined */;
-      break;
-    case B1000000:
+      中断;
+    情况 B1000000:
       state.BaudRate = 1000000 /* CBR_1000000 - not defined */;
-      break;
-    case B1152000:
+      中断;
+    情况 B1152000:
       state.BaudRate = 1152000 /* CBR_1152000 - not defined */;
-      break;
-    case B1500000:
+      中断;
+    情况 B1500000:
       state.BaudRate = 1500000 /* CBR_1500000 - not defined */;
-      break;
-    case B2000000:
+      中断;
+    情况 B2000000:
       state.BaudRate = 2000000 /* CBR_2000000 - not defined */;
-      break;
-    case B2500000:
+      中断;
+    情况 B2500000:
       state.BaudRate = 2500000 /* CBR_2500000 - not defined */;
-      break;
-    case B3000000:
+      中断;
+    情况 B3000000:
       state.BaudRate = 3000000 /* CBR_3000000 - not defined */;
-      break;
-    default:
+      中断;
+    默认:
       /* Unsupported baud rate! */
       termios_printf ("Invalid t->c_ospeed %u", t->c_ospeed);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* -------------- Set byte size ------------------ */
 
-  switch (t->c_cflag & CSIZE)
+  开关 (t->c_cflag & CSIZE)
     {
-    case CS5:
+    情况 CS5:
       state.ByteSize = 5;
-      break;
-    case CS6:
+      中断;
+    情况 CS6:
       state.ByteSize = 6;
-      break;
-    case CS7:
+      中断;
+    情况 CS7:
       state.ByteSize = 7;
-      break;
-    case CS8:
+      中断;
+    情况 CS8:
       state.ByteSize = 8;
-      break;
-    default:
+      中断;
+    默认:
       /* Unsupported byte size! */
       termios_printf ("Invalid t->c_cflag byte size %u",
 		      t->c_cflag & CSIZE);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* -------------- Set stop bits ------------------ */
 
-  if (t->c_cflag & CSTOPB)
+  如果 (t->c_cflag & CSTOPB)
     state.StopBits = TWOSTOPBITS;
-  else
+  否则
     state.StopBits = ONESTOPBIT;
 
   /* -------------- Set parity ------------------ */
 
-  if (t->c_cflag & PARENB)
+  如果 (t->c_cflag & PARENB)
     {
-      if(t->c_cflag & CMSPAR)
+      如果(t->c_cflag & CMSPAR)
         state.Parity = (t->c_cflag & PARODD) ? MARKPARITY : SPACEPARITY;
-      else
+      否则
         state.Parity = (t->c_cflag & PARODD) ? ODDPARITY : EVENPARITY;
     }
-  else
+  否则
     state.Parity = NOPARITY;
 
   state.fBinary = TRUE;     /* Binary transfer */
@@ -732,9 +732,9 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
   /* -------------- Parity errors ------------------ */
   /* fParity combines the function of INPCK and NOT IGNPAR */
 
-  if ((t->c_iflag & INPCK) && !(t->c_iflag & IGNPAR))
+  如果 ((t->c_iflag & INPCK) && !(t->c_iflag & IGNPAR))
     state.fParity = TRUE;   /* detect parity errors */
-  else
+  否则
     state.fParity = FALSE;  /* ignore parity errors */
 
   /* Only present in Win32, Unix has no equivalent */
@@ -750,15 +750,15 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
   state.fTXContinueOnXoff = TRUE;     /* separate TX and RX flow control */
 
   /* Transmission flow control */
-  if (t->c_iflag & IXON)
+  如果 (t->c_iflag & IXON)
     state.fOutX = TRUE;   /* enable */
-  else
+  否则
     state.fOutX = FALSE;  /* disable */
 
   /* Reception flow control */
-  if (t->c_iflag & IXOFF)
+  如果 (t->c_iflag & IXOFF)
     state.fInX = TRUE;    /* enable */
-  else
+  否则
     state.fInX = FALSE;   /* disable */
 
   /* XoffLim and XonLim are left at default values */
@@ -777,19 +777,19 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
      this is what we do. */
 
   /* RTS/CTS flow control */
-  if (t->c_cflag & CRTSCTS)
+  如果 (t->c_cflag & CRTSCTS)
     {							/* enable */
       state.fOutxCtsFlow = TRUE;
       state.fRtsControl = RTS_CONTROL_HANDSHAKE;
     }
-  else
+  否则
     {							/* disable */
       state.fRtsControl = RTS_CONTROL_ENABLE;
       state.fOutxCtsFlow = FALSE;
       tmpRts = TIOCM_RTS;
     }
 
-  if (t->c_cflag & CRTSXOFF)
+  如果 (t->c_cflag & CRTSXOFF)
     state.fRtsControl = RTS_CONTROL_HANDSHAKE;
 
   /* -------------- DTR ------------------ */
@@ -800,9 +800,9 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
   /* -------------- DSR ------------------ */
   /* Assert DSR at the device? */
 
-  if (t->c_cflag & CLOCAL)
+  如果 (t->c_cflag & CLOCAL)
     state.fDsrSensitivity = FALSE;  /* no */
-  else
+  否则
     state.fDsrSensitivity = TRUE;   /* yes */
 
   /* -------------- Error handling ------------------ */
@@ -811,7 +811,7 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
 
   state.fAbortOnError = TRUE;
 
-  if ((memcmp (&ostate, &state, sizeof (state)) != 0)
+  如果 ((memcmp (&ostate, &state, 大小 (state)) != 0)
       && !SetCommState (get_handle (), &state))
     {
       /* SetCommState() failed, usually due to invalid DCB param.
@@ -822,15 +822,15 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
       res = -1;
     }
 
-  rbinary ((t->c_iflag & IGNCR) ? false : true);
-  wbinary ((t->c_oflag & ONLCR) ? false : true);
+  rbinary ((t->c_iflag & IGNCR) ? 假 : 真);
+  wbinary ((t->c_oflag & ONLCR) ? 假 : 真);
 
-  if (dropDTR)
+  如果 (dropDTR)
     {
       EscapeCommFunction (get_handle (), CLRDTR);
       tmpDtr = 0;
     }
-  else
+  否则
     {
       /* FIXME: Sometimes when CLRDTR is set, setting
       state.fDtrControl = DTR_CONTROL_ENABLE will fail.  This
@@ -874,12 +874,12 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
   the same result.
   */
 
-  if (t->c_lflag & ICANON)
+  如果 (t->c_lflag & ICANON)
     {
       vmin_ = 0;
       vtime_ = 0;
     }
-  else
+  否则
     {
       vtime_ = t->c_cc[VTIME];
       vmin_ = t->c_cc[VMIN];
@@ -887,9 +887,9 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
 
   debug_printf ("vtime %u, vmin %u", vtime_, vmin_);
 
-  memset (&to, 0, sizeof (to));
+  memset (&to, 0, 大小 (to));
 
-  if ((vmin_ > 0) && (vtime_ == 0))
+  如果 ((vmin_ > 0) && (vtime_ == 0))
     {
       /* Returns immediately with whatever is in buffer on a ReadFile();
 	 or blocks if nothing found.  We will keep calling ReadFile(); until
@@ -897,19 +897,19 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
       to.ReadIntervalTimeout = to.ReadTotalTimeoutMultiplier = MAXDWORD;
       to.ReadTotalTimeoutConstant = MAXDWORD - 1;
     }
-  else if ((vmin_ == 0) && (vtime_ > 0))
+  否则 如果 ((vmin_ == 0) && (vtime_ > 0))
     {
       /* set timeoout constant appropriately and we will only try to
 	 read one character in ReadFile() */
       to.ReadTotalTimeoutConstant = vtime_ * 100;
       to.ReadIntervalTimeout = to.ReadTotalTimeoutMultiplier = MAXDWORD;
     }
-  else if ((vmin_ > 0) && (vtime_ > 0))
+  否则 如果 ((vmin_ > 0) && (vtime_ > 0))
     {
       /* time applies to the interval time for this case */
       to.ReadIntervalTimeout = vtime_ * 100;
     }
-  else if ((vmin_ == 0) && (vtime_ == 0))
+  否则 如果 ((vmin_ == 0) && (vtime_ == 0))
     {
       /* returns immediately with whatever is in buffer as per
 	 Time-Outs docs in Win32 SDK API docs */
@@ -920,7 +920,7 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
 		"ReadTotalTimeoutMultiplier %u", to.ReadTotalTimeoutConstant,
 		to.ReadIntervalTimeout, to.ReadTotalTimeoutMultiplier);
 
-  if (!SetCommTimeouts(get_handle (), &to))
+  如果 (!SetCommTimeouts(get_handle (), &to))
     {
       /* SetCommTimeouts() failed. Keep track of this so we
 	 can set errno to EINVAL later and return failure */
@@ -929,160 +929,160 @@ fhandler_serial::tcsetattr (int action, const struct termios *t)
       res = -1;
     }
 
-  return res;
+  返回 res;
 }
 
 /* tcgetattr: POSIX 7.2.1.1 */
-int
-fhandler_serial::tcgetattr (struct termios *t)
+整数
+fhandler_serial::tcgetattr (结构体 termios *t)
 {
   DCB state;
 
   /* Get current Win32 comm state */
-  if (GetCommState (get_handle (), &state) == 0)
-    return -1;
+  如果 (GetCommState (get_handle (), &state) == 0)
+    返回 -1;
 
   /* for safety */
-  memset (t, 0, sizeof (*t));
+  memset (t, 0, 大小 (*t));
 
   t->c_cflag = 0;
   /* -------------- Baud rate ------------------ */
-  switch (state.BaudRate)
+  开关 (state.BaudRate)
     {
-    case CBR_110:
+    情况 CBR_110:
 	t->c_ospeed = t->c_ispeed = B110;
-	break;
-    case CBR_300:
+	中断;
+    情况 CBR_300:
 	t->c_ospeed = t->c_ispeed = B300;
-	break;
-    case CBR_600:
+	中断;
+    情况 CBR_600:
 	t->c_ospeed = t->c_ispeed = B600;
-	break;
-    case CBR_1200:
+	中断;
+    情况 CBR_1200:
 	t->c_ospeed = t->c_ispeed = B1200;
-	break;
-    case CBR_2400:
+	中断;
+    情况 CBR_2400:
 	t->c_ospeed = t->c_ispeed = B2400;
-	break;
-    case CBR_4800:
+	中断;
+    情况 CBR_4800:
 	t->c_ospeed = t->c_ispeed = B4800;
-	break;
-    case CBR_9600:
+	中断;
+    情况 CBR_9600:
 	t->c_ospeed = t->c_ispeed = B9600;
-	break;
-    case CBR_19200:
+	中断;
+    情况 CBR_19200:
 	t->c_ospeed = t->c_ispeed = B19200;
-	break;
-    case CBR_38400:
+	中断;
+    情况 CBR_38400:
 	t->c_ospeed = t->c_ispeed = B38400;
-	break;
-    case CBR_57600:
+	中断;
+    情况 CBR_57600:
 	t->c_ospeed = t->c_ispeed = B57600;
-	break;
-    case CBR_115200:
+	中断;
+    情况 CBR_115200:
 	t->c_ospeed = t->c_ispeed = B115200;
-	break;
-    case CBR_128000:
+	中断;
+    情况 CBR_128000:
 	t->c_ospeed = t->c_ispeed = B128000;
-	break;
-    case 230400: /* CBR_230400 - not defined */
+	中断;
+    情况 230400: /* CBR_230400 - not defined */
 	t->c_ospeed = t->c_ispeed = B230400;
-	break;
-    case CBR_256000:
+	中断;
+    情况 CBR_256000:
 	t->c_ospeed = t->c_ispeed = B256000;
-	break;
-    case 460800: /* CBR_460000 - not defined */
+	中断;
+    情况 460800: /* CBR_460000 - not defined */
 	t->c_ospeed = t->c_ispeed = B460800;
-	break;
-    case 500000: /* CBR_500000 - not defined */
+	中断;
+    情况 500000: /* CBR_500000 - not defined */
 	t->c_ospeed = t->c_ispeed = B500000;
-	break;
-    case 576000: /* CBR_576000 - not defined */
+	中断;
+    情况 576000: /* CBR_576000 - not defined */
 	t->c_ospeed = t->c_ispeed = B576000;
-	break;
-    case 921600: /* CBR_921600 - not defined */
+	中断;
+    情况 921600: /* CBR_921600 - not defined */
 	t->c_ospeed = t->c_ispeed = B921600;
-	break;
-    case 1000000: /* CBR_1000000 - not defined */
+	中断;
+    情况 1000000: /* CBR_1000000 - not defined */
 	t->c_ospeed = t->c_ispeed = B1000000;
-	break;
-    case 1152000: /* CBR_1152000 - not defined */
+	中断;
+    情况 1152000: /* CBR_1152000 - not defined */
 	t->c_ospeed = t->c_ispeed = B1152000;
-	break;
-    case 1500000: /* CBR_1500000 - not defined */
+	中断;
+    情况 1500000: /* CBR_1500000 - not defined */
 	t->c_ospeed = t->c_ispeed = B1500000;
-	break;
-    case 2000000: /* CBR_2000000 - not defined */
+	中断;
+    情况 2000000: /* CBR_2000000 - not defined */
 	t->c_ospeed = t->c_ispeed = B2000000;
-	break;
-    case 2500000: /* CBR_2500000 - not defined */
+	中断;
+    情况 2500000: /* CBR_2500000 - not defined */
 	t->c_ospeed = t->c_ispeed = B2500000;
-	break;
-    case 3000000: /* CBR_3000000 - not defined */
+	中断;
+    情况 3000000: /* CBR_3000000 - not defined */
 	t->c_ospeed = t->c_ispeed = B3000000;
-	break;
-    default:
+	中断;
+    默认:
 	/* Unsupported baud rate! */
 	termios_printf ("Invalid baud rate %u", state.BaudRate);
 	set_errno (EINVAL);
-	return -1;
+	返回 -1;
     }
 
   /* -------------- Byte size ------------------ */
 
-  switch (state.ByteSize)
+  开关 (state.ByteSize)
     {
-    case 5:
+    情况 5:
       t->c_cflag |= CS5;
-      break;
-    case 6:
+      中断;
+    情况 6:
       t->c_cflag |= CS6;
-      break;
-    case 7:
+      中断;
+    情况 7:
       t->c_cflag |= CS7;
-      break;
-    case 8:
+      中断;
+    情况 8:
       t->c_cflag |= CS8;
-      break;
-    default:
+      中断;
+    默认:
       /* Unsupported byte size! */
       termios_printf ("Invalid byte size %u", state.ByteSize);
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* -------------- Stop bits ------------------ */
 
-  if (state.StopBits == TWOSTOPBITS)
+  如果 (state.StopBits == TWOSTOPBITS)
     t->c_cflag |= CSTOPB;
 
   /* -------------- Parity ------------------ */
 
-  if (state.Parity == ODDPARITY)
+  如果 (state.Parity == ODDPARITY)
     t->c_cflag |= (PARENB | PARODD);
-  if (state.Parity == EVENPARITY)
+  如果 (state.Parity == EVENPARITY)
     t->c_cflag |= PARENB;
-  if (state.Parity == MARKPARITY)
+  如果 (state.Parity == MARKPARITY)
     t->c_cflag |= (PARENB | PARODD | CMSPAR);
-  if (state.Parity == SPACEPARITY)
+  如果 (state.Parity == SPACEPARITY)
     t->c_cflag |= (PARENB | CMSPAR);
 
   /* -------------- Parity errors ------------------ */
 
   /* fParity combines the function of INPCK and NOT IGNPAR */
-  if (state.fParity)
+  如果 (state.fParity)
     t->c_iflag |= INPCK;
-  else
+  否则
     t->c_iflag |= IGNPAR;	/* not necessarily! */
 
   /* -------------- Software flow control ------------------ */
 
   /* transmission flow control */
-  if (state.fOutX)
+  如果 (state.fOutX)
     t->c_iflag |= IXON;
 
   /* reception flow control */
-  if (state.fInX)
+  如果 (state.fInX)
     t->c_iflag |= IXOFF;
 
   t->c_cc[VSTART] = (state.XonChar ? state.XonChar : 0x11);
@@ -1095,9 +1095,9 @@ fhandler_serial::tcgetattr (struct termios *t)
      this is what we do. */
 
   /* Input flow-control */
-  if ((state.fRtsControl == RTS_CONTROL_HANDSHAKE) && state.fOutxCtsFlow)
+  如果 ((state.fRtsControl == RTS_CONTROL_HANDSHAKE) && state.fOutxCtsFlow)
     t->c_cflag |= CRTSCTS;
-  if (state.fRtsControl == RTS_CONTROL_HANDSHAKE)
+  如果 (state.fRtsControl == RTS_CONTROL_HANDSHAKE)
     t->c_cflag |= CRTSXOFF;
 
   /* -------------- CLOCAL --------------- */
@@ -1106,16 +1106,16 @@ fhandler_serial::tcgetattr (struct termios *t)
   /* FIXME: If tcsetattr() hasn't been called previously, this may
      give a false CLOCAL. */
 
-  if (!state.fDsrSensitivity)
+  如果 (!state.fDsrSensitivity)
     t->c_cflag |= CLOCAL;
 
   /* FIXME: need to handle IGNCR */
 #if 0
-  if (!rbinary ())
+  如果 (!rbinary ())
     t->c_iflag |= IGNCR;
 #endif
 
-  if (!wbinary ())
+  如果 (!wbinary ())
     t->c_oflag |= ONLCR;
 
   t->c_cc[VTIME] = vtime_;
@@ -1123,5 +1123,5 @@ fhandler_serial::tcgetattr (struct termios *t)
 
   debug_printf ("vmin_ %u, vtime_ %u", vmin_, vtime_);
 
-  return 0;
+  返回 0;
 }

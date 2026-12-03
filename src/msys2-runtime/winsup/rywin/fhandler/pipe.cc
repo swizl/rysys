@@ -42,7 +42,7 @@ fhandler_pipe_fifo::fhandler_pipe_fifo ()
 fhandler_pipe::fhandler_pipe ()
   : fhandler_pipe_fifo (), popen_pid (0)
 {
-  need_fork_fixup (true);
+  need_fork_fixup (真);
 }
 
 /* The following function is intended for fhandler_pipe objects
@@ -52,7 +52,7 @@ fhandler_pipe::fhandler_pipe ()
    In addition to setting the blocking mode of the pipe handle, it
    also sets the pipe's read mode to byte_stream unconditionally. */
 NTSTATUS
-fhandler_pipe::set_pipe_non_blocking (bool nonblocking)
+fhandler_pipe::set_pipe_non_blocking (布尔类型 nonblocking)
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
@@ -61,150 +61,150 @@ fhandler_pipe::set_pipe_non_blocking (bool nonblocking)
   fpi.ReadMode = FILE_PIPE_BYTE_STREAM_MODE;
   fpi.CompletionMode = nonblocking ? FILE_PIPE_COMPLETE_OPERATION
     : FILE_PIPE_QUEUE_OPERATION;
-  status = NtSetInformationFile (get_handle (), &io, &fpi, sizeof fpi,
+  status = NtSetInformationFile (get_handle (), &io, &fpi, 大小 fpi,
 				 FilePipeInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     debug_printf ("NtSetInformationFile(FilePipeInformation): %y", status);
-  return status;
+  返回 status;
 }
 
-int
+整数
 fhandler_pipe::init (HANDLE f, DWORD a, mode_t mode, int64_t uniq_id)
 {
   /* FIXME: Have to clean this up someday
      FIXME: Do we have to check for both !get_win32_name() and
      !*get_win32_name()? */
-  if ((!get_win32_name () || !*get_win32_name ()) && get_name ())
+  如果 ((!get_win32_name () || !*get_win32_name ()) && get_name ())
     {
-      char *d;
-      const char *s;
-      char *hold_normalized_name = (char *) alloca (strlen (get_name ()) + 1);
-      for (s = get_name (), d = hold_normalized_name; *s; s++, d++)
-	if (*s == '/')
+      字符 *d;
+      常量 字符 *s;
+      字符 *hold_normalized_name = (字符 *) alloca (strlen (get_name ()) + 1);
+      循环 (s = get_name (), d = hold_normalized_name; *s; s++, d++)
+	如果 (*s == '/')
 	  *d = '\\';
-	else
+	否则
 	  *d = *s;
       *d = '\0';
       set_name (hold_normalized_name);
     }
 
-  bool opened_properly = a & FILE_CREATE_PIPE_INSTANCE;
+  布尔类型 opened_properly = a & FILE_CREATE_PIPE_INSTANCE;
   a &= ~FILE_CREATE_PIPE_INSTANCE;
   fhandler_base::init (f, a, mode);
   close_on_exec (mode & O_CLOEXEC);
   set_ino (uniq_id);
   set_unique_id (uniq_id | !!(mode & GENERIC_WRITE));
-  if (opened_properly)
+  如果 (opened_properly)
     /* Set pipe always blocking and simulate non-blocking mode in
        raw_read()/raw_write() to allow signal handling even with
        FILE_SYNCHRONOUS_IO_NONALERT. */
-    set_pipe_non_blocking (false);
+    set_pipe_non_blocking (假);
 
-  return 1;
+  返回 1;
 }
 
-extern "C" int sscanf (const char *, const char *, ...);
+外部 "C" 整数 sscanf (常量 字符 *, 常量 字符 *, ...);
 
-int
-fhandler_pipe::open (int flags, mode_t mode)
+整数
+fhandler_pipe::open (整数 flags, mode_t mode)
 {
   HANDLE proc, nio_hdl = NULL;
   int64_t uniq_id;
   fhandler_pipe *fh = NULL, *fhr = NULL, *fhw = NULL;
   size_t size;
-  int pid, rwflags = (flags & O_ACCMODE);
-  bool inh;
-  bool got_one = false;
+  整数 pid, rwflags = (flags & O_ACCMODE);
+  布尔类型 inh;
+  布尔类型 got_one = 假;
 
-  if (sscanf (get_name (), "/proc/%d/fd/pipe:[%llu]",
-	      &pid, (long long *) &uniq_id) < 2)
+  如果 (sscanf (get_name (), "/proc/%d/fd/pipe:[%llu]",
+	      &pid, (长整型 长整型 *) &uniq_id) < 2)
     {
       set_errno (ENOENT);
-      return 0;
+      返回 0;
     }
-  if (pid == myself->pid)
+  如果 (pid == myself->pid)
     {
-      cygheap_fdenum cfd (true);
-      while (cfd.next () >= 0)
+      cygheap_fdenum cfd (真);
+      当 (cfd.next () >= 0)
 	{
 	  /* Windows doesn't allow to copy a pipe HANDLE with another access
 	     mode.  So we check for read and write side of pipe and try to
 	     find the one matching the requested access mode. */
-	  if (cfd->get_unique_id () == uniq_id)
-	    got_one = true;
-	  else if (cfd->get_unique_id () == uniq_id + 1)
-	    got_one = true;
-	  else
-	    continue;
-	  if ((rwflags == O_RDONLY && !(cfd->get_access () & GENERIC_READ))
+	  如果 (cfd->get_unique_id () == uniq_id)
+	    got_one = 真;
+	  否则 如果 (cfd->get_unique_id () == uniq_id + 1)
+	    got_one = 真;
+	  否则
+	    继续;
+	  如果 ((rwflags == O_RDONLY && !(cfd->get_access () & GENERIC_READ))
 	      || (rwflags == O_WRONLY && !(cfd->get_access () & GENERIC_WRITE)))
-	    continue;
+	    继续;
 	  copy_from (cfd);
 	  set_handle (NULL);
 	  pc.close_conv_handle ();
-	  if (!cfd->dup (this, flags))
-	    return 1;
-	  return 0;
+	  如果 (!cfd->dup (这个, flags))
+	    返回 1;
+	  返回 0;
 	}
       /* Found the pipe but access mode didn't match? EACCES.
 	 Otherwise ENOENT */
       set_errno (got_one ? EACCES : ENOENT);
-      return 0;
+      返回 0;
     }
 
   pinfo p (pid);
-  if (!p)
+  如果 (!p)
     {
       set_errno (ESRCH);
-      return 0;
+      返回 0;
     }
-  if (!(proc = OpenProcess (PROCESS_DUP_HANDLE, false, p->dwProcessId)))
+  如果 (!(proc = OpenProcess (PROCESS_DUP_HANDLE, 假, p->dwProcessId)))
     {
       __seterrno ();
-      return 0;
+      返回 0;
     }
   fhr = p->pipe_fhandler (uniq_id, size);
-  if (fhr && rwflags == O_RDONLY)
+  如果 (fhr && rwflags == O_RDONLY)
     fh = fhr;
-  else
+  否则
     {
       fhw = p->pipe_fhandler (uniq_id + 1, size);
-      if (fhw && rwflags == O_WRONLY)
+      如果 (fhw && rwflags == O_WRONLY)
 	fh = fhw;
     }
-  if (!fh)
+  如果 (!fh)
     {
       /* Too bad, but Windows only allows the same access mode when dup'ing
 	 the pipe. */
       set_errno (fhr || fhw ? EACCES : ENOENT);
-      goto out;
+      跳转 out;
     }
   inh = !(flags & O_CLOEXEC);
-  if (!DuplicateHandle (proc, fh->get_handle (), GetCurrentProcess (),
+  如果 (!DuplicateHandle (proc, fh->get_handle (), GetCurrentProcess (),
 			&nio_hdl, 0, inh, DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto out;
+      跳转 out;
     }
   init (nio_hdl, fh->get_access (), mode & O_TEXT ?: O_BINARY,
 	fh->get_plain_ino ());
   cfree (fh);
   CloseHandle (proc);
-  return 1;
+  返回 1;
 out:
-  if (nio_hdl)
+  如果 (nio_hdl)
     CloseHandle (nio_hdl);
-  if (fh)
+  如果 (fh)
     free (fh);
-  if (proc)
+  如果 (proc)
     CloseHandle (proc);
-  return 0;
+  返回 0;
 }
 
-extern "C" int swscanf (const wchar_t *, const wchar_t *, ...);
+外部 "C" 整数 swscanf (常量 宽字符 *, 常量 宽字符 *, ...);
 
-static char *
-get_mtx_name (HANDLE h, const char *io, char *name)
+静态 字符 *
+取互斥名 (HANDLE h, 常量 字符 *io, 字符 *name)
 {
   ULONG len;
   NTSTATUS status;
@@ -214,114 +214,114 @@ get_mtx_name (HANDLE h, const char *io, char *name)
   LONG uniq_id;
 
   status = NtQueryObject (h, ObjectNameInformation, ntfn, 65536, &len);
-  if (!NT_SUCCESS (status) || !ntfn->Name.Buffer)
-    return NULL;
-  ntfn->Name.Buffer[ntfn->Name.Length / sizeof (WCHAR)] = L'\0';
+  如果 (!NT_SUCCESS (status) || !ntfn->Name.Buffer)
+    返回 NULL;
+  ntfn->Name.Buffer[ntfn->Name.Length / 大小 (WCHAR)] = L'\0';
   WCHAR *p = wcschr (ntfn->Name.Buffer, L'-');
-  if (p == NULL)
-    return NULL;
-  if (2 != swscanf (p, L"-%u-pipe-nt-0x%x", &pid, &uniq_id))
-    return NULL;
+  如果 (p == NULL)
+    返回 NULL;
+  如果 (2 != swscanf (p, L"-%u-pipe-nt-0x%x", &pid, &uniq_id))
+    返回 NULL;
   __small_sprintf (name, "cygpipe.%s.mutex.%u-%p",
 		   io, pid, (intptr_t) uniq_id);
-  return name;
+  返回 name;
 }
 
-bool
-fhandler_pipe::open_setup (int flags)
+布尔类型
+fhandler_pipe::open_setup (整数 flags)
 {
-  if (!fhandler_base::open_setup (flags))
-    return false;
-  if (!pipe_mtx)
+  如果 (!fhandler_base::open_setup (flags))
+    返回 假;
+  如果 (!pipe_mtx)
     {
       SECURITY_ATTRIBUTES *sa = sec_none_cloexec (flags);
-      char name[MAX_PATH];
-      const char *io = get_device () == FH_PIPER ? "input" : "output";
-      char *mtx_name = get_mtx_name (get_handle (), io, name);
+      字符 name[MAX_PATH];
+      常量 字符 *io = get_device () == FH_PIPER ? "input" : "output";
+      字符 *mtx_name = 取互斥名 (get_handle (), io, name);
       pipe_mtx = CreateMutex (sa, FALSE, mtx_name);
-      if (!pipe_mtx)
+      如果 (!pipe_mtx)
 	{
 	  debug_printf ("CreateMutex pipe_mtx failed: %E");
-	  return false;
+	  返回 假;
 	}
     }
-  return true;
+  返回 真;
 }
 
 off_t
-fhandler_pipe::lseek (off_t offset, int whence)
+fhandler_pipe::lseek (off_t offset, 整数 whence)
 {
   debug_printf ("(%D, %d)", offset, whence);
   set_errno (ESPIPE);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_pipe::fadvise (off_t offset, off_t length, int advice)
+整数
+fhandler_pipe::fadvise (off_t offset, off_t length, 整数 advice)
 {
-  return ESPIPE;
+  返回 ESPIPE;
 }
 
-int
-fhandler_pipe::fallocate (int mode, off_t offset, off_t length)
+整数
+fhandler_pipe::fallocate (整数 mode, off_t offset, off_t length)
 {
-  return (mode & __FALLOC_FL_TRUNCATE) ? EINVAL : ESPIPE;
+  返回 (mode & __FALLOC_FL_TRUNCATE) ? EINVAL : ESPIPE;
 }
 
-char *
-fhandler_pipe::get_proc_fd_name (char *buf)
+字符 *
+fhandler_pipe::get_proc_fd_name (字符 *buf)
 {
   __small_sprintf (buf, "pipe:[%U]", get_plain_ino ());
-  return buf;
+  返回 buf;
 }
 
-void
-fhandler_pipe::release_select_sem (const char *from)
+空
+fhandler_pipe::release_select_sem (常量 字符 *from)
 {
   LONG n_release = get_obj_handle_count (select_sem)
       - get_obj_handle_count (get_handle ());
   debug_printf("%s(%s) release %d", from,
 	       get_dev () == FH_PIPER ? "PIPER" : "PIPEW", n_release);
-  if (n_release)
+  如果 (n_release)
     ReleaseSemaphore (select_sem, n_release, NULL);
 }
 
-void
-fhandler_pipe::raw_read (void *ptr, size_t& len)
+空
+fhandler_pipe::raw_read (空 *ptr, size_t& len)
 {
   size_t nbytes = 0;
   NTSTATUS status = STATUS_SUCCESS;
   IO_STATUS_BLOCK io;
   ULONGLONG t0 = GetTickCount64 (); /* Init timer */
-  const ULONGLONG t0_threshold = 20;
+  常量 ULONGLONG t0_threshold = 20;
 
-  if (!len)
-    return;
+  如果 (!len)
+    返回;
 
   DWORD timeout = is_nonblocking () ? 0 : INFINITE;
   DWORD waitret = cygwait (pipe_mtx, timeout);
-  switch (waitret)
+  开关 (waitret)
     {
-    case WAIT_OBJECT_0:
-      break;
-    case WAIT_TIMEOUT:
+    情况 WAIT_OBJECT_0:
+      中断;
+    情况 WAIT_TIMEOUT:
       set_errno (EAGAIN);
       len = (size_t) -1;
-      return;
-    case WAIT_SIGNALED:
+      返回;
+    情况 WAIT_SIGNALED:
       set_errno (EINTR);
       len = (size_t) -1;
-      return;
-    case WAIT_CANCELED:
+      返回;
+    情况 WAIT_CANCELED:
       pthread::static_cancel_self ();
       /* NOTREACHED */
-    default:
+    默认:
       /* Should not reach here. */
       __seterrno ();
       len = (size_t) -1;
-      return;
+      返回;
     }
-  while (nbytes < len)
+  当 (nbytes < len)
     {
       ULONG_PTR nbytes_now = 0;
       ULONG len1 = (ULONG) (len - nbytes);
@@ -329,22 +329,22 @@ fhandler_pipe::raw_read (void *ptr, size_t& len)
 
       FILE_PIPE_LOCAL_INFORMATION fpli;
       status = NtQueryInformationFile (get_handle (), &io,
-				       &fpli, sizeof (fpli),
+				       &fpli, 大小 (fpli),
 				       FilePipeLocalInformation);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  if (fpli.ReadDataAvailable == 0)
+	  如果 (fpli.ReadDataAvailable == 0)
 	    {
-	      if (fpli.NamedPipeState == FILE_PIPE_CLOSING_STATE)
+	      如果 (fpli.NamedPipeState == FILE_PIPE_CLOSING_STATE)
 		/* EOF */
-		break;
-	      if (nbytes != 0)
-		break;
-	      if (is_nonblocking ())
+		中断;
+	      如果 (nbytes != 0)
+		中断;
+	      如果 (is_nonblocking ())
 		{
 		  set_errno (EAGAIN);
 		  nbytes = (size_t) -1;
-		  break;
+		  中断;
 		}
 	      /* If the pipe is a non-cygwin pipe, select_sem trick
 		 does not work. As a result, the following cygwait()
@@ -355,221 +355,221 @@ fhandler_pipe::raw_read (void *ptr, size_t& len)
 		 not ready to read for more than t0_threshold.
 		 This prevents both the performance degradation and
 		 the high CPU load. */
-	      if (select_sem || GetTickCount64 () - t0 > t0_threshold)
+	      如果 (select_sem || GetTickCount64 () - t0 > t0_threshold)
 		select_sem_timeout = 1;
 	      waitret = cygwait (select_sem, select_sem_timeout);
-	      if (waitret == WAIT_CANCELED)
+	      如果 (waitret == WAIT_CANCELED)
 		pthread::static_cancel_self ();
-	      else if (waitret == WAIT_SIGNALED)
+	      否则 如果 (waitret == WAIT_SIGNALED)
 		{
 		  set_errno (EINTR);
 		  nbytes = (size_t) -1;
-		  break;
+		  中断;
 		}
-	      continue;
+	      继续;
 	    }
 	}
-      else if (nbytes != 0)
-	break;
-      else if (status == STATUS_END_OF_FILE || status == STATUS_PIPE_BROKEN)
+      否则 如果 (nbytes != 0)
+	中断;
+      否则 如果 (status == STATUS_END_OF_FILE || status == STATUS_PIPE_BROKEN)
 	/* EOF */
-	break;
-      else if (!NT_SUCCESS (status) && is_nonblocking ())
+	中断;
+      否则 如果 (!NT_SUCCESS (status) && is_nonblocking ())
 	{
-	  status = set_pipe_non_blocking (true);
-	  if (status == STATUS_END_OF_FILE || status == STATUS_PIPE_BROKEN)
+	  status = set_pipe_non_blocking (真);
+	  如果 (status == STATUS_END_OF_FILE || status == STATUS_PIPE_BROKEN)
 	    /* EOF */
-	    break;
-	  if (!NT_SUCCESS (status))
+	    中断;
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      /* Cannot continue. What should we do? */
 	      set_errno (EIO);
 	      nbytes = (size_t) -1;
-	      break;
+	      中断;
 	    }
-	  real_non_blocking_mode = true;
+	  real_non_blocking_mode = 真;
 	}
       status = NtReadFile (get_handle (), NULL, NULL, NULL, &io, ptr,
 			   len1, NULL, NULL);
-      if (real_non_blocking_mode)
+      如果 (real_non_blocking_mode)
 	{
-	  set_pipe_non_blocking (false);
-	  real_non_blocking_mode = false;
+	  set_pipe_non_blocking (假);
+	  real_non_blocking_mode = 假;
 	}
-      if (isclosed ())  /* A signal handler might have closed the fd. */
+      如果 (isclosed ())  /* A signal handler might have closed the fd. */
 	{
 	  set_errno (EBADF);
 	  nbytes = (size_t) -1;
 	}
-      else if (NT_SUCCESS (status) || status == STATUS_BUFFER_OVERFLOW)
+      否则 如果 (NT_SUCCESS (status) || status == STATUS_BUFFER_OVERFLOW)
 	{
 	  nbytes_now = io.Information;
-	  ptr = ((char *) ptr) + nbytes_now;
+	  ptr = ((字符 *) ptr) + nbytes_now;
 	  nbytes += nbytes_now;
-	  if (select_sem && nbytes_now > 0)
+	  如果 (select_sem && nbytes_now > 0)
 	    release_select_sem ("raw_read");
 	}
-      else
+      否则
 	{
 	  /* Some errors are not really errors.  Detect such cases here.  */
-	  switch (status)
+	  开关 (status)
 	    {
-	    case STATUS_END_OF_FILE:
-	    case STATUS_PIPE_BROKEN:
+	    情况 STATUS_END_OF_FILE:
+	    情况 STATUS_PIPE_BROKEN:
 	      /* This is really EOF.  */
-	      break;
-	    case STATUS_PIPE_LISTENING:
-	    case STATUS_PIPE_EMPTY:
+	      中断;
+	    情况 STATUS_PIPE_LISTENING:
+	    情况 STATUS_PIPE_EMPTY:
 	      /* Only for real_non_blocking_mode */
-	      if (nbytes != 0)
-		break;
+	      如果 (nbytes != 0)
+		中断;
 	      set_errno (EAGAIN);
 	      nbytes = (size_t) -1;
-	      break;
-	    default:
+	      中断;
+	    默认:
 	      __seterrno_from_nt_status (status);
 	      nbytes = (size_t) -1;
-	      break;
+	      中断;
 	    }
 	}
 
-      if ((nbytes_now == 0 && !NT_SUCCESS (status))
+      如果 ((nbytes_now == 0 && !NT_SUCCESS (status))
 	  || status == STATUS_BUFFER_OVERFLOW)
-	break;
+	中断;
     }
   ReleaseMutex (pipe_mtx);
   len = nbytes;
 }
 
 ssize_t
-fhandler_pipe_fifo::raw_write (const void *ptr, size_t len)
+fhandler_pipe_fifo::raw_write (常量 空 *ptr, size_t len)
 {
   size_t nbytes = 0;
   ULONG chunk;
   NTSTATUS status = STATUS_SUCCESS;
   IO_STATUS_BLOCK io;
   HANDLE evt;
-  bool short_write_once = false;
+  布尔类型 short_write_once = 假;
 
-  if (!len)
-    return 0;
+  如果 (!len)
+    返回 0;
 
   ssize_t avail = pipe_buf_size;
 
   /* Workaround for native ninja. Native ninja creates pipe with size == 0,
      and starts cygwin process with that pipe. */
-  if (avail == 0)
+  如果 (avail == 0)
     avail = PIPE_BUF;
 
-  if (pipe_mtx) /* pipe_mtx is NULL in the fifo case */
+  如果 (pipe_mtx) /* pipe_mtx is NULL in the fifo case */
     {
       DWORD timeout = is_nonblocking () ? 0 : INFINITE;
       DWORD waitret = cygwait (pipe_mtx, timeout);
-      switch (waitret)
+      开关 (waitret)
 	{
-	case WAIT_OBJECT_0:
-	  break;
-	case WAIT_TIMEOUT:
+	情况 WAIT_OBJECT_0:
+	  中断;
+	情况 WAIT_TIMEOUT:
 	  set_errno (EAGAIN);
-	  return -1;
-	case WAIT_SIGNALED:
+	  返回 -1;
+	情况 WAIT_SIGNALED:
 	  set_errno (EINTR);
-	  return -1;
-	case WAIT_CANCELED:
+	  返回 -1;
+	情况 WAIT_CANCELED:
 	  pthread::static_cancel_self ();
 	  /* NOTREACHED */
-	default:
+	默认:
 	  /* Should not reach here. */
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
-  if (get_device () == FH_PIPEW && is_nonblocking ())
+  如果 (get_device () == FH_PIPEW && is_nonblocking ())
     {
-      fhandler_pipe *fh = (fhandler_pipe *) this;
+      fhandler_pipe *fh = (fhandler_pipe *) 这个;
       FILE_PIPE_LOCAL_INFORMATION fpli;
-      status = NtQueryInformationFile (get_handle (), &io, &fpli, sizeof fpli,
+      status = NtQueryInformationFile (get_handle (), &io, &fpli, 大小 fpli,
 				       FilePipeLocalInformation);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  if (fpli.WriteQuotaAvailable == fpli.InboundQuota)
+	  如果 (fpli.WriteQuotaAvailable == fpli.InboundQuota)
 	    avail = fpli.WriteQuotaAvailable;
-	  else /* WriteQuotaAvailable != InboundQuota */
+	  否则 /* WriteQuotaAvailable != InboundQuota */
 	    { /* Refer to the comment in select.cc: pipe_data_available(). */
 	      /* NtSetInformationFile() in set_pipe_non_blocking(true) seems
 		 to fail with STATUS_PIPE_BUSY if the pipe is not empty.
 		 In this case, WriteQuotaAvailable indicates real pipe space.
 		 Otherwise, the pipe is empty. */
-	      status = fh->set_pipe_non_blocking (true);
-	      if (NT_SUCCESS (status))
+	      status = fh->set_pipe_non_blocking (真);
+	      如果 (NT_SUCCESS (status))
 		/* Pipe should be empty because reader is waiting for data. */
 		/* Restore the pipe mode to blocking. */
-		fh->set_pipe_non_blocking (false);
-	      else if (status == STATUS_PIPE_BUSY)
+		fh->set_pipe_non_blocking (假);
+	      否则 如果 (status == STATUS_PIPE_BUSY)
 		{
-		  if (fpli.WriteQuotaAvailable == 0)
+		  如果 (fpli.WriteQuotaAvailable == 0)
 		    {
 		      /* Full */
 		      set_errno (EAGAIN);
-		      goto err;
+		      跳转 err;
 		    }
 		  avail = fpli.WriteQuotaAvailable;
 		  status = STATUS_SUCCESS;
 		}
 	    }
 	}
-      else
+      否则
 	{
 	  /* The pipe space is unknown. */
-	  status = fh->set_pipe_non_blocking (true);
-	  if (NT_SUCCESS (status))
-	    real_non_blocking_mode = true;
-	  else if (status == STATUS_PIPE_BUSY)
+	  status = fh->set_pipe_non_blocking (真);
+	  如果 (NT_SUCCESS (status))
+	    real_non_blocking_mode = 真;
+	  否则 如果 (status == STATUS_PIPE_BUSY)
 	    {
 	      /* The pipe is not empty and may be full.
 		 It is not safe to write now. */
 	      set_errno (EAGAIN);
-	      goto err;
+	      跳转 err;
 	    }
 	}
-      if (STATUS_PIPE_IS_CLOSED (status))
+      如果 (STATUS_PIPE_IS_CLOSED (status))
 	{
 	  set_errno (EPIPE);
 	  raise (SIGPIPE);
-	  goto err;
+	  跳转 err;
 	}
-      else if (!NT_SUCCESS (status))
+      否则 如果 (!NT_SUCCESS (status))
 	{
 	  /* Cannot continue. What should we do? */
 	  set_errno (EIO);
-	  goto err;
+	  跳转 err;
 	}
     }
 
-  if (len <= (size_t) avail)
+  如果 (len <= (size_t) avail)
     chunk = len;
-  else
+  否则
     chunk = avail;
 
-  if (!(evt = CreateEvent (NULL, false, false, NULL)))
+  如果 (!(evt = CreateEvent (NULL, 假, 假, NULL)))
     {
       __seterrno ();
-      goto err;
+      跳转 err;
     }
 
   /* Write in chunks, accumulating a total.  If there's an error, just
      return the accumulated total unless the first write fails, in
      which case return -1. */
-  while (nbytes < len)
+  当 (nbytes < len)
     {
       ULONG_PTR nbytes_now = 0;
       size_t left = len - nbytes;
       ULONG len1;
       DWORD waitret = WAIT_OBJECT_0;
 
-      if (left > chunk && !is_nonblocking ())
+      如果 (left > chunk && !is_nonblocking ())
 	len1 = chunk;
-      else
+      否则
 	len1 = (ULONG) left;
 
       /* NtWriteFile returns success with # of bytes written == 0 if writing
@@ -593,45 +593,45 @@ fhandler_pipe_fifo::raw_write (const void *ptr, size_t len)
 
 	  - When no data can be written, transfer no data, and return -1 with
 	    errno set to [EAGAIN]. */
-      while (len1 > 0)
+      当 (len1 > 0)
 	{
-	  if (is_nonblocking() && !real_non_blocking_mode && len1 > avail)
+	  如果 (is_nonblocking() && !real_non_blocking_mode && len1 > avail)
 	    /* Avoid being blocked in NtWriteFile() */
 	    io.Information = 0;
-	  else
+	  否则
 	    status = NtWriteFile (get_handle (), evt, NULL, NULL, &io,
 				  (PVOID) ptr, len1, NULL, NULL);
-	  bool signalled = false;
-	  bool saw_select_sem = false;
-	  if (status == STATUS_PENDING)
+	  布尔类型 signalled = 假;
+	  布尔类型 saw_select_sem = 假;
+	  如果 (status == STATUS_PENDING)
 	    {
-	      do
+	      做
 		{
 		  waitret = cygwait (evt, (DWORD) 0);
-		  if (signalled && !saw_select_sem
+		  如果 (signalled && !saw_select_sem
 		      && WAIT_OBJECT_0 == cygwait (pipe_mtx, (DWORD) 0))
-		    break;
+		    中断;
 		  /* Break out if no SA_RESTART. But not now. After waiting
 		     for completion of NtWriteFile() for a while. */
-		  if (waitret == WAIT_SIGNALED)
+		  如果 (waitret == WAIT_SIGNALED)
 		    {
-		      signalled = true;
-		      saw_select_sem = false;
+		      signalled = 真;
+		      saw_select_sem = 假;
 		    }
 		  /* Break out on completion */
-		  if (waitret == WAIT_OBJECT_0)
-		    break;
+		  如果 (waitret == WAIT_OBJECT_0)
+		    中断;
 		  /* If we got a timeout in the blocking case, and we already
 		     did a short write, we got a signal in the previous loop. */
-		  if (waitret == WAIT_TIMEOUT && short_write_once)
+		  如果 (waitret == WAIT_TIMEOUT && short_write_once)
 		    {
 		      waitret = WAIT_SIGNALED;
-		      break;
+		      中断;
 		    }
-		  if (WAIT_OBJECT_0 == cygwait (select_sem, 10, cw_cancel))
-		    saw_select_sem = true;
+		  如果 (WAIT_OBJECT_0 == cygwait (select_sem, 10, cw_cancel))
+		    saw_select_sem = 真;
 		}
-	      while (waitret == WAIT_TIMEOUT || waitret == WAIT_SIGNALED);
+	      当 (waitret == WAIT_TIMEOUT || waitret == WAIT_SIGNALED);
 	      /* If io.Status is STATUS_CANCELLED after CancelIo, IO has
 		 actually been cancelled and io.Information contains the
 		 number of bytes processed so far.
@@ -639,22 +639,22 @@ fhandler_pipe_fifo::raw_write (const void *ptr, size_t len)
 		 contains valid success or error information. */
 	      CancelIo (get_handle ());
 	      ReleaseMutex (pipe_mtx);
-	      if (signalled)
+	      如果 (signalled)
 		waitret = WAIT_SIGNALED;
 
-	      if (waitret == WAIT_CANCELED)
+	      如果 (waitret == WAIT_CANCELED)
 		status = STATUS_THREAD_CANCELED;
-	      else if (waitret == WAIT_SIGNALED)
+	      否则 如果 (waitret == WAIT_SIGNALED)
 		status = STATUS_THREAD_SIGNALED;
-	      else if (waitret == WAIT_TIMEOUT && io.Status == STATUS_CANCELLED)
+	      否则 如果 (waitret == WAIT_TIMEOUT && io.Status == STATUS_CANCELLED)
 		status = STATUS_SUCCESS;
-	      else
+	      否则
 		status = io.Status;
 	    }
-	  if (!NT_SUCCESS (status))
-	    break;
-	  if (io.Information > 0 || len <= PIPE_BUF || short_write_once)
-	    break;
+	  如果 (!NT_SUCCESS (status))
+	    中断;
+	  如果 (io.Information > 0 || len <= PIPE_BUF || short_write_once)
+	    中断;
 	  /* Independent of being blocking or non-blocking, if we're here,
 	     the pipe has less space than requested.  If the pipe has at
 	     least PIPE_BUF bytes available, try to write all matching
@@ -663,104 +663,104 @@ fhandler_pipe_fifo::raw_write (const void *ptr, size_t len)
 	     strategy because Linux is filling the pages of a pipe buffer
 	     in a very implementation-defined way we can't emulate, but it
 	     resembles it closely enough to get useful results. */
-	  avail = pipe_data_available (-1, this, get_handle (), PDA_WRITE);
-	  if (avail == PDA_UNKNOWN && real_non_blocking_mode)
+	  avail = pipe_data_available (-1, 这个, get_handle (), PDA_WRITE);
+	  如果 (avail == PDA_UNKNOWN && real_non_blocking_mode)
 	    avail = len1;
-	  else if (avail == 0 || !PDA_NOERROR (avail))
+	  否则 如果 (avail == 0 || !PDA_NOERROR (avail))
 	    /* error or pipe closed */
-	    break;
-	  if (avail > len1)	/* somebody read from the pipe */
+	    中断;
+	  如果 (avail > len1)	/* somebody read from the pipe */
 	    avail = len1;
-	  else if (avail >= PIPE_BUF)
+	  否则 如果 (avail >= PIPE_BUF)
 	    len1 = avail & ~(PIPE_BUF - 1);
-	  else
+	  否则
 	    len1 = 1 << (63 - __builtin_clzl (avail));
-	  short_write_once = true;
+	  short_write_once = 真;
 	}
-      if (isclosed ())  /* A signal handler might have closed the fd. */
+      如果 (isclosed ())  /* A signal handler might have closed the fd. */
 	{
-	  if (waitret == WAIT_OBJECT_0)
+	  如果 (waitret == WAIT_OBJECT_0)
 	    set_errno (EBADF);
-	  else
+	  否则
 	    __seterrno ();
 	}
-      else if (NT_SUCCESS (status)
+      否则 如果 (NT_SUCCESS (status)
 	       || status == STATUS_THREAD_CANCELED
 	       || status == STATUS_THREAD_SIGNALED)
 	{
 	  nbytes_now = io.Information;
-	  ptr = ((char *) ptr) + nbytes_now;
+	  ptr = ((字符 *) ptr) + nbytes_now;
 	  nbytes += nbytes_now;
-	  if (select_sem && nbytes_now > 0)
+	  如果 (select_sem && nbytes_now > 0)
 	    release_select_sem ("raw_write");
 	  /* 0 bytes returned?  EAGAIN.  See above. */
-	  if (NT_SUCCESS (status) && nbytes == 0)
+	  如果 (NT_SUCCESS (status) && nbytes == 0)
 	    set_errno (EAGAIN);
 	}
-      else if (STATUS_PIPE_IS_CLOSED (status))
+      否则 如果 (STATUS_PIPE_IS_CLOSED (status))
 	{
 	  set_errno (EPIPE);
 	  raise (SIGPIPE);
 	}
-      else
+      否则
 	__seterrno_from_nt_status (status);
 
-      if (nbytes_now == 0 || short_write_once
+      如果 (nbytes_now == 0 || short_write_once
 	  || status == STATUS_THREAD_SIGNALED)
-	break;
+	中断;
     }
 
-  if (real_non_blocking_mode)
+  如果 (real_non_blocking_mode)
     {
-      ((fhandler_pipe *) this)->set_pipe_non_blocking (false);
-      real_non_blocking_mode = false;
+      ((fhandler_pipe *) 这个)->set_pipe_non_blocking (假);
+      real_non_blocking_mode = 假;
     }
 
   CloseHandle (evt);
-  if (pipe_mtx) /* pipe_mtx is NULL in the fifo case */
+  如果 (pipe_mtx) /* pipe_mtx is NULL in the fifo case */
     ReleaseMutex (pipe_mtx);
-  if (status == STATUS_THREAD_SIGNALED && nbytes == 0)
+  如果 (status == STATUS_THREAD_SIGNALED && nbytes == 0)
     set_errno (EINTR);
-  else if (status == STATUS_THREAD_CANCELED)
+  否则 如果 (status == STATUS_THREAD_CANCELED)
     pthread::static_cancel_self ();
-  return nbytes ?: -1;
+  返回 nbytes ?: -1;
 
 err:
-  if (pipe_mtx)
+  如果 (pipe_mtx)
     ReleaseMutex (pipe_mtx);
-  return -1;
+  返回 -1;
 }
 
-void
-fhandler_pipe::set_close_on_exec (bool val)
+空
+fhandler_pipe::set_close_on_exec (布尔类型 val)
 {
   fhandler_base::set_close_on_exec (val);
-  if (pipe_mtx)
+  如果 (pipe_mtx)
     set_no_inheritance (pipe_mtx, val);
-  if (select_sem)
+  如果 (select_sem)
     set_no_inheritance (select_sem, val);
 }
 
-void
+空
 fhandler_pipe::fixup_after_fork (HANDLE parent)
 {
-  if (pipe_mtx)
+  如果 (pipe_mtx)
     fork_fixup (parent, pipe_mtx, "pipe_mtx");
-  if (select_sem)
+  如果 (select_sem)
     fork_fixup (parent, select_sem, "select_sem");
   fhandler_base::fixup_after_fork (parent);
 }
 
-int
-fhandler_pipe::dup (fhandler_base *child, int flags)
+整数
+fhandler_pipe::dup (fhandler_base *child, 整数 flags)
 {
   fhandler_pipe *ftp = (fhandler_pipe *) child;
   ftp->set_popen_pid (0);
 
-  int res = 0;
-  if (fhandler_base::dup (child, flags))
+  整数 res = 0;
+  如果 (fhandler_base::dup (child, flags))
     res = -1;
-  else if (pipe_mtx &&
+  否则 如果 (pipe_mtx &&
 	   !DuplicateHandle (GetCurrentProcess (), pipe_mtx,
 			     GetCurrentProcess (), &ftp->pipe_mtx,
 			     0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
@@ -769,7 +769,7 @@ fhandler_pipe::dup (fhandler_base *child, int flags)
       ftp->close ();
       res = -1;
     }
-  else if (select_sem &&
+  否则 如果 (select_sem &&
 	   !DuplicateHandle (GetCurrentProcess (), select_sem,
 			     GetCurrentProcess (), &ftp->select_sem,
 			     0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
@@ -780,22 +780,22 @@ fhandler_pipe::dup (fhandler_base *child, int flags)
     }
 
   debug_printf ("res %d", res);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_pipe::close (int flag)
+整数
+fhandler_pipe::close (整数 flag)
 {
-  isclosed (true);
-  if (select_sem)
+  isclosed (真);
+  如果 (select_sem)
     {
       release_select_sem ("close");
       CloseHandle (select_sem);
     }
-  if (pipe_mtx)
+  如果 (pipe_mtx)
     CloseHandle (pipe_mtx);
-  int ret = fhandler_base::close ();
-  return ret;
+  整数 ret = fhandler_base::close ();
+  返回 ret;
 }
 
 #ifdef __日月系统__
@@ -813,35 +813,35 @@ fhandler_pipe::close (int flag)
    unlike CreatePipe, which returns a bool for success or failure.  */
 DWORD
 fhandler_pipe::create (LPSECURITY_ATTRIBUTES sa_ptr, PHANDLE r, PHANDLE w,
-		       DWORD psize, const char *name, DWORD open_mode,
+		       DWORD psize, 常量 字符 *name, DWORD open_mode,
 		       int64_t *unique_id)
 {
   /* Default to error. */
-  if (r)
+  如果 (r)
     *r = NULL;
-  if (w)
+  如果 (w)
     *w = NULL;
 
   /* Ensure that there is enough pipe buffer space for atomic writes.  */
-  if (!psize)
+  如果 (!psize)
     psize = DEFAULT_PIPEBUFSIZE;
 
-  char pipename[MAX_PATH];
+  字符 pipename[MAX_PATH];
   size_t len = __small_sprintf (pipename, PIPE_INTRO "%S-",
 				      &cygheap->installation_key);
   DWORD pipe_mode = PIPE_READMODE_BYTE | PIPE_REJECT_REMOTE_CLIENTS;
-  if (!name)
+  如果 (!name)
     pipe_mode |= pipe_byte ? PIPE_TYPE_BYTE : PIPE_TYPE_MESSAGE;
-  else
+  否则
     pipe_mode |= PIPE_TYPE_MESSAGE;
 
-  if (!name || (open_mode & PIPE_ADD_PID))
+  如果 (!name || (open_mode & PIPE_ADD_PID))
     {
       len += __small_sprintf (pipename + len, "%u-", GetCurrentProcessId ());
       open_mode &= ~PIPE_ADD_PID;
     }
 
-  if (name)
+  如果 (name)
     len += __small_sprintf (pipename + len, "%s", name);
 
   open_mode |= PIPE_ACCESS_INBOUND | FILE_FLAG_FIRST_PIPE_INSTANCE;
@@ -850,14 +850,14 @@ fhandler_pipe::create (LPSECURITY_ATTRIBUTES sa_ptr, PHANDLE r, PHANDLE w,
      Retrying will probably never be necessary, but we want
      to be as robust as possible.  */
   DWORD err = 0;
-  while (r && !*r)
+  当 (r && !*r)
     {
-      static volatile ULONG pipe_unique_id;
-      if (!name)
+      静态 易变 ULONG pipe_unique_id;
+      如果 (!name)
 	{
 	  LONG id = InterlockedIncrement ((LONG *) &pipe_unique_id);
 	  __small_sprintf (pipename + len, "pipe-%p", id);
-	  if (unique_id)
+	  如果 (unique_id)
 	    *unique_id = ((int64_t) id << 32 | GetCurrentProcessId ());
 	}
 
@@ -882,31 +882,31 @@ fhandler_pipe::create (LPSECURITY_ATTRIBUTES sa_ptr, PHANDLE r, PHANDLE w,
       *r = CreateNamedPipe (pipename, open_mode, pipe_mode, 1, psize,
 			   psize, NMPWAIT_USE_DEFAULT_WAIT, sa_ptr);
 
-      if (*r != INVALID_HANDLE_VALUE)
+      如果 (*r != INVALID_HANDLE_VALUE)
 	{
 	  debug_printf ("pipe read handle %p", *r);
 	  err = 0;
-	  break;
+	  中断;
 	}
 
       err = GetLastError ();
-      switch (err)
+      开关 (err)
 	{
-	case ERROR_PIPE_BUSY:
+	情况 ERROR_PIPE_BUSY:
 	  /* The pipe is already open with compatible parameters.
 	     Pick a new name and retry.  */
 	  debug_printf ("pipe busy", !name ? ", retrying" : "");
-	  if (!name)
+	  如果 (!name)
 	    *r = NULL;
-	  break;
-	case ERROR_ACCESS_DENIED:
+	  中断;
+	情况 ERROR_ACCESS_DENIED:
 	  /* The pipe is already open with incompatible parameters.
 	     Pick a new name and retry.  */
 	  debug_printf ("pipe access denied%s", !name ? ", retrying" : "");
-	  if (!name)
+	  如果 (!name)
 	    *r = NULL;
-	  break;
-	default:
+	  中断;
+	默认:
 	  {
 	    err = GetLastError ();
 	    debug_printf ("failed, %E");
@@ -914,48 +914,48 @@ fhandler_pipe::create (LPSECURITY_ATTRIBUTES sa_ptr, PHANDLE r, PHANDLE w,
 	}
     }
 
-  if (err)
+  如果 (err)
     {
       *r = NULL;
-      return err;
+      返回 err;
     }
 
-  if (!w)
+  如果 (!w)
     debug_printf ("pipe write handle NULL");
-  else
+  否则
     {
       debug_printf ("CreateFile: name %s", pipename);
 
       /* Open the named pipe for writing.
 	 Be sure to permit FILE_READ_ATTRIBUTES access.  */
       DWORD access = GENERIC_WRITE | FILE_READ_ATTRIBUTES;
-      if ((open_mode & PIPE_ACCESS_DUPLEX) == PIPE_ACCESS_DUPLEX)
+      如果 ((open_mode & PIPE_ACCESS_DUPLEX) == PIPE_ACCESS_DUPLEX)
 	access |= GENERIC_READ | FILE_WRITE_ATTRIBUTES;
       *w = CreateFile (pipename, access, 0, sa_ptr, OPEN_EXISTING,
 		      open_mode & FILE_FLAG_OVERLAPPED, 0);
 
-      if (!*w || *w == INVALID_HANDLE_VALUE)
+      如果 (!*w || *w == INVALID_HANDLE_VALUE)
 	{
 	  /* Failure. */
 	  DWORD err = GetLastError ();
 	  debug_printf ("CreateFile failed, r %p, %E", r);
-	  if (r)
+	  如果 (r)
 	    CloseHandle (*r);
 	  *w = NULL;
-	  return err;
+	  返回 err;
 	}
 
       debug_printf ("pipe write handle %p", *w);
     }
 
   /* Success. */
-  return 0;
+  返回 0;
 }
 
-inline static bool
-is_running_as_service (void)
+内联 静态 布尔类型
+is_running_as_service (空)
 {
-  return check_token_membership (well_known_service_sid)
+  返回 check_token_membership (well_known_service_sid)
     || cygheap->user.saved_sid () == well_known_system_sid;
 }
 
@@ -974,51 +974,51 @@ is_running_as_service (void)
    simplicity, nt_create will omit the 'open_mode' and 'name'
    parameters, which aren't needed for our purposes.  */
 
-static NTSTATUS nt_create (LPSECURITY_ATTRIBUTES, HANDLE &, HANDLE &, DWORD,
+静态 NTSTATUS NT创建 (LPSECURITY_ATTRIBUTES, HANDLE &, HANDLE &, DWORD,
 			   int64_t *);
 
-int
-fhandler_pipe::create (fhandler_pipe *fhs[2], unsigned psize, int mode)
+整数
+fhandler_pipe::create (fhandler_pipe *fhs[2], 无符号 psize, 整数 mode)
 {
   HANDLE r, w;
   SECURITY_ATTRIBUTES *sa = sec_none_cloexec (mode);
-  int res = -1;
+  整数 res = -1;
   int64_t unique_id = 0; /* Compiler complains if not initialized... */
 
-  NTSTATUS status = nt_create (sa, r, w, psize, &unique_id);
-  if (!NT_SUCCESS (status))
+  NTSTATUS status = NT创建 (sa, r, w, psize, &unique_id);
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      goto out;
+      跳转 out;
     }
-  if ((fhs[0] = (fhandler_pipe *) build_fh_dev (*piper_dev)) == NULL)
-    goto err_close_rw_handle;
-  if ((fhs[1] = (fhandler_pipe *) build_fh_dev (*pipew_dev)) == NULL)
-    goto err_delete_fhs0;
+  如果 ((fhs[0] = (fhandler_pipe *) build_fh_dev (*piper_dev)) == NULL)
+    跳转 err_close_rw_handle;
+  如果 ((fhs[1] = (fhandler_pipe *) build_fh_dev (*pipew_dev)) == NULL)
+    跳转 err_delete_fhs0;
   mode |= mode & O_TEXT ?: O_BINARY;
   fhs[0]->init (r, FILE_CREATE_PIPE_INSTANCE | GENERIC_READ, mode, unique_id);
   fhs[1]->init (w, FILE_CREATE_PIPE_INSTANCE | GENERIC_WRITE, mode, unique_id);
 
-  char name[MAX_PATH], *mtx_name;
-  mtx_name = get_mtx_name (fhs[0]->get_handle (), "input", name);
+  字符 name[MAX_PATH], *mtx_name;
+  mtx_name = 取互斥名 (fhs[0]->get_handle (), "input", name);
   fhs[0]->pipe_mtx = CreateMutex (sa, FALSE, mtx_name);
-  if (!fhs[0]->pipe_mtx)
-    goto err_delete_fhs1;
-  mtx_name = get_mtx_name (fhs[1]->get_handle (), "output", name);
+  如果 (!fhs[0]->pipe_mtx)
+    跳转 err_delete_fhs1;
+  mtx_name = 取互斥名 (fhs[1]->get_handle (), "output", name);
   fhs[1]->pipe_mtx = CreateMutex (sa, FALSE, mtx_name);
-  if (!fhs[1]->pipe_mtx)
-    goto err_close_pipe_mtx0;
+  如果 (!fhs[1]->pipe_mtx)
+    跳转 err_close_pipe_mtx0;
 
   fhs[0]->select_sem = CreateSemaphore (sa, 0, INT32_MAX, NULL);
-  if (!fhs[0]->select_sem)
-    goto err_close_pipe_mtx1;
-  if (!DuplicateHandle (GetCurrentProcess (), fhs[0]->select_sem,
+  如果 (!fhs[0]->select_sem)
+    跳转 err_close_pipe_mtx1;
+  如果 (!DuplicateHandle (GetCurrentProcess (), fhs[0]->select_sem,
 			GetCurrentProcess (), &fhs[1]->select_sem,
 			0, sa->bInheritHandle, DUPLICATE_SAME_ACCESS))
-    goto err_close_select_sem0;
+    跳转 err_close_select_sem0;
 
   res = 0;
-  goto out;
+  跳转 out;
 
 err_close_select_sem0:
   CloseHandle (fhs[0]->select_sem);
@@ -1027,20 +1027,20 @@ err_close_pipe_mtx1:
 err_close_pipe_mtx0:
   CloseHandle (fhs[0]->pipe_mtx);
 err_delete_fhs1:
-  delete fhs[1];
+  删除 fhs[1];
 err_delete_fhs0:
-  delete fhs[0];
+  删除 fhs[0];
 err_close_rw_handle:
   NtClose (r);
   NtClose (w);
 out:
   debug_printf ("%R = pipe([%p, %p], %d, %y)",
 		res, fhs[0], fhs[1], psize, mode);
-  return res;
+  返回 res;
 }
 
-static NTSTATUS
-nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
+静态 NTSTATUS
+NT创建 (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
 	   int64_t *unique_id)
 {
   NTSTATUS status;
@@ -1055,11 +1055,11 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
   w = NULL;
 
   status = fhandler_base::npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
-    return status;
+  如果 (!NT_SUCCESS (status))
+    返回 status;
 
   /* Ensure that there is enough pipe buffer space for atomic writes.  */
-  if (!psize)
+  如果 (!psize)
     psize = DEFAULT_PIPEBUFSIZE;
 
   UNICODE_STRING pipename;
@@ -1077,12 +1077,12 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
      Retrying will probably never be necessary, but we want
      to be as robust as possible.  */
   NTSTATUS err = STATUS_SUCCESS;
-  while (!r)
+  当 (!r)
     {
-      static volatile ULONG pipe_unique_id;
+      静态 易变 ULONG pipe_unique_id;
       LONG id = InterlockedIncrement ((LONG *) &pipe_unique_id);
       __small_swprintf (pipename_buf + len, L"pipe-nt-%p", id);
-      if (unique_id)
+      如果 (unique_id)
 	*unique_id = ((int64_t) id << 32 | GetCurrentProcessId ());
 
       debug_printf ("name %W, size %u, mode %s", pipename_buf, psize,
@@ -1105,30 +1105,30 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
 				      FILE_PIPE_BYTE_STREAM_MODE,
 				      0, 1, psize, psize, &timeout);
 
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  debug_printf ("pipe read handle %p", r);
 	  err = STATUS_SUCCESS;
-	  break;
+	  中断;
 	}
 
-      switch (status)
+      开关 (status)
 	{
-	case STATUS_PIPE_BUSY:
-	case STATUS_INSTANCE_NOT_AVAILABLE:
-	case STATUS_PIPE_NOT_AVAILABLE:
+	情况 STATUS_PIPE_BUSY:
+	情况 STATUS_INSTANCE_NOT_AVAILABLE:
+	情况 STATUS_PIPE_NOT_AVAILABLE:
 	  /* The pipe is already open with compatible parameters.
 	     Pick a new name and retry.  */
 	  debug_printf ("pipe busy, retrying");
 	  r = NULL;
-	  break;
-	case STATUS_ACCESS_DENIED:
+	  中断;
+	情况 STATUS_ACCESS_DENIED:
 	  /* The pipe is already open with incompatible parameters.
 	     Pick a new name and retry.  */
 	  debug_printf ("pipe access denied, retrying");
 	  r = NULL;
-	  break;
-	default:
+	  中断;
+	默认:
 	  {
 	    err = status;
 	    debug_printf ("NtCreateNamedPipeFile failed: %y", err);
@@ -1137,87 +1137,87 @@ nt_create (LPSECURITY_ATTRIBUTES sa_ptr, HANDLE &r, HANDLE &w, DWORD psize,
 	}
     }
 
-  if (err)
+  如果 (err)
     {
       r = NULL;
-      return err;
+      返回 err;
     }
 
   debug_printf ("NtOpenFile: name %S", &pipename);
 
   access = GENERIC_WRITE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
   status = NtOpenFile (&w, access, &attr, &io, 0, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtOpenFile failed, r %p: %y", r, status);
-      if (r)
+      如果 (r)
 	NtClose (r);
       w = NULL;
-      return status;
+      返回 status;
     }
 
-  return STATUS_SUCCESS;
+  返回 STATUS_SUCCESS;
 }
 
 /* Called by dtable::init_std_file_from_handle for stdio handles
    inherited from non-Cygwin processes. */
-void
+空
 fhandler_pipe::set_pipe_buf_size ()
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   FILE_PIPE_LOCAL_INFORMATION fpli;
 
-  status = NtQueryInformationFile (get_handle (), &io, &fpli, sizeof fpli,
+  status = NtQueryInformationFile (get_handle (), &io, &fpli, 大小 fpli,
 				   FilePipeLocalInformation);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     pipe_buf_size = fpli.InboundQuota;
 }
 
-int
-fhandler_pipe::ioctl (unsigned int cmd, void *p)
+整数
+fhandler_pipe::ioctl (无符号 整数 cmd, 空 *p)
 {
-  int n;
+  整数 n;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case FIONREAD:
-      if (get_device () == FH_PIPEW)
+    情况 FIONREAD:
+      如果 (get_device () == FH_PIPEW)
 	{
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
-      if (!PeekNamedPipe (get_handle (), NULL, 0, NULL, (DWORD *) &n, NULL))
+      如果 (!PeekNamedPipe (get_handle (), NULL, 0, NULL, (DWORD *) &n, NULL))
 	{
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
-      break;
-    default:
-      return fhandler_base::ioctl (cmd, p);
-      break;
+      中断;
+    默认:
+      返回 fhandler_base::ioctl (cmd, p);
+      中断;
     }
-  *(int *) p = n;
-  return 0;
+  *(整数 *) p = n;
+  返回 0;
 }
 
-int
-fhandler_pipe::fstat (struct stat *buf)
+整数
+fhandler_pipe::fstat (结构体 stat *buf)
 {
-  int ret = fhandler_base::fstat (buf);
-  if (!ret)
+  整数 ret = fhandler_base::fstat (buf);
+  如果 (!ret)
     {
       buf->st_dev = FH_PIPE;
-      if (!(buf->st_ino = get_plain_ino ()))
+      如果 (!(buf->st_ino = get_plain_ino ()))
 	sscanf (get_name (), "/proc/%*d/fd/pipe:[%llu]",
-			     (long long *) &buf->st_ino);
+			     (长整型 长整型 *) &buf->st_ino);
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_pipe::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_pipe::fstatvfs (结构体 statvfs *sfs)
 {
   set_errno (EBADF);
-  return -1;
+  返回 -1;
 }

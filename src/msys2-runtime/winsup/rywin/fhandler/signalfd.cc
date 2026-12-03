@@ -22,14 +22,14 @@ fhandler_signalfd::fhandler_signalfd () :
 {
 }
 
-char *
-fhandler_signalfd::get_proc_fd_name (char *buf)
+字符 *
+fhandler_signalfd::get_proc_fd_name (字符 *buf)
 {
-  return strcpy (buf, "anon_inode:[signalfd]");
+  返回 strcpy (buf, "anon_inode:[signalfd]");
 }
 
-int
-fhandler_signalfd::signalfd (const sigset_t *mask, int flags)
+整数
+fhandler_signalfd::signalfd (常量 sigset_t *mask, 整数 flags)
 {
   __try
     {
@@ -37,39 +37,39 @@ fhandler_signalfd::signalfd (const sigset_t *mask, int flags)
     }
   __except (EINVAL)
     {
-      return -1;
+      返回 -1;
     }
   __endtry
-  if (flags & SFD_NONBLOCK)
-    set_nonblocking (true);
-  if (flags & SFD_CLOEXEC)
-    set_close_on_exec (true);
-  if (get_unique_id () == 0)
+  如果 (flags & SFD_NONBLOCK)
+    set_nonblocking (真);
+  如果 (flags & SFD_CLOEXEC)
+    set_close_on_exec (真);
+  如果 (get_unique_id () == 0)
     {
-      nohandle (true);
+      nohandle (真);
       set_unique_id ();
       set_ino (get_unique_id ());
       set_flags (O_RDWR | O_BINARY);
     }
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_signalfd::fstat (struct stat *buf)
+整数
+fhandler_signalfd::fstat (结构体 stat *buf)
 {
-  int ret = fhandler_base::fstat (buf);
-  if (!ret)
+  整数 ret = fhandler_base::fstat (buf);
+  如果 (!ret)
     {
       buf->st_mode = S_IRUSR | S_IWUSR;
       buf->st_dev = FH_SIGNALFD;
       buf->st_ino = get_unique_id ();
     }
-  return ret;
+  返回 ret;
 }
 
-static inline void
-copy_siginfo_to_signalfd (struct signalfd_siginfo *sfd,
-			  const siginfo_t * const si)
+静态 内联 空
+复制信号信息到信号文件描述符 (结构体 signalfd_siginfo *sfd,
+			  常量 siginfo_t * 常量 si)
 {
   sfd->ssi_signo = si->si_signo;
   sfd->ssi_errno = si->si_errno;
@@ -89,72 +89,72 @@ copy_siginfo_to_signalfd (struct signalfd_siginfo *sfd,
   sfd->ssi_addr = (uint64_t) si->si_addr;
 }
 
-void
-fhandler_signalfd::read (void *ptr, size_t& len)
+空
+fhandler_signalfd::read (空 *ptr, size_t& len)
 {
-  const LARGE_INTEGER poll = { QuadPart : 0 };
+  常量 LARGE_INTEGER poll = { QuadPart : 0 };
   siginfo_t si;
-  int ret, old_errno;
+  整数 ret, old_errno;
   size_t curlen = 0;
   signalfd_siginfo *sfd_ptr = (signalfd_siginfo *) ptr;
 
-  if (len < sizeof (struct signalfd_siginfo))
+  如果 (len < 大小 (结构体 signalfd_siginfo))
     {
       set_errno (EINVAL);
       len = (size_t) -1;
-      return;
+      返回;
     }
   old_errno = get_errno ();
-  do
+  做
     {
       /* Even when read is blocking, only one pending signal is actually
 	 required to return.  Subsequently use sigtimedwait to just poll
 	 if some more signal is available. */
       ret = sigwait_common (&sigset, &si, (is_nonblocking () || curlen)
 					  ? (PLARGE_INTEGER) &poll : NULL);
-      if (ret == -1)
+      如果 (ret == -1)
 	{
 	  /* If we already read a signal so the buffer isn't empty, just
 	     return success. */
-	  if (curlen > 0)
-	    break;
+	  如果 (curlen > 0)
+	    中断;
 	  len = -1;
-	  return;
+	  返回;
 	}
       __try
 	{
-	  copy_siginfo_to_signalfd (sfd_ptr, &si);
+	  复制信号信息到信号文件描述符 (sfd_ptr, &si);
 	}
       __except (EFAULT)
 	{
 	  len = (size_t) -1;
-	  return;
+	  返回;
 	}
       __endtry
       sfd_ptr++;
-      curlen += sizeof (*sfd_ptr);
+      curlen += 大小 (*sfd_ptr);
     }
-  while ((len - curlen >= sizeof (struct signalfd_siginfo)));
+  当 ((len - curlen >= 大小 (结构体 signalfd_siginfo)));
   set_errno (old_errno);
   len = curlen;
-  return;
+  返回;
 }
 
 ssize_t
-fhandler_signalfd::write (const void *, size_t)
+fhandler_signalfd::write (常量 空 *, size_t)
 {
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* Called from select */
-int
+整数
 fhandler_signalfd::poll ()
 {
   sigset_t outset = sig_send (myself, __SIGPENDING, &_my_tls);
-  if (outset == SIG_BAD_MASK)
-    return -1;
-  if ((outset & sigset) != 0)
-    return 0;
-  return -1;
+  如果 (outset == SIG_BAD_MASK)
+    返回 -1;
+  如果 ((outset & sigset) != 0)
+    返回 0;
+  返回 -1;
 }

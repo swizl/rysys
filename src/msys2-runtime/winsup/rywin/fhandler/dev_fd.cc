@@ -18,13 +18,13 @@ fhandler_dev_fd::fhandler_dev_fd ():
 virtual_ftype_t
 fhandler_dev_fd::exists ()
 {
-  return virt_symlink;
+  返回 virt_symlink;
 }
 
-int
-fhandler_dev_fd::fstat (struct stat *buf)
+整数
+fhandler_dev_fd::fstat (结构体 stat *buf)
 {
-  const char *path = get_name ();
+  常量 字符 *path = get_name ();
   debug_printf ("fstat (%s)", path);
 
   fhandler_base::fstat (buf);
@@ -32,22 +32,22 @@ fhandler_dev_fd::fstat (struct stat *buf)
   buf->st_mode = S_IFLNK | STD_RBITS | S_IWUSR | S_IWGRP | S_IWOTH | STD_XBITS;
   buf->st_ino = get_ino ();
 
-  return 0;
+  返回 0;
 }
 
-bool
+布尔类型
 fhandler_dev_fd::fill_filebuf ()
 {
-  const char *path = get_name ();
+  常量 字符 *path = get_name ();
   debug_printf ("fill_filebuf (%s)", path);
 
-  const char *native = get_native_name ();
-  if (!native)
+  常量 字符 *native = get_native_name ();
+  如果 (!native)
     {
-      return false;
+      返回 假;
     }
 
   free(filebuf);
   filebuf = cstrdup (native);
-  return true;
+  返回 真;
 }

@@ -24,46 +24,46 @@ details. */
 #include "fhandler_virtual.h"
 #include "dtable.h"
 
-bool get_adapters_addresses (PIP_ADAPTER_ADDRESSES *pa0, ULONG family);
+布尔类型 get_adapters_addresses (PIP_ADAPTER_ADDRESSES *pa0, ULONG family);
 
-static off_t format_procnet_ifinet6 (void *, char *&);
+静态 off_t 格式化procnet接口inet6 (空 *, 字符 *&);
 
-static const virt_tab_t procnet_tab[] =
+静态 常量 virt_tab_t procnet_tab[] =
 {
   { _VN ("."),	      FH_PROCNET, virt_directory, NULL },
   { _VN (".."),       FH_PROCNET, virt_directory, NULL },
-  { _VN ("if_inet6"), FH_PROCNET, virt_file,      format_procnet_ifinet6 },
+  { _VN ("if_inet6"), FH_PROCNET, virt_file,      格式化procnet接口inet6 },
   { NULL, 0,	      FH_NADA,	  virt_none,      NULL }
 };
 
-static const int PROCNET_LINK_COUNT =
-  (sizeof (procnet_tab) / sizeof (virt_tab_t)) - 1;
+静态 常量 整数 PROCNET_LINK_COUNT =
+  (大小 (procnet_tab) / 大小 (virt_tab_t)) - 1;
 
 virtual_ftype_t
 fhandler_procnet::exists ()
 {
-  const char *path = get_name ();
+  常量 字符 *path = get_name ();
   debug_printf ("exists (%s)", path);
   path += proc_len + 1;
-  while (*path != 0 && !isdirsep (*path))
+  当 (*path != 0 && !isdirsep (*path))
     path++;
-  if (*path == 0)
+  如果 (*path == 0)
     {
       fileid () = 0;
-      return virt_rootdir;
+      返回 virt_rootdir;
     }
 
-  virt_tab_t *entry = virt_tab_search (path + 1, false, procnet_tab,
+  virt_tab_t *entry = virt_tab_search (path + 1, 假, procnet_tab,
 				       PROCNET_LINK_COUNT);
-  if (entry)
+  如果 (entry)
     {
-      if (entry->type == virt_file && !get_adapters_addresses (NULL, AF_INET6))
-	return virt_none;
+      如果 (entry->type == virt_file && !get_adapters_addresses (NULL, AF_INET6))
+	返回 virt_none;
       fileid () = entry - procnet_tab;
-      return entry->type;
+      返回 entry->type;
     }
   fileid () = -1;
-  return virt_none;
+  返回 virt_none;
 }
 
 fhandler_procnet::fhandler_procnet ():
@@ -71,38 +71,38 @@ fhandler_procnet::fhandler_procnet ():
 {
 }
 
-int
-fhandler_procnet::fstat (struct stat *buf)
+整数
+fhandler_procnet::fstat (结构体 stat *buf)
 {
   fhandler_base::fstat (buf);
   buf->st_mode &= ~_IFMT & NO_W;
-  int file_type = exists ();
-  switch (file_type)
+  整数 file_type = exists ();
+  开关 (file_type)
     {
-    case virt_none:
+    情况 virt_none:
       set_errno (ENOENT);
-      return -1;
-    case virt_directory:
-    case virt_rootdir:
+      返回 -1;
+    情况 virt_directory:
+    情况 virt_rootdir:
       buf->st_mode |= S_IFDIR | S_IXUSR | S_IXGRP | S_IXOTH;
       buf->st_nlink = 2;
-      return 0;
-    case virt_file:
-    default:
+      返回 0;
+    情况 virt_file:
+    默认:
       buf->st_mode |= S_IFREG | S_IRUSR | S_IRGRP | S_IROTH;
-      return 0;
+      返回 0;
     }
 }
 
-int
+整数
 fhandler_procnet::readdir (DIR *dir, dirent *de)
 {
-  int res = ENMFILE;
-  if (dir->__d_position >= PROCNET_LINK_COUNT)
-    goto out;
-  if (procnet_tab[dir->__d_position].type == virt_file
+  整数 res = ENMFILE;
+  如果 (dir->__d_position >= PROCNET_LINK_COUNT)
+    跳转 out;
+  如果 (procnet_tab[dir->__d_position].type == virt_file
       && !get_adapters_addresses (NULL, AF_INET6))
-    goto out;
+    跳转 out;
   strcpy (de->d_name, procnet_tab[dir->__d_position].name);
   de->d_type = virt_ftype_to_dtype (procnet_tab[dir->__d_position].type);
   dir->__d_position++;
@@ -110,69 +110,69 @@ fhandler_procnet::readdir (DIR *dir, dirent *de)
   res = 0;
 out:
   syscall_printf ("%d = readdir(%p, %p) (%s)", res, dir, de, de->d_name);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_procnet::open (int flags, mode_t mode)
+整数
+fhandler_procnet::open (整数 flags, mode_t mode)
 {
-  int res = fhandler_virtual::open (flags, mode);
-  if (!res)
-    goto out;
+  整数 res = fhandler_virtual::open (flags, mode);
+  如果 (!res)
+    跳转 out;
 
-  nohandle (true);
+  nohandle (真);
 
-  const char *path;
+  常量 字符 *path;
   path = get_name () + proc_len + 1;
-  while (*path != 0 && !isdirsep (*path))
+  当 (*path != 0 && !isdirsep (*path))
     path++;
 
-  if (*path == 0)
+  如果 (*path == 0)
     {
-      if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
+      如果 ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
 	{
 	  set_errno (EEXIST);
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
-      else if (flags & O_WRONLY)
+      否则 如果 (flags & O_WRONLY)
 	{
 	  set_errno (EISDIR);
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
-      else
+      否则
 	{
-	  diropen = true;
-	  goto success;
+	  diropen = 真;
+	  跳转 success;
 	}
     }
 
   virt_tab_t *entry;
-  entry = virt_tab_search (path + 1, true, procnet_tab, PROCNET_LINK_COUNT);
-  if (!entry)
+  entry = virt_tab_search (path + 1, 真, procnet_tab, PROCNET_LINK_COUNT);
+  如果 (!entry)
     {
       set_errno ((flags & O_CREAT) ? EROFS : ENOENT);
       res = 0;
-      goto out;
+      跳转 out;
     }
-  if (flags & O_WRONLY)
+  如果 (flags & O_WRONLY)
     {
       set_errno (EROFS);
       res = 0;
-      goto out;
+      跳转 out;
     }
 
   fileid () = entry - procnet_tab;
-  if (!fill_filebuf ())
+  如果 (!fill_filebuf ())
 	{
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
 
-  if (flags & O_APPEND)
+  如果 (flags & O_APPEND)
     position = filesize;
-  else
+  否则
     position = 0;
 
 success:
@@ -181,37 +181,37 @@ success:
   set_open_status ();
 out:
   syscall_printf ("%d = fhandler_proc::open(%y, 0%o)", res, flags, mode);
-  return res;
+  返回 res;
 }
 
-bool
+布尔类型
 fhandler_procnet::fill_filebuf ()
 {
-  if (procnet_tab[fileid ()].format_func)
+  如果 (procnet_tab[fileid ()].format_func)
     {
       filesize = procnet_tab[fileid ()].format_func (NULL, filebuf);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
 /* Return the same scope values as Linux. */
-static unsigned int
-get_scope (struct in6_addr *addr)
+静态 无符号 整数
+取作用域 (结构体 in6_addr *addr)
 {
-  if (IN6_IS_ADDR_LOOPBACK (addr))
-    return 0x10;
-  if (IN6_IS_ADDR_LINKLOCAL (addr))
-    return 0x20;
-  if (IN6_IS_ADDR_SITELOCAL (addr))
-    return 0x40;
-  if (IN6_IS_ADDR_V4COMPAT (addr))
-    return 0x80;
-  return 0x0;
+  如果 (IN6_IS_ADDR_LOOPBACK (addr))
+    返回 0x10;
+  如果 (IN6_IS_ADDR_LINKLOCAL (addr))
+    返回 0x20;
+  如果 (IN6_IS_ADDR_SITELOCAL (addr))
+    返回 0x40;
+  如果 (IN6_IS_ADDR_V4COMPAT (addr))
+    返回 0x80;
+  返回 0x0;
 }
 
 /* Convert DAD state into Linux compatible values. */
-static unsigned int dad_to_flags[] =
+静态 无符号 整数 dad_to_flags[] =
 {
   0x02,		/* Invalid -> NODAD */
   0x40,		/* Tentative -> TENTATIVE */
@@ -220,47 +220,47 @@ static unsigned int dad_to_flags[] =
   0x80		/* Preferred -> PERMANENT */
 };
 
-static off_t
-format_procnet_ifinet6 (void *, char *&filebuf)
+静态 off_t
+格式化procnet接口inet6 (空 *, 字符 *&filebuf)
 {
   PIP_ADAPTER_ADDRESSES pa0 = NULL, pap;
   PIP_ADAPTER_UNICAST_ADDRESS pua;
   ULONG alloclen;
   off_t filesize = 0;
 
-  if (!get_adapters_addresses (&pa0, AF_INET6))
-    goto out;
+  如果 (!get_adapters_addresses (&pa0, AF_INET6))
+    跳转 out;
   alloclen = 0;
-  for (pap = pa0; pap; pap = pap->Next)
-    for (pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
+  循环 (pap = pa0; pap; pap = pap->Next)
+    循环 (pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
       alloclen += 100;
-  if (!alloclen)
-    goto out;
-  filebuf = (char *) crealloc (filebuf, alloclen);
-  if (!filebuf)
-    goto out;
-  for (pap = pa0; pap; pap = pap->Next)
-    for (pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
+  如果 (!alloclen)
+    跳转 out;
+  filebuf = (字符 *) crealloc (filebuf, alloclen);
+  如果 (!filebuf)
+    跳转 out;
+  循环 (pap = pa0; pap; pap = pap->Next)
+    循环 (pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
       {
-	struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *)
+	结构体 sockaddr_in6 *sin6 = (结构体 sockaddr_in6 *)
 				    pua->Address.lpSockaddr;
-	for (int i = 0; i < 8; ++i)
+	循环 (整数 i = 0; i < 8; ++i)
 	  /* __small_sprintf generates upper-case hex. */
 	  filesize += sprintf (filebuf + filesize, "%04x",
 			       ntohs (sin6->sin6_addr.s6_addr16[i]));
 	filebuf[filesize++] = ' ';
 	filesize += sprintf (filebuf + filesize,
 			     "%02lx %02x %02x %02x %s\n",
-			     (long) pap->Ipv6IfIndex,
+			     (长整型) pap->Ipv6IfIndex,
 			     pua->OnLinkPrefixLength,
-			     get_scope (&((struct sockaddr_in6 *)
+			     取作用域 (&((结构体 sockaddr_in6 *)
 					pua->Address.lpSockaddr)->sin6_addr),
 			     dad_to_flags [pua->DadState],
 			     pap->AdapterName);
       }
 
 out:
-  if (pa0)
+  如果 (pa0)
     free (pa0);
-  return filesize;
+  返回 filesize;
 }

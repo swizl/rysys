@@ -25,90 +25,90 @@ fhandler_cygdrive::fhandler_cygdrive () :
 {
 }
 
-int
-fhandler_cygdrive::open (int flags, mode_t mode)
+整数
+fhandler_cygdrive::open (整数 flags, mode_t mode)
 {
-  if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
+  如果 ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
     {
       set_errno (EEXIST);
-      return 0;
+      返回 0;
     }
-  if (flags & O_WRONLY)
+  如果 (flags & O_WRONLY)
     {
       set_errno (EISDIR);
-      return 0;
+      返回 0;
     }
   /* Open a fake handle to \\Device\\Null */
-  return open_null (flags);
+  返回 open_null (flags);
 }
 
-int
-fhandler_cygdrive::fstat (struct stat *buf)
+整数
+fhandler_cygdrive::fstat (结构体 stat *buf)
 {
   fhandler_base::fstat (buf);
   buf->st_ino = 2;
   buf->st_mode = S_IFDIR | STD_RBITS | STD_XBITS;
   buf->st_nlink = 1;
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_cygdrive::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_cygdrive::fstatvfs (结构体 statvfs *sfs)
 {
   /* Virtual file system.  Just return an empty buffer with a few values
      set to something useful.  Just as on Linux. */
-  memset (sfs, 0, sizeof (*sfs));
+  memset (sfs, 0, 大小 (*sfs));
   sfs->f_bsize = sfs->f_frsize = 4096;
   sfs->f_flag = ST_RDONLY;
   sfs->f_namemax = NAME_MAX;
-  return 0;
+  返回 0;
 }
 
 #define MAX_DRIVE_BUF_LEN	(sizeof ("x:\\") * 26 + 2)
 
-struct __DIR_drives
+结构体 __DIR_drives
 {
-  char *pdrive;
-  char  pbuf[MAX_DRIVE_BUF_LEN];
+  字符 *pdrive;
+  字符  pbuf[MAX_DRIVE_BUF_LEN];
 };
 
 #define d_drives(d)	((__DIR_drives *) (d)->__d_internal)
 
 DIR *
-fhandler_cygdrive::opendir (int fd)
+fhandler_cygdrive::opendir (整数 fd)
 {
   DIR *dir;
 
   dir = fhandler_disk_file::opendir (fd);
-  if (dir)
+  如果 (dir)
     {
-      dir->__d_internal = (uintptr_t) new __DIR_drives;
+      dir->__d_internal = (uintptr_t) 新建 __DIR_drives;
       GetLogicalDriveStrings (MAX_DRIVE_BUF_LEN, d_drives(dir)->pbuf);
       d_drives(dir)->pdrive = d_drives(dir)->pbuf;
     }
 
-  return dir;
+  返回 dir;
 }
 
-int
+整数
 fhandler_cygdrive::readdir (DIR *dir, dirent *de)
 {
   WCHAR drive[] = L"X:";
 
-  while (true)
+  当 (真)
     {
-      if (!d_drives(dir)->pdrive || !*d_drives(dir)->pdrive)
+      如果 (!d_drives(dir)->pdrive || !*d_drives(dir)->pdrive)
 	{
-	  if (!(dir->__flags & dirent_saw_dot))
+	  如果 (!(dir->__flags & dirent_saw_dot))
 	    {
 	      de->d_name[0] = '.';
 	      de->d_name[1] = '\0';
 	      de->d_ino = 2;
 	    }
-	  return ENMFILE;
+	  返回 ENMFILE;
 	}
       disk_type dt = get_disk_type ((drive[0] = *d_drives(dir)->pdrive, drive));
-      if (dt == DT_SHARE_SMB)
+      如果 (dt == DT_SHARE_SMB)
 	{
 	  /* Calling NetUseGetInfo on SMB drives allows to fetch the
 	     current state of the drive without trying to open a file
@@ -120,39 +120,39 @@ fhandler_cygdrive::readdir (DIR *dir, dirent *de)
 	  PUSE_INFO_1 pui1;
 	  DWORD status;
 
-	  if (NetUseGetInfo (NULL, drive, 1, (PBYTE *) &pui1) == NERR_Success)
+	  如果 (NetUseGetInfo (NULL, drive, 1, (PBYTE *) &pui1) == NERR_Success)
 	    {
 	      status = pui1->ui1_status;
 	      NetApiBufferFree (pui1);
-	      if (status == USE_OK)
-		break;
+	      如果 (status == USE_OK)
+		中断;
 	    }
 	}
-      else if (dt != DT_FLOPPY
+      否则 如果 (dt != DT_FLOPPY
 	       && GetFileAttributes (d_drives(dir)->pdrive) != INVALID_FILE_ATTRIBUTES)
-	break;
+	中断;
       d_drives(dir)->pdrive = strchr (d_drives(dir)->pdrive, '\0') + 1;
     }
   *de->d_name = cyg_tolower (*d_drives(dir)->pdrive);
   de->d_name[1] = '\0';
-  user_shared->warned_msdos = true;
-  de->d_ino = readdir_get_ino (d_drives(dir)->pdrive, false);
+  user_shared->warned_msdos = 真;
+  de->d_ino = readdir_get_ino (d_drives(dir)->pdrive, 假);
   dir->__d_position++;
   d_drives(dir)->pdrive = strchr (d_drives(dir)->pdrive, '\0') + 1;
   syscall_printf ("%p = readdir (%p) (%s)", &de, dir, de->d_name);
-  return 0;
+  返回 0;
 }
 
-void
+空
 fhandler_cygdrive::rewinddir (DIR *dir)
 {
   d_drives(dir)->pdrive = d_drives(dir)->pbuf;
   dir->__d_position = 0;
 }
 
-int
+整数
 fhandler_cygdrive::closedir (DIR *dir)
 {
-  delete d_drives(dir);
-  return 0;
+  删除 d_drives(dir);
+  返回 0;
 }

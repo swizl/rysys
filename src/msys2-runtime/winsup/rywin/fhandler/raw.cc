@@ -23,29 +23,29 @@ fhandler_dev_raw::fhandler_dev_raw ()
   : fhandler_base (),
     status ()
 {
-  need_fork_fixup (true);
+  need_fork_fixup (真);
 }
 
 fhandler_dev_raw::~fhandler_dev_raw ()
 {
-  if (devbufsiz > 1L)
-    delete [] devbufalloc;
+  如果 (devbufsiz > 1L)
+    删除 [] devbufalloc;
 }
 
-int
-fhandler_dev_raw::fstat (struct stat *buf)
+整数
+fhandler_dev_raw::fstat (结构体 stat *buf)
 {
   debug_printf ("here");
 
   fhandler_base::fstat (buf);
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     {
-      if (get_major () == DEV_TAPE_MAJOR)
+      如果 (get_major () == DEV_TAPE_MAJOR)
 	buf->st_mode = S_IFCHR | STD_RBITS | STD_WBITS | S_IWGRP | S_IWOTH;
-      else
+      否则
 	buf->st_mode = S_IFBLK | STD_RBITS | STD_WBITS | S_IWGRP | S_IWOTH;
 
-      if (get_major () == DEV_SD_HIGHPART_END && get_minor () == 9999)
+      如果 (get_major () == DEV_SD_HIGHPART_END && get_minor () == 9999)
 	buf->st_ino = get_ino ();
       buf->st_uid = geteuid ();
       buf->st_gid = getegid ();
@@ -54,17 +54,17 @@ fhandler_dev_raw::fstat (struct stat *buf)
       time_as_timestruc_t (&buf->st_ctim);
       buf->st_atim = buf->st_mtim = buf->st_birthtim = buf->st_ctim;
     }
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_dev_raw::open (int flags, mode_t)
+整数
+fhandler_dev_raw::open (整数 flags, mode_t)
 {
   /* Check for illegal flags. */
-  if (get_major () != DEV_TAPE_MAJOR && (flags & O_APPEND))
+  如果 (get_major () != DEV_TAPE_MAJOR && (flags & O_APPEND))
     {
       set_errno (EINVAL);
-      return 0;
+      返回 0;
     }
 
   /* Always open a raw device existing and binary. */
@@ -72,88 +72,88 @@ fhandler_dev_raw::open (int flags, mode_t)
   flags |= O_BINARY;
 
   /* Write-only doesn't work well with raw devices */
-  if ((flags & O_ACCMODE) == O_WRONLY)
+  如果 ((flags & O_ACCMODE) == O_WRONLY)
     flags = ((flags & ~O_WRONLY) | O_RDWR);
 
-  int res = fhandler_base::open (flags, 0);
+  整数 res = fhandler_base::open (flags, 0);
 
-  return res;
+  返回 res;
 }
 
-int
-fhandler_dev_raw::dup (fhandler_base *child, int flags)
+整数
+fhandler_dev_raw::dup (fhandler_base *child, 整数 flags)
 {
-  int ret = fhandler_base::dup (child, flags);
+  整数 ret = fhandler_base::dup (child, flags);
 
-  if (!ret)
+  如果 (!ret)
     {
       fhandler_dev_raw *fhc = (fhandler_dev_raw *) child;
 
-      if (devbufsiz > 1L)
+      如果 (devbufsiz > 1L)
 	{
 	  /* Create sector-aligned buffer */
-	  fhc->devbufalloc = new char [devbufsiz + devbufalign];
-	  fhc->devbuf = (char *) roundup2 ((uintptr_t) fhc->devbufalloc,
+	  fhc->devbufalloc = 新建 字符 [devbufsiz + devbufalign];
+	  fhc->devbuf = (字符 *) roundup2 ((uintptr_t) fhc->devbufalloc,
 					   (uintptr_t) devbufalign);
 	}
       fhc->devbufstart = 0;
       fhc->devbufend = 0;
-      fhc->lastblk_to_read (false);
+      fhc->lastblk_to_read (假);
     }
-  return ret;
+  返回 ret;
 }
 
-void
+空
 fhandler_dev_raw::fixup_after_fork (HANDLE parent)
 {
   fhandler_base::fixup_after_fork (parent);
   devbufstart = 0;
   devbufend = 0;
-  lastblk_to_read (false);
+  lastblk_to_read (假);
 }
 
-void
+空
 fhandler_dev_raw::fixup_after_exec ()
 {
-  if (!close_on_exec ())
+  如果 (!close_on_exec ())
     {
-      if (devbufsiz > 1L)
+      如果 (devbufsiz > 1L)
 	{
 	  /* Create sector-aligned buffer */
-	  devbufalloc = new char [devbufsiz + devbufalign];
-	  devbuf = (char *) roundup2 ((uintptr_t) devbufalloc,
+	  devbufalloc = 新建 字符 [devbufsiz + devbufalign];
+	  devbuf = (字符 *) roundup2 ((uintptr_t) devbufalloc,
 				      (uintptr_t) devbufalign);
 	}
       devbufstart = 0;
       devbufend = 0;
-      lastblk_to_read (false);
+      lastblk_to_read (假);
     }
 }
 
-int
-fhandler_dev_raw::ioctl (unsigned int cmd, void *buf)
+整数
+fhandler_dev_raw::ioctl (无符号 整数 cmd, 空 *buf)
 {
-  int ret = NO_ERROR;
+  整数 ret = NO_ERROR;
 
-  if (cmd == RDIOCDOP)
+  如果 (cmd == RDIOCDOP)
     {
-      struct rdop *op = (struct rdop *) buf;
+      结构体 rdop *op = (结构体 rdop *) buf;
 
-      if (!op)
+      如果 (!op)
 	ret = ERROR_INVALID_PARAMETER;
-      else
-	switch (op->rd_op)
+      否则
+	开关 (op->rd_op)
 	  {
-	  case RDSETBLK:
-	    if (get_major () == DEV_TAPE_MAJOR)
+	  情况 RDSETBLK:
+	    如果 (get_major () == DEV_TAPE_MAJOR)
 	      {
-		struct mtop mop;
+		结构体 mtop mop;
 
 		mop.mt_op = MTSETBLK;
 		mop.mt_count = op->rd_parm;
 		ret = ioctl (MTIOCTOP, &mop);
 	      }
-	    else if ((op->rd_parm <= 1 && get_major () != DEV_TAPE_MAJOR)
+	    否则 如果 ((op->rd_parm <= 1 && get_major () != DEV_TAPE_MAJOR)
 		     || (op->rd_parm > 1 && (op->rd_parm % devbufalign))
 		     || (get_flags () & O_DIRECT))
 	      /* The conditions for a valid parameter are:
@@ -163,46 +163,46 @@ fhandler_dev_raw::ioctl (unsigned int cmd, void *buf)
 		   required buffer alignment.
 		 - In the O_DIRECT case, the whole request is invalid. */
 	      ret = ERROR_INVALID_PARAMETER;
-	    else if (!devbuf || op->rd_parm != devbufsiz)
+	    否则 如果 (!devbuf || op->rd_parm != devbufsiz)
 	      {
-		char *buf = NULL;
+		字符 *buf = NULL;
 		off_t curpos = lseek (0, SEEK_CUR);
 
-		if (op->rd_parm > 1L)
-		  buf = new char [op->rd_parm + devbufalign];
+		如果 (op->rd_parm > 1L)
+		  buf = 新建 字符 [op->rd_parm + devbufalign];
 
-		if (devbufsiz > 1L)
-		  delete [] devbufalloc;
+		如果 (devbufsiz > 1L)
+		  删除 [] devbufalloc;
 
 		devbufalloc = buf;
-		devbuf = (char *) roundup2 ((uintptr_t) buf,
+		devbuf = (字符 *) roundup2 ((uintptr_t) buf,
 					    (uintptr_t) devbufalign);
 		devbufsiz = op->rd_parm ?: 1L;
 		devbufstart = devbufend = 0;
 		lseek (curpos, SEEK_SET);
 	      }
-	    break;
-	  default:
-	    break;
+	    中断;
+	  默认:
+	    中断;
 	  }
     }
-  else if (cmd == RDIOCGET)
+  否则 如果 (cmd == RDIOCGET)
     {
-      struct rdget *get = (struct rdget *) buf;
+      结构体 rdget *get = (结构体 rdget *) buf;
 
-      if (!get)
+      如果 (!get)
 	ret = ERROR_INVALID_PARAMETER;
-      else
+      否则
 	get->bufsiz = devbufsiz;
     }
-  else
-    return fhandler_base::ioctl (cmd, buf);
+  否则
+    返回 fhandler_base::ioctl (cmd, buf);
 
-  if (ret != NO_ERROR)
+  如果 (ret != NO_ERROR)
     {
       SetLastError (ret);
       __seterrno ();
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }

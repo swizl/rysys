@@ -26,42 +26,42 @@ fhandler_virtual::fhandler_virtual ():
 
 fhandler_virtual::~fhandler_virtual ()
 {
-  if (filebuf)
+  如果 (filebuf)
     {
       cfree (filebuf);
       filebuf = NULL;
     }
 }
 
-void
+空
 fhandler_virtual::fixup_after_exec ()
 {
 }
 
 DIR *
-fhandler_virtual::opendir (int fd)
+fhandler_virtual::opendir (整数 fd)
 {
   DIR *dir;
   DIR *res = NULL;
   size_t len;
 
-  if ((len = strlen (get_name ())) > PATH_MAX - 3)
+  如果 ((len = strlen (get_name ())) > PATH_MAX - 3)
     set_errno (ENAMETOOLONG);
-  else if ((dir = (DIR *) malloc (sizeof (DIR))) == NULL)
+  否则 如果 ((dir = (DIR *) malloc (大小 (DIR))) == NULL)
     set_errno (ENOMEM);
-  else if ((dir->__d_dirname = (char *) malloc (len + 3)) == NULL)
+  否则 如果 ((dir->__d_dirname = (字符 *) malloc (len + 3)) == NULL)
     {
       free (dir);
       set_errno (ENOMEM);
     }
-  else if ((dir->__d_dirent =
-      (struct dirent *) malloc (sizeof (struct dirent))) == NULL)
+  否则 如果 ((dir->__d_dirent =
+      (结构体 dirent *) malloc (大小 (结构体 dirent))) == NULL)
     {
       free (dir->__d_dirname);
       free (dir);
       set_errno (ENOMEM);
     }
-  else
+  否则
     {
       strcpy (dir->__d_dirname, get_name ());
       dir->__d_dirent->__d_version = __DIRENT_VERSION;
@@ -70,204 +70,204 @@ fhandler_virtual::opendir (int fd)
       dir->__d_position = 0;
       dir->__flags = 0;
 
-      if (fd >= 0)
+      如果 (fd >= 0)
 	{
 	  dir->__d_fd = fd;
-	  dir->__fh = this;
+	  dir->__fh = 这个;
 	  res = dir;
 	}
-      else
+      否则
 	{
 	  cygheap_fdnew cfd;
-	  if (cfd >= 0 && open (O_RDONLY, 0))
+	  如果 (cfd >= 0 && open (O_RDONLY, 0))
 	    {
-	      cfd = this;
+	      cfd = 这个;
 	      dir->__d_fd = cfd;
-	      dir->__fh = this;
+	      dir->__fh = 这个;
 	      res = dir;
 	    }
 	}
-      close_on_exec (true);
+      close_on_exec (真);
     }
 
   syscall_printf ("%p = opendir (%s)", res, get_name ());
-  return res;
+  返回 res;
 }
 
-long
+长整型
 fhandler_virtual::telldir (DIR * dir)
 {
-  return dir->__d_position;
+  返回 dir->__d_position;
 }
 
-void
-fhandler_virtual::seekdir (DIR * dir, long loc)
+空
+fhandler_virtual::seekdir (DIR * dir, 长整型 loc)
 {
   dir->__flags |= dirent_saw_dot | dirent_saw_dot_dot;
   dir->__d_position = loc;
 }
 
-void
+空
 fhandler_virtual::rewinddir (DIR * dir)
 {
   dir->__d_position = 0;
   dir->__flags |= dirent_saw_dot | dirent_saw_dot_dot;
 }
 
-int
+整数
 fhandler_virtual::closedir (DIR * dir)
 {
-  return 0;
+  返回 0;
 }
 
 off_t
-fhandler_virtual::lseek (off_t offset, int whence)
+fhandler_virtual::lseek (off_t offset, 整数 whence)
 {
   /*
    * On Linux, when you lseek within a /proc file,
    * the contents of the file are updated.
    */
-  if (!fill_filebuf ())
-    return (off_t) -1;
-  switch (whence)
+  如果 (!fill_filebuf ())
+    返回 (off_t) -1;
+  开关 (whence)
     {
-    case SEEK_SET:
+    情况 SEEK_SET:
       position = offset;
-      break;
-    case SEEK_CUR:
+      中断;
+    情况 SEEK_CUR:
       position += offset;
-      break;
-    case SEEK_END:
+      中断;
+    情况 SEEK_END:
       position = filesize + offset;
-      break;
-    default:
+      中断;
+    默认:
       set_errno (EINVAL);
-      return (off_t) -1;
+      返回 (off_t) -1;
     }
-  return position;
+  返回 position;
 }
 
-int
-fhandler_virtual::dup (fhandler_base * child, int flags)
+整数
+fhandler_virtual::dup (fhandler_base * child, 整数 flags)
 {
-  int ret = fhandler_base::dup (child, flags);
+  整数 ret = fhandler_base::dup (child, flags);
 
-  if (!ret)
+  如果 (!ret)
     {
       fhandler_virtual *fhproc_child = (fhandler_virtual *) child;
-      fhproc_child->filebuf = (char *) cmalloc_abort (HEAP_BUF, filesize);
+      fhproc_child->filebuf = (字符 *) cmalloc_abort (HEAP_BUF, filesize);
       memcpy (fhproc_child->filebuf, filebuf, filesize);
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_virtual::close (int flag)
+整数
+fhandler_virtual::close (整数 flag)
 {
-  if (!have_execed)
+  如果 (!have_execed)
     {
-      if (filebuf)
+      如果 (filebuf)
 	{
 	  cfree (filebuf);
 	  filebuf = NULL;
 	}
     }
-  return 0;
+  返回 0;
 }
 
-void
-fhandler_virtual::read (void *ptr, size_t& len)
+空
+fhandler_virtual::read (空 *ptr, size_t& len)
 {
-  if (len == 0)
-    return;
-  if (diropen)
+  如果 (len == 0)
+    返回;
+  如果 (diropen)
     {
       set_errno (EISDIR);
       len = (size_t) -1;
-      return;
+      返回;
     }
-  if (!filebuf)
+  如果 (!filebuf)
     {
       len = (size_t) 0;
-      return;
+      返回;
     }
-  if ((ssize_t) len > filesize - position)
+  如果 ((ssize_t) len > filesize - position)
     len = (size_t) (filesize - position);
-  if ((ssize_t) len < 0)
+  如果 ((ssize_t) len < 0)
     len = 0;
-  else
+  否则
     memcpy (ptr, filebuf + position, len);
   position += len;
 }
 
 ssize_t
-fhandler_virtual::write (const void *ptr, size_t len)
+fhandler_virtual::write (常量 空 *ptr, size_t len)
 {
   set_errno (EACCES);
-  return -1;
+  返回 -1;
 }
 
 /* low-level open for all proc files */
-int
-fhandler_virtual::open (int flags, mode_t mode)
+整数
+fhandler_virtual::open (整数 flags, mode_t mode)
 {
-  rbinary (true);
-  wbinary (true);
+  rbinary (真);
+  wbinary (真);
 
   set_flags ((flags & ~O_TEXT) | O_BINARY);
 
-  return 1;
+  返回 1;
 }
 
 virtual_ftype_t
 fhandler_virtual::exists ()
 {
-  return virt_none;
+  返回 virt_none;
 }
 
-bool
+布尔类型
 fhandler_virtual::fill_filebuf ()
 {
-  return true;
+  返回 真;
 }
 
-int
+整数
 fhandler_virtual::fchmod (mode_t mode)
 {
   /* Same as on Linux. */
   set_errno (EPERM);
-  return -1;
+  返回 -1;
 }
 
-int
+整数
 fhandler_virtual::fchown (uid_t uid, gid_t gid)
 {
   /* Same as on Linux. */
   set_errno (EPERM);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_virtual::facl (int cmd, int nentries, aclent_t *aclbufp)
+整数
+fhandler_virtual::facl (整数 cmd, 整数 nentries, aclent_t *aclbufp)
 {
-  int res = fhandler_base::facl (cmd, nentries, aclbufp);
-  if (res >= 0 && cmd == GETACL)
+  整数 res = fhandler_base::facl (cmd, nentries, aclbufp);
+  如果 (res >= 0 && cmd == GETACL)
     {
       aclbufp[0].a_perm = (S_IRUSR | (pc.isdir () ? S_IXUSR : 0)) >> 6;
       aclbufp[1].a_perm = (S_IRGRP | (pc.isdir () ? S_IXGRP : 0)) >> 3;
       aclbufp[2].a_perm = S_IROTH | (pc.isdir () ? S_IXOTH : 0);
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_virtual::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_virtual::fstatvfs (结构体 statvfs *sfs)
 {
   /* Virtual file system.  Just return an empty buffer with a few values
      set to something useful.  Just as on Linux. */
-  memset (sfs, 0, sizeof (*sfs));
+  memset (sfs, 0, 大小 (*sfs));
   sfs->f_bsize = sfs->f_frsize = 4096;
   sfs->f_flag = ST_RDONLY;
   sfs->f_namemax = NAME_MAX;
-  return 0;
+  返回 0;
 }

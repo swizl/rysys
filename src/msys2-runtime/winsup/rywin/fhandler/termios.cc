@@ -30,12 +30,12 @@ DWORD NO_COPY mutex_timeout = INFINITE;
 
 /* Common functions shared by tty/console */
 
-void
-fhandler_termios::tcinit (bool is_pty_master)
+空
+fhandler_termios::tcinit (布尔类型 is_pty_master)
 {
   /* Initial termios values */
 
-  if (is_pty_master || !tc ()->initialized ())
+  如果 (is_pty_master || !tc ()->initialized ())
     {
       tc ()->ti.c_iflag = BRKINT | ICRNL | IXON | IUTF8;
       tc ()->ti.c_oflag = OPOST | ONLCR;
@@ -63,126 +63,126 @@ fhandler_termios::tcinit (bool is_pty_master)
 
       tc ()->ti.c_ispeed = tc ()->ti.c_ospeed = B38400;
       tc ()->pgid = is_pty_master ? 0 : myself->pgid;
-      tc ()->initialized (true);
+      tc ()->initialized (真);
     }
 }
 
-int
-fhandler_termios::tcsetpgrp (const pid_t pgid)
+整数
+fhandler_termios::tcsetpgrp (常量 pid_t pgid)
 {
   termios_printf ("%s, pgid %d, sid %d, tsid %d", tc ()->ttyname (), pgid,
 		    myself->sid, tc ()->getsid ());
-  if (myself->sid != tc ()->getsid ())
+  如果 (myself->sid != tc ()->getsid ())
     {
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
-  else if (pgid < 0)
+  否则 如果 (pgid < 0)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  int res;
-  while (1)
+  整数 res;
+  当 (1)
     {
       res = bg_check (-SIGTTOU);
 
-      switch (res)
+      开关 (res)
 	{
-	case bg_ok:
+	情况 bg_ok:
 	  tc ()->setpgid (pgid);
-	  if (tc ()->is_console && (strace.active () || !being_debugged ()))
+	  如果 (tc ()->is_console && (strace.active () || !being_debugged ()))
 	    tc ()->kill_pgrp (__SIGSETPGRP);
 	  res = 0;
-	  break;
-	case bg_signalled:
-	  if (_my_tls.call_signal_handler ())
-	    continue;
+	  中断;
+	情况 bg_signalled:
+	  如果 (_my_tls.call_signal_handler ())
+	    继续;
 	  set_errno (EINTR);
 	  fallthrough;
-	default:
+	默认:
 	  res = -1;
-	  break;
+	  中断;
 	}
-      break;
+      中断;
     }
-  return res;
+  返回 res;
 }
 
-int
+整数
 fhandler_termios::tcgetpgrp ()
 {
-  if (CTTY_IS_VALID (myself->ctty) && myself->ctty == tc ()->ntty)
-    return tc ()->pgid;
+  如果 (CTTY_IS_VALID (myself->ctty) && myself->ctty == tc ()->ntty)
+    返回 tc ()->pgid;
   set_errno (ENOTTY);
-  return -1;
+  返回 -1;
 }
 
-int
+整数
 fhandler_pty_master::tcgetpgrp ()
 {
-  return tc ()->pgid;
+  返回 tc ()->pgid;
 }
 
-static inline bool
-is_flush_sig (int sig)
+静态 内联 布尔类型
+是否刷新信号 (整数 sig)
 {
-  return sig == SIGINT || sig == SIGQUIT || sig == SIGTSTP;
+  返回 sig == SIGINT || sig == SIGQUIT || sig == SIGTSTP;
 }
 
-void
-tty_min::kill_pgrp (int sig, pid_t target_pgid)
+空
+tty_min::kill_pgrp (整数 sig, pid_t target_pgid)
 {
   target_pgid = target_pgid ?: pgid;
-  bool killself = false;
-  if (is_flush_sig (sig) && cygheap->ctty)
+  布尔类型 killself = 假;
+  如果 (是否刷新信号 (sig) && cygheap->ctty)
     cygheap->ctty->sigflush ();
   winpids pids ((DWORD) PID_MAP_RW);
   siginfo_t si = {0};
   si.si_signo = sig;
   si.si_code = SI_KERNEL;
-  if (sig > 0 && sig < _NSIG)
+  如果 (sig > 0 && sig < _NSIG)
     last_sig = sig;
 
-  for (unsigned i = 0; i < pids.npids; i++)
+  循环 (无符号 i = 0; i < pids.npids; i++)
     {
       _pinfo *p = pids[i];
-      if (!p || !p->exists () || p->ctty != ntty || p->pgid != target_pgid)
-	continue;
-      if (p->process_state & PID_NOTCYGWIN)
-	continue; /* Do not send signal to non-cygwin process to prevent
+      如果 (!p || !p->exists () || p->ctty != ntty || p->pgid != target_pgid)
+	继续;
+      如果 (p->process_state & PID_NOTCYGWIN)
+	继续; /* Do not send signal to non-cygwin process to prevent
 		     cmd.exe from crash. */
-      if (p == myself)
+      如果 (p == myself)
 	killself = sig != __SIGSETPGRP && !exit_state;
-      else
+      否则
 	sig_send (p, si);
     }
-  if (killself)
+  如果 (killself)
     sig_send (myself, si);
 }
 
-int
-tty_min::is_orphaned_process_group (int pgid)
+整数
+tty_min::is_orphaned_process_group (整数 pgid)
 {
   /* An orphaned process group is a process group in which the parent
      of every member is either itself a member of the group or is not
      a member of the group's session. */
   termios_printf ("checking pgid %d, my sid %d, my parent %d", pgid, myself->sid, myself->ppid);
   winpids pids ((DWORD) 0);
-  for (unsigned i = 0; i < pids.npids; i++)
+  循环 (无符号 i = 0; i < pids.npids; i++)
     {
       _pinfo *p = pids[i];
       termios_printf ("checking pid %d - has pgid %d\n", p->pid, p->pgid);
-      if (!p || !p->exists () || p->pgid != pgid)
-	continue;
+      如果 (!p || !p->exists () || p->pgid != pgid)
+	继续;
       pinfo ppid (p->ppid);
-      if (!ppid)
-	continue;
+      如果 (!ppid)
+	继续;
       termios_printf ("ppid->pgid %d, ppid->sid %d", ppid->pgid, ppid->sid);
-      if (ppid->pgid != pgid && ppid->sid == myself->sid)
-	return 0;
+      如果 (ppid->pgid != pgid && ppid->sid == myself->sid)
+	返回 0;
     }
-  return 1;
+  返回 1;
 }
 
 /*
@@ -203,7 +203,7 @@ tty_min::is_orphaned_process_group (int pgid)
   peek (poll, select):               sig = SIGTTIN, dontsignal = TRUE
 */
 bg_check_types
-fhandler_termios::bg_check (int sig, bool dontsignal)
+fhandler_termios::bg_check (整数 sig, 布尔类型 dontsignal)
 {
   /* Ignore errors:
      - this process isn't in a process group
@@ -214,100 +214,100 @@ fhandler_termios::bg_check (int sig, bool dontsignal)
      - this tty is not the controlling tty for this process (???), or
      - writing, when TOSTOP TTY mode is not set on this tty
   */
-  if (!myself->pgid || !tc () || tc ()->getpgid () == myself->pgid ||
+  如果 (!myself->pgid || !tc () || tc ()->getpgid () == myself->pgid ||
 	myself->ctty != tc ()->ntty ||
 	((sig == SIGTTOU) && !(tc ()->ti.c_lflag & TOSTOP)))
-    return bg_ok;
+    返回 bg_ok;
 
   /* sig -SIGTTOU is used to indicate a change to terminal settings, where
      TOSTOP TTY mode isn't considered when determining if we need to send a
      signal. */
-  if (sig < 0)
+  如果 (sig < 0)
     sig = -sig;
 
   termios_printf ("%s, bg I/O pgid %d, tpgid %d, myctty %s", tc ()->ttyname (),
 		  myself->pgid, tc ()->getpgid (), myctty ());
 
-  if (tc ()->getsid () == 0)
+  如果 (tc ()->getsid () == 0)
     {
       /* The pty has been closed by the master.  Return an EOF
 	 indication.  FIXME: There is nothing to stop somebody
 	 from reallocating this pty.  I think this is the case
 	 which is handled by unlockpt on a Unix system.  */
       termios_printf ("closed by master");
-      return bg_eof;
+      返回 bg_eof;
     }
 
   threadlist_t *tl_entry;
   tl_entry = cygheap->find_tls (_main_tls);
-  int sigs_ignored =
-    ((void *) global_sigs[sig].sa_handler == (void *) SIG_IGN) ||
+  整数 sigs_ignored =
+    ((空 *) global_sigs[sig].sa_handler == (空 *) SIG_IGN) ||
     (_main_tls->sigmask & SIGTOMASK (sig));
   cygheap->unlock_tls (tl_entry);
 
   /* If the process is blocking or ignoring SIGTT*, then signals are not sent
      and background IO is allowed */
-  if (sigs_ignored)
-    return bg_ok;   /* Just allow the IO */
+  如果 (sigs_ignored)
+    返回 bg_ok;   /* Just allow the IO */
   /* If the process group of the process is orphaned, return EIO */
-  else if (tc ()->is_orphaned_process_group (myself->pgid))
+  否则 如果 (tc ()->is_orphaned_process_group (myself->pgid))
     {
       termios_printf ("process group is orphaned");
       set_errno (EIO);   /* This is an IO error */
-      return bg_error;
+      返回 bg_error;
     }
   /* Otherwise, if signalling is desired, the signal is sent to all processes in
      the process group */
-  else if (!dontsignal)
+  否则 如果 (!dontsignal)
     {
       /* Don't raise a SIGTT* signal if we have already been
 	 interrupted by another signal. */
-      if (cygwait ((DWORD) 0) != WAIT_SIGNALED)
+      如果 (cygwait ((DWORD) 0) != WAIT_SIGNALED)
 	{
 	  siginfo_t si = {0};
 	  si.si_signo = sig;
 	  si.si_code = SI_KERNEL;
 	  kill_pgrp (myself->pgid, si);
 	}
-      return bg_signalled;
+      返回 bg_signalled;
     }
-  return bg_ok;
+  返回 bg_ok;
 }
 
 #define set_input_done(x) input_done = input_done || (x)
 
-int
-fhandler_termios::eat_readahead (int n)
+整数
+fhandler_termios::eat_readahead (整数 n)
 {
-  int oralen = ralen ();
-  if (n < 0)
+  整数 oralen = ralen ();
+  如果 (n < 0)
     n = ralen () - raixget ();
-  if (n > 0 && ralen () > raixget ())
+  如果 (n > 0 && ralen () > raixget ())
     {
-      if ((int) (ralen () -= n) < (int) raixget ())
+      如果 ((整数) (ralen () -= n) < (整数) raixget ())
 	ralen () = raixget ();
       /* If IUTF8 is set, the terminal is in UTF-8 mode.  If so, we erase
 	 a complete UTF-8 multibyte sequence on VERASE/VWERASE.  Otherwise,
 	 if we only erase a single byte, invalid unicode chars are left in
 	 the input. */
-      if (tc ()->ti.c_iflag & IUTF8)
-	while (ralen () > raixget () &&
-	       ((unsigned char) rabuf ()[ralen ()] & 0xc0) == 0x80)
+      如果 (tc ()->ti.c_iflag & IUTF8)
+	当 (ralen () > raixget () &&
+	       ((无符号 字符) rabuf ()[ralen ()] & 0xc0) == 0x80)
 	  --ralen ();
     }
   oralen = oralen - ralen ();
-  if (raixget () >= ralen ())
+  如果 (raixget () >= ralen ())
     raixget () = raixput () = ralen () = 0;
-  else if (raixput () > ralen ())
+  否则 如果 (raixput () > ralen ())
     raixput () = ralen ();
 
-  return oralen;
+  返回 oralen;
 }
 
-inline void
-fhandler_termios::echo_erase (int force)
+内联 空
+fhandler_termios::echo_erase (整数 force)
 {
-  if (force || tc ()->ti.c_lflag & ECHO)
+  如果 (force || tc ()->ti.c_lflag & ECHO)
     doecho ("\b \b", 3);
 }
 
@@ -319,26 +319,26 @@ fhandler_termios::echo_erase (int force)
    continued after interruption by Ctrl-C if SIGINT was sent. Therefore,
    CTRL_C_EVENT rather than SIGINT is sent to the inferior of GDB. */
 fhandler_termios::process_sig_state
-fhandler_termios::process_sigs (char c, tty* ttyp, fhandler_termios *fh)
+fhandler_termios::process_sigs (字符 c, tty* ttyp, fhandler_termios *fh)
 {
   termios &ti = ttyp->ti;
   pid_t pgid = ttyp->pgid;
 
   /* The name *_nat stands for 'native' which means non-cygwin apps. */
-  bool ctrl_c_event_sent = false;
-  bool need_discard_input = false;
-  bool pg_with_nat = false; /* The process group has non-cygwin processes. */
-  bool need_send_sig = false; /* There is process which need the signal. */
-  bool nat_shell = false; /* The shell seems to be a non-cygwin process. */
-  bool cyg_reader = false; /* Cygwin process is reading the tty. */
-  bool with_debugger = false; /* GDB is debugging cygwin app. */
-  bool with_debugger_nat = false; /* GDB is debugging non-cygwin app. */
+  布尔类型 ctrl_c_event_sent = 假;
+  布尔类型 need_discard_input = 假;
+  布尔类型 pg_with_nat = 假; /* The process group has non-cygwin processes. */
+  布尔类型 need_send_sig = 假; /* There is process which need the signal. */
+  布尔类型 nat_shell = 假; /* The shell seems to be a non-cygwin process. */
+  布尔类型 cyg_reader = 假; /* Cygwin process is reading the tty. */
+  布尔类型 with_debugger = 假; /* GDB is debugging cygwin app. */
+  布尔类型 with_debugger_nat = 假; /* GDB is debugging non-cygwin app. */
 
   winpids pids ((DWORD) 0);
-  for (unsigned i = 0; i < pids.npids; i++)
+  循环 (无符号 i = 0; i < pids.npids; i++)
     {
       _pinfo *p = pids[i];
-      if (c == '\003' && p && p->ctty == ttyp->ntty
+      如果 (c == '\003' && p && p->ctty == ttyp->ntty
 	  && (p->is_foreground_special_process (pgid)
 	      || p->is_gdb_with_foreground_non_cygwin_inferior (pgid)))
 	{
@@ -348,30 +348,30 @@ fhandler_termios::process_sigs (char c, tty* ttyp, fhandler_termios *fh)
 	     CTRL_C_EVENT. After sending the event, reattach to the
 	     console to which the process was previously attached.  */
 	  DWORD resume_pid = 0;
-	  if (fh && !fh->is_console ())
+	  如果 (fh && !fh->is_console ())
 	    resume_pid =
 	      fhandler_pty_common::attach_console_temporarily (p->dwProcessId);
-	  if (fh && p == myself && being_debugged ())
+	  如果 (fh && p == myself && being_debugged ())
 	    { /* Avoid deadlock in gdb on console. */
-	      if (fh->is_console ())
+	      如果 (fh->is_console ())
 		fh->discard_key_events (0 /* to current position */);
-	      else
+	      否则
 		fh->tcflush(TCIFLUSH);
 	      fh->release_input_mutex_if_necessary ();
 	    }
 	  /* CTRL_C_EVENT does not work for the process started with
 	     CREATE_NEW_PROCESS_GROUP flag, so send CTRL_BREAK_EVENT
 	     instead. */
-	  if (p->process_state & PID_NEW_PG)
+	  如果 (p->process_state & PID_NEW_PG)
 	    GenerateConsoleCtrlEvent (CTRL_BREAK_EVENT, p->dwProcessId);
-	  else if ((!fh || fh->need_send_ctrl_c_event ()
+	  否则 如果 ((!fh || fh->need_send_ctrl_c_event ()
 		    || p->is_gdb_with_foreground_non_cygwin_inferior (pgid))
 		   && !ctrl_c_event_sent)
 	    {
 	      GenerateConsoleCtrlEvent (CTRL_C_EVENT, 0);
-	      ctrl_c_event_sent = true;
+	      ctrl_c_event_sent = 真;
 	    }
-	  if (fh && !fh->is_console ())
+	  如果 (fh && !fh->is_console ())
 	    {
 	      /* If a process on pseudo console is killed by Ctrl-C,
 		 this process may take over the ownership of the
@@ -381,236 +381,236 @@ fhandler_termios::process_sigs (char c, tty* ttyp, fhandler_termios *fh)
 	      fhandler_pty_slave::release_ownership_of_nat_pipe (ttyp, fh);
 	      fhandler_pty_common::resume_from_temporarily_attach (resume_pid);
 	    }
-	  need_discard_input = true;
+	  need_discard_input = 真;
 	}
-      if (p && p->ctty == ttyp->ntty)
+      如果 (p && p->ctty == ttyp->ntty)
 	{
-	  if (p->pgid == pgid)
+	  如果 (p->pgid == pgid)
 	    {
-	      if (p->process_state & PID_NOTCYGWIN)
-		pg_with_nat = true; /* The process group has non-cygwin app */
-	      if (!(p->process_state & PID_NOTCYGWIN))
-		need_send_sig = true; /* Process which needs signal exists */
-	      if (!p->cygstarted)
-		nat_shell = true; /* The shell seems to a non-cygwin shell */
-	      if (p->process_state & PID_TTYIN)
-		cyg_reader = true; /* Theh process is reading the tty */
-	      if (p->is_cygwin_inferior_being_debugged ())
-		with_debugger = true;
+	      如果 (p->process_state & PID_NOTCYGWIN)
+		pg_with_nat = 真; /* The process group has non-cygwin app */
+	      如果 (!(p->process_state & PID_NOTCYGWIN))
+		need_send_sig = 真; /* Process which needs signal exists */
+	      如果 (!p->cygstarted)
+		nat_shell = 真; /* The shell seems to a non-cygwin shell */
+	      如果 (p->process_state & PID_TTYIN)
+		cyg_reader = 真; /* Theh process is reading the tty */
+	      如果 (p->is_cygwin_inferior_being_debugged ())
+		with_debugger = 真;
 	    }
-	  if (p->is_gdb_with_foreground_non_cygwin_inferior (pgid))
-	    with_debugger_nat = true;
+	  如果 (p->is_gdb_with_foreground_non_cygwin_inferior (pgid))
+	    with_debugger_nat = 真;
 	}
     }
-  if ((with_debugger || with_debugger_nat) && need_discard_input)
+  如果 ((with_debugger || with_debugger_nat) && need_discard_input)
     {
-      if (!(ti.c_lflag & NOFLSH) && fh)
+      如果 (!(ti.c_lflag & NOFLSH) && fh)
 	{
 	  fh->eat_readahead (-1);
 	  fh->discard_input ();
 	}
       ti.c_lflag &= ~FLUSHO;
-      return done_with_debugger;
+      返回 done_with_debugger;
     }
-  if (with_debugger_nat)
-    return not_signalled; /* Do not process slgnal keys further.
+  如果 (with_debugger_nat)
+    返回 not_signalled; /* Do not process slgnal keys further.
 			     The non-cygwin inferior of GDB cannot receive
 			     the signals. */
   /* Send SIGQUIT to non-cygwin process. Non-cygwin app will not be alerted
      by kill_pgrp(), however, QUIT key should quit the non-cygwin app
      if it is started along with cygwin process from cygwin shell. */
-  if ((ti.c_lflag & ISIG) && CCEQ (ti.c_cc[VQUIT], c)
+  如果 ((ti.c_lflag & ISIG) && CCEQ (ti.c_cc[VQUIT], c)
       && pg_with_nat && need_send_sig && !nat_shell)
     {
-      for (unsigned i = 0; i < pids.npids; i++)
+      循环 (无符号 i = 0; i < pids.npids; i++)
 	{
 	  _pinfo *p = pids[i];
-	  if (p && p->ctty == ttyp->ntty && p->pgid == pgid
+	  如果 (p && p->ctty == ttyp->ntty && p->pgid == pgid
 	      && (p->process_state & PID_NOTCYGWIN))
 	    sig_send (p, SIGQUIT);
 	}
     }
-  if ((ti.c_lflag & ISIG) && need_send_sig)
+  如果 ((ti.c_lflag & ISIG) && need_send_sig)
     {
-      int sig;
-      if (CCEQ (ti.c_cc[VINTR], c))
+      整数 sig;
+      如果 (CCEQ (ti.c_cc[VINTR], c))
 	sig = SIGINT;
-      else if (CCEQ (ti.c_cc[VQUIT], c))
+      否则 如果 (CCEQ (ti.c_cc[VQUIT], c))
 	sig = SIGQUIT;
-      else if (pg_with_nat) /* If the process group has a non-cygwin process,
+      否则 如果 (pg_with_nat) /* If the process group has a non-cygwin process,
 			       it cannot be suspended correctly. Therefore,
 			       do not send SIGTSTP. */
-	goto not_a_sig;
-      else if (CCEQ (ti.c_cc[VSUSP], c))
+	跳转 not_a_sig;
+      否则 如果 (CCEQ (ti.c_cc[VSUSP], c))
 	sig = SIGTSTP;
-      else
-	goto not_a_sig;
+      否则
+	跳转 not_a_sig;
 
       termios_printf ("got interrupt %d, sending signal %d", c, sig);
-      if (fh)
+      如果 (fh)
 	{
-	  if (!(ti.c_lflag & NOFLSH))
+	  如果 (!(ti.c_lflag & NOFLSH))
 	    {
 	      fh->eat_readahead (-1);
 	      fh->discard_input ();
 	    }
 	  fh->discard_key_events (0 /* to current position */);
 	}
-      if (fh)
+      如果 (fh)
 	fh->release_input_mutex_if_necessary ();
       ttyp->kill_pgrp (sig, pgid);
-      if (fh)
+      如果 (fh)
 	fh->acquire_input_mutex_if_necessary (mutex_timeout);
       ti.c_lflag &= ~FLUSHO;
-      return signalled;
+      返回 signalled;
     }
 not_a_sig:
-  if ((ti.c_lflag & ISIG) && need_discard_input)
+  如果 ((ti.c_lflag & ISIG) && need_discard_input)
     {
-      if (need_send_sig)
-	return not_signalled;
-      if (!(ti.c_lflag & NOFLSH) && fh)
+      如果 (need_send_sig)
+	返回 not_signalled;
+      如果 (!(ti.c_lflag & NOFLSH) && fh)
 	{
 	  fh->eat_readahead (-1);
 	  fh->discard_input ();
 	}
       ti.c_lflag &= ~FLUSHO;
-      return not_signalled_but_done;
+      返回 not_signalled_but_done;
     }
-  bool to_nat = !cyg_reader && pg_with_nat;
-  return to_nat ? not_signalled_with_nat_reader : not_signalled;
+  布尔类型 to_nat = !cyg_reader && pg_with_nat;
+  返回 to_nat ? not_signalled_with_nat_reader : not_signalled;
 }
 
-bool
-fhandler_termios::process_stop_start (char c, tty *ttyp)
+布尔类型
+fhandler_termios::process_stop_start (字符 c, tty *ttyp)
 {
   termios &ti = ttyp->ti;
-  if (ti.c_iflag & IXON)
+  如果 (ti.c_iflag & IXON)
     {
-      if (CCEQ (ti.c_cc[VSTOP], c))
+      如果 (CCEQ (ti.c_cc[VSTOP], c))
 	{
-	  ttyp->output_stopped = true;
-	  return true;
+	  ttyp->output_stopped = 真;
+	  返回 真;
 	}
-      else if (CCEQ (ti.c_cc[VSTART], c))
+      否则 如果 (CCEQ (ti.c_cc[VSTART], c))
 	{
 restart_output:
-	  ttyp->output_stopped = false;
-	  return true;
+	  ttyp->output_stopped = 假;
+	  返回 真;
 	}
-      else if ((ti.c_iflag & IXANY) && ttyp->output_stopped)
-	goto restart_output;
+      否则 如果 ((ti.c_iflag & IXANY) && ttyp->output_stopped)
+	跳转 restart_output;
     }
-  if ((ti.c_lflag & ICANON) && (ti.c_lflag & IEXTEN)
+  如果 ((ti.c_lflag & ICANON) && (ti.c_lflag & IEXTEN)
       && CCEQ (ti.c_cc[VDISCARD], c))
     {
       ti.c_lflag ^= FLUSHO;
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
 line_edit_status
-fhandler_termios::line_edit (const char *rptr, size_t nread, termios& ti,
+fhandler_termios::line_edit (常量 字符 *rptr, size_t nread, termios& ti,
 			     ssize_t *bytes_read)
 {
   line_edit_status ret = line_edit_ok;
-  char c;
-  int input_done = 0;
-  bool sawsig = false;
-  int iscanon = ti.c_lflag & ICANON;
+  字符 c;
+  整数 input_done = 0;
+  布尔类型 sawsig = 假;
+  整数 iscanon = ti.c_lflag & ICANON;
   size_t read_cnt = 0;
 
-  while (read_cnt < nread)
+  当 (read_cnt < nread)
     {
       c = *rptr++;
       read_cnt++;
 
       paranoid_printf ("char %0o", c);
 
-      if (ti.c_iflag & ISTRIP)
+      如果 (ti.c_iflag & ISTRIP)
 	c &= 0x7f;
-      bool disable_eof_key = false;
-      switch (process_sigs (c, get_ttyp (), this))
+      布尔类型 disable_eof_key = 假;
+      开关 (process_sigs (c, get_ttyp (), 这个))
 	{
-	case signalled:
-	case done_with_debugger:
-	  sawsig = true;
-	  get_ttyp ()->output_stopped = false;
+	情况 signalled:
+	情况 done_with_debugger:
+	  sawsig = 真;
+	  get_ttyp ()->output_stopped = 假;
 	  fallthrough;
-	case not_signalled_but_done:
-	  continue;
-	case not_signalled_with_nat_reader:
-	  disable_eof_key = true;
-	  break;
-	default: /* Not signalled */
-	  break;
+	情况 not_signalled_but_done:
+	  继续;
+	情况 not_signalled_with_nat_reader:
+	  disable_eof_key = 真;
+	  中断;
+	默认: /* Not signalled */
+	  中断;
 	}
-      if (process_stop_start (c, get_ttyp ()))
-	continue;
+      如果 (process_stop_start (c, get_ttyp ()))
+	继续;
       /* Check for special chars */
-      if (c == '\r')
+      如果 (c == '\r')
 	{
-	  if (ti.c_iflag & IGNCR)
-	    continue;
-	  if (ti.c_iflag & ICRNL)
+	  如果 (ti.c_iflag & IGNCR)
+	    继续;
+	  如果 (ti.c_iflag & ICRNL)
 	    {
 	      c = '\n';
 	      set_input_done (iscanon);
 	    }
 	}
-      else if (c == '\n')
+      否则 如果 (c == '\n')
 	{
-	  if (ti.c_iflag & INLCR)
+	  如果 (ti.c_iflag & INLCR)
 	    c = '\r';
-	  else
+	  否则
 	    set_input_done (iscanon);
 	}
 
-      if (!iscanon)
+      如果 (!iscanon)
 	/* nothing */;
-      else if (CCEQ (ti.c_cc[VERASE], c))
+      否则 如果 (CCEQ (ti.c_cc[VERASE], c))
 	{
-	  if (eat_readahead (1))
+	  如果 (eat_readahead (1))
 	    echo_erase ();
-	  continue;
+	  继续;
 	}
-      else if (CCEQ (ti.c_cc[VWERASE], c))
+      否则 如果 (CCEQ (ti.c_cc[VWERASE], c))
 	{
-	  int ch;
-	  do
-	    if (!eat_readahead (1))
-	      break;
-	    else
+	  整数 ch;
+	  做
+	    如果 (!eat_readahead (1))
+	      中断;
+	    否则
 	      echo_erase ();
-	  while ((ch = peek_readahead (1)) >= 0 && !isspace (ch));
-	  continue;
+	  当 ((ch = peek_readahead (1)) >= 0 && !isspace (ch));
+	  继续;
 	}
-      else if (CCEQ (ti.c_cc[VKILL], c))
+      否则 如果 (CCEQ (ti.c_cc[VKILL], c))
 	{
-	  int nchars = eat_readahead (-1);
-	  if (ti.c_lflag & ECHO)
-	    while (nchars--)
+	  整数 nchars = eat_readahead (-1);
+	  如果 (ti.c_lflag & ECHO)
+	    当 (nchars--)
 	      echo_erase (1);
-	  continue;
+	  继续;
 	}
-      else if (CCEQ (ti.c_cc[VREPRINT], c))
+      否则 如果 (CCEQ (ti.c_cc[VREPRINT], c))
 	{
-	  if (ti.c_lflag & ECHO)
+	  如果 (ti.c_lflag & ECHO)
 	    {
 	      doecho ("\n\r", 2);
 	      doecho (rabuf (), ralen ());
 	    }
-	  continue;
+	  继续;
 	}
-      else if (CCEQ (ti.c_cc[VEOF], c) && !disable_eof_key)
+      否则 如果 (CCEQ (ti.c_cc[VEOF], c) && !disable_eof_key)
 	{
 	  termios_printf ("EOF");
 	  accept_input ();
 	  ret = line_edit_input_done;
-	  continue;
+	  继续;
 	}
-      else if (CCEQ (ti.c_cc[VEOL], c) ||
+      否则 如果 (CCEQ (ti.c_cc[VEOL], c) ||
 	       CCEQ (ti.c_cc[VEOL2], c) ||
 	       c == '\n')
 	{
@@ -618,21 +618,21 @@ fhandler_termios::line_edit (const char *rptr, size_t nread, termios& ti,
 	  termios_printf ("EOL");
 	}
 
-      if (ti.c_iflag & IUCLC && isupper (c))
+      如果 (ti.c_iflag & IUCLC && isupper (c))
 	c = cyg_tolower (c);
 
       put_readahead (c);
-      if (ti.c_lflag & ECHO)
+      如果 (ti.c_lflag & ECHO)
 	doecho (&c, 1);
       /* Write in chunks of 32 bytes to reduce the number of WriteFile calls
 	in non-canonical mode. */
-      if ((!iscanon && ralen () >= 32) || input_done)
+      如果 ((!iscanon && ralen () >= 32) || input_done)
 	{
-	  int status = accept_input ();
-	  if (status != 1)
+	  整数 status = accept_input ();
+	  如果 (status != 1)
 	    {
 	      ret = status ? line_edit_error : line_edit_pipe_full;
-	      break;
+	      中断;
 	    }
 	  ret = line_edit_input_done;
 	  input_done = 0;
@@ -640,42 +640,42 @@ fhandler_termios::line_edit (const char *rptr, size_t nread, termios& ti,
     }
 
   /* If we didn't write all bytes in non-canonical mode, write them now. */
-  if ((input_done || !iscanon) && ralen () > 0 && ret != line_edit_error)
+  如果 ((input_done || !iscanon) && ralen () > 0 && ret != line_edit_error)
     {
-      int status;
-      int retry_count = 3;
-      while ((status = accept_input ()) != 1 &&
+      整数 status;
+      整数 retry_count = 3;
+      当 ((status = accept_input ()) != 1 &&
 	     ralen () > 0 && --retry_count > 0)
 	cygwait ((DWORD) 10);
-      if (status != 1)
+      如果 (status != 1)
 	ret = status ? line_edit_error : line_edit_pipe_full;
-      else
+      否则
 	ret = line_edit_input_done;
     }
 
-  if (bytes_read)
+  如果 (bytes_read)
     *bytes_read = read_cnt;
 
-  if (sawsig)
+  如果 (sawsig)
     ret = line_edit_signalled;
 
-  return ret;
+  返回 ret;
 }
 
 off_t
-fhandler_termios::lseek (off_t, int)
+fhandler_termios::lseek (off_t, 整数)
 {
   set_errno (ESPIPE);
-  return -1;
+  返回 -1;
 }
 
-void
+空
 fhandler_termios::sigflush ()
 {
   /* FIXME: Checking get_ttyp() for NULL is not right since it should not
      be NULL while this is alive.  However, we can conceivably close a
      ctty while exiting and that will zero this. */
-  if ((!have_execed || have_execed_cygwin) && tc ()
+  如果 ((!have_execed || have_execed_cygwin) && tc ()
       && (tc ()->getpgid () == myself->pgid)
       && !(tc ()->ti.c_lflag & NOFLSH))
     tcflush (TCIFLUSH);
@@ -684,33 +684,33 @@ fhandler_termios::sigflush ()
 pid_t
 fhandler_termios::tcgetsid ()
 {
-  if (CTTY_IS_VALID (myself->ctty) && myself->ctty == tc ()->ntty)
-    return tc ()->getsid ();
+  如果 (CTTY_IS_VALID (myself->ctty) && myself->ctty == tc ()->ntty)
+    返回 tc ()->getsid ();
   set_errno (ENOTTY);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_termios::fstat (struct stat *buf)
+整数
+fhandler_termios::fstat (结构体 stat *buf)
 {
   fhandler_base::fstat (buf);
-  if (dev_referred_via > 0)
+  如果 (dev_referred_via > 0)
     buf->st_rdev = dev_referred_via;
-  return 0;
+  返回 0;
 }
 
-static bool
-is_console_app (path_conv &pc)
+静态 布尔类型
+是否控制台程序 (path_conv &pc)
 {
   tmp_pathbuf tp;
   WCHAR *native_path = tp.w_get ();
   pc.get_wide_win32_path (native_path);
 
-  wchar_t *e = wcsrchr (native_path, L'.');
-  if (e && (wcscasecmp (e, L".bat") == 0 || wcscasecmp (e, L".cmd") == 0))
-    return true;
+  宽字符 *e = wcsrchr (native_path, L'.');
+  如果 (e && (wcscasecmp (e, L".bat") == 0 || wcscasecmp (e, L".cmd") == 0))
+    返回 真;
 
-  if (pc.is_app_execution_alias ())
+  如果 (pc.is_app_execution_alias ())
     {
       UNICODE_STRING upath;
       RtlInitUnicodeString (&upath, native_path);
@@ -721,93 +721,93 @@ is_console_app (path_conv &pc)
   HANDLE h;
   h = CreateFileW (native_path, GENERIC_READ, FILE_SHARE_READ,
 		   NULL, OPEN_EXISTING, 0, NULL);
-  if (h == INVALID_HANDLE_VALUE)
-    return true;
-  char buf[1024];
+  如果 (h == INVALID_HANDLE_VALUE)
+    返回 真;
+  字符 buf[1024];
   DWORD n;
-  BOOL res = ReadFile (h, buf, sizeof (buf), &n, 0);
+  BOOL res = ReadFile (h, buf, 大小 (buf), &n, 0);
   CloseHandle (h);
-  if (!res)
-    return true;
+  如果 (!res)
+    返回 真;
   /* The offset of Subsystem is the same for both IMAGE_NT_HEADERS32 and
      IMAGE_NT_HEADERS64, so only IMAGE_NT_HEADERS32 is used here. */
   IMAGE_NT_HEADERS32 *p = (IMAGE_NT_HEADERS32 *) memmem (buf, n, "PE\0\0", 4);
-  if (p && (char *) &p->OptionalHeader.DllCharacteristics <= buf + n)
-    return p->OptionalHeader.Subsystem == IMAGE_SUBSYSTEM_WINDOWS_CUI;
+  如果 (p && (字符 *) &p->OptionalHeader.DllCharacteristics <= buf + n)
+    返回 p->OptionalHeader.Subsystem == IMAGE_SUBSYSTEM_WINDOWS_CUI;
   /* Return true for unknown to avoid standard handles from being unset.
      Setting-up standard handles for GUI apps is pointless, but not unsafe. */
-  return true;
+  返回 真;
 }
 
-int
-fhandler_termios::ioctl (unsigned int cmd, void *varg)
+整数
+fhandler_termios::ioctl (无符号 整数 cmd, 空 *varg)
 {
-  if (cmd != TIOCSCTTY)
-    return 1;		/* Not handled by this function */
+  如果 (cmd != TIOCSCTTY)
+    返回 1;		/* Not handled by this function */
 
-  int arg = (int) (intptr_t) varg;
+  整数 arg = (整数) (intptr_t) varg;
 
-  if (arg != 0 && arg != 1)
+  如果 (arg != 0 && arg != 1)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   termios_printf ("myself->ctty %d, myself->sid %d, myself->pid %d, arg %d, tc()->getsid () %d\n",
 		  myself->ctty, myself->sid, myself->pid, arg, tc ()->getsid ());
-  if (CTTY_IS_VALID (myself->ctty) || myself->sid != myself->pid
+  如果 (CTTY_IS_VALID (myself->ctty) || myself->sid != myself->pid
       || (!arg && tc ()->getsid () > 0))
     {
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
 
-  if (!myself->set_ctty (this, 0))
+  如果 (!myself->set_ctty (这个, 0))
     {
       set_errno (EPERM);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-void
-fhandler_termios::spawn_worker::setup (bool iscygwin, HANDLE h_stdin,
-				       path_conv &pc, bool nopcon,
-				       bool reset_sendsig,
-				       const WCHAR *envblock)
+空
+fhandler_termios::spawn_worker::setup (布尔类型 iscygwin, HANDLE h_stdin,
+				       path_conv &pc, 布尔类型 nopcon,
+				       布尔类型 reset_sendsig,
+				       常量 WCHAR *envblock)
 {
   fhandler_pty_slave *ptys_primary = NULL;
   fhandler_console *cons_native = NULL;
 
   /* This may resolve an app execution alias, which allocates cygheap memory.
      Do it before child_info_spawn::worker() acquires the cygheap lock. */
-  console_app = !iscygwin && is_console_app (pc);
+  console_app = !iscygwin && 是否控制台程序 (pc);
 
-  for (int i = 0; i < 3; i ++)
+  循环 (整数 i = 0; i < 3; i ++)
     {
-      const int chk_order[] = {1, 0, 2};
-      int fd = chk_order[i];
+      常量 整数 chk_order[] = {1, 0, 2};
+      整数 fd = chk_order[i];
       fhandler_base *fh = ::cygheap->fdtab[fd];
-      if (fh && fh->get_major () == DEV_PTYS_MAJOR && ptys_primary == NULL)
+      如果 (fh && fh->get_major () == DEV_PTYS_MAJOR && ptys_primary == NULL)
 	ptys_primary = (fhandler_pty_slave *) fh;
-      else if (fh && fh->get_major () == DEV_CONS_MAJOR
+      否则 如果 (fh && fh->get_major () == DEV_CONS_MAJOR
 	       && !iscygwin && cons_native == NULL)
 	cons_native = (fhandler_console *) fh;
     }
-  if (cons_native)
+  如果 (cons_native)
     {
       cons_native->setup_for_non_cygwin_app ();
       /* Console handles will be already closed by close_all_files()
 	 when cleaning up, therefore, duplicate them here. */
       cons_native->get_duplicated_handle_set (&cons_handle_set);
-      cons_need_cleanup = true;
+      cons_need_cleanup = 真;
     }
-  if (!iscygwin)
+  如果 (!iscygwin)
     {
-      int fd;
-      cygheap_fdenum cfd (false);
-      while ((fd = cfd.next ()) >= 0)
-	if (cfd->get_major () == DEV_PTYS_MAJOR)
+      整数 fd;
+      cygheap_fdenum cfd (假);
+      当 ((fd = cfd.next ()) >= 0)
+	如果 (cfd->get_major () == DEV_PTYS_MAJOR)
 	  {
 	    fhandler_pty_slave *ptys
 	      = (fhandler_pty_slave *)(fhandler_base *) cfd;
@@ -815,81 +815,81 @@ fhandler_termios::spawn_worker::setup (bool iscygwin, HANDLE h_stdin,
 	    ptys->setup_locale ();
 	  }
     }
-  if (ptys_primary && console_app)
+  如果 (ptys_primary && console_app)
     {
-      if (h_stdin == ptys_primary->get_handle_nat ())
-	stdin_is_ptys = true;
-      if (reset_sendsig)
+      如果 (h_stdin == ptys_primary->get_handle_nat ())
+	stdin_is_ptys = 真;
+      如果 (reset_sendsig)
 	myself->sendsig = myself->exec_sendsig;
       ptys_primary->setup_for_non_cygwin_app (nopcon, envblock, stdin_is_ptys);
-      if (reset_sendsig)
+      如果 (reset_sendsig)
 	myself->sendsig = NULL;
       ptys_primary->get_duplicated_handle_set (&ptys_handle_set);
       ptys_ttyp = (tty *) ptys_primary->tc ();
-      ptys_need_cleanup = true;
+      ptys_need_cleanup = 真;
     }
 }
 
-void
+空
 fhandler_termios::spawn_worker::cleanup ()
 {
-  if (ptys_need_cleanup)
+  如果 (ptys_need_cleanup)
     {
       fhandler_pty_slave::cleanup_for_non_cygwin_app (&ptys_handle_set,
 						      ptys_ttyp, stdin_is_ptys);
       fhandler_pty_slave::close_handle_set (&ptys_handle_set);
-      ptys_need_cleanup = false;
+      ptys_need_cleanup = 假;
     }
-  if (cons_need_cleanup)
+  如果 (cons_need_cleanup)
     {
       fhandler_console::cleanup_for_non_cygwin_app (&cons_handle_set);
       fhandler_console::close_handle_set (&cons_handle_set);
-      cons_need_cleanup = false;
+      cons_need_cleanup = 假;
     }
 }
 
-bool
+布尔类型
 fhandler_termios::spawn_worker::is_attaching (DWORD pid)
 {
-  return !!fhandler_termios::get_console_process_id (pid, true);
+  返回 !!fhandler_termios::get_console_process_id (pid, 真);
 }
 
-void
+空
 fhandler_termios::spawn_worker::wait_for_resume_if_necessary
 			      (PROCESS_INFORMATION &pi)
 {
-  if (is_attaching (myself->dwProcessId) && console_app)
+  如果 (is_attaching (myself->dwProcessId) && console_app)
     {
       DWORD t0 = GetTickCount ();
-      while (GetTickCount () - t0 < 40 && !is_attaching (pi.dwProcessId)
+      当 (GetTickCount () - t0 < 40 && !is_attaching (pi.dwProcessId)
 	     && WaitForSingleObject (pi.hProcess, 0) == WAIT_TIMEOUT)
 	Sleep (1);
     }
 }
 
-void
+空
 fhandler_termios::atexit_func ()
 {
   fhandler_console::pcon_hand_over_proc ();
 }
 
-bool
+布尔类型
 fhandler_termios::process_alive (DWORD pid)
 {
   /* This function is very similar to _pinfo::alive(), however, this
      can be used for non-cygwin process which is started from non-cygwin
      shell. In addition, this checks exit code as well. */
-  if (pid == 0)
-    return false;
+  如果 (pid == 0)
+    返回 假;
   HANDLE h = OpenProcess (PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
-  if (h == NULL)
-    return false;
+  如果 (h == NULL)
+    返回 假;
   DWORD exit_code;
   BOOL r = GetExitCodeProcess (h, &exit_code);
   CloseHandle (h);
-  if (r && exit_code == STILL_ACTIVE)
-    return true;
-  return false;
+  如果 (r && exit_code == STILL_ACTIVE)
+    返回 真;
+  返回 假;
 }
 
 /* This functions looks for a process which attached to the same console
@@ -900,59 +900,59 @@ fhandler_termios::process_alive (DWORD pid)
      cygwin: return only process's pid which has cygwin pid.
      stub_only: return only stub process's pid of non-cygwin process. */
 DWORD
-fhandler_termios::get_console_process_id (DWORD pid, bool match,
-					     bool cygwin, bool stub_only,
-					     bool nat)
+fhandler_termios::get_console_process_id (DWORD pid, 布尔类型 match,
+					     布尔类型 cygwin, 布尔类型 stub_only,
+					     布尔类型 nat)
 {
   tmp_pathbuf tp;
   DWORD *list = (DWORD *) tp.c_get ();
-  const DWORD buf_size = NT_MAX_PATH / sizeof (DWORD);
+  常量 DWORD buf_size = NT_MAX_PATH / 大小 (DWORD);
 
   DWORD buf_size1 = 1;
   DWORD num;
   /* The buffer of too large size does not seem to be expected by new condrv.
      https://github.com/microsoft/terminal/issues/18264#issuecomment-2515448548
      Use the minimum buffer size in the loop. */
-  while ((num = GetConsoleProcessList (list, buf_size1)) > buf_size1)
+  当 ((num = GetConsoleProcessList (list, buf_size1)) > buf_size1)
     {
-      if (num > buf_size)
-	return 0;
+      如果 (num > buf_size)
+	返回 0;
       buf_size1 = num;
     }
-  if (num == 0)
-    return 0;
+  如果 (num == 0)
+    返回 0;
 
   DWORD res_pri = 0, res = 0;
   /* Last one is the oldest. */
   /* https://github.com/microsoft/terminal/issues/95 */
-  for (int i = (int) num - 1; i >= 0; i--)
-    if ((match && list[i] == pid) || (!match && list[i] != pid))
+  循环 (整数 i = (整数) num - 1; i >= 0; i--)
+    如果 ((match && list[i] == pid) || (!match && list[i] != pid))
       {
-	if (!process_alive (list[i]))
-	  continue;
-	if (!cygwin)
+	如果 (!process_alive (list[i]))
+	  继续;
+	如果 (!cygwin)
 	  {
 	    res_pri = list[i];
-	    break;
+	    中断;
 	  }
-	else
+	否则
 	  {
 	    pid_t cygpid = cygwin_pid (list[i]);
-	    if (cygpid == 0)
-	      continue;
+	    如果 (cygpid == 0)
+	      继续;
 	    pinfo p (cygpid);
-	    if (nat && !!p && !ISSTATE(p, PID_NOTCYGWIN))
-	      continue;
-	    if (!!p && p->exec_dwProcessId)
+	    如果 (nat && !!p && !ISSTATE(p, PID_NOTCYGWIN))
+	      继续;
+	    如果 (!!p && p->exec_dwProcessId)
 	      {
 		res_pri = stub_only ? p->exec_dwProcessId : list[i];
-		break;
+		中断;
 	      }
-	    if (!p && !res && stub_only)
+	    如果 (!p && !res && stub_only)
 	      res = list[i];
-	    if (!!p && !res && !stub_only)
+	    如果 (!!p && !res && !stub_only)
 	      res = list[i];
 	  }
       }
-  return res_pri ?: res;
+  返回 res_pri ?: res;
 }

@@ -20,18 +20,18 @@ fhandler_dev_zero::fhandler_dev_zero ()
 }
 
 ssize_t
-fhandler_dev_zero::write (const void *, size_t len)
+fhandler_dev_zero::write (常量 空 *, size_t len)
 {
-  if (get_device () == FH_FULL)
+  如果 (get_device () == FH_FULL)
     {
       set_errno (ENOSPC);
-      return -1;
+      返回 -1;
     }
-  return len;
+  返回 len;
 }
 
-void
-fhandler_dev_zero::read (void *ptr, size_t& len)
+空
+fhandler_dev_zero::read (空 *ptr, size_t& len)
 {
   memset (ptr, 0, len);
 }

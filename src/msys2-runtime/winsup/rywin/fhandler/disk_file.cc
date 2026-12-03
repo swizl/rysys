@@ -31,27 +31,27 @@ details. */
 #define _LIBC
 #include <dirent.h>
 
-enum __DIR_mount_type {
+枚举 __DIR_mount_type {
   __DIR_mount_none = 0,
   __DIR_mount_target,
   __DIR_mount_virt_target
 };
 
-class __DIR_mounts
+类 __DIR_mounts
 {
-  int		 count;
-  const char	*parent_dir;
+  整数		 count;
+  常量 字符	*parent_dir;
   size_t	 parent_dir_len;
   UNICODE_STRING mounts[MAX_MOUNTS];
-  bool		 found[MAX_MOUNTS + 3];
+  布尔类型		 found[MAX_MOUNTS + 3];
   UNICODE_STRING cygdrive;
 
 #define __DIR_PROC	(MAX_MOUNTS)
 #define __DIR_CYGDRIVE	(MAX_MOUNTS+1)
 #define __DIR_DEV	(MAX_MOUNTS+2)
 
-public:
-  __DIR_mounts (const char *posix_path)
+公开:
+  __DIR_mounts (常量 字符 *posix_path)
   : parent_dir (posix_path)
     {
       parent_dir_len = strlen (parent_dir);
@@ -64,149 +64,149 @@ public:
       mount_table->free_mounts_here (mounts, count, &cygdrive);
     }
   /* For an entry within this dir, check if a mount point exists. */
-  bool check_mount (PUNICODE_STRING fname)
+  布尔类型 check_mount (PUNICODE_STRING fname)
     {
-      if (parent_dir_len == 1)	/* root dir */
+      如果 (parent_dir_len == 1)	/* root dir */
 	{
-	  if (RtlEqualUnicodeString (fname, &ro_u_proc, FALSE))
+	  如果 (RtlEqualUnicodeString (fname, &ro_u_proc, FALSE))
 	    {
-	      found[__DIR_PROC] = true;
-	      return true;
+	      found[__DIR_PROC] = 真;
+	      返回 真;
 	    }
-	  if (RtlEqualUnicodeString (fname, &ro_u_dev, FALSE))
+	  如果 (RtlEqualUnicodeString (fname, &ro_u_dev, FALSE))
 	    {
-	      found[__DIR_DEV] = true;
-	      return true;
+	      found[__DIR_DEV] = 真;
+	      返回 真;
 	    }
-	  if (fname->Length / sizeof (WCHAR) == mount_table->cygdrive_len - 2
+	  如果 (fname->Length / 大小 (WCHAR) == mount_table->cygdrive_len - 2
 	      && RtlEqualUnicodeString (fname, &cygdrive, FALSE))
 	    {
-	      found[__DIR_CYGDRIVE] = true;
-	      return true;
+	      found[__DIR_CYGDRIVE] = 真;
+	      返回 真;
 	    }
 	}
-      for (int i = 0; i < count; ++i)
-	if (RtlEqualUnicodeString (fname, &mounts[i], FALSE))
+      循环 (整数 i = 0; i < count; ++i)
+	如果 (RtlEqualUnicodeString (fname, &mounts[i], FALSE))
 	  {
-	    found[i] = true;
-	    return true;
+	    found[i] = 真;
+	    返回 真;
 	  }
-      return false;
+      返回 假;
     }
   /* On each call, add another mount point within this directory, which is
      not backed by a real subdir. */
   __DIR_mount_type check_missing_mount (PUNICODE_STRING retname = NULL)
     {
-      for (int i = 0; i < count; ++i)
-	if (!found[i])
+      循环 (整数 i = 0; i < count; ++i)
+	如果 (!found[i])
 	  {
-	    found[i] = true;
-	    if (retname)
+	    found[i] = 真;
+	    如果 (retname)
 	      *retname = mounts[i];
-	    return __DIR_mount_target;
+	    返回 __DIR_mount_target;
 	  }
-      if (parent_dir_len == 1)  /* root dir */
+      如果 (parent_dir_len == 1)  /* root dir */
 	{
-	  if (!found[__DIR_PROC])
+	  如果 (!found[__DIR_PROC])
 	    {
-	      found[__DIR_PROC] = true;
-	      if (retname)
+	      found[__DIR_PROC] = 真;
+	      如果 (retname)
 		*retname = ro_u_proc;
-	      return __DIR_mount_virt_target;
+	      返回 __DIR_mount_virt_target;
 	    }
-	  if (!found[__DIR_DEV])
+	  如果 (!found[__DIR_DEV])
 	    {
-	      found[__DIR_DEV] = true;
-	      if (retname)
+	      found[__DIR_DEV] = 真;
+	      如果 (retname)
 		*retname = ro_u_dev;
-	      return __DIR_mount_virt_target;
+	      返回 __DIR_mount_virt_target;
 	    }
-	  if (!found[__DIR_CYGDRIVE])
+	  如果 (!found[__DIR_CYGDRIVE])
 	    {
-	      found[__DIR_CYGDRIVE] = true;
-	      if (cygdrive.Length > 0)
+	      found[__DIR_CYGDRIVE] = 真;
+	      如果 (cygdrive.Length > 0)
 		{
-		  if (retname)
+		  如果 (retname)
 		    *retname = cygdrive;
-		  return __DIR_mount_virt_target;
+		  返回 __DIR_mount_virt_target;
 		}
 	    }
 	}
-      return __DIR_mount_none;
+      返回 __DIR_mount_none;
     }
-    void rewind () { memset (found, 0, sizeof found); }
+    空 rewind () { memset (found, 0, 大小 found); }
 };
 
-inline bool
-path_conv::isgood_inode (ino_t ino) const
+内联 布尔类型
+path_conv::isgood_inode (ino_t ino) 常量
 {
   /* If the FS doesn't support nonambiguous inode numbers anyway, bail out
      immediately. */
-  if (!hasgood_inode ())
-    return false;
+  如果 (!hasgood_inode ())
+    返回 假;
   /* If the inode numbers are 64 bit numbers or if it's a local FS, they
      are to be trusted. */
-  if (ino > UINT32_MAX || !isremote ())
-    return true;
+  如果 (ino > UINT32_MAX || !isremote ())
+    返回 真;
   /* Starting with version 3.5.4, Samba returns the real inode numbers, if
      the file is on the same device as the root of the share (Samba function
      get_FileIndex). */
-  if (fs_is_samba () && fs.samba_version () < 0x03050400)
-    return false;
+  如果 (fs_is_samba () && fs.samba_version () < 0x03050400)
+    返回 假;
   /* Otherwise, trust the inode numbers unless proved otherwise. */
-  return true;
+  返回 真;
 }
 
 /* Check reparse point to determine if it should be treated as a
    posix symlink or as a normal file/directory.  Logic is explained
    in detail in check_reparse_point_target in path.cc. */
-static inline bool
-readdir_check_reparse_point (POBJECT_ATTRIBUTES attr, bool remote)
+静态 内联 布尔类型
+读目录检查重解析点 (POBJECT_ATTRIBUTES attr, 布尔类型 remote)
 {
   NTSTATUS status;
   HANDLE reph;
   IO_STATUS_BLOCK io;
   tmp_pathbuf tp;
   UNICODE_STRING symbuf;
-  bool ret = false;
+  布尔类型 ret = 假;
 
   status = NtOpenFile (&reph, READ_CONTROL, attr, &io, FILE_SHARE_VALID_FLAGS,
 		       FILE_OPEN_NO_RECALL
 		       | FILE_OPEN_FOR_BACKUP_INTENT
 		       | FILE_OPEN_REPARSE_POINT);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       PREPARSE_DATA_BUFFER rp = (PREPARSE_DATA_BUFFER) tp.c_get ();
       ret = (check_reparse_point_target (reph, remote, rp, &symbuf) > 0);
       NtClose (reph);
     }
-  return ret;
+  返回 ret;
 }
 
-inline ino_t
+内联 ino_t
 path_conv::get_ino_by_handle (HANDLE hdl)
 {
   IO_STATUS_BLOCK io;
   FILE_INTERNAL_INFORMATION fii;
 
-  if (NT_SUCCESS (NtQueryInformationFile (hdl, &io, &fii, sizeof fii,
+  如果 (NT_SUCCESS (NtQueryInformationFile (hdl, &io, &fii, 大小 fii,
 					  FileInternalInformation))
       && isgood_inode (fii.IndexNumber.QuadPart))
-    return fii.IndexNumber.QuadPart;
-  return 0;
+    返回 fii.IndexNumber.QuadPart;
+  返回 0;
 }
 
 /* For files on NFS shares, we request an EA of type NfsV3Attributes.
    This returns the content of a struct fattr3 as defined in RFC 1813.
    The content is the NFS equivalent of struct stat. so there's not much
    to do here except for copying. */
-int
-fhandler_base::fstat_by_nfs_ea (struct stat *buf)
+整数
+fhandler_base::fstat_by_nfs_ea (结构体 stat *buf)
 {
   fattr3 *nfs_attr = pc.nfsattr ();
   PWCHAR domain;
   cyg_ldap cldap;
-  bool ldap_open = false;
+  布尔类型 ldap_open = 假;
 
   /* NFS stumbles over its own caching.  If you write to the file,
      a subsequent fstat does not return the actual size of the file,
@@ -214,9 +214,9 @@ fhandler_base::fstat_by_nfs_ea (struct stat *buf)
      access through another handle invalidates the caching within the
      NFS client.  Skip this for Cygwin-created Symlinks playing FIFOs
      (this sets the filler1 member to NF3FIFO). */
-  if (get_handle () && nfs_attr->filler1 != NF3FIFO)
+  如果 (get_handle () && nfs_attr->filler1 != NF3FIFO)
     {
-      if (get_access () & GENERIC_WRITE)
+      如果 (get_access () & GENERIC_WRITE)
 	FlushFileBuffers (get_handle ());
       pc.get_finfo (get_handle ());
     }
@@ -225,46 +225,46 @@ fhandler_base::fstat_by_nfs_ea (struct stat *buf)
   buf->st_mode = (nfs_attr->mode & 0xfff)
 		 | nfs_type_mapping[nfs_attr->type & 7];
   buf->st_nlink = nfs_attr->nlink;
-  if (cygheap->pg.nss_pwd_db ())
+  如果 (cygheap->pg.nss_pwd_db ())
     {
       /* Try to map UNIX uid/gid to Cygwin uid/gid.  If there's no mapping in
 	 the cache, try to fetch it from the configured RFC 2307 domain (see
 	 last comment in cygheap_domain_info::init() for more information) and
 	 add it to the mapping cache. */
       buf->st_uid = cygheap->ugid_cache.get_uid (nfs_attr->uid);
-      if (buf->st_uid == ILLEGAL_UID)
+      如果 (buf->st_uid == ILLEGAL_UID)
 	{
 	  uid_t map_uid = ILLEGAL_UID;
 
 	  domain = cygheap->dom.get_rfc2307_domain ();
-	  if ((ldap_open = (cldap.open (domain) == NO_ERROR)))
+	  如果 ((ldap_open = (cldap.open (domain) == NO_ERROR)))
 	    map_uid = cldap.remap_uid (nfs_attr->uid);
-	  if (map_uid == ILLEGAL_UID)
+	  如果 (map_uid == ILLEGAL_UID)
 	    map_uid = MAP_UNIX_TO_CYGWIN_ID (nfs_attr->uid);
 	  cygheap->ugid_cache.add_uid (nfs_attr->uid, map_uid);
 	  buf->st_uid = map_uid;
 	}
     }
-  else /* fake files being owned by current user. */
+  否则 /* fake files being owned by current user. */
     buf->st_uid = myself->uid;
-  if (cygheap->pg.nss_grp_db ())
+  如果 (cygheap->pg.nss_grp_db ())
     {
       /* See above */
       buf->st_gid = cygheap->ugid_cache.get_gid (nfs_attr->gid);
-      if (buf->st_gid == ILLEGAL_GID)
+      如果 (buf->st_gid == ILLEGAL_GID)
 	{
 	  gid_t map_gid = ILLEGAL_GID;
 
 	  domain = cygheap->dom.get_rfc2307_domain ();
-	  if ((ldap_open || cldap.open (domain) == NO_ERROR))
+	  如果 ((ldap_open || cldap.open (domain) == NO_ERROR))
 	    map_gid = cldap.remap_gid (nfs_attr->gid);
-	  if (map_gid == ILLEGAL_GID)
+	  如果 (map_gid == ILLEGAL_GID)
 	    map_gid = MAP_UNIX_TO_CYGWIN_ID (nfs_attr->gid);
 	  cygheap->ugid_cache.add_gid (nfs_attr->gid, map_gid);
 	  buf->st_gid = map_gid;
 	}
     }
-  else /* fake files being owned by current group. */
+  否则 /* fake files being owned by current group. */
     buf->st_gid = myself->gid;
   buf->st_rdev = makedev (nfs_attr->rdev.specdata1,
 			  nfs_attr->rdev.specdata2);
@@ -277,34 +277,34 @@ fhandler_base::fstat_by_nfs_ea (struct stat *buf)
   buf->st_mtim.tv_nsec = nfs_attr->mtime.tv_nsec;
   buf->st_ctim.tv_sec = nfs_attr->ctime.tv_sec;
   buf->st_ctim.tv_nsec = nfs_attr->ctime.tv_nsec;
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_base::fstat_by_handle (struct stat *buf)
+整数
+fhandler_base::fstat_by_handle (结构体 stat *buf)
 {
   HANDLE h = get_stat_handle ();
   NTSTATUS status = 0;
 
   /* If the file has been opened for other purposes than stat, we can't rely
      on the information stored in pc.fai.  So we overwrite them here. */
-  if (get_handle ())
+  如果 (get_handle ())
     {
       status = pc.get_finfo (h);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
        {
 	 debug_printf ("%y = NtQueryInformationFile(%S, FileAllInformation)",
 		       status, pc.get_nt_native_path ());
-	 return -1;
+	 返回 -1;
        }
     }
-  if (pc.isgood_inode (pc.fai ()->InternalInformation.IndexNumber.QuadPart))
+  如果 (pc.isgood_inode (pc.fai ()->InternalInformation.IndexNumber.QuadPart))
     ino = pc.fai ()->InternalInformation.IndexNumber.QuadPart;
-  return fstat_helper (buf);
+  返回 fstat_helper (buf);
 }
 
-int
-fhandler_base::fstat_by_name (struct stat *buf)
+整数
+fhandler_base::fstat_by_name (结构体 stat *buf)
 {
   NTSTATUS status;
   OBJECT_ATTRIBUTES attr;
@@ -312,12 +312,12 @@ fhandler_base::fstat_by_name (struct stat *buf)
   UNICODE_STRING dirname;
   UNICODE_STRING basename;
   HANDLE dir;
-  struct {
+  结构体 {
     FILE_ID_BOTH_DIR_INFORMATION fdi;
     WCHAR buf[NAME_MAX + 1];
   } fdi_buf;
 
-  if (!ino && pc.hasgood_inode () && !pc.has_buggy_fileid_dirinfo ())
+  如果 (!ino && pc.hasgood_inode () && !pc.has_buggy_fileid_dirinfo ())
     {
       RtlSplitUnicodePath (pc.get_nt_native_path (), &dirname, &basename);
       InitializeObjectAttributes (&attr, &dirname, pc.objcaseinsensitive (),
@@ -327,75 +327,75 @@ fhandler_base::fstat_by_name (struct stat *buf)
 			   FILE_SYNCHRONOUS_IO_NONALERT
 			   | FILE_OPEN_FOR_BACKUP_INTENT
 			   | FILE_DIRECTORY_FILE);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("%y = NtOpenFile(%S)", status, &dirname);
-      else
+      否则
 	{
 	  status = NtQueryDirectoryFile (dir, NULL, NULL, NULL, &io,
-					 &fdi_buf.fdi, sizeof fdi_buf,
+					 &fdi_buf.fdi, 大小 fdi_buf,
 					 FileIdBothDirectoryInformation,
 					 TRUE, &basename, TRUE);
 	  NtClose (dir);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("%y = NtQueryDirectoryFile(%S)", status, &dirname);
-	  else
+	  否则
 	    ino = fdi_buf.fdi.FileId.QuadPart;
 	}
     }
-  return fstat_helper (buf);
+  返回 fstat_helper (buf);
 }
 
-int
-fhandler_base::fstat_fs (struct stat *buf)
+整数
+fhandler_base::fstat_fs (结构体 stat *buf)
 {
-  int res = -1;
-  int oret;
-  int open_flags = O_RDONLY | O_BINARY;
+  整数 res = -1;
+  整数 oret;
+  整数 open_flags = O_RDONLY | O_BINARY;
 
-  if (get_stat_handle ())
+  如果 (get_stat_handle ())
     {
-      if (!nohandle ())
+      如果 (!nohandle ())
 	{
-	  if (pc.fs_is_nfs ())
+	  如果 (pc.fs_is_nfs ())
 	    res = fstat_by_nfs_ea (buf);
-	  else if (!is_fs_special () || get_flags () & O_PATH)
+	  否则 如果 (!is_fs_special () || get_flags () & O_PATH)
 	    res = fstat_by_handle (buf);
 	}
-      if (res)
+      如果 (res)
 	res = fstat_by_name (buf);
-      return res;
+      返回 res;
     }
   /* First try to open with generic read access.  This allows to read the file
      in fstat_helper (when checking for executability) without having to
      re-open it.  Opening a file can take a lot of time on network drives
      so we try to avoid that. */
   oret = open_fs (open_flags, 0);
-  if (!oret)
+  如果 (!oret)
     {
       query_open (query_read_attributes);
       oret = open_fs (open_flags, 0);
     }
-  if (oret)
+  如果 (oret)
     {
       /* We now have a valid handle, regardless of the "nohandle" state.
 	 Since fhandler_base::close only calls CloseHandle if !nohandle,
 	 we have to set it to false before calling close and restore
 	 the state afterwards. */
       res = pc.fs_is_nfs () ? fstat_by_nfs_ea (buf) : fstat_by_handle (buf);
-      bool no_handle = nohandle ();
-      nohandle (false);
+      布尔类型 no_handle = nohandle ();
+      nohandle (假);
       close_fs ();
       nohandle (no_handle);
       set_handle (NULL);
     }
-  if (res)
+  如果 (res)
     res = fstat_by_name (buf);
 
-  return res;
+  返回 res;
 }
 
-int
-fhandler_base::fstat_helper (struct stat *buf)
+整数
+fhandler_base::fstat_helper (结构体 stat *buf)
 {
   IO_STATUS_BLOCK st;
   FILE_COMPRESSION_INFORMATION fci;
@@ -433,99 +433,99 @@ fhandler_base::fstat_helper (struct stat *buf)
 
   buf->st_blksize = PREFERRED_IO_BLKSIZE;
 
-  if (buf->st_size == 0
+  如果 (buf->st_size == 0
       && pfai->StandardInformation.AllocationSize.QuadPart == 0LL)
     /* File is empty and no blocks are preallocated. */
     buf->st_blocks = 0;
-  else if (pfai->StandardInformation.AllocationSize.QuadPart > 0LL)
+  否则 如果 (pfai->StandardInformation.AllocationSize.QuadPart > 0LL)
     /* A successful NtQueryInformationFile returns the allocation size
        correctly for compressed and sparse files as well.
        Allocation size 0 is ignored here because (at least) Windows 10
        1607 always returns 0 for CompactOS compressed files. */
     buf->st_blocks = (pfai->StandardInformation.AllocationSize.QuadPart
 		      + S_BLKSIZE - 1) / S_BLKSIZE;
-  else if ((pfai->StandardInformation.AllocationSize.QuadPart == 0LL
+  否则 如果 ((pfai->StandardInformation.AllocationSize.QuadPart == 0LL
 	    || ::has_attribute (attributes, FILE_ATTRIBUTE_COMPRESSED
 					  | FILE_ATTRIBUTE_SPARSE_FILE))
 	   && h && !is_fs_special ()
-	   && !NtQueryInformationFile (h, &st, (PVOID) &fci, sizeof fci,
+	   && !NtQueryInformationFile (h, &st, (PVOID) &fci, 大小 fci,
 				       FileCompressionInformation))
     /* Otherwise we request the actual amount of bytes allocated for
        compressed, sparsed and CompactOS files. */
     buf->st_blocks = (fci.CompressedFileSize.QuadPart + S_BLKSIZE - 1)
 		     / S_BLKSIZE;
-  else
+  否则
     /* Otherwise compute no. of blocks from file size. */
     buf->st_blocks = (buf->st_size + S_BLKSIZE - 1) / S_BLKSIZE;
 
   buf->st_mode = 0;
   /* Using a side effect: get_file_attributes checks for directory.
      This is used, to set S_ISVTX, if needed.  */
-  if (pc.isdir ())
+  如果 (pc.isdir ())
     buf->st_mode = S_IFDIR;
-  else if (pc.issymlink ())
+  否则 如果 (pc.issymlink ())
     {
       buf->st_size = pc.get_symlink_length ();
       get_file_attribute (h, pc, buf->st_mode,
 			  &buf->st_uid, &buf->st_gid);
       /* symlinks are everything for everyone! */
       buf->st_mode = S_IFLNK | S_IRWXU | S_IRWXG | S_IRWXO;
-      goto done;
+      跳转 done;
     }
-  else if (pc.issocket ())
+  否则 如果 (pc.issocket ())
     buf->st_mode = S_IFSOCK;
 
-  if (!get_file_attribute (h, pc, buf->st_mode, &buf->st_uid, &buf->st_gid))
+  如果 (!get_file_attribute (h, pc, buf->st_mode, &buf->st_uid, &buf->st_gid))
     {
       /* If read-only attribute is set, modify ntsec return value */
-      if (::has_attribute (attributes, FILE_ATTRIBUTE_READONLY)
+      如果 (::has_attribute (attributes, FILE_ATTRIBUTE_READONLY)
 	  && !pc.isdir () && !pc.issymlink () && !pc.is_fs_special ())
 	buf->st_mode &= ~(S_IWUSR | S_IWGRP | S_IWOTH);
 
-      if (buf->st_mode & S_IFMT)
+      如果 (buf->st_mode & S_IFMT)
 	/* nothing */;
-      else if (!is_fs_special ())
+      否则 如果 (!is_fs_special ())
 	buf->st_mode |= S_IFREG;
-      else
+      否则
 	{
 	  buf->st_dev = buf->st_rdev = dev ();
 	  buf->st_mode = dev ().mode ();
 	  buf->st_size = 0;
 	}
     }
-  else
+  否则
     {
       buf->st_mode |= STD_RBITS;
 
-      if (!::has_attribute (attributes, FILE_ATTRIBUTE_READONLY))
+      如果 (!::has_attribute (attributes, FILE_ATTRIBUTE_READONLY))
 	buf->st_mode |= STD_WBITS;
       /* | S_IWGRP | S_IWOTH; we don't give write to group etc */
 
-      if (pc.isdir ())
+      如果 (pc.isdir ())
 	buf->st_mode |= S_IFDIR | STD_WBITS | STD_XBITS;
-      else if (buf->st_mode & S_IFMT)
+      否则 如果 (buf->st_mode & S_IFMT)
 	/* nothing */;
-      else if (is_fs_special ())
+      否则 如果 (is_fs_special ())
 	{
 	  buf->st_dev = buf->st_rdev = dev ();
 	  buf->st_mode = dev ().mode ();
 	  buf->st_size = 0;
 	}
-      else
+      否则
 	{
 	  buf->st_mode |= S_IFREG;
 	  /* Check suffix for executable file. */
-	  if (pc.exec_state () != is_executable)
+	  如果 (pc.exec_state () != is_executable)
 	    {
 	      PUNICODE_STRING path = pc.get_nt_native_path ();
 
-	      if (RtlEqualUnicodePathSuffix (path, &ro_u_exe, TRUE)
+	      如果 (RtlEqualUnicodePathSuffix (path, &ro_u_exe, TRUE)
 		  || RtlEqualUnicodePathSuffix (path, &ro_u_lnk, TRUE))
 		pc.set_exec ();
 	    }
 	  /* No known suffix, check file header.  This catches binaries and
 	     shebang scripts. */
-	  if (pc.exec_state () == dont_know_if_executable)
+	  如果 (pc.exec_state () == dont_know_if_executable)
 	    {
 	      OBJECT_ATTRIBUTES attr;
 	      NTSTATUS status = 0;
@@ -539,20 +539,20 @@ fhandler_base::fstat_helper (struct stat *buf)
 				   FILE_SHARE_VALID_FLAGS,
 				   FILE_OPEN_FOR_BACKUP_INTENT
 				   | FILE_SYNCHRONOUS_IO_NONALERT);
-	      if (!NT_SUCCESS (status))
+	      如果 (!NT_SUCCESS (status))
 		debug_printf ("%y = NtOpenFile(%S)", status,
 			      pc.get_nt_native_path ());
-	      else
+	      否则
 		{
 		  LARGE_INTEGER off = { QuadPart:0LL };
-		  char magic[3];
+		  字符 magic[3];
 
 		  status = NtReadFile (h, NULL, NULL, NULL,
 				       &io, magic, 3, &off, NULL);
-		  if (!NT_SUCCESS (status))
+		  如果 (!NT_SUCCESS (status))
 		    debug_printf ("%y = NtReadFile(%S)", status,
 				  pc.get_nt_native_path ());
-		  else if (has_exec_chars (magic, io.Information))
+		  否则 如果 (has_exec_chars (magic, io.Information))
 		    {
 		      /* Heureka, it's an executable */
 		      pc.set_exec ();
@@ -562,7 +562,7 @@ fhandler_base::fstat_helper (struct stat *buf)
 		}
 	    }
 	}
-      if (pc.exec_state () == is_executable)
+      如果 (pc.exec_state () == is_executable)
 	buf->st_mode |= STD_XBITS;
 
       /* This fakes the permissions of all files to match the current umask. */
@@ -571,7 +571,7 @@ fhandler_base::fstat_helper (struct stat *buf)
 	 the file for READ_CONTROL access.  Chances are high that the file's
 	 security descriptor has no ACE for "Everyone", so we should not fake
 	 any access for "others". */
-      if (has_acls ())
+      如果 (has_acls ())
 	buf->st_mode &= ~(S_IROTH | S_IWOTH | S_IXOTH);
     }
 
@@ -585,19 +585,19 @@ fhandler_base::fstat_helper (struct stat *buf)
 		  buf->st_ctim.tv_sec, buf->st_ctim.tv_nsec,
 		  buf->st_mtim.tv_sec, buf->st_mtim.tv_nsec,
 		  buf->st_birthtim.tv_sec, buf->st_birthtim.tv_nsec);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_disk_file::fstat (struct stat *buf)
+整数
+fhandler_disk_file::fstat (结构体 stat *buf)
 {
-  return fstat_fs (buf);
+  返回 fstat_fs (buf);
 }
 
-int
-fhandler_disk_file::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_disk_file::fstatvfs (结构体 statvfs *sfs)
 {
-  int ret = -1, opened = 0;
+  整数 ret = -1, opened = 0;
   IO_STATUS_BLOCK io;
   /* We must not use the stat handle here, even if it exists.  The handle
      has been opened with FILE_OPEN_REPARSE_POINT, thus, in case of a volume
@@ -605,7 +605,7 @@ fhandler_disk_file::fstatvfs (struct statvfs *sfs)
      mounted FS. */
   HANDLE fh = get_handle ();
 
-  if (!fh)
+  如果 (!fh)
     {
       OBJECT_ATTRIBUTES attr;
       opened = NT_SUCCESS (NtOpenFile (&fh, READ_CONTROL,
@@ -613,7 +613,7 @@ fhandler_disk_file::fstatvfs (struct statvfs *sfs)
 				       &io, FILE_SHARE_VALID_FLAGS,
 				       FILE_OPEN_NO_RECALL
 				       | FILE_OPEN_FOR_BACKUP_INTENT));
-      if (!opened)
+      如果 (!opened)
 	{
 	  /* Can't open file.  Try again with parent dir. */
 	  UNICODE_STRING dirname;
@@ -623,23 +623,23 @@ fhandler_disk_file::fstatvfs (struct statvfs *sfs)
 					   FILE_SHARE_VALID_FLAGS,
 					   FILE_OPEN_NO_RECALL
 					   | FILE_OPEN_FOR_BACKUP_INTENT));
-	  if (!opened)
-	    goto out;
+	  如果 (!opened)
+	    跳转 out;
 	}
     }
 
   ret = fstatvfs_by_handle (fh, sfs);
 out:
-  if (opened)
+  如果 (opened)
     NtClose (fh);
   syscall_printf ("%d = fstatvfs(%s, %p)", ret, get_name (), sfs);
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_base::fstatvfs_by_handle (HANDLE fh, struct statvfs *sfs)
+整数
+fhandler_base::fstatvfs_by_handle (HANDLE fh, 结构体 statvfs *sfs)
 {
-  int ret = -1;
+  整数 ret = -1;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   FILE_FS_FULL_SIZE_INFORMATION full_fsi;
@@ -651,9 +651,9 @@ fhandler_base::fstatvfs_by_handle (HANDLE fh, struct statvfs *sfs)
   sfs->f_flag = pc.fs_flags ();
   sfs->f_namemax = pc.fs_name_len ();
   /* Get allocation related information. */
-  status = NtQueryVolumeInformationFile (fh, &io, &full_fsi, sizeof full_fsi,
+  status = NtQueryVolumeInformationFile (fh, &io, &full_fsi, 大小 full_fsi,
 					 FileFsFullSizeInformation);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       sfs->f_bsize = full_fsi.BytesPerSector * full_fsi.SectorsPerAllocationUnit;
       sfs->f_frsize = sfs->f_bsize;
@@ -662,29 +662,29 @@ fhandler_base::fstatvfs_by_handle (HANDLE fh, struct statvfs *sfs)
 		     full_fsi.ActualAvailableAllocationUnits.QuadPart;
       sfs->f_bavail = (fsblkcnt_t)
 		      full_fsi.CallerAvailableAllocationUnits.QuadPart;
-      if (sfs->f_bfree > sfs->f_bavail)
+      如果 (sfs->f_bfree > sfs->f_bavail)
 	{
 	  /* Quotas active.  We can't trust TotalAllocationUnits. */
 	  NTFS_VOLUME_DATA_BUFFER nvdb;
 
 	  status = NtFsControlFile (fh, NULL, NULL, NULL, &io,
 				    FSCTL_GET_NTFS_VOLUME_DATA,
-				    NULL, 0, &nvdb, sizeof nvdb);
-	  if (!NT_SUCCESS (status))
+				    NULL, 0, &nvdb, 大小 nvdb);
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("%y = NtFsControlFile(%S, FSCTL_GET_NTFS_VOLUME_DATA)",
 			  status, pc.get_nt_native_path ());
-	  else
+	  否则
 	    sfs->f_blocks = (fsblkcnt_t) nvdb.TotalClusters.QuadPart;
 	}
       ret = 0;
     }
-  else if (status == STATUS_INVALID_PARAMETER /* Netapp */
+  否则 如果 (status == STATUS_INVALID_PARAMETER /* Netapp */
 	   || status == STATUS_INVALID_INFO_CLASS)
     {
       FILE_FS_SIZE_INFORMATION fsi;
-      status = NtQueryVolumeInformationFile (fh, &io, &fsi, sizeof fsi,
+      status = NtQueryVolumeInformationFile (fh, &io, &fsi, 大小 fsi,
 					     FileFsSizeInformation);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  sfs->f_bsize = fsi.BytesPerSector * fsi.SectorsPerAllocationUnit;
 	  sfs->f_frsize = sfs->f_bsize;
@@ -693,90 +693,90 @@ fhandler_base::fstatvfs_by_handle (HANDLE fh, struct statvfs *sfs)
 	    (fsblkcnt_t) fsi.AvailableAllocationUnits.QuadPart;
 	  ret = 0;
 	}
-      else
+      否则
 	debug_printf ("%y = NtQueryVolumeInformationFile"
 		      "(%S, FileFsSizeInformation)",
 		      status, pc.get_nt_native_path ());
     }
-  else
+  否则
     debug_printf ("%y = NtQueryVolumeInformationFile"
 		  "(%S, FileFsFullSizeInformation)",
 		  status, pc.get_nt_native_path ());
-  return ret;
+  返回 ret;
 }
 
-int
+整数
 fhandler_disk_file::fchmod (mode_t mode)
 {
-  int ret = -1;
-  int oret = 0;
+  整数 ret = -1;
+  整数 oret = 0;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
 
-  if (pc.is_fs_special ()
+  如果 (pc.is_fs_special ()
       /* For NFS, only handle Cygwin FIFOs specially.  Changing mode of
 	 native FIFOs will work with the default code below. */
       && (!pc.fs_is_nfs () || pc.nfsattr ()->filler1 == NF3FIFO))
-    return chmod_device (pc, mode);
+    返回 chmod_device (pc, mode);
 
-  if (!get_handle ())
+  如果 (!get_handle ())
     {
       query_open (query_write_dac);
-      if (!(oret = open (O_BINARY, 0)))
+      如果 (!(oret = open (O_BINARY, 0)))
 	{
 	  /* Need WRITE_DAC to write ACLs. */
-	  if (pc.has_acls ())
-	    return -1;
+	  如果 (pc.has_acls ())
+	    返回 -1;
 	  /* Otherwise FILE_WRITE_ATTRIBUTES is sufficient. */
 	  query_open (query_write_attributes);
-	  if (!(oret = open (O_BINARY, 0)))
-	    return -1;
+	  如果 (!(oret = open (O_BINARY, 0)))
+	    返回 -1;
 	}
     }
 
-  if (pc.fs_is_nfs ())
+  如果 (pc.fs_is_nfs ())
     {
       /* chmod on NFS shares works by writing an EA of type NfsV3Attributes.
 	 Only type and mode have to be set.  Apparently type isn't checked
 	 for consistency, so it's sufficent to set it to NF3REG all the time. */
-      struct {
+      结构体 {
 	FILE_FULL_EA_INFORMATION ffei;
-	char buf[sizeof (NFS_V3_ATTR) + sizeof (fattr3)];
+	字符 buf[大小 (NFS_V3_ATTR) + 大小 (fattr3)];
       } ffei_buf;
       ffei_buf.ffei.NextEntryOffset = 0;
       ffei_buf.ffei.Flags = 0;
-      ffei_buf.ffei.EaNameLength = sizeof (NFS_V3_ATTR) - 1;
-      ffei_buf.ffei.EaValueLength = sizeof (fattr3);
+      ffei_buf.ffei.EaNameLength = 大小 (NFS_V3_ATTR) - 1;
+      ffei_buf.ffei.EaValueLength = 大小 (fattr3);
       strcpy (ffei_buf.ffei.EaName, NFS_V3_ATTR);
       fattr3 *nfs_attr = (fattr3 *) (ffei_buf.ffei.EaName
 				     + ffei_buf.ffei.EaNameLength + 1);
-      memset (nfs_attr, 0, sizeof (fattr3));
+      memset (nfs_attr, 0, 大小 (fattr3));
       nfs_attr->type = NF3REG;
       nfs_attr->mode = mode;
       status = NtSetEaFile (get_handle (), &io,
-			    &ffei_buf.ffei, sizeof ffei_buf);
-      if (!NT_SUCCESS (status))
+			    &ffei_buf.ffei, 大小 ffei_buf);
+      如果 (!NT_SUCCESS (status))
 	__seterrno_from_nt_status (status);
-      else
+      否则
 	ret = 0;
-      goto out;
+      跳转 out;
     }
 
-  if (pc.has_acls ())
+  如果 (pc.has_acls ())
     {
       security_descriptor sd, sd_ret;
       uid_t uid;
       gid_t gid;
       tmp_pathbuf tp;
       aclent_t *aclp;
-      bool standard_acl = false;
-      int nentries, idx;
+      布尔类型 standard_acl = 假;
+      整数 nentries, idx;
       mode_t attr = pc.isdir () ? S_IFDIR : 0;
 
-      if (!get_file_sd (get_handle (), pc, sd, false))
+      如果 (!get_file_sd (get_handle (), pc, sd, 假))
 	{
 	  aclp = (aclent_t *) tp.c_get ();
-	  if ((nentries = get_posix_access (sd, attr, &uid, &gid,
+	  如果 ((nentries = get_posix_access (sd, attr, &uid, &gid,
 					    aclp, MAX_ACL_ENTRIES,
 					    &standard_acl)) >= 0)
 	    {
@@ -792,30 +792,30 @@ fhandler_disk_file::fchmod (mode_t mode)
 		 as well as entries for the Administrators group and SYSTEM,
 		 then it's kind of a POSIX-only ACL in a twisted, Windowsy
 		 way.  If so, we change GROUP_OBJ and CLASS_OBJ perms. */
-	      if (standard_acl
+	      如果 (standard_acl
 		  && (idx = searchace (aclp, nentries, GROUP_OBJ)) >= 0)
 		aclp[idx].a_perm = (mode >> 3) & S_IRWXO;
-	      if (nentries > MIN_ACL_ENTRIES
+	      如果 (nentries > MIN_ACL_ENTRIES
 		  && (idx = searchace (aclp, nentries, CLASS_OBJ)) >= 0)
 		aclp[idx].a_perm = (mode >> 3) & S_IRWXO;
 
-	      if ((idx = searchace (aclp, nentries, OTHER_OBJ)) >= 0)
+	      如果 ((idx = searchace (aclp, nentries, OTHER_OBJ)) >= 0)
 		aclp[idx].a_perm = mode & S_IRWXO;
-	      if (pc.isdir ())
+	      如果 (pc.isdir ())
 		mode |= S_IFDIR;
-	      if (set_posix_access (mode, uid, gid, aclp, nentries, sd_ret,
+	      如果 (set_posix_access (mode, uid, gid, aclp, nentries, sd_ret,
 				    pc.fs_is_samba ()))
-		ret = set_file_sd (get_handle (), pc, sd_ret, false);
+		ret = set_file_sd (get_handle (), pc, sd_ret, 假);
 	    }
 	}
     }
 
   /* If the mode has any write bits set, the DOS R/O flag is in the way. */
-  if (mode & (S_IWUSR | S_IWGRP | S_IWOTH))
+  如果 (mode & (S_IWUSR | S_IWGRP | S_IWOTH))
     pc &= (DWORD) ~FILE_ATTRIBUTE_READONLY;
-  else if (!pc.has_acls ())	/* Never set DOS R/O if security is used. */
+  否则 如果 (!pc.has_acls ())	/* Never set DOS R/O if security is used. */
     pc |= (DWORD) FILE_ATTRIBUTE_READONLY;
-  if (S_ISSOCK (mode))
+  如果 (S_ISSOCK (mode))
     pc |= (DWORD) FILE_ATTRIBUTE_SYSTEM;
 
   status = NtSetAttributesFile (get_handle (), pc.file_attributes ());
@@ -824,12 +824,12 @@ fhandler_disk_file::fchmod (mode_t mode)
      stored for the given handle.  This method to open a second handle to
      the file and write the same metadata information twice has been found
      experimentally: http://cygwin.com/ml/cygwin/2009-07/msg00533.html */
-  if (pc.fs_is_mvfs () && NT_SUCCESS (status) && !oret)
+  如果 (pc.fs_is_mvfs () && NT_SUCCESS (status) && !oret)
     {
       OBJECT_ATTRIBUTES attr;
       HANDLE fh;
 
-      if (NT_SUCCESS (NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
+      如果 (NT_SUCCESS (NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
 				  pc.init_reopen_attr (attr, get_handle ()),
 				  &io, FILE_SHARE_VALID_FLAGS,
 				  FILE_OPEN_FOR_BACKUP_INTENT)))
@@ -839,68 +839,68 @@ fhandler_disk_file::fchmod (mode_t mode)
 	}
     }
   /* Correct NTFS security attributes have higher priority */
-  if (!pc.has_acls ())
+  如果 (!pc.has_acls ())
     {
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	__seterrno_from_nt_status (status);
-      else
+      否则
 	ret = 0;
     }
 
 out:
-  if (oret)
+  如果 (oret)
     close_fs ();
 
-  return ret;
+  返回 ret;
 }
 
-int
+整数
 fhandler_disk_file::fchown (uid_t uid, gid_t gid)
 {
-  int oret = 0;
-  int ret = -1;
+  整数 oret = 0;
+  整数 ret = -1;
   security_descriptor sd, sd_ret;
   mode_t attr = pc.isdir () ? S_IFDIR : 0;
   uid_t old_uid;
   gid_t old_gid;
   tmp_pathbuf tp;
   aclent_t *aclp;
-  int nentries;
+  整数 nentries;
 
-  if (!pc.has_acls ())
+  如果 (!pc.has_acls ())
     {
       /* fake - if not supported, pretend we're like win95
 	 where it just works */
       /* FIXME: Could be supported on NFS when user->uid mapping is in place. */
-      return 0;
+      返回 0;
     }
 
-  if (!get_handle ())
+  如果 (!get_handle ())
     {
       query_open (query_write_control);
-      if (!(oret = fhandler_disk_file::open (O_BINARY, 0)))
-	return -1;
+      如果 (!(oret = fhandler_disk_file::open (O_BINARY, 0)))
+	返回 -1;
     }
 
-  if (get_file_sd (get_handle (), pc, sd, false))
-    goto out;
+  如果 (get_file_sd (get_handle (), pc, sd, 假))
+    跳转 out;
 
   aclp = (aclent_t *) tp.c_get ();
-  if ((nentries = get_posix_access (sd, attr, &old_uid, &old_gid,
+  如果 ((nentries = get_posix_access (sd, attr, &old_uid, &old_gid,
 				    aclp, MAX_ACL_ENTRIES)) < 0)
-    goto out;
+    跳转 out;
 
   /* According to POSIX, chown can be a no-op if uid is (uid_t)-1 and
      gid is (gid_t)-1.  Otherwise, even if uid and gid are unchanged,
      we must ensure that ctime is updated. */
-  if (uid == ILLEGAL_UID && gid == ILLEGAL_GID)
+  如果 (uid == ILLEGAL_UID && gid == ILLEGAL_GID)
     {
       ret = 0;
-      goto out;
+      跳转 out;
     }
-  if (uid == ILLEGAL_UID)
+  如果 (uid == ILLEGAL_UID)
     uid = old_uid;
-  else if (gid == ILLEGAL_GID)
+  否则 如果 (gid == ILLEGAL_GID)
     gid = old_gid;
 
   /* Windows ACLs can contain permissions for one group, while being owned by
@@ -909,17 +909,17 @@ fhandler_disk_file::fchown (uid_t uid, gid_t gid)
      in a potentially broken symlink.  So what we do here is to set the
      underlying permissions of symlinks to a sensible value which allows the
      world to read the symlink and only the new owner to change it. */
-  if (pc.issymlink ())
-    for (int idx = 0; idx < nentries; ++idx)
+  如果 (pc.issymlink ())
+    循环 (整数 idx = 0; idx < nentries; ++idx)
       {
 	aclp[idx].a_perm |= S_IROTH;
-	if (aclp[idx].a_type & USER_OBJ)
+	如果 (aclp[idx].a_type & USER_OBJ)
 	  aclp[idx].a_perm |= S_IWOTH;
       }
 
-  if (set_posix_access (attr, uid, gid, aclp, nentries, sd_ret,
+  如果 (set_posix_access (attr, uid, gid, aclp, nentries, sd_ret,
 			pc.fs_is_samba ()))
-    ret = set_file_sd (get_handle (), pc, sd_ret, true);
+    ret = set_file_sd (get_handle (), pc, sd_ret, 真);
 
   /* If you're running a Samba server with no winbind, the uid<->SID mapping
      is disfunctional.  Even trying to chown to your own account fails since
@@ -931,11 +931,11 @@ fhandler_disk_file::fchown (uid_t uid, gid_t gid)
      the error codes, we're using the below very simple heuristic.
      If set_file_sd failed, and the original user account was either already
      unknown, or one of the standard UNIX accounts, we're faking success. */
-  if (ret == -1 && pc.fs_is_samba ())
+  如果 (ret == -1 && pc.fs_is_samba ())
     {
       PSID sid;
 
-      if (uid == old_uid
+      如果 (uid == old_uid
 	  || ((sid = sidfromuid (old_uid, NULL)) != NO_SID
 	      && RtlEqualPrefixSid (sid,
 				    well_known_samba_unix_user_fake_sid)))
@@ -946,40 +946,40 @@ fhandler_disk_file::fchown (uid_t uid, gid_t gid)
     }
 
 out:
-  if (oret)
+  如果 (oret)
     close_fs ();
 
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_disk_file::facl (int cmd, int nentries, aclent_t *aclbufp)
+整数
+fhandler_disk_file::facl (整数 cmd, 整数 nentries, aclent_t *aclbufp)
 {
-  int res = -1;
-  int oret = 0;
+  整数 res = -1;
+  整数 oret = 0;
 
-  if (!pc.has_acls ())
+  如果 (!pc.has_acls ())
     {
 cant_access_acl:
-      switch (cmd)
+      开关 (cmd)
 	{
 
-	  case SETACL:
+	  情况 SETACL:
 	    /* Open for writing required to be able to set ctime
 	       (even though setting the ACL is just pretended). */
-	    if (!get_handle ())
+	    如果 (!get_handle ())
 	      oret = open (O_WRONLY | O_BINARY, 0);
 	    res = 0;
-	    break;
-	  case GETACL:
-	    if (!aclbufp)
+	    中断;
+	  情况 GETACL:
+	    如果 (!aclbufp)
 	      set_errno (EFAULT);
-	    else if (nentries < MIN_ACL_ENTRIES)
+	    否则 如果 (nentries < MIN_ACL_ENTRIES)
 	      set_errno (ENOSPC);
-	    else
+	    否则
 	      {
-		struct stat st;
-		if (!fstat (&st))
+		结构体 stat st;
+		如果 (!fstat (&st))
 		  {
 		    aclbufp[0].a_type = USER_OBJ;
 		    aclbufp[0].a_id = st.st_uid;
@@ -993,36 +993,36 @@ cant_access_acl:
 		    res = MIN_ACL_ENTRIES;
 		  }
 	      }
-	    break;
-	  case GETACLCNT:
+	    中断;
+	  情况 GETACLCNT:
 	    res = MIN_ACL_ENTRIES;
-	    break;
-	  default:
+	    中断;
+	  默认:
 	    set_errno (EINVAL);
-	    break;
+	    中断;
 	}
     }
-  else
+  否则
     {
-      if ((cmd == SETACL && !get_handle ())
+      如果 ((cmd == SETACL && !get_handle ())
 	  || (cmd != SETACL && !get_stat_handle ()))
 	{
 	  query_open (cmd == SETACL ? query_write_dac : query_read_control);
-	  if (!(oret = open (O_BINARY, 0)))
+	  如果 (!(oret = open (O_BINARY, 0)))
 	    {
-	      if (cmd == GETACL || cmd == GETACLCNT)
-		goto cant_access_acl;
-	      return -1;
+	      如果 (cmd == GETACL || cmd == GETACLCNT)
+		跳转 cant_access_acl;
+	      返回 -1;
 	    }
 	}
-      switch (cmd)
+      开关 (cmd)
 	{
-	  case SETACL:
-	    if (!aclsort (nentries, 0, aclbufp))
+	  情况 SETACL:
+	    如果 (!aclsort (nentries, 0, aclbufp))
 	      {
-		bool rw = false;
+		布尔类型 rw = 假;
 		res = setacl (get_handle (), pc, nentries, aclbufp, rw);
-		if (rw)
+		如果 (rw)
 		  {
 		    IO_STATUS_BLOCK io;
 		    FILE_BASIC_INFORMATION fbi;
@@ -1033,102 +1033,102 @@ cant_access_acl:
 		    fbi.FileAttributes = (pc.file_attributes ()
 					  & ~FILE_ATTRIBUTE_READONLY)
 					 ?: FILE_ATTRIBUTE_NORMAL;
-		    NtSetInformationFile (get_handle (), &io, &fbi, sizeof fbi,
+		    NtSetInformationFile (get_handle (), &io, &fbi, 大小 fbi,
 					  FileBasicInformation);
 		  }
 	      }
-	    break;
-	  case GETACL:
-	    if (!aclbufp)
+	    中断;
+	  情况 GETACL:
+	    如果 (!aclbufp)
 	      set_errno(EFAULT);
-	    else {
+	    否则 {
 	      res = getacl (get_stat_handle (), pc, nentries, aclbufp);
 	      /* For this ENOSYS case, see security.cc:get_file_attribute(). */
-	      if (res == -1 && get_errno () == ENOSYS)
-		goto cant_access_acl;
+	      如果 (res == -1 && get_errno () == ENOSYS)
+		跳转 cant_access_acl;
             }
-	    break;
-	  case GETACLCNT:
+	    中断;
+	  情况 GETACLCNT:
 	    res = getacl (get_stat_handle (), pc, 0, NULL);
 	    /* Ditto. */
-	    if (res == -1 && get_errno () == ENOSYS)
-	      goto cant_access_acl;
-	    break;
-	  default:
+	    如果 (res == -1 && get_errno () == ENOSYS)
+	      跳转 cant_access_acl;
+	    中断;
+	  默认:
 	    set_errno (EINVAL);
-	    break;
+	    中断;
 	}
     }
 
-  if (oret)
+  如果 (oret)
     close_fs ();
 
-  return res;
+  返回 res;
 }
 
 ssize_t
-fhandler_disk_file::fgetxattr (const char *name, void *value, size_t size)
+fhandler_disk_file::fgetxattr (常量 字符 *name, 空 *value, size_t size)
 {
-  if (pc.is_fs_special ())
+  如果 (pc.is_fs_special ())
     {
       set_errno (ENOTSUP);
-      return -1;
+      返回 -1;
     }
-  return read_ea (get_handle (), pc, name, (char *) value, size);
+  返回 read_ea (get_handle (), pc, name, (字符 *) value, size);
 }
 
-int
-fhandler_disk_file::fsetxattr (const char *name, const void *value, size_t size,
-			       int flags)
+整数
+fhandler_disk_file::fsetxattr (常量 字符 *name, 常量 空 *value, size_t size,
+			       整数 flags)
 {
-  if (pc.is_fs_special ())
+  如果 (pc.is_fs_special ())
     {
       set_errno (ENOTSUP);
-      return -1;
+      返回 -1;
     }
-  return write_ea (get_handle (), pc, name, (const char *) value, size, flags);
+  返回 write_ea (get_handle (), pc, name, (常量 字符 *) value, size, flags);
 }
 
-int
-fhandler_disk_file::fadvise (off_t offset, off_t length, int advice)
+整数
+fhandler_disk_file::fadvise (off_t offset, off_t length, 整数 advice)
 {
-  if (advice < POSIX_FADV_NORMAL || advice > POSIX_FADV_NOREUSE)
-    return EINVAL;
+  如果 (advice < POSIX_FADV_NORMAL || advice > POSIX_FADV_NOREUSE)
+    返回 EINVAL;
 
   /* Windows only supports advice flags for the whole file.  We're using
      a simplified test here so that we don't have to ask for the actual
      file size.  Length == 0 means all bytes starting at offset anyway.
      So we only actually follow the advice, if it's given for offset == 0. */
-  if (offset != 0)
-    return 0;
+  如果 (offset != 0)
+    返回 0;
 
   /* We only support normal and sequential mode for now.  Everything which
      is not POSIX_FADV_SEQUENTIAL is treated like POSIX_FADV_NORMAL. */
-  if (advice != POSIX_FADV_SEQUENTIAL)
+  如果 (advice != POSIX_FADV_SEQUENTIAL)
     advice = POSIX_FADV_NORMAL;
 
   IO_STATUS_BLOCK io;
   FILE_MODE_INFORMATION fmi;
   NTSTATUS status = NtQueryInformationFile (get_handle (), &io,
-					    &fmi, sizeof fmi,
+					    &fmi, 大小 fmi,
 					    FileModeInformation);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       fmi.Mode &= ~FILE_SEQUENTIAL_ONLY;
-      if (advice == POSIX_FADV_SEQUENTIAL)
+      如果 (advice == POSIX_FADV_SEQUENTIAL)
 	fmi.Mode |= FILE_SEQUENTIAL_ONLY;
-      status = NtSetInformationFile (get_handle (), &io, &fmi, sizeof fmi,
+      status = NtSetInformationFile (get_handle (), &io, &fmi, 大小 fmi,
 				     FileModeInformation);
-      if (NT_SUCCESS (status))
-	return 0;
+      如果 (NT_SUCCESS (status))
+	返回 0;
       __seterrno_from_nt_status (status);
     }
 
-  return geterrno_from_nt_status (status);
+  返回 geterrno_from_nt_status (status);
 }
 
-int
-fhandler_disk_file::falloc_allocate (int mode, off_t offset, off_t length)
+整数
+fhandler_disk_file::falloc_allocate (整数 mode, off_t offset, off_t length)
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
@@ -1137,14 +1137,14 @@ fhandler_disk_file::falloc_allocate (int mode, off_t offset, off_t length)
   FILE_ALLOCATION_INFORMATION fai = { 0 };
 
   /* Fetch EOF */
-  status = NtQueryInformationFile (get_handle (), &io, &fsi, sizeof fsi,
+  status = NtQueryInformationFile (get_handle (), &io, &fsi, 大小 fsi,
 				   FileStandardInformation);
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
 
-  switch (mode)
+  开关 (mode)
     {
-    case 0:
+    情况 0:
       /* For posix_fallocate(3), truncating the file is a no-op.  However,
          for sparse files we still have to allocate the blocks within
 	 offset and offset + length which are currently in holes, due to
@@ -1152,89 +1152,89 @@ fhandler_disk_file::falloc_allocate (int mode, off_t offset, off_t length)
 	 "If posix_fallocate() returns successfully, subsequent writes to
 	  the specified file data shall not fail due to the lack of free
 	  space on the file system  storage  media." */
-      if (offset + length <= fsi.EndOfFile.QuadPart)
+      如果 (offset + length <= fsi.EndOfFile.QuadPart)
 	{
-	  if (!has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
-	    return 0;
+	  如果 (!has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
+	    返回 0;
 	  feofi.EndOfFile.QuadPart = fsi.EndOfFile.QuadPart;
 	}
-      else
+      否则
 	feofi.EndOfFile.QuadPart = offset + length;
-      break;
-    case __FALLOC_FL_TRUNCATE:
+      中断;
+    情况 __FALLOC_FL_TRUNCATE:
       /* For ftruncate(2), offset is 0. Just use length as is. */
       feofi.EndOfFile.QuadPart = length;
 
       /* Make file sparse only when called through ftruncate and the mount
 	 mode supports sparse files.  Also, make sure that the new region
 	 actually spans over at least one sparsifiable chunk. */
-      if (pc.support_sparse ()
+      如果 (pc.support_sparse ()
 	  && !has_attribute (FILE_ATTRIBUTE_SPARSE_FILE)
 	  && span_sparse_chunk (feofi.EndOfFile.QuadPart,
 				fsi.EndOfFile.QuadPart))
 	{
 	  status = NtFsControlFile (get_handle (), NULL, NULL, NULL, &io,
 				    FSCTL_SET_SPARSE, NULL, 0, NULL, 0);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    pc.file_attributes (pc.file_attributes ()
 				| FILE_ATTRIBUTE_SPARSE_FILE);
 	  debug_printf ("%y = NtFsControlFile(%S, FSCTL_SET_SPARSE)",
 			status, pc.get_nt_native_path ());
 	}
-      break;
-    case FALLOC_FL_KEEP_SIZE:
+      中断;
+    情况 FALLOC_FL_KEEP_SIZE:
       /* Keep track of the allocation size for overallocation below.
 	 Note that overallocation in Windows is only temporary!
 	 As soon as the last open handle to the file is closed, the
 	 overallocation gets removed by the system.  Also, overallocation
 	 for sparse files fails silently, so just don't bother. */
-      if (offset + length > fsi.EndOfFile.QuadPart
+      如果 (offset + length > fsi.EndOfFile.QuadPart
 	  && !has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
 	fai.AllocationSize.QuadPart = offset + length;
 
       feofi.EndOfFile.QuadPart = fsi.EndOfFile.QuadPart;
-      break;
+      中断;
     }
 
   /* Now set the new EOF */
-  if (feofi.EndOfFile.QuadPart != fsi.EndOfFile.QuadPart)
+  如果 (feofi.EndOfFile.QuadPart != fsi.EndOfFile.QuadPart)
     {
       status = NtSetInformationFile (get_handle (), &io,
-				     &feofi, sizeof feofi,
+				     &feofi, 大小 feofi,
 				     FileEndOfFileInformation);
-      if (!NT_SUCCESS (status))
-	return geterrno_from_nt_status (status);
+      如果 (!NT_SUCCESS (status))
+	返回 geterrno_from_nt_status (status);
     }
 
   /* If called via fallocate(2) or posix_fallocate(3), allocate blocks in
      sparse file holes. */
-  if (mode != __FALLOC_FL_TRUNCATE
+  如果 (mode != __FALLOC_FL_TRUNCATE
       && length
       && has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
     {
-      int res = falloc_zero_range (mode | __FALLOC_FL_ZERO_HOLES,
+      整数 res = falloc_zero_range (mode | __FALLOC_FL_ZERO_HOLES,
 				   offset, length);
-      if (res)
-	return res;
+      如果 (res)
+	返回 res;
     }
 
   /* Last but not least, set the new allocation size, if any */
-  if (fai.AllocationSize.QuadPart)
+  如果 (fai.AllocationSize.QuadPart)
     {
       /* This is not fatal. Just note a failure in the debug output. */
       status = NtSetInformationFile (get_handle (), &io,
-				     &fai, sizeof fai,
+				     &fai, 大小 fai,
 				     FileAllocationInformation);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("%y = NtSetInformationFile(%S, "
 		      "FileAllocationInformation)",
 		      status, pc.get_nt_native_path ());
     }
 
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_disk_file::falloc_punch_hole (off_t offset, off_t length)
 {
   NTSTATUS status;
@@ -1243,26 +1243,26 @@ fhandler_disk_file::falloc_punch_hole (off_t offset, off_t length)
   FILE_ZERO_DATA_INFORMATION fzi;
 
   /* Fetch EOF */
-  status = NtQueryInformationFile (get_handle (), &io, &fsi, sizeof fsi,
+  status = NtQueryInformationFile (get_handle (), &io, &fsi, 大小 fsi,
 				   FileStandardInformation);
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
 
-  if (offset > fsi.EndOfFile.QuadPart) /* no-op */
-    return 0;
+  如果 (offset > fsi.EndOfFile.QuadPart) /* no-op */
+    返回 0;
 
-  if (offset + length > fsi.EndOfFile.QuadPart)
+  如果 (offset + length > fsi.EndOfFile.QuadPart)
     length = fsi.EndOfFile.QuadPart - offset;
 
   /* If the file isn't sparse yet, make it so. */
-  if (!has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
+  如果 (!has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
     {
       status = NtFsControlFile (get_handle (), NULL, NULL, NULL, &io,
 				FSCTL_SET_SPARSE, NULL, 0, NULL, 0);
 	debug_printf ("%y = NtFsControlFile(%S, FSCTL_SET_SPARSE)",
 		      status, pc.get_nt_native_path ());
-      if (!NT_SUCCESS (status))
-	return geterrno_from_nt_status (status);
+      如果 (!NT_SUCCESS (status))
+	返回 geterrno_from_nt_status (status);
       pc.file_attributes (pc.file_attributes () | FILE_ATTRIBUTE_SPARSE_FILE);
     }
 
@@ -1271,15 +1271,15 @@ fhandler_disk_file::falloc_punch_hole (off_t offset, off_t length)
   fzi.FileOffset.QuadPart = offset;
   fzi.BeyondFinalZero.QuadPart = offset + length;
   status = NtFsControlFile (get_handle (), NULL, NULL, NULL, &io,
-			    FSCTL_SET_ZERO_DATA, &fzi, sizeof fzi, NULL, 0);
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+			    FSCTL_SET_ZERO_DATA, &fzi, 大小 fzi, NULL, 0);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
 
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_disk_file::falloc_zero_range (int mode, off_t offset, off_t length)
+整数
+fhandler_disk_file::falloc_zero_range (整数 mode, off_t offset, off_t length)
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
@@ -1291,33 +1291,33 @@ fhandler_disk_file::falloc_zero_range (int mode, off_t offset, off_t length)
   size_t data_chunk_count = 0;
 
   /* Fetch EOF */
-  status = NtQueryInformationFile (get_handle (), &io, &fsi, sizeof fsi,
+  status = NtQueryInformationFile (get_handle (), &io, &fsi, 大小 fsi,
 				   FileStandardInformation);
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
 
   /* offset and length must not exceed EOF with FALLOC_FL_KEEP_SIZE */
-  if (mode & FALLOC_FL_KEEP_SIZE)
+  如果 (mode & FALLOC_FL_KEEP_SIZE)
     {
-      if (offset > fsi.EndOfFile.QuadPart) /* no-op */
-	return 0;
+      如果 (offset > fsi.EndOfFile.QuadPart) /* no-op */
+	返回 0;
 
-      if (offset + length > fsi.EndOfFile.QuadPart)
+      如果 (offset + length > fsi.EndOfFile.QuadPart)
 	length = fsi.EndOfFile.QuadPart - offset;
     }
 
   /* If the file is sparse, fetch the data ranges within the file
        to be able to recognize holes. */
-  if (has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
+  如果 (has_attribute (FILE_ATTRIBUTE_SPARSE_FILE))
     {
       inp.FileOffset.QuadPart = offset;
       inp.Length.QuadPart = length;
       out = (FILE_ALLOCATED_RANGE_BUFFER *) tp.t_get ();
       status = NtFsControlFile (get_handle (), NULL, NULL, NULL,
 				&io, FSCTL_QUERY_ALLOCATED_RANGES,
-				&inp, sizeof inp, out, 2 * NT_MAX_PATH);
-      if (!NT_ERROR (status))
-	data_chunk_count = io.Information / sizeof *out;
+				&inp, 大小 inp, out, 2 * NT_MAX_PATH);
+      如果 (!NT_ERROR (status))
+	data_chunk_count = io.Information / 大小 *out;
     }
 
   /* Re-open the file and use this handle ever after, so as not to
@@ -1325,45 +1325,45 @@ fhandler_disk_file::falloc_zero_range (int mode, off_t offset, off_t length)
   status = NtOpenFile (&zo_handle, SYNCHRONIZE | GENERIC_WRITE,
 		       pc.init_reopen_attr (attr, get_handle ()), &io,
 		       FILE_SHARE_VALID_FLAGS, get_options ());
-  if (!NT_SUCCESS (status))
-    return geterrno_from_nt_status (status);
+  如果 (!NT_SUCCESS (status))
+    返回 geterrno_from_nt_status (status);
 
   /* FILE_SPARSE_GRANULARITY == 2 * NT_MAX_PATH ==> fits exactly */
-  char *nullbuf = tp.t_get ();
+  字符 *nullbuf = tp.t_get ();
   memset (nullbuf, 0, FILE_SPARSE_GRANULARITY);
-  int res = 0;
+  整数 res = 0;
 
   /* Split range into chunks of size FILE_SPARSE_GRANULARITY and handle
      them according to being data or hole */
   LARGE_INTEGER off = { QuadPart:offset };
   size_t start_idx = 0;
-  while (length > 0)
+  当 (length > 0)
     {
       off_t chunk_len;
-      bool in_data = true;
+      布尔类型 in_data = 真;
 
-      if (off.QuadPart % FILE_SPARSE_GRANULARITY)	/* First block */
+      如果 (off.QuadPart % FILE_SPARSE_GRANULARITY)	/* First block */
 	chunk_len = roundup2 (off.QuadPart, FILE_SPARSE_GRANULARITY) - off.QuadPart;
-      else
+      否则
 	chunk_len = FILE_SPARSE_GRANULARITY;
-      if (chunk_len > length)			/* First or last block */
+      如果 (chunk_len > length)			/* First or last block */
 	chunk_len = length;
 
       /* Check if the current chunk is within data or hole */
-      if (has_attribute (FILE_ATTRIBUTE_SPARSE_FILE)
+      如果 (has_attribute (FILE_ATTRIBUTE_SPARSE_FILE)
 	  && off.QuadPart < fsi.EndOfFile.QuadPart)
 	{
-	  in_data = false;
-	  for (size_t idx = start_idx; idx < data_chunk_count; ++idx)
-	    if (off.QuadPart >= out[idx].FileOffset.QuadPart)
+	  in_data = 假;
+	  循环 (size_t idx = start_idx; idx < data_chunk_count; ++idx)
+	    如果 (off.QuadPart >= out[idx].FileOffset.QuadPart)
 	      {
 		/* Skip entries with lower start address next time. */
 		start_idx = idx;
-		if (off.QuadPart < out[idx].FileOffset.QuadPart
+		如果 (off.QuadPart < out[idx].FileOffset.QuadPart
 				   + out[idx].Length.QuadPart)
 		  {
-		    in_data = true;
-		    break;
+		    in_data = 真;
+		    中断;
 		  }
 	      }
 	}
@@ -1371,14 +1371,14 @@ fhandler_disk_file::falloc_zero_range (int mode, off_t offset, off_t length)
       /* Eventually, write zeros into the block.  Completely zero out data
 	 blocks, just write a single zero to former holes in sparse files.
 	 If __FALLOC_FL_ZERO_HOLES has been specified, only write to holes. */
-      if (!(mode & __FALLOC_FL_ZERO_HOLES) || !in_data)
+      如果 (!(mode & __FALLOC_FL_ZERO_HOLES) || !in_data)
 	{
 	  status = NtWriteFile (zo_handle, NULL, NULL, NULL, &io, nullbuf,
 				in_data ? chunk_len : 1, &off, NULL);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      res = geterrno_from_nt_status (status);
-	      break;
+	      中断;
 	    }
 	}
 
@@ -1387,70 +1387,70 @@ fhandler_disk_file::falloc_zero_range (int mode, off_t offset, off_t length)
     }
 
   NtClose (zo_handle);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_disk_file::fallocate (int mode, off_t offset, off_t length)
+整数
+fhandler_disk_file::fallocate (整数 mode, off_t offset, off_t length)
 {
-  if (length < 0 || !get_handle ())
-    return EINVAL;
-  if (pc.isdir ())
-    return EISDIR;
-  if (!(get_access () & GENERIC_WRITE))
-    return EBADF;
+  如果 (length < 0 || !get_handle ())
+    返回 EINVAL;
+  如果 (pc.isdir ())
+    返回 EISDIR;
+  如果 (!(get_access () & GENERIC_WRITE))
+    返回 EBADF;
 
-  switch (mode)
+  开关 (mode)
     {
-    case 0:
-    case __FALLOC_FL_TRUNCATE:
-    case FALLOC_FL_KEEP_SIZE:
-      return falloc_allocate (mode, offset, length);
-    case FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE:
+    情况 0:
+    情况 __FALLOC_FL_TRUNCATE:
+    情况 FALLOC_FL_KEEP_SIZE:
+      返回 falloc_allocate (mode, offset, length);
+    情况 FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE:
       /* Only if the filesystem supports it... */
-      if (!(pc.fs_flags () & FILE_SUPPORTS_SPARSE_FILES))
-	return EOPNOTSUPP;
-      return falloc_punch_hole (offset, length);
-    case FALLOC_FL_ZERO_RANGE:
-    case FALLOC_FL_ZERO_RANGE | FALLOC_FL_KEEP_SIZE:
-      return falloc_zero_range (mode, offset, length);
-    default:
-      break;
+      如果 (!(pc.fs_flags () & FILE_SUPPORTS_SPARSE_FILES))
+	返回 EOPNOTSUPP;
+      返回 falloc_punch_hole (offset, length);
+    情况 FALLOC_FL_ZERO_RANGE:
+    情况 FALLOC_FL_ZERO_RANGE | FALLOC_FL_KEEP_SIZE:
+      返回 falloc_zero_range (mode, offset, length);
+    默认:
+      中断;
     }
-  return EINVAL;
+  返回 EINVAL;
 }
 
-int
-fhandler_disk_file::link (const char *newpath)
+整数
+fhandler_disk_file::link (常量 字符 *newpath)
 {
   size_t nlen = strlen (newpath);
   path_conv newpc (newpath, PC_SYM_NOFOLLOW | PC_POSIX | PC_NULLEMPTY, stat_suffixes);
-  if (newpc.error)
+  如果 (newpc.error)
     {
       set_errno (newpc.error);
-      return -1;
+      返回 -1;
     }
 
-  if (newpc.exists ())
+  如果 (newpc.exists ())
     {
       syscall_printf ("file '%S' exists?", newpc.get_nt_native_path ());
       set_errno (EEXIST);
-      return -1;
+      返回 -1;
     }
 
-  if (isdirsep (newpath[nlen - 1]) || has_dot_last_component (newpath, false))
+  如果 (isdirsep (newpath[nlen - 1]) || has_dot_last_component (newpath, 假))
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
 
-  char new_buf[nlen + 5];
-  if (!newpc.error)
+  字符 new_buf[nlen + 5];
+  如果 (!newpc.error)
     {
       /* If the original file is a lnk special file,
 	 and if the original file has a .lnk suffix, add one to the hardlink
 	 as well. */
-      if (pc.is_lnk_special ()
+      如果 (pc.is_lnk_special ()
 	  && RtlEqualUnicodePathSuffix (pc.get_nt_native_path (),
 					&ro_u_lnk, TRUE))
 	{
@@ -1459,7 +1459,7 @@ fhandler_disk_file::link (const char *newpath)
 	  newpath = new_buf;
 	  newpc.check (newpath, PC_SYM_NOFOLLOW);
 	}
-      else if (!pc.isdir ()
+      否则 如果 (!pc.isdir ()
 	       && pc.is_binary ()
 	       && RtlEqualUnicodePathSuffix (pc.get_nt_native_path (),
 					     &ro_u_exe, TRUE)
@@ -1477,13 +1477,13 @@ fhandler_disk_file::link (const char *newpath)
      sufficient.  And if the file couldn't be opened with READ_CONTROL
      access in path_conv, we won't be able to do it here anyway. */
   HANDLE fh = get_stat_handle ();
-  if (!fh)
+  如果 (!fh)
     {
       set_errno (EACCES);
-      return -1;
+      返回 -1;
     }
   PUNICODE_STRING tgt = newpc.get_nt_native_path ();
-  ULONG size = sizeof (FILE_LINK_INFORMATION) + tgt->Length;
+  ULONG size = 大小 (FILE_LINK_INFORMATION) + tgt->Length;
   PFILE_LINK_INFORMATION pfli = (PFILE_LINK_INFORMATION) alloca (size);
   pfli->ReplaceIfExists = FALSE;
   pfli->RootDirectory = NULL;
@@ -1492,17 +1492,17 @@ fhandler_disk_file::link (const char *newpath)
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   status = NtSetInformationFile (fh, &io, pfli, size, FileLinkInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (status == STATUS_INVALID_DEVICE_REQUEST
+      如果 (status == STATUS_INVALID_DEVICE_REQUEST
 	  || status == STATUS_NOT_SUPPORTED)
 	/* FS doesn't support hard links.  Linux returns EPERM. */
 	set_errno (EPERM);
-      else
+      否则
 	__seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
-  else if ((pc.file_attributes () & O_TMPFILE_FILE_ATTRS)
+  否则 如果 ((pc.file_attributes () & O_TMPFILE_FILE_ATTRS)
 	   == O_TMPFILE_FILE_ATTRS)
     {
       /* An O_TMPFILE file has FILE_ATTRIBUTE_TEMPORARY and
@@ -1524,10 +1524,10 @@ fhandler_disk_file::link (const char *newpath)
       status = NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
 			   newpc.get_object_attr (attr, sec_none_nih), &io,
 			   FILE_SHARE_VALID_FLAGS, FILE_OPEN_FOR_BACKUP_INTENT);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("Opening for removing TEMPORARY attrib failed, "
 		      "status = %y", status);
-      else
+      否则
 	{
 	  FILE_BASIC_INFORMATION fbi;
 
@@ -1535,61 +1535,61 @@ fhandler_disk_file::link (const char *newpath)
 	  = fbi.LastWriteTime.QuadPart = fbi.ChangeTime.QuadPart = 0LL;
 	  fbi.FileAttributes = (pc.file_attributes () & ~O_TMPFILE_FILE_ATTRS)
 			       ?: FILE_ATTRIBUTE_NORMAL;
-	  status = NtSetInformationFile (fh, &io, &fbi, sizeof fbi,
+	  status = NtSetInformationFile (fh, &io, &fbi, 大小 fbi,
 					 FileBasicInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("Removing the TEMPORARY attrib failed, status = %y",
 			  status);
 	  NtClose (fh);
 	}
     }
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_disk_file::utimens (const struct timespec *tvp)
+整数
+fhandler_disk_file::utimens (常量 结构体 timespec *tvp)
 {
-  return utimens_fs (tvp);
+  返回 utimens_fs (tvp);
 }
 
-int
-fhandler_base::utimens_fs (const struct timespec *tvp)
+整数
+fhandler_base::utimens_fs (常量 结构体 timespec *tvp)
 {
-  struct timespec timeofday;
-  struct timespec tmp[2];
-  bool closeit = false;
+  结构体 timespec timeofday;
+  结构体 timespec tmp[2];
+  布尔类型 closeit = 假;
 
-  if (!get_handle ())
+  如果 (!get_handle ())
     {
       query_open (query_write_attributes);
-      if (!open_fs (O_BINARY, 0))
+      如果 (!open_fs (O_BINARY, 0))
 	{
 	  /* It's documented in MSDN that FILE_WRITE_ATTRIBUTES is sufficient
 	     to change the timestamps.  Unfortunately it's not sufficient for a
 	     remote HPFS which requires GENERIC_WRITE, so we just retry to open
 	     for writing, though this fails for R/O files of course. */
 	  query_open (no_query);
-	  if (!open_fs (O_WRONLY | O_BINARY, 0))
+	  如果 (!open_fs (O_WRONLY | O_BINARY, 0))
 	    {
 	      syscall_printf ("Opening file failed");
-	      return -1;
+	      返回 -1;
 	    }
 	}
-      closeit = true;
+      closeit = 真;
     }
 
   clock_gettime (CLOCK_REALTIME, &timeofday);
-  if (!tvp)
+  如果 (!tvp)
     tmp[1] = tmp[0] = timeofday;
-  else
+  否则
     {
-      if ((tvp[0].tv_nsec < UTIME_NOW || tvp[0].tv_nsec >= NSPERSEC)
+      如果 ((tvp[0].tv_nsec < UTIME_NOW || tvp[0].tv_nsec >= NSPERSEC)
 	  || (tvp[1].tv_nsec < UTIME_NOW || tvp[1].tv_nsec >= NSPERSEC))
 	{
-	  if (closeit)
+	  如果 (closeit)
 	    close_fs ();
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
       tmp[0] = (tvp[0].tv_nsec == UTIME_NOW) ? timeofday : tvp[0];
       tmp[1] = (tvp[1].tv_nsec == UTIME_NOW) ? timeofday : tvp[1];
@@ -1605,35 +1605,35 @@ fhandler_base::utimens_fs (const struct timespec *tvp)
   timespec_to_filetime (&tmp[1], &fbi.LastWriteTime);
   fbi.ChangeTime.QuadPart = 0LL;
   fbi.FileAttributes = 0;
-  NTSTATUS status = NtSetInformationFile (get_handle (), &io, &fbi, sizeof fbi,
+  NTSTATUS status = NtSetInformationFile (get_handle (), &io, &fbi, 大小 fbi,
 					  FileBasicInformation);
   /* For this special case for MVFS see the comment in
      fhandler_disk_file::fchmod. */
-  if (pc.fs_is_mvfs () && NT_SUCCESS (status) && !closeit)
+  如果 (pc.fs_is_mvfs () && NT_SUCCESS (status) && !closeit)
     {
       OBJECT_ATTRIBUTES attr;
       HANDLE fh;
 
-      if (NT_SUCCESS (NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
+      如果 (NT_SUCCESS (NtOpenFile (&fh, FILE_WRITE_ATTRIBUTES,
 				  pc.init_reopen_attr (attr, get_handle ()),
 				  &io, FILE_SHARE_VALID_FLAGS,
 				  FILE_OPEN_FOR_BACKUP_INTENT)))
 	{
-	  NtSetInformationFile (fh, &io, &fbi, sizeof fbi,
+	  NtSetInformationFile (fh, &io, &fbi, 大小 fbi,
 				FileBasicInformation);
 	  NtClose (fh);
 	}
     }
-  if (closeit)
+  如果 (closeit)
     close_fs ();
   /* Opening a directory on a 9x share from a NT machine works(!), but
      then NtSetInformationFile fails with STATUS_NOT_SUPPORTED.  Oh well... */
-  if (!NT_SUCCESS (status) && status != STATUS_NOT_SUPPORTED)
+  如果 (!NT_SUCCESS (status) && status != STATUS_NOT_SUPPORTED)
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
 fhandler_disk_file::fhandler_disk_file () :
@@ -1647,90 +1647,90 @@ fhandler_disk_file::fhandler_disk_file (path_conv &pc) :
   set_name (pc);
 }
 
-int
-fhandler_disk_file::open (int flags, mode_t mode)
+整数
+fhandler_disk_file::open (整数 flags, mode_t mode)
 {
-  return open_fs (flags, mode);
+  返回 open_fs (flags, mode);
 }
 
-int
-fhandler_disk_file::close (int flag)
+整数
+fhandler_disk_file::close (整数 flag)
 {
   /* Close extra pread/pwrite handle, if it exists. */
-  if (prw_handle)
+  如果 (prw_handle)
     NtClose (prw_handle);
-  return fhandler_base::close ();
+  返回 fhandler_base::close ();
 }
 
-int
-fhandler_disk_file::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_disk_file::fcntl (整数 cmd, intptr_t arg)
 {
-  int res;
+  整数 res;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case F_LCK_MANDATORY:	/* Mandatory locking only works on files. */
+    情况 F_LCK_MANDATORY:	/* Mandatory locking only works on files. */
       mandatory_locking (!!arg);
-      need_fork_fixup (true);
+      need_fork_fixup (真);
       res = 0;
-      break;
-    default:
+      中断;
+    默认:
       res = fhandler_base::fcntl (cmd, arg);
-      break;
+      中断;
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_disk_file::dup (fhandler_base *child, int flags)
+整数
+fhandler_disk_file::dup (fhandler_base *child, 整数 flags)
 {
   fhandler_disk_file *fhc = (fhandler_disk_file *) child;
 
-  int ret = fhandler_base::dup (child, flags);
-  if (!ret && prw_handle
+  整数 ret = fhandler_base::dup (child, flags);
+  如果 (!ret && prw_handle
       && !DuplicateHandle (GetCurrentProcess (), prw_handle,
 			   GetCurrentProcess (), &fhc->prw_handle,
 			   0, FALSE, DUPLICATE_SAME_ACCESS))
     fhc->prw_handle = NULL;
-  return ret;
+  返回 ret;
 }
 
-void
+空
 fhandler_disk_file::fixup_after_fork (HANDLE parent)
 {
   prw_handle = NULL;
-  mandatory_locking (false);
+  mandatory_locking (假);
   fhandler_base::fixup_after_fork (parent);
 }
 
-int
-fhandler_base::open_fs (int flags, mode_t mode)
+整数
+fhandler_base::open_fs (整数 flags, mode_t mode)
 {
   /* Unfortunately NT allows to open directories for writing, but that's
      disallowed according to SUSv3. */
-  if (pc.isdir () && (flags & O_ACCMODE) != O_RDONLY)
+  如果 (pc.isdir () && (flags & O_ACCMODE) != O_RDONLY)
     {
       set_errno (EISDIR);
-      return 0;
+      返回 0;
     }
 
-  bool new_file = !exists ();
+  布尔类型 new_file = !exists ();
 
-  int res = fhandler_base::open (flags, mode);
-  if (res)
+  整数 res = fhandler_base::open (flags, mode);
+  如果 (res)
     {
       /* The file info in pc is wrong at this point for newly created files.
 	 Refresh it before fetching any file info. */
-      if (new_file)
+      如果 (new_file)
 	pc.get_finfo (get_handle ());
 
-      if (pc.isgood_inode (pc.get_ino ()))
+      如果 (pc.isgood_inode (pc.get_ino ()))
 	ino = pc.get_ino ();
     }
 
   syscall_printf ("%d = fhandler_disk_file::open(%S, %y)", res,
 		  pc.get_nt_native_path (), flags);
-  return res;
+  返回 res;
 }
 
 /* POSIX demands that pread/pwrite don't change the current file position.
@@ -1769,8 +1769,8 @@ fhandler_base::open_fs (int flags, mode_t mode)
    Actually they could be merged with raw_read/raw_write if we add a position
    parameter to the latter. */
 
-int
-fhandler_disk_file::prw_open (bool write, void *aio)
+整数
+fhandler_disk_file::prw_open (布尔类型 write, 空 *aio)
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
@@ -1778,7 +1778,7 @@ fhandler_disk_file::prw_open (bool write, void *aio)
   ULONG options = get_options ();
 
   /* If async i/o is intended, turn off the default synchronous operation */
-  if (aio)
+  如果 (aio)
     options &= ~FILE_SYNCHRONOUS_IO_NONALERT;
 
   /* First try to open with the original access mask */
@@ -1786,7 +1786,7 @@ fhandler_disk_file::prw_open (bool write, void *aio)
   status = NtOpenFile (&prw_handle, access,
 		       pc.init_reopen_attr (attr, get_handle ()), &io,
 		       FILE_SHARE_VALID_FLAGS, options);
-  if (status == STATUS_ACCESS_DENIED)
+  如果 (status == STATUS_ACCESS_DENIED)
     {
       /* If we get an access denied, chmod has been called.  Try again
 	 with just the required rights to perform the called function. */
@@ -1797,37 +1797,37 @@ fhandler_disk_file::prw_open (bool write, void *aio)
   debug_printf ("%y = NtOpenFile (%p, %y, %S, io, %y, %y)",
 		status, prw_handle, access, pc.get_nt_native_path (),
 		FILE_SHARE_VALID_FLAGS, options);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
 
   /* prw_handle is invalid after fork. */
-  need_fork_fixup (true);
+  need_fork_fixup (真);
 
   /* record prw_handle's asyncness for subsequent pread/pwrite operations */
   prw_handle_isasync = !!aio;
-  return 0;
+  返回 0;
 }
 
 ssize_t
-fhandler_disk_file::pread (void *buf, size_t count, off_t offset, void *aio)
+fhandler_disk_file::pread (空 *buf, size_t count, off_t offset, 空 *aio)
 {
-  struct aiocb *aiocb = (struct aiocb *) aio;
+  结构体 aiocb *aiocb = (结构体 aiocb *) aio;
   ssize_t res;
 
-  if ((get_flags () & O_ACCMODE) == O_WRONLY)
+  如果 ((get_flags () & O_ACCMODE) == O_WRONLY)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
   /* In binary mode, we can use an atomic NtReadFile call.
      Windows mandatory locking semantics disallow to use another HANDLE. */
-  if (rbinary () && !mandatory_locking ())
+  如果 (rbinary () && !mandatory_locking ())
     {
-      extern int is_at_eof (HANDLE h);
+      外部 整数 is_at_eof (HANDLE h);
       NTSTATUS status;
       IO_STATUS_BLOCK io;
       LARGE_INTEGER off = { QuadPart:offset };
@@ -1835,75 +1835,75 @@ fhandler_disk_file::pread (void *buf, size_t count, off_t offset, void *aio)
       PIO_STATUS_BLOCK pio = aio ? (PIO_STATUS_BLOCK) &aiocb->aio_wincb : &io;
 
       /* If existing prw_handle asyncness doesn't match this call's, re-open */
-      if (prw_handle && (prw_handle_isasync != !!aio))
+      如果 (prw_handle && (prw_handle_isasync != !!aio))
 	NtClose (prw_handle), prw_handle = NULL;
 
-      if (!prw_handle && prw_open (false, aio))
-	goto non_atomic;
+      如果 (!prw_handle && prw_open (假, aio))
+	跳转 non_atomic;
       status = NtReadFile (prw_handle, evt, NULL, NULL, pio, buf, count,
 			   &off, NULL);
-      if (status == STATUS_END_OF_FILE)
+      如果 (status == STATUS_END_OF_FILE)
 	res = 0;
-      else if (!NT_SUCCESS (status))
+      否则 如果 (!NT_SUCCESS (status))
 	{
-	  if (pc.isdir ())
+	  如果 (pc.isdir ())
 	    {
 	      set_errno (EISDIR);
-	      return -1;
+	      返回 -1;
 	    }
-	  if (status == (NTSTATUS) STATUS_ACCESS_VIOLATION)
+	  如果 (status == (NTSTATUS) STATUS_ACCESS_VIOLATION)
 	    {
-	      if (is_at_eof (prw_handle))
+	      如果 (is_at_eof (prw_handle))
 		{
 		  res = 0;
-		  goto out;
+		  跳转 out;
 		}
-	      switch (mmap_is_attached_or_noreserve (buf, count))
+	      开关 (mmap_is_attached_or_noreserve (buf, count))
 		{
-		case MMAP_NORESERVE_COMMITED:
+		情况 MMAP_NORESERVE_COMMITED:
                   status = NtReadFile (prw_handle, evt, NULL, NULL, pio,
 				       buf, count, &off, NULL);
-		  if (NT_SUCCESS (status))
+		  如果 (NT_SUCCESS (status))
 		    {
 		      res = aio ? (ssize_t) aiocb->aio_wincb.info
                                 : io.Information;
-		      goto out;
+		      跳转 out;
 		    }
-		  break;
-		case MMAP_RAISE_SIGBUS:
+		  中断;
+		情况 MMAP_RAISE_SIGBUS:
 		  raise (SIGBUS);
-		default:
-		  break;
+		默认:
+		  中断;
 		}
 	    }
 	  __seterrno_from_nt_status (status);
-	  return -1;
+	  返回 -1;
 	}
-      else
+      否则
 	{
 	  res = aio ? (ssize_t) aiocb->aio_wincb.info : io.Information;
-	  goto out;
+	  跳转 out;
 	}
     }
-  else
+  否则
     {
 non_atomic:
       /* Text mode stays slow and non-atomic. */
       off_t curpos = lseek (0, SEEK_CUR);
-      if (curpos < 0 || lseek (offset, SEEK_SET) < 0)
+      如果 (curpos < 0 || lseek (offset, SEEK_SET) < 0)
 	res = -1;
-      else
+      否则
 	{
 	  size_t tmp_count = count;
 	  read (buf, tmp_count);
-	  if (lseek (curpos, SEEK_SET) >= 0)
+	  如果 (lseek (curpos, SEEK_SET) >= 0)
 	    res = (ssize_t) tmp_count;
-	  else
+	  否则
 	    res = -1;
 	}
 
       /* If this was a disallowed async request, simulate its conclusion */
-      if (aio)
+      如果 (aio)
 	{
 	  aiocb->aio_rbytes = res;
 	  aiocb->aio_errno = res == -1 ? get_errno () : 0;
@@ -1912,24 +1912,24 @@ non_atomic:
     }
 out:
   debug_printf ("%d = pread(%p, %ld, %D, %p)\n", res, buf, count, offset, aio);
-  return res;
+  返回 res;
 }
 
 ssize_t
-fhandler_disk_file::pwrite (void *buf, size_t count, off_t offset, void *aio)
+fhandler_disk_file::pwrite (空 *buf, size_t count, off_t offset, 空 *aio)
 {
-  struct aiocb *aiocb = (struct aiocb *) aio;
+  结构体 aiocb *aiocb = (结构体 aiocb *) aio;
   ssize_t res;
 
-  if ((get_flags () & O_ACCMODE) == O_RDONLY)
+  如果 ((get_flags () & O_ACCMODE) == O_RDONLY)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
   /* In binary mode, we can use an atomic NtWriteFile call.
      Windows mandatory locking semantics disallow to use another HANDLE. */
-  if (wbinary () && !mandatory_locking ())
+  如果 (wbinary () && !mandatory_locking ())
     {
       NTSTATUS status;
       IO_STATUS_BLOCK io;
@@ -1939,56 +1939,56 @@ fhandler_disk_file::pwrite (void *buf, size_t count, off_t offset, void *aio)
       PIO_STATUS_BLOCK pio = aio ? (PIO_STATUS_BLOCK) &aiocb->aio_wincb : &io;
 
       /* If existing prw_handle asyncness doesn't match this call's, re-open */
-      if (prw_handle && (prw_handle_isasync != !!aio))
+      如果 (prw_handle && (prw_handle_isasync != !!aio))
         NtClose (prw_handle), prw_handle = NULL;
 
       /* If the file system supports sparse files and the application is
          writing beyond EOF spanning more than one sparsifiable chunk,
 	 convert the file to a sparse file. */
-      if (pc.support_sparse ()
+      如果 (pc.support_sparse ()
 	  && !has_attribute (FILE_ATTRIBUTE_SPARSE_FILE)
 	  && NT_SUCCESS (NtQueryInformationFile (get_handle (),
-						 &io, &fsi, sizeof fsi,
+						 &io, &fsi, 大小 fsi,
 						 FileStandardInformation))
 	  && span_sparse_chunk (offset, fsi.EndOfFile.QuadPart))
 	{
 	  NTSTATUS status;
 	  status = NtFsControlFile (get_handle (), NULL, NULL, NULL,
 				    &io, FSCTL_SET_SPARSE, NULL, 0, NULL, 0);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    pc.file_attributes (pc.file_attributes ()
 				| FILE_ATTRIBUTE_SPARSE_FILE);
 	  debug_printf ("%y = NtFsControlFile(%S, FSCTL_SET_SPARSE)",
 			status, pc.get_nt_native_path ());
 	}
-      if (!prw_handle && prw_open (true, aio))
-	goto non_atomic;
+      如果 (!prw_handle && prw_open (真, aio))
+	跳转 non_atomic;
       status = NtWriteFile (prw_handle, evt, NULL, NULL, pio, buf, count,
 			    &off, NULL);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  return -1;
+	  返回 -1;
 	}
       res = aio ? (ssize_t) aiocb->aio_wincb.info : io.Information;
-      goto out;
+      跳转 out;
     }
-  else
+  否则
     {
 non_atomic:
       /* Text mode stays slow and non-atomic. */
       off_t curpos = lseek (0, SEEK_CUR);
-      if (curpos < 0 || lseek (offset, SEEK_SET) < 0)
+      如果 (curpos < 0 || lseek (offset, SEEK_SET) < 0)
 	res = curpos;
-      else
+      否则
 	{
 	  res = (ssize_t) write (buf, count);
-	  if (lseek (curpos, SEEK_SET) < 0)
+	  如果 (lseek (curpos, SEEK_SET) < 0)
 	    res = -1;
 	}
 
       /* If this was a disallowed async request, simulate its conclusion */
-      if (aio)
+      如果 (aio)
 	{
 	  aiocb->aio_rbytes = res;
 	  aiocb->aio_errno = res == -1 ? get_errno () : 0;
@@ -1997,13 +1997,13 @@ non_atomic:
     }
 out:
   debug_printf ("%d = pwrite(%p, %ld, %D, %p)\n", res, buf, count, offset, aio);
-  return res;
+  返回 res;
 }
 
-int
+整数
 fhandler_disk_file::mkdir (mode_t mode)
 {
-  int res = -1;
+  整数 res = -1;
   SECURITY_ATTRIBUTES sa = sec_none_nih;
   NTSTATUS status;
   HANDLE dir;
@@ -2013,25 +2013,25 @@ fhandler_disk_file::mkdir (mode_t mode)
   ULONG plen = 0;
   ULONG access = FILE_LIST_DIRECTORY | SYNCHRONIZE;
 
-  if (pc.fs_is_nfs ())
+  如果 (pc.fs_is_nfs ())
     {
       /* When creating a dir on an NFS share, we have to set the
 	 file mode by writing a NFS fattr3 structure with the
 	 correct mode bits set. */
-      plen = sizeof (FILE_FULL_EA_INFORMATION) + sizeof (NFS_V3_ATTR)
-	     + sizeof (fattr3);
+      plen = 大小 (FILE_FULL_EA_INFORMATION) + 大小 (NFS_V3_ATTR)
+	     + 大小 (fattr3);
       p = (PFILE_FULL_EA_INFORMATION) alloca (plen);
       p->NextEntryOffset = 0;
       p->Flags = 0;
-      p->EaNameLength = sizeof (NFS_V3_ATTR) - 1;
-      p->EaValueLength = sizeof (fattr3);
+      p->EaNameLength = 大小 (NFS_V3_ATTR) - 1;
+      p->EaValueLength = 大小 (fattr3);
       strcpy (p->EaName, NFS_V3_ATTR);
       fattr3 *nfs_attr = (fattr3 *) (p->EaName + p->EaNameLength + 1);
-      memset (nfs_attr, 0, sizeof (fattr3));
+      memset (nfs_attr, 0, 大小 (fattr3));
       nfs_attr->type = NF3DIR;
       nfs_attr->mode = (mode & 07777) & ~cygheap->umask;
     }
-  else if (has_acls () && !isremote ())
+  否则 如果 (has_acls () && !isremote ())
     /* If the filesystem supports ACLs, we will overwrite the DACL after the
        call to NtCreateFile.  This requires a handle with READ_CONTROL and
        WRITE_DAC access, otherwise get_file_sd and set_file_sd both have to
@@ -2042,7 +2042,7 @@ fhandler_disk_file::mkdir (mode_t mode)
        so for now we don't request WRITE_DAC on remote drives. */
     access |= READ_CONTROL | WRITE_DAC;
   /* Setting case sensitivity requires FILE_WRITE_ATTRIBUTES. */
-  if (wincap.has_case_sensitive_dirs ()
+  如果 (wincap.has_case_sensitive_dirs ()
       && !pc.isremote () && pc.fs_is_ntfs ())
     access |= FILE_WRITE_ATTRIBUTES;
   status = NtCreateFile (&dir, access, pc.get_object_attr (attr, sa), &io, NULL,
@@ -2051,12 +2051,12 @@ fhandler_disk_file::mkdir (mode_t mode)
 			 FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT
 			 | FILE_OPEN_FOR_BACKUP_INTENT,
 			 p, plen);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       /* Set the "directory attribute" so that pc.isdir() returns correct
 	 value in subsequent function calls. */
       pc.file_attributes (FILE_ATTRIBUTE_DIRECTORY);
-      if (has_acls ())
+      如果 (has_acls ())
 	set_created_file_access (dir, pc, mode & 07777);
 #if 0
       /* FIXME: This default behaviour badly breaks interoperability.
@@ -2068,25 +2068,25 @@ fhandler_disk_file::mkdir (mode_t mode)
          installation root as case-sensitive.  If STATUS_NOT_SUPPORTED
 	 is returned, WSL isn't installed (unfortunately a requirement
 	 for this functionality. */
-      if (wincap.has_case_sensitive_dirs ()
+      如果 (wincap.has_case_sensitive_dirs ()
 	  && !pc.isremote () && pc.fs_is_ntfs ())
 	{
 	  PUNICODE_STRING new_dir = pc.get_nt_native_path ();
 	  PUNICODE_STRING root_dir = &cygheap->installation_root;
 
-	  if (RtlEqualUnicodePathPrefix (new_dir, root_dir, TRUE)
-	      && new_dir->Buffer[root_dir->Length / sizeof (WCHAR)] == L'\\')
+	  如果 (RtlEqualUnicodePathPrefix (new_dir, root_dir, TRUE)
+	      && new_dir->Buffer[root_dir->Length / 大小 (WCHAR)] == L'\\')
 	    {
 	      FILE_CASE_SENSITIVE_INFORMATION fcsi;
 
 	      fcsi.Flags = FILE_CS_FLAG_CASE_SENSITIVE_DIR;
-	      status = NtSetInformationFile (dir, &io, &fcsi, sizeof fcsi,
+	      status = NtSetInformationFile (dir, &io, &fcsi, 大小 fcsi,
 					     FileCaseSensitiveInformation);
-	      if (!NT_SUCCESS (status))
+	      如果 (!NT_SUCCESS (status))
 		{
 		  debug_printf ("Setting dir case sensitivity, status %y",
 				status);
-		  if (status == STATUS_NOT_SUPPORTED)
+		  如果 (status == STATUS_NOT_SUPPORTED)
 		    {
 		      debug_printf ("Dir case sensitivity requires WSL");
 		      wincap.disable_case_sensitive_dirs ();
@@ -2098,34 +2098,34 @@ fhandler_disk_file::mkdir (mode_t mode)
       NtClose (dir);
       res = 0;
     }
-  else
+  否则
     __seterrno_from_nt_status (status);
 
-  return res;
+  返回 res;
 }
 
-int
+整数
 fhandler_disk_file::rmdir ()
 {
-  if (!pc.isdir ())
+  如果 (!pc.isdir ())
     {
       set_errno (ENOTDIR);
-      return -1;
+      返回 -1;
     }
-  if (!pc.exists ())
+  如果 (!pc.exists ())
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
 
-  NTSTATUS status = unlink_nt (pc, false);
+  NTSTATUS status = unlink_nt (pc, 假);
 
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
 /* This is the minimal number of entries which fit into the readdir cache.
@@ -2139,9 +2139,9 @@ fhandler_disk_file::rmdir ()
 			 * (sizeof (FILE_ID_BOTH_DIR_INFORMATION) \
 			    + (NAME_MAX + 1) * sizeof (WCHAR)))
 
-struct __DIR_cache
+结构体 __DIR_cache
 {
-  char  __cache[DIR_BUF_SIZE];
+  字符  __cache[DIR_BUF_SIZE];
   ULONG __pos;
 };
 
@@ -2151,30 +2151,30 @@ struct __DIR_cache
 #define d_mounts(d)	((__DIR_mounts *) (d)->__d_internal)
 
 DIR *
-fhandler_disk_file::opendir (int fd)
+fhandler_disk_file::opendir (整数 fd)
 {
   DIR *dir;
   DIR *res = NULL;
 
-  if ((dir = (DIR *) malloc (sizeof (DIR))) == NULL)
+  如果 ((dir = (DIR *) malloc (大小 (DIR))) == NULL)
     set_errno (ENOMEM);
-  else if ((dir->__d_dirname = (char *) malloc ( sizeof (struct __DIR_cache)))
+  否则 如果 ((dir->__d_dirname = (字符 *) malloc ( 大小 (结构体 __DIR_cache)))
 	   == NULL)
     {
       set_errno (ENOMEM);
-      goto free_dir;
+      跳转 free_dir;
     }
-  else if ((dir->__d_dirent =
-	    (struct dirent *) malloc (sizeof (struct dirent))) == NULL)
+  否则 如果 ((dir->__d_dirent =
+	    (结构体 dirent *) malloc (大小 (结构体 dirent))) == NULL)
     {
       set_errno (ENOMEM);
-      goto free_dirname;
+      跳转 free_dirname;
     }
-  else
+  否则
     {
       cygheap_fdnew cfd;
-      if (cfd < 0 && fd < 0)
-	goto free_dirent;
+      如果 (cfd < 0 && fd < 0)
+	跳转 free_dirent;
 
       dir->__d_dirent->__d_version = __DIRENT_VERSION;
       dir->__d_cookie = __DIRENT_COOKIE;
@@ -2184,16 +2184,16 @@ fhandler_disk_file::opendir (int fd)
 		     ? dirent_isroot : 0;
       dir->__d_internal = 0;
 
-      if (pc.iscygdrive ())
+      如果 (pc.iscygdrive ())
 	{
-	  if (fd < 0 && !open (O_RDONLY, 0))
-	    goto free_mounts;
+	  如果 (fd < 0 && !open (O_RDONLY, 0))
+	    跳转 free_mounts;
 	}
-      else
+      否则
 	{
-	  dir->__d_internal = (uintptr_t) new __DIR_mounts (get_name ());
+	  dir->__d_internal = (uintptr_t) 新建 __DIR_mounts (get_name ());
 	  d_cachepos (dir) = 0;
-	  if (fd < 0)
+	  如果 (fd < 0)
 	    {
 	      /* opendir() case.  Initialize with given directory name and
 		 NULL directory handle. */
@@ -2213,7 +2213,7 @@ fhandler_disk_file::opendir (int fd)
 		 try again. */
 	      ACCESS_MASK fstat_mask = READ_CONTROL | FILE_READ_ATTRIBUTES;
 
-	      do
+	      做
 		{
 		  status = NtOpenFile (&get_handle (),
 				       SYNCHRONIZE | FILE_LIST_DIRECTORY
@@ -2223,18 +2223,18 @@ fhandler_disk_file::opendir (int fd)
 				       FILE_SYNCHRONOUS_IO_NONALERT
 				       | FILE_OPEN_FOR_BACKUP_INTENT
 				       | FILE_DIRECTORY_FILE);
-		  if (!NT_SUCCESS (status))
+		  如果 (!NT_SUCCESS (status))
 		    {
-		      if (status == STATUS_ACCESS_DENIED && fstat_mask)
+		      如果 (status == STATUS_ACCESS_DENIED && fstat_mask)
 			fstat_mask = 0;
-		      else
+		      否则
 			{
 			  __seterrno_from_nt_status (status);
-			  goto free_mounts;
+			  跳转 free_mounts;
 			}
 		    }
 		}
-	      while (!NT_SUCCESS (status));
+	      当 (!NT_SUCCESS (status));
 	    }
 
 	  /* FileIdBothDirectoryInformation was unsupported on XP when
@@ -2250,74 +2250,74 @@ fhandler_disk_file::opendir (int fd)
 	     here for now, but it might be worth to test if there's a speed
 	     gain in using FileIdBothDirectoryInformation, because it doesn't
 	     require to open the file to read the inode number. */
-	  if (pc.hasgood_inode ())
+	  如果 (pc.hasgood_inode ())
 	    {
 	      dir->__flags |= dirent_set_d_ino;
-	      if (pc.fs_is_nfs ())
+	      如果 (pc.fs_is_nfs ())
 		dir->__flags |= dirent_nfs_d_ino;
-	      else if (!pc.has_buggy_fileid_dirinfo ())
+	      否则 如果 (!pc.has_buggy_fileid_dirinfo ())
 		dir->__flags |= dirent_get_d_ino;
 	    }
 	}
-      if (fd >= 0)
+      如果 (fd >= 0)
 	dir->__d_fd = fd;
-      else
+      否则
 	{
 	  /* Filling cfd with `this' (aka storing this in the file
 	     descriptor table should only happen after it's clear that
 	     opendir doesn't fail, otherwise we end up cfree'ing the
 	     fhandler twice, once in opendir() in dir.cc, the second
 	     time on exit.  Nasty, nasty... */
-	  cfd = this;
+	  cfd = 这个;
 	  dir->__d_fd = cfd;
 	}
-      set_close_on_exec (true);
-      dir->__fh = this;
+      set_close_on_exec (真);
+      dir->__fh = 这个;
       res = dir;
     }
 
   syscall_printf ("%p = opendir (%s)", res, get_name ());
-  return res;
+  返回 res;
 
 free_mounts:
-  delete d_mounts (dir);
+  删除 d_mounts (dir);
 free_dirent:
   free (dir->__d_dirent);
 free_dirname:
   free (dir->__d_dirname);
 free_dir:
   free (dir);
-  return res;
+  返回 res;
 }
 
 ino_t
-readdir_get_ino (const char *path, bool dot_dot)
+readdir_get_ino (常量 字符 *path, 布尔类型 dot_dot)
 {
-  char *fname;
-  struct stat st;
+  字符 *fname;
+  结构体 stat st;
   HANDLE hdl;
   OBJECT_ATTRIBUTES attr;
   IO_STATUS_BLOCK io;
   ino_t ino = 0;
 
-  if (dot_dot)
+  如果 (dot_dot)
     {
-      fname = (char *) alloca (strlen (path) + 4);
-      char *c = stpcpy (fname, path);
-      if (c[-1] != '/')
+      fname = (字符 *) alloca (strlen (path) + 4);
+      字符 *c = stpcpy (fname, path);
+      如果 (c[-1] != '/')
 	*c++ = '/';
       strcpy (c, "..");
       path = fname;
     }
   path_conv pc (path, PC_SYM_NOFOLLOW | PC_POSIX | PC_KEEP_HANDLE);
-  if (pc.isspecial ())
+  如果 (pc.isspecial ())
     {
-      if (!stat_worker (pc, &st))
+      如果 (!stat_worker (pc, &st))
 	ino = st.st_ino;
     }
-  else if (!pc.hasgood_inode ())
+  否则 如果 (!pc.hasgood_inode ())
     ino = hash_path_name (0, pc.get_nt_native_path ());
-  else if ((hdl = pc.handle ()) != NULL
+  否则 如果 ((hdl = pc.handle ()) != NULL
 	   || NT_SUCCESS (NtOpenFile (&hdl, READ_CONTROL,
 				      pc.get_object_attr (attr, sec_none_nih),
 				      &io, FILE_SHARE_VALID_FLAGS,
@@ -2328,28 +2328,28 @@ readdir_get_ino (const char *path, bool dot_dot)
 	  )
     {
       ino = pc.get_ino_by_handle (hdl);
-      if (!ino)
+      如果 (!ino)
 	ino = hash_path_name (0, pc.get_nt_native_path ());
     }
-  return ino;
+  返回 ino;
 }
 
-int
+整数
 fhandler_disk_file::readdir_helper (DIR *dir, dirent *de, DWORD w32_err,
 				    DWORD attr, PUNICODE_STRING fname)
 {
-  if (w32_err)
+  如果 (w32_err)
     {
-      switch (d_mounts (dir)->check_missing_mount (fname))
+      开关 (d_mounts (dir)->check_missing_mount (fname))
 	{
-	case __DIR_mount_none:
+	情况 __DIR_mount_none:
 	  fname->Length = 0;
-	  return geterrno_from_win_error (w32_err);
-	case __DIR_mount_virt_target:
+	  返回 geterrno_from_win_error (w32_err);
+	情况 __DIR_mount_virt_target:
 	  de->d_type = DT_DIR;
-	  break;
-	default:
-	  break;
+	  中断;
+	默认:
+	  中断;
 	}
       attr = 0;
       dir->__flags &= ~dirent_set_d_ino;
@@ -2358,12 +2358,12 @@ fhandler_disk_file::readdir_helper (DIR *dir, dirent *de, DWORD w32_err,
   /* Set d_type if type can be determined from file attributes.  For .lnk
      symlinks, d_type will be reset below.  Reparse points can be NTFS
      symlinks, even if they have the FILE_ATTRIBUTE_DIRECTORY flag set. */
-  if (attr && !(attr & ~FILE_ATTRIBUTE_VALID_FLAGS))
+  如果 (attr && !(attr & ~FILE_ATTRIBUTE_VALID_FLAGS))
     {
-      if (attr & FILE_ATTRIBUTE_DIRECTORY)
+      如果 (attr & FILE_ATTRIBUTE_DIRECTORY)
 	de->d_type = DT_DIR;
       /* FILE_ATTRIBUTE_SYSTEM might denote system-bit type symlinks. */
-      else if (!(attr & FILE_ATTRIBUTE_SYSTEM))
+      否则 如果 (!(attr & FILE_ATTRIBUTE_SYSTEM))
 	de->d_type = DT_REG;
     }
 
@@ -2373,77 +2373,77 @@ fhandler_disk_file::readdir_helper (DIR *dir, dirent *de, DWORD w32_err,
      the reparse point (not of the target) matches behavior of posix systems.
      Unless the file is OFFLINE. *.
      */
-  if ((attr & FILE_ATTRIBUTE_REPARSE_POINT) && !isoffline (attr))
+  如果 ((attr & FILE_ATTRIBUTE_REPARSE_POINT) && !isoffline (attr))
     {
       OBJECT_ATTRIBUTES oattr;
 
       InitializeObjectAttributes (&oattr, fname, pc.objcaseinsensitive (),
 				  get_handle (), NULL);
-      if (readdir_check_reparse_point (&oattr, isremote ()))
+      如果 (读目录检查重解析点 (&oattr, isremote ()))
         de->d_type = DT_LNK;
     }
 
   /* Check for Windows shortcut. If it's a Cygwin or U/WIN symlink, drop the
      .lnk suffix and set d_type accordingly. */
-  if ((attr & (FILE_ATTRIBUTE_DIRECTORY
+  如果 ((attr & (FILE_ATTRIBUTE_DIRECTORY
 	       | FILE_ATTRIBUTE_REPARSE_POINT
 	       | FILE_ATTRIBUTE_READONLY)) == FILE_ATTRIBUTE_READONLY
-      && fname->Length > 4 * sizeof (WCHAR))
+      && fname->Length > 4 * 大小 (WCHAR))
     {
       UNICODE_STRING uname;
 
       RtlInitCountedUnicodeString (&uname,
 				   fname->Buffer
-				   + fname->Length / sizeof (WCHAR) - 4,
-				   4 * sizeof (WCHAR));
-      if (RtlEqualUnicodeString (&uname, &ro_u_lnk, TRUE))
+				   + fname->Length / 大小 (WCHAR) - 4,
+				   4 * 大小 (WCHAR));
+      如果 (RtlEqualUnicodeString (&uname, &ro_u_lnk, TRUE))
 	{
 	  tmp_pathbuf tp;
-	  char *file = tp.c_get ();
-	  char *p = stpcpy (file, pc.get_posix ());
-	  if (p[-1] != '/')
+	  字符 *file = tp.c_get ();
+	  字符 *p = stpcpy (file, pc.get_posix ());
+	  如果 (p[-1] != '/')
 	    *p++ = '/';
 	  sys_wcstombs (p, NT_MAX_PATH - (p - file),
-			fname->Buffer, fname->Length / sizeof (WCHAR));
+			fname->Buffer, fname->Length / 大小 (WCHAR));
 	  path_conv fpath (file, PC_SYM_NOFOLLOW);
-	  if (fpath.issymlink ())
+	  如果 (fpath.issymlink ())
 	    {
-	      fname->Length -= 4 * sizeof (WCHAR);
+	      fname->Length -= 4 * 大小 (WCHAR);
 	      de->d_type = DT_LNK;
 	    }
-	  else if (fpath.isfifo ())
+	  否则 如果 (fpath.isfifo ())
 	    {
-	      fname->Length -= 4 * sizeof (WCHAR);
+	      fname->Length -= 4 * 大小 (WCHAR);
 	      de->d_type = DT_FIFO;
 	    }
-	  else if (fpath.is_fs_special ())
+	  否则 如果 (fpath.is_fs_special ())
 	    {
-	      fname->Length -= 4 * sizeof (WCHAR);
+	      fname->Length -= 4 * 大小 (WCHAR);
 	      de->d_type = S_ISCHR (fpath.dev.mode ()) ? DT_CHR : DT_BLK;
 	    }
 	}
     }
 
   sys_wcstombs (de->d_name, NAME_MAX + 1, fname->Buffer,
-		fname->Length / sizeof (WCHAR));
+		fname->Length / 大小 (WCHAR));
 
   /* Don't try to optimize relative to dir->__d_position.  On several
      filesystems it's no safe bet that "." and ".." entries always
      come first. */
-  if (de->d_name[0] == '.')
+  如果 (de->d_name[0] == '.')
     {
-      if (de->d_name[1] == '\0')
+      如果 (de->d_name[1] == '\0')
 	dir->__flags |= dirent_saw_dot;
-      else if (de->d_name[1] == '.' && de->d_name[2] == '\0')
+      否则 如果 (de->d_name[1] == '.' && de->d_name[2] == '\0')
 	dir->__flags |= dirent_saw_dot_dot;
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_disk_file::readdir (DIR *dir, dirent *de)
 {
-  int res = 0;
+  整数 res = 0;
   NTSTATUS status = STATUS_SUCCESS;
   PFILE_ID_BOTH_DIR_INFORMATION buf = NULL;
   PWCHAR FileName;
@@ -2455,9 +2455,9 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
   /* d_cachepos always refers to the next cache entry to use.  If it's 0
      we must reload the cache. */
   FileAttributes = 0;
-  if (d_cachepos (dir) == 0)
+  如果 (d_cachepos (dir) == 0)
     {
-      if ((dir->__flags & dirent_get_d_ino))
+      如果 ((dir->__flags & dirent_get_d_ino))
 	{
 	  status = NtQueryDirectoryFile (get_handle (), NULL, NULL, NULL, &io,
 					 d_cache (dir), DIR_BUF_SIZE,
@@ -2466,7 +2466,7 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 	  /* FileIdBothDirectoryInformation isn't supported on some
 	     remote drives, but we don't know every system out there.
 	     Check various status codes indicating this. */
-	  if (!NT_SUCCESS (status)
+	  如果 (!NT_SUCCESS (status)
 	      && (status == STATUS_INVALID_LEVEL
 		  || status == STATUS_NOT_SUPPORTED
 		  || status == STATUS_INVALID_PARAMETER
@@ -2476,7 +2476,7 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 	}
       /* NFS must use FileNamesInformation!  Any other information class
 	 skips all symlinks. */
-      if (!(dir->__flags & dirent_get_d_ino))
+      如果 (!(dir->__flags & dirent_get_d_ino))
 	status = NtQueryDirectoryFile (get_handle (), NULL, NULL, NULL, &io,
 				       d_cache (dir), DIR_BUF_SIZE,
 				       (dir->__flags & dirent_nfs_d_ino)
@@ -2485,32 +2485,32 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 				       FALSE, NULL, dir->__d_position == 0);
     }
 
-  if (status == STATUS_NO_MORE_FILES)
+  如果 (status == STATUS_NO_MORE_FILES)
     /*nothing*/;
-  else if (!NT_SUCCESS (status))
+  否则 如果 (!NT_SUCCESS (status))
     debug_printf ("NtQueryDirectoryFile failed, status %y, win32 error %u",
 		  status, RtlNtStatusToDosError (status));
-  else
+  否则
     {
       buf = (PFILE_ID_BOTH_DIR_INFORMATION) (d_cache (dir) + d_cachepos (dir));
-      if (buf->NextEntryOffset == 0)
+      如果 (buf->NextEntryOffset == 0)
 	d_cachepos (dir) = 0;
-      else
+      否则
 	d_cachepos (dir) += buf->NextEntryOffset;
-      if ((dir->__flags & dirent_get_d_ino))
+      如果 ((dir->__flags & dirent_get_d_ino))
 	{
 	  FileName = buf->FileName;
 	  FileNameLength = buf->FileNameLength;
 	  FileAttributes = buf->FileAttributes;
-	  if ((dir->__flags & dirent_set_d_ino))
+	  如果 ((dir->__flags & dirent_set_d_ino))
 	    de->d_ino = buf->FileId.QuadPart;
 	}
-      else if ((dir->__flags & dirent_nfs_d_ino))
+      否则 如果 ((dir->__flags & dirent_nfs_d_ino))
 	{
 	  FileName = ((PFILE_NAMES_INFORMATION) buf)->FileName;
 	  FileNameLength = ((PFILE_NAMES_INFORMATION) buf)->FileNameLength;
 	}
-      else
+      否则
 	{
 	  FileName = ((PFILE_BOTH_DIR_INFORMATION) buf)->FileName;
 	  FileNameLength =
@@ -2520,22 +2520,22 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 	}
       RtlInitCountedUnicodeString (&fname, FileName, FileNameLength);
       d_mounts (dir)->check_mount (&fname);
-      if (de->d_ino == 0 && (dir->__flags & dirent_set_d_ino))
+      如果 (de->d_ino == 0 && (dir->__flags & dirent_set_d_ino))
 	{
 	  /* Don't try to optimize relative to dir->__d_position.  On several
 	     filesystems it's no safe bet that "." and ".." entries always
 	     come first. */
-	  if (FileNameLength == sizeof (WCHAR) && FileName[0] == '.')
+	  如果 (FileNameLength == 大小 (WCHAR) && FileName[0] == '.')
 	    de->d_ino = pc.get_ino_by_handle (get_handle ());
-	  else if (FileNameLength == 2 * sizeof (WCHAR)
+	  否则 如果 (FileNameLength == 2 * 大小 (WCHAR)
 		   && FileName[0] == L'.' && FileName[1] == L'.')
 	    {
-	      if (!(dir->__flags & dirent_isroot))
-		de->d_ino = readdir_get_ino (get_name (), true);
-	      else
+	      如果 (!(dir->__flags & dirent_isroot))
+		de->d_ino = readdir_get_ino (get_name (), 真);
+	      否则
 		de->d_ino = pc.get_ino_by_handle (get_handle ());
 	    }
-	  else
+	  否则
 	    {
 	      OBJECT_ATTRIBUTES attr;
 	      HANDLE hdl;
@@ -2563,36 +2563,36 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 					 &attr, &io, NULL, 0,
 					 FILE_SHARE_VALID_FLAGS, FILE_OPEN,
 					 FILE_OPEN_FOR_BACKUP_INTENT,
-					 &nfs_aol_ffei, sizeof nfs_aol_ffei)
+					 &nfs_aol_ffei, 大小 nfs_aol_ffei)
 			 : NtOpenFile (&hdl, READ_CONTROL, &attr, &io,
 				       FILE_SHARE_VALID_FLAGS,
 				       FILE_OPEN_NO_RECALL
 				       | FILE_OPEN_FOR_BACKUP_INTENT
 				       | FILE_OPEN_REPARSE_POINT);
-	      if (NT_SUCCESS (f_status))
+	      如果 (NT_SUCCESS (f_status))
 		{
 		  /* We call NtQueryInformationFile here, rather than
 		     pc.get_ino_by_handle(), otherwise we can't short-circuit
 		     dirent_set_d_ino correctly. */
 		  FILE_INTERNAL_INFORMATION fii;
-		  f_status = NtQueryInformationFile (hdl, &io, &fii, sizeof fii,
+		  f_status = NtQueryInformationFile (hdl, &io, &fii, 大小 fii,
 						     FileInternalInformation);
 		  /* On NFS fetch the (faked, but useful) DOS attribute.
 		     We need it to recognize shortcut FIFOs. */
-		  if ((dir->__flags & dirent_nfs_d_ino))
+		  如果 ((dir->__flags & dirent_nfs_d_ino))
 		    {
 		      FILE_BASIC_INFORMATION fbi;
 
-		      if (NT_SUCCESS (NtQueryInformationFile (hdl, &io, &fbi,
-				      sizeof fbi, FileBasicInformation)))
+		      如果 (NT_SUCCESS (NtQueryInformationFile (hdl, &io, &fbi,
+				      大小 fbi, FileBasicInformation)))
 			FileAttributes = fbi.FileAttributes;
 		    }
 		  NtClose (hdl);
-		  if (NT_SUCCESS (f_status))
+		  如果 (NT_SUCCESS (f_status))
 		    {
-		      if (pc.isgood_inode (fii.IndexNumber.QuadPart))
+		      如果 (pc.isgood_inode (fii.IndexNumber.QuadPart))
 			de->d_ino = fii.IndexNumber.QuadPart;
-		      else
+		      否则
 			/* Untrusted file system.  Don't try to fetch inode
 			   number again. */
 			dir->__flags &= ~dirent_set_d_ino;
@@ -2602,10 +2602,10 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
 	}
     }
 
-  if (!(res = readdir_helper (dir, de, RtlNtStatusToDosError (status),
+  如果 (!(res = readdir_helper (dir, de, RtlNtStatusToDosError (status),
 			      FileAttributes, &fname)))
     dir->__d_position++;
-  else if (!(dir->__flags & dirent_saw_dot))
+  否则 如果 (!(dir->__flags & dirent_saw_dot))
     {
       strcpy (de->d_name , ".");
       de->d_ino = pc.get_ino_by_handle (get_handle ());
@@ -2614,12 +2614,12 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
       dir->__flags |= dirent_saw_dot;
       res = 0;
     }
-  else if (!(dir->__flags & dirent_saw_dot_dot))
+  否则 如果 (!(dir->__flags & dirent_saw_dot_dot))
     {
       strcpy (de->d_name , "..");
-      if (!(dir->__flags & dirent_isroot))
-	de->d_ino = readdir_get_ino (get_name (), true);
-      else
+      如果 (!(dir->__flags & dirent_isroot))
+	de->d_ino = readdir_get_ino (get_name (), 真);
+      否则
 	de->d_ino = pc.get_ino_by_handle (get_handle ());
       de->d_type = DT_DIR;
       dir->__d_position++;
@@ -2630,25 +2630,25 @@ fhandler_disk_file::readdir (DIR *dir, dirent *de)
   syscall_printf ("%d = readdir(%p, %p) (L\"%lS\" > \"%ls\") (attr %y > type %d)",
 		  res, dir, &de, res ? NULL : &fname, res ? "***" : de->d_name,
 		  FileAttributes, de->d_type);
-  return res;
+  返回 res;
 }
 
-long
+长整型
 fhandler_disk_file::telldir (DIR *dir)
 {
-  return dir->__d_position;
+  返回 dir->__d_position;
 }
 
-void
-fhandler_disk_file::seekdir (DIR *dir, long loc)
+空
+fhandler_disk_file::seekdir (DIR *dir, 长整型 loc)
 {
   rewinddir (dir);
-  while (loc > dir->__d_position)
-    if (!::readdir (dir))
-      break;
+  当 (loc > dir->__d_position)
+    如果 (!::readdir (dir))
+      中断;
 }
 
-void
+空
 fhandler_disk_file::rewinddir (DIR *dir)
 {
   d_cachepos (dir) = 0;
@@ -2656,14 +2656,14 @@ fhandler_disk_file::rewinddir (DIR *dir)
   d_mounts (dir)->rewind ();
 }
 
-int
+整数
 fhandler_disk_file::closedir (DIR *dir)
 {
-  int res = 0;
+  整数 res = 0;
 
-  delete d_mounts (dir);
+  删除 d_mounts (dir);
   syscall_printf ("%d = closedir(%p, %s)", res, dir, get_name ());
-  return res;
+  返回 res;
 }
 
 uint64_t
@@ -2675,27 +2675,27 @@ fhandler_disk_file::fs_ioc_getflags ()
   FILE_CASE_SENSITIVE_INFORMATION fcsi;
   uint64_t flags = 0;
 
-  status = NtQueryInformationFile (get_handle (), &io, &fbi, sizeof fbi,
+  status = NtQueryInformationFile (get_handle (), &io, &fbi, 大小 fbi,
 				   FileBasicInformation);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       flags = (uint64_t) fbi.FileAttributes & FS_FL_USER_VISIBLE;
       pc.file_attributes (fbi.FileAttributes);
     }
-  else
+  否则
     flags = (uint64_t) pc.file_attributes () & FS_FL_USER_VISIBLE;
-  if (pc.isdir () && wincap.has_case_sensitive_dirs ()
+  如果 (pc.isdir () && wincap.has_case_sensitive_dirs ()
       && !pc.isremote () && pc.fs_is_ntfs ())
     {
       fcsi.Flags = 0;
       status = NtQueryInformationFile (get_handle (), &io,
-				       &fcsi, sizeof fcsi,
+				       &fcsi, 大小 fcsi,
 				       FileCaseSensitiveInformation);
-      if (NT_SUCCESS (status)
+      如果 (NT_SUCCESS (status)
 	  && (fcsi.Flags & FILE_CS_FLAG_CASE_SENSITIVE_DIR))
 	flags |= FS_CASESENS_FL;
     }
-  return flags;
+  返回 flags;
 }
 
 /* Settable DOS attributes */
@@ -2708,10 +2708,10 @@ fhandler_disk_file::fs_ioc_getflags ()
 				 | FS_PINNED_FL \
 				 | FS_UNPINNED_FL)
 
-int
+整数
 fhandler_disk_file::fs_ioc_setflags (uint64_t flags)
 {
-  int ret = -1;
+  整数 ret = -1;
   uint64_t old_flags;
   HANDLE fh;
   NTSTATUS status;
@@ -2722,23 +2722,23 @@ fhandler_disk_file::fs_ioc_setflags (uint64_t flags)
   USHORT comp;
   FILE_CASE_SENSITIVE_INFORMATION fcsi;
 
-  if ((get_access () & (GENERIC_WRITE | FILE_WRITE_ATTRIBUTES)) != 0)
+  如果 ((get_access () & (GENERIC_WRITE | FILE_WRITE_ATTRIBUTES)) != 0)
     fh = get_handle ();
-  else
+  否则
     {
       status = NtOpenFile (&fh, FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES,
 			   pc.init_reopen_attr (attr, get_handle ()), &io,
 			   FILE_SHARE_VALID_FLAGS,
 			   FILE_OPEN_FOR_BACKUP_INTENT);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  fh = get_handle ();
 	  __seterrno_from_nt_status (status);
-	  goto out;
+	  跳转 out;
 	}
     }
   old_flags = fs_ioc_getflags ();
-  if ((old_flags & FS_FL_SETATTRIBS) != (flags & FS_FL_SETATTRIBS))
+  如果 ((old_flags & FS_FL_SETATTRIBS) != (flags & FS_FL_SETATTRIBS))
     {
       fbi.CreationTime.QuadPart
       = fbi.LastAccessTime.QuadPart
@@ -2747,54 +2747,54 @@ fhandler_disk_file::fs_ioc_setflags (uint64_t flags)
       fbi.FileAttributes = (ULONG) old_flags;
       fbi.FileAttributes &= ~FS_FL_SETATTRIBS;
       fbi.FileAttributes |= (flags & FS_FL_SETATTRIBS);
-      if (fbi.FileAttributes == 0)
+      如果 (fbi.FileAttributes == 0)
 	fbi.FileAttributes = FILE_ATTRIBUTE_NORMAL;
-      status = NtSetInformationFile (fh, &io, &fbi, sizeof fbi,
+      status = NtSetInformationFile (fh, &io, &fbi, 大小 fbi,
 				     FileBasicInformation);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  goto out;
+	  跳转 out;
 	}
     }
-  if (!pc.isdir() && (flags & FS_SPARSE_FL) != (old_flags & FS_SPARSE_FL))
+  如果 (!pc.isdir() && (flags & FS_SPARSE_FL) != (old_flags & FS_SPARSE_FL))
     {
       fssb.SetSparse = (flags & FS_SPARSE_FL) ? TRUE : FALSE;
       status = NtFsControlFile (fh, NULL, NULL, NULL, &io,
-				FSCTL_SET_SPARSE, &fssb, sizeof fssb, NULL, 0);
-      if (!NT_SUCCESS (status))
+				FSCTL_SET_SPARSE, &fssb, 大小 fssb, NULL, 0);
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  goto out;
+	  跳转 out;
 	}
     }
-  if (pc.isdir () && (flags & FS_CASESENS_FL) != (old_flags & FS_CASESENS_FL))
+  如果 (pc.isdir () && (flags & FS_CASESENS_FL) != (old_flags & FS_CASESENS_FL))
     {
-      if (wincap.has_case_sensitive_dirs ()
+      如果 (wincap.has_case_sensitive_dirs ()
 	  && !pc.isremote () && pc.fs_is_ntfs ())
 	{
 	  fcsi.Flags = (flags & FS_CASESENS_FL)
 		       ? FILE_CS_FLAG_CASE_SENSITIVE_DIR : 0;
-	  status = NtSetInformationFile (fh, &io, &fcsi, sizeof fcsi,
+	  status = NtSetInformationFile (fh, &io, &fcsi, 大小 fcsi,
 					 FileCaseSensitiveInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      __seterrno_from_nt_status (status);
-	      goto out;
+	      跳转 out;
 	    }
 	}
-      else
+      否则
 	{
 	  set_errno (ENOTSUP);
-	  goto out;
+	  跳转 out;
 	}
     }
-  if ((flags & FS_COMPR_FL) != (old_flags & FS_COMPR_FL))
+  如果 ((flags & FS_COMPR_FL) != (old_flags & FS_COMPR_FL))
     {
-      if (fh != get_handle ())
+      如果 (fh != get_handle ())
 	NtClose (fh);
       fh = NULL;
-      if ((get_access () & (GENERIC_WRITE | GENERIC_READ))
+      如果 ((get_access () & (GENERIC_WRITE | GENERIC_READ))
 	  != (GENERIC_WRITE | GENERIC_READ))
 	{
 	  status = NtOpenFile (&fh, GENERIC_READ | GENERIC_WRITE | SYNCHRONIZE,
@@ -2802,32 +2802,32 @@ fhandler_disk_file::fs_ioc_setflags (uint64_t flags)
 			       FILE_SHARE_VALID_FLAGS,
 			       FILE_SYNCHRONOUS_IO_NONALERT
 			       | FILE_OPEN_FOR_BACKUP_INTENT);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    {
 	      fh = get_handle ();
 	      __seterrno_from_nt_status (status);
-	      goto out;
+	      跳转 out;
 	    }
 	}
       comp = (flags & FS_COMPR_FL)
 	     ? COMPRESSION_FORMAT_DEFAULT : COMPRESSION_FORMAT_NONE;
       status = NtFsControlFile (fh, NULL, NULL, NULL, &io,
-				FSCTL_SET_COMPRESSION, &comp, sizeof comp,
+				FSCTL_SET_COMPRESSION, &comp, 大小 comp,
 				NULL, 0);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  goto out;
+	  跳转 out;
 	}
     }
-  if (!pc.isdir() && (flags & FS_ENCRYPT_FL) != (old_flags & FS_ENCRYPT_FL))
+  如果 (!pc.isdir() && (flags & FS_ENCRYPT_FL) != (old_flags & FS_ENCRYPT_FL))
     {
       tmp_pathbuf tp;
       PWCHAR path = tp.w_get ();
       BOOL cret;
 
       /* EncryptFileW/DecryptFileW needs exclusive access. */
-      if (fh != get_handle ())
+      如果 (fh != get_handle ())
 	NtClose (fh);
       NtClose (get_handle ());
       set_handle (NULL);
@@ -2840,38 +2840,38 @@ fhandler_disk_file::fs_ioc_setflags (uint64_t flags)
 			   FILE_SHARE_VALID_FLAGS,
 			   FILE_SYNCHRONOUS_IO_NONALERT
 			   | FILE_OPEN_FOR_BACKUP_INTENT);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  return -1;
+	  返回 -1;
 	}
       set_handle (fh);
-      if (!cret)
+      如果 (!cret)
 	{
 	  __seterrno ();
-	  goto out;
+	  跳转 out;
 	}
     }
   ret = 0;
 out:
-  status = NtQueryInformationFile (fh, &io, &fbi, sizeof fbi,
+  status = NtQueryInformationFile (fh, &io, &fbi, 大小 fbi,
 				   FileBasicInformation);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     pc.file_attributes (fbi.FileAttributes);
-  if (fh != get_handle ())
+  如果 (fh != get_handle ())
     NtClose (fh);
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_disk_file::ioctl (unsigned int cmd, void *p)
+整数
+fhandler_disk_file::ioctl (无符号 整数 cmd, 空 *p)
 {
-  int ret = -1;
+  整数 ret = -1;
   uint64_t flags = 0;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case FS_IOC_GETFLAGS:
+    情况 FS_IOC_GETFLAGS:
       __try
 	{
 	  uint64_t *fp = (uint64_t *) p;
@@ -2880,28 +2880,28 @@ fhandler_disk_file::ioctl (unsigned int cmd, void *p)
 	}
       __except (EFAULT) {}
       __endtry
-      break;
-    case FS_IOC_SETFLAGS:
+      中断;
+    情况 FS_IOC_SETFLAGS:
       __try
 	{
 	  flags = *(__uint64_t *) p;
 	}
       __except (EFAULT)
 	{
-	  break;
+	  中断;
 	}
       __endtry
-      if (flags & ~FS_FL_USER_MODIFIABLE)
+      如果 (flags & ~FS_FL_USER_MODIFIABLE)
 	{
 	  set_errno (EINVAL);
-	  break;
+	  中断;
 	}
       ret = fs_ioc_setflags (flags);
-      break;
-    default:
+      中断;
+    默认:
       ret = fhandler_base::ioctl (cmd, p);
-      break;
+      中断;
     }
   syscall_printf ("%d = ioctl_file(%x, %p)", ret, cmd, p);
-  return ret;
+  返回 ret;
 }

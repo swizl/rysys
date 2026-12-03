@@ -49,130 +49,130 @@ details. */
 		  con.b.srWindow.Top + con.scroll_region.Bottom)
 #define con_is_legacy (shared_console_info[unit] && con.is_legacy)
 
-static HANDLE NO_COPY shared_info_mutex;
-static int NO_COPY shared_info_state[MAX_CONS_DEV];
+静态 HANDLE NO_COPY shared_info_mutex;
+静态 整数 NO_COPY shared_info_state[MAX_CONS_DEV];
 
 #define CONS_THREAD_SYNC "cygcons.thread_sync"
-static bool NO_COPY master_thread_started = false;
+静态 布尔类型 NO_COPY master_thread_started = 假;
 
-const unsigned fhandler_console::MAX_WRITE_CHARS = 16384;
+常量 无符号 fhandler_console::MAX_WRITE_CHARS = 16384;
 
 fhandler_console::console_state NO_COPY
   *fhandler_console::shared_console_info[MAX_CONS_DEV + 1];
 
-static bool NO_COPY inside_pcon_checked = false;
-static bool NO_COPY inside_pcon = false;
-static int NO_COPY parent_pty;
-static HANDLE NO_COPY parent_pty_input_mutex = NULL;
+静态 布尔类型 NO_COPY inside_pcon_checked = 假;
+静态 布尔类型 NO_COPY inside_pcon = 假;
+静态 整数 NO_COPY parent_pty;
+静态 HANDLE NO_COPY parent_pty_input_mutex = NULL;
 
-bool NO_COPY fhandler_console::invisible_console;
+布尔类型 NO_COPY fhandler_console::invisible_console;
 
 /* con_ra is shared in the same process.
    Only one console can exist in a process, therefore, static is suitable. */
-static struct fhandler_base::rabuf_t con_ra;
-static bool input_ready;
+静态 结构体 fhandler_base::rabuf_t con_ra;
+静态 布尔类型 input_ready;
 
 /* Write pending buffer for ESC sequence handling
    in xterm compatible mode */
-static wchar_t last_char;
+静态 宽字符 last_char;
 
 DWORD
-fhandler_console::attach_console (DWORD owner, bool *err)
+fhandler_console::attach_console (DWORD owner, 布尔类型 *err)
 {
   DWORD resume_pid = (DWORD) -1;
-  if (!process_alive (owner))
-    return resume_pid;
+  如果 (!process_alive (owner))
+    返回 resume_pid;
   DWORD attached =
-    get_console_process_id (owner, true, false, false);
-  if (!attached)
+    get_console_process_id (owner, 真, 假, 假);
+  如果 (!attached)
     {
       resume_pid =
-	get_console_process_id (GetCurrentProcessId (), false, false, false);
+	get_console_process_id (GetCurrentProcessId (), 假, 假, 假);
       FreeConsole ();
       BOOL r = AttachConsole (owner);
-      if (!r)
+      如果 (!r)
 	{
-	  if (resume_pid)
+	  如果 (resume_pid)
 	    AttachConsole (resume_pid);
-	  if (err)
-	    *err = true;
-	  return (DWORD) -1;
+	  如果 (err)
+	    *err = 真;
+	  返回 (DWORD) -1;
 	}
     }
-  return resume_pid;
+  返回 resume_pid;
 }
 
-void
+空
 fhandler_console::detach_console (DWORD resume_pid, DWORD owner)
 {
-  if (resume_pid == (DWORD) -1)
-    return;
-  if (resume_pid)
+  如果 (resume_pid == (DWORD) -1)
+    返回;
+  如果 (resume_pid)
     {
       FreeConsole ();
       AttachConsole (resume_pid);
     }
-  else if (GetCurrentProcessId () != owner)
+  否则 如果 (GetCurrentProcessId () != owner)
     FreeConsole ();
 }
 
 DWORD
 fhandler_console::get_owner ()
 {
-  return con.owner;
+  返回 con.owner;
 }
 
 /* simple helper class to accumulate output in a buffer
    and send that to the console on request: */
-static class write_pending_buffer
+静态 类 write_pending_buffer
 {
-private:
-  static const size_t WPBUF_LEN = 256u;
-  char buf[WPBUF_LEN];
+私有:
+  静态 常量 size_t WPBUF_LEN = 256u;
+  字符 buf[WPBUF_LEN];
   size_t ixput;
-public:
-  void init ()
+公开:
+  空 init ()
   {
     empty ();
   }
-  inline void put (HANDLE output_handle, DWORD owner, char x)
+  内联 空 put (HANDLE output_handle, DWORD owner, 字符 x)
   {
-    if (ixput == WPBUF_LEN)
+    如果 (ixput == WPBUF_LEN)
       send (output_handle, owner);
     buf[ixput++] = x;
   }
-  inline void empty () { ixput = 0u; }
-  inline void send (HANDLE output_handle, DWORD owner)
+  内联 空 empty () { ixput = 0u; }
+  内联 空 send (HANDLE output_handle, DWORD owner)
   {
-    if (!output_handle)
+    如果 (!output_handle)
       {
 	empty ();
-	return;
+	返回;
       }
     mbtowc_p f_mbtowc =
       (__MBTOWC == __ascii_mbtowc) ? __utf8_mbtowc : __MBTOWC;
-    wchar_t bufw[WPBUF_LEN];
+    宽字符 bufw[WPBUF_LEN];
     DWORD len = 0;
     mbstate_t ps;
-    memset (&ps, 0, sizeof (ps));
-    char *p = buf;
-    while (ixput)
+    memset (&ps, 0, 大小 (ps));
+    字符 *p = buf;
+    当 (ixput)
       {
-	int bytes = f_mbtowc (_REENT, bufw + len, p, ixput, &ps);
-	if (bytes < 0)
+	整数 bytes = f_mbtowc (_REENT, bufw + len, p, ixput, &ps);
+	如果 (bytes < 0)
 	  {
-	    if ((size_t) ps.__count < ixput)
+	    如果 ((size_t) ps.__count < ixput)
 	      { /* Discard one byte and retry. */
 		p++;
 		ixput--;
-		memset (&ps, 0, sizeof (ps));
-		continue;
+		memset (&ps, 0, 大小 (ps));
+		继续;
 	      }
 	    /* Halfway through the multibyte char. */
 	    memmove (buf, p, ixput);
-	    break;
+	    中断;
 	  }
-	else
+	否则
 	  {
 	    len++;
 	    p += bytes;
@@ -187,25 +187,25 @@ public:
   }
 } wpbuf;
 
-void
-fhandler_console::wpbuf_put (char c)
+空
+fhandler_console::wpbuf_put (字符 c)
 {
   wpbuf.put (get_output_handle (), con.owner, c);
 }
 
-void
+空
 fhandler_console::wpbuf_send ()
 {
   wpbuf.send (get_output_handle (), con.owner);
 }
 
-static void
-beep ()
+静态 空
+鸣响 ()
 {
-  const WCHAR ding[] = L"\\media\\ding.wav";
+  常量 WCHAR ding[] = L"\\media\\ding.wav";
   reg_key r (HKEY_CURRENT_USER, KEY_ALL_ACCESS, L"AppEvents", L"Schemes",
 	     L"Apps", L".Default", L".Default", L".Current", NULL);
-  if (r.created ())
+  如果 (r.created ())
     {
       tmp_pathbuf tp;
 
@@ -217,47 +217,47 @@ beep ()
 }
 
 fhandler_console::console_state *
-fhandler_console::open_shared_console (HWND hw, HANDLE& h, bool& created)
+fhandler_console::open_shared_console (HWND hw, HANDLE& h, 布尔类型& created)
 {
-  wchar_t namebuf[(sizeof "XXXXXXXXXXXXXXXXXX-consNNNNNNNNNN")];
+  宽字符 namebuf[(大小 "XXXXXXXXXXXXXXXXXX-consNNNNNNNNNN")];
   __small_swprintf (namebuf, L"%S-cons%p", &cygheap->installation_key, hw);
 
   shared_locations m = created ? SH_SHARED_CONSOLE : SH_JUSTOPEN;
   console_state *res = (console_state *)
-    open_shared (namebuf, 0, h, sizeof (console_state), m, created);
-  if (m == SH_SHARED_CONSOLE)
+    open_shared (namebuf, 0, h, 大小 (console_state), m, created);
+  如果 (m == SH_SHARED_CONSOLE)
     cygheap->shared_regions.console_shared_addr = res;
-  return res;
+  返回 res;
 }
 
-fhandler_console::console_unit::console_unit (int n0, HANDLE *input_mutex) :
+fhandler_console::console_unit::console_unit (整数 n0, HANDLE *input_mutex) :
   n (-1)
 {
-  char buf[MAX_PATH];
-  for (int i = max(0, n0); i < MAX_CONS_DEV; i++)
+  字符 buf[MAX_PATH];
+  循环 (整数 i = max(0, n0); i < MAX_CONS_DEV; i++)
     {
       shared_name (buf, "cygcons.input.mutex", i);
       SetLastError (ERROR_SUCCESS);
       HANDLE input_mutex0 = CreateMutex (&sec_none, FALSE, buf);
       DWORD err = GetLastError ();
-      if (err == ERROR_ALREADY_EXISTS || err == ERROR_ACCESS_DENIED)
+      如果 (err == ERROR_ALREADY_EXISTS || err == ERROR_ACCESS_DENIED)
 	{
-	  if (n0 >= 0)
+	  如果 (n0 >= 0)
 	    n = i;
 	}
-      else if (n0 == CONS_SCAN_UNUSED)
+      否则 如果 (n0 == CONS_SCAN_UNUSED)
 	{
 	  n = i;
-	  if (input_mutex)
+	  如果 (input_mutex)
 	    *input_mutex = input_mutex0;
-	  break;
+	  中断;
 	}
-      if (input_mutex0)
+      如果 (input_mutex0)
 	CloseHandle (input_mutex0);
-      if (n0 >= 0)
-	break;
+      如果 (n0 >= 0)
+	中断;
     }
-  if (n0 == CONS_SCAN_UNUSED && n < 0)
+  如果 (n0 == CONS_SCAN_UNUSED && n < 0)
     {
       __small_sprintf (buf, "console device allocation failure - "
 		       "too many consoles in use, max consoles is %d",
@@ -266,19 +266,19 @@ fhandler_console::console_unit::console_unit (int n0, HANDLE *input_mutex) :
     }
 }
 
-fhandler_console::console_unit::operator console_state * () const
+fhandler_console::console_unit::运算符 console_state * () 常量
 {
-  if (n < 0 || n >= MAX_CONS_DEV)
-    return NULL;
+  如果 (n < 0 || n >= MAX_CONS_DEV)
+    返回 NULL;
   HANDLE h = NULL;
   fhandler_console::console_state *cs;
   HWND hw = cygwin_shared->cons_hwnd[n];
-  if ((cs = fhandler_console::open_shared_console (hw, h)))
+  如果 ((cs = fhandler_console::open_shared_console (hw, h)))
     CloseHandle (h);
-  return cs;
+  返回 cs;
 }
 
-static DWORD
+静态 DWORD
 cons_master_thread (VOID *arg)
 {
   fhandler_console *fh = (fhandler_console *) arg;
@@ -286,100 +286,100 @@ cons_master_thread (VOID *arg)
   fhandler_console::handle_set_t handle_set;
   fh->get_duplicated_handle_set (&handle_set);
   HANDLE thread_sync_event;
-  if (DuplicateHandle (GetCurrentProcess (), fh->thread_sync_event,
+  如果 (DuplicateHandle (GetCurrentProcess (), fh->thread_sync_event,
 		       GetCurrentProcess (), &thread_sync_event,
 		       0, FALSE, DUPLICATE_SAME_ACCESS))
     {
       SetEvent (thread_sync_event);
-      master_thread_started = true;
+      master_thread_started = 真;
       /* Do not touch class members after here because the class instance
 	 may have been destroyed. */
       fhandler_console::cons_master_thread (&handle_set, ttyp);
       fhandler_console::close_handle_set (&handle_set);
       SetEvent (thread_sync_event);
       CloseHandle (thread_sync_event);
-      master_thread_started = false;
+      master_thread_started = 假;
     }
-  else
+  否则
     debug_printf ("cons_master_thread not started because thread_sync_event "
 		  "could not be duplicated %08x", GetLastError ());
-  return 0;
+  返回 0;
 }
 
 /* Compare two INPUT_RECORD sequences */
-static inline bool
-inrec_eq (const INPUT_RECORD *a, const INPUT_RECORD *b, DWORD n)
+静态 内联 布尔类型
+输入记录相等 (常量 INPUT_RECORD *a, 常量 INPUT_RECORD *b, DWORD n)
 {
-  for (DWORD i = 0; i < n; i++)
+  循环 (DWORD i = 0; i < n; i++)
     {
-      if (a[i].EventType != b[i].EventType)
-	return false;
-      else if (a[i].EventType == KEY_EVENT)
+      如果 (a[i].EventType != b[i].EventType)
+	返回 假;
+      否则 如果 (a[i].EventType == KEY_EVENT)
 	{ /* wVirtualKeyCode, wVirtualScanCode and dwControlKeyState
 	     of the readback key event may be different from that of
 	     written event. Therefore they are ignored. */
-	  const KEY_EVENT_RECORD *ak = &a[i].Event.KeyEvent;
-	  const KEY_EVENT_RECORD *bk = &b[i].Event.KeyEvent;
+	  常量 KEY_EVENT_RECORD *ak = &a[i].Event.KeyEvent;
+	  常量 KEY_EVENT_RECORD *bk = &b[i].Event.KeyEvent;
 	  WCHAR c1 = ak->uChar.UnicodeChar;
 	  WCHAR c2 = bk->uChar.UnicodeChar;
-	  if (inside_pcon)
+	  如果 (inside_pcon)
 	    {
 	      /* Workaround for pseudo console in Windows 11 */
-	      if (c1 == 8) /* Ctrl-H */
+	      如果 (c1 == 8) /* Ctrl-H */
 		c1 = 127; /* Backspace */
-	      if (c2 == 8) /* Ctrl-H */
+	      如果 (c2 == 8) /* Ctrl-H */
 		c2 = 127; /* Backspace */
 	    }
 	  /* On Windows 11, conhost normalizes wRepeatCount from 0 to 1
 	     on readback. Treat them as equivalent for comparison. */
 	  WORD r1 = ak->wRepeatCount;
 	  WORD r2 = bk->wRepeatCount;
-	  if (r1 == 0)
+	  如果 (r1 == 0)
 	    r1 = 1;
-	  if (r2 == 0)
+	  如果 (r2 == 0)
 	    r2 = 1;
-	  if (ak->bKeyDown != bk->bKeyDown
+	  如果 (ak->bKeyDown != bk->bKeyDown
 	      || c1 != c2
 	      || r1 != r2)
-	    return false;
+	    返回 假;
 	}
-      else if (a[i].EventType == MOUSE_EVENT)
+      否则 如果 (a[i].EventType == MOUSE_EVENT)
 	{
-	  const MOUSE_EVENT_RECORD *am = &a[i].Event.MouseEvent;
-	  const MOUSE_EVENT_RECORD *bm = &b[i].Event.MouseEvent;
-	  if (am->dwMousePosition.X != bm->dwMousePosition.X
+	  常量 MOUSE_EVENT_RECORD *am = &a[i].Event.MouseEvent;
+	  常量 MOUSE_EVENT_RECORD *bm = &b[i].Event.MouseEvent;
+	  如果 (am->dwMousePosition.X != bm->dwMousePosition.X
 	      || am->dwMousePosition.Y != bm->dwMousePosition.Y
 	      || am->dwButtonState != bm->dwButtonState
 	      || am->dwControlKeyState != bm->dwControlKeyState
 	      || am->dwEventFlags != bm->dwEventFlags)
-	    return false;
+	    返回 假;
 	}
-      else if (a[i].EventType == WINDOW_BUFFER_SIZE_EVENT)
+      否则 如果 (a[i].EventType == WINDOW_BUFFER_SIZE_EVENT)
 	{
-	  const WINDOW_BUFFER_SIZE_RECORD
+	  常量 WINDOW_BUFFER_SIZE_RECORD
 	    *aw = &a[i].Event.WindowBufferSizeEvent;
-	  const WINDOW_BUFFER_SIZE_RECORD
+	  常量 WINDOW_BUFFER_SIZE_RECORD
 	    *bw = &b[i].Event.WindowBufferSizeEvent;
-	  if (aw->dwSize.X != bw->dwSize.X
+	  如果 (aw->dwSize.X != bw->dwSize.X
 	      || aw->dwSize.Y != bw->dwSize.Y)
-	    return false;
+	    返回 假;
 	}
-      else if (a[i].EventType == MENU_EVENT)
+      否则 如果 (a[i].EventType == MENU_EVENT)
 	{
-	  const MENU_EVENT_RECORD *am = &a[i].Event.MenuEvent;
-	  const MENU_EVENT_RECORD *bm = &b[i].Event.MenuEvent;
-	  if (am->dwCommandId != bm->dwCommandId)
-	    return false;
+	  常量 MENU_EVENT_RECORD *am = &a[i].Event.MenuEvent;
+	  常量 MENU_EVENT_RECORD *bm = &b[i].Event.MenuEvent;
+	  如果 (am->dwCommandId != bm->dwCommandId)
+	    返回 假;
 	}
-      else if (a[i].EventType == FOCUS_EVENT)
+      否则 如果 (a[i].EventType == FOCUS_EVENT)
 	{
-	  const FOCUS_EVENT_RECORD *af = &a[i].Event.FocusEvent;
-	  const FOCUS_EVENT_RECORD *bf = &b[i].Event.FocusEvent;
-	  if (af->bSetFocus != bf->bSetFocus)
-	    return false;
+	  常量 FOCUS_EVENT_RECORD *af = &a[i].Event.FocusEvent;
+	  常量 FOCUS_EVENT_RECORD *bf = &b[i].Event.FocusEvent;
+	  如果 (af->bSetFocus != bf->bSetFocus)
+	    返回 假;
 	}
     }
-  return true;
+  返回 真;
 }
 
 /* This thread processes signals derived from input messages.
@@ -387,101 +387,101 @@ inrec_eq (const INPUT_RECORD *a, const INPUT_RECORD *b, DWORD n)
    the process calls read() or select(). This thread reads input
    records, processes signals and removes corresponding record.
    The other input records are kept back for read() or select(). */
-void
+空
 fhandler_console::cons_master_thread (handle_set_t *p, tty *ttyp)
 {
-  const _minor_t unit = p->unit;
-  const int additional_space = 128; /* Possible max number of incoming events
+  常量 _minor_t unit = p->unit;
+  常量 整数 additional_space = 128; /* Possible max number of incoming events
 				       during the process. Additional space
 				       should be left for writeback fix. */
   DWORD inrec_size = INREC_SIZE + additional_space;
   INPUT_RECORD *input_rec =
-    (INPUT_RECORD *) malloc (inrec_size * sizeof (INPUT_RECORD));
+    (INPUT_RECORD *) malloc (inrec_size * 大小 (INPUT_RECORD));
   INPUT_RECORD *input_tmp =
-    (INPUT_RECORD *) malloc (inrec_size * sizeof (INPUT_RECORD));
+    (INPUT_RECORD *) malloc (inrec_size * 大小 (INPUT_RECORD));
 
-  if (!input_rec || !input_tmp)
+  如果 (!input_rec || !input_tmp)
     { /* Cannot continue */
       free (input_rec);
       free (input_tmp);
-      return;
+      返回;
     }
 
-  struct m
+  结构体 m
   {
-    inline static size_t bytes (size_t n)
+    内联 静态 size_t bytes (size_t n)
       {
-	return sizeof (INPUT_RECORD) * n;
+	返回 大小 (INPUT_RECORD) * n;
       }
   };
   termios &ti = ttyp->ti;
-  while (con.owner == GetCurrentProcessId ())
+  当 (con.owner == GetCurrentProcessId ())
     {
       DWORD total_read, n, i;
 
-      if (con.disable_master_thread)
+      如果 (con.disable_master_thread)
 	{
-	  con.master_thread_suspended = true;
+	  con.master_thread_suspended = 真;
 	  cygwait (40);
-	  continue;
+	  继续;
 	}
-      if (con.need_win32_input_mode_fix)
+      如果 (con.need_win32_input_mode_fix)
 	{
-	  con.master_thread_suspended = false;
+	  con.master_thread_suspended = 假;
 	  cygwait (40);
-	  continue;
+	  继续;
 	}
 
       acquire_attach_mutex (mutex_timeout);
       GetNumberOfConsoleInputEvents (p->input_handle, &total_read);
       release_attach_mutex ();
-      if (total_read > INREC_SIZE)
+      如果 (total_read > INREC_SIZE)
 	{
 	  cygwait (40);
 	  acquire_attach_mutex (mutex_timeout);
 	  GetNumberOfConsoleInputEvents (p->input_handle, &n);
 	  release_attach_mutex ();
-	  if (n < total_read)
+	  如果 (n < total_read)
 	    {
 	      /* read() seems to be called. Process special keys
 		 in process_input_message (). */
-	      con.master_thread_suspended = true;
-	      continue;
+	      con.master_thread_suspended = 真;
+	      继续;
 	    }
 	  total_read = n;
 	}
-      con.master_thread_suspended = false;
-      if (total_read + additional_space > inrec_size)
+      con.master_thread_suspended = 假;
+      如果 (total_read + additional_space > inrec_size)
 	{
 	  DWORD new_inrec_size = total_read + additional_space;
 	  INPUT_RECORD *new_input_rec = (INPUT_RECORD *)
 	    realloc (input_rec, m::bytes (new_inrec_size));
-	  if (new_input_rec)
+	  如果 (new_input_rec)
 	    input_rec = new_input_rec;
 	  INPUT_RECORD *new_input_tmp = (INPUT_RECORD *)
 	    realloc (input_tmp, m::bytes (new_inrec_size));
-	  if (new_input_tmp)
+	  如果 (new_input_tmp)
 	    input_tmp = new_input_tmp;
-	  if (new_input_rec && new_input_tmp)
+	  如果 (new_input_rec && new_input_tmp)
 	    inrec_size = new_inrec_size;
 	}
 
       WaitForSingleObject (p->input_mutex, mutex_timeout);
       /* Ensure accessing input record is not disabled. */
-      if (con.disable_master_thread)
+      如果 (con.disable_master_thread)
 	{
 	  ReleaseMutex (p->input_mutex);
-	  continue;
+	  继续;
 	}
       total_read = 0;
-      if (inside_pcon && parent_pty_input_mutex)
+      如果 (inside_pcon && parent_pty_input_mutex)
 	WaitForSingleObject (parent_pty_input_mutex, mutex_timeout);
-      switch (cygwait (p->input_handle, (DWORD) 0))
+      开关 (cygwait (p->input_handle, (DWORD) 0))
 	{
-	case WAIT_OBJECT_0:
+	情况 WAIT_OBJECT_0:
 	  acquire_attach_mutex (mutex_timeout);
 	  total_read = 0;
-	  while (cygwait (p->input_handle, (DWORD) 0) == WAIT_OBJECT_0
+	  当 (cygwait (p->input_handle, (DWORD) 0) == WAIT_OBJECT_0
 		 && total_read < inrec_size)
 	    {
 	      DWORD len;
@@ -491,85 +491,85 @@ fhandler_console::cons_master_thread (handle_set_t *p, tty *ttyp)
 	      total_read += len;
 	    }
 	  release_attach_mutex ();
-	  break;
-	case WAIT_TIMEOUT:
+	  中断;
+	情况 WAIT_TIMEOUT:
 	  con.num_processed = 0;
-	case WAIT_SIGNALED:
-	case WAIT_CANCELED:
-	  break;
-	default: /* Error */
+	情况 WAIT_SIGNALED:
+	情况 WAIT_CANCELED:
+	  中断;
+	默认: /* Error */
 	  free (input_rec);
 	  free (input_tmp);
-	  if (inside_pcon && parent_pty_input_mutex)
+	  如果 (inside_pcon && parent_pty_input_mutex)
 	    ReleaseMutex (parent_pty_input_mutex);
 	  ReleaseMutex (p->input_mutex);
-	  return;
+	  返回;
 	}
       /* If ENABLE_VIRTUAL_TERMINAL_INPUT is not set, changing
 	 window height does not generate WINDOW_BUFFER_SIZE_EVENT.
 	 Therefore, check windows size every time here. */
-      if (!wincap.has_con_24bit_colors () || con_is_legacy)
+      如果 (!wincap.has_con_24bit_colors () || con_is_legacy)
 	{
 	  SHORT y = con.dwWinSize.Y;
 	  SHORT x = con.dwWinSize.X;
 	  con.fillin (p->output_handle);
-	  if (y != con.dwWinSize.Y || x != con.dwWinSize.X)
+	  如果 (y != con.dwWinSize.Y || x != con.dwWinSize.X)
 	    {
 	      con.scroll_region.Top = 0;
 	      con.scroll_region.Bottom = -1;
 	      ttyp->kill_pgrp (SIGWINCH);
 	    }
 	}
-      for (i = con.num_processed; i < total_read; i++)
+      循环 (i = con.num_processed; i < total_read; i++)
 	{
-	  wchar_t wc;
-	  char c;
-	  bool processed = false;
-	  switch (input_rec[i].EventType)
+	  宽字符 wc;
+	  字符 c;
+	  布尔类型 processed = 假;
+	  开关 (input_rec[i].EventType)
 	    {
-	    case KEY_EVENT:
-	      if (!input_rec[i].Event.KeyEvent.bKeyDown)
-		continue;
+	    情况 KEY_EVENT:
+	      如果 (!input_rec[i].Event.KeyEvent.bKeyDown)
+		继续;
 	      wc = input_rec[i].Event.KeyEvent.uChar.UnicodeChar;
-	      if (!wc || (wint_t) wc >= 0x80)
-		continue;
-	      c = (char) wc;
-	      switch (process_sigs (c, ttyp, NULL))
+	      如果 (!wc || (wint_t) wc >= 0x80)
+		继续;
+	      c = (字符) wc;
+	      开关 (process_sigs (c, ttyp, NULL))
 		{
-		case signalled:
-		case not_signalled_but_done:
-		case done_with_debugger:
-		  processed = true;
-		  ttyp->output_stopped = false;
-		  if (ti.c_lflag & NOFLSH)
-		    goto remove_record;
+		情况 signalled:
+		情况 not_signalled_but_done:
+		情况 done_with_debugger:
+		  processed = 真;
+		  ttyp->output_stopped = 假;
+		  如果 (ti.c_lflag & NOFLSH)
+		    跳转 remove_record;
 		  con.num_processed = 0;
-		  goto skip_writeback;
-		default: /* not signalled */
-		  break;
+		  跳转 skip_writeback;
+		默认: /* not signalled */
+		  中断;
 		}
 	      processed = process_stop_start (c, ttyp);
-	      break;
-	    case WINDOW_BUFFER_SIZE_EVENT:
+	      中断;
+	    情况 WINDOW_BUFFER_SIZE_EVENT:
 	      SHORT y = con.dwWinSize.Y;
 	      SHORT x = con.dwWinSize.X;
 	      con.fillin (p->output_handle);
-	      if (y != con.dwWinSize.Y || x != con.dwWinSize.X)
+	      如果 (y != con.dwWinSize.Y || x != con.dwWinSize.X)
 		{
 		  con.scroll_region.Top = 0;
 		  con.scroll_region.Bottom = -1;
-		  if (wincap.has_con_24bit_colors () && !con_is_legacy
+		  如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 		      && wincap.has_con_broken_tabs ())
 		    fix_tab_position (p->output_handle, con.owner);
 		  ttyp->kill_pgrp (SIGWINCH);
 		}
-	      processed = true;
-	      break;
+	      processed = 真;
+	      中断;
 	    }
 remove_record:
-	  if (processed)
+	  如果 (processed)
 	    { /* Remove corresponding record. */
-	      if (total_read > i + 1)
+	      如果 (total_read > i + 1)
 		memmove (input_rec + i, input_rec + i + 1,
 			 m::bytes (total_read - i - 1));
 	      total_read--;
@@ -577,14 +577,14 @@ remove_record:
 	    }
 	}
       con.num_processed = total_read;
-      if (total_read)
+      如果 (total_read)
 	{
-	  do
+	  做
 	    {
 	      /* Writeback input records other than interrupt. */
 	      acquire_attach_mutex (mutex_timeout);
 	      n = 0;
-	      while (n < total_read)
+	      当 (n < total_read)
 		{
 		  DWORD len;
 		  WriteConsoleInputW (p->input_handle, input_rec + n,
@@ -596,18 +596,18 @@ remove_record:
 	      acquire_attach_mutex (mutex_timeout);
 	      GetNumberOfConsoleInputEvents (p->input_handle, &n);
 	      release_attach_mutex ();
-	      if (n + additional_space > inrec_size)
+	      如果 (n + additional_space > inrec_size)
 		{
 		  DWORD new_inrec_size = n + additional_space;
 		  INPUT_RECORD *new_input_rec = (INPUT_RECORD *)
 		    realloc (input_rec, m::bytes (new_inrec_size));
-		  if (new_input_rec)
+		  如果 (new_input_rec)
 		    input_rec = new_input_rec;
 		  INPUT_RECORD *new_input_tmp = (INPUT_RECORD *)
 		    realloc (input_tmp, m::bytes (new_inrec_size));
-		  if (new_input_tmp)
+		  如果 (new_input_tmp)
 		    input_tmp = new_input_tmp;
-		  if (new_input_rec && new_input_tmp)
+		  如果 (new_input_rec && new_input_tmp)
 		    inrec_size = new_inrec_size;
 		}
 
@@ -615,16 +615,16 @@ remove_record:
 	      acquire_attach_mutex (mutex_timeout);
 	      PeekConsoleInputW (p->input_handle, input_tmp, inrec_size, &n);
 	      release_attach_mutex ();
-	      if (n < min (total_read, inrec_size))
-		break; /* Someone has read input without acquiring
+	      如果 (n < min (total_read, inrec_size))
+		中断; /* Someone has read input without acquiring
 			  input_mutex. ConEmu cygwin-connector? */
-	      if (inrec_eq (input_rec, input_tmp,
+	      如果 (输入记录相等 (input_rec, input_tmp,
 			    min (total_read, inrec_size)))
-		break; /* OK */
+		中断; /* OK */
 	      /* Try to fix */
 	      acquire_attach_mutex (mutex_timeout);
 	      n = 0;
-	      while (cygwait (p->input_handle, (DWORD) 0) == WAIT_OBJECT_0
+	      当 (cygwait (p->input_handle, (DWORD) 0) == WAIT_OBJECT_0
 		     && n < inrec_size)
 		{
 		  DWORD len;
@@ -633,31 +633,31 @@ remove_record:
 		  n += len;
 		}
 	      release_attach_mutex ();
-	      bool fixed = false;
-	      for (DWORD ofs = n - total_read; ofs > 0; ofs--)
+	      布尔类型 fixed = 假;
+	      循环 (DWORD ofs = n - total_read; ofs > 0; ofs--)
 		{
-		  if (inrec_eq (input_rec, input_tmp + ofs, total_read))
+		  如果 (输入记录相等 (input_rec, input_tmp + ofs, total_read))
 		    {
 		      memcpy (input_rec + total_read, input_tmp,
 			      m::bytes (ofs));
 		      memcpy (input_rec + total_read + ofs,
 			      input_tmp + total_read + ofs,
 			      m::bytes (n - ofs - total_read));
-		      fixed = true;
-		      break;
+		      fixed = 真;
+		      中断;
 		    }
 		}
-	      if (!fixed)
+	      如果 (!fixed)
 		{
-		  for (DWORD i = 0, j = 0; j < n; j++)
-		    if (i == total_read
-			|| !inrec_eq (input_rec + i, input_tmp + j, 1))
+		  循环 (DWORD i = 0, j = 0; j < n; j++)
+		    如果 (i == total_read
+			|| !输入记录相等 (input_rec + i, input_tmp + j, 1))
 		      {
-			if (total_read + j - i >= n)
+			如果 (total_read + j - i >= n)
 			  { /* Something is wrong. Giving up. */
 			    acquire_attach_mutex (mutex_timeout);
 			    DWORD l = 0;
-			    while (l < n)
+			    当 (l < n)
 			      {
 				DWORD len;
 				WriteConsoleInputW (p->input_handle,
@@ -667,19 +667,19 @@ remove_record:
 				l += len;
 			      }
 			    release_attach_mutex ();
-			    goto skip_writeback;
+			    跳转 skip_writeback;
 			  }
 			input_rec[total_read + j - i] = input_tmp[j];
 		      }
-		    else
+		    否则
 		      i++;
 		}
 	      total_read = n;
 	    }
-	  while (true);
+	  当 (真);
 	}
 skip_writeback:
-      if (inside_pcon && parent_pty_input_mutex)
+      如果 (inside_pcon && parent_pty_input_mutex)
 	ReleaseMutex (parent_pty_input_mutex);
       ReleaseMutex (p->input_mutex);
       cygwait (40);
@@ -688,90 +688,90 @@ skip_writeback:
   free (input_tmp);
 }
 
-bool
+布尔类型
 fhandler_console::set_unit ()
 {
-  bool created = false;
+  布尔类型 created = 假;
   fh_devices devset;
   lock_ttys here;
   HWND me;
   fh_devices this_unit = dev ();
-  bool generic_console =
+  布尔类型 generic_console =
     this_unit == FH_CONSOLE || this_unit == FH_CONIN || this_unit == FH_CONOUT;
-  if (!generic_console && this_unit != FH_TTY)
+  如果 (!generic_console && this_unit != FH_TTY)
     unit = get_minor ();
-  else if (myself->ctty != CTTY_UNINITIALIZED)
+  否则 如果 (myself->ctty != CTTY_UNINITIALIZED)
     unit = device::minor (myself->ctty);
 
-  if (!shared_info_mutex)
+  如果 (!shared_info_mutex)
     shared_info_mutex = CreateMutex (&sec_none_nih, FALSE, NULL);
 
   WaitForSingleObject (shared_info_mutex, INFINITE);
 
-  if (shared_console_info[unit])
+  如果 (shared_console_info[unit])
     ; /* Do nothing */
-  else if (generic_console
+  否则 如果 (generic_console
 	   && myself->ctty != CTTY_UNINITIALIZED && !iscons_dev (myself->ctty))
     devset = FH_ERROR;
-  else
+  否则
     {
-      if (!generic_console && (dev_t) myself->ctty != get_device ())
+      如果 (!generic_console && (dev_t) myself->ctty != get_device ())
 	{
 	  shared_console_info[unit] = console_unit (unit);
 	  shared_info_state[unit]++;
 	}
-      if (generic_console || !shared_console_info[unit])
+      如果 (generic_console || !shared_console_info[unit])
 	{
 	  me = GetConsoleWindow ();
-	  if (!me)
+	  如果 (!me)
 	    devset = FH_ERROR;
-	  else
+	  否则
 	    {
-	      created = true;
+	      created = 真;
 	      fhandler_console::console_state *cs =
 		open_shared_console (me, cygheap->console_h, created);
 	      shared_info_state[unit]++;
 	      ProtectHandleINH (cygheap->console_h);
-	      if (created)
+	      如果 (created)
 		{
 		  unit = console_unit (CONS_SCAN_UNUSED, &input_mutex);
 		  cygwin_shared->cons_hwnd[unit] = me;
 		  cs->tty_min_state.setntty (DEV_CONS_MAJOR, unit);
 		}
-	      else
+	      否则
 		unit = device::minor (cs->tty_min_state.ntty);
 	      shared_console_info[unit] = cs;
-	      if (created)
+	      如果 (created)
 		con.owner = GetCurrentProcessId ();
 	    }
 	}
     }
   ReleaseMutex (shared_info_mutex);
 
-  if (shared_console_info[unit])
+  如果 (shared_console_info[unit])
     {
       devset = (fh_devices) shared_console_info[unit]->tty_min_state.getntty ();
       _tc = &(shared_console_info[unit]->tty_min_state);
     }
 
   dev ().parse (devset);
-  if (devset != FH_ERROR)
+  如果 (devset != FH_ERROR)
     pc.file_attributes (FILE_ATTRIBUTE_NORMAL);
-  else
+  否则
     {
       _tc = NULL;
       set_handle (NULL);
       set_output_handle (NULL);
-      created = false;
+      created = 假;
     }
-  return created;
+  返回 created;
 }
 
 /* Allocate and initialize the shared record for the current console. */
-void
+空
 fhandler_console::setup ()
 {
-  if (set_unit ())
+  如果 (set_unit ())
     {
       con.scroll_region.Bottom = -1;
       con.dwLastCursorPosition.X = -1;
@@ -779,7 +779,7 @@ fhandler_console::setup ()
       con.dwLastMousePosition.X = -1;
       con.dwLastMousePosition.Y = -1;
       con.savex = con.savey = -1;
-      con.screen_alternated = false;
+      con.screen_alternated = 假;
       con.dwLastButtonState = 0;	/* none pressed */
       con.last_button_code = 3;	/* released */
       con.underline_color = FOREGROUND_GREEN | FOREGROUND_BLUE;
@@ -794,91 +794,91 @@ fhandler_console::setup ()
 	 language-specific characters (umlaut, accent grave, etc.).  On
 	 these keyboards right <ALT> (called AltGr) is used to produce the
 	 shell symbols and should not be interpreted as META. */
-      if (PRIMARYLANGID (LOWORD (GetKeyboardLayout (0))) == LANG_ENGLISH)
+      如果 (PRIMARYLANGID (LOWORD (GetKeyboardLayout (0))) == LANG_ENGLISH)
 	con.meta_mask |= RIGHT_ALT_PRESSED;
       con.set_default_attr ();
       con.backspace_keycode = CERASE;
       con.cons_rapoi = NULL;
-      shared_console_info[unit]->tty_min_state.is_console = true;
-      con.cursor_key_app_mode = false;
-      con.disable_master_thread = true;
-      con.master_thread_suspended = false;
+      shared_console_info[unit]->tty_min_state.is_console = 真;
+      con.cursor_key_app_mode = 假;
+      con.disable_master_thread = 真;
+      con.master_thread_suspended = 假;
       con.num_processed = 0;
       con.curr_input_mode = tty::restore;
       con.curr_output_mode = tty::restore;
-      con.need_win32_input_mode_fix = false;
-      con.is_processed_input = false;
+      con.need_win32_input_mode_fix = 假;
+      con.is_processed_input = 假;
     }
 }
 
-char *&
+字符 *&
 fhandler_console::rabuf ()
 {
-  return con_ra.rabuf;
+  返回 con_ra.rabuf;
 }
 
 size_t &
 fhandler_console::ralen ()
 {
-  return con_ra.ralen;
+  返回 con_ra.ralen;
 }
 
 size_t &
 fhandler_console::raixget ()
 {
-  return con_ra.raixget;
+  返回 con_ra.raixget;
 }
 
 size_t &
 fhandler_console::raixput ()
 {
-  return con_ra.raixput;
+  返回 con_ra.raixput;
 }
 
 size_t &
 fhandler_console::rabuflen ()
 {
-  return con_ra.rabuflen;
+  返回 con_ra.rabuflen;
 }
 
-static DWORD prev_input_mode_backup;
-static DWORD prev_output_mode_backup;
+静态 DWORD prev_input_mode_backup;
+静态 DWORD prev_output_mode_backup;
 
 /* Even under cons_mode_mutex, only need_win32_input_mode_fix can be
    modified by another thread. This function sets or clears the
    ENABLE_PROCESSED_INPUT flag to reflect the current value of
    need_win32_input_mode_fix. */
-void
+空
 fhandler_console::fix_input_mode_if_necessary ()
 {
   WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-  if (con.curr_input_mode != tty::cygwin)
+  如果 (con.curr_input_mode != tty::cygwin)
     {
       ReleaseMutex (cons_mode_mutex);
-      return;
+      返回;
     }
-  bool need_processed_input =
+  布尔类型 need_processed_input =
     con.master_thread_suspended || con.disable_master_thread
     || con.need_win32_input_mode_fix || master_thread_unavailable (unit);
-  if (need_processed_input == con.is_processed_input)
+  如果 (need_processed_input == con.is_processed_input)
     {
       ReleaseMutex (cons_mode_mutex);
-      return;
+      返回;
     }
   WaitForSingleObject (input_mutex, mutex_timeout);
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = attach_console (con.owner);
   DWORD flags;
   GetConsoleMode (get_handle (), &flags);
-  if (need_processed_input)
+  如果 (need_processed_input)
     flags |= ENABLE_PROCESSED_INPUT;
-  else
+  否则
     flags &= ~ENABLE_PROCESSED_INPUT;
-  if (need_processed_input)
-    con.is_processed_input = true;
+  如果 (need_processed_input)
+    con.is_processed_input = 真;
   SetConsoleMode (get_handle (), flags);
-  if (!need_processed_input)
-    con.is_processed_input = false;
+  如果 (!need_processed_input)
+    con.is_processed_input = 假;
   detach_console (resume_pid, con.owner);
   release_attach_mutex ();
   ReleaseMutex (input_mutex);
@@ -887,57 +887,57 @@ fhandler_console::fix_input_mode_if_necessary ()
 
 /* The function set_{in,out}put_mode() should be static so that they
    can be called even after the fhandler_console instance is deleted. */
-void
-fhandler_console::set_input_mode (tty::cons_mode m, const termios *t,
-				  const handle_set_t *p)
+空
+fhandler_console::set_input_mode (tty::cons_mode m, 常量 termios *t,
+				  常量 handle_set_t *p)
 {
-  const _minor_t unit = p->unit;
+  常量 _minor_t unit = p->unit;
   DWORD oflags;
-  bool need_processed_input = false;
+  布尔类型 need_processed_input = 假;
   WaitForSingleObject (p->input_mutex, mutex_timeout);
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = attach_console (con.owner);
   GetConsoleMode (p->input_handle, &oflags);
   DWORD flags = oflags
     & (ENABLE_EXTENDED_FLAGS | ENABLE_INSERT_MODE | ENABLE_QUICK_EDIT_MODE);
-  switch (m)
+  开关 (m)
     {
-    case tty::restore:
+    情况 tty::restore:
       flags = con.prev_input_mode;
       con.prev_input_mode = prev_input_mode_backup;
-      break;
-    case tty::cygwin:
+      中断;
+    情况 tty::cygwin:
       flags |= ENABLE_WINDOW_INPUT;
       need_processed_input =
 	con.master_thread_suspended || con.disable_master_thread
 	|| con.need_win32_input_mode_fix || master_thread_unavailable (unit);
-      if (need_processed_input)
+      如果 (need_processed_input)
 	flags |= ENABLE_PROCESSED_INPUT;
-      if (wincap.has_con_24bit_colors () && !con_is_legacy)
+      如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
 	flags |= ENABLE_VIRTUAL_TERMINAL_INPUT;
-      else
+      否则
 	flags |= ENABLE_MOUSE_INPUT;
-      break;
-    case tty::native:
-      if (t->c_lflag & ECHO)
+      中断;
+    情况 tty::native:
+      如果 (t->c_lflag & ECHO)
 	flags |= ENABLE_ECHO_INPUT;
-      if (t->c_lflag & ICANON)
+      如果 (t->c_lflag & ICANON)
 	flags |= ENABLE_LINE_INPUT;
-      if (flags & ENABLE_ECHO_INPUT && !(flags & ENABLE_LINE_INPUT))
+      如果 (flags & ENABLE_ECHO_INPUT && !(flags & ENABLE_LINE_INPUT))
 	/* This is illegal, so turn off the echo here, and fake it
 	   when we read the characters */
 	flags &= ~ENABLE_ECHO_INPUT;
-      if (t->c_lflag & ISIG)
+      如果 (t->c_lflag & ISIG)
 	flags |= ENABLE_PROCESSED_INPUT;
-      break;
+      中断;
     }
   con.curr_input_mode = m;
-  if (flags & ENABLE_PROCESSED_INPUT)
-    con.is_processed_input = true;
+  如果 (flags & ENABLE_PROCESSED_INPUT)
+    con.is_processed_input = 真;
   SetConsoleMode (p->input_handle, flags);
-  if (!(flags & ENABLE_PROCESSED_INPUT))
-    con.is_processed_input = false;
-  if (!(oflags & ENABLE_VIRTUAL_TERMINAL_INPUT)
+  如果 (!(flags & ENABLE_PROCESSED_INPUT))
+    con.is_processed_input = 假;
+  如果 (!(oflags & ENABLE_VIRTUAL_TERMINAL_INPUT)
       && (flags & ENABLE_VIRTUAL_TERMINAL_INPUT)
       && con.cursor_key_app_mode)
     { /* Restore DECCKM */
@@ -949,30 +949,30 @@ fhandler_console::set_input_mode (tty::cons_mode m, const termios *t,
   ReleaseMutex (p->input_mutex);
 }
 
-void
-fhandler_console::set_output_mode (tty::cons_mode m, const termios *t,
-				   const handle_set_t *p)
+空
+fhandler_console::set_output_mode (tty::cons_mode m, 常量 termios *t,
+				   常量 handle_set_t *p)
 {
-  const _minor_t unit = p->unit;
+  常量 _minor_t unit = p->unit;
   DWORD flags = ENABLE_PROCESSED_OUTPUT | ENABLE_WRAP_AT_EOL_OUTPUT;
-  if (con.orig_virtual_terminal_processing_mode)
+  如果 (con.orig_virtual_terminal_processing_mode)
     flags |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
   WaitForSingleObject (p->output_mutex, mutex_timeout);
-  switch (m)
+  开关 (m)
     {
-    case tty::restore:
+    情况 tty::restore:
       flags = con.prev_output_mode;
       con.prev_output_mode = prev_output_mode_backup;
-      break;
-    case tty::cygwin:
-      if (wincap.has_con_24bit_colors () && !con_is_legacy)
+      中断;
+    情况 tty::cygwin:
+      如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
 	flags |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
       fallthrough;
-    case tty::native:
-      if (wincap.has_con_24bit_colors () && !con_is_legacy
+    情况 tty::native:
+      如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 	  && (!(t->c_oflag & OPOST) || !(t->c_oflag & ONLCR)))
 	flags |= DISABLE_NEWLINE_AUTO_RETURN;
-      break;
+      中断;
     }
   con.curr_output_mode = m;
   acquire_attach_mutex (mutex_timeout);
@@ -983,7 +983,7 @@ fhandler_console::set_output_mode (tty::cons_mode m, const termios *t,
   ReleaseMutex (p->output_mutex);
 }
 
-void
+空
 fhandler_console::setup_for_non_cygwin_app ()
 {
   /* Setting-up console mode for non-cygwin app. */
@@ -991,10 +991,10 @@ fhandler_console::setup_for_non_cygwin_app ()
      in background, tty settings of the shell is reflected
      to the console mode of the app. So, do not change the
      console mode. */
-  if (get_ttyp ()->getpgid () == myself->pgid)
+  如果 (get_ttyp ()->getpgid () == myself->pgid)
     {
       WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-      set_disable_master_thread (true, this);
+      set_disable_master_thread (真, 这个);
       set_input_mode (tty::native, &tc ()->ti, get_handle_set ());
       set_output_mode (tty::native, &tc ()->ti, get_handle_set ());
       ReleaseMutex (cons_mode_mutex);
@@ -1005,78 +1005,78 @@ fhandler_console::setup_for_non_cygwin_app ()
    0: not exist
    1: exist
   -1: error */
-int
+整数
 fhandler_console::active_non_cygwin_apps_exist (pid_t pgid)
 {
   tmp_pathbuf tp;
   DWORD *list = (DWORD *) tp.c_get ();
-  const DWORD buf_size = NT_MAX_PATH / sizeof (DWORD);
+  常量 DWORD buf_size = NT_MAX_PATH / 大小 (DWORD);
 
   DWORD buf_size1 = 1;
   DWORD num;
   /* The buffer of too large size does not seem to be expected by new condrv.
      https://github.com/microsoft/terminal/issues/18264#issuecomment-2515448548
      Use the minimum buffer size in the loop. */
-  while ((num = GetConsoleProcessList (list, buf_size1)) > buf_size1)
+  当 ((num = GetConsoleProcessList (list, buf_size1)) > buf_size1)
     {
-      if (num > buf_size)
-	return -1;
+      如果 (num > buf_size)
+	返回 -1;
       buf_size1 = num;
     }
-  if (num == 0)
-    return -1;
+  如果 (num == 0)
+    返回 -1;
 
   /* Last one is the oldest. */
   /* https://github.com/microsoft/terminal/issues/95 */
   /* Assuming that newer processes are more likely to be non-cygwin. */
-  for (DWORD i = 0; i < num; i++)
+  循环 (DWORD i = 0; i < num; i++)
     {
       DWORD my_pid = myself->exec_dwProcessId ? : myself->dwProcessId;
-      if (list[i] == my_pid)
-	continue;
+      如果 (list[i] == my_pid)
+	继续;
       pid_t pid = cygwin_pid (list[i]);
-      if (pid == 0)
-	continue;
+      如果 (pid == 0)
+	继续;
       pinfo p (pid);
-      if (!!p && p->pgid == pgid && ISSTATE (p, PID_NOTCYGWIN))
-	return 1;
+      如果 (!!p && p->pgid == pgid && ISSTATE (p, PID_NOTCYGWIN))
+	返回 1;
     }
-  return 0;
+  返回 0;
 }
 
-void
+空
 fhandler_console::cleanup_for_non_cygwin_app (handle_set_t *p)
 {
-  const _minor_t unit = p->unit;
+  常量 _minor_t unit = p->unit;
   pid_t pgid = shared_console_info[unit] ?
     shared_console_info[unit]->tty_min_state.getpgid () : 0;
 
   WaitForSingleObject (p->cons_mode_mutex, mutex_timeout);
   tty::cons_mode conmode = cons_mode_on_close (p);
-  if (con.curr_input_mode == conmode && con.curr_output_mode == conmode
+  如果 (con.curr_input_mode == conmode && con.curr_output_mode == conmode
       && con.disable_master_thread == (con.owner == GetCurrentProcessId ()))
     {
       ReleaseMutex (p->cons_mode_mutex);
-      return;
+      返回;
     }
-  switch (active_non_cygwin_apps_exist (pgid))
+  开关 (active_non_cygwin_apps_exist (pgid))
     {
-    case -1: /* Error */
+    情况 -1: /* Error */
       /* In case of an error, do not perform the cleanup, since the
 	 cygwin app has a chnce to restore console mode in bg_check()
 	 called from read()/write(). So give a priority to non-cygwin
 	 apps here that may exist. */
       system_printf ("Checking for existence of non-cygwin app failed.");
-      if (con.owner == GetCurrentProcessId ())
+      如果 (con.owner == GetCurrentProcessId ())
 	/* This process is supposed to be the last non-cygwin process */
-	break;
+	中断;
       fallthrough;
-    case 1: /* Exist */
+    情况 1: /* Exist */
       ReleaseMutex (p->cons_mode_mutex);
-      return;
-    case 0: /* Not exist */
-    default:
-      break;
+      返回;
+    情况 0: /* Not exist */
+    默认:
+      中断;
     }
 
   termios dummy = {0, };
@@ -1086,9 +1086,9 @@ fhandler_console::cleanup_for_non_cygwin_app (handle_set_t *p)
   set_disable_master_thread (con.owner == GetCurrentProcessId ());
   /* conmode can be tty::restore when non-cygwin app is
      exec'ed from login shell. */
-  if (con.curr_output_mode != conmode)
+  如果 (con.curr_output_mode != conmode)
     set_output_mode (conmode, ti, p);
-  if (con.curr_input_mode != conmode)
+  如果 (con.curr_input_mode != conmode)
     set_input_mode (conmode, ti, p);
   ReleaseMutex (p->cons_mode_mutex);
 }
@@ -1099,100 +1099,100 @@ tty_min *
 tty_list::get_cttyp ()
 {
   dev_t n = myself->ctty;
-  const _minor_t unit = device::minor (n);
-  if (iscons_dev (n))
-    return fhandler_console::shared_console_info[unit] ?
+  常量 _minor_t unit = device::minor (n);
+  如果 (iscons_dev (n))
+    返回 fhandler_console::shared_console_info[unit] ?
       &fhandler_console::shared_console_info[unit]->tty_min_state : NULL;
-  else if (istty_slave_dev (n))
-    return &ttys[unit];
-  else
-    return NULL;
+  否则 如果 (istty_slave_dev (n))
+    返回 &ttys[unit];
+  否则
+    返回 NULL;
 }
 
-void
-fhandler_console::setup_io_mutex (void)
+空
+fhandler_console::setup_io_mutex (空)
 {
-  char buf[MAX_PATH];
+  字符 buf[MAX_PATH];
   DWORD res;
 
   res = WAIT_FAILED;
-  if (!input_mutex || WAIT_FAILED == (res = acquire_input_mutex (0)))
+  如果 (!input_mutex || WAIT_FAILED == (res = acquire_input_mutex (0)))
     {
       shared_name (buf, "cygcons.input.mutex", get_minor ());
       input_mutex = OpenMutex (MAXIMUM_ALLOWED, TRUE, buf);
-      if (!input_mutex)
+      如果 (!input_mutex)
 	input_mutex = CreateMutex (&sec_none, FALSE, buf);
-      if (!input_mutex)
+      如果 (!input_mutex)
 	{
 	  __seterrno ();
-	  return;
+	  返回;
 	}
     }
-  if (res == WAIT_OBJECT_0)
+  如果 (res == WAIT_OBJECT_0)
     release_input_mutex ();
 
   res = WAIT_FAILED;
-  if (!output_mutex || WAIT_FAILED == (res = acquire_output_mutex (0)))
+  如果 (!output_mutex || WAIT_FAILED == (res = acquire_output_mutex (0)))
     {
       shared_name (buf, "cygcons.output.mutex", get_minor ());
       output_mutex = OpenMutex (MAXIMUM_ALLOWED, TRUE, buf);
-      if (!output_mutex)
+      如果 (!output_mutex)
 	output_mutex = CreateMutex (&sec_none, FALSE, buf);
-      if (!output_mutex)
+      如果 (!output_mutex)
 	{
 	  __seterrno ();
-	  return;
+	  返回;
 	}
     }
-  if (res == WAIT_OBJECT_0)
+  如果 (res == WAIT_OBJECT_0)
     release_output_mutex ();
 
   shared_name (buf, "cygcons.cons_mode.mutex", get_minor ());
-  if (!cons_mode_mutex)
+  如果 (!cons_mode_mutex)
     cons_mode_mutex = CreateMutex (&sec_none, FALSE, buf);
 
-  extern HANDLE attach_mutex;
-  if (!attach_mutex)
+  外部 HANDLE attach_mutex;
+  如果 (!attach_mutex)
     attach_mutex = CreateMutex (&sec_none_nih, FALSE, NULL);
 }
 
-inline DWORD
-dev_console::con_to_str (char *d, int dlen, WCHAR w)
+内联 DWORD
+dev_console::con_to_str (字符 *d, 整数 dlen, WCHAR w)
 {
-  return sys_wcstombs (d, dlen, &w, 1);
+  返回 sys_wcstombs (d, dlen, &w, 1);
 }
 
-inline UINT
+内联 UINT
 dev_console::get_console_cp ()
 {
   /* The alternate charset is always 437, just as in the Linux console. */
-  return alternate_charset_active ? 437 : 0;
+  返回 alternate_charset_active ? 437 : 0;
 }
 
-inline DWORD
-dev_console::str_to_con (mbtowc_p f_mbtowc, PWCHAR d, const char *s, DWORD sz)
+内联 DWORD
+dev_console::str_to_con (mbtowc_p f_mbtowc, PWCHAR d, 常量 字符 *s, DWORD sz)
 {
-  return _sys_mbstowcs (f_mbtowc, d, CONVERT_LIMIT, s, sz);
+  返回 _sys_mbstowcs (f_mbtowc, d, CONVERT_LIMIT, s, sz);
 }
 
-bool
-fhandler_console::set_raw_win32_keyboard_mode (bool new_mode)
+布尔类型
+fhandler_console::set_raw_win32_keyboard_mode (布尔类型 new_mode)
 {
-  bool old_mode = con.raw_win32_keyboard_mode;
+  布尔类型 old_mode = con.raw_win32_keyboard_mode;
   con.raw_win32_keyboard_mode = new_mode;
   syscall_printf ("raw keyboard mode %sabled",
 		  con.raw_win32_keyboard_mode ? "en" : "dis");
-  return old_mode;
+  返回 old_mode;
 };
 
-void
+空
 fhandler_console::set_cursor_maybe ()
 {
   con.fillin (get_output_handle ());
   /* Nothing to do for xterm compatible mode. */
-  if (wincap.has_con_24bit_colors () && !con_is_legacy)
-    return;
-  if (con.dwLastCursorPosition.X != con.b.dwCursorPosition.X ||
+  如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
+    返回;
+  如果 (con.dwLastCursorPosition.X != con.b.dwCursorPosition.X ||
       con.dwLastCursorPosition.Y != con.b.dwCursorPosition.Y)
     {
       acquire_attach_mutex (mutex_timeout);
@@ -1206,7 +1206,7 @@ fhandler_console::set_cursor_maybe ()
 
 /* Workaround for a bug of windows xterm compatible mode. */
 /* The horizontal tab positions are broken after resize. */
-void
+空
 fhandler_console::fix_tab_position (HANDLE h, DWORD owner)
 {
   /* Re-setting ENABLE_VIRTUAL_TERMINAL_PROCESSING
@@ -1221,18 +1221,18 @@ fhandler_console::fix_tab_position (HANDLE h, DWORD owner)
   release_attach_mutex ();
 }
 
-bool
+布尔类型
 fhandler_console::send_winch_maybe ()
 {
   SHORT y = con.dwWinSize.Y;
   SHORT x = con.dwWinSize.X;
   con.fillin (get_output_handle ());
 
-  if (y != con.dwWinSize.Y || x != con.dwWinSize.X)
+  如果 (y != con.dwWinSize.Y || x != con.dwWinSize.X)
     {
       con.scroll_region.Top = 0;
       con.scroll_region.Bottom = -1;
-      if (wincap.has_con_24bit_colors () && !con_is_legacy
+      如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 	  && wincap.has_con_broken_tabs ())
 	fix_tab_position (get_output_handle (), con.owner);
       /* longjmp() may be called in the signal handler like less,
@@ -1240,17 +1240,17 @@ fhandler_console::send_winch_maybe ()
       release_input_mutex ();
       get_ttyp ()->kill_pgrp (SIGWINCH);
       acquire_input_mutex (mutex_timeout);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
 /* Check whether a mouse event is to be reported as an escape sequence */
-bool
+布尔类型
 fhandler_console::mouse_aware (MOUSE_EVENT_RECORD& mouse_event)
 {
-  if (!con.use_mouse)
-    return 0;
+  如果 (!con.use_mouse)
+    返回 0;
 
   /* Adjust mouse position by window scroll buffer offset
      and remember adjusted position in state for use by read() */
@@ -1260,14 +1260,14 @@ fhandler_console::mouse_aware (MOUSE_EVENT_RECORD& mouse_event)
   BOOL r = GetConsoleScreenBufferInfo (get_output_handle (), &now);
   detach_console (resume_pid, con.owner);
   release_attach_mutex ();
-  if (!r)
+  如果 (!r)
     /* Cannot adjust position by window scroll buffer offset */
-    return 0;
+    返回 0;
 
   con.dwMousePosition.X = mouse_event.dwMousePosition.X - now.srWindow.Left;
   con.dwMousePosition.Y = mouse_event.dwMousePosition.Y - now.srWindow.Top;
 
-  return ((mouse_event.dwEventFlags == 0
+  返回 ((mouse_event.dwEventFlags == 0
 	   || mouse_event.dwEventFlags == DOUBLE_CLICK)
 	  && mouse_event.dwButtonState != con.dwLastButtonState)
 	 || mouse_event.dwEventFlags == MOUSE_WHEELED
@@ -1279,26 +1279,26 @@ fhandler_console::mouse_aware (MOUSE_EVENT_RECORD& mouse_event)
 }
 
 bg_check_types
-fhandler_console::bg_check (int sig, bool dontsignal)
+fhandler_console::bg_check (整数 sig, 布尔类型 dontsignal)
 {
   /* Setting-up console mode for cygwin app. This is necessary if the
      cygwin app and other non-cygwin apps are started simultaneously
      in the same process group. */
   WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-  if (sig == SIGTTIN && con.curr_input_mode != tty::cygwin)
+  如果 (sig == SIGTTIN && con.curr_input_mode != tty::cygwin)
     {
-      set_disable_master_thread (false, this);
+      set_disable_master_thread (假, 这个);
       set_input_mode (tty::cygwin, &tc ()->ti, get_handle_set ());
     }
-  if (sig == SIGTTOU && con.curr_output_mode != tty::cygwin)
+  如果 (sig == SIGTTOU && con.curr_output_mode != tty::cygwin)
     set_output_mode (tty::cygwin, &tc ()->ti, get_handle_set ());
   ReleaseMutex (cons_mode_mutex);
 
-  return fhandler_termios::bg_check (sig, dontsignal);
+  返回 fhandler_termios::bg_check (sig, dontsignal);
 }
 
-void
-fhandler_console::read (void *pv, size_t& buflen)
+空
+fhandler_console::read (空 *pv, size_t& buflen)
 {
   termios_printf ("read(%p,%d)", pv, buflen);
 
@@ -1312,39 +1312,39 @@ fhandler_console::read (void *pv, size_t& buflen)
       (get_ttyp ()->ti.c_cc[VTIME]*100 ? : INFINITE)));
 
 read_more:
-  while (!::input_ready && !get_cons_readahead_valid ())
+  当 (!::input_ready && !get_cons_readahead_valid ())
     {
-      int bgres;
-      if ((bgres = bg_check (SIGTTIN)) <= bg_eof)
+      整数 bgres;
+      如果 ((bgres = bg_check (SIGTTIN)) <= bg_eof)
 	{
 	  buflen = bgres;
-	  return;
+	  返回;
 	}
 
       set_cursor_maybe (); /* to make cursor appear on the screen immediately */
 wait_retry:
-      switch (cygwait (get_handle (), timeout))
+      开关 (cygwait (get_handle (), timeout))
 	{
-	case WAIT_OBJECT_0:
-	  break;
-	case WAIT_SIGNALED:
-	  goto sig_exit;
-	case WAIT_CANCELED:
+	情况 WAIT_OBJECT_0:
+	  中断;
+	情况 WAIT_SIGNALED:
+	  跳转 sig_exit;
+	情况 WAIT_CANCELED:
 	  process_state.pop ();
 	  pthread::static_cancel_self ();
 	  /*NOTREACHED*/
-	case WAIT_TIMEOUT:
-	  if (copied_chars)
+	情况 WAIT_TIMEOUT:
+	  如果 (copied_chars)
 	    {
 	      fix_input_mode_if_necessary (); /* for win32_input_mode */
 	      buflen = copied_chars;
-	      return;
+	      返回;
 	    }
 	  set_sig_errno (EAGAIN);
 	  buflen = (size_t) -1;
-	  return;
-	default:
-	  if (GetLastError () == ERROR_INVALID_HANDLE)
+	  返回;
+	默认:
+	  如果 (GetLastError () == ERROR_INVALID_HANDLE)
 	    { /* Confirm the handle is still valid */
 	      DWORD mode;
 	      acquire_attach_mutex (mutex_timeout);
@@ -1352,88 +1352,88 @@ wait_retry:
 	      BOOL res = GetConsoleMode (get_handle (), &mode);
 	      detach_console (resume_pid, con.owner);
 	      release_attach_mutex ();
-	      if (res)
-		goto wait_retry;
+	      如果 (res)
+		跳转 wait_retry;
 	    }
 	  __seterrno ();
-	  goto err;
+	  跳转 err;
 	}
 
 #define buf ((char *) pv)
 
-      int ret;
+      整数 ret;
       acquire_input_mutex (mutex_timeout);
       ret = process_input_message (buflen - copied_chars);
-      switch (ret)
+      开关 (ret)
 	{
-	case input_error:
+	情况 input_error:
 	  release_input_mutex ();
 	  /* errno is already set in process_input_message() */
-	  goto err;
-	case input_processing:
+	  跳转 err;
+	情况 input_processing:
 	  release_input_mutex ();
 	  fix_input_mode_if_necessary (); /* for win32_input_mode */
-	  continue;
-	case input_ok: /* input ready */
-	  break;
-	case input_signalled: /* signalled */
-	case input_winch:
+	  继续;
+	情况 input_ok: /* input ready */
+	  中断;
+	情况 input_signalled: /* signalled */
+	情况 input_winch:
 	  release_input_mutex ();
 	  fix_input_mode_if_necessary (); /* for win32_input_mode */
-	  if (global_sigs[get_ttyp ()->last_sig].sa_flags & SA_RESTART)
-	    continue;
-	  goto sig_exit;
-	case input_empty:
+	  如果 (global_sigs[get_ttyp ()->last_sig].sa_flags & SA_RESTART)
+	    继续;
+	  跳转 sig_exit;
+	情况 input_empty:
 	  /* Reaches here when the input buffer is empty even though
 	     the input handle is signalled. */
 	  release_input_mutex ();
-	  if (is_nonblocking ())
+	  如果 (is_nonblocking ())
 	    {
-	      if (copied_chars)
+	      如果 (copied_chars)
 		{
 		  fix_input_mode_if_necessary (); /* for win32_input_mode */
 		  buflen = copied_chars;
-		  return;
+		  返回;
 		}
 	      set_sig_errno (EAGAIN);
 	      buflen = (size_t) -1;
-	      return;
+	      返回;
 	    }
 	  cygwait (40);
-	  continue;
-	default:
+	  继续;
+	默认:
 	  /* Should not come here */
 	  release_input_mutex ();
 	  __seterrno ();
-	  goto err;
+	  跳转 err;
 	}
     }
 
   /* Check console read-ahead buffer filled from terminal requests */
-  while (con.cons_rapoi && *con.cons_rapoi && buflen > copied_chars)
+  当 (con.cons_rapoi && *con.cons_rapoi && buflen > copied_chars)
     buf[copied_chars++] = *con.cons_rapoi++;
 
   copied_chars +=
     get_readahead_into_buffer (buf + copied_chars, buflen - copied_chars);
 
-  if (!con_ra.ralen)
-    ::input_ready = false;
+  如果 (!con_ra.ralen)
+    ::input_ready = 假;
   release_input_mutex ();
 
   fix_input_mode_if_necessary (); /* for win32_input_mode */
 
-  if (buflen > copied_chars && !(get_ttyp ()->ti.c_lflag & ICANON)
+  如果 (buflen > copied_chars && !(get_ttyp ()->ti.c_lflag & ICANON)
       && copied_chars < get_ttyp ()->ti.c_cc[VMIN])
-    goto read_more;
+    跳转 read_more;
 
 #undef buf
 
   buflen = copied_chars;
-  return;
+  返回;
 
 err:
   buflen = (size_t) -1;
-  return;
+  返回;
 
 sig_exit:
   set_sig_errno (EINTR);
@@ -1443,10 +1443,10 @@ sig_exit:
 fhandler_console::input_states
 fhandler_console::process_input_message (size_t len)
 {
-  char tmp[60];
+  字符 tmp[60];
 
-  if (!shared_console_info[unit])
-    return input_error;
+  如果 (!shared_console_info[unit])
+    返回 input_error;
 
   termios *ti = &(get_ttyp ()->ti);
 
@@ -1461,53 +1461,53 @@ fhandler_console::process_input_message (size_t len)
   DWORD error = GetLastError ();
   detach_console (resume_pid, con.owner);
   release_attach_mutex ();
-  if (!r)
+  如果 (!r)
     {
       __seterrno_from_win_error (error);
       termios_printf ("PeekConsoleInput failed, %E");
-      return input_error;
+      返回 input_error;
     }
 
   /* len == 0 if called from select.cc:peek_console() */
   /* This code is reached only when being passed the input_ready check,
      however, the check was done outside input_mutex. Therefore, another
      thread may set input_ready after the check. Check it again here. */
-  if (::input_ready && (len == 0 || (get_ttyp ()->ti.c_lflag & ICANON)))
-    return input_ok;
+  如果 (::input_ready && (len == 0 || (get_ttyp ()->ti.c_lflag & ICANON)))
+    返回 input_ok;
 
-  if (total_read == 0)
-    return input_empty;
+  如果 (total_read == 0)
+    返回 input_empty;
 
-  for (i = 0; i < total_read; i ++)
+  循环 (i = 0; i < total_read; i ++)
     {
       DWORD nread = 1;
-      const char *toadd = NULL;
+      常量 字符 *toadd = NULL;
 
-      const WCHAR &unicode_char =
+      常量 WCHAR &unicode_char =
 	input_rec[i].Event.KeyEvent.uChar.UnicodeChar;
-      const DWORD &ctrl_key_state =
+      常量 DWORD &ctrl_key_state =
 	input_rec[i].Event.KeyEvent.dwControlKeyState;
 
       /* check the event that occurred */
-      switch (input_rec[i].EventType)
+      开关 (input_rec[i].EventType)
 	{
-	case KEY_EVENT:
+	情况 KEY_EVENT:
 
 	  con.nModifiers = 0;
 
 #ifdef DEBUGGING
 	  /* allow manual switching to/from raw mode via ctrl-alt-scrolllock */
-	  if (input_rec[i].Event.KeyEvent.bKeyDown
+	  如果 (input_rec[i].Event.KeyEvent.bKeyDown
 	      && input_rec[i].Event.KeyEvent.wVirtualKeyCode == VK_SCROLL
 	      && (ctrl_key_state & (LEFT_ALT_PRESSED | LEFT_CTRL_PRESSED))
 	      == (LEFT_ALT_PRESSED | LEFT_CTRL_PRESSED))
 	    {
 	      set_raw_win32_keyboard_mode (!con.raw_win32_keyboard_mode);
-	      continue;
+	      继续;
 	    }
 #endif
 
-	  if (con.raw_win32_keyboard_mode)
+	  如果 (con.raw_win32_keyboard_mode)
 	    {
 	      __small_sprintf (tmp, "\033{%u;%u;%u;%u;%u;%luK",
 			       input_rec[i].Event.KeyEvent.bKeyDown,
@@ -1518,38 +1518,38 @@ fhandler_console::process_input_message (size_t len)
 			       input_rec[i].Event.KeyEvent.dwControlKeyState);
 	      toadd = tmp;
 	      nread = strlen (toadd);
-	      break;
+	      中断;
 	    }
 
 	  /* Ignore key up events, except for Alt+Numpad events. */
-	  if (!input_rec[i].Event.KeyEvent.bKeyDown &&
+	  如果 (!input_rec[i].Event.KeyEvent.bKeyDown &&
 	      !is_alt_numpad_event (&input_rec[i]))
-	    continue;
+	    继续;
 	  /* Ignore Alt+Numpad keys.  They are eventually handled below after
 	     releasing the Alt key. */
-	  if (input_rec[i].Event.KeyEvent.bKeyDown
+	  如果 (input_rec[i].Event.KeyEvent.bKeyDown
 	      && is_alt_numpad_key (&input_rec[i]))
-	    continue;
+	    继续;
 
-	  if (ctrl_key_state & SHIFT_PRESSED)
+	  如果 (ctrl_key_state & SHIFT_PRESSED)
 	    con.nModifiers |= 1;
-	  if (ctrl_key_state & RIGHT_ALT_PRESSED)
+	  如果 (ctrl_key_state & RIGHT_ALT_PRESSED)
 	    con.nModifiers |= 2;
-	  if (ctrl_key_state & CTRL_PRESSED)
+	  如果 (ctrl_key_state & CTRL_PRESSED)
 	    con.nModifiers |= 4;
-	  if (ctrl_key_state & LEFT_ALT_PRESSED)
+	  如果 (ctrl_key_state & LEFT_ALT_PRESSED)
 	    con.nModifiers |= 8;
 
 	  /* Allow Backspace to emit ^? and escape sequences. */
-	  if (input_rec[i].Event.KeyEvent.wVirtualKeyCode == VK_BACK)
+	  如果 (input_rec[i].Event.KeyEvent.wVirtualKeyCode == VK_BACK)
 	    {
-	      char c = con.backspace_keycode;
+	      字符 c = con.backspace_keycode;
 	      nread = 0;
-	      if (ctrl_key_state & ALT_PRESSED)
+	      如果 (ctrl_key_state & ALT_PRESSED)
 		{
-		  if (con.metabit)
+		  如果 (con.metabit)
 		    c |= 0x80;
-		  else
+		  否则
 		    tmp[nread++] = '\e';
 		}
 	      tmp[nread++] = c;
@@ -1557,48 +1557,48 @@ fhandler_console::process_input_message (size_t len)
 	      toadd = tmp;
 	    }
 	  /* Allow Ctrl-Space to emit ^@ */
-	  else if (input_rec[i].Event.KeyEvent.wVirtualKeyCode
+	  否则 如果 (input_rec[i].Event.KeyEvent.wVirtualKeyCode
 		   == ((wincap.has_con_24bit_colors () && !con_is_legacy) ?
 		       '2' : VK_SPACE)
 		   && (ctrl_key_state & CTRL_PRESSED)
 		   && !(ctrl_key_state & ALT_PRESSED))
 	    toadd = "";
-	  else if (unicode_char == 0
+	  否则 如果 (unicode_char == 0
 		   /* arrow/function keys */
 		   || (input_rec[i].Event.KeyEvent.dwControlKeyState
 		       & ENHANCED_KEY))
 	    {
 	      toadd = get_nonascii_key (input_rec[i], tmp);
-	      if (!toadd)
+	      如果 (!toadd)
 		{
 		  con.nModifiers = 0;
-		  continue;
+		  继续;
 		}
 	      nread = strlen (toadd);
 	    }
-	  else
+	  否则
 	    {
 	      WCHAR second = 0;
 	      DWORD second_pos = i;
-	      if (unicode_char >= 0xd800 && unicode_char <= 0xdbff)
-		for (DWORD j = i + 1; j < total_read; j++)
+	      如果 (unicode_char >= 0xd800 && unicode_char <= 0xdbff)
+		循环 (DWORD j = i + 1; j < total_read; j++)
 		  {
 		    /* Do not check bKeyDown. bKeyDown is 0 for surrogate
 		       pair in legacy console */
-		    if (input_rec[j].EventType == KEY_EVENT &&
+		    如果 (input_rec[j].EventType == KEY_EVENT &&
 			input_rec[j].Event.KeyEvent.uChar.UnicodeChar)
 		      {
 			second = input_rec[j].Event.KeyEvent.uChar.UnicodeChar;
 			second_pos = j;
-			break;
+			中断;
 		      }
 		  }
 
-	      if (second < 0xdc00 || second > 0xdfff)
+	      如果 (second < 0xdc00 || second > 0xdfff)
 		{
 		  nread = con.con_to_str (tmp + 1, 59, unicode_char);
 		}
-	      else
+	      否则
 		{
 		  /* handle surrogate pairs */
 		  WCHAR pair[2] = { unicode_char, second };
@@ -1609,14 +1609,14 @@ fhandler_console::process_input_message (size_t len)
 	      /* Determine if the keystroke is modified by META.  The tricky
 		 part is to distinguish whether the right Alt key should be
 		 recognized as Alt, or as AltGr. */
-	      bool meta =
+	      布尔类型 meta =
 		/* Alt but not AltGr (= left ctrl + right alt)? */
 		(ctrl_key_state & ALT_PRESSED) != 0
 		&& ((ctrl_key_state & CTRL_PRESSED) == 0
 		    /* but also allow Alt-AltGr: */
 		    || (ctrl_key_state & ALT_PRESSED) == ALT_PRESSED
 		    || (unicode_char <= 0x1f || unicode_char == 0x7f));
-	      if (!meta)
+	      如果 (!meta)
 		{
 		  /* Determine if the character is in the current multibyte
 		     charset.  The test is easy.  If the multibyte sequence
@@ -1624,17 +1624,17 @@ fhandler_console::process_input_message (size_t len)
 		     has been translated into the ASCII CAN + UTF-8 replacement
 		     sequence.  If so, just ignore the keypress.
 		     FIXME: Is there a better solution? */
-		  if (nread > 1 && tmp[1] == 0x18)
-		    beep ();
-		  else
+		  如果 (nread > 1 && tmp[1] == 0x18)
+		    鸣响 ();
+		  否则
 		    toadd = tmp + 1;
 		}
-	      else if (con.metabit)
+	      否则 如果 (con.metabit)
 		{
 		  tmp[1] |= 0x80;
 		  toadd = tmp + 1;
 		}
-	      else
+	      否则
 		{
 		  tmp[0] = '\033';
 		  tmp[1] = cyg_tolower (tmp[1]);
@@ -1643,9 +1643,9 @@ fhandler_console::process_input_message (size_t len)
 		  con.nModifiers &= ~4;
 		}
 	    }
-	  break;
+	  中断;
 
-	case MOUSE_EVENT:
+	情况 MOUSE_EVENT:
 	  send_winch_maybe ();
 	    {
 	      MOUSE_EVENT_RECORD& mouse_event = input_rec[i].Event.MouseEvent;
@@ -1654,13 +1654,13 @@ fhandler_console::process_input_message (size_t len)
 		 of select() and the actual read() will be consistent on the
 		 issue of whether input (i.e. a mouse escape sequence) will
 		 be available or not */
-	      if (mouse_aware (mouse_event))
+	      如果 (mouse_aware (mouse_event))
 		{
 		  /* Note: Reported mouse position was already retrieved by
 		     mouse_aware() and adjusted by window scroll buffer offset */
 
 		  /* Treat the double-click event like a regular button press */
-		  if (mouse_event.dwEventFlags == DOUBLE_CLICK)
+		  如果 (mouse_event.dwEventFlags == DOUBLE_CLICK)
 		    {
 		      syscall_printf ("mouse: double-click -> click");
 		      mouse_event.dwEventFlags = 0;
@@ -1668,69 +1668,69 @@ fhandler_console::process_input_message (size_t len)
 
 		  /* This code assumes Windows never reports multiple button
 		     events at the same time. */
-		  int b = 0;
-		  char sz[32];
-		  char mode6_term = 'M';
+		  整数 b = 0;
+		  字符 sz[32];
+		  字符 mode6_term = 'M';
 
-		  if (mouse_event.dwEventFlags == MOUSE_WHEELED)
+		  如果 (mouse_event.dwEventFlags == MOUSE_WHEELED)
 		    {
-		      if (mouse_event.dwButtonState & 0xFF800000)
+		      如果 (mouse_event.dwButtonState & 0xFF800000)
 			{
 			  b = 0x41;
 			  strcpy (sz, "wheel down");
 			}
-		      else
+		      否则
 			{
 			  b = 0x40;
 			  strcpy (sz, "wheel up");
 			}
 		    }
-		  else
+		  否则
 		    {
 		      /* Ignore unimportant mouse buttons */
 		      mouse_event.dwButtonState &= 0x7;
 
-		      if (mouse_event.dwEventFlags == MOUSE_MOVED)
+		      如果 (mouse_event.dwEventFlags == MOUSE_MOVED)
 			{
 			  b = con.last_button_code;
 			}
-		      else if (mouse_event.dwButtonState < con.dwLastButtonState
+		      否则 如果 (mouse_event.dwButtonState < con.dwLastButtonState
 			       && !con.ext_mouse_mode6)
 			{
 			  b = 3;
 			  strcpy (sz, "btn up");
 			}
-		      else if ((mouse_event.dwButtonState & 1)
+		      否则 如果 ((mouse_event.dwButtonState & 1)
 			       != (con.dwLastButtonState & 1))
 			{
 			  b = 0;
 			  strcpy (sz, "btn1 down");
 			}
-		      else if ((mouse_event.dwButtonState & 2)
+		      否则 如果 ((mouse_event.dwButtonState & 2)
 			       != (con.dwLastButtonState & 2))
 			{
 			  b = 2;
 			  strcpy (sz, "btn2 down");
 			}
-		      else if ((mouse_event.dwButtonState & 4)
+		      否则 如果 ((mouse_event.dwButtonState & 4)
 			       != (con.dwLastButtonState & 4))
 			{
 			  b = 1;
 			  strcpy (sz, "btn3 down");
 			}
 
-		      if (con.ext_mouse_mode6 /* distinguish release */
+		      如果 (con.ext_mouse_mode6 /* distinguish release */
 			  && mouse_event.dwButtonState < con.dwLastButtonState)
 			mode6_term = 'm';
 
 		      con.last_button_code = b;
 
-		      if (mouse_event.dwEventFlags == MOUSE_MOVED)
+		      如果 (mouse_event.dwEventFlags == MOUSE_MOVED)
 			{
 			  b += 32;
 			  strcpy (sz, "move");
 			}
-		      else
+		      否则
 			{
 			  /* Remember the modified button state */
 			  con.dwLastButtonState = mouse_event.dwButtonState;
@@ -1743,18 +1743,18 @@ fhandler_console::process_input_message (size_t len)
 
 		  /* Remember the modifiers */
 		  con.nModifiers = 0;
-		  if (mouse_event.dwControlKeyState & SHIFT_PRESSED)
+		  如果 (mouse_event.dwControlKeyState & SHIFT_PRESSED)
 		    con.nModifiers |= 0x4;
-		  if (mouse_event.dwControlKeyState & ALT_PRESSED)
+		  如果 (mouse_event.dwControlKeyState & ALT_PRESSED)
 		    con.nModifiers |= 0x8;
-		  if (mouse_event.dwControlKeyState & CTRL_PRESSED)
+		  如果 (mouse_event.dwControlKeyState & CTRL_PRESSED)
 		    con.nModifiers |= 0x10;
 
 		  /* Indicate the modifiers */
 		  b |= con.nModifiers;
 
 		  /* We can now create the code. */
-		  if (con.ext_mouse_mode6)
+		  如果 (con.ext_mouse_mode6)
 		    {
 		      __small_sprintf (tmp, "\033[<%d;%d;%d%c", b,
 				       con.dwMousePosition.X + 1,
@@ -1762,48 +1762,48 @@ fhandler_console::process_input_message (size_t len)
 				       mode6_term);
 		      nread = strlen (tmp);
 		    }
-		  else if (con.ext_mouse_mode15)
+		  否则 如果 (con.ext_mouse_mode15)
 		    {
 		      __small_sprintf (tmp, "\033[%d;%d;%dM", b + 32,
 				       con.dwMousePosition.X + 1,
 				       con.dwMousePosition.Y + 1);
 		      nread = strlen (tmp);
 		    }
-		  else if (con.ext_mouse_mode5)
+		  否则 如果 (con.ext_mouse_mode5)
 		    {
-		      unsigned int xcode = con.dwMousePosition.X + ' ' + 1;
-		      unsigned int ycode = con.dwMousePosition.Y + ' ' + 1;
+		      无符号 整数 xcode = con.dwMousePosition.X + ' ' + 1;
+		      无符号 整数 ycode = con.dwMousePosition.Y + ' ' + 1;
 
 		      __small_sprintf (tmp, "\033[M%c", b + ' ');
 		      nread = 4;
 		      /* the neat nested encoding function of mintty
 			 does not compile in g++, so let's unfold it: */
-		      if (xcode < 0x80)
+		      如果 (xcode < 0x80)
 			tmp [nread++] = xcode;
-		      else if (xcode < 0x800)
+		      否则 如果 (xcode < 0x800)
 			{
 			  tmp [nread++] = 0xC0 + (xcode >> 6);
 			  tmp [nread++] = 0x80 + (xcode & 0x3F);
 			}
-		      else
+		      否则
 			tmp [nread++] = 0;
-		      if (ycode < 0x80)
+		      如果 (ycode < 0x80)
 			tmp [nread++] = ycode;
-		      else if (ycode < 0x800)
+		      否则 如果 (ycode < 0x800)
 			{
 			  tmp [nread++] = 0xC0 + (ycode >> 6);
 			  tmp [nread++] = 0x80 + (ycode & 0x3F);
 			}
-		      else
+		      否则
 			tmp [nread++] = 0;
 		    }
-		  else
+		  否则
 		    {
-		      unsigned int xcode = con.dwMousePosition.X + ' ' + 1;
-		      unsigned int ycode = con.dwMousePosition.Y + ' ' + 1;
-		      if (xcode >= 256)
+		      无符号 整数 xcode = con.dwMousePosition.X + ' ' + 1;
+		      无符号 整数 ycode = con.dwMousePosition.Y + ' ' + 1;
+		      如果 (xcode >= 256)
 			xcode = 0;
-		      if (ycode >= 256)
+		      如果 (ycode >= 256)
 			ycode = 0;
 		      __small_sprintf (tmp, "\033[M%c%c%c", b + ' ',
 				       xcode, ycode);
@@ -1816,71 +1816,71 @@ fhandler_console::process_input_message (size_t len)
 		  toadd = tmp;
 		}
 	    }
-	  break;
+	  中断;
 
-	case FOCUS_EVENT:
-	  if (con.use_focus)
+	情况 FOCUS_EVENT:
+	  如果 (con.use_focus)
 	    {
-	      if (input_rec[i].Event.FocusEvent.bSetFocus)
+	      如果 (input_rec[i].Event.FocusEvent.bSetFocus)
 		__small_sprintf (tmp, "\033[I");
-	      else
+	      否则
 		__small_sprintf (tmp, "\033[O");
 
 	      toadd = tmp;
 	      nread = 3;
 	    }
-	  break;
+	  中断;
 
-	case WINDOW_BUFFER_SIZE_EVENT:
-	  if (send_winch_maybe ())
+	情况 WINDOW_BUFFER_SIZE_EVENT:
+	  如果 (send_winch_maybe ())
 	    {
 	      stat = input_winch;
-	      goto out;
+	      跳转 out;
 	    }
 	  /* fall through */
-	default:
-	  continue;
+	默认:
+	  继续;
 	}
 
       num_input_events_processed = i + 1;
-      if (toadd)
+      如果 (toadd)
 	{
 	  ssize_t ret;
 	  line_edit_status res = line_edit (toadd, nread, *ti, &ret);
-	  if (res == line_edit_signalled)
+	  如果 (res == line_edit_signalled)
 	    {
 	      stat = input_signalled;
-	      goto out;
+	      跳转 out;
 	    }
-	  else if (res == line_edit_input_done)
+	  否则 如果 (res == line_edit_input_done)
 	    {
-	      ::input_ready = true;
+	      ::input_ready = 真;
 	      stat = input_ok;
-	      if (ti->c_lflag & ICANON)
-		goto out;
+	      如果 (ti->c_lflag & ICANON)
+		跳转 out;
 	    }
 	}
       /* len == 0 if called from select.cc:peek_console() */
-      if (::input_ready && (len == 0 || con_ra.ralen >= len))
-	goto out;
+      如果 (::input_ready && (len == 0 || con_ra.ralen >= len))
+	跳转 out;
     }
 out:
   /* Discard processed record. */
   DWORD discard_len = min (total_read, i + 1);
   /* If input is signalled, do not discard input here because
      discard_key_events() is already called from line_edit(). */
-  if (stat == input_signalled)
+  如果 (stat == input_signalled)
     discard_len = 0;
-  if (discard_len)
+  如果 (discard_len)
     discard_key_events (discard_len);
-  return stat;
+  返回 stat;
 }
 
-void
+空
 fhandler_console::discard_key_events (size_t n)
 {
   DWORD discarded = 0;
-  if (n == 0)
+  如果 (n == 0)
     {
       n = num_input_events_processed;
       num_input_events_processed = 0;
@@ -1889,10 +1889,10 @@ fhandler_console::discard_key_events (size_t n)
   DWORD n1 = min (INREC_SIZE, n);
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = attach_console (con.owner);
-  while (n)
+  当 (n)
     {
-      if (!ReadConsoleInputW (get_handle (), input_rec, n1, &n1) || !n1)
-	break;
+      如果 (!ReadConsoleInputW (get_handle (), input_rec, n1, &n1) || !n1)
+	中断;
       n -= n1;
       discarded += n1;
       n1 = min (INREC_SIZE, n);
@@ -1902,39 +1902,39 @@ fhandler_console::discard_key_events (size_t n)
   con.num_processed -= min (con.num_processed, discarded);
 }
 
-bool
+布尔类型
 dev_console::fillin (HANDLE h)
 {
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = fhandler_console::attach_console (owner);
-  bool ret = GetConsoleScreenBufferInfo (h, &b);
+  布尔类型 ret = GetConsoleScreenBufferInfo (h, &b);
   fhandler_console::detach_console (resume_pid, owner);
   release_attach_mutex ();
 
-  if (ret)
+  如果 (ret)
     {
       dwWinSize.Y = 1 + b.srWindow.Bottom - b.srWindow.Top;
       dwWinSize.X = 1 + b.srWindow.Right - b.srWindow.Left;
-      if (b.dwCursorPosition.Y > dwEnd.Y
+      如果 (b.dwCursorPosition.Y > dwEnd.Y
 	  || (b.dwCursorPosition.Y >= dwEnd.Y
 	      && b.dwCursorPosition.X > dwEnd.X))
 	dwEnd = b.dwCursorPosition;
     }
-  else
+  否则
     {
-      memset (&b, 0, sizeof (b));
+      memset (&b, 0, 大小 (b));
       dwWinSize.Y = 25;
       dwWinSize.X = 80;
       b.srWindow.Bottom = 24;
       b.srWindow.Right = 79;
     }
 
-  return ret;
+  返回 ret;
 }
 
-void
-dev_console::scroll_buffer (HANDLE h, int x1, int y1, int x2, int y2,
-			    int xn, int yn)
+空
+dev_console::scroll_buffer (HANDLE h, 整数 x1, 整数 y1, 整数 x2, 整数 y2,
+			    整数 xn, 整数 yn)
 {
 /* Scroll the screen context.
    x1, y1 - ul corner
@@ -1958,7 +1958,7 @@ dev_console::scroll_buffer (HANDLE h, int x1, int y1, int x2, int y2,
   sr2.Bottom = (scroll_region.Bottom < 0) ?
     b.srWindow.Bottom : b.srWindow.Top + scroll_region.Bottom;
   sr2.Right = dwWinSize.X - 1;
-  if (sr1.Bottom > sr2.Bottom && sr1.Top <= sr2.Bottom)
+  如果 (sr1.Bottom > sr2.Bottom && sr1.Top <= sr2.Bottom)
     sr1.Bottom = sr2.Bottom;
   dest.X = xn >= 0 ? xn : dwWinSize.X - 1;
   dest.Y = yn >= 0 ? yn : b.srWindow.Bottom;
@@ -1969,49 +1969,49 @@ dev_console::scroll_buffer (HANDLE h, int x1, int y1, int x2, int y2,
   release_attach_mutex ();
 }
 
-inline void
-fhandler_console::scroll_buffer (int x1, int y1, int x2, int y2,
-				 int xn, int yn)
+内联 空
+fhandler_console::scroll_buffer (整数 x1, 整数 y1, 整数 x2, 整数 y2,
+				 整数 xn, 整数 yn)
 {
   con.scroll_buffer (get_output_handle (), x1, y1, x2, y2, xn, yn);
 }
 
-inline void
-fhandler_console::scroll_buffer_screen (int x1, int y1, int x2, int y2,
-					int xn, int yn)
+内联 空
+fhandler_console::scroll_buffer_screen (整数 x1, 整数 y1, 整数 x2, 整数 y2,
+					整数 xn, 整数 yn)
 {
-  if (y1 >= 0)
+  如果 (y1 >= 0)
     y1 += con.b.srWindow.Top;
-  if (y2 >= 0)
+  如果 (y2 >= 0)
     y2 += con.b.srWindow.Top;
-  if (yn >= 0)
+  如果 (yn >= 0)
     yn += con.b.srWindow.Top;
   con.scroll_buffer (get_output_handle (), x1, y1, x2, y2, xn, yn);
 }
 
-int
-fhandler_console::dup (fhandler_base *child, int flags)
+整数
+fhandler_console::dup (fhandler_base *child, 整数 flags)
 {
   /* See comments in fhandler_pty_slave::dup */
-  if (myself->ctty != CTTY_RELEASED)
-    myself->set_ctty (this, flags);
-  return 0;
+  如果 (myself->ctty != CTTY_RELEASED)
+    myself->set_ctty (这个, flags);
+  返回 0;
 }
 
-static void hook_conemu_cygwin_connector();
+静态 空 挂接ConEmu连接器();
 
-int
-fhandler_console::open (int flags, mode_t)
+整数
+fhandler_console::open (整数 flags, mode_t)
 {
   HANDLE h;
 
-  if (dev () == FH_ERROR)
+  如果 (dev () == FH_ERROR)
     {
       set_errno (EPERM);	/* constructor found an error */
-      return 0;
+      返回 0;
     }
 
-  tcinit (false);
+  tcinit (假);
 
   set_handle (NULL);
   set_output_handle (NULL);
@@ -2019,55 +2019,55 @@ fhandler_console::open (int flags, mode_t)
   setup_io_mutex ();
   acquire_output_mutex (mutex_timeout);
 
-  if (!process_alive (con.owner))
+  如果 (!process_alive (con.owner))
     con.owner = GetCurrentProcessId ();
 
   /* Open the input handle as handle_ */
-  bool err = false;
+  布尔类型 err = 假;
   DWORD resume_pid = attach_console (con.owner, &err);
-  if (err)
+  如果 (err)
     {
       release_output_mutex ();
       set_errno (EACCES);
-      return 0;
+      返回 0;
     }
   h = CreateFileW (L"CONIN$", GENERIC_READ | GENERIC_WRITE,
 		  FILE_SHARE_READ | FILE_SHARE_WRITE, &sec_none,
 		  OPEN_EXISTING, 0, 0);
   detach_console (resume_pid, con.owner);
 
-  if (h == INVALID_HANDLE_VALUE)
+  如果 (h == INVALID_HANDLE_VALUE)
     {
       release_output_mutex ();
       __seterrno ();
-      return 0;
+      返回 0;
     }
   set_handle (h);
   handle_set.input_handle = h;
 
   resume_pid = attach_console (con.owner, &err);
-  if (err)
+  如果 (err)
     {
       release_output_mutex ();
       set_errno (EACCES);
-      return 0;
+      返回 0;
     }
   h = CreateFileW (L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
 		  FILE_SHARE_READ | FILE_SHARE_WRITE, &sec_none,
 		  OPEN_EXISTING, 0, 0);
   detach_console (resume_pid, con.owner);
 
-  if (h == INVALID_HANDLE_VALUE)
+  如果 (h == INVALID_HANDLE_VALUE)
     {
       release_output_mutex ();
       __seterrno ();
-      return 0;
+      返回 0;
     }
   set_output_handle (h);
   handle_set.output_handle = h;
   release_output_mutex ();
 
-  if (con.owner == GetCurrentProcessId ())
+  如果 (con.owner == GetCurrentProcessId ())
     {
       GetConsoleMode (get_handle (), &con.prev_input_mode);
       GetConsoleMode (get_output_handle (), &con.prev_output_mode);
@@ -2080,19 +2080,19 @@ fhandler_console::open (int flags, mode_t)
 
   handle_set.unit = unit;
 
-  if (con.fillin (get_output_handle ()))
+  如果 (con.fillin (get_output_handle ()))
     {
       con.current_win32_attr = con.b.wAttributes;
-      if (!con.default_color)
+      如果 (!con.default_color)
 	con.default_color = con.b.wAttributes;
       con.set_default_attr ();
     }
 
   set_open_status ();
 
-  if (GetCurrentProcessId () == con.owner && wincap.has_con_24bit_colors ())
+  如果 (GetCurrentProcessId () == con.owner && wincap.has_con_24bit_colors ())
     {
-      bool is_legacy = false;
+      布尔类型 is_legacy = 假;
       DWORD dwMode;
       /* Check xterm compatible mode in output */
       acquire_attach_mutex (mutex_timeout);
@@ -2100,41 +2100,41 @@ fhandler_console::open (int flags, mode_t)
       GetConsoleMode (get_output_handle (), &dwMode);
       con.orig_virtual_terminal_processing_mode =
 	!!(dwMode & ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-      if (!SetConsoleMode (get_output_handle (),
+      如果 (!SetConsoleMode (get_output_handle (),
 			   dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
-	is_legacy = true;
+	is_legacy = 真;
       SetConsoleMode (get_output_handle (), dwMode);
       /* Check xterm compatible mode in input */
       GetConsoleMode (get_handle (), &dwMode);
-      if (!SetConsoleMode (get_handle (),
+      如果 (!SetConsoleMode (get_handle (),
 			   dwMode | ENABLE_VIRTUAL_TERMINAL_INPUT))
-	is_legacy = true;
+	is_legacy = 真;
       SetConsoleMode (get_handle (), dwMode);
       detach_console (resume_pid, con.owner);
       release_attach_mutex ();
       con.is_legacy = is_legacy;
-      extern int sawTERM;
-      if (con_is_legacy && !sawTERM)
+      外部 整数 sawTERM;
+      如果 (con_is_legacy && !sawTERM)
 	setenv ("TERM", "cygwin", 1);
     }
 
 
   /* Another process may hold cons_mode_mutex while waiting for the
      master thread to acknowledge a state change. */
-  if (GetCurrentProcessId () == con.owner)
+  如果 (GetCurrentProcessId () == con.owner)
     {
-      if (GetModuleHandle ("ConEmuHk64.dll"))
-	hook_conemu_cygwin_connector ();
-      char name[MAX_PATH];
+      如果 (GetModuleHandle ("ConEmuHk64.dll"))
+	挂接ConEmu连接器 ();
+      字符 name[MAX_PATH];
       shared_name (name, CONS_THREAD_SYNC, get_minor ());
       thread_sync_event = CreateEvent(NULL, FALSE, FALSE, name);
-      if (thread_sync_event)
+      如果 (thread_sync_event)
 	{
-	  new cygthread (::cons_master_thread, this, "consm");
+	  新建 cygthread (::cons_master_thread, 这个, "consm");
 	  WaitForSingleObject (thread_sync_event, INFINITE);
 	  CloseHandle (thread_sync_event);
 	}
-      else
+      否则
 	debug_printf ("Failed to create thread_sync_event %08x",
 		      GetLastError ());
     }
@@ -2149,18 +2149,18 @@ fhandler_console::open (int flags, mode_t)
   HANDLE h_err = GetStdHandle (STD_ERROR_HANDLE);
 
   DWORD dummy;
-  bool in_is_console = GetConsoleMode (h_in, &dummy);
-  bool out_is_console =
+  布尔类型 in_is_console = GetConsoleMode (h_in, &dummy);
+  布尔类型 out_is_console =
     GetConsoleMode (h_out, &dummy) || GetConsoleMode (h_err, &dummy);
-  if (in_is_console)
+  如果 (in_is_console)
     CloseHandle (h_in);
 
-  if (in_is_console && con.curr_input_mode != tty::cygwin)
+  如果 (in_is_console && con.curr_input_mode != tty::cygwin)
     {
       GetConsoleMode (get_handle (), &con.prev_input_mode);
       set_input_mode (tty::cygwin, &get_ttyp ()->ti, &handle_set);
     }
-  if (out_is_console && con.curr_output_mode != tty::cygwin)
+  如果 (out_is_console && con.curr_output_mode != tty::cygwin)
     {
       GetConsoleMode (get_output_handle (), &con.prev_output_mode);
       set_output_mode (tty::cygwin, &get_ttyp ()->ti, &handle_set);
@@ -2170,61 +2170,61 @@ fhandler_console::open (int flags, mode_t)
   debug_printf ("opened conin$ %p, conout$ %p", get_handle (),
 		get_output_handle ());
 
-  return 1;
+  返回 1;
 }
 
-void
+空
 fhandler_console::setup_pcon_hand_over ()
 {
   /* Prepare for pcon hand over */
-  if (!inside_pcon_checked)
-    for (int i = 0; i < NTTYS; i++)
+  如果 (!inside_pcon_checked)
+    循环 (整数 i = 0; i < NTTYS; i++)
       {
-	if (!cygwin_shared->tty[i]->pcon_activated)
-	  continue;
+	如果 (!cygwin_shared->tty[i]->pcon_activated)
+	  继续;
 	DWORD owner = cygwin_shared->tty[i]->nat_pipe_owner_pid;
-	if (get_console_process_id (owner, true, false, false, false))
+	如果 (get_console_process_id (owner, 真, 假, 假, 假))
 	  {
-	    inside_pcon = true;
+	    inside_pcon = 真;
 	    parent_pty = i;
 	    parent_pty_input_mutex =
 	      cygwin_shared->tty[i]->open_input_mutex (MAXIMUM_ALLOWED);
-	    break;
+	    中断;
 	  }
       }
-  inside_pcon_checked = true;
+  inside_pcon_checked = 真;
 }
 
-void
-fhandler_console::pcon_hand_over_proc (void)
+空
+fhandler_console::pcon_hand_over_proc (空)
 {
-  if (!inside_pcon)
-    return;
+  如果 (!inside_pcon)
+    返回;
   tty *ttyp = cygwin_shared->tty[parent_pty];
-  char buf[MAX_PATH];
+  字符 buf[MAX_PATH];
   shared_name (buf, PIPE_SW_MUTEX, parent_pty);
   HANDLE mtx = OpenMutex (MAXIMUM_ALLOWED, FALSE, buf);
   DWORD res = WaitForSingleObject (mtx, INFINITE);
-  if (res == WAIT_OBJECT_0 || res == WAIT_ABANDONED)
+  如果 (res == WAIT_OBJECT_0 || res == WAIT_ABANDONED)
     {
       DWORD owner = ttyp->nat_pipe_owner_pid;
-      if (owner == GetCurrentProcessId ()
+      如果 (owner == GetCurrentProcessId ()
 	  || owner == (myself->exec_dwProcessId ?: myself->dwProcessId))
 	fhandler_pty_slave::close_pseudoconsole (ttyp, 0);
     }
-  else
+  否则
     system_printf("Acquiring pcon_ho_mutex failed.");
   ReleaseMutex (mtx);
   ForceCloseHandle (parent_pty_input_mutex);
 }
 
-bool
-fhandler_console::open_setup (int flags)
+布尔类型
+fhandler_console::open_setup (整数 flags)
 {
   set_flags ((flags & ~O_TEXT) | O_BINARY);
-  if (myself->set_ctty (this, flags) && !myself->cygstarted)
+  如果 (myself->set_ctty (这个, flags) && !myself->cygstarted)
     {
-      init_console_handler (true);
+      init_console_handler (真);
       setup_pcon_hand_over ();
 
       /* Initialize handle_set */
@@ -2235,59 +2235,59 @@ fhandler_console::open_setup (int flags)
       handle_set.cons_mode_mutex = cons_mode_mutex;
       handle_set.unit = unit;
     }
-  return fhandler_base::open_setup (flags);
+  返回 fhandler_base::open_setup (flags);
 }
 
-void
-fhandler_console::post_open_setup (int fd)
+空
+fhandler_console::post_open_setup (整数 fd)
 {
   /* Setting-up console mode for cygwin app started from non-cygwin app. */
   WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-  if (fd == 0)
+  如果 (fd == 0)
     {
-      set_disable_master_thread (false, this);
+      set_disable_master_thread (假, 这个);
       set_input_mode (tty::cygwin, &get_ttyp ()->ti, &handle_set);
     }
-  else if (fd == 1 || fd == 2)
+  否则 如果 (fd == 1 || fd == 2)
     set_output_mode (tty::cygwin, &get_ttyp ()->ti, &handle_set);
   ReleaseMutex (cons_mode_mutex);
 
   fhandler_base::post_open_setup (fd);
 }
 
-int
-fhandler_console::close (int flag)
+整数
+fhandler_console::close (整数 flag)
 {
   debug_printf ("closing: %p, %p", get_handle (), get_output_handle ());
 
-  if (shared_console_info[unit] && (dev_t) myself->ctty == get_device ()
+  如果 (shared_console_info[unit] && (dev_t) myself->ctty == get_device ()
       && cons_mode_on_close (&handle_set) == tty::restore)
     {
       WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-      set_disable_master_thread (true, this);
-      if (con.curr_output_mode != tty::restore)
+      set_disable_master_thread (真, 这个);
+      如果 (con.curr_output_mode != tty::restore)
 	set_output_mode (tty::restore, &get_ttyp ()->ti, &handle_set);
-      if (con.curr_input_mode != tty::restore)
+      如果 (con.curr_input_mode != tty::restore)
 	set_input_mode (tty::restore, &get_ttyp ()->ti, &handle_set);
       ReleaseMutex (cons_mode_mutex);
     }
 
   acquire_output_mutex (mutex_timeout);
 
-  if (shared_console_info[unit] && con.owner == GetCurrentProcessId ())
+  如果 (shared_console_info[unit] && con.owner == GetCurrentProcessId ())
     {
-      if (master_thread_started)
+      如果 (master_thread_started)
 	{
-	  char name[MAX_PATH];
+	  字符 name[MAX_PATH];
 	  shared_name (name, CONS_THREAD_SYNC, get_minor ());
 	  thread_sync_event = OpenEvent (MAXIMUM_ALLOWED, FALSE, name);
-	  if (thread_sync_event)
+	  如果 (thread_sync_event)
 	    {
 	      con.owner = (DWORD) -1;
 	      WaitForSingleObject (thread_sync_event, INFINITE);
 	      CloseHandle (thread_sync_event);
 	    }
-	  else
+	  否则
 	    debug_printf ("Failed to open thread_sync_event %08x",
 			  GetLastError ());
 	}
@@ -2297,21 +2297,21 @@ fhandler_console::close (int flag)
   CloseHandle (get_handle ());
   CloseHandle (get_output_handle ());
 
-  if (con_ra.rabuf)
+  如果 (con_ra.rabuf)
     free (con_ra.rabuf);
-  memset (&con_ra, 0, sizeof (con_ra));
-  ::input_ready = false;
+  memset (&con_ra, 0, 大小 (con_ra));
+  ::input_ready = 假;
 
-  if (!have_execed && !invisible_console
+  如果 (!have_execed && !invisible_console
       && (!CTTY_IS_VALID (myself->ctty)
 	  || get_device () == (dev_t) myself->ctty))
     {
       /* ConEmu hack. Detach from ConEmu to unhook console APIs. */
       HMODULE h = GetModuleHandle ("ConEmuHk64.dll");
-      if (h)
+      如果 (h)
 	{
 	  MODULEINFO mi;
-	  if (GetModuleInformation (GetCurrentProcess (), h, &mi, sizeof (mi)))
+	  如果 (GetModuleInformation (GetCurrentProcess (), h, &mi, 大小 (mi)))
 	    {
 	      BOOL (*DllMain)(HINSTANCE, DWORD, LPVOID) =
 		(BOOL (*)(HINSTANCE, DWORD, LPVOID)) mi.EntryPoint;
@@ -2335,145 +2335,145 @@ fhandler_console::close (int flag)
   pcon_hand_over_proc ();
 
   WaitForSingleObject (shared_info_mutex, INFINITE);
-  if (--shared_info_state[unit] == 0 && shared_console_info[unit])
+  如果 (--shared_info_state[unit] == 0 && shared_console_info[unit])
     {
-      UnmapViewOfFile ((void *) shared_console_info[unit]);
+      UnmapViewOfFile ((空 *) shared_console_info[unit]);
       shared_console_info[unit] = NULL;
     }
   ReleaseMutex (shared_info_mutex);
 
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_console::ioctl (unsigned int cmd, void *arg)
+整数
+fhandler_console::ioctl (无符号 整数 cmd, 空 *arg)
 {
-  int res = fhandler_termios::ioctl (cmd, arg);
-  if (res <= 0)
-    return res;
+  整数 res = fhandler_termios::ioctl (cmd, arg);
+  如果 (res <= 0)
+    返回 res;
   acquire_output_mutex (mutex_timeout);
-  switch (cmd)
+  开关 (cmd)
     {
-      case TIOCGWINSZ:
-	int st;
+      情况 TIOCGWINSZ:
+	整数 st;
 
 	st = con.fillin (get_output_handle ());
-	if (st)
+	如果 (st)
 	  {
 	    /* *not* the buffer size, the actual screen size... */
 	    /* based on Left Top Right Bottom of srWindow */
-	    ((struct winsize *) arg)->ws_row = con.dwWinSize.Y;
-	    ((struct winsize *) arg)->ws_col = con.dwWinSize.X;
+	    ((结构体 winsize *) arg)->ws_row = con.dwWinSize.Y;
+	    ((结构体 winsize *) arg)->ws_col = con.dwWinSize.X;
 	    syscall_printf ("WINSZ: (row=%d,col=%d)",
-			   ((struct winsize *) arg)->ws_row,
-			   ((struct winsize *) arg)->ws_col);
+			   ((结构体 winsize *) arg)->ws_row,
+			   ((结构体 winsize *) arg)->ws_col);
 	    release_output_mutex ();
-	    return 0;
+	    返回 0;
 	  }
-	else
+	否则
 	  {
 	    syscall_printf ("WINSZ failed");
 	    __seterrno ();
 	    release_output_mutex ();
-	    return -1;
+	    返回 -1;
 	  }
 	release_output_mutex ();
-	return 0;
-      case TIOCSWINSZ:
+	返回 0;
+      情况 TIOCSWINSZ:
 	release_output_mutex ();
 	bg_check (SIGTTOU);
-	return 0;
-      case KDGKBMETA:
-	*(int *) arg = (con.metabit) ? K_METABIT : K_ESCPREFIX;
+	返回 0;
+      情况 KDGKBMETA:
+	*(整数 *) arg = (con.metabit) ? K_METABIT : K_ESCPREFIX;
 	release_output_mutex ();
-	return 0;
-      case KDSKBMETA:
-	if ((intptr_t) arg == K_METABIT)
+	返回 0;
+      情况 KDSKBMETA:
+	如果 ((intptr_t) arg == K_METABIT)
 	  con.metabit = TRUE;
-	else if ((intptr_t) arg == K_ESCPREFIX)
+	否则 如果 ((intptr_t) arg == K_ESCPREFIX)
 	  con.metabit = FALSE;
-	else
+	否则
 	  {
 	    set_errno (EINVAL);
 	    release_output_mutex ();
-	    return -1;
+	    返回 -1;
 	  }
 	release_output_mutex ();
-	return 0;
-      case TIOCLINUX:
-	if (*(unsigned char *) arg == 6)
+	返回 0;
+      情况 TIOCLINUX:
+	如果 (*(无符号 字符 *) arg == 6)
 	  {
-	    *(unsigned char *) arg = (unsigned char) con.nModifiers;
+	    *(无符号 字符 *) arg = (无符号 字符) con.nModifiers;
 	    release_output_mutex ();
-	    return 0;
+	    返回 0;
 	  }
 	set_errno (EINVAL);
 	release_output_mutex ();
-	return -1;
-      case FIONREAD:
+	返回 -1;
+      情况 FIONREAD:
 	{
 	  DWORD n;
-	  int ret = 0;
+	  整数 ret = 0;
 	  INPUT_RECORD inp[INREC_SIZE];
 	  acquire_attach_mutex (mutex_timeout);
 	  DWORD resume_pid = attach_console (con.owner);
 	  BOOL r = PeekConsoleInputW (get_handle (), inp, INREC_SIZE, &n);
 	  detach_console (resume_pid, con.owner);
 	  release_attach_mutex ();
-	  if (!r)
+	  如果 (!r)
 	    {
 	      set_errno (EINVAL);
 	      release_output_mutex ();
-	      return -1;
+	      返回 -1;
 	    }
-	  bool saw_eol = false;
-	  for (DWORD i=0; i<n; i++)
-	    if (inp[i].EventType == KEY_EVENT &&
+	  布尔类型 saw_eol = 假;
+	  循环 (DWORD i=0; i<n; i++)
+	    如果 (inp[i].EventType == KEY_EVENT &&
 		inp[i].Event.KeyEvent.bKeyDown &&
 		inp[i].Event.KeyEvent.uChar.UnicodeChar)
 	      {
 		WCHAR wc = inp[i].Event.KeyEvent.uChar.UnicodeChar;
-		char mbs[8];
-		int len = con.con_to_str (mbs, sizeof (mbs), wc);
-		if ((get_ttyp ()->ti.c_lflag & ICANON) &&
+		字符 mbs[8];
+		整数 len = con.con_to_str (mbs, 大小 (mbs), wc);
+		如果 ((get_ttyp ()->ti.c_lflag & ICANON) &&
 		    len == 1 && CCEQ (get_ttyp ()->ti.c_cc[VEOF], mbs[0]))
 		  {
-		    saw_eol = true;
-		    break;
+		    saw_eol = 真;
+		    中断;
 		  }
 		ret += len;
-		const char eols[] = {
+		常量 字符 eols[] = {
 		  '\n',
 		  '\r',
-		  (char) get_ttyp ()->ti.c_cc[VEOL],
-		  (char) get_ttyp ()->ti.c_cc[VEOL2]
+		  (字符) get_ttyp ()->ti.c_cc[VEOL],
+		  (字符) get_ttyp ()->ti.c_cc[VEOL2]
 		};
-		if ((get_ttyp ()->ti.c_lflag & ICANON) &&
-		    len == 1 && memchr (eols, mbs[0], sizeof (eols)))
+		如果 ((get_ttyp ()->ti.c_lflag & ICANON) &&
+		    len == 1 && memchr (eols, mbs[0], 大小 (eols)))
 		  {
-		    saw_eol = true;
-		    break;
+		    saw_eol = 真;
+		    中断;
 		  }
 	      }
-	  if ((get_ttyp ()->ti.c_lflag & ICANON) && !saw_eol)
-	    *(int *) arg = 0;
-	  else
-	    *(int *) arg = ret;
+	  如果 ((get_ttyp ()->ti.c_lflag & ICANON) && !saw_eol)
+	    *(整数 *) arg = 0;
+	  否则
+	    *(整数 *) arg = ret;
 	  release_output_mutex ();
-	  return 0;
+	  返回 0;
 	}
-	break;
+	中断;
     }
 
   release_output_mutex ();
-  return fhandler_base::ioctl (cmd, arg);
+  返回 fhandler_base::ioctl (cmd, arg);
 }
 
-int
-fhandler_console::tcflush (int queue)
+整数
+fhandler_console::tcflush (整数 queue)
 {
-  int res = 0;
-  if (queue == TCIFLUSH
+  整数 res = 0;
+  如果 (queue == TCIFLUSH
       || queue == TCIOFLUSH)
     {
       /* tcflush() may be called inside the input_mutex,
@@ -2484,39 +2484,39 @@ fhandler_console::tcflush (int queue)
       BOOL r = FlushConsoleInputBuffer (get_handle ());
       detach_console (resume_pid, con.owner);
       release_attach_mutex ();
-      if (!r)
+      如果 (!r)
 	{
 	  __seterrno ();
 	  res = -1;
 	}
       con.num_processed = 0;
       eat_readahead (-1);
-      ::input_ready = false;
+      ::input_ready = 假;
       con.cons_rapoi = NULL;
       release_input_mutex ();
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_console::tcsetattr (int a, struct termios const *t)
+整数
+fhandler_console::tcsetattr (整数 a, 结构体 termios 常量 *t)
 {
   get_ttyp ()->ti = *t;
   WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-  if (con.curr_input_mode == tty::cygwin)
+  如果 (con.curr_input_mode == tty::cygwin)
     set_input_mode (tty::cygwin, t, &handle_set);
-  if (con.curr_output_mode == tty::cygwin)
+  如果 (con.curr_output_mode == tty::cygwin)
     set_output_mode (tty::cygwin, t, &handle_set);
   ReleaseMutex (cons_mode_mutex);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_console::tcgetattr (struct termios *t)
+整数
+fhandler_console::tcgetattr (结构体 termios *t)
 {
   *t = get_ttyp ()->ti;
   t->c_cflag |= CS8;
-  return 0;
+  返回 0;
 }
 
 fhandler_console::fhandler_console (fh_devices devunit) :
@@ -2525,18 +2525,18 @@ fhandler_console::fhandler_console (fh_devices devunit) :
   num_input_events_processed (0)
 {
   dev_referred_via = (dev_t) devunit;
-  if (devunit > 0)
+  如果 (devunit > 0)
     dev ().parse (devunit);
   setup ();
   trunc_buf.len = 0;
 }
 
-void
+空
 dev_console::set_color (HANDLE h)
 {
   WORD win_fg = fg;
   WORD win_bg = bg;
-  if (reverse)
+  如果 (reverse)
     {
       WORD save_fg = win_fg;
       win_fg = (win_bg & BACKGROUND_RED   ? FOREGROUND_RED   : 0) |
@@ -2550,23 +2550,23 @@ dev_console::set_color (HANDLE h)
     }
 
   /* apply attributes */
-  if (underline)
+  如果 (underline)
     win_fg = underline_color;
   /* emulate blink with bright background */
-  if (blink)
+  如果 (blink)
     win_bg |= BACKGROUND_INTENSITY;
-  if (intensity == INTENSITY_INVISIBLE)
+  如果 (intensity == INTENSITY_INVISIBLE)
     win_fg = win_bg;
-  else if (intensity != INTENSITY_BOLD)
+  否则 如果 (intensity != INTENSITY_BOLD)
     /* nothing to do */;
     /* apply foreground intensity only in non-reverse mode! */
-  else if (reverse)
+  否则 如果 (reverse)
     win_bg |= BACKGROUND_INTENSITY;
-  else
+  否则
     win_fg |= FOREGROUND_INTENSITY;
 
   current_win32_attr = win_fg | win_bg;
-  if (h)
+  如果 (h)
     {
       acquire_attach_mutex (mutex_timeout);
       DWORD resume_pid = fhandler_console::attach_console (owner);
@@ -2580,56 +2580,56 @@ dev_console::set_color (HANDLE h)
 			      FOREGROUND_BLUE | FOREGROUND_INTENSITY)
 #define BACKGROUND_ATTR_MASK (BACKGROUND_RED | BACKGROUND_GREEN | \
 			      BACKGROUND_BLUE | BACKGROUND_INTENSITY)
-void
+空
 dev_console::set_default_attr ()
 {
-  blink = underline = reverse = false;
+  blink = underline = reverse = 假;
   intensity = INTENSITY_NORMAL;
   fg = default_color & FOREGROUND_ATTR_MASK;
   bg = default_color & BACKGROUND_ATTR_MASK;
   set_color (NULL);
 }
 
-int
+整数
 dev_console::set_cl_x (cltype x)
 {
-  if (x == cl_disp_beg || x == cl_buf_beg)
-    return 0;
-  if (x == cl_disp_end)
-    return dwWinSize.X - 1;
-  if (x == cl_buf_end)
-    return b.dwSize.X - 1;
-  return b.dwCursorPosition.X;
+  如果 (x == cl_disp_beg || x == cl_buf_beg)
+    返回 0;
+  如果 (x == cl_disp_end)
+    返回 dwWinSize.X - 1;
+  如果 (x == cl_buf_end)
+    返回 b.dwSize.X - 1;
+  返回 b.dwCursorPosition.X;
 }
 
-int
+整数
 dev_console::set_cl_y (cltype y)
 {
-  if (y == cl_buf_beg)
-    return 0;
-  if (y == cl_disp_beg)
-    return b.srWindow.Top;
-  if (y == cl_disp_end)
-    return b.srWindow.Bottom;
-  if (y == cl_buf_end)
-    return b.dwSize.Y - 1;
-  return b.dwCursorPosition.Y;
+  如果 (y == cl_buf_beg)
+    返回 0;
+  如果 (y == cl_disp_beg)
+    返回 b.srWindow.Top;
+  如果 (y == cl_disp_end)
+    返回 b.srWindow.Bottom;
+  如果 (y == cl_buf_end)
+    返回 b.dwSize.Y - 1;
+  返回 b.dwCursorPosition.Y;
 }
 
-bool
-dev_console::scroll_window (HANDLE h, int x1, int y1, int x2, int y2)
+布尔类型
+dev_console::scroll_window (HANDLE h, 整数 x1, 整数 y1, 整数 x2, 整数 y2)
 {
-  if (save_buf || x1 != 0 || x2 != dwWinSize.X - 1 || y1 != b.srWindow.Top
+  如果 (save_buf || x1 != 0 || x2 != dwWinSize.X - 1 || y1 != b.srWindow.Top
       || y2 != b.srWindow.Bottom || b.dwSize.Y <= dwWinSize.Y)
-    return false;
+    返回 假;
 
   SMALL_RECT sr;
-  int toscroll = dwEnd.Y - b.srWindow.Top + 1;
+  整数 toscroll = dwEnd.Y - b.srWindow.Top + 1;
   sr.Left = sr.Right = dwEnd.X = 0;
 
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = fhandler_console::attach_console (owner);
-  if (b.srWindow.Bottom + toscroll >= b.dwSize.Y)
+  如果 (b.srWindow.Bottom + toscroll >= b.dwSize.Y)
     {
       /* So we're at the end of the buffer and scrolling the console window
 	 would move us beyond the buffer.  What we do here is to scroll the
@@ -2658,7 +2658,7 @@ dev_console::scroll_window (HANDLE h, int x1, int y1, int x2, int y2)
 	 into account and subtract 1 to account for the increment below. */
       dwEnd.Y = b.dwCursorPosition.Y + toscroll - 1;
     }
-  if (toscroll)
+  如果 (toscroll)
     {
       /* FIXME: For some reason SetConsoleWindowInfo does not correctly
 	 set the scrollbars.  Calling SetConsoleCursorPosition here is
@@ -2674,7 +2674,7 @@ dev_console::scroll_window (HANDLE h, int x1, int y1, int x2, int y2)
 	 the action by moving the window down again so the cursor is one line
 	 above the new window position. */
       GetConsoleScreenBufferInfo (h, &b);
-      if (b.dwCursorPosition.Y >= b.srWindow.Top)
+      如果 (b.dwCursorPosition.Y >= b.srWindow.Top)
 	toscroll = b.dwCursorPosition.Y - b.srWindow.Top + 1;
       /* Move the window accordingly. */
       sr.Top = sr.Bottom = toscroll;
@@ -2687,14 +2687,14 @@ dev_console::scroll_window (HANDLE h, int x1, int y1, int x2, int y2)
   release_attach_mutex ();
   /* Fix up console buffer info. */
   fillin (h);
-  return true;
+  返回 真;
 }
 
 /*
  * Clear the screen context from x1/y1 to x2/y2 cell.
  * Negative values represents current screen dimensions
  */
-void
+空
 fhandler_console::clear_screen (cltype xc1, cltype yc1, cltype xc2, cltype yc2)
 {
   HANDLE h = get_output_handle ();
@@ -2702,15 +2702,15 @@ fhandler_console::clear_screen (cltype xc1, cltype yc1, cltype xc2, cltype yc2)
 
   con.fillin (h);
 
-  int x1 = con.set_cl_x (xc1);
-  int y1 = con.set_cl_y (yc1);
-  int x2 = con.set_cl_x (xc2);
-  int y2 = con.set_cl_y (yc2);
+  整数 x1 = con.set_cl_x (xc1);
+  整数 y1 = con.set_cl_y (yc1);
+  整数 x2 = con.set_cl_x (xc2);
+  整数 y2 = con.set_cl_y (yc2);
 
   /* Make correction for the following situation:  The console buffer
      is only partially used and the user scrolled down into the as yet
      unused area so far that the cursor is outside the window buffer. */
-  if (oldEndY < con.dwEnd.Y && oldEndY < con.b.srWindow.Top)
+  如果 (oldEndY < con.dwEnd.Y && oldEndY < con.b.srWindow.Top)
     {
       con.dwEnd.Y = con.b.dwCursorPosition.Y = oldEndY;
       y1 = con.b.srWindow.Top;
@@ -2718,25 +2718,25 @@ fhandler_console::clear_screen (cltype xc1, cltype yc1, cltype xc2, cltype yc2)
 
   /* Detect special case - scroll the screen if we have a buffer in order to
      preserve the buffer. */
-  if (!con.scroll_window (h, x1, y1, x2, y2))
+  如果 (!con.scroll_window (h, x1, y1, x2, y2))
     con.clear_screen (h, x1, y1, x2, y2);
 }
 
-void
-dev_console::clear_screen (HANDLE h, int x1, int y1, int x2, int y2)
+空
+dev_console::clear_screen (HANDLE h, 整数 x1, 整数 y1, 整数 x2, 整数 y2)
 {
   COORD tlc;
   DWORD done;
-  int num;
+  整数 num;
 
   num = abs (y1 - y2) * b.dwSize.X + abs (x1 - x2) + 1;
 
-  if ((y2 * b.dwSize.X + x2) > (y1 * b.dwSize.X + x1))
+  如果 ((y2 * b.dwSize.X + x2) > (y1 * b.dwSize.X + x1))
     {
       tlc.X = x1;
       tlc.Y = y1;
     }
-  else
+  否则
     {
       tlc.X = x2;
       tlc.Y = y2;
@@ -2749,8 +2749,8 @@ dev_console::clear_screen (HANDLE h, int x1, int y1, int x2, int y2)
   release_attach_mutex ();
 }
 
-void
-fhandler_console::cursor_set (bool rel_to_top, int x, int y)
+空
+fhandler_console::cursor_set (布尔类型 rel_to_top, 整数 x, 整数 y)
 {
   COORD pos;
 
@@ -2763,18 +2763,18 @@ fhandler_console::cursor_set (bool rel_to_top, int x, int y)
      output is generated while the user had the window scrolled back.  This
      behaviour is very old, it has no matching ChangeLog entry.
      Just disable for now but keep the code in for future reference. */
-  if (y > con.b.srWindow.Bottom)
+  如果 (y > con.b.srWindow.Bottom)
     y = con.b.srWindow.Bottom;
-  else
+  否则
 #endif
-  if (y < 0)
+  如果 (y < 0)
     y = 0;
-  else if (rel_to_top)
+  否则 如果 (rel_to_top)
     y += con.b.srWindow.Top;
 
-  if (x > con.dwWinSize.X)
+  如果 (x > con.dwWinSize.X)
     x = con.dwWinSize.X - 1;
-  else if (x < 0)
+  否则 如果 (x < 0)
     x = 0;
 
   pos.X = x;
@@ -2786,17 +2786,17 @@ fhandler_console::cursor_set (bool rel_to_top, int x, int y)
   release_attach_mutex ();
 }
 
-void
-fhandler_console::cursor_rel (int x, int y)
+空
+fhandler_console::cursor_rel (整数 x, 整数 y)
 {
   con.fillin (get_output_handle ());
   x += con.b.dwCursorPosition.X;
   y += con.b.dwCursorPosition.Y;
-  cursor_set (false, x, y);
+  cursor_set (假, x, y);
 }
 
-void
-fhandler_console::cursor_get (int *x, int *y)
+空
+fhandler_console::cursor_get (整数 *x, 整数 *y)
 {
   con.fillin (get_output_handle ());
   *y = con.b.dwCursorPosition.Y;
@@ -2805,7 +2805,7 @@ fhandler_console::cursor_get (int *x, int *y)
 
 /* VT100 line drawing graphics mode maps `abcdefghijklmnopqrstuvwxyz{|}~ to
    graphical characters */
-static const wchar_t __vt100_conv[31] = {
+静态 常量 宽字符 __vt100_conv[31] = {
 	0x25C6, /* Black Diamond */
 	0x2592, /* Medium Shade */
 	0x2409, /* Symbol for Horizontal Tabulation */
@@ -2839,20 +2839,20 @@ static const wchar_t __vt100_conv[31] = {
 	0x00B7, /* Middle Dot */
 };
 
-inline bool
+内联 布尔类型
 fhandler_console::write_console (PWCHAR buf, DWORD len, DWORD& done)
 {
-  if (con.iso_2022_G1
+  如果 (con.iso_2022_G1
 	? con.vt100_graphics_mode_G1
 	: con.vt100_graphics_mode_G0)
-    for (DWORD i = 0; i < len; i ++)
-      if (buf[i] >= (unsigned char) '`' && buf[i] <= (unsigned char) '~')
-	buf[i] = __vt100_conv[buf[i] - (unsigned char) '`'];
+    循环 (DWORD i = 0; i < len; i ++)
+      如果 (buf[i] >= (无符号 字符) '`' && buf[i] <= (无符号 字符) '~')
+	buf[i] = __vt100_conv[buf[i] - (无符号 字符) '`'];
 
-  if (len > 0)
+  如果 (len > 0)
     last_char = buf[len-1];
 
-  while (len > 0)
+  当 (len > 0)
     {
       DWORD nbytes = len > MAX_WRITE_CHARS ? MAX_WRITE_CHARS : len;
       acquire_attach_mutex (mutex_timeout);
@@ -2860,15 +2860,15 @@ fhandler_console::write_console (PWCHAR buf, DWORD len, DWORD& done)
       BOOL r = WriteConsoleW (get_output_handle (), buf, nbytes, &done, 0);
       detach_console (resume_pid, con.owner);
       release_attach_mutex ();
-      if (!r)
+      如果 (!r)
 	{
 	  __seterrno ();
-	  return false;
+	  返回 假;
 	}
       len -= done;
       buf += done;
     }
-  return true;
+  返回 真;
 }
 
 /* The following three functions were adapted (i.e., mildly modified) from
@@ -2876,8 +2876,8 @@ fhandler_console::write_console (PWCHAR buf, DWORD len, DWORD& done)
 
 /* Split a rectangular region into two smaller rectangles based on the
    largest dimension. */
-static void
-region_split (PCHAR_INFO& buf, COORD& bufsiz, SMALL_RECT& region,
+静态 空
+区域拆分 (PCHAR_INFO& buf, COORD& bufsiz, SMALL_RECT& region,
 	      PCHAR_INFO& buf_b, COORD& bufsiz_b, SMALL_RECT& region_b)
 {
   region_b = region;
@@ -2891,53 +2891,53 @@ region_split (PCHAR_INFO& buf, COORD& bufsiz, SMALL_RECT& region,
 }
 
 /* Utility function to figure out the distance between two points. */
-static SHORT
-delta (SHORT first, SHORT second)
+静态 SHORT
+差值 (SHORT first, SHORT second)
 {
-  return (second >= first) ? (second - first + 1) : 0;
+  返回 (second >= first) ? (second - first + 1) : 0;
 }
 
 /* Subdivide the ReadConsoleInput operation into smaller and smaller chunks as
    needed until it succeeds in reading the entire screen buffer. */
-static BOOL
-ReadConsoleOutputWrapper (HANDLE h, PCHAR_INFO buf, COORD bufsiz,
+静态 BOOL
+读控制台输出包装 (HANDLE h, PCHAR_INFO buf, COORD bufsiz,
 			  SMALL_RECT region)
 {
   COORD coord = {};
-  SHORT width = delta (region.Left, region.Right);
-  SHORT height = delta (region.Top, region.Bottom);
+  SHORT width = 差值 (region.Left, region.Right);
+  SHORT height = 差值 (region.Top, region.Bottom);
 
-  if ((width == 0) || (height == 0))
-    return TRUE;
+  如果 ((width == 0) || (height == 0))
+    返回 TRUE;
 
   BOOL success = ReadConsoleOutputW (h, buf, bufsiz, coord, &region);
-  if (success)
+  如果 (success)
     /* it worked */;
-  else if (GetLastError () == ERROR_NOT_ENOUGH_MEMORY && (width * height) > 1)
+  否则 如果 (GetLastError () == ERROR_NOT_ENOUGH_MEMORY && (width * height) > 1)
     {
       PCHAR_INFO buf_b;
       COORD bufsiz_b;
       SMALL_RECT region_b;
-      region_split (buf, bufsiz, region, buf_b, bufsiz_b, region_b);
-      success = ReadConsoleOutputWrapper (h, buf, bufsiz, region)
-		&& ReadConsoleOutputWrapper (h, buf_b, bufsiz_b, region_b);
+      区域拆分 (buf, bufsiz, region, buf_b, bufsiz_b, region_b);
+      success = 读控制台输出包装 (h, buf, bufsiz, region)
+		&& 读控制台输出包装 (h, buf_b, bufsiz_b, region_b);
     }
-  return success;
+  返回 success;
 }
 
-void
-dev_console::save_restore (HANDLE h, char c)
+空
+dev_console::save_restore (HANDLE h, 字符 c)
 {
-  if (c == 'h') /* save */
+  如果 (c == 'h') /* save */
     {
       fillin (h);
       save_bufsize.X = b.dwSize.X;
-      if ((save_bufsize.Y = dwEnd.Y + 1) > b.dwSize.Y)
+      如果 ((save_bufsize.Y = dwEnd.Y + 1) > b.dwSize.Y)
 	save_bufsize.X = b.dwSize.Y;
 
-      if (save_buf)
+      如果 (save_buf)
 	cfree (save_buf);
-      size_t screen_size = sizeof (CHAR_INFO) * save_bufsize.X * save_bufsize.Y;
+      size_t screen_size = 大小 (CHAR_INFO) * save_bufsize.X * save_bufsize.Y;
       save_buf = (PCHAR_INFO) cmalloc_abort (HEAP_1_BUF, screen_size);
 
       save_cursor = b.dwCursorPosition;	/* Remember where we were. */
@@ -2948,7 +2948,7 @@ dev_console::save_restore (HANDLE h, char c)
       now.Right = save_bufsize.X - 1;
       acquire_attach_mutex (mutex_timeout);
       DWORD resume_pid = fhandler_console::attach_console (owner);
-      if (!ReadConsoleOutputWrapper (h, save_buf, save_bufsize, now))
+      如果 (!读控制台输出包装 (h, save_buf, save_bufsize, now))
 	debug_printf ("ReadConsoleOutputWrapper(h, ...) failed during save, %E");
       fhandler_console::detach_console (resume_pid, owner);
       release_attach_mutex ();
@@ -2957,7 +2957,7 @@ dev_console::save_restore (HANDLE h, char c)
       COORD cob = {};
       acquire_attach_mutex (mutex_timeout);
       resume_pid = fhandler_console::attach_console (owner);
-      if (!SetConsoleCursorPosition (h, cob))
+      如果 (!SetConsoleCursorPosition (h, cob))
 	debug_printf ("SetConsoleCursorInfo(%p, ...) failed during save, %E", h);
       fhandler_console::detach_console (resume_pid, owner);
       release_attach_mutex ();
@@ -2966,7 +2966,7 @@ dev_console::save_restore (HANDLE h, char c)
       clear_screen (h, 0, 0, now.Right, now.Bottom);
       b.dwCursorPosition.X = b.dwCursorPosition.Y = dwEnd.X = dwEnd.Y = 0;
     }
-  else if (save_buf)
+  否则 如果 (save_buf)
     {
       COORD cob = {};
       SMALL_RECT now = {};
@@ -2979,7 +2979,7 @@ dev_console::save_restore (HANDLE h, char c)
       BOOL res = WriteConsoleOutputW (h, save_buf, save_bufsize, cob, &now);
       fhandler_console::detach_console (resume_pid, owner);
       release_attach_mutex ();
-      if (!res)
+      如果 (!res)
 	debug_printf ("WriteConsoleOutputW failed, %E");
 
       cfree (save_buf);
@@ -2991,10 +2991,10 @@ dev_console::save_restore (HANDLE h, char c)
       /* Temporarily position at top of screen */
       acquire_attach_mutex (mutex_timeout);
       resume_pid = fhandler_console::attach_console (owner);
-      if (!SetConsoleCursorPosition (h, cob))
+      如果 (!SetConsoleCursorPosition (h, cob))
 	debug_printf ("SetConsoleCursorInfo(%p, cob) failed during restore, %E", h);
       /* Position where we were previously */
-      if (!SetConsoleCursorPosition (h, save_cursor))
+      如果 (!SetConsoleCursorPosition (h, save_cursor))
 	debug_printf ("SetConsoleCursorInfo(%p, save_cursor) failed during restore, %E", h);
       fhandler_console::detach_console (resume_pid, owner);
       release_attach_mutex ();
@@ -3021,7 +3021,7 @@ dev_console::save_restore (HANDLE h, char c)
 #define SO 14
 #define SI 15
 
-static const char base_chars[256] =
+静态 常量 字符 base_chars[256] =
 {
 /*00 01 02 03 04 05 06 07 */ IGN, ERR, ERR, NOR, NOR, NOR, NOR, BEL,
 /*08 09 0A 0B 0C 0D 0E 0F */ BAK, TAB, DWN, ERR, ERR, CR,  SO,  SI,
@@ -3056,7 +3056,7 @@ static const char base_chars[256] =
 /*F0 F1 F2 F3 F4 F5 F6 F7 */ NOR, NOR, NOR, NOR, NOR, NOR, NOR, NOR,
 /*F8 F9 FA FB FC FD FE FF */ NOR, NOR, NOR, NOR, NOR, NOR, NOR, NOR };
 
-static const char table256[256] =
+静态 常量 字符 table256[256] =
 {
    0, 4, 2, 6, 1, 5, 3, 7, 8,12,10,14, 9,13,11,15,
    0, 1, 1, 1, 9, 9, 2, 3, 3, 3, 3, 9, 2, 3, 3, 3,
@@ -3076,82 +3076,82 @@ static const char table256[256] =
    8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7,15,15
 };
 
-void
-fhandler_console::char_command (char c)
+空
+fhandler_console::char_command (字符 c)
 {
-  int x, y, n;
-  char buf[40];
-  wchar_t bufw[40];
-  int r, g, b;
+  整数 x, y, n;
+  字符 buf[40];
+  宽字符 bufw[40];
+  整数 r, g, b;
 
-  if (wincap.has_con_24bit_colors () && !con_is_legacy)
+  如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
     {
       /* For xterm compatible mode */
-      switch (c)
+      开关 (c)
 	{
 #if 0 /* These sequences, which are supported by real xterm, are
 	 not supported by xterm compatible mode. Therefore they
 	 were implemented once. However, these are not declared
-	 in terminfo of xterm-256color, therefore, do not appear
+	 in terminfo of xterm-256color, therefore, 做 not appear
 	 to be necessary. */
-	case '`': /* HPA */
-	  if (con.args[0] == 0)
+	情况 '`': /* HPA */
+	  如果 (con.args[0] == 0)
 	    con.args[0] = 1;
 	  cursor_get (&x, &y);
-	  cursor_set (false, con.args[0]-1, y);
-	  break;
-	case 'a': /* HPR */
-	  if (con.args[0] == 0)
+	  cursor_set (假, con.args[0]-1, y);
+	  中断;
+	情况 'a': /* HPR */
+	  如果 (con.args[0] == 0)
 	    con.args[0] = 1;
 	  cursor_rel (con.args[0], 0);
-	  break;
-	case 'e': /* VPR */
-	  if (con.args[0] == 0)
+	  中断;
+	情况 'e': /* VPR */
+	  如果 (con.args[0] == 0)
 	    con.args[0] = 1;
 	  cursor_rel (0, con.args[0]);
-	  break;
+	  中断;
 #endif
-	case 'b': /* REP */
+	情况 'b': /* REP */
 	  wpbuf_put (c);
-	  if (wincap.has_con_esc_rep ())
+	  如果 (wincap.has_con_esc_rep ())
 	    /* Just send the sequence */
 	    wpbuf_send ();
-	  else if (last_char && last_char != L'\n')
+	  否则 如果 (last_char && last_char != L'\n')
 	    {
 	      acquire_attach_mutex (mutex_timeout);
 	      DWORD resume_pid = attach_console (con.owner);
-	      for (int i = 0; i < con.args[0]; i++)
+	      循环 (整数 i = 0; i < con.args[0]; i++)
 		WriteConsoleW (get_output_handle (), &last_char, 1, 0, 0);
 	      detach_console (resume_pid, con.owner);
 	      release_attach_mutex ();
 	    }
-	  break;
-	case 'r': /* DECSTBM */
+	  中断;
+	情况 'r': /* DECSTBM */
 	  con.scroll_region.Top = con.args[0] ? con.args[0] - 1 : 0;
 	  con.scroll_region.Bottom = con.args[1] ? con.args[1] - 1 : -1;
 	  wpbuf_put (c);
 	  /* Just send the sequence */
 	  wpbuf_send ();
-	  break;
-	case 'L': /* IL */
-	  if (wincap.has_con_broken_il_dl ())
+	  中断;
+	情况 'L': /* IL */
+	  如果 (wincap.has_con_broken_il_dl ())
 	    {
 	      /* Use "CSI Ps T" instead */
 	      cursor_get (&x, &y);
-	      if (y < srTop || y > srBottom)
-		break;
-	      if (y == con.b.srWindow.Bottom)
+	      如果 (y < srTop || y > srBottom)
+		中断;
+	      如果 (y == con.b.srWindow.Bottom)
 		{
 		  acquire_attach_mutex (mutex_timeout);
 		  DWORD resume_pid = attach_console (con.owner);
 		  WriteConsoleW (get_output_handle (), L"\033[2K", 4, 0, 0);
 		  detach_console (resume_pid, con.owner);
 		  release_attach_mutex ();
-		  break;
+		  中断;
 		}
 	      acquire_attach_mutex (mutex_timeout);
 	      DWORD resume_pid = attach_console (con.owner);
-	      if (y == con.b.srWindow.Top
+	      如果 (y == con.b.srWindow.Top
 		  && srBottom == con.b.srWindow.Bottom)
 		{
 		  /* Erase scroll down area */
@@ -3178,28 +3178,28 @@ fhandler_console::char_command (char c)
 	      detach_console (resume_pid, con.owner);
 	      release_attach_mutex ();
 	    }
-	  else
+	  否则
 	    {
 	      wpbuf_put (c);
 	      /* Just send the sequence */
 	      wpbuf_send ();
 	    }
-	  break;
-	case 'M': /* DL */
-	  if (wincap.has_con_broken_il_dl ())
+	  中断;
+	情况 'M': /* DL */
+	  如果 (wincap.has_con_broken_il_dl ())
 	    {
 	      /* Use "CSI Ps S" instead */
 	      cursor_get (&x, &y);
-	      if (y < srTop || y > srBottom)
-		break;
-	      if (y == con.b.srWindow.Bottom)
+	      如果 (y < srTop || y > srBottom)
+		中断;
+	      如果 (y == con.b.srWindow.Bottom)
 		{
 		  acquire_attach_mutex (mutex_timeout);
 		  DWORD resume_pid = attach_console (con.owner);
 		  WriteConsoleW (get_output_handle (), L"\033[2K", 4, 0, 0);
 		  detach_console (resume_pid, con.owner);
 		  release_attach_mutex ();
-		  break;
+		  中断;
 		}
 	      __small_swprintf (bufw, L"\033[%d;%dr",
 				y + 1 - con.b.srWindow.Top,
@@ -3219,21 +3219,21 @@ fhandler_console::char_command (char c)
 	      detach_console (resume_pid, con.owner);
 	      release_attach_mutex ();
 	    }
-	  else
+	  否则
 	    {
 	      wpbuf_put (c);
 	      /* Just send the sequence */
 	      wpbuf_send ();
 	    }
-	  break;
-	case 'J': /* ED */
+	  中断;
+	情况 'J': /* ED */
 	  wpbuf_put (c);
-	  if (con.args[0] == 3 && con.savey >= 0)
+	  如果 (con.args[0] == 3 && con.savey >= 0)
 	    {
 	      con.fillin (get_output_handle ());
 	      con.savey -= con.b.srWindow.Top;
 	    }
-	  if (con.args[0] == 3 && wincap.has_con_broken_csi3j ())
+	  如果 (con.args[0] == 3 && wincap.has_con_broken_csi3j ())
 	    { /* Workaround for broken CSI3J in Win10 1809 */
 	      CONSOLE_SCREEN_BUFFER_INFO sbi;
 	      acquire_attach_mutex (mutex_timeout);
@@ -3252,146 +3252,146 @@ fhandler_console::char_command (char c)
 	      detach_console (resume_pid, con.owner);
 	      release_attach_mutex ();
 	    }
-	  else
+	  否则
 	    /* Just send the sequence */
 	    wpbuf_send ();
-	  break;
-	case 'h': /* DECSET */
-	case 'l': /* DECRST */
+	  中断;
+	情况 'h': /* DECSET */
+	情况 'l': /* DECRST */
 	  wpbuf_put (c);
 	  /* Just send the sequence */
 	  wpbuf_send ();
-	  if (con.saw_question_mark)
+	  如果 (con.saw_question_mark)
 	    {
-	      bool need_fix_tab_position = false;
-	      for (int i = 0; i < con.nargs; i++)
+	      布尔类型 need_fix_tab_position = 假;
+	      循环 (整数 i = 0; i < con.nargs; i++)
 		{
-		  if (con.args[i] == 1049)
+		  如果 (con.args[i] == 1049)
 		    {
 		      con.screen_alternated = (c == 'h');
 		      need_fix_tab_position = wincap.has_con_broken_tabs ();
 		    }
-		  if (con.args[i] == 1) /* DECCKM */
+		  如果 (con.args[i] == 1) /* DECCKM */
 		    con.cursor_key_app_mode = (c == 'h');
-		  if (con.args[i] == 9001) /* win32-input-mode (https://github.com/microsoft/terminal/blob/main/doc/specs/%234999%20-%20Improved%20keyboard%20handling%20in%20Conpty.md) */
+		  如果 (con.args[i] == 9001) /* win32-input-mode (https://github.com/microsoft/terminal/blob/main/doc/specs/%234999%20-%20Improved%20keyboard%20handling%20in%20Conpty.md) */
 		    con.need_win32_input_mode_fix = (c == 'h');
 		}
 	      /* Call fix_tab_position() if screen has been alternated. */
-	      if (need_fix_tab_position)
+	      如果 (need_fix_tab_position)
 		fix_tab_position (get_output_handle (), con.owner);
 	    }
-	  break;
-	case 'p':
-	  if (con.saw_exclamation_mark) /* DECSTR Soft reset */
+	  中断;
+	情况 'p':
+	  如果 (con.saw_exclamation_mark) /* DECSTR Soft reset */
 	    {
 	      con.scroll_region.Top = 0;
 	      con.scroll_region.Bottom = -1;
 	      con.savex = con.savey = -1;
-	      con.cursor_key_app_mode = false;
+	      con.cursor_key_app_mode = 假;
 	    }
 	  wpbuf_put (c);
 	  /* Just send the sequence */
 	  wpbuf_send ();
-	  break;
-	case 'm':
-	  if (con.saw_greater_than_sign)
-	    break; /* Ignore unsupported CSI > Pm m */
+	  中断;
+	情况 'm':
+	  如果 (con.saw_greater_than_sign)
+	    中断; /* Ignore unsupported CSI > Pm m */
 	  /* Text attribute settings */
 	  wpbuf_put (c);
 	  /* Just send the sequence */
 	  wpbuf_send ();
-	  break;
-	default:
+	  中断;
+	默认:
 	  /* Other escape sequences */
 	  wpbuf_put (c);
 	  /* Just send the sequence */
 	  wpbuf_send ();
-	  break;
+	  中断;
 	}
-      return;
+      返回;
     }
 
   /* For legacy cygwin treminal */
-  switch (c)
+  开关 (c)
     {
-    case 'm':   /* Set Graphics Rendition */
-       for (int i = 0; i < con.nargs; i++)
-	 switch (con.args[i])
+    情况 'm':   /* Set Graphics Rendition */
+       循环 (整数 i = 0; i < con.nargs; i++)
+	 开关 (con.args[i])
 	   {
-	     case 0:    /* normal color */
+	     情况 0:    /* normal color */
 	       con.set_default_attr ();
-	       break;
-	     case 1:    /* bold */
+	       中断;
+	     情况 1:    /* bold */
 	       con.intensity = INTENSITY_BOLD;
-	       break;
-	     case 2:	/* dim */
+	       中断;
+	     情况 2:	/* dim */
 	       con.intensity = INTENSITY_DIM;
-	       break;
-	     case 4:	/* underlined */
+	       中断;
+	     情况 4:	/* underlined */
 	       con.underline = 1;
-	       break;
-	     case 5:    /* blink mode */
-	       con.blink = true;
-	       break;
-	     case 7:    /* reverse */
-	       con.reverse = true;
-	       break;
-	     case 8:    /* invisible */
+	       中断;
+	     情况 5:    /* blink mode */
+	       con.blink = 真;
+	       中断;
+	     情况 7:    /* reverse */
+	       con.reverse = 真;
+	       中断;
+	     情况 8:    /* invisible */
 	       con.intensity = INTENSITY_INVISIBLE;
-	       break;
-	     case 10:   /* end alternate charset */
-	       con.alternate_charset_active = false;
-	       break;
-	     case 11:   /* start alternate charset */
-	       con.alternate_charset_active = true;
-	       break;
-	     case 22:
-	     case 28:
+	       中断;
+	     情况 10:   /* end alternate charset */
+	       con.alternate_charset_active = 假;
+	       中断;
+	     情况 11:   /* start alternate charset */
+	       con.alternate_charset_active = 真;
+	       中断;
+	     情况 22:
+	     情况 28:
 	       con.intensity = INTENSITY_NORMAL;
-	       break;
-	     case 24:
-	       con.underline = false;
-	       break;
-	     case 25:
-	       con.blink = false;
-	       break;
-	     case 27:
-	       con.reverse = false;
-	       break;
-	     case 30:		/* BLACK foreground */
+	       中断;
+	     情况 24:
+	       con.underline = 假;
+	       中断;
+	     情况 25:
+	       con.blink = 假;
+	       中断;
+	     情况 27:
+	       con.reverse = 假;
+	       中断;
+	     情况 30:		/* BLACK foreground */
 	       con.fg = 0;
-	       break;
-	     case 31:		/* RED foreground */
+	       中断;
+	     情况 31:		/* RED foreground */
 	       con.fg = FOREGROUND_RED;
-	       break;
-	     case 32:		/* GREEN foreground */
+	       中断;
+	     情况 32:		/* GREEN foreground */
 	       con.fg = FOREGROUND_GREEN;
-	       break;
-	     case 33:		/* YELLOW foreground */
+	       中断;
+	     情况 33:		/* YELLOW foreground */
 	       con.fg = FOREGROUND_RED | FOREGROUND_GREEN;
-	       break;
-	     case 34:		/* BLUE foreground */
+	       中断;
+	     情况 34:		/* BLUE foreground */
 	       con.fg = FOREGROUND_BLUE;
-	       break;
-	     case 35:		/* MAGENTA foreground */
+	       中断;
+	     情况 35:		/* MAGENTA foreground */
 	       con.fg = FOREGROUND_RED | FOREGROUND_BLUE;
-	       break;
-	     case 36:		/* CYAN foreground */
+	       中断;
+	     情况 36:		/* CYAN foreground */
 	       con.fg = FOREGROUND_BLUE | FOREGROUND_GREEN;
-	       break;
-	     case 37:		/* WHITE foreg */
+	       中断;
+	     情况 37:		/* WHITE foreg */
 	       con.fg = FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_RED;
-	       break;
-	     case 38:
-	       if (con.nargs < i + 2)
+	       中断;
+	     情况 38:
+	       如果 (con.nargs < i + 2)
 		 /* Sequence error (abort) */
-		 break;
-	       switch (con.args[i + 1])
+		 中断;
+	       开关 (con.args[i + 1])
 		 {
-		 case 2:
-		   if (con.nargs < i + 5)
+		 情况 2:
+		   如果 (con.nargs < i + 5)
 		     /* Sequence error (abort) */
-		     break;
+		     中断;
 		   r = con.args[i + 2];
 		   g = con.args[i + 3];
 		   b = con.args[i + 4];
@@ -3400,60 +3400,60 @@ fhandler_console::char_command (char c)
 		   b = b < (95 + 1) / 2 ? 0 : b > 255 ? 5 : (b - 55 + 20) / 40;
 		   con.fg = table256[16 + r*36 + g*6 + b];
 		   i += 4;
-		   break;
-		 case 5:
-		   if (con.nargs < i + 3)
+		   中断;
+		 情况 5:
+		   如果 (con.nargs < i + 3)
 		     /* Sequence error (abort) */
-		     break;
+		     中断;
 		   {
-		     int idx = con.args[i + 2];
-		     if (idx < 0)
+		     整数 idx = con.args[i + 2];
+		     如果 (idx < 0)
 		       idx = 0;
-		     if (idx > 255)
+		     如果 (idx > 255)
 		       idx = 255;
 		     con.fg = table256[idx];
 		     i += 2;
 		   }
-		   break;
+		   中断;
 		 }
-	       break;
-	     case 39:
+	       中断;
+	     情况 39:
 	       con.fg = con.default_color & FOREGROUND_ATTR_MASK;
-	       break;
-	     case 40:		/* BLACK background */
+	       中断;
+	     情况 40:		/* BLACK background */
 	       con.bg = 0;
-	       break;
-	     case 41:		/* RED background */
+	       中断;
+	     情况 41:		/* RED background */
 	       con.bg = BACKGROUND_RED;
-	       break;
-	     case 42:		/* GREEN background */
+	       中断;
+	     情况 42:		/* GREEN background */
 	       con.bg = BACKGROUND_GREEN;
-	       break;
-	     case 43:		/* YELLOW background */
+	       中断;
+	     情况 43:		/* YELLOW background */
 	       con.bg = BACKGROUND_RED | BACKGROUND_GREEN;
-	       break;
-	     case 44:		/* BLUE background */
+	       中断;
+	     情况 44:		/* BLUE background */
 	       con.bg = BACKGROUND_BLUE;
-	       break;
-	     case 45:		/* MAGENTA background */
+	       中断;
+	     情况 45:		/* MAGENTA background */
 	       con.bg = BACKGROUND_RED | BACKGROUND_BLUE;
-	       break;
-	     case 46:		/* CYAN background */
+	       中断;
+	     情况 46:		/* CYAN background */
 	       con.bg = BACKGROUND_BLUE | BACKGROUND_GREEN;
-	       break;
-	     case 47:    /* WHITE background */
+	       中断;
+	     情况 47:    /* WHITE background */
 	       con.bg = BACKGROUND_BLUE | BACKGROUND_GREEN | BACKGROUND_RED;
-	       break;
-	     case 48:
-	       if (con.nargs < i + 2)
+	       中断;
+	     情况 48:
+	       如果 (con.nargs < i + 2)
 		 /* Sequence error (abort) */
-		 break;
-	       switch (con.args[i + 1])
+		 中断;
+	       开关 (con.args[i + 1])
 		 {
-		 case 2:
-		   if (con.nargs < i + 5)
+		 情况 2:
+		   如果 (con.nargs < i + 5)
 		     /* Sequence error (abort) */
-		     break;
+		     中断;
 		   r = con.args[i + 2];
 		   g = con.args[i + 3];
 		   b = con.args[i + 4];
@@ -3462,264 +3462,264 @@ fhandler_console::char_command (char c)
 		   b = b < (95 + 1) / 2 ? 0 : b > 255 ? 5 : (b - 55 + 20) / 40;
 		   con.bg = table256[16 + r*36 + g*6 + b] << 4;
 		   i += 4;
-		   break;
-		 case 5:
-		   if (con.nargs < i + 3)
+		   中断;
+		 情况 5:
+		   如果 (con.nargs < i + 3)
 		     /* Sequence error (abort) */
-		     break;
+		     中断;
 		   {
-		     int idx = con.args[i + 2];
-		     if (idx < 0)
+		     整数 idx = con.args[i + 2];
+		     如果 (idx < 0)
 		       idx = 0;
-		     if (idx > 255)
+		     如果 (idx > 255)
 		       idx = 255;
 		     con.bg = table256[idx] << 4;
 		     i += 2;
 		   }
-		   break;
+		   中断;
 		 }
-	       break;
-	     case 49:
+	       中断;
+	     情况 49:
 	       con.bg = con.default_color & BACKGROUND_ATTR_MASK;
-	       break;
+	       中断;
 	   }
        con.set_color (get_output_handle ());
-      break;
-    case 'q': /* Set cursor style (DECSCUSR) */
-      if (con.saw_space)
+      中断;
+    情况 'q': /* Set cursor style (DECSCUSR) */
+      如果 (con.saw_space)
 	{
 	    CONSOLE_CURSOR_INFO console_cursor_info;
 	    acquire_attach_mutex (mutex_timeout);
 	    DWORD resume_pid = attach_console (con.owner);
 	    GetConsoleCursorInfo (get_output_handle (), &console_cursor_info);
-	    switch (con.args[0])
+	    开关 (con.args[0])
 	      {
-		case 0: /* blinking block */
-		case 1: /* blinking block (default) */
-		case 2: /* steady block */
+		情况 0: /* blinking block */
+		情况 1: /* blinking block (default) */
+		情况 2: /* steady block */
 		  console_cursor_info.dwSize = 100;
 		  SetConsoleCursorInfo (get_output_handle (),
 					&console_cursor_info);
-		  break;
-		case 3: /* blinking underline */
-		case 4: /* steady underline */
+		  中断;
+		情况 3: /* blinking underline */
+		情况 4: /* steady underline */
 		  console_cursor_info.dwSize = 10; /* or Windows default 25? */
 		  SetConsoleCursorInfo (get_output_handle (),
 					&console_cursor_info);
-		  break;
-		default: /* use value as percentage */
+		  中断;
+		默认: /* use value as percentage */
 		  console_cursor_info.dwSize = con.args[0];
 		  SetConsoleCursorInfo (get_output_handle (),
 					&console_cursor_info);
-		  break;
+		  中断;
 	      }
 	    detach_console (resume_pid, con.owner);
 	    release_attach_mutex ();
 	}
-      break;
-    case 'h':
-    case 'l':
-      if (!con.saw_question_mark)
+      中断;
+    情况 'h':
+    情况 'l':
+      如果 (!con.saw_question_mark)
 	{
-	  switch (con.args[0])
+	  开关 (con.args[0])
 	    {
-	    case 4:    /* Insert mode */
-	      con.insert_mode = (c == 'h') ? true : false;
+	    情况 4:    /* Insert mode */
+	      con.insert_mode = (c == 'h') ? 真 : 假;
 	      syscall_printf ("insert mode %sabled",
 			      con.insert_mode ? "en" : "dis");
-	      break;
+	      中断;
 	    }
-	  break;
+	  中断;
 	}
-      switch (con.args[0])
+      开关 (con.args[0])
 	{
-	case 25: /* Show/Hide Cursor (DECTCEM) */
+	情况 25: /* Show/Hide Cursor (DECTCEM) */
 	  {
 	    CONSOLE_CURSOR_INFO console_cursor_info;
 	    acquire_attach_mutex (mutex_timeout);
 	    DWORD resume_pid = attach_console (con.owner);
 	    GetConsoleCursorInfo (get_output_handle (), & console_cursor_info);
-	    if (c == 'h')
+	    如果 (c == 'h')
 	      console_cursor_info.bVisible = TRUE;
-	    else
+	    否则
 	      console_cursor_info.bVisible = FALSE;
 	    SetConsoleCursorInfo (get_output_handle (), & console_cursor_info);
 	    detach_console (resume_pid, con.owner);
 	    release_attach_mutex ();
-	    break;
+	    中断;
 	  }
-	case 47:   /* Save/Restore screen */
+	情况 47:   /* Save/Restore screen */
 	  con.save_restore (get_output_handle (), c);
-	  break;
+	  中断;
 
-	case 67: /* DECBKM ("DEC Backarrow Key Mode") */
+	情况 67: /* DECBKM ("DEC Backarrow Key Mode") */
 	  con.backspace_keycode = (c == 'h' ? CTRL('H') : CERASE);
-	  break;
+	  中断;
 
-	case 1000: /* Mouse tracking */
+	情况 1000: /* Mouse tracking */
 	  con.use_mouse = (c == 'h') ? 1 : 0;
-	  break;
+	  中断;
 
-	case 1002: /* Mouse button event tracking */
+	情况 1002: /* Mouse button event tracking */
 	  con.use_mouse = (c == 'h') ? 2 : 0;
-	  break;
+	  中断;
 
-	case 1003: /* Mouse any event tracking */
+	情况 1003: /* Mouse any event tracking */
 	  con.use_mouse = (c == 'h') ? 3 : 0;
-	  break;
+	  中断;
 
-	case 1004: /* Focus in/out event reporting */
-	  con.use_focus = (c == 'h') ? true : false;
-	  break;
+	情况 1004: /* Focus in/out event reporting */
+	  con.use_focus = (c == 'h') ? 真 : 假;
+	  中断;
 
-	case 1005: /* Extended mouse mode */
+	情况 1005: /* Extended mouse mode */
 	  con.ext_mouse_mode5 = c == 'h';
-	  break;
+	  中断;
 
-	case 1006: /* SGR extended mouse mode */
+	情况 1006: /* SGR extended mouse mode */
 	  con.ext_mouse_mode6 = c == 'h';
-	  break;
+	  中断;
 
-	case 1015: /* Urxvt extended mouse mode */
+	情况 1015: /* Urxvt extended mouse mode */
 	  con.ext_mouse_mode15 = c == 'h';
-	  break;
+	  中断;
 
-	case 2000: /* Raw keyboard mode */
-	  set_raw_win32_keyboard_mode ((c == 'h') ? true : false);
-	  break;
+	情况 2000: /* Raw keyboard mode */
+	  set_raw_win32_keyboard_mode ((c == 'h') ? 真 : 假);
+	  中断;
 
-	default: /* Ignore */
+	默认: /* Ignore */
 	  syscall_printf ("unknown h/l command: %d", con.args[0]);
-	  break;
+	  中断;
 	}
-      break;
-    case 'J':
-      switch (con.args[0])
+      中断;
+    情况 'J':
+      开关 (con.args[0])
 	{
-	case 0:			/* Clear to end of screen */
+	情况 0:			/* Clear to end of screen */
 	  clear_screen (cl_curr_pos, cl_curr_pos, cl_disp_end, cl_disp_end);
-	  break;
-	case 1:			/* Clear from beginning of screen to cursor */
+	  中断;
+	情况 1:			/* Clear from beginning of screen to cursor */
 	  clear_screen (cl_disp_beg, cl_disp_beg, cl_curr_pos, cl_curr_pos);
-	  break;
-	case 2:			/* Clear screen */
+	  中断;
+	情况 2:			/* Clear screen */
 	  cursor_get (&x, &y);
 	  clear_screen (cl_disp_beg, cl_disp_beg, cl_disp_end, cl_disp_end);
-	  cursor_set (false, x, y);
-	  break;
-	default:
-	  goto bad_escape;
+	  cursor_set (假, x, y);
+	  中断;
+	默认:
+	  跳转 bad_escape;
 	}
-      break;
+      中断;
 
-    case 'A':
+    情况 'A':
       cursor_rel (0, -(con.args[0] ?: 1));
-      break;
-    case 'B':
+      中断;
+    情况 'B':
       cursor_rel (0, con.args[0] ?: 1);
-      break;
-    case 'C':
+      中断;
+    情况 'C':
       cursor_rel (con.args[0] ?: 1, 0);
-      break;
-    case 'D':
+      中断;
+    情况 'D':
       cursor_rel (-(con.args[0] ?: 1),0);
-      break;
-    case 'K':
-      switch (con.args[0])
+      中断;
+    情况 'K':
+      开关 (con.args[0])
 	{
-	  case 0:		/* Clear to end of line */
+	  情况 0:		/* Clear to end of line */
 	    clear_screen (cl_curr_pos, cl_curr_pos, cl_disp_end, cl_curr_pos);
-	    break;
-	  case 2:		/* Clear line */
+	    中断;
+	  情况 2:		/* Clear line */
 	    clear_screen (cl_disp_beg, cl_curr_pos, cl_disp_end, cl_curr_pos);
-	    break;
-	  case 1:		/* Clear from bol to cursor */
+	    中断;
+	  情况 1:		/* Clear from bol to cursor */
 	    clear_screen (cl_disp_beg, cl_curr_pos, cl_curr_pos, cl_curr_pos);
-	    break;
-	  default:
-	    goto bad_escape;
+	    中断;
+	  默认:
+	    跳转 bad_escape;
 	}
-      break;
-    case 'H':
-    case 'f':
-      cursor_set (true, (con.args[1] ?: 1) - 1,
+      中断;
+    情况 'H':
+    情况 'f':
+      cursor_set (真, (con.args[1] ?: 1) - 1,
 			(con.args[0] ?: 1) - 1);
-      break;
-    case 'G':   /* hpa - position cursor at column n - 1 */
+      中断;
+    情况 'G':   /* hpa - position cursor at column n - 1 */
       cursor_get (&x, &y);
-      cursor_set (false, (con.args[0] ? con.args[0] - 1 : 0), y);
-      break;
-    case 'd':   /* vpa - position cursor at line n */
+      cursor_set (假, (con.args[0] ? con.args[0] - 1 : 0), y);
+      中断;
+    情况 'd':   /* vpa - position cursor at line n */
       cursor_get (&x, &y);
-      cursor_set (true, x, (con.args[0] ? con.args[0] - 1 : 0));
-      break;
-    case 's':   /* Save cursor position */
+      cursor_set (真, x, (con.args[0] ? con.args[0] - 1 : 0));
+      中断;
+    情况 's':   /* Save cursor position */
       cursor_get (&con.savex, &con.savey);
       con.savey -= con.b.srWindow.Top;
-      break;
-    case 'u':   /* Restore cursor position */
-      cursor_set (true, con.savex, con.savey);
-      break;
-    case 'I':	/* TAB */
+      中断;
+    情况 'u':   /* Restore cursor position */
+      cursor_set (真, con.savex, con.savey);
+      中断;
+    情况 'I':	/* TAB */
       cursor_get (&x, &y);
-      cursor_set (false, 8 * (x / 8 + 1), y);
-      break;
-    case 'L':				/* AL - insert blank lines */
+      cursor_set (假, 8 * (x / 8 + 1), y);
+      中断;
+    情况 'L':				/* AL - insert blank lines */
       n = con.args[0] ?: 1;
       cursor_get (&x, &y);
       scroll_buffer (0, y, -1, -1, 0, y + n);
-      break;
-    case 'M':				/* DL - delete lines */
+      中断;
+    情况 'M':				/* DL - delete lines */
       n = con.args[0] ?: 1;
       cursor_get (&x, &y);
       scroll_buffer (0, y + n, -1, -1, 0, y);
-      break;
-    case '@':				/* IC - insert chars */
+      中断;
+    情况 '@':				/* IC - insert chars */
       n = con.args[0] ?: 1;
       cursor_get (&x, &y);
       scroll_buffer (x, y, -1, y, x + n, y);
-      break;
-    case 'P':				/* DC - delete chars */
+      中断;
+    情况 'P':				/* DC - delete chars */
       n = con.args[0] ?: 1;
       cursor_get (&x, &y);
       scroll_buffer (x + n, y, -1, y, x, y);
-      break;
-    case 'S':				/* SF - Scroll forward */
+      中断;
+    情况 'S':				/* SF - Scroll forward */
       n = con.args[0] ?: 1;
       scroll_buffer_screen (0, n, -1, -1, 0, 0);
-      break;
-    case 'T':				/* SR - Scroll down */
+      中断;
+    情况 'T':				/* SR - Scroll down */
       con.fillin (get_output_handle ());
       n = con.b.srWindow.Top + con.args[0] ?: 1;
       scroll_buffer_screen (0, 0, -1, -1, 0, n);
-      break;
-    case 'X':				/* ec - erase chars */
+      中断;
+    情况 'X':				/* ec - erase chars */
       n = con.args[0] ?: 1;
       cursor_get (&x, &y);
       scroll_buffer (x + n, y, -1, y, x, y);
       scroll_buffer (x, y, -1, y, x + n, y);
-      break;
-    case 'Z':				/* Back tab */
+      中断;
+    情况 'Z':				/* Back tab */
       cursor_get (&x, &y);
-      cursor_set (false, ((8 * (x / 8 + 1)) - 8), y);
-      break;
-    case 'b':				/* Repeat char #1 #2 times */
-      if (con.insert_mode)
+      cursor_set (假, ((8 * (x / 8 + 1)) - 8), y);
+      中断;
+    情况 'b':				/* Repeat char #1 #2 times */
+      如果 (con.insert_mode)
 	{
 	  cursor_get (&x, &y);
 	  scroll_buffer (x, y, -1, y, x + con.args[1], y);
 	}
-      while (con.args[1]--)
+      当 (con.args[1]--)
 	WriteFile (get_output_handle (), &con.args[0], 1, (DWORD *) &x, 0);
-      break;
-    case 'c':				/* u9 - Terminal enquire string */
-      if (con.saw_greater_than_sign)
+      中断;
+    情况 'c':				/* u9 - Terminal enquire string */
+      如果 (con.saw_greater_than_sign)
 	/* Generate Secondary Device Attribute report, using 67 = ASCII 'C'
 	   to indicate Cygwin (convention used by Rxvt, Urxvt, Screen, Mintty),
 	   and cygwin version for terminal version. */
 	__small_sprintf (buf, "\033[>67;%d%02d;0c",
 			 CYGWIN_VERSION_DLL_MAJOR, CYGWIN_VERSION_DLL_MINOR);
-      else
+      否则
 	strcpy (buf, "\033[?6c");
       /* The generated report needs to be injected for read-ahead into the
 	 fhandler_console object associated with standard input.
@@ -3733,11 +3733,11 @@ fhandler_console::char_command (char c)
       /* Wake up read() or select() by sending a message
 	 which has no effect */
       PostMessageW (GetConsoleWindow (), WM_SETFOCUS, 0, 0);
-      break;
-    case 'n':
-      switch (con.args[0])
+      中断;
+    情况 'n':
+      开关 (con.args[0])
 	{
-	case 6:				/* u7 - Cursor position request */
+	情况 6:				/* u7 - Cursor position request */
 	  cursor_get (&x, &y);
 	  y -= con.b.srWindow.Top;
 	  /* x -= con.b.srWindow.Left;		// not available yet */
@@ -3750,83 +3750,83 @@ fhandler_console::char_command (char c)
 	  /* Wake up read() or select() by sending a message
 	     which has no effect */
 	  PostMessageW (GetConsoleWindow (), WM_SETFOCUS, 0, 0);
-	  break;
-	default:
-	  goto bad_escape;
+	  中断;
+	默认:
+	  跳转 bad_escape;
 	}
-      break;
-    case 'r':				/* Set Scroll region */
+      中断;
+    情况 'r':				/* Set Scroll region */
       con.scroll_region.Top = con.args[0] ? con.args[0] - 1 : 0;
       con.scroll_region.Bottom = con.args[1] ? con.args[1] - 1 : -1;
-      cursor_set (true, 0, 0);
-      break;
-    case 'g':				/* TAB set/clear */
-      break;
-    default:
+      cursor_set (真, 0, 0);
+      中断;
+    情况 'g':				/* TAB set/clear */
+      中断;
+    默认:
 bad_escape:
-      break;
+      中断;
     }
 }
 
 #define NUM_REPLACEMENT_CHARS	3
 
-static const wchar_t replacement_char[NUM_REPLACEMENT_CHARS] =
+静态 常量 宽字符 replacement_char[NUM_REPLACEMENT_CHARS] =
 {
   0xfffd, /* REPLACEMENT CHARACTER */
   0x25a1, /* WHITE SQUARE */
   0x2592  /* MEDIUM SHADE */
 };
 /* nFont member is always 0 so we have to use the facename. */
-static WCHAR cons_facename[LF_FACESIZE];
-static WCHAR rp_char;
-static NO_COPY HDC cdc;
+静态 WCHAR cons_facename[LF_FACESIZE];
+静态 WCHAR rp_char;
+静态 NO_COPY HDC cdc;
 
-static int CALLBACK
-enum_proc (const LOGFONTW *lf, const TEXTMETRICW *tm,
+静态 整数 CALLBACK
+枚举过程 (常量 LOGFONTW *lf, 常量 TEXTMETRICW *tm,
 	   DWORD FontType, LPARAM lParam)
 {
-  int *done = (int *) lParam;
+  整数 *done = (整数 *) lParam;
   *done = 1;
-  return 0;
+  返回 0;
 }
 
-static void
-check_font (HANDLE hdl, DWORD owner)
+静态 空
+检查字体 (HANDLE hdl, DWORD owner)
 {
   CONSOLE_FONT_INFOEX cfi;
   LOGFONTW lf;
 
-  cfi.cbSize = sizeof cfi;
+  cfi.cbSize = 大小 cfi;
   acquire_attach_mutex (mutex_timeout);
   DWORD resume_pid = fhandler_console::attach_console (owner);
   BOOL r = GetCurrentConsoleFontEx (hdl, 0, &cfi);
   fhandler_console::detach_console (resume_pid, owner);
   release_attach_mutex ();
-  if (!r)
-    return;
+  如果 (!r)
+    返回;
   /* Switched font? */
-  if (wcscmp (cons_facename, cfi.FaceName) == 0)
-    return;
-  if (!cdc && !(cdc = GetDC (GetConsoleWindow ())))
-    return;
+  如果 (wcscmp (cons_facename, cfi.FaceName) == 0)
+    返回;
+  如果 (!cdc && !(cdc = GetDC (GetConsoleWindow ())))
+    返回;
   /* Some FaceNames like DejaVu Sans Mono are sometimes returned with stray
      trailing chars.  Fix it. */
   lf.lfCharSet = DEFAULT_CHARSET;
   lf.lfPitchAndFamily = FIXED_PITCH | FF_DONTCARE;
-  wchar_t *cp = wcpcpy (lf.lfFaceName, cfi.FaceName) - 1;
-  int done = 0;
-  do
+  宽字符 *cp = wcpcpy (lf.lfFaceName, cfi.FaceName) - 1;
+  整数 done = 0;
+  做
     {
-      EnumFontFamiliesExW (cdc, &lf, enum_proc, (LPARAM) &done, 0);
-      if (!done)
+      EnumFontFamiliesExW (cdc, &lf, 枚举过程, (LPARAM) &done, 0);
+      如果 (!done)
 	*cp-- = L'\0';
     }
-  while (!done && cp >= lf.lfFaceName);
+  当 (!done && cp >= lf.lfFaceName);
   /* What, really?  No recognizable font? */
-  if (!done)
+  如果 (!done)
     {
       rp_char = L'?';
-      return;
+      返回;
     }
   /* Yes.  Check for the best replacement char. */
   HFONT f = CreateFontW (0, 0, 0, 0,
@@ -3834,24 +3834,24 @@ check_font (HANDLE hdl, DWORD owner)
 			 DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
 			 CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
 			 FIXED_PITCH | FF_DONTCARE, lf.lfFaceName);
-  if (!f)
-    return;
+  如果 (!f)
+    返回;
 
   HFONT old_f = (HFONT) SelectObject(cdc, f);
-  if (old_f)
+  如果 (old_f)
     {
       WORD glyph_idx[NUM_REPLACEMENT_CHARS];
 
-      if (GetGlyphIndicesW (cdc, replacement_char,
+      如果 (GetGlyphIndicesW (cdc, replacement_char,
 			    NUM_REPLACEMENT_CHARS, glyph_idx,
 			    GGI_MARK_NONEXISTING_GLYPHS) != GDI_ERROR)
 	{
-	  int i;
+	  整数 i;
 
-	  for (i = 0; i < NUM_REPLACEMENT_CHARS; ++i)
-	    if (glyph_idx[i] != 0xffff)
-	      break;
-	  if (i == NUM_REPLACEMENT_CHARS)
+	  循环 (i = 0; i < NUM_REPLACEMENT_CHARS; ++i)
+	    如果 (glyph_idx[i] != 0xffff)
+	      中断;
+	  如果 (i == NUM_REPLACEMENT_CHARS)
 	    i = 0;
 	  rp_char = replacement_char[i];
 	  /* Note that we copy the original name returned by
@@ -3868,10 +3868,10 @@ check_font (HANDLE hdl, DWORD owner)
 
 /* This gets called when we found an invalid input character.
    Print one of the above Unicode chars as replacement char. */
-inline void
+内联 空
 fhandler_console::write_replacement_char ()
 {
-  check_font (get_output_handle (), unit);
+  检查字体 (get_output_handle (), unit);
 
   DWORD done;
   acquire_attach_mutex (mutex_timeout);
@@ -3881,69 +3881,69 @@ fhandler_console::write_replacement_char ()
   release_attach_mutex ();
 }
 
-const unsigned char *
-fhandler_console::write_normal (const unsigned char *src,
-				const unsigned char *end)
+常量 无符号 字符 *
+fhandler_console::write_normal (常量 无符号 字符 *src,
+				常量 无符号 字符 *end)
 {
   /* Scan forward to see what a char which needs special treatment */
   DWORD done;
   DWORD buf_len;
-  const unsigned char *found = src;
-  int ret;
+  常量 无符号 字符 *found = src;
+  整数 ret;
   mbstate_t ps;
   mbtowc_p f_mbtowc;
 
   /* The alternate charset is always 437, just as in the Linux console. */
   f_mbtowc = con.get_console_cp () ? __cp_mbtowc (437) : __MBTOWC;
-  if (f_mbtowc == __ascii_mbtowc)
+  如果 (f_mbtowc == __ascii_mbtowc)
     f_mbtowc = __utf8_mbtowc;
 
   /* First check if we have cached lead bytes of a former try to write
      a truncated multibyte sequence.  If so, process it. */
-  if (trunc_buf.len)
+  如果 (trunc_buf.len)
     {
-      const unsigned char *nfound;
-      int cp_len = MIN (end - src, 4 - trunc_buf.len);
+      常量 无符号 字符 *nfound;
+      整数 cp_len = MIN (end - src, 4 - trunc_buf.len);
       memcpy (trunc_buf.buf + trunc_buf.len, src, cp_len);
-      memset (&ps, 0, sizeof ps);
-      switch (ret = f_mbtowc (_REENT, NULL, (const char *) trunc_buf.buf,
+      memset (&ps, 0, 大小 ps);
+      开关 (ret = f_mbtowc (_REENT, NULL, (常量 字符 *) trunc_buf.buf,
 			       trunc_buf.len + cp_len, &ps))
 	{
-	case -2:
+	情况 -2:
 	  /* Still truncated multibyte sequence?  Keep in trunc_buf. */
 	  trunc_buf.len += cp_len;
-	  return end;
-	case -1:
+	  返回 end;
+	情况 -1:
 	  /* Give up, print replacement chars for trunc_buf... */
-	  for (int i = 0; i < trunc_buf.len; ++i)
+	  循环 (整数 i = 0; i < trunc_buf.len; ++i)
 	    write_replacement_char ();
 	  /* ... mark trunc_buf as unused... */
 	  trunc_buf.len = 0;
 	  /* ... and proceed. */
 	  nfound = NULL;
-	  break;
-	case 0:
+	  中断;
+	情况 0:
 	  nfound = trunc_buf.buf + 1;
-	  break;
-	default:
+	  中断;
+	默认:
 	  nfound = trunc_buf.buf + ret;
-	  break;
+	  中断;
 	}
       /* Valid multibyte sequence?  Process. */
-      if (nfound)
+      如果 (nfound)
 	{
 	  buf_len = con.str_to_con (f_mbtowc, write_buf,
-				    (const char *) trunc_buf.buf,
+				    (常量 字符 *) trunc_buf.buf,
 				    nfound - trunc_buf.buf);
-	  if (!write_console (write_buf, buf_len, done))
+	  如果 (!write_console (write_buf, buf_len, done))
 	    {
 	      debug_printf ("multibyte sequence write failed, handle %p",
 			    get_output_handle ());
-	      return 0;
+	      返回 0;
 	    }
 	  found = src + (nfound - trunc_buf.buf - trunc_buf.len);
 	  trunc_buf.len = 0;
-	  return found;
+	  返回 found;
 	}
     }
 
@@ -3952,89 +3952,89 @@ fhandler_console::write_normal (const unsigned char *src,
      character or a truncated or invalid mutibyte sequence. */
   /* If system has 24 bit color capability, just write all control
      sequences to console since xterm compatible mode is enabled. */
-  memset (&ps, 0, sizeof ps);
-  while (found < end
+  memset (&ps, 0, 大小 ps);
+  当 (found < end
 	 && found - src < CONVERT_LIMIT
 	 && base_chars[*found] != IGN
 	 && base_chars[*found] != ESC
 	 && ((wincap.has_con_24bit_colors () && !con_is_legacy)
 	     || base_chars[*found] == NOR))
     {
-      switch (ret = f_mbtowc (_REENT, NULL, (const char *) found,
+      开关 (ret = f_mbtowc (_REENT, NULL, (常量 字符 *) found,
 			       end - found, &ps))
 	{
-	case -2: /* Truncated multibyte sequence.  Store for next write. */
+	情况 -2: /* Truncated multibyte sequence.  Store for next write. */
 	  trunc_buf.len = end - found;
 	  memcpy (trunc_buf.buf, found, trunc_buf.len);
-	  goto do_print;
-	case -1: /* Invalid multibyte sequence. Handled below. */
-	  goto do_print;
-	case 0:
+	  跳转 do_print;
+	情况 -1: /* Invalid multibyte sequence. Handled below. */
+	  跳转 do_print;
+	情况 0:
 	  found++;
-	  break;
-	default:
+	  中断;
+	默认:
 	  found += ret;
-	  break;
+	  中断;
 	}
     }
 
 do_print:
 
   /* Print all the base characters out */
-  if (found != src)
+  如果 (found != src)
     {
       DWORD len = found - src;
-      buf_len = con.str_to_con (f_mbtowc, write_buf, (const char *) src, len);
-      if (!buf_len)
+      buf_len = con.str_to_con (f_mbtowc, write_buf, (常量 字符 *) src, len);
+      如果 (!buf_len)
 	{
 	  debug_printf ("conversion error, handle %p",
 			get_output_handle ());
 	  __seterrno ();
-	  return 0;
+	  返回 0;
 	}
 
-      if (con.insert_mode)
+      如果 (con.insert_mode)
 	{
-	  int x, y;
+	  整数 x, y;
 	  cursor_get (&x, &y);
 	  scroll_buffer (x, y, -1, y, x + buf_len, y);
 	}
 
-      if (!write_console (write_buf, buf_len, done))
+      如果 (!write_console (write_buf, buf_len, done))
 	{
 	  debug_printf ("write failed, handle %p", get_output_handle ());
-	  return 0;
+	  返回 0;
 	}
       /* Stop here if we reached the conversion limit. */
-      if (len >= CONVERT_LIMIT)
-	return found + trunc_buf.len;
+      如果 (len >= CONVERT_LIMIT)
+	返回 found + trunc_buf.len;
     }
   /* If there's still something in the src buffer, but it's not a truncated
      multibyte sequence, then we stumbled over a control character or an
      invalid multibyte sequence.  Print it. */
-  if (found < end && trunc_buf.len == 0)
+  如果 (found < end && trunc_buf.len == 0)
     {
-      int x, y;
-      switch (base_chars[*found])
+      整数 x, y;
+      开关 (base_chars[*found])
 	{
-	case SO:	/* Shift Out: Invoke G1 character set (ISO 2022) */
-	  con.iso_2022_G1 = true;
-	  break;
-	case SI:	/* Shift In: Invoke G0 character set (ISO 2022) */
-	  con.iso_2022_G1 = false;
-	  break;
-	case BEL:
-	  beep ();
-	  break;
-	case ESC:
+	情况 SO:	/* Shift Out: Invoke G1 character set (ISO 2022) */
+	  con.iso_2022_G1 = 真;
+	  中断;
+	情况 SI:	/* Shift In: Invoke G0 character set (ISO 2022) */
+	  con.iso_2022_G1 = 假;
+	  中断;
+	情况 BEL:
+	  鸣响 ();
+	  中断;
+	情况 ESC:
 	  con.state = gotesc;
 	  wpbuf_put (*found);
-	  break;
-	case DWN:
+	  中断;
+	情况 DWN:
 	  cursor_get (&x, &y);
-	  if (y >= srBottom)
+	  如果 (y >= srBottom)
 	    {
-	      if (y >= con.b.srWindow.Bottom && !con.scroll_region.Top)
+	      如果 (y >= con.b.srWindow.Bottom && !con.scroll_region.Top)
 		{
 		  acquire_attach_mutex (mutex_timeout);
 		  DWORD resume_pid = attach_console (con.owner);
@@ -4042,43 +4042,43 @@ do_print:
 		  detach_console (resume_pid, con.owner);
 		  release_attach_mutex ();
 		}
-	      else
+	      否则
 		{
 		  scroll_buffer (0, srTop + 1, -1, srBottom, 0, srTop);
 		  y--;
 		}
 	    }
-	  cursor_set (false,
+	  cursor_set (假,
 		      ((get_ttyp ()->ti.c_oflag & ONLCR) ? 0 : x), y + 1);
-	  break;
-	case BAK:
+	  中断;
+	情况 BAK:
 	  cursor_rel (-1, 0);
-	  break;
-	case IGN:
+	  中断;
+	情况 IGN:
 	 /* Up to release 3.1.3 we called cursor_rel (1, 0); to move the cursor
 	    one step to the right.  However, that neither matches the terminfo
 	    for the cygwin terminal, nor the one for the xterm terminal. */
-	  break;
-	case CR:
+	  中断;
+	情况 CR:
 	  cursor_get (&x, &y);
-	  cursor_set (false, 0, y);
-	  break;
-	case ERR:
+	  cursor_set (假, 0, y);
+	  中断;
+	情况 ERR:
 	  /* Don't print chars marked as ERR chars, except for a ASCII CAN
 	     sequence which is printed as singlebyte chars from the UTF
 	     Basic Latin and Latin 1 Supplement plains. */
-	  if (*found == 0x18)
+	  如果 (*found == 0x18)
 	    {
 	      write_replacement_char ();
-	      if (found + 1 < end)
+	      如果 (found + 1 < end)
 		{
-		  ret = __utf8_mbtowc (_REENT, NULL, (const char *) found + 1,
+		  ret = __utf8_mbtowc (_REENT, NULL, (常量 字符 *) found + 1,
 				       end - found - 1, &ps);
-		  if (ret != -1)
+		  如果 (ret != -1)
 		    {
 		      acquire_attach_mutex (mutex_timeout);
 		      DWORD resume_pid = attach_console (con.owner);
-		      while (ret-- > 0)
+		      当 (ret-- > 0)
 			{
 			  WCHAR w = *(found + 1);
 			  WriteConsoleW (get_output_handle (), &w, 1, &done, 0);
@@ -4089,36 +4089,36 @@ do_print:
 		    }
 		}
 	    }
-	  break;
-	case TAB:
+	  中断;
+	情况 TAB:
 	  cursor_get (&x, &y);
-	  cursor_set (false, 8 * (x / 8 + 1), y);
-	  break;
-	case NOR:
+	  cursor_set (假, 8 * (x / 8 + 1), y);
+	  中断;
+	情况 NOR:
 	  write_replacement_char ();
-	  break;
+	  中断;
 	}
       found++;
     }
-  return found + trunc_buf.len;
+  返回 found + trunc_buf.len;
 }
 
 ssize_t
-fhandler_console::write (const void *vsrc, size_t len)
+fhandler_console::write (常量 空 *vsrc, size_t len)
 {
   bg_check_types bg = bg_check (SIGTTOU);
-  if (bg <= bg_eof)
-    return (ssize_t) bg;
+  如果 (bg <= bg_eof)
+    返回 (ssize_t) bg;
 
-  if (get_ttyp ()->ti.c_lflag & FLUSHO)
-    return len; /* Discard write data */
+  如果 (get_ttyp ()->ti.c_lflag & FLUSHO)
+    返回 len; /* Discard write data */
 
-  if (get_ttyp ()->output_stopped && is_nonblocking ())
+  如果 (get_ttyp ()->output_stopped && is_nonblocking ())
     {
       set_errno (EAGAIN);
-      return -1;
+      返回 -1;
     }
-  while (get_ttyp ()->output_stopped)
+  当 (get_ttyp ()->output_stopped)
     cygwait (10);
 
   push_process_state process_state (PID_TTYOU);
@@ -4129,17 +4129,17 @@ fhandler_console::write (const void *vsrc, size_t len)
 
   syscall_printf ("%ld = fhandler_console::write(...)", len);
 
-  return ret;
+  返回 ret;
 }
 
 ssize_t
-fhandler_console::raw_write (const void *vsrc, size_t len)
+fhandler_console::raw_write (常量 空 *vsrc, size_t len)
 {
   acquire_output_mutex (mutex_timeout);
 
   /* Run and check for ansi sequences */
-  unsigned const char *src = (unsigned char *) vsrc;
-  unsigned const char *end = src + len;
+  无符号 常量 字符 *src = (无符号 字符 *) vsrc;
+  无符号 常量 字符 *end = src + len;
   /* This might look a bit far fetched, but using the TLS path buffer allows
      to allocate a big buffer without using the stack too much.  Doing it here
      in write instead of in write_normal should be faster, too. */
@@ -4148,71 +4148,71 @@ fhandler_console::raw_write (const void *vsrc, size_t len)
 
   debug_printf ("%p, %ld", vsrc, len);
 
-  while (src < end)
+  当 (src < end)
     {
       paranoid_printf ("char %0c state is %d", *src, con.state);
-      switch (con.state)
+      开关 (con.state)
 	{
-	case normal:
+	情况 normal:
 	  src = write_normal (src, end);
-	  if (!src) /* write_normal failed */
+	  如果 (!src) /* write_normal failed */
 	    {
 	      release_output_mutex ();
-	      return -1;
+	      返回 -1;
 	    }
-	  break;
-	case gotesc:
-	  if (*src == '[')		/* CSI Control Sequence Introducer */
+	  中断;
+	情况 gotesc:
+	  如果 (*src == '[')		/* CSI Control Sequence Introducer */
 	    {
 	      wpbuf_put (*src);
 	      con.state = gotsquare;
-	      memset (con.args, 0, sizeof con.args);
+	      memset (con.args, 0, 大小 con.args);
 	      con.nargs = 0;
-	      con.saw_question_mark = false;
-	      con.saw_greater_than_sign = false;
-	      con.saw_space = false;
-	      con.saw_exclamation_mark = false;
+	      con.saw_question_mark = 假;
+	      con.saw_greater_than_sign = 假;
+	      con.saw_space = 假;
+	      con.saw_exclamation_mark = 假;
 	    }
-	  else if (*src == '8')		/* DECRC Restore cursor position */
+	  否则 如果 (*src == '8')		/* DECRC Restore cursor position */
 	    {
-	      if (con.screen_alternated)
+	      如果 (con.screen_alternated)
 		{
 		  /* For xterm mode only */
 		  /* Just send the sequence */
 		  wpbuf_put (*src);
 		  wpbuf_send ();
 		}
-	      else if (con.savex >= 0 && con.savey >= 0)
-		cursor_set (false, con.savex, con.savey);
+	      否则 如果 (con.savex >= 0 && con.savey >= 0)
+		cursor_set (假, con.savex, con.savey);
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (*src == '7')		/* DECSC Save cursor position */
+	  否则 如果 (*src == '7')		/* DECSC Save cursor position */
 	    {
-	      if (con.screen_alternated)
+	      如果 (con.screen_alternated)
 		{
 		  /* For xterm mode only */
 		  /* Just send the sequence */
 		  wpbuf_put (*src);
 		  wpbuf_send ();
 		}
-	      else
+	      否则
 		cursor_get (&con.savex, &con.savey);
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (wincap.has_con_24bit_colors () && !con_is_legacy
+	  否则 如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 		   && wincap.has_con_broken_il_dl () && *src == 'M')
 	    { /* Reverse Index (scroll down) */
-	      int x, y;
+	      整数 x, y;
 	      cursor_get (&x, &y);
-	      if (y == srTop)
+	      如果 (y == srTop)
 		{
-		  if (y == con.b.srWindow.Top
+		  如果 (y == con.b.srWindow.Top
 		      && srBottom == con.b.srWindow.Bottom)
 		    {
 		      /* Erase scroll down area */
-		      wchar_t buf[] = L"\033[32768;1H\033[J\033[32768;32768";
+		      宽字符 buf[] = L"\033[32768;1H\033[J\033[32768;32768";
 		      __small_swprintf (buf, L"\033[%d;1H\033[J\033[%d;%dH",
 					srBottom - con.b.srWindow.Top + 1,
 					y + 1 - con.b.srWindow.Top, x + 1);
@@ -4227,27 +4227,27 @@ fhandler_console::raw_write (const void *vsrc, size_t len)
 		  wpbuf_put ('[');
 		  wpbuf_put ('T');
 		}
-	      else
+	      否则
 		wpbuf_put (*src);
 	      wpbuf_send ();
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (*src == ']')		/* OSC Operating System Command */
+	  否则 如果 (*src == ']')		/* OSC Operating System Command */
 	    {
 	      wpbuf_put (*src);
 	      con.rarg = 0;
 	      con.my_title_buf[0] = '\0';
 	      con.state = gotrsquare;
 	    }
-	  else if (wincap.has_con_24bit_colors () && !con_is_legacy)
+	  否则 如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
 	    {
-	      if (*src == 'c') /* RIS Full reset */
+	      如果 (*src == 'c') /* RIS Full reset */
 		{
 		  con.scroll_region.Top = 0;
 		  con.scroll_region.Bottom = -1;
 		  con.savex = con.savey = -1;
-		  con.cursor_key_app_mode = false;
+		  con.cursor_key_app_mode = 假;
 		}
 	      /* ESC sequences below (e.g. OSC, etc) are left to xterm
 		 emulation in xterm compatible mode, therefore, are not
@@ -4258,228 +4258,228 @@ fhandler_console::raw_write (const void *vsrc, size_t len)
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (*src == '(')		/* Designate G0 character set */
+	  否则 如果 (*src == '(')		/* Designate G0 character set */
 	    {
 	      wpbuf_put (*src);
 	      con.state = gotparen;
 	    }
-	  else if (*src == ')')		/* Designate G1 character set */
+	  否则 如果 (*src == ')')		/* Designate G1 character set */
 	    {
 	      wpbuf_put (*src);
 	      con.state = gotrparen;
 	    }
-	  else if (*src == 'M')		/* Reverse Index (scroll down) */
+	  否则 如果 (*src == 'M')		/* Reverse Index (scroll down) */
 	    {
 	      con.fillin (get_output_handle ());
 	      scroll_buffer_screen (0, 0, -1, -1, 0, 1);
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (*src == 'c')		/* RIS Full Reset */
+	  否则 如果 (*src == 'c')		/* RIS Full Reset */
 	    {
 	      con.set_default_attr ();
-	      con.vt100_graphics_mode_G0 = false;
-	      con.vt100_graphics_mode_G1 = false;
-	      con.iso_2022_G1 = false;
-	      cursor_set (false, 0, 0);
+	      con.vt100_graphics_mode_G0 = 假;
+	      con.vt100_graphics_mode_G1 = 假;
+	      con.iso_2022_G1 = 假;
+	      cursor_set (假, 0, 0);
 	      clear_screen (cl_buf_beg, cl_buf_beg, cl_buf_end, cl_buf_end);
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else if (*src == 'R')		/* ? */
+	  否则 如果 (*src == 'R')		/* ? */
 	    {
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
-	  else
+	  否则
 	    {
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
 	  src++;
-	  break;
-	case gotarg1:
-	  if (isdigit (*src))
+	  中断;
+	情况 gotarg1:
+	  如果 (isdigit (*src))
 	    {
-	      if (con.nargs < MAXARGS)
+	      如果 (con.nargs < MAXARGS)
 		con.args[con.nargs] = con.args[con.nargs] * 10 + *src - '0';
 	      wpbuf_put (*src);
 	      src++;
 	    }
-	  else if (*src == ';')
+	  否则 如果 (*src == ';')
 	    {
 	      wpbuf_put (*src);
 	      src++;
-	      if (con.nargs < MAXARGS)
+	      如果 (con.nargs < MAXARGS)
 		con.nargs++;
 	    }
-	  else if (*src == ' ')
+	  否则 如果 (*src == ' ')
 	    {
 	      wpbuf_put (*src);
 	      src++;
-	      con.saw_space = true;
+	      con.saw_space = 真;
 	      con.state = gotcommand;
 	    }
-	  else
+	  否则
 	    con.state = gotcommand;
-	  break;
-	case gotcommand:
-	  if (con.nargs < MAXARGS)
+	  中断;
+	情况 gotcommand:
+	  如果 (con.nargs < MAXARGS)
 	    con.nargs++;
-	  if (*src == '%' && con.nargs == 1 && con.args[0] == 0)
+	  如果 (*src == '%' && con.nargs == 1 && con.args[0] == 0)
 	    { /* Ignore intermediate byte in CSI sequence used by vim. */
 	      src++;
-	      break;
+	      中断;
 	    }
 	  char_command (*src++);
 	  con.state = normal;
 	  wpbuf.empty();
-	  break;
-	case gotrsquare:
-	  if (isdigit (*src))
+	  中断;
+	情况 gotrsquare:
+	  如果 (isdigit (*src))
 	    con.rarg = con.rarg * 10 + (*src - '0');
-	  else if (*src == ';')
+	  否则 如果 (*src == ';')
 	    {
-	      if (con.rarg == 0 || con.rarg == 2)
+	      如果 (con.rarg == 0 || con.rarg == 2)
 		con.state = gettitle;
-	      else if ((con.rarg >= 4 && con.rarg <= 6)
+	      否则 如果 ((con.rarg >= 4 && con.rarg <= 6)
 		       || (con.rarg >=10 && con.rarg <= 19)
 		       || (con.rarg >=104 && con.rarg <= 106)
 		       || (con.rarg >=110 && con.rarg <= 119))
 		con.state = eatpalette;
-	      else
+	      否则
 		con.state = eattitle;
 	    }
-	  else if (*src == '\033')
+	  否则 如果 (*src == '\033')
 	    con.state = endpalette;
-	  else if (*src == '\007')
+	  否则 如果 (*src == '\007')
 	    {
 	      wpbuf_put (*src);
-	      if (wincap.has_con_24bit_colors () && !con_is_legacy)
+	      如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
 		wpbuf_send ();
 	      wpbuf.empty ();
 	      con.state = normal;
 	      src++;
-	      break;
+	      中断;
 	    }
 	  wpbuf_put (*src);
 	  src++;
-	  break;
-	case eattitle:
-	case gettitle:
+	  中断;
+	情况 eattitle:
+	情况 gettitle:
 	  {
 	    wpbuf_put (*src);
-	    int n = strlen (con.my_title_buf);
-	    if (*src < ' ')
+	    整数 n = strlen (con.my_title_buf);
+	    如果 (*src < ' ')
 	      {
-		if (wincap.has_con_24bit_colors () && !con_is_legacy)
+		如果 (wincap.has_con_24bit_colors () && !con_is_legacy)
 		  wpbuf_send ();
-		else if (*src == '\007' && con.state == gettitle)
+		否则 如果 (*src == '\007' && con.state == gettitle)
 		  set_console_title (con.my_title_buf);
 		con.state = normal;
 		wpbuf.empty();
 	      }
-	    else if (n < TITLESIZE)
+	    否则 如果 (n < TITLESIZE)
 	      {
 		con.my_title_buf[n++] = *src;
 		con.my_title_buf[n] = '\0';
 	      }
 	    src++;
-	    break;
+	    中断;
 	  }
-	case eatpalette:
+	情况 eatpalette:
 	  wpbuf_put (*src);
-	  if (*src == '?')
-	    con.saw_question_mark = true;
-	  else if (*src == '\033')
+	  如果 (*src == '?')
+	    con.saw_question_mark = 真;
+	  否则 如果 (*src == '\033')
 	    con.state = endpalette;
-	  else if (*src == '\a')
+	  否则 如果 (*src == '\a')
 	    {
 	      /* Send OSC Ps; Pt BEL other than OSC Ps; ? BEL */
-	      if (wincap.has_con_24bit_colors () && !con_is_legacy
+	      如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 		  && !con.saw_question_mark)
 		wpbuf_send ();
 	      con.state = normal;
 	      wpbuf.empty();
 	    }
 	  src++;
-	  break;
-	case endpalette:
+	  中断;
+	情况 endpalette:
 	  wpbuf_put (*src);
-	  if (*src == '\\')
+	  如果 (*src == '\\')
 	    {
 	      /* Send OSC Ps; Pt ST other than OSC Ps; ? ST */
-	      if (wincap.has_con_24bit_colors () && !con_is_legacy
+	      如果 (wincap.has_con_24bit_colors () && !con_is_legacy
 		  && !con.saw_question_mark)
 		wpbuf_send ();
 	      con.state = normal;
 	    }
-	  else
+	  否则
 	    /* Sequence error (abort) */
 	    con.state = normal;
 	  wpbuf.empty();
 	  src++;
-	  break;
-	case gotsquare:
-	  if (*src == ';')
+	  中断;
+	情况 gotsquare:
+	  如果 (*src == ';')
 	    {
 	      con.state = gotarg1;
 	      wpbuf_put (*src);
-	      if (con.nargs < MAXARGS)
+	      如果 (con.nargs < MAXARGS)
 		con.nargs++;
 	      src++;
 	    }
-	  else if (isalpha (*src))
+	  否则 如果 (isalpha (*src))
 	    con.state = gotcommand;
-	  else if (*src != '@' && !isalpha (*src) && !isdigit (*src))
+	  否则 如果 (*src != '@' && !isalpha (*src) && !isdigit (*src))
 	    {
-	      if (*src == '?')
-		con.saw_question_mark = true;
-	      else if (*src == '>')
-		con.saw_greater_than_sign = true;
-	      else if (*src == '!')
-		con.saw_exclamation_mark = true;
+	      如果 (*src == '?')
+		con.saw_question_mark = 真;
+	      否则 如果 (*src == '>')
+		con.saw_greater_than_sign = 真;
+	      否则 如果 (*src == '!')
+		con.saw_exclamation_mark = 真;
 	      wpbuf_put (*src);
 	      /* ignore any extra chars between [ and first arg or command */
 	      src++;
 	    }
-	  else
+	  否则
 	    con.state = gotarg1;
-	  break;
-	case gotparen:	/* Designate G0 Character Set (ISO 2022) */
-	  if (*src == '0')
-	    con.vt100_graphics_mode_G0 = true;
-	  else
-	    con.vt100_graphics_mode_G0 = false;
+	  中断;
+	情况 gotparen:	/* Designate G0 Character Set (ISO 2022) */
+	  如果 (*src == '0')
+	    con.vt100_graphics_mode_G0 = 真;
+	  否则
+	    con.vt100_graphics_mode_G0 = 假;
 	  con.state = normal;
 	  wpbuf.empty();
 	  src++;
-	  break;
-	case gotrparen:	/* Designate G1 Character Set (ISO 2022) */
-	  if (*src == '0')
-	    con.vt100_graphics_mode_G1 = true;
-	  else
-	    con.vt100_graphics_mode_G1 = false;
+	  中断;
+	情况 gotrparen:	/* Designate G1 Character Set (ISO 2022) */
+	  如果 (*src == '0')
+	    con.vt100_graphics_mode_G1 = 真;
+	  否则
+	    con.vt100_graphics_mode_G1 = 假;
 	  con.state = normal;
 	  wpbuf.empty();
 	  src++;
-	  break;
+	  中断;
 	}
     }
   release_output_mutex ();
 
-  return len;
+  返回 len;
 }
 
-void
-fhandler_console::doecho (const void *str, DWORD len)
+空
+fhandler_console::doecho (常量 空 *str, DWORD len)
 {
   raw_write (str, len);
 }
 
-static const struct {
-  int vk;
-  const char *val[4];
+静态 常量 结构体 {
+  整数 vk;
+  常量 字符 *val[4];
 } keytable[] = {
 	       /* NORMAL */    /* SHIFT */     /* CTRL */     /* CTRL-SHIFT */
   /* Unmodified and Alt-modified keypad keys comply with linux console
@@ -4516,78 +4516,78 @@ static const struct {
   {0}
 };
 
-const char *
-fhandler_console::get_nonascii_key (INPUT_RECORD& input_rec, char *tmp)
+常量 字符 *
+fhandler_console::get_nonascii_key (INPUT_RECORD& input_rec, 字符 *tmp)
 {
 #define NORMAL  0
 #define SHIFT	1
 #define CONTROL	2
 /*#define CONTROLSHIFT	3*/
 
-  int modifier_index = NORMAL;
-  if (input_rec.Event.KeyEvent.dwControlKeyState & SHIFT_PRESSED)
+  整数 modifier_index = NORMAL;
+  如果 (input_rec.Event.KeyEvent.dwControlKeyState & SHIFT_PRESSED)
     modifier_index = SHIFT;
-  if (input_rec.Event.KeyEvent.dwControlKeyState & CTRL_PRESSED)
+  如果 (input_rec.Event.KeyEvent.dwControlKeyState & CTRL_PRESSED)
     modifier_index += CONTROL;
 
-  for (int i = 0; keytable[i].vk; i++)
-    if (input_rec.Event.KeyEvent.wVirtualKeyCode == keytable[i].vk)
+  循环 (整数 i = 0; keytable[i].vk; i++)
+    如果 (input_rec.Event.KeyEvent.wVirtualKeyCode == keytable[i].vk)
       {
-	if ((input_rec.Event.KeyEvent.dwControlKeyState & ALT_PRESSED)
+	如果 ((input_rec.Event.KeyEvent.dwControlKeyState & ALT_PRESSED)
 	    && keytable[i].val[modifier_index] != NULL)
 	  { /* Generic ESC prefixing if Alt is pressed */
 	    tmp[0] = '\033';
 	    strcpy (tmp + 1, keytable[i].val[modifier_index]);
-	    return tmp;
+	    返回 tmp;
 	  }
-	else
-	  return keytable[i].val[modifier_index];
+	否则
+	  返回 keytable[i].val[modifier_index];
       }
 
-  if (input_rec.Event.KeyEvent.uChar.AsciiChar)
+  如果 (input_rec.Event.KeyEvent.uChar.AsciiChar)
     {
       tmp[0] = input_rec.Event.KeyEvent.uChar.AsciiChar;
       tmp[1] = '\0';
-      return tmp;
+      返回 tmp;
     }
-  return NULL;
+  返回 NULL;
 }
 
-int
+整数
 fhandler_console::init (HANDLE h, DWORD a, mode_t bin, int64_t dummy)
 {
   // this->fhandler_termios::init (h, mode, bin);
   /* Ensure both input and output console handles are open */
-  int flags = 0;
+  整数 flags = 0;
 
   a &= GENERIC_READ | GENERIC_WRITE;
-  if (a == GENERIC_READ)
+  如果 (a == GENERIC_READ)
     flags = O_RDONLY;
-  if (a == GENERIC_WRITE)
+  如果 (a == GENERIC_WRITE)
     flags = O_WRONLY;
-  if (a == (GENERIC_READ | GENERIC_WRITE))
+  如果 (a == (GENERIC_READ | GENERIC_WRITE))
     flags = O_RDWR;
   open_with_arch (flags | O_BINARY | (h ? 0 : O_NOCTTY));
 
-  return !tcsetattr (0, &get_ttyp ()->ti);
+  返回 !tcsetattr (0, &get_ttyp ()->ti);
 }
 
-int
+整数
 fhandler_console::igncr_enabled ()
 {
-  return get_ttyp ()->ti.c_iflag & IGNCR;
+  返回 get_ttyp ()->ti.c_iflag & IGNCR;
 }
 
-void
-fhandler_console::set_close_on_exec (bool val)
+空
+fhandler_console::set_close_on_exec (布尔类型 val)
 {
   close_on_exec (val);
 }
 
-void
-fhandler_console::set_console_title (char *title)
+空
+fhandler_console::set_console_title (字符 *title)
 {
-  wchar_t buf[TITLESIZE + 1];
+  宽字符 buf[TITLESIZE + 1];
   sys_mbstowcs (buf, TITLESIZE + 1, title);
   lock_ttys here (15000);
   acquire_attach_mutex (mutex_timeout);
@@ -4598,28 +4598,28 @@ fhandler_console::set_console_title (char *title)
   debug_printf ("title '%W'", buf);
 }
 
-static bool NO_COPY gdb_inferior_noncygwin = false;
+静态 布尔类型 NO_COPY gdb_inferior_noncygwin = 假;
 
-void
+空
 fhandler_console::set_console_mode_to_native ()
 {
   /* Setting-up console mode for non-cygwin app started by GDB. This is
      called from hooked CreateProcess() and ContinueDebugEvent(). */
-  cygheap_fdenum cfd (false);
-  while (cfd.next () >= 0)
-    if (cfd->get_major () == DEV_CONS_MAJOR)
+  cygheap_fdenum cfd (假);
+  当 (cfd.next () >= 0)
+    如果 (cfd->get_major () == DEV_CONS_MAJOR)
       {
 	fhandler_console *cons = (fhandler_console *) (fhandler_base *) cfd;
-	if (cons->get_device () == cons->tc ()->getntty ())
+	如果 (cons->get_device () == cons->tc ()->getntty ())
 	  {
-	    const fhandler_console::handle_set_t *p = cons->get_handle_set ();
+	    常量 fhandler_console::handle_set_t *p = cons->get_handle_set ();
 	    WaitForSingleObject (p->cons_mode_mutex, mutex_timeout);
-	    set_disable_master_thread (true, cons);
+	    set_disable_master_thread (真, cons);
 	    termios *cons_ti = &cons->tc ()->ti;
 	    set_input_mode (tty::native, cons_ti, p);
 	    set_output_mode (tty::native, cons_ti, p);
 	    ReleaseMutex (p->cons_mode_mutex);
-	    break;
+	    中断;
 	  }
       }
 }
@@ -4631,80 +4631,80 @@ DEF_HOOK (CreateProcessW);
 DEF_HOOK (ContinueDebugEvent);
 DEF_HOOK (GetProcAddress); /* Hooked for ConEmu cygwin connector */
 
-static BOOL
+静态 BOOL
 CreateProcessA_Hooked
      (LPCSTR n, LPSTR c, LPSECURITY_ATTRIBUTES pa, LPSECURITY_ATTRIBUTES ta,
       BOOL inh, DWORD f, LPVOID e, LPCSTR d,
       LPSTARTUPINFOA si, LPPROCESS_INFORMATION pi)
 {
-  if (f & (DEBUG_PROCESS | DEBUG_ONLY_THIS_PROCESS))
+  如果 (f & (DEBUG_PROCESS | DEBUG_ONLY_THIS_PROCESS))
     mutex_timeout = 0; /* to avoid deadlock in GDB */
   gdb_inferior_noncygwin = !fhandler_termios::path_iscygexec_a (n, c);
-  if (gdb_inferior_noncygwin)
+  如果 (gdb_inferior_noncygwin)
     fhandler_console::set_console_mode_to_native ();
-  init_console_handler (false);
-  return CreateProcessA_Orig (n, c, pa, ta, inh, f, e, d, si, pi);
+  init_console_handler (假);
+  返回 CreateProcessA_Orig (n, c, pa, ta, inh, f, e, d, si, pi);
 }
 
-static BOOL
+静态 BOOL
 CreateProcessW_Hooked
      (LPCWSTR n, LPWSTR c, LPSECURITY_ATTRIBUTES pa, LPSECURITY_ATTRIBUTES ta,
       BOOL inh, DWORD f, LPVOID e, LPCWSTR d,
       LPSTARTUPINFOW si, LPPROCESS_INFORMATION pi)
 {
-  if (f & (DEBUG_PROCESS | DEBUG_ONLY_THIS_PROCESS))
+  如果 (f & (DEBUG_PROCESS | DEBUG_ONLY_THIS_PROCESS))
     mutex_timeout = 0; /* to avoid deadlock in GDB */
   gdb_inferior_noncygwin = !fhandler_termios::path_iscygexec_w (n, c);
-  if (gdb_inferior_noncygwin)
+  如果 (gdb_inferior_noncygwin)
     fhandler_console::set_console_mode_to_native ();
-  init_console_handler (false);
-  return CreateProcessW_Orig (n, c, pa, ta, inh, f, e, d, si, pi);
+  init_console_handler (假);
+  返回 CreateProcessW_Orig (n, c, pa, ta, inh, f, e, d, si, pi);
 }
 
-static BOOL
+静态 BOOL
 ContinueDebugEvent_Hooked
      (DWORD p, DWORD t, DWORD s)
 {
-  if (gdb_inferior_noncygwin)
+  如果 (gdb_inferior_noncygwin)
     fhandler_console::set_console_mode_to_native ();
-  init_console_handler (false);
-  return ContinueDebugEvent_Orig (p, t, s);
+  init_console_handler (假);
+  返回 ContinueDebugEvent_Orig (p, t, s);
 }
 
 /* Hooked for ConEmu cygwin connector */
-static FARPROC
+静态 FARPROC
 GetProcAddress_Hooked (HMODULE h, LPCSTR n)
 {
-  if (cygheap->ctty && strcmp (n, "RequestTermConnector") == 0)
+  如果 (cygheap->ctty && strcmp (n, "RequestTermConnector") == 0)
     {
-      char buf[MAX_PATH];
-      const _minor_t unit = cygheap->ctty->get_minor ();
+      字符 buf[MAX_PATH];
+      常量 _minor_t unit = cygheap->ctty->get_minor ();
       shared_name (buf, "cygcons.cons_mode.mutex", unit);
       HANDLE cons_mode_mutex = CreateMutex (&sec_none, FALSE, buf);
       WaitForSingleObject (cons_mode_mutex, mutex_timeout);
-      fhandler_console::set_disable_master_thread (true);
+      fhandler_console::set_disable_master_thread (真);
       ReleaseMutex (cons_mode_mutex);
       CloseHandle (cons_mode_mutex);
     }
-  return GetProcAddress_Orig (h, n);
+  返回 GetProcAddress_Orig (h, n);
 }
 
-void
-fhandler_console::fixup_after_fork_exec (bool execing)
+空
+fhandler_console::fixup_after_fork_exec (布尔类型 execing)
 {
   set_unit ();
   setup_io_mutex ();
   wpbuf.init ();
-  if (cygheap->ctty == this && !get_handle () && !get_output_handle ())
+  如果 (cygheap->ctty == 这个 && !get_handle () && !get_output_handle ())
     {
       close_with_arch ();
       cygheap->ctty = NULL;
-      return;
+      返回;
     }
   setup_pcon_hand_over ();
 
-  if (!execing)
-    return;
+  如果 (!execing)
+    返回;
 
 #define DO_HOOK(module, name) \
   if (!name##_Orig) \
@@ -4719,8 +4719,8 @@ fhandler_console::fixup_after_fork_exec (bool execing)
   DO_HOOK (NULL, ContinueDebugEvent);
 }
 
-static void
-hook_conemu_cygwin_connector()
+静态 空
+挂接ConEmu连接器()
 {
   DO_HOOK (NULL, GetProcAddress);
 }
@@ -4741,13 +4741,13 @@ hook_conemu_cygwin_connector()
    a process the new process will inherit these handles.  However, since this
    function is currently only called at startup and during exec, it shouldn't
    be a big deal.  */
-bool
-fhandler_console::create_invisible_console_workaround (bool force)
+布尔类型
+fhandler_console::create_invisible_console_workaround (布尔类型 force)
 {
   /* If force is set, avoid to reattach to existing console. */
-  if (force || !AttachConsole (-1))
+  如果 (force || !AttachConsole (-1))
     {
-      bool taskbar;
+      布尔类型 taskbar;
       DWORD err = force ? 0 : GetLastError ();
       path_conv helper ("/bin/cygwin-console-helper.exe");
       HANDLE hello = NULL;
@@ -4758,23 +4758,23 @@ fhandler_console::create_invisible_console_workaround (bool force)
 
 	 If the helper doesn't exist or we can't create event handles then we
 	 can't use this method. */
-      if (err == ERROR_PROC_NOT_FOUND || !helper.exists ()
-	  || !(hello = CreateEvent (&sec_none, true, false, NULL))
-	  || !(goodbye = CreateEvent (&sec_none, true, false, NULL)))
+      如果 (err == ERROR_PROC_NOT_FOUND || !helper.exists ()
+	  || !(hello = CreateEvent (&sec_none, 真, 假, NULL))
+	  || !(goodbye = CreateEvent (&sec_none, 真, 假, NULL)))
 	{
 	  AllocConsole ();	/* This is just sanity check code.  We should
 				   never actually hit here unless we're running
 				   in an environment which lacks the helper
 				   app. */
-	  taskbar = true;
+	  taskbar = 真;
 	}
-      else
+      否则
 	{
 	  STARTUPINFOW si = {};
 	  PROCESS_INFORMATION pi;
 	  size_t len = helper.get_wide_win32_path_len ();
 	  WCHAR cmd[len + 1];
-	  WCHAR args[len + 1 + (2 * sizeof (" 0xffffffffffffffff")) + 1];
+	  WCHAR args[len + 1 + (2 * 大小 (" 0xffffffffffffffff")) + 1];
 	  WCHAR title[] = L"invisible cygwin console";
 
 	  /* Create a new hidden process.  Use the two event handles as
@@ -4783,64 +4783,64 @@ fhandler_console::create_invisible_console_workaround (bool force)
 	  helper.get_wide_win32_path (cmd);
 	  __small_swprintf (args, L"\"%W\" %p %p", cmd, hello, goodbye);
 
-	  si.cb = sizeof (si);
+	  si.cb = 大小 (si);
 	  si.dwFlags = STARTF_USESHOWWINDOW;
 	  si.wShowWindow = SW_HIDE;
 	  si.lpTitle = title;
 
 	  BOOL x = CreateProcessW (cmd, args,
-				   &sec_none_nih, &sec_none_nih, true,
+				   &sec_none_nih, &sec_none_nih, 真,
 				   CREATE_NEW_CONSOLE, NULL, NULL, &si, &pi);
-	  if (x)
+	  如果 (x)
 	    {
 	      CloseHandle (pi.hProcess);	/* Don't need */
 	      CloseHandle (pi.hThread);		/*  these.    */
 	    }
-	  taskbar = false;
+	  taskbar = 假;
 	  /* Wait for subprocess to indicate that it is live.  This may not
 	     actually be needed but it's hard to say since it is possible that
 	     there will be no console for a brief time after the process
 	     returns and there is no easy way to determine if/when this happens
 	     in Windows.  So play it safe. */
-	  if (!x || (WaitForSingleObject (hello, 10000) != WAIT_OBJECT_0)
+	  如果 (!x || (WaitForSingleObject (hello, 10000) != WAIT_OBJECT_0)
 	      || !AttachConsole (pi.dwProcessId))
 	    AllocConsole ();	/* Oh well.  Watch the flash. */
 	}
 
-      if (!taskbar)
+      如果 (!taskbar)
 	/* Setting the owner of the console window to HWND_MESSAGE seems to
 	   hide it from the taskbar.  Don't know if this method is faster than
 	   calling ShowWindowAsync but it should guarantee no taskbar presence
 	   for the hidden console. */
 	SetParent (GetConsoleWindow (), HWND_MESSAGE);
-      if (hello)
+      如果 (hello)
 	CloseHandle (hello);
-      if (goodbye)
+      如果 (goodbye)
 	{
 	  SetEvent (goodbye);	/* Tell helper process it's ok to exit. */
 	  CloseHandle (goodbye);
 	}
     }
-  return invisible_console = true;
+  返回 invisible_console = 真;
 }
 
-void
+空
 fhandler_console::free_console ()
 {
   BOOL res = FreeConsole ();
   debug_printf ("freed console, res %d", res);
-  init_console_handler (false);
+  init_console_handler (假);
 }
 
-bool
-fhandler_console::need_invisible (bool force)
+布尔类型
+fhandler_console::need_invisible (布尔类型 force)
 {
-  BOOL b = false;
+  BOOL b = 假;
   /* If force is set, forcibly create a new invisible console
      even if a console device already exists. */
-  if (exists () && !force)
-    invisible_console = false;
-  else
+  如果 (exists () && !force)
+    invisible_console = 假;
+  否则
     {
       HWINSTA h;
       /* The intent here is to allocate an "invisible" console if we have no
@@ -4866,42 +4866,42 @@ fhandler_console::need_invisible (bool force)
 
       USEROBJECTFLAGS oi;
       DWORD len;
-      if (!h
-	  || !GetUserObjectInformationW (h, UOI_FLAGS, &oi, sizeof (oi), &len)
+      如果 (!h
+	  || !GetUserObjectInformationW (h, UOI_FLAGS, &oi, 大小 (oi), &len)
 	  || !(oi.dwFlags & WSF_VISIBLE))
 	{
-	  b = true;
+	  b = 真;
 	  debug_printf ("window station is not visible");
 	  AllocConsole ();
-	  invisible_console = true;
+	  invisible_console = 真;
 	}
       b = create_invisible_console_workaround (force);
     }
 
   debug_printf ("invisible_console %d", invisible_console);
-  return b;
+  返回 b;
 }
 
 DWORD
-fhandler_console::__acquire_input_mutex (const char *fn, int ln, DWORD ms)
+fhandler_console::__acquire_input_mutex (常量 字符 *fn, 整数 ln, DWORD ms)
 {
 #ifdef DEBUGGING
   strace.prntf (_STRACE_TERMIOS, fn, "(%d): trying to get input_mutex", ln);
 #endif
   DWORD res = WaitForSingleObject (input_mutex, ms);
-  if (res != WAIT_OBJECT_0)
+  如果 (res != WAIT_OBJECT_0)
     strace.prntf (_STRACE_TERMIOS, fn,
 		  "(%d): Failed to acquire input_mutex %08x",
 		  ln, GetLastError ());
 #ifdef DEBUGGING
-  else
+  否则
     strace.prntf (_STRACE_TERMIOS, fn, "(%d): got input_mutex", ln);
 #endif
-  return res;
+  返回 res;
 }
 
-void
-fhandler_console::__release_input_mutex (const char *fn, int ln)
+空
+fhandler_console::__release_input_mutex (常量 字符 *fn, 整数 ln)
 {
   ReleaseMutex (input_mutex);
 #ifdef DEBUGGING
@@ -4910,25 +4910,25 @@ fhandler_console::__release_input_mutex (const char *fn, int ln)
 }
 
 DWORD
-fhandler_console::__acquire_output_mutex (const char *fn, int ln, DWORD ms)
+fhandler_console::__acquire_output_mutex (常量 字符 *fn, 整数 ln, DWORD ms)
 {
 #ifdef DEBUGGING
   strace.prntf (_STRACE_TERMIOS, fn, "(%d): trying to get output_mutex", ln);
 #endif
   DWORD res = WaitForSingleObject (output_mutex, ms);
-  if (res != WAIT_OBJECT_0)
+  如果 (res != WAIT_OBJECT_0)
     strace.prntf (_STRACE_TERMIOS, fn,
 		  "(%d): Failed to acquire output_mutex %08x",
 		  ln, GetLastError ());
 #ifdef DEBUGGING
-  else
+  否则
     strace.prntf (_STRACE_TERMIOS, fn, "(%d): got output_mutex", ln);
 #endif
-  return res;
+  返回 res;
 }
 
-void
-fhandler_console::__release_output_mutex (const char *fn, int ln)
+空
+fhandler_console::__release_output_mutex (常量 字符 *fn, 整数 ln)
 {
   ReleaseMutex (output_mutex);
 #ifdef DEBUGGING
@@ -4936,7 +4936,7 @@ fhandler_console::__release_output_mutex (const char *fn, int ln)
 #endif
 }
 
-void
+空
 fhandler_console::get_duplicated_handle_set (handle_set_t *p)
 {
   DuplicateHandle (GetCurrentProcess (), get_handle (),
@@ -4959,7 +4959,7 @@ fhandler_console::get_duplicated_handle_set (handle_set_t *p)
 
 /* The function close_handle_set() should be static so that they can
    be called even after the fhandler_console instance is deleted. */
-void
+空
 fhandler_console::close_handle_set (handle_set_t *p)
 {
   CloseHandle (p->input_handle);
@@ -4974,71 +4974,71 @@ fhandler_console::close_handle_set (handle_set_t *p)
   p->cons_mode_mutex = NULL;
 }
 
-bool
+布尔类型
 fhandler_console::need_console_handler ()
 {
-  return con.is_processed_input;
+  返回 con.is_processed_input;
 }
 
-bool
+布尔类型
 fhandler_console::master_thread_unavailable (_minor_t unit)
 {
   DWORD owner = con.owner;
-  if (owner == (DWORD) -1) /* About to exit, however still alive */
-    return false;
-  if (owner == 0)
-    return true;
-  bool exited = false;
+  如果 (owner == (DWORD) -1) /* About to exit, however still alive */
+    返回 假;
+  如果 (owner == 0)
+    返回 真;
+  布尔类型 exited = 假;
   DWORD error = ERROR_SUCCESS;
   HANDLE process = OpenProcess (SYNCHRONIZE, FALSE, owner);
-  if (process)
+  如果 (process)
     {
       DWORD res = WaitForSingleObject (process, 0);
-      if (res == WAIT_FAILED)
+      如果 (res == WAIT_FAILED)
 	error = GetLastError ();
       exited = (res == WAIT_OBJECT_0);
       CloseHandle (process);
     }
-  else
+  否则
     {
       error = GetLastError ();
       exited = (error == ERROR_INVALID_PARAMETER);
     }
-  if (error && !exited)
+  如果 (error && !exited)
     system_printf ("Cannot query console owner %u, error %u", owner, error);
 
-  return (exited || error) && con.owner == owner;
+  返回 (exited || error) && con.owner == owner;
 }
 
-void
-fhandler_console::set_disable_master_thread (bool x, fhandler_console *cons)
+空
+fhandler_console::set_disable_master_thread (布尔类型 x, fhandler_console *cons)
 {
-  if (cons == NULL)
+  如果 (cons == NULL)
     {
-      if (cygheap->ctty && cygheap->ctty->get_major () == DEV_CONS_MAJOR)
+      如果 (cygheap->ctty && cygheap->ctty->get_major () == DEV_CONS_MAJOR)
 	cons = (fhandler_console *) cygheap->ctty;
-      else
-	return;
+      否则
+	返回;
     }
-  const _minor_t unit = cons->get_minor ();
+  常量 _minor_t unit = cons->get_minor ();
   cons->acquire_input_mutex (mutex_timeout);
   con.disable_master_thread = x;
   cons->release_input_mutex ();
-  while (con.master_thread_suspended != x)
+  当 (con.master_thread_suspended != x)
     { /* Wait for the responce from the cons_master_thread. */
-      if (master_thread_unavailable (unit))
-	return; /* Abort */
+      如果 (master_thread_unavailable (unit))
+	返回; /* Abort */
       Sleep (1);
     }
 }
 
-int
-fhandler_console::fstat (struct stat *st)
+整数
+fhandler_console::fstat (结构体 stat *st)
 {
   /* When stat() is called, fh_alloc() in dtable.cc omits to initialize
      the console instance. Due to this, get_ttyp() returns NULL here.
      So, calling set_unit() is necessary to access getsid(). */
-  if (!get_ttyp ())
+  如果 (!get_ttyp ())
     {
       dev_referred_via = get_device ();
       set_unit ();
@@ -5047,40 +5047,40 @@ fhandler_console::fstat (struct stat *st)
   fhandler_termios::fstat (st);
   st->st_mode = S_IFCHR | S_IRUSR | S_IWUSR;
   pinfo p (get_ttyp ()->getsid ());
-  if (p)
+  如果 (p)
     {
       st->st_uid = p->uid;
       st->st_gid = p->gid;
     }
-  return 0;
+  返回 0;
 }
 
 tty::cons_mode
 fhandler_console::cons_mode_on_close (handle_set_t *p)
 {
-  int unit = p->unit;
-  if (myself->ppid != 1) /* Execed from normal cygwin process. */
-    return tty::cygwin;
+  整数 unit = p->unit;
+  如果 (myself->ppid != 1) /* Execed from normal cygwin process. */
+    返回 tty::cygwin;
 
-  if (!process_alive (con.owner)) /* The Master process already died. */
-    return tty::restore;
-  if (con.owner == GetCurrentProcessId ()) /* Master process */
-    return tty::restore;
+  如果 (!process_alive (con.owner)) /* The Master process already died. */
+    返回 tty::restore;
+  如果 (con.owner == GetCurrentProcessId ()) /* Master process */
+    返回 tty::restore;
 
   PROCESS_BASIC_INFORMATION pbi;
   NTSTATUS status =
     NtQueryInformationProcess (GetCurrentProcess (), ProcessBasicInformation,
-			       &pbi, sizeof (pbi), NULL);
-  if (NT_SUCCESS (status) && cygwin_pid (con.owner)
+			       &pbi, 大小 (pbi), NULL);
+  如果 (NT_SUCCESS (status) && cygwin_pid (con.owner)
       && !process_alive ((DWORD) pbi.InheritedFromUniqueProcessId))
     /* Execed from normal cygwin process and the parent has been exited. */
-    return tty::cygwin;
+    返回 tty::cygwin;
 
-  return tty::restore; /* otherwise, restore */
+  返回 tty::restore; /* otherwise, restore */
 }
 
-bool
+布尔类型
 fhandler_console::input_ready ()
 {
-  return ::input_ready;
+  返回 ::input_ready;
 }

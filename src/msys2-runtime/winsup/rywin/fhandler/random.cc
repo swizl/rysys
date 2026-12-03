@@ -27,37 +27,37 @@ details. */
 #define PSEUDO_MULTIPLIER       (6364136223846793005LL)
 #define PSEUDO_SHIFTVAL		(21)
 
-int
-fhandler_dev_random::pseudo_write (const void *ptr, size_t len)
+整数
+fhandler_dev_random::pseudo_write (常量 空 *ptr, size_t len)
 {
   /* Use buffer to mess up the pseudo random number generator. */
-  for (size_t i = 0; i < len; ++i)
-    pseudo = (pseudo + ((unsigned char *)ptr)[i]) * PSEUDO_MULTIPLIER + 1;
-  return len;
+  循环 (size_t i = 0; i < len; ++i)
+    pseudo = (pseudo + ((无符号 字符 *)ptr)[i]) * PSEUDO_MULTIPLIER + 1;
+  返回 len;
 }
 
 ssize_t
-fhandler_dev_random::write (const void *ptr, size_t len)
+fhandler_dev_random::write (常量 空 *ptr, size_t len)
 {
-  if (!len)
-    return 0;
-  if (!ptr)
+  如果 (!len)
+    返回 0;
+  如果 (!ptr)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
 
   /* Limit len to a value <= 4096 since we don't want to overact.
      Copy to local buffer because RtlGenRandom violates const. */
   size_t limited_len = MIN (len, 4096);
-  unsigned char buf[limited_len];
+  无符号 字符 buf[limited_len];
 
   /* Mess up system entropy source. Return error if device is /dev/random. */
   __try
     {
       memcpy (buf, ptr, limited_len);
-      if (!RtlGenRandom (buf, limited_len) && dev () == FH_RANDOM)
-	return -1;
+      如果 (!RtlGenRandom (buf, limited_len) && dev () == FH_RANDOM)
+	返回 -1;
       /* Mess up the pseudo random number generator. */
       pseudo_write (buf, limited_len);
     }
@@ -68,35 +68,35 @@ fhandler_dev_random::write (const void *ptr, size_t len)
   __endtry
   /* Note that we return len, not limited_len.  No reason to confuse the
      caller... */
-  return len;
+  返回 len;
 }
 
-int
-fhandler_dev_random::pseudo_read (void *ptr, size_t len)
+整数
+fhandler_dev_random::pseudo_read (空 *ptr, size_t len)
 {
   /* Use pseudo random number generator as fallback entropy source.
      This multiplier was obtained from Knuth, D.E., "The Art of
      Computer Programming," Vol 2, Seminumerical Algorithms, Third
      Edition, Addison-Wesley, 1998, p. 106 (line 26) & p. 108 */
-  for (size_t i = 0; i < len; ++i)
+  循环 (size_t i = 0; i < len; ++i)
     {
       pseudo = pseudo * PSEUDO_MULTIPLIER + 1;
-      ((unsigned char *)ptr)[i] = (pseudo >> PSEUDO_SHIFTVAL) & UCHAR_MAX;
+      ((无符号 字符 *)ptr)[i] = (pseudo >> PSEUDO_SHIFTVAL) & UCHAR_MAX;
     }
-  return len;
+  返回 len;
 }
 
-void
-fhandler_dev_random::read (void *ptr, size_t& len)
+空
+fhandler_dev_random::read (空 *ptr, size_t& len)
 {
-  if (!len)
-    return;
+  如果 (!len)
+    返回;
 
-  if (!ptr)
+  如果 (!ptr)
     {
       set_errno (EINVAL);
       len = (size_t) -1;
-      return;
+      返回;
     }
 
   __try
@@ -104,22 +104,22 @@ fhandler_dev_random::read (void *ptr, size_t& len)
       /* /dev/random has to provide high quality random numbers.  Therefore we
 	 re-seed the system PRNG for each block of 512 bytes.  This results in
 	 sufficiently random sequences, comparable to the Linux /dev/random. */
-      if (dev () == FH_RANDOM)
+      如果 (dev () == FH_RANDOM)
 	{
-	  void *dummy = malloc (RESEED_INTERVAL);
-	  if (!dummy)
+	  空 *dummy = malloc (RESEED_INTERVAL);
+	  如果 (!dummy)
 	    {
 	      __seterrno ();
 	      len = (size_t) -1;
-	      return;
+	      返回;
 	    }
-	  for (size_t offset = 0; offset < len; offset += 512)
+	  循环 (size_t offset = 0; offset < len; offset += 512)
 	    {
-	      if (!RtlGenRandom (dummy, RESEED_INTERVAL) ||
+	      如果 (!RtlGenRandom (dummy, RESEED_INTERVAL) ||
 		  !RtlGenRandom ((PBYTE) ptr + offset, len - offset))
 		{
 		  len = (size_t) -1;
-		  break;
+		  中断;
 		}
 	    }
 	  free (dummy);
@@ -127,7 +127,7 @@ fhandler_dev_random::read (void *ptr, size_t& len)
 
       /* If device is /dev/urandom, just use system RNG as is, with our own
 	 PRNG as fallback. */
-      else if (!RtlGenRandom (ptr, len))
+      否则 如果 (!RtlGenRandom (ptr, len))
 	len = pseudo_read (ptr, len);
     }
   __except (EFAULT)

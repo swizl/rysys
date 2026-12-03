@@ -18,147 +18,147 @@ details. */
 #include <mmddk.h>
 
 ssize_t
-fhandler_dev_mixer::write (const void *ptr, size_t len)
+fhandler_dev_mixer::write (常量 空 *ptr, size_t len)
 {
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
-void
-fhandler_dev_mixer::read (void *ptr, size_t& len)
+空
+fhandler_dev_mixer::read (空 *ptr, size_t& len)
 {
   len = -1;
   set_errno (EINVAL);
 }
 
-int
-fhandler_dev_mixer::open (int flags, mode_t)
+整数
+fhandler_dev_mixer::open (整数 flags, mode_t)
 {
-  int ret = -1, err = 0;
-  switch (flags & O_ACCMODE)
+  整数 ret = -1, err = 0;
+  开关 (flags & O_ACCMODE)
     {
-    case O_RDWR:
-    case O_WRONLY:
-    case O_RDONLY:
-      if (waveInGetNumDevs () == 0 && waveOutGetNumDevs () == 0)
+    情况 O_RDWR:
+    情况 O_WRONLY:
+    情况 O_RDONLY:
+      如果 (waveInGetNumDevs () == 0 && waveOutGetNumDevs () == 0)
 	err = ENXIO;
-      break;
-    default:
+      中断;
+    默认:
       err = EINVAL;
     }
 
-  if (err)
+  如果 (err)
     set_errno (err);
-  else
+  否则
     {
       ret = open_null (flags);
       rec_source = SOUND_MIXER_MIC;
     }
 
-  return ret;
+  返回 ret;
 }
 
-static DWORD
-volume_oss_to_winmm (int vol_oss)
+静态 DWORD
+音量OSS转WinMM (整数 vol_oss)
 {
-  unsigned int vol_l, vol_r;
+  无符号 整数 vol_l, vol_r;
   DWORD vol_winmm;
 
-  vol_l = ((unsigned int) vol_oss) & 0xff;
-  vol_r = ((unsigned int) vol_oss) >> 8;
+  vol_l = ((无符号 整数) vol_oss) & 0xff;
+  vol_r = ((无符号 整数) vol_oss) >> 8;
   vol_l = min ((vol_l * 65535 + 50) / 100, 65535);
   vol_r = min ((vol_r * 65535 + 50) / 100, 65535);
   vol_winmm = (vol_r << 16) | vol_l;
 
-  return vol_winmm;
+  返回 vol_winmm;
 }
 
-static int
-volume_winmm_to_oss (DWORD vol_winmm)
+静态 整数
+音量WinMM转OSS (DWORD vol_winmm)
 {
-  int vol_l, vol_r;
+  整数 vol_l, vol_r;
 
   vol_l = vol_winmm & 0xffff;
   vol_r = vol_winmm >> 16;
   vol_l = min ((vol_l * 100 + 32768) / 65535, 100);
   vol_r = min ((vol_r * 100 + 32768) / 65535, 100);
-  return (vol_r << 8) | vol_l;
+  返回 (vol_r << 8) | vol_l;
 }
 
-int
-fhandler_dev_mixer::ioctl (unsigned int cmd, void *buf)
+整数
+fhandler_dev_mixer::ioctl (无符号 整数 cmd, 空 *buf)
 {
-  int ret = 0;
+  整数 ret = 0;
   DWORD id, flag;
   DWORD vol;
   WAVEOUTCAPS woc;
-  switch (cmd)
+  开关 (cmd)
     {
-    case SOUND_MIXER_READ_DEVMASK:
-      *(int *) buf = SOUND_MASK_VOLUME | SOUND_MASK_MIC | SOUND_MASK_LINE;
-      break;
-    case SOUND_MIXER_READ_RECMASK:
-      *(int *) buf = SOUND_MASK_MIC | SOUND_MASK_LINE;
-      break;
-    case SOUND_MIXER_READ_STEREODEVS:
-      *(int *) buf = SOUND_MASK_VOLUME | SOUND_MASK_LINE;
-      break;
-    case SOUND_MIXER_READ_CAPS:
-      *(int *) buf = SOUND_CAP_EXCL_INPUT;
-      break;
-    case MIXER_WRITE (SOUND_MIXER_RECSRC):
+    情况 SOUND_MIXER_READ_DEVMASK:
+      *(整数 *) buf = SOUND_MASK_VOLUME | SOUND_MASK_MIC | SOUND_MASK_LINE;
+      中断;
+    情况 SOUND_MIXER_READ_RECMASK:
+      *(整数 *) buf = SOUND_MASK_MIC | SOUND_MASK_LINE;
+      中断;
+    情况 SOUND_MIXER_READ_STEREODEVS:
+      *(整数 *) buf = SOUND_MASK_VOLUME | SOUND_MASK_LINE;
+      中断;
+    情况 SOUND_MIXER_READ_CAPS:
+      *(整数 *) buf = SOUND_CAP_EXCL_INPUT;
+      中断;
+    情况 MIXER_WRITE (SOUND_MIXER_RECSRC):
       /* Dummy implementation */
-      if (*(int *) buf == 0 || ((*(int *) buf) & SOUND_MASK_MIC))
+      如果 (*(整数 *) buf == 0 || ((*(整数 *) buf) & SOUND_MASK_MIC))
 	rec_source = SOUND_MIXER_MIC;
-      else if ((*(int *) buf) & SOUND_MASK_LINE)
+      否则 如果 ((*(整数 *) buf) & SOUND_MASK_LINE)
 	rec_source = SOUND_MIXER_LINE;
-      break;
-    case MIXER_READ (SOUND_MIXER_RECSRC):
+      中断;
+    情况 MIXER_READ (SOUND_MIXER_RECSRC):
       /* Dummy implementation */
-      *(int *) buf = 1 << rec_source;
-      break;
-    case MIXER_WRITE (SOUND_MIXER_VOLUME):
+      *(整数 *) buf = 1 << rec_source;
+      中断;
+    情况 MIXER_WRITE (SOUND_MIXER_VOLUME):
       waveOutMessage ((HWAVEOUT)WAVE_MAPPER, DRVM_MAPPER_PREFERRED_GET,
 		      (DWORD_PTR)&id, (DWORD_PTR)&flag);
-      waveOutGetDevCaps ((UINT)id, &woc, sizeof (woc));
-      vol = volume_oss_to_winmm (*(int *) buf);
-      if (!(woc.dwSupport & WAVECAPS_LRVOLUME))
+      waveOutGetDevCaps ((UINT)id, &woc, 大小 (woc));
+      vol = 音量OSS转WinMM (*(整数 *) buf);
+      如果 (!(woc.dwSupport & WAVECAPS_LRVOLUME))
 	vol = max(vol & 0xffff, (vol >> 16) & 0xffff);
-      if (waveOutSetVolume ((HWAVEOUT)WAVE_MAPPER, vol) != MMSYSERR_NOERROR)
+      如果 (waveOutSetVolume ((HWAVEOUT)WAVE_MAPPER, vol) != MMSYSERR_NOERROR)
 	{
 	  set_errno (EINVAL);
 	  ret = -1;
 	}
-      break;
-    case MIXER_READ (SOUND_MIXER_VOLUME):
+      中断;
+    情况 MIXER_READ (SOUND_MIXER_VOLUME):
       waveOutMessage ((HWAVEOUT)WAVE_MAPPER, DRVM_MAPPER_PREFERRED_GET,
 		      (DWORD_PTR)&id, (DWORD_PTR)&flag);
-      waveOutGetDevCaps ((UINT)id, &woc, sizeof (woc));
-      if (waveOutGetVolume ((HWAVEOUT)WAVE_MAPPER, &vol) != MMSYSERR_NOERROR)
+      waveOutGetDevCaps ((UINT)id, &woc, 大小 (woc));
+      如果 (waveOutGetVolume ((HWAVEOUT)WAVE_MAPPER, &vol) != MMSYSERR_NOERROR)
 	{
 	  set_errno (EINVAL);
 	  ret = -1;
-	  break;
+	  中断;
 	}
-      if (!(woc.dwSupport & WAVECAPS_LRVOLUME))
+      如果 (!(woc.dwSupport & WAVECAPS_LRVOLUME))
 	vol |= (vol & 0xffff) << 16;
-      *(int *) buf = volume_winmm_to_oss (vol);
-      break;
-    default:
-      for (int i = 0; i < SOUND_MIXER_NRDEVICES; i++)
+      *(整数 *) buf = 音量WinMM转OSS (vol);
+      中断;
+    默认:
+      循环 (整数 i = 0; i < SOUND_MIXER_NRDEVICES; i++)
 	{
-	  if (cmd == (unsigned int) MIXER_WRITE (i))
-	    goto out;
-	  if (cmd == (unsigned int) MIXER_READ (i))
+	  如果 (cmd == (无符号 整数) MIXER_WRITE (i))
+	    跳转 out;
+	  如果 (cmd == (无符号 整数) MIXER_READ (i))
 	    {
-	      *(int *) buf = 0;
-	      goto out;
+	      *(整数 *) buf = 0;
+	      跳转 out;
 	    }
 	}
       set_errno (EINVAL);
       ret = -1;
-      break;
+      中断;
     }
 out:
-  return ret;
+  返回 ret;
 }

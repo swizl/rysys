@@ -83,26 +83,26 @@ GUID __cygwin_socket_guid = {
 
    A bound DGRAM socket sends its sun_path with each sendmsg/sendto.
 */
-class af_unix_pkt_hdr_t
+类 af_unix_pkt_hdr_t
 {
- public:
+ 公开:
   uint16_t	pckt_len;	/* size of packet including header	*/
-  bool		admin_pkg : 1;	/* admin packets are marked as such	*/
+  布尔类型		admin_pkg : 1;	/* admin packets are marked as such	*/
   shut_state	shut_info : 2;	/* _SHUT_RECV /_SHUT_SEND.		*/
   uint8_t	name_len;	/* size of name, a sockaddr_un		*/
   uint16_t	cmsg_len;	/* size of ancillary data block		*/
   uint16_t	data_len;	/* size of user data			*/
 
-  af_unix_pkt_hdr_t (bool a, shut_state s, uint8_t n, uint16_t c, uint16_t d)
+  af_unix_pkt_hdr_t (布尔类型 a, shut_state s, uint8_t n, uint16_t c, uint16_t d)
     { init (a, s, n, c, d); }
-  void init (bool a, shut_state s, uint8_t n, uint16_t c, uint16_t d)
+  空 init (布尔类型 a, shut_state s, uint8_t n, uint16_t c, uint16_t d)
     {
       admin_pkg = a;
       shut_info = s;
       name_len = n;
       cmsg_len = c;
       data_len = d;
-      pckt_len = sizeof (*this) + name_len + cmsg_len + data_len;
+      pckt_len = 大小 (*这个) + name_len + cmsg_len + data_len;
     }
 };
 
@@ -158,20 +158,20 @@ class af_unix_pkt_hdr_t
 /* Default timeout value of connect: 20 secs, as on Linux. */
 #define AF_UNIX_CONNECT_TIMEOUT (-20 * NS100PERSEC)
 
-void
-sun_name_t::set (const struct sockaddr_un *name, socklen_t namelen)
+空
+sun_name_t::set (常量 结构体 sockaddr_un *name, socklen_t namelen)
 {
-  if (namelen < 0)
+  如果 (namelen < 0)
     namelen = 0;
-  un_len = namelen < (__socklen_t) sizeof un ? namelen : sizeof un;
+  un_len = namelen < (__socklen_t) 大小 un ? namelen : 大小 un;
   un.sun_family = AF_UNIX;
-  if (name && un_len)
+  如果 (name && un_len)
     memcpy (&un, name, un_len);
   _nul[un_len] = '\0';
 }
 
-static HANDLE
-create_event ()
+静态 HANDLE
+创建事件 ()
 {
   NTSTATUS status;
   OBJECT_ATTRIBUTES attr;
@@ -180,47 +180,47 @@ create_event ()
   InitializeObjectAttributes (&attr, NULL, 0, NULL, NULL);
   status = NtCreateEvent (&evt, EVENT_ALL_ACCESS, &attr,
 			  NotificationEvent, FALSE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  return evt;
+  返回 evt;
 }
 
 /* Called from socket, socketpair, accept4 */
-int
+整数
 fhandler_socket_unix::create_shmem ()
 {
   HANDLE sect;
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
-  LARGE_INTEGER size = { .QuadPart = sizeof (af_unix_shmem_t) };
-  SIZE_T viewsize = sizeof (af_unix_shmem_t);
+  LARGE_INTEGER size = { .QuadPart = 大小 (af_unix_shmem_t) };
+  SIZE_T viewsize = 大小 (af_unix_shmem_t);
   PVOID addr = NULL;
 
   InitializeObjectAttributes (&attr, NULL, OBJ_INHERIT, NULL, NULL);
   status = NtCreateSection (&sect, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY
 				   | SECTION_MAP_READ | SECTION_MAP_WRITE,
 			    &attr, &size, PAGE_READWRITE, SEC_COMMIT, NULL);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   status = NtMapViewOfSection (sect, NtCurrentProcess (), &addr, 0, viewsize,
 			       NULL, &viewsize, ViewShare, 0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       NtClose (sect);
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shmem_handle = sect;
   shmem = (af_unix_shmem_t *) addr;
-  return 0;
+  返回 0;
 }
 
 /* Called from dup, fixup_after_fork.  Expects shmem_handle to be
    valid. */
-int
+整数
 fhandler_socket_unix::reopen_shmem ()
 {
   NTSTATUS status;
@@ -230,13 +230,13 @@ fhandler_socket_unix::reopen_shmem ()
   status = NtMapViewOfSection (shmem_handle, NtCurrentProcess (), &addr, 0,
 			       PAGESIZE, NULL, &viewsize, ViewShare, 0,
 			       PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shmem = (af_unix_shmem_t *) addr;
-  return 0;
+  返回 0;
 }
 
 /* Character length of pipe name, excluding trailing NUL. */
@@ -245,7 +245,7 @@ fhandler_socket_unix::reopen_shmem ()
 /* Character position encoding the socket type in a pipe name. */
 #define CYGWIN_PIPE_SOCKET_TYPE_POS	29
 
-void
+空
 fhandler_socket_unix::gen_pipe_name ()
 {
   WCHAR pipe_name_buf[CYGWIN_PIPE_SOCKET_NAME_LEN + 1];
@@ -260,7 +260,7 @@ fhandler_socket_unix::gen_pipe_name ()
 }
 
 HANDLE
-fhandler_socket_unix::create_abstract_link (const sun_name_t *sun,
+fhandler_socket_unix::create_abstract_link (常量 sun_name_t *sun,
 					    PUNICODE_STRING pipe_name)
 {
   WCHAR name[MAX_PATH];
@@ -281,25 +281,25 @@ fhandler_socket_unix::create_abstract_link (const sun_name_t *sun,
   /* Fill symlink with name of pipe */
   status = NtCreateSymbolicLinkObject (&fh, SYMBOLIC_LINK_ALL_ACCESS,
 				       &attr, pipe_name);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (status == STATUS_OBJECT_NAME_EXISTS
+      如果 (status == STATUS_OBJECT_NAME_EXISTS
 	  || status == STATUS_OBJECT_NAME_COLLISION)
 	set_errno (EADDRINUSE);
-      else
+      否则
 	__seterrno_from_nt_status (status);
     }
-  return fh;
+  返回 fh;
 }
 
-struct rep_pipe_name_t
+结构体 rep_pipe_name_t
 {
   USHORT Length;
   WCHAR  PipeName[1];
 };
 
 HANDLE
-fhandler_socket_unix::create_reparse_point (const sun_name_t *sun,
+fhandler_socket_unix::create_reparse_point (常量 sun_name_t *sun,
 					    PUNICODE_STRING pipe_name)
 {
   ULONG access;
@@ -311,19 +311,19 @@ fhandler_socket_unix::create_reparse_point (const sun_name_t *sun,
   PREPARSE_GUID_DATA_BUFFER rp;
   rep_pipe_name_t *rep_pipe_name;
 
-  const DWORD data_len = offsetof (rep_pipe_name_t, PipeName)
-			 + pipe_name->Length + sizeof (WCHAR);
+  常量 DWORD data_len = offsetof (rep_pipe_name_t, PipeName)
+			 + pipe_name->Length + 大小 (WCHAR);
 
   path_conv pc (sun->un.sun_path, PC_SYM_FOLLOW);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return NULL;
+      返回 NULL;
     }
-  if (pc.exists ())
+  如果 (pc.exists ())
     {
       set_errno (EADDRINUSE);
-      return NULL;
+      返回 NULL;
     }
  /* We will overwrite the DACL after the call to NtCreateFile.  This
     requires READ_CONTROL and WRITE_DAC access, otherwise get_file_sd
@@ -333,9 +333,9 @@ fhandler_socket_unix::create_reparse_point (const sun_name_t *sun,
     I don't know what setting that is or how to recognize such a share,
     so for now we don't request WRITE_DAC on remote drives. */
   access = DELETE | FILE_GENERIC_WRITE;
-  if (!pc.isremote ())
+  如果 (!pc.isremote ())
     access |= READ_CONTROL | WRITE_DAC | WRITE_OWNER;
-  if ((pc.fs_flags () & FILE_SUPPORTS_TRANSACTIONS))
+  如果 ((pc.fs_flags () & FILE_SUPPORTS_TRANSACTIONS))
     start_transaction (old_trans, trans);
 
 retry_after_transaction_error:
@@ -347,35 +347,35 @@ retry_after_transaction_error:
 			 | FILE_OPEN_FOR_BACKUP_INTENT
 			 | FILE_OPEN_REPARSE_POINT,
 			 NULL, 0);
-  if (NT_TRANSACTIONAL_ERROR (status) && trans)
+  如果 (NT_TRANSACTIONAL_ERROR (status) && trans)
     {
       stop_transaction (status, old_trans, trans);
-      goto retry_after_transaction_error;
+      跳转 retry_after_transaction_error;
     }
 
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (io.Information == FILE_EXISTS)
+      如果 (io.Information == FILE_EXISTS)
 	set_errno (EADDRINUSE);
-      else
+      否则
 	__seterrno_from_nt_status (status);
-      goto out;
+      跳转 out;
     }
   rp = (PREPARSE_GUID_DATA_BUFFER)
        alloca (REPARSE_GUID_DATA_BUFFER_HEADER_SIZE + data_len);
   rp->ReparseTag = IO_REPARSE_TAG_CYGUNIX;
   rp->ReparseDataLength = data_len;
   rp->Reserved = 0;
-  memcpy (&rp->ReparseGuid, CYGWIN_SOCKET_GUID, sizeof (GUID));
+  memcpy (&rp->ReparseGuid, CYGWIN_SOCKET_GUID, 大小 (GUID));
   rep_pipe_name = (rep_pipe_name_t *) rp->GenericReparseBuffer.DataBuffer;
   rep_pipe_name->Length = pipe_name->Length;
   memcpy (rep_pipe_name->PipeName, pipe_name->Buffer, pipe_name->Length);
-  rep_pipe_name->PipeName[pipe_name->Length / sizeof (WCHAR)] = L'\0';
+  rep_pipe_name->PipeName[pipe_name->Length / 大小 (WCHAR)] = L'\0';
   status = NtFsControlFile (fh, NULL, NULL, NULL, &io,
 			    FSCTL_SET_REPARSE_POINT, rp,
 			    REPARSE_GUID_DATA_BUFFER_HEADER_SIZE
 			    + rp->ReparseDataLength, NULL, 0);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       mode_t perms = (S_IRWXU | S_IRWXG | S_IRWXO) & ~cygheap->umask;
       set_created_file_access (fh, pc, perms);
@@ -384,14 +384,14 @@ retry_after_transaction_error:
          get a value != NULL to know the file creation went fine. */
       fh = INVALID_HANDLE_VALUE;
     }
-  else if (!trans)
+  否则 如果 (!trans)
     {
       FILE_DISPOSITION_INFORMATION fdi = { TRUE };
 
       __seterrno_from_nt_status (status);
-      status = NtSetInformationFile (fh, &io, &fdi, sizeof fdi,
+      status = NtSetInformationFile (fh, &io, &fdi, 大小 fdi,
 				     FileDispositionInformation);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("Setting delete dispostion failed, status = %y",
 		      status);
       NtClose (fh);
@@ -399,26 +399,26 @@ retry_after_transaction_error:
     }
 
 out:
-  if (trans)
+  如果 (trans)
     stop_transaction (status, old_trans, trans);
-  return fh;
+  返回 fh;
 }
 
 HANDLE
-fhandler_socket_unix::create_file (const sun_name_t *sun)
+fhandler_socket_unix::create_file (常量 sun_name_t *sun)
 {
-  if (sun->un_len <= (socklen_t) sizeof (sa_family_t)
+  如果 (sun->un_len <= (socklen_t) 大小 (sa_family_t)
       || (sun->un_len == 3 && sun->un.sun_path[0] == '\0'))
     {
       set_errno (EINVAL);
-      return NULL;
+      返回 NULL;
     }
-  if (sun->un.sun_path[0] == '\0')
-    return create_abstract_link (sun, pc.get_nt_native_path ());
-  return create_reparse_point (sun, pc.get_nt_native_path ());
+  如果 (sun->un.sun_path[0] == '\0')
+    返回 create_abstract_link (sun, pc.get_nt_native_path ());
+  返回 create_reparse_point (sun, pc.get_nt_native_path ());
 }
 
-int
+整数
 fhandler_socket_unix::open_abstract_link (sun_name_t *sun,
 					  PUNICODE_STRING pipe_name)
 {
@@ -435,28 +435,28 @@ fhandler_socket_unix::open_abstract_link (sun_name_t *sun,
   InitializeObjectAttributes (&attr, &uname, OBJ_CASE_INSENSITIVE,
 			      get_shared_parent_dir (), NULL);
   status = NtOpenSymbolicLinkObject (&fh, SYMBOLIC_LINK_QUERY, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
-  if (pipe_name)
+  如果 (pipe_name)
     status = NtQuerySymbolicLinkObject (fh, pipe_name, NULL);
   NtClose (fh);
-  if (pipe_name)
+  如果 (pipe_name)
     {
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  return -1;
+	  返回 -1;
 	}
       /* Enforce NUL-terminated pipe name. */
-      pipe_name->Buffer[pipe_name->Length / sizeof (WCHAR)] = L'\0';
+      pipe_name->Buffer[pipe_name->Length / 大小 (WCHAR)] = L'\0';
     }
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket_unix::open_reparse_point (sun_name_t *sun,
 					  PUNICODE_STRING pipe_name)
 {
@@ -468,18 +468,18 @@ fhandler_socket_unix::open_reparse_point (sun_name_t *sun,
   tmp_pathbuf tp;
 
   path_conv pc (sun->un.sun_path, PC_SYM_FOLLOW);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return -1;
+      返回 -1;
     }
-  if (!pc.exists ())
+  如果 (!pc.exists ())
     {
       set_errno (ENOENT);
-      return -1;
+      返回 -1;
     }
   pc.get_object_attr (attr, sec_none_nih);
-  do
+  做
     {
       status = NtOpenFile (&fh, FILE_GENERIC_READ, &attr, &io,
 			   FILE_SHARE_VALID_FLAGS,
@@ -487,77 +487,77 @@ fhandler_socket_unix::open_reparse_point (sun_name_t *sun,
 			   | FILE_NON_DIRECTORY_FILE
 			   | FILE_OPEN_FOR_BACKUP_INTENT
 			   | FILE_OPEN_REPARSE_POINT);
-      if (status == STATUS_SHARING_VIOLATION)
+      如果 (status == STATUS_SHARING_VIOLATION)
         {
           /* While we hope that the sharing violation is only temporary, we
              also could easily get stuck here, waiting for a file in use by
              some greedy Win32 application.  Therefore we should never wait
              endlessly without checking for signals and thread cancel event. */
           pthread_testcancel ();
-          if (cygwait (NULL, cw_nowait, cw_sig_eintr) == WAIT_SIGNALED
+          如果 (cygwait (NULL, cw_nowait, cw_sig_eintr) == WAIT_SIGNALED
               && !_my_tls.call_signal_handler ())
             {
               set_errno (EINTR);
-              return -1;
+              返回 -1;
             }
           yield ();
         }
-      else if (!NT_SUCCESS (status))
+      否则 如果 (!NT_SUCCESS (status))
         {
           __seterrno_from_nt_status (status);
-          return -1;
+          返回 -1;
         }
     }
-  while (status == STATUS_SHARING_VIOLATION);
+  当 (status == STATUS_SHARING_VIOLATION);
   rp = (PREPARSE_GUID_DATA_BUFFER) tp.c_get ();
   status = NtFsControlFile (fh, NULL, NULL, NULL, &io, FSCTL_GET_REPARSE_POINT,
 			    NULL, 0, rp, MAXIMUM_REPARSE_DATA_BUFFER_SIZE);
   NtClose (fh);
-  if (rp->ReparseTag == IO_REPARSE_TAG_CYGUNIX
-      && memcmp (CYGWIN_SOCKET_GUID, &rp->ReparseGuid, sizeof (GUID)) == 0)
+  如果 (rp->ReparseTag == IO_REPARSE_TAG_CYGUNIX
+      && memcmp (CYGWIN_SOCKET_GUID, &rp->ReparseGuid, 大小 (GUID)) == 0)
     {
-      if (pipe_name)
+      如果 (pipe_name)
 	{
 	  rep_pipe_name_t *rep_pipe_name = (rep_pipe_name_t *)
 					   rp->GenericReparseBuffer.DataBuffer;
 	  pipe_name->Length = rep_pipe_name->Length;
 	  /* pipe name in reparse point is NUL-terminated */
 	  memcpy (pipe_name->Buffer, rep_pipe_name->PipeName,
-		  rep_pipe_name->Length + sizeof (WCHAR));
+		  rep_pipe_name->Length + 大小 (WCHAR));
 	}
-      return 0;
+      返回 0;
     }
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_socket_unix::open_file (sun_name_t *sun, int &type,
+整数
+fhandler_socket_unix::open_file (sun_name_t *sun, 整数 &type,
 				 PUNICODE_STRING pipe_name)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  if (sun->un_len <= (socklen_t) sizeof (sa_family_t)
+  如果 (sun->un_len <= (socklen_t) 大小 (sa_family_t)
       || (sun->un_len == 3 && sun->un.sun_path[0] == '\0'))
     set_errno (EINVAL);
-  else if (sun->un.sun_path[0] == '\0')
+  否则 如果 (sun->un.sun_path[0] == '\0')
     ret = open_abstract_link (sun, pipe_name);
-  else
+  否则
     ret = open_reparse_point (sun, pipe_name);
-  if (!ret)
-    switch (pipe_name->Buffer[CYGWIN_PIPE_SOCKET_TYPE_POS])
+  如果 (!ret)
+    开关 (pipe_name->Buffer[CYGWIN_PIPE_SOCKET_TYPE_POS])
       {
-      case 'd':
+      情况 'd':
 	type = SOCK_DGRAM;
-	break;
-      case 's':
+	中断;
+      情况 's':
 	type = SOCK_STREAM;
-	break;
-      default:
+	中断;
+      默认:
 	set_errno (EINVAL);
 	ret = -1;
-	break;
+	中断;
       }
-  return ret;
+  返回 ret;
 }
 
 HANDLE
@@ -566,39 +566,39 @@ fhandler_socket_unix::autobind (sun_name_t* sun)
   uint32_t id;
   HANDLE fh;
 
-  do
+  做
     {
       /* Use only 5 hex digits (up to 2^20 sockets) for Linux compat */
       set_unique_id ();
       id = get_unique_id () & 0xfffff;
       sun->un.sun_path[0] = '\0';
-      sun->un_len = sizeof (sa_family_t)
+      sun->un_len = 大小 (sa_family_t)
 		    + 1 /* leading NUL */
 		    + __small_sprintf (sun->un.sun_path + 1, "%5X", id);
     }
-  while ((fh = create_abstract_link (sun, pc.get_nt_native_path ())) == NULL);
-  return fh;
+  当 ((fh = create_abstract_link (sun, pc.get_nt_native_path ())) == NULL);
+  返回 fh;
 }
 
-wchar_t
+宽字符
 fhandler_socket_unix::get_type_char ()
 {
-  switch (get_socket_type ())
+  开关 (get_socket_type ())
     {
-    case SOCK_STREAM:
-      return 's';
-    case SOCK_DGRAM:
-      return 'd';
-    default:
-      return '?';
+    情况 SOCK_STREAM:
+      返回 's';
+    情况 SOCK_DGRAM:
+      返回 'd';
+    默认:
+      返回 '?';
     }
 }
 
 /* This also sets the pipe to message mode unconditionally. */
-void
-fhandler_socket_unix::set_pipe_non_blocking (bool nonblocking)
+空
+fhandler_socket_unix::set_pipe_non_blocking (布尔类型 nonblocking)
 {
-  if (get_handle ())
+  如果 (get_handle ())
     {
       NTSTATUS status;
       IO_STATUS_BLOCK io;
@@ -607,9 +607,9 @@ fhandler_socket_unix::set_pipe_non_blocking (bool nonblocking)
       fpi.ReadMode = FILE_PIPE_MESSAGE_MODE;
       fpi.CompletionMode = nonblocking ? FILE_PIPE_COMPLETE_OPERATION
 				       : FILE_PIPE_QUEUE_OPERATION;
-      status = NtSetInformationFile (get_handle (), &io, &fpi, sizeof fpi,
+      status = NtSetInformationFile (get_handle (), &io, &fpi, 大小 fpi,
 				     FilePipeInformation);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	debug_printf ("NtSetInformationFile(FilePipeInformation): %y", status);
     }
 }
@@ -617,8 +617,8 @@ fhandler_socket_unix::set_pipe_non_blocking (bool nonblocking)
 /* Apart from being called from bind(), from_bind indicates that the caller
    already locked state_lock, so send_sock_info doesn't lock, only unlocks
    state_lock. */
-int
-fhandler_socket_unix::send_sock_info (bool from_bind)
+整数
+fhandler_socket_unix::send_sock_info (布尔类型 from_bind)
 {
   sun_name_t *sun;
   size_t plen;
@@ -627,55 +627,55 @@ fhandler_socket_unix::send_sock_info (bool from_bind)
   NTSTATUS status;
   IO_STATUS_BLOCK io;
 
-  if (!from_bind)
+  如果 (!from_bind)
     {
       state_lock ();
       /* When called from connect, initialize credentials.  accept4 already
 	 did it (copied from listening socket). */
-      if (sock_cred ()->pid == 0)
+      如果 (sock_cred ()->pid == 0)
 	set_cred ();
     }
   sun = sun_path ();
-  plen = sizeof *packet + sun->un_len;
+  plen = 大小 *packet + sun->un_len;
   /* When called from connect/accept4, send SCM_CREDENTIALS, too. */
-  if (!from_bind)
+  如果 (!from_bind)
     {
-      clen = CMSG_SPACE (sizeof (struct ucred));
+      clen = CMSG_SPACE (大小 (结构体 ucred));
       plen += clen;
     }
   packet = (af_unix_pkt_hdr_t *) alloca (plen);
-  packet->init (true, _SHUT_NONE, sun->un_len, clen, 0);
-  if (sun)
+  packet->init (真, _SHUT_NONE, sun->un_len, clen, 0);
+  如果 (sun)
     memcpy (AF_UNIX_PKT_NAME (packet), &sun->un, sun->un_len);
-  if (!from_bind)
+  如果 (!from_bind)
     {
-      struct cmsghdr *cmsg = AF_UNIX_PKT_CMSG (packet);
+      结构体 cmsghdr *cmsg = AF_UNIX_PKT_CMSG (packet);
       cmsg->cmsg_level = SOL_SOCKET;
       cmsg->cmsg_type = SCM_CREDENTIALS;
-      cmsg->cmsg_len = CMSG_LEN (sizeof (struct ucred));
-      memcpy (CMSG_DATA(cmsg), sock_cred (), sizeof (struct ucred));
+      cmsg->cmsg_len = CMSG_LEN (大小 (结构体 ucred));
+      memcpy (CMSG_DATA(cmsg), sock_cred (), 大小 (结构体 ucred));
     }
 
   state_unlock ();
 
   /* The theory: Fire and forget. */
   io_lock ();
-  set_pipe_non_blocking (true);
+  set_pipe_non_blocking (真);
   status = NtWriteFile (get_handle (), NULL, NULL, NULL, &io, packet,
 			packet->pckt_len, NULL, NULL);
   set_pipe_non_blocking (is_nonblocking ());
   io_unlock ();
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Couldn't send my name: NtWriteFile: %y", status);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
 /* Checks if the next packet in the pipe is an administrative packet.
    If so, it reads it from the pipe, handles it.  Returns an error code. */
-int
+整数
 fhandler_socket_unix::grab_admin_pkg ()
 {
   HANDLE evt;
@@ -683,130 +683,130 @@ fhandler_socket_unix::grab_admin_pkg ()
   IO_STATUS_BLOCK io;
   /* MAX_PATH is more than sufficient for admin packets. */
   PFILE_PIPE_PEEK_BUFFER pbuf = (PFILE_PIPE_PEEK_BUFFER) alloca (MAX_PATH);
-  if (!(evt = create_event ()))
-    return 0;
+  如果 (!(evt = 创建事件 ()))
+    返回 0;
   io_lock ();
   ULONG ret_len = peek_pipe (pbuf, MAX_PATH, evt);
-  if (pbuf->NumberOfMessages == 0 || ret_len < sizeof (af_unix_pkt_hdr_t))
+  如果 (pbuf->NumberOfMessages == 0 || ret_len < 大小 (af_unix_pkt_hdr_t))
     {
       io_unlock ();
       NtClose (evt);
-      return 0;
+      返回 0;
     }
   af_unix_pkt_hdr_t *packet = (af_unix_pkt_hdr_t *) pbuf->Data;
-  if (!packet->admin_pkg)
+  如果 (!packet->admin_pkg)
     io_unlock ();
-  else
+  否则
     {
       packet = (af_unix_pkt_hdr_t *) pbuf;
       status = NtReadFile (get_handle (), evt, NULL, NULL, &io, packet,
 			   MAX_PATH, NULL, NULL);
-      if (status == STATUS_PENDING)
+      如果 (status == STATUS_PENDING)
 	{
 	  /* Very short-lived */
 	  status = NtWaitForSingleObject (evt, FALSE, NULL);
-	  if (NT_SUCCESS (status))
+	  如果 (NT_SUCCESS (status))
 	    status = io.Status;
 	}
       io_unlock ();
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
 	  state_lock ();
-	  if (packet->shut_info)
+	  如果 (packet->shut_info)
 	    {
 	      /* Peer's shutdown sends the SHUT flags as used by the peer.
 		 They have to be reversed for our side. */
-	      int shut_info = saw_shutdown ();
-	      if (packet->shut_info & _SHUT_RECV)
+	      整数 shut_info = saw_shutdown ();
+	      如果 (packet->shut_info & _SHUT_RECV)
 		shut_info |= _SHUT_SEND;
-	      if (packet->shut_info & _SHUT_SEND)
+	      如果 (packet->shut_info & _SHUT_SEND)
 		shut_info |= _SHUT_RECV;
 	      saw_shutdown (shut_info);
 	      /* FIXME: anything else here? */
 	    }
-	  if (packet->name_len > 0)
+	  如果 (packet->name_len > 0)
 	    peer_sun_path (AF_UNIX_PKT_NAME (packet), packet->name_len);
-	  if (packet->cmsg_len > 0)
+	  如果 (packet->cmsg_len > 0)
 	    {
-	      struct cmsghdr *cmsg = (struct cmsghdr *)
+	      结构体 cmsghdr *cmsg = (结构体 cmsghdr *)
 				     alloca (packet->cmsg_len);
 	      memcpy (cmsg, AF_UNIX_PKT_CMSG (packet), packet->cmsg_len);
-	      if (cmsg->cmsg_level == SOL_SOCKET
+	      如果 (cmsg->cmsg_level == SOL_SOCKET
 		  && cmsg->cmsg_type == SCM_CREDENTIALS)
-		peer_cred ((struct ucred *) CMSG_DATA(cmsg));
+		peer_cred ((结构体 ucred *) CMSG_DATA(cmsg));
 	    }
 	  state_unlock ();
 	}
     }
   NtClose (evt);
-  return 0;
+  返回 0;
 }
 
 /* Returns an error code.  Locking is not required when called from accept4,
    user space doesn't know about this socket yet. */
-int
+整数
 fhandler_socket_unix::recv_peer_info ()
 {
   HANDLE evt;
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   af_unix_pkt_hdr_t *packet;
-  struct sockaddr_un *un;
+  结构体 sockaddr_un *un;
   ULONG len;
-  int ret = 0;
+  整数 ret = 0;
 
-  if (!(evt = create_event ()))
-    return ENOBUFS;
-  len = sizeof *packet + sizeof *un + CMSG_SPACE (sizeof (struct ucred));
+  如果 (!(evt = 创建事件 ()))
+    返回 ENOBUFS;
+  len = 大小 *packet + 大小 *un + CMSG_SPACE (大小 (结构体 ucred));
   packet = (af_unix_pkt_hdr_t *) alloca (len);
-  set_pipe_non_blocking (false);
+  set_pipe_non_blocking (假);
   status = NtReadFile (get_handle (), evt, NULL, NULL, &io, packet, len,
 		       NULL, NULL);
-  if (status == STATUS_PENDING)
+  如果 (status == STATUS_PENDING)
     {
       DWORD ret;
       LARGE_INTEGER timeout;
 
       timeout.QuadPart = AF_UNIX_CONNECT_TIMEOUT;
       ret = cygwait (evt, &timeout, cw_sig_eintr);
-      switch (ret)
+      开关 (ret)
 	{
-	case WAIT_OBJECT_0:
+	情况 WAIT_OBJECT_0:
 	  status = io.Status;
-	  break;
-	case WAIT_TIMEOUT:
+	  中断;
+	情况 WAIT_TIMEOUT:
 	  ret = ECONNABORTED;
-	  break;
-	case WAIT_SIGNALED:
+	  中断;
+	情况 WAIT_SIGNALED:
 	  ret = EINTR;
-	  break;
-	default:
+	  中断;
+	默认:
 	  ret = EPROTO;
-	  break;
+	  中断;
 	}
     }
   set_pipe_non_blocking (is_nonblocking ());
   NtClose (evt);
-  if (!NT_SUCCESS (status) && ret == 0)
+  如果 (!NT_SUCCESS (status) && ret == 0)
     ret = geterrno_from_nt_status (status);
-  if (ret == 0)
+  如果 (ret == 0)
     {
-      if (packet->name_len > 0)
+      如果 (packet->name_len > 0)
 	peer_sun_path (AF_UNIX_PKT_NAME (packet), packet->name_len);
-      if (packet->cmsg_len > 0)
+      如果 (packet->cmsg_len > 0)
 	{
-	  struct cmsghdr *cmsg = (struct cmsghdr *) alloca (packet->cmsg_len);
+	  结构体 cmsghdr *cmsg = (结构体 cmsghdr *) alloca (packet->cmsg_len);
 	  memcpy (cmsg, AF_UNIX_PKT_CMSG (packet), packet->cmsg_len);
-	  if (cmsg->cmsg_level == SOL_SOCKET
+	  如果 (cmsg->cmsg_level == SOL_SOCKET
 	      && cmsg->cmsg_type == SCM_CREDENTIALS)
-	    peer_cred ((struct ucred *) CMSG_DATA(cmsg));
+	    peer_cred ((结构体 ucred *) CMSG_DATA(cmsg));
 	}
     }
-  return ret;
+  返回 ret;
 }
 
 HANDLE
-fhandler_socket_unix::create_pipe (bool single_instance)
+fhandler_socket_unix::create_pipe (布尔类型 single_instance)
 {
   NTSTATUS status;
   HANDLE npfsh;
@@ -820,10 +820,10 @@ fhandler_socket_unix::create_pipe (bool single_instance)
   LARGE_INTEGER timeout;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return NULL;
+      返回 NULL;
     }
   access = GENERIC_READ | FILE_READ_ATTRIBUTES
 	   | GENERIC_WRITE |  FILE_WRITE_ATTRIBUTES
@@ -842,9 +842,9 @@ fhandler_socket_unix::create_pipe (bool single_instance)
 				  FILE_PIPE_MESSAGE_MODE,
 				  nonblocking, max_instances,
 				  rmem (), wmem (), &timeout);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  return ph;
+  返回 ph;
 }
 
 HANDLE
@@ -862,10 +862,10 @@ fhandler_socket_unix::create_pipe_instance ()
   LARGE_INTEGER timeout;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return NULL;
+      返回 NULL;
     }
   access = GENERIC_READ | FILE_READ_ATTRIBUTES
 	   | GENERIC_WRITE |  FILE_WRITE_ATTRIBUTES
@@ -884,13 +884,13 @@ fhandler_socket_unix::create_pipe_instance ()
 				  FILE_PIPE_MESSAGE_MODE,
 				  nonblocking, max_instances,
 				  rmem (), wmem (), &timeout);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  return ph;
+  返回 ph;
 }
 
 NTSTATUS
-fhandler_socket_unix::open_pipe (PUNICODE_STRING pipe_name, bool xchg_sock_info)
+fhandler_socket_unix::open_pipe (PUNICODE_STRING pipe_name, 布尔类型 xchg_sock_info)
 {
   NTSTATUS status;
   HANDLE npfsh;
@@ -901,26 +901,26 @@ fhandler_socket_unix::open_pipe (PUNICODE_STRING pipe_name, bool xchg_sock_info)
   HANDLE ph = NULL;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
-    return status;
+  如果 (!NT_SUCCESS (status))
+    返回 status;
   access = GENERIC_READ | GENERIC_WRITE | SYNCHRONIZE;
   InitializeObjectAttributes (&attr, pipe_name, OBJ_INHERIT, npfsh, NULL);
   sharing = FILE_SHARE_READ | FILE_SHARE_WRITE;
   status = NtOpenFile (&ph, access, &attr, &io, sharing, 0);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       set_handle (ph);
-      if (xchg_sock_info)
+      如果 (xchg_sock_info)
 	{
 	  /* FIXME: Should we check for errors? */
-	  send_sock_info (false);
+	  send_sock_info (假);
 	  recv_peer_info ();
 	}
     }
-  return status;
+  返回 status;
 }
 
-struct conn_wait_info_t
+结构体 conn_wait_info_t
 {
   fhandler_socket_unix *fh;
   UNICODE_STRING pipe_name;
@@ -932,50 +932,50 @@ DWORD
 connect_wait_func (LPVOID param)
 {
   conn_wait_info_t *wait_info = (conn_wait_info_t *) param;
-  return wait_info->fh->wait_pipe_thread (&wait_info->pipe_name);
+  返回 wait_info->fh->wait_pipe_thread (&wait_info->pipe_name);
 }
 
 /* Start a waiter thread to wait for a pipe instance to become available.
    in blocking mode, wait for the thread to finish.  In nonblocking mode
    just return with errno set to EINPROGRESS. */
-int
+整数
 fhandler_socket_unix::wait_pipe (PUNICODE_STRING pipe_name)
 {
   conn_wait_info_t *wait_info;
   DWORD waitret, err;
-  int ret = -1;
+  整数 ret = -1;
   HANDLE thr, evt;
   PVOID param;
 
-  if (!(cwt_termination_evt = create_event ()))
-    return -1;
-  wait_info = (conn_wait_info_t *) cmalloc (HEAP_3_FHANDLER, sizeof *wait_info);
-  if (!wait_info)
-    return -1;
-  wait_info->fh = this;
+  如果 (!(cwt_termination_evt = 创建事件 ()))
+    返回 -1;
+  wait_info = (conn_wait_info_t *) cmalloc (HEAP_3_FHANDLER, 大小 *wait_info);
+  如果 (!wait_info)
+    返回 -1;
+  wait_info->fh = 这个;
   RtlInitEmptyUnicodeString (&wait_info->pipe_name, wait_info->pipe_name_buf,
-			     sizeof wait_info->pipe_name_buf);
+			     大小 wait_info->pipe_name_buf);
   RtlCopyUnicodeString (&wait_info->pipe_name, pipe_name);
 
   cwt_param = (PVOID) wait_info;
   connect_wait_thr = CreateThread (NULL, PREFERRED_IO_BLKSIZE,
 				   connect_wait_func, cwt_param, 0, NULL);
-  if (!connect_wait_thr)
+  如果 (!connect_wait_thr)
     {
       cfree (wait_info);
       __seterrno ();
-      goto out;
+      跳转 out;
     }
-  if (is_nonblocking ())
+  如果 (is_nonblocking ())
     {
       set_errno (EINPROGRESS);
-      goto out;
+      跳转 out;
     }
 
   waitret = cygwait (connect_wait_thr, cw_infinite, cw_cancel | cw_sig_eintr);
-  if (waitret == WAIT_OBJECT_0)
+  如果 (waitret == WAIT_OBJECT_0)
     GetExitCodeThread (connect_wait_thr, &err);
-  else
+  否则
     {
       SetEvent (cwt_termination_evt);
       NtWaitForSingleObject (connect_wait_thr, FALSE, NULL);
@@ -983,35 +983,35 @@ fhandler_socket_unix::wait_pipe (PUNICODE_STRING pipe_name)
       waitret = WAIT_SIGNALED;
     }
   thr = InterlockedExchangePointer (&connect_wait_thr, NULL);
-  if (thr)
+  如果 (thr)
     NtClose (thr);
   param = InterlockedExchangePointer (&cwt_param, NULL);
-  if (param)
+  如果 (param)
     cfree (param);
-  switch (waitret)
+  开关 (waitret)
     {
-    case WAIT_CANCELED:
+    情况 WAIT_CANCELED:
       pthread::static_cancel_self ();
       /*NOTREACHED*/
-    case WAIT_SIGNALED:
+    情况 WAIT_SIGNALED:
       set_errno (EINTR);
-      break;
-    default:
+      中断;
+    默认:
       so_error (err);
-      if (err)
+      如果 (err)
 	set_errno (err);
-      else
+      否则
 	ret = 0;
-      break;
+      中断;
     }
 out:
   evt = InterlockedExchangePointer (&cwt_termination_evt, NULL);
-  if (evt)
+  如果 (evt)
     NtClose (evt);
-  return ret;
+  返回 ret;
 }
 
-int
+整数
 fhandler_socket_unix::connect_pipe (PUNICODE_STRING pipe_name)
 {
   NTSTATUS status;
@@ -1019,52 +1019,52 @@ fhandler_socket_unix::connect_pipe (PUNICODE_STRING pipe_name)
   /* Try connecting first.  If it doesn't work, wait for the pipe
      to become available. */
   status = open_pipe (pipe_name, get_socket_type () != SOCK_DGRAM);
-  if (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
-    return wait_pipe (pipe_name);
-  if (!NT_SUCCESS (status))
+  如果 (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
+    返回 wait_pipe (pipe_name);
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
       so_error (get_errno ());
-      return -1;
+      返回 -1;
     }
   so_error (0);
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket_unix::listen_pipe ()
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
   HANDLE evt = NULL;
   DWORD waitret = WAIT_OBJECT_0;
-  int ret = -1;
+  整数 ret = -1;
 
   io.Status = STATUS_PENDING;
-  if (!is_nonblocking () && !(evt = create_event ()))
-    return -1;
+  如果 (!is_nonblocking () && !(evt = 创建事件 ()))
+    返回 -1;
   status = NtFsControlFile (get_handle (), evt, NULL, NULL, &io,
 			    FSCTL_PIPE_LISTEN, NULL, 0, NULL, 0);
-  if (status == STATUS_PENDING)
+  如果 (status == STATUS_PENDING)
     {
       waitret = cygwait (evt ?: get_handle (), cw_infinite,
 			 cw_cancel | cw_sig_eintr);
-      if (waitret == WAIT_OBJECT_0)
+      如果 (waitret == WAIT_OBJECT_0)
 	status = io.Status;
     }
-  if (evt)
+  如果 (evt)
     NtClose (evt);
-  if (waitret == WAIT_CANCELED)
+  如果 (waitret == WAIT_CANCELED)
     pthread::static_cancel_self ();
-  else if (waitret == WAIT_SIGNALED)
+  否则 如果 (waitret == WAIT_SIGNALED)
     set_errno (EINTR);
-  else if (status == STATUS_PIPE_LISTENING)
+  否则 如果 (status == STATUS_PIPE_LISTENING)
     set_errno (EAGAIN);
-  else if (status == STATUS_SUCCESS || status == STATUS_PIPE_CONNECTED)
+  否则 如果 (status == STATUS_SUCCESS || status == STATUS_PIPE_CONNECTED)
     ret = 0;
-  else
+  否则
     __seterrno_from_nt_status (status);
-  return ret;
+  返回 ret;
 }
 
 ULONG
@@ -1076,19 +1076,19 @@ fhandler_socket_unix::peek_pipe (PFILE_PIPE_PEEK_BUFFER pbuf, ULONG psize,
 
   status = NtFsControlFile (get_handle (), evt, NULL, NULL, &io,
 			    FSCTL_PIPE_PEEK, NULL, 0, pbuf, psize);
-  if (status == STATUS_PENDING)
+  如果 (status == STATUS_PENDING)
     {
       /* Very short-lived */
       status = NtWaitForSingleObject (evt ?: get_handle (), FALSE, NULL);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	status = io.Status;
     }
-  return NT_SUCCESS (status) ? (io.Information
+  返回 NT_SUCCESS (status) ? (io.Information
 				- offsetof (FILE_PIPE_PEEK_BUFFER, Data))
 			     : 0;
 }
 
-int
+整数
 fhandler_socket_unix::disconnect_pipe (HANDLE ph)
 {
   NTSTATUS status;
@@ -1097,40 +1097,40 @@ fhandler_socket_unix::disconnect_pipe (HANDLE ph)
   status = NtFsControlFile (ph, NULL, NULL, NULL, &io, FSCTL_PIPE_DISCONNECT,
 			    NULL, 0, NULL, 0);
   /* Short-lived.  Don't use cygwait.  We don't want to be interrupted. */
-  if (status == STATUS_PENDING
+  如果 (status == STATUS_PENDING
       && NtWaitForSingleObject (ph, FALSE, NULL) == WAIT_OBJECT_0)
     status = io.Status;
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-void
+空
 fhandler_socket_unix::init_cred ()
 {
-  struct ucred *scred = shmem->sock_cred ();
-  struct ucred *pcred = shmem->peer_cred ();
+  结构体 ucred *scred = shmem->sock_cred ();
+  结构体 ucred *pcred = shmem->peer_cred ();
   scred->pid = pcred->pid = (pid_t) 0;
   scred->uid = pcred->uid = (uid_t) -1;
   scred->gid = pcred->gid = (gid_t) -1;
 }
 
-void
+空
 fhandler_socket_unix::set_cred ()
 {
-  struct ucred *scred = shmem->sock_cred ();
+  结构体 ucred *scred = shmem->sock_cred ();
   scred->pid = myself->pid;
   scred->uid = myself->uid;
   scred->gid = myself->gid;
 }
 
-void
+空
 fhandler_socket_unix::fixup_helper ()
 {
-  if (shmem_handle)
+  如果 (shmem_handle)
     reopen_shmem ();
   connect_wait_thr = NULL;
   cwt_termination_evt = NULL;
@@ -1139,31 +1139,31 @@ fhandler_socket_unix::fixup_helper ()
 
 /* ========================== public methods ========================= */
 
-void
+空
 fhandler_socket_unix::fixup_after_fork (HANDLE parent)
 {
   fhandler_socket::fixup_after_fork (parent);
-  if (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
+  如果 (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
     fork_fixup (parent, backing_file_handle, "backing_file_handle");
-  if (shmem_handle)
+  如果 (shmem_handle)
     fork_fixup (parent, shmem_handle, "shmem_handle");
   fixup_helper ();
 }
 
-void
+空
 fhandler_socket_unix::fixup_after_exec ()
 {
-  if (!close_on_exec ())
+  如果 (!close_on_exec ())
     fixup_helper ();
 }
 
-void
-fhandler_socket_unix::set_close_on_exec (bool val)
+空
+fhandler_socket_unix::set_close_on_exec (布尔类型 val)
 {
   fhandler_base::set_close_on_exec (val);
-  if (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
+  如果 (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
     set_no_inheritance (backing_file_handle, val);
-  if (shmem_handle)
+  如果 (shmem_handle)
     set_no_inheritance (shmem_handle, val);
 }
 
@@ -1175,49 +1175,49 @@ fhandler_socket_unix::~fhandler_socket_unix ()
 {
 }
 
-int
-fhandler_socket_unix::dup (fhandler_base *child, int flags)
+整数
+fhandler_socket_unix::dup (fhandler_base *child, 整数 flags)
 {
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We're viewing the socket as a disk file, but fhandler_base::dup
        suffices here. */
-    return fhandler_base::dup (child, flags);
+    返回 fhandler_base::dup (child, flags);
 
-  if (fhandler_socket::dup (child, flags))
+  如果 (fhandler_socket::dup (child, flags))
     {
       __seterrno ();
-      return -1;
+      返回 -1;
     }
   fhandler_socket_unix *fhs = (fhandler_socket_unix *) child;
-  if (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE
+  如果 (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE
       && !DuplicateHandle (GetCurrentProcess (), backing_file_handle,
 			    GetCurrentProcess (), &fhs->backing_file_handle,
 			    0, TRUE, DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
       fhs->close ();
-      return -1;
+      返回 -1;
     }
-  if (!DuplicateHandle (GetCurrentProcess (), shmem_handle,
+  如果 (!DuplicateHandle (GetCurrentProcess (), shmem_handle,
 			GetCurrentProcess (), &fhs->shmem_handle,
 			0, TRUE, DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
       fhs->close ();
-      return -1;
+      返回 -1;
     }
-  if (fhs->reopen_shmem () < 0)
+  如果 (fhs->reopen_shmem () < 0)
     {
       __seterrno ();
       fhs->close ();
-      return -1;
+      返回 -1;
     }
   fhs->sun_path (sun_path ());
   fhs->peer_sun_path (peer_sun_path ());
   fhs->connect_wait_thr = NULL;
   fhs->cwt_termination_evt = NULL;
   fhs->cwt_param = NULL;
-  return 0;
+  返回 0;
 }
 
 /* Waiter thread method.  Here we wait for a pipe instance to become
@@ -1243,13 +1243,13 @@ fhandler_socket_unix::wait_pipe_thread (PUNICODE_STRING pipe_name)
   LONGLONG stamp;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       error = geterrno_from_nt_status (status);
-      goto out;
+      跳转 out;
     }
-  if (!(evt = create_event ()))
-    goto out;
+  如果 (!(evt = 创建事件 ()))
+    跳转 out;
   pwbuf_size = offsetof (FILE_PIPE_WAIT_FOR_BUFFER, Name) + pipe_name->Length;
   pwbuf = (PFILE_PIPE_WAIT_FOR_BUFFER) alloca (pwbuf_size);
   pwbuf->Timeout.QuadPart = AF_UNIX_CONNECT_TIMEOUT;
@@ -1257,68 +1257,68 @@ fhandler_socket_unix::wait_pipe_thread (PUNICODE_STRING pipe_name)
   pwbuf->TimeoutSpecified = TRUE;
   memcpy (pwbuf->Name, pipe_name->Buffer, pipe_name->Length);
   stamp = get_clock (CLOCK_MONOTONIC)->n100secs ();
-  do
+  做
     {
       status = NtFsControlFile (npfsh, evt, NULL, NULL, &io, FSCTL_PIPE_WAIT,
 				pwbuf, pwbuf_size, NULL, 0);
-      if (status == STATUS_PENDING)
+      如果 (status == STATUS_PENDING)
 	{
 	  HANDLE w[2] = { evt, cwt_termination_evt };
-	  switch (WaitForMultipleObjects (2, w, FALSE, INFINITE))
+	  开关 (WaitForMultipleObjects (2, w, FALSE, INFINITE))
 	    {
-	    case WAIT_OBJECT_0:
+	    情况 WAIT_OBJECT_0:
 	      status = io.Status;
-	      break;
-	    case WAIT_OBJECT_0 + 1:
-	    default:
+	      中断;
+	    情况 WAIT_OBJECT_0 + 1:
+	    默认:
 	      status = STATUS_THREAD_IS_TERMINATING;
-	      break;
+	      中断;
 	    }
 	}
-      switch (status)
+      开关 (status)
 	{
-	  case STATUS_SUCCESS:
+	  情况 STATUS_SUCCESS:
 	    {
 	      status = open_pipe (pipe_name, get_socket_type () != SOCK_DGRAM);
-	      if (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
+	      如果 (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
 		{
 		  /* Another concurrent connect grabbed the pipe instance
 		     under our nose.  Fix the timeout value and go waiting
 		     again, unless the timeout has passed. */
 		  pwbuf->Timeout.QuadPart -=
 		    stamp - get_clock (CLOCK_MONOTONIC)->n100secs ();
-		  if (pwbuf->Timeout.QuadPart >= 0)
+		  如果 (pwbuf->Timeout.QuadPart >= 0)
 		    {
 		      status = STATUS_IO_TIMEOUT;
 		      error = ETIMEDOUT;
 		    }
 		}
-	      else if (!NT_SUCCESS (status))
+	      否则 如果 (!NT_SUCCESS (status))
 		error = geterrno_from_nt_status (status);
 	    }
-	    break;
-	  case STATUS_OBJECT_NAME_NOT_FOUND:
+	    中断;
+	  情况 STATUS_OBJECT_NAME_NOT_FOUND:
 	    error = EADDRNOTAVAIL;
-	    break;
-	  case STATUS_IO_TIMEOUT:
+	    中断;
+	  情况 STATUS_IO_TIMEOUT:
 	    error = ETIMEDOUT;
-	    break;
-	  case STATUS_INSUFFICIENT_RESOURCES:
+	    中断;
+	  情况 STATUS_INSUFFICIENT_RESOURCES:
 	    error = ENOBUFS;
-	    break;
-	  case STATUS_THREAD_IS_TERMINATING:
+	    中断;
+	  情况 STATUS_THREAD_IS_TERMINATING:
 	    error = EINTR;
-	    break;
-	  case STATUS_INVALID_DEVICE_REQUEST:
-	  default:
+	    中断;
+	  情况 STATUS_INVALID_DEVICE_REQUEST:
+	  默认:
 	    error = EIO;
-	    break;
+	    中断;
 	}
     }
-  while (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status));
+  当 (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status));
 out:
   PVOID param = InterlockedExchangePointer (&cwt_param, NULL);
-  if (param)
+  如果 (param)
     cfree (param);
   conn_lock ();
   state_lock ();
@@ -1326,63 +1326,63 @@ out:
   connect_state (error ? connect_failed : connected);
   state_unlock ();
   conn_unlock ();
-  return error;
+  返回 error;
 }
 
-int
-fhandler_socket_unix::socket (int af, int type, int protocol, int flags)
+整数
+fhandler_socket_unix::socket (整数 af, 整数 type, 整数 protocol, 整数 flags)
 {
-  if (type != SOCK_STREAM && type != SOCK_DGRAM)
+  如果 (type != SOCK_STREAM && type != SOCK_DGRAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (protocol != 0)
+  如果 (protocol != 0)
     {
       set_errno (EPROTONOSUPPORT);
-      return -1;
+      返回 -1;
     }
-  if (create_shmem () < 0)
-    return -1;
+  如果 (create_shmem () < 0)
+    返回 -1;
   rmem (262144);
   wmem (262144);
   set_addr_family (AF_UNIX);
   set_socket_type (type);
   set_flags (O_RDWR | O_BINARY);
-  if (flags & SOCK_NONBLOCK)
-    set_nonblocking (true);
-  if (flags & SOCK_CLOEXEC)
-    set_close_on_exec (true);
+  如果 (flags & SOCK_NONBLOCK)
+    set_nonblocking (真);
+  如果 (flags & SOCK_CLOEXEC)
+    set_close_on_exec (真);
   init_cred ();
   set_handle (NULL);
   set_unique_id ();
   set_ino (get_unique_id ());
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::socketpair (int af, int type, int protocol, int flags,
+整数
+fhandler_socket_unix::socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 				  fhandler_socket *fh_out)
 {
   HANDLE pipe;
   sun_name_t sun;
   fhandler_socket_unix *fh = (fhandler_socket_unix *) fh_out;
 
-  if (type != SOCK_STREAM && type != SOCK_DGRAM)
+  如果 (type != SOCK_STREAM && type != SOCK_DGRAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (protocol != 0)
+  如果 (protocol != 0)
     {
       set_errno (EPROTONOSUPPORT);
-      return -1;
+      返回 -1;
     }
 
-  if (create_shmem () < 0)
-    return -1;
-  if (fh->create_shmem () < 0)
-    goto fh_shmem_failed;
+  如果 (create_shmem () < 0)
+    返回 -1;
+  如果 (fh->create_shmem () < 0)
+    跳转 fh_shmem_failed;
   /* socket() on both sockets */
   rmem (262144);
   fh->rmem (262144);
@@ -1398,29 +1398,29 @@ fhandler_socket_unix::socketpair (int af, int type, int protocol, int flags,
   set_ino (get_unique_id ());
   /* bind/listen 1st socket */
   gen_pipe_name ();
-  pipe = create_pipe (true);
-  if (!pipe)
-    goto create_pipe_failed;
+  pipe = create_pipe (真);
+  如果 (!pipe)
+    跳转 create_pipe_failed;
   set_handle (pipe);
   sun_path (&sun);
   fh->peer_sun_path (&sun);
   connect_state (listener);
   /* connect 2nd socket, even for DGRAM.  There's no difference as far
      as socketpairs are concerned. */
-  if (fh->open_pipe (pc.get_nt_native_path (), false) < 0)
-    goto fh_open_pipe_failed;
+  如果 (fh->open_pipe (pc.get_nt_native_path (), 假) < 0)
+    跳转 fh_open_pipe_failed;
   fh->connect_state (connected);
-  if (flags & SOCK_NONBLOCK)
+  如果 (flags & SOCK_NONBLOCK)
     {
-      set_nonblocking (true);
-      fh->set_nonblocking (true);
+      set_nonblocking (真);
+      fh->set_nonblocking (真);
     }
-  if (flags & SOCK_CLOEXEC)
+  如果 (flags & SOCK_CLOEXEC)
     {
-      set_close_on_exec (true);
-      fh->set_close_on_exec (true);
+      set_close_on_exec (真);
+      fh->set_close_on_exec (真);
     }
-  return 0;
+  返回 0;
 
 fh_open_pipe_failed:
   NtClose (pipe);
@@ -1430,102 +1430,102 @@ create_pipe_failed:
 fh_shmem_failed:
   NtUnmapViewOfSection (NtCurrentProcess (), shmem);
   NtClose (shmem_handle);
-  return -1;
+  返回 -1;
 }
 
 /* Bind creates the backing file, generates the pipe name and sets
    bind_state.  On DGRAM sockets it also creates the pipe.  On STREAM
    sockets either listen or connect will do that. */
-int
-fhandler_socket_unix::bind (const struct sockaddr *name, int namelen)
+整数
+fhandler_socket_unix::bind (常量 结构体 sockaddr *name, 整数 namelen)
 {
   sun_name_t sun (name, namelen);
-  bool unnamed = (sun.un_len == sizeof sun.un.sun_family);
+  布尔类型 unnamed = (sun.un_len == 大小 sun.un.sun_family);
   HANDLE pipe = NULL;
 
-  if (sun.un.sun_family != AF_UNIX)
+  如果 (sun.un.sun_family != AF_UNIX)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   bind_lock ();
-  if (binding_state () == bind_pending)
+  如果 (binding_state () == bind_pending)
     {
       set_errno (EALREADY);
       bind_unlock ();
-      return -1;
+      返回 -1;
     }
-  if (binding_state () == bound)
+  如果 (binding_state () == bound)
     {
       set_errno (EINVAL);
       bind_unlock ();
-      return -1;
+      返回 -1;
     }
   binding_state (bind_pending);
   bind_unlock ();
   gen_pipe_name ();
-  if (get_socket_type () == SOCK_DGRAM)
+  如果 (get_socket_type () == SOCK_DGRAM)
     {
-      pipe = create_pipe (true);
-      if (!pipe)
+      pipe = create_pipe (真);
+      如果 (!pipe)
 	{
 	  binding_state (unbound);
-	  return -1;
+	  返回 -1;
 	}
       set_handle (pipe);
     }
   backing_file_handle = unnamed ? autobind (&sun) : create_file (&sun);
-  if (!backing_file_handle)
+  如果 (!backing_file_handle)
     {
       set_handle (NULL);
-      if (pipe)
+      如果 (pipe)
 	NtClose (pipe);
       binding_state (unbound);
-      return -1;
+      返回 -1;
     }
   state_lock ();
   sun_path (&sun);
   /* If we're already connected, send socket info to peer.  In this case
      send_sock_info calls state_unlock */
-  if (connect_state () == connected)
-    send_sock_info (true);
-  else
+  如果 (connect_state () == connected)
+    send_sock_info (真);
+  否则
     state_unlock ();
   binding_state (bound);
-  return 0;
+  返回 0;
 }
 
 /* Create pipe on non-DGRAM sockets and set conn_state to listener. */
-int
-fhandler_socket_unix::listen (int backlog)
+整数
+fhandler_socket_unix::listen (整数 backlog)
 {
-  if (get_socket_type () == SOCK_DGRAM)
+  如果 (get_socket_type () == SOCK_DGRAM)
     {
       set_errno (EOPNOTSUPP);
-      return -1;
+      返回 -1;
     }
   bind_lock ();
-  while (binding_state () == bind_pending)
+  当 (binding_state () == bind_pending)
     yield ();
-  if (binding_state () == unbound)
+  如果 (binding_state () == unbound)
     {
       set_errno (EDESTADDRREQ);
       bind_unlock ();
-      return -1;
+      返回 -1;
     }
   bind_unlock ();
   conn_lock ();
-  if (connect_state () != unconnected && connect_state () != connect_failed)
+  如果 (connect_state () != unconnected && connect_state () != connect_failed)
     {
       set_errno (connect_state () == listener ? EADDRINUSE : EINVAL);
       conn_unlock ();
-      return -1;
+      返回 -1;
     }
-  HANDLE pipe = create_pipe (false);
-  if (!pipe)
+  HANDLE pipe = create_pipe (假);
+  如果 (!pipe)
     {
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
   set_handle (pipe);
   state_lock ();
@@ -1533,24 +1533,24 @@ fhandler_socket_unix::listen (int backlog)
   state_unlock ();
   connect_state (listener);
   conn_unlock ();
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::accept4 (struct sockaddr *peer, int *len, int flags)
+整数
+fhandler_socket_unix::accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags)
 {
-  if (get_socket_type () != SOCK_STREAM)
+  如果 (get_socket_type () != SOCK_STREAM)
     {
       set_errno (EOPNOTSUPP);
-      return -1;
+      返回 -1;
     }
-  if (connect_state () != listener
-      || (peer && (!len || *len < (int) sizeof (sa_family_t))))
+  如果 (connect_state () != listener
+      || (peer && (!len || *len < (整数) 大小 (sa_family_t))))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (listen_pipe () == 0)
+  如果 (listen_pipe () == 0)
     {
       /* Our handle is now connected with a client.  This handle is used
          for the accepted socket.  Our handle has to be replaced with a
@@ -1558,10 +1558,10 @@ fhandler_socket_unix::accept4 (struct sockaddr *peer, int *len, int flags)
       io_lock ();
       HANDLE accepted = get_handle ();
       HANDLE new_inst = create_pipe_instance ();
-      int error = ENOBUFS;
-      if (!new_inst)
+      整数 error = ENOBUFS;
+      如果 (!new_inst)
 	io_unlock ();
-      else
+      否则
 	{
 	  /* Set new io handle. */
 	  set_handle (new_inst);
@@ -1569,21 +1569,21 @@ fhandler_socket_unix::accept4 (struct sockaddr *peer, int *len, int flags)
 	  /* Prepare new file descriptor. */
 	  cygheap_fdnew fd;
 
-	  if (fd >= 0)
+	  如果 (fd >= 0)
 	    {
 	      fhandler_socket_unix *sock = (fhandler_socket_unix *)
 					   build_fh_dev (dev ());
-	      if (sock)
+	      如果 (sock)
 		{
-		  if (sock->create_shmem () < 0)
-		    goto create_shmem_failed;
+		  如果 (sock->create_shmem () < 0)
+		    跳转 create_shmem_failed;
 
 		  sock->set_addr_family (AF_UNIX);
 		  sock->set_socket_type (get_socket_type ());
-		  if (flags & SOCK_NONBLOCK)
-		    sock->set_nonblocking (true);
-		  if (flags & SOCK_CLOEXEC)
-		    sock->set_close_on_exec (true);
+		  如果 (flags & SOCK_NONBLOCK)
+		    sock->set_nonblocking (真);
+		  如果 (flags & SOCK_CLOEXEC)
+		    sock->set_close_on_exec (真);
 		  sock->set_unique_id ();
 		  sock->set_ino (sock->get_unique_id ());
 		  sock->pc.set_nt_native_path (pc.get_nt_native_path ());
@@ -1594,30 +1594,30 @@ fhandler_socket_unix::accept4 (struct sockaddr *peer, int *len, int flags)
 		  sock->sun_path (sun_path ());
 		  sock->sock_cred (sock_cred ());
 		  /* Send this socket info to connecting socket. */
-		  sock->send_sock_info (false);
+		  sock->send_sock_info (假);
 		  /* Fetch the packet sent by send_sock_info called by
 		     connecting peer. */
 		  error = sock->recv_peer_info ();
-		  if (error == 0)
+		  如果 (error == 0)
 		    {
 		      __try
 			{
-			  if (peer)
+			  如果 (peer)
 			    {
 			      sun_name_t *sun = sock->peer_sun_path ();
-			      if (sun)
+			      如果 (sun)
 				{
 				  memcpy (peer, &sun->un,
 					  MIN (*len, sun->un_len));
 				  *len = sun->un_len;
 				}
-			      else if (len)
+			      否则 如果 (len)
 				*len = 0;
 			    }
 			  fd = sock;
-			  if (fd <= 2)
+			  如果 (fd <= 2)
 			    set_std_handle (fd);
-			  return fd;
+			  返回 fd;
 			}
 		      __except (NO_ERROR)
 			{
@@ -1626,7 +1626,7 @@ fhandler_socket_unix::accept4 (struct sockaddr *peer, int *len, int flags)
 		      __endtry
 		    }
 create_shmem_failed:
-		  delete sock;
+		  删除 sock;
 		}
 	    }
 	}
@@ -1635,222 +1635,222 @@ create_shmem_failed:
       disconnect_pipe (accepted);
       set_errno (error);
     }
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_socket_unix::connect (const struct sockaddr *name, int namelen)
+整数
+fhandler_socket_unix::connect (常量 结构体 sockaddr *name, 整数 namelen)
 {
   sun_name_t sun (name, namelen);
-  int peer_type;
+  整数 peer_type;
   WCHAR pipe_name_buf[CYGWIN_PIPE_SOCKET_NAME_LEN + 1];
   UNICODE_STRING pipe_name;
 
   /* Test and set connection state. */
   conn_lock ();
-  if (connect_state () == connect_pending)
+  如果 (connect_state () == connect_pending)
     {
       set_errno (EALREADY);
       conn_unlock ();
-      return -1;
+      返回 -1;
     }
-  if (connect_state () == listener)
+  如果 (connect_state () == listener)
     {
       set_errno (EADDRINUSE);
       conn_unlock ();
-      return -1;
+      返回 -1;
     }
-  if (connect_state () == connected && get_socket_type () != SOCK_DGRAM)
+  如果 (connect_state () == connected && get_socket_type () != SOCK_DGRAM)
     {
       set_errno (EISCONN);
       conn_unlock ();
-      return -1;
+      返回 -1;
     }
-  if (name->sa_family == AF_UNSPEC && get_socket_type () == SOCK_DGRAM)
+  如果 (name->sa_family == AF_UNSPEC && get_socket_type () == SOCK_DGRAM)
     {
       connect_state (unconnected);
       peer_sun_path (NULL);
       conn_unlock ();
-      return 0;
+      返回 0;
     }
   connect_state (connect_pending);
   conn_unlock ();
   /* Check validity of name */
-  if (sun.un_len <= (int) sizeof (sa_family_t))
+  如果 (sun.un_len <= (整数) 大小 (sa_family_t))
     {
       set_errno (EINVAL);
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
-  if (sun.un.sun_family != AF_UNIX)
+  如果 (sun.un.sun_family != AF_UNIX)
     {
       set_errno (EAFNOSUPPORT);
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
-  if (sun.un_len == 3 && sun.un.sun_path[0] == '\0')
+  如果 (sun.un_len == 3 && sun.un.sun_path[0] == '\0')
     {
       set_errno (EINVAL);
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
   /* Check if peer address exists. */
-  RtlInitEmptyUnicodeString (&pipe_name, pipe_name_buf, sizeof pipe_name_buf);
-  if (open_file (&sun, peer_type, &pipe_name) < 0)
+  RtlInitEmptyUnicodeString (&pipe_name, pipe_name_buf, 大小 pipe_name_buf);
+  如果 (open_file (&sun, peer_type, &pipe_name) < 0)
     {
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
-  if (peer_type != get_socket_type ())
+  如果 (peer_type != get_socket_type ())
     {
       set_errno (EINVAL);
       connect_state (unconnected);
-      return -1;
+      返回 -1;
     }
   peer_sun_path (&sun);
-  if (get_socket_type () != SOCK_DGRAM)
+  如果 (get_socket_type () != SOCK_DGRAM)
     {
-      if (connect_pipe (&pipe_name) < 0)
+      如果 (connect_pipe (&pipe_name) < 0)
 	{
-	  if (get_errno () != EINPROGRESS)
+	  如果 (get_errno () != EINPROGRESS)
 	    {
 	      peer_sun_path (NULL);
 	      connect_state (connect_failed);
 	    }
-	  return -1;
+	  返回 -1;
 	}
     }
   connect_state (connected);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::getsockname (struct sockaddr *name, int *namelen)
+整数
+fhandler_socket_unix::getsockname (结构体 sockaddr *name, 整数 *namelen)
 {
   sun_name_t *sun = sun_path ();
 
   memcpy (name, sun, MIN (*namelen, sun->un_len));
   *namelen = sun->un_len;
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::getpeername (struct sockaddr *name, int *namelen)
+整数
+fhandler_socket_unix::getpeername (结构体 sockaddr *name, 整数 *namelen)
 {
   sun_name_t *sun = peer_sun_path ();
   memcpy (name, sun, MIN (*namelen, sun->un_len));
   *namelen = sun->un_len;
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::shutdown (int how)
+整数
+fhandler_socket_unix::shutdown (整数 how)
 {
   NTSTATUS status = STATUS_SUCCESS;
   IO_STATUS_BLOCK io;
 
-  if (how < SHUT_RD || how > SHUT_RDWR)
+  如果 (how < SHUT_RD || how > SHUT_RDWR)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   /* Convert SHUT_RD/SHUT_WR/SHUT_RDWR to _SHUT_RECV/_SHUT_SEND bits. */
   ++how;
   state_lock ();
-  int old_shutdown_mask = saw_shutdown ();
-  int new_shutdown_mask = old_shutdown_mask | how;
-  if (new_shutdown_mask != old_shutdown_mask)
+  整数 old_shutdown_mask = saw_shutdown ();
+  整数 new_shutdown_mask = old_shutdown_mask | how;
+  如果 (new_shutdown_mask != old_shutdown_mask)
     saw_shutdown (new_shutdown_mask);
   state_unlock ();
-  if (new_shutdown_mask != old_shutdown_mask)
+  如果 (new_shutdown_mask != old_shutdown_mask)
     {
       /* Send shutdown info to peer.  Note that it's not necessarily fatal
 	 if the info isn't sent here.  The info will be reproduced by any
 	 followup package sent to the peer. */
-      af_unix_pkt_hdr_t packet (true, (shut_state) new_shutdown_mask, 0, 0, 0);
+      af_unix_pkt_hdr_t packet (真, (shut_state) new_shutdown_mask, 0, 0, 0);
       io_lock ();
-      set_pipe_non_blocking (true);
+      set_pipe_non_blocking (真);
       status = NtWriteFile (get_handle (), NULL, NULL, NULL, &io, &packet,
 			    packet.pckt_len, NULL, NULL);
       set_pipe_non_blocking (is_nonblocking ());
       io_unlock ();
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("Couldn't send shutdown info: NtWriteFile: %y", status);
-      return -1;
+      返回 -1;
     }
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::open (int flags, mode_t mode)
+整数
+fhandler_socket_unix::open (整数 flags, mode_t mode)
 {
   /* We don't support opening sockets unless O_PATH is specified. */
-  if (flags & O_PATH)
-    return open_fs (flags, mode);
+  如果 (flags & O_PATH)
+    返回 open_fs (flags, mode);
 
   set_errno (EOPNOTSUPP);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::close (int flag)
+整数
+fhandler_socket_unix::close (整数 flag)
 {
-  if (get_flags () & O_PATH)
-    return fhandler_base::close ();
+  如果 (get_flags () & O_PATH)
+    返回 fhandler_base::close ();
 
   HANDLE evt = InterlockedExchangePointer (&cwt_termination_evt, NULL);
   HANDLE thr = InterlockedExchangePointer (&connect_wait_thr, NULL);
-  if (thr)
+  如果 (thr)
     {
-      if (evt)
+      如果 (evt)
 	SetEvent (evt);
       NtWaitForSingleObject (thr, FALSE, NULL);
       NtClose (thr);
     }
-  if (evt)
+  如果 (evt)
     NtClose (evt);
   PVOID param = InterlockedExchangePointer (&cwt_param, NULL);
-  if (param)
+  如果 (param)
     cfree (param);
   HANDLE hdl = InterlockedExchangePointer (&get_handle (), NULL);
-  if (hdl)
+  如果 (hdl)
     NtClose (hdl);
-  if (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
+  如果 (backing_file_handle && backing_file_handle != INVALID_HANDLE_VALUE)
     NtClose (backing_file_handle);
   HANDLE shm = InterlockedExchangePointer (&shmem_handle, NULL);
-  if (shm)
+  如果 (shm)
     NtClose (shm);
   param = InterlockedExchangePointer ((PVOID *) &shmem, NULL);
-  if (param)
+  如果 (param)
     NtUnmapViewOfSection (NtCurrentProcess (), param);
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket_unix::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  if (get_socket_type () != SOCK_STREAM)
+  如果 (get_socket_type () != SOCK_STREAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (connect_state () != connected)
+  如果 (connect_state () != connected)
     set_errno (ENOTCONN);
-  else
+  否则
     {
       __try
 	{
 	  state_lock ();
-	  struct ucred *pcred = peer_cred ();
-	  if (pid)
+	  结构体 ucred *pcred = peer_cred ();
+	  如果 (pid)
 	    *pid = pcred->pid;
-	  if (euid)
+	  如果 (euid)
 	    *euid = pcred->uid;
-	  if (egid)
+	  如果 (egid)
 	    *egid = pcred->gid;
 	  state_unlock ();
 	  ret = 0;
@@ -1858,22 +1858,22 @@ fhandler_socket_unix::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
       __except (EFAULT) {}
       __endtry
     }
-  return ret;
+  返回 ret;
 }
 
 ssize_t
-fhandler_socket_unix::recvmsg (struct msghdr *msg, int flags)
+fhandler_socket_unix::recvmsg (结构体 msghdr *msg, 整数 flags)
 {
   set_errno (EAFNOSUPPORT);
-  return -1;
+  返回 -1;
 }
 
 ssize_t
-fhandler_socket_unix::recvfrom (void *ptr, size_t len, int flags,
-				struct sockaddr *from, int *fromlen)
+fhandler_socket_unix::recvfrom (空 *ptr, size_t len, 整数 flags,
+				结构体 sockaddr *from, 整数 *fromlen)
 {
-  struct iovec iov;
-  struct msghdr msg;
+  结构体 iovec iov;
+  结构体 msghdr msg;
   ssize_t ret;
 
   iov.iov_base = ptr;
@@ -1886,18 +1886,18 @@ fhandler_socket_unix::recvfrom (void *ptr, size_t len, int flags,
   msg.msg_controllen = 0;
   msg.msg_flags = 0;
   ret = recvmsg (&msg, flags);
-  if (ret >= 0 && from && fromlen)
+  如果 (ret >= 0 && from && fromlen)
     *fromlen = msg.msg_namelen;
-  return ret;
+  返回 ret;
 }
 
-void
-fhandler_socket_unix::read (void *ptr, size_t& len)
+空
+fhandler_socket_unix::read (空 *ptr, size_t& len)
 {
   set_errno (EAFNOSUPPORT);
   len = 0;
-  struct iovec iov;
-  struct msghdr msg;
+  结构体 iovec iov;
+  结构体 msghdr msg;
 
   iov.iov_base = ptr;
   iov.iov_len = len;
@@ -1912,54 +1912,54 @@ fhandler_socket_unix::read (void *ptr, size_t& len)
 }
 
 ssize_t
-fhandler_socket_unix::readv (const struct iovec *const iov, int iovcnt,
+fhandler_socket_unix::readv (常量 结构体 iovec *常量 iov, 整数 iovcnt,
 			     ssize_t tot)
 {
-  struct msghdr msg;
+  结构体 msghdr msg;
 
   msg.msg_name = NULL;
   msg.msg_namelen = 0;
-  msg.msg_iov = (struct iovec *) iov;
+  msg.msg_iov = (结构体 iovec *) iov;
   msg.msg_iovlen = iovcnt;
   msg.msg_control = NULL;
   msg.msg_controllen = 0;
   msg.msg_flags = 0;
-  return recvmsg (&msg, 0);
+  返回 recvmsg (&msg, 0);
 }
 
 ssize_t
-fhandler_socket_unix::sendmsg (const struct msghdr *msg, int flags)
+fhandler_socket_unix::sendmsg (常量 结构体 msghdr *msg, 整数 flags)
 {
   set_errno (EAFNOSUPPORT);
-  return -1;
+  返回 -1;
 }
 
 ssize_t
-fhandler_socket_unix::sendto (const void *in_ptr, size_t len, int flags,
-			       const struct sockaddr *to, int tolen)
+fhandler_socket_unix::sendto (常量 空 *in_ptr, size_t len, 整数 flags,
+			       常量 结构体 sockaddr *to, 整数 tolen)
 {
-  struct iovec iov;
-  struct msghdr msg;
+  结构体 iovec iov;
+  结构体 msghdr msg;
 
-  iov.iov_base = (void *) in_ptr;
+  iov.iov_base = (空 *) in_ptr;
   iov.iov_len = len;
-  msg.msg_name = (void *) to;
+  msg.msg_name = (空 *) to;
   msg.msg_namelen = to ? tolen : 0;
   msg.msg_iov = &iov;
   msg.msg_iovlen = 1;
   msg.msg_control = NULL;
   msg.msg_controllen = 0;
   msg.msg_flags = 0;
-  return sendmsg (&msg, flags);
+  返回 sendmsg (&msg, flags);
 }
 
 ssize_t
-fhandler_socket_unix::write (const void *ptr, size_t len)
+fhandler_socket_unix::write (常量 空 *ptr, size_t len)
 {
-  struct iovec iov;
-  struct msghdr msg;
+  结构体 iovec iov;
+  结构体 msghdr msg;
 
-  iov.iov_base = (void *) ptr;
+  iov.iov_base = (空 *) ptr;
   iov.iov_len = len;
   msg.msg_name = NULL;
   msg.msg_namelen = 0;
@@ -1968,386 +1968,386 @@ fhandler_socket_unix::write (const void *ptr, size_t len)
   msg.msg_control = NULL;
   msg.msg_controllen = 0;
   msg.msg_flags = 0;
-  return sendmsg (&msg, 0);
+  返回 sendmsg (&msg, 0);
 }
 
 ssize_t
-fhandler_socket_unix::writev (const struct iovec *const iov, int iovcnt,
+fhandler_socket_unix::writev (常量 结构体 iovec *常量 iov, 整数 iovcnt,
 			      ssize_t tot)
 {
-  struct msghdr msg;
+  结构体 msghdr msg;
 
   msg.msg_name = NULL;
   msg.msg_namelen = 0;
-  msg.msg_iov = (struct iovec *) iov;
+  msg.msg_iov = (结构体 iovec *) iov;
   msg.msg_iovlen = iovcnt;
   msg.msg_control = NULL;
   msg.msg_controllen = 0;
   msg.msg_flags = 0;
-  return sendmsg (&msg, 0);
+  返回 sendmsg (&msg, 0);
 }
 
-int
-fhandler_socket_unix::setsockopt (int level, int optname, const void *optval,
+整数
+fhandler_socket_unix::setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 				   socklen_t optlen)
 {
   /* Preprocessing setsockopt. */
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_PASSCRED:
-	  if (optlen < (socklen_t) sizeof (int))
+	情况 SO_PASSCRED:
+	  如果 (optlen < (socklen_t) 大小 (整数))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
 
-	  bool val;
-	  val = !!*(int *) optval;
+	  布尔类型 val;
+	  val = !!*(整数 *) optval;
 	  /* Using bind_lock here to make sure the autobind below is
 	     covered.  This is the only place to set so_passcred anyway. */
 	  bind_lock ();
-	  if (val && binding_state () == unbound)
+	  如果 (val && binding_state () == unbound)
 	    {
 	      sun_name_t sun;
 
 	      binding_state (bind_pending);
 	      backing_file_handle = autobind (&sun);
-	      if (!backing_file_handle)
+	      如果 (!backing_file_handle)
 		{
 		  binding_state (unbound);
 		  bind_unlock ();
-		  return -1;
+		  返回 -1;
 		}
 	      sun_path (&sun);
 	      binding_state (bound);
 	    }
 	  so_passcred (val);
 	  bind_unlock ();
-	  break;
+	  中断;
 
-	case SO_REUSEADDR:
-	  if (optlen < (socklen_t) sizeof (int))
+	情况 SO_REUSEADDR:
+	  如果 (optlen < (socklen_t) 大小 (整数))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
-	  reuseaddr (!!*(int *) optval);
-	  break;
+	  reuseaddr (!!*(整数 *) optval);
+	  中断;
 
-	case SO_RCVBUF:
-	  if (optlen < (socklen_t) sizeof (int))
+	情况 SO_RCVBUF:
+	  如果 (optlen < (socklen_t) 大小 (整数))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
-	  rmem (*(int *) optval);
-	  break;
+	  rmem (*(整数 *) optval);
+	  中断;
 
-	case SO_SNDBUF:
-	  if (optlen < (socklen_t) sizeof (int))
+	情况 SO_SNDBUF:
+	  如果 (optlen < (socklen_t) 大小 (整数))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
-	  wmem (*(int *) optval);
-	  break;
+	  wmem (*(整数 *) optval);
+	  中断;
 
-	case SO_RCVTIMEO:
-	case SO_SNDTIMEO:
-	  if (optlen < (socklen_t) sizeof (struct timeval))
+	情况 SO_RCVTIMEO:
+	情况 SO_SNDTIMEO:
+	  如果 (optlen < (socklen_t) 大小 (结构体 timeval))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
-	  if (!timeval_to_ms ((struct timeval *) optval,
+	  如果 (!timeval_to_ms ((结构体 timeval *) optval,
 			      (optname == SO_RCVTIMEO) ? rcvtimeo ()
 						       : sndtimeo ()))
 	  {
 	    set_errno (EDOM);
-	    return -1;
+	    返回 -1;
 	  }
-	  break;
+	  中断;
 
-	default:
+	默认:
 	  /* AF_UNIX sockets simply ignore all other SOL_SOCKET options. */
-	  break;
+	  中断;
 	}
-      break;
+      中断;
 
-    default:
+    默认:
       set_errno (ENOPROTOOPT);
-      return -1;
+      返回 -1;
     }
 
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::getsockopt (int level, int optname, const void *optval,
+整数
+fhandler_socket_unix::getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 				   socklen_t *optlen)
 {
   /* Preprocessing getsockopt.*/
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_ERROR:
+	情况 SO_ERROR:
 	  {
-	    if (*optlen < (socklen_t) sizeof (int))
+	    如果 (*optlen < (socklen_t) 大小 (整数))
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
 
-	    int *e = (int *) optval;
+	    整数 *e = (整数 *) optval;
 	    LONG err;
 
 	    err = so_error (0);
 	    *e = err;
-	    break;
+	    中断;
 	  }
 
-	case SO_PASSCRED:
+	情况 SO_PASSCRED:
 	  {
-	    if (*optlen < (socklen_t) sizeof (int))
+	    如果 (*optlen < (socklen_t) 大小 (整数))
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
 
-	    int *e = (int *) optval;
+	    整数 *e = (整数 *) optval;
 	    *e = so_passcred ();
-	    break;
+	    中断;
 	  }
 
-	case SO_PEERCRED:
+	情况 SO_PEERCRED:
 	  {
-	    struct ucred *cred = (struct ucred *) optval;
+	    结构体 ucred *cred = (结构体 ucred *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *cred)
+	    如果 (*optlen < (socklen_t) 大小 *cred)
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
-	    int ret = getpeereid (&cred->pid, &cred->uid, &cred->gid);
-	    if (!ret)
-	      *optlen = (socklen_t) sizeof *cred;
-	    return ret;
+	    整数 ret = getpeereid (&cred->pid, &cred->uid, &cred->gid);
+	    如果 (!ret)
+	      *optlen = (socklen_t) 大小 *cred;
+	    返回 ret;
 	  }
 
-	case SO_REUSEADDR:
+	情况 SO_REUSEADDR:
 	  {
-	    unsigned int *reuse = (unsigned int *) optval;
+	    无符号 整数 *reuse = (无符号 整数 *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *reuse)
+	    如果 (*optlen < (socklen_t) 大小 *reuse)
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
 	    *reuse = reuseaddr ();
-	    *optlen = (socklen_t) sizeof *reuse;
-	    break;
+	    *optlen = (socklen_t) 大小 *reuse;
+	    中断;
 	  }
 
-	case SO_RCVBUF:
-	case SO_SNDBUF:
-	  if (*optlen < (socklen_t) sizeof (int))
+	情况 SO_RCVBUF:
+	情况 SO_SNDBUF:
+	  如果 (*optlen < (socklen_t) 大小 (整数))
 	    {
 	      set_errno (EINVAL);
-	      return -1;
+	      返回 -1;
 	    }
-	  *(int *) optval = (optname == SO_RCVBUF) ? rmem () : wmem ();
-	  break;
+	  *(整数 *) optval = (optname == SO_RCVBUF) ? rmem () : wmem ();
+	  中断;
 
-	case SO_RCVTIMEO:
-	case SO_SNDTIMEO:
+	情况 SO_RCVTIMEO:
+	情况 SO_SNDTIMEO:
 	  {
-	    struct timeval *time_out = (struct timeval *) optval;
+	    结构体 timeval *time_out = (结构体 timeval *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *time_out)
+	    如果 (*optlen < (socklen_t) 大小 *time_out)
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
 	    DWORD ms = (optname == SO_RCVTIMEO) ? rcvtimeo () : sndtimeo ();
-	    if (ms == 0 || ms == INFINITE)
+	    如果 (ms == 0 || ms == INFINITE)
 	      {
 		time_out->tv_sec = 0;
 		time_out->tv_usec = 0;
 	      }
-	    else
+	    否则
 	      {
 		time_out->tv_sec = ms / MSPERSEC;
 		time_out->tv_usec = ((ms % MSPERSEC) * USPERSEC) / MSPERSEC;
 	      }
-	    *optlen = (socklen_t) sizeof *time_out;
-	    break;
+	    *optlen = (socklen_t) 大小 *time_out;
+	    中断;
 	  }
 
-	case SO_TYPE:
+	情况 SO_TYPE:
 	  {
-	    if (*optlen < (socklen_t) sizeof (int))
+	    如果 (*optlen < (socklen_t) 大小 (整数))
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
-	    unsigned int *type = (unsigned int *) optval;
+	    无符号 整数 *type = (无符号 整数 *) optval;
 	    *type = get_socket_type ();
-	    *optlen = (socklen_t) sizeof *type;
-	    break;
+	    *optlen = (socklen_t) 大小 *type;
+	    中断;
 	  }
 
 	/* AF_UNIX sockets simply ignore all other SOL_SOCKET options. */
 
-	case SO_LINGER:
+	情况 SO_LINGER:
 	  {
-	    if (*optlen < (socklen_t) sizeof (struct linger))
+	    如果 (*optlen < (socklen_t) 大小 (结构体 linger))
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
-	    struct linger *linger = (struct linger *) optval;
-	    memset (linger, 0, sizeof *linger);
-	    *optlen = (socklen_t) sizeof *linger;
-	    break;
+	    结构体 linger *linger = (结构体 linger *) optval;
+	    memset (linger, 0, 大小 *linger);
+	    *optlen = (socklen_t) 大小 *linger;
+	    中断;
 	  }
 
-	default:
+	默认:
 	  {
-	    if (*optlen < (socklen_t) sizeof (int))
+	    如果 (*optlen < (socklen_t) 大小 (整数))
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
-	    unsigned int *val = (unsigned int *) optval;
+	    无符号 整数 *val = (无符号 整数 *) optval;
 	    *val = 0;
-	    *optlen = (socklen_t) sizeof *val;
-	    break;
+	    *optlen = (socklen_t) 大小 *val;
+	    中断;
 	  }
 	}
-      break;
+      中断;
 
-    default:
+    默认:
       set_errno (ENOPROTOOPT);
-      return -1;
+      返回 -1;
     }
 
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_unix::ioctl (unsigned int cmd, void *p)
+整数
+fhandler_socket_unix::ioctl (无符号 整数 cmd, 空 *p)
 {
-  int ret = -1;
+  整数 ret = -1;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case FIOASYNC:
-    case _IOW('f', 125, int):
-      break;
-    case FIONREAD:
-    case _IOR('f', 127, int):
-    case FIONBIO:
+    情况 FIOASYNC:
+    情况 _IOW('f', 125, 整数):
+      中断;
+    情况 FIONREAD:
+    情况 _IOR('f', 127, 整数):
+    情况 FIONBIO:
       {
-	const bool was_nonblocking = is_nonblocking ();
-	set_nonblocking (*(int *) p);
-	const bool now_nonblocking = is_nonblocking ();
-	if (was_nonblocking != now_nonblocking)
+	常量 布尔类型 was_nonblocking = is_nonblocking ();
+	set_nonblocking (*(整数 *) p);
+	常量 布尔类型 now_nonblocking = is_nonblocking ();
+	如果 (was_nonblocking != now_nonblocking)
 	  set_pipe_non_blocking (now_nonblocking);
 	ret = 0;
-	break;
+	中断;
       }
-    case SIOCATMARK:
-      break;
-    default:
+    情况 SIOCATMARK:
+      中断;
+    默认:
       ret = fhandler_socket::ioctl (cmd, p);
-      break;
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_unix::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_socket_unix::fcntl (整数 cmd, intptr_t arg)
 {
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We're viewing the socket as a disk file, but
        fhandler_base::fcntl suffices here. */
-    return fhandler_base::fcntl (cmd, arg);
+    返回 fhandler_base::fcntl (cmd, arg);
 
-  int ret = -1;
+  整数 ret = -1;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case F_SETOWN:
-      break;
-    case F_GETOWN:
-      break;
-    case F_SETFL:
+    情况 F_SETOWN:
+      中断;
+    情况 F_GETOWN:
+      中断;
+    情况 F_SETFL:
       {
-	const bool was_nonblocking = is_nonblocking ();
-	const int allowed_flags = O_APPEND | O_NONBLOCK;
-	int new_flags = arg & allowed_flags;
+	常量 布尔类型 was_nonblocking = is_nonblocking ();
+	常量 整数 allowed_flags = O_APPEND | O_NONBLOCK;
+	整数 new_flags = arg & allowed_flags;
 	set_flags ((get_flags () & ~allowed_flags) | new_flags);
-	const bool now_nonblocking = is_nonblocking ();
-	if (was_nonblocking != now_nonblocking)
+	常量 布尔类型 now_nonblocking = is_nonblocking ();
+	如果 (was_nonblocking != now_nonblocking)
 	  set_pipe_non_blocking (now_nonblocking);
 	ret = 0;
-	break;
+	中断;
       }
-    default:
+    默认:
       ret = fhandler_socket::fcntl (cmd, arg);
-      break;
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_unix::fstat (struct stat *buf)
+整数
+fhandler_socket_unix::fstat (结构体 stat *buf)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fstat called on a socket. */
-    return fhandler_socket::fstat (buf);
+    返回 fhandler_socket::fstat (buf);
 
   /* stat/lstat on a socket file or fstat on a socket opened w/ O_PATH. */
-  int ret = fhandler_base::fstat_fs (buf);
-  if (!ret)
+  整数 ret = fhandler_base::fstat_fs (buf);
+  如果 (!ret)
     {
       buf->st_mode = (buf->st_mode & ~S_IFMT) | S_IFSOCK;
       buf->st_size = 0;
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_unix::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_socket_unix::fstatvfs (结构体 statvfs *sfs)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fstatvfs called on a socket. */
-    return fhandler_socket::fstatvfs (sfs);
+    返回 fhandler_socket::fstatvfs (sfs);
 
   /* statvfs on a socket file or fstatvfs on a socket opened w/ O_PATH. */
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We already have a handle. */
     {
       HANDLE h = get_handle ();
-      if (h)
-	return fstatvfs_by_handle (h, sfs);
+      如果 (h)
+	返回 fstatvfs_by_handle (h, sfs);
     }
   fhandler_disk_file fh (pc);
   fh.get_device () = FH_FS;
-  return fh.fstatvfs (sfs);
+  返回 fh.fstatvfs (sfs);
 }
 
-int
+整数
 fhandler_socket_unix::fchmod (mode_t newmode)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fchmod called on a socket. */
-    return fhandler_socket::fchmod (newmode);
+    返回 fhandler_socket::fchmod (newmode);
 
   /* chmod on a socket file.  [We won't get here if fchmod is called
      on a socket opened w/ O_PATH.] */
@@ -2360,47 +2360,47 @@ fhandler_socket_unix::fchmod (mode_t newmode)
      the contents of the socket file to avoid spurious "permission
      denied" messages. */
   newmode |= (newmode & (S_IWUSR | S_IWGRP | S_IWOTH)) << 1;
-  return fh.fchmod (S_IFSOCK | newmode);
+  返回 fh.fchmod (S_IFSOCK | newmode);
 }
 
-int
+整数
 fhandler_socket_unix::fchown (uid_t uid, gid_t gid)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fchown called on a socket. */
-    return fhandler_socket::fchown (uid, gid);
+    返回 fhandler_socket::fchown (uid, gid);
 
   /* chown/lchown on a socket file.  [We won't get here if fchown is
      called on a socket opened w/ O_PATH.] */
   fhandler_disk_file fh (pc);
-  return fh.fchown (uid, gid);
+  返回 fh.fchown (uid, gid);
 }
 
-int
-fhandler_socket_unix::facl (int cmd, int nentries, aclent_t *aclbufp)
+整数
+fhandler_socket_unix::facl (整数 cmd, 整数 nentries, aclent_t *aclbufp)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* facl called on a socket. */
-    return fhandler_socket::facl (cmd, nentries, aclbufp);
+    返回 fhandler_socket::facl (cmd, nentries, aclbufp);
 
   /* facl on a socket file.  [We won't get here if facl is called on a
      socket opened w/ O_PATH.] */
   fhandler_disk_file fh (pc);
-  return fh.facl (cmd, nentries, aclbufp);
+  返回 fh.facl (cmd, nentries, aclbufp);
 }
 
-int
-fhandler_socket_unix::link (const char *newpath)
+整数
+fhandler_socket_unix::link (常量 字符 *newpath)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* linkat w/ AT_EMPTY_PATH called on a socket not opened w/ O_PATH. */
-    return fhandler_socket::link (newpath);
+    返回 fhandler_socket::link (newpath);
   /* link on a socket file or linkat w/ AT_EMPTY_PATH called on a
      socket opened w/ O_PATH. */
   fhandler_disk_file fh (pc);
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     fh.set_handle (get_handle ());
-  return fh.link (newpath);
+  返回 fh.link (newpath);
 }
 
 #endif /* __WITH_AF_UNIX */

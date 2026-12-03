@@ -125,7 +125,7 @@ STATUS_PIPE_EMPTY simply means there's no data to be read. */
 /* Number of pages reserved for shared_fc_handler. */
 #define SH_FC_HANDLER_PAGES 100
 
-static NO_COPY fifo_reader_id_t null_fr_id = { .winpid = 0, .fh = NULL };
+静态 NO_COPY fifo_reader_id_t null_fr_id = { .winpid = 0, .fh = NULL };
 
 fhandler_fifo::fhandler_fifo ():
   fhandler_pipe_fifo (),
@@ -133,37 +133,37 @@ fhandler_fifo::fhandler_fifo ():
   owner_needed_evt (NULL), owner_found_evt (NULL), update_needed_evt (NULL),
   cancel_evt (NULL), thr_sync_evt (NULL), pipe_name_buf (NULL),
   fc_handler (NULL), shandlers (0), nhandlers (0),
-  reader (false), writer (false), duplexer (false),
+  reader (假), writer (假), duplexer (假),
   me (null_fr_id), shmem_handle (NULL), shmem (NULL),
   shared_fc_hdl (NULL), shared_fc_handler (NULL)
 {
-  need_fork_fixup (true);
+  need_fork_fixup (真);
 }
 
 PUNICODE_STRING
 fhandler_fifo::get_pipe_name ()
 {
-  if (!pipe_name_buf)
+  如果 (!pipe_name_buf)
     {
-      pipe_name.Length = CYGWIN_FIFO_PIPE_NAME_LEN * sizeof (WCHAR);
-      pipe_name.MaximumLength = pipe_name.Length + sizeof (WCHAR);
+      pipe_name.Length = CYGWIN_FIFO_PIPE_NAME_LEN * 大小 (WCHAR);
+      pipe_name.MaximumLength = pipe_name.Length + 大小 (WCHAR);
       pipe_name_buf = (PWCHAR) cmalloc_abort (HEAP_STR,
 					      pipe_name.MaximumLength);
       pipe_name.Buffer = pipe_name_buf;
       __small_swprintf (pipe_name_buf, L"%S-fifo.%08x.%016X",
 			&cygheap->installation_key, get_dev (), get_ino ());
     }
-  return &pipe_name;
+  返回 &pipe_name;
 }
 
-inline PSECURITY_ATTRIBUTES
-sec_user_cloexec (bool cloexec, PSECURITY_ATTRIBUTES sa, PSID sid)
+内联 PSECURITY_ATTRIBUTES
+sec_user_cloexec (布尔类型 cloexec, PSECURITY_ATTRIBUTES sa, PSID sid)
 {
-  return cloexec ? sec_user_nih (sa, sid) : sec_user (sa, sid);
+  返回 cloexec ? sec_user_nih (sa, sid) : sec_user (sa, sid);
 }
 
-static HANDLE
-create_event ()
+静态 HANDLE
+创建事件 ()
 {
   NTSTATUS status;
   OBJECT_ATTRIBUTES attr;
@@ -172,14 +172,14 @@ create_event ()
   InitializeObjectAttributes (&attr, NULL, 0, NULL, NULL);
   status = NtCreateEvent (&evt, EVENT_ALL_ACCESS, &attr,
 			  NotificationEvent, FALSE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  return evt;
+  返回 evt;
 }
 
 
-static void
-set_pipe_non_blocking (HANDLE ph, bool nonblocking)
+静态 空
+set_pipe_non_blocking (HANDLE ph, 布尔类型 nonblocking)
 {
   NTSTATUS status;
   IO_STATUS_BLOCK io;
@@ -188,9 +188,9 @@ set_pipe_non_blocking (HANDLE ph, bool nonblocking)
   fpi.ReadMode = FILE_PIPE_MESSAGE_MODE;
   fpi.CompletionMode = nonblocking ? FILE_PIPE_COMPLETE_OPERATION
     : FILE_PIPE_QUEUE_OPERATION;
-  status = NtSetInformationFile (ph, &io, &fpi, sizeof fpi,
+  status = NtSetInformationFile (ph, &io, &fpi, 大小 fpi,
 				 FilePipeInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     debug_printf ("NtSetInformationFile(FilePipeInformation): %y", status);
 }
 
@@ -214,10 +214,10 @@ fhandler_fifo::create_pipe_instance ()
   LARGE_INTEGER timeout;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return NULL;
+      返回 NULL;
     }
   access = GENERIC_READ | FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES
     | SYNCHRONIZE;
@@ -234,9 +234,9 @@ fhandler_fifo::create_pipe_instance ()
 				  nonblocking, max_instances,
 				  DEFAULT_PIPEBUFSIZE, DEFAULT_PIPEBUFSIZE,
 				  &timeout);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  return ph;
+  返回 ph;
 }
 
 /* Connect to a pipe instance. */
@@ -251,14 +251,14 @@ fhandler_fifo::open_pipe (HANDLE& ph)
   ULONG sharing;
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
-    return status;
+  如果 (!NT_SUCCESS (status))
+    返回 status;
   access = GENERIC_WRITE | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
   InitializeObjectAttributes (&attr, get_pipe_name (),
 			      openflags & O_CLOEXEC ? 0 : OBJ_INHERIT,
 			      npfsh, NULL);
   sharing = FILE_SHARE_READ | FILE_SHARE_WRITE;
-  return NtOpenFile (&ph, access, &attr, &io, sharing, 0);
+  返回 NtOpenFile (&ph, access, &attr, &io, sharing, 0);
 }
 
 /* Wait up to 100ms for a pipe instance to be available, then connect. */
@@ -275,9 +275,9 @@ fhandler_fifo::wait_open_pipe (HANDLE& ph)
   LONGLONG orig_timeout = -100 * NS100PERSEC / MSPERSEC;   /* 100ms */
 
   status = npfs_handle (npfsh);
-  if (!NT_SUCCESS (status))
-    return status;
-  if (!(evt = create_event ()))
+  如果 (!NT_SUCCESS (status))
+    返回 status;
+  如果 (!(evt = 创建事件 ()))
     api_fatal ("Can't create event, %E");
   pwbuf_size
     = offsetof (FILE_PIPE_WAIT_FOR_BUFFER, Name) + get_pipe_name ()->Length;
@@ -287,137 +287,137 @@ fhandler_fifo::wait_open_pipe (HANDLE& ph)
   pwbuf->TimeoutSpecified = TRUE;
   memcpy (pwbuf->Name, get_pipe_name ()->Buffer, get_pipe_name ()->Length);
   stamp = get_clock (CLOCK_MONOTONIC)->n100secs ();
-  bool retry;
-  do
+  布尔类型 retry;
+  做
     {
-      retry = false;
+      retry = 假;
       status = NtFsControlFile (npfsh, evt, NULL, NULL, &io, FSCTL_PIPE_WAIT,
 				pwbuf, pwbuf_size, NULL, 0);
-      if (status == STATUS_PENDING)
+      如果 (status == STATUS_PENDING)
 	{
-	  if (WaitForSingleObject (evt, INFINITE) == WAIT_OBJECT_0)
+	  如果 (WaitForSingleObject (evt, INFINITE) == WAIT_OBJECT_0)
 	    status = io.Status;
-	  else
+	  否则
 	    api_fatal ("WFSO failed, %E");
 	}
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	status = open_pipe (ph);
-      if (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
+      如果 (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
 	{
 	  /* Another writer has grabbed the pipe instance.  Adjust
 	     the timeout and keep waiting if there's time left. */
 	  pwbuf->Timeout.QuadPart = orig_timeout
 	    + get_clock (CLOCK_MONOTONIC)->n100secs () - stamp;
-	  if (pwbuf->Timeout.QuadPart < 0)
-	    retry = true;
-	  else
+	  如果 (pwbuf->Timeout.QuadPart < 0)
+	    retry = 真;
+	  否则
 	    status = STATUS_IO_TIMEOUT;
 	}
     }
-  while (retry);
+  当 (retry);
   NtClose (evt);
-  return status;
+  返回 status;
 }
 
 /* Always called with fifo_client_lock in place. */
-int
-fhandler_fifo::add_client_handler (bool new_pipe_instance)
+整数
+fhandler_fifo::add_client_handler (布尔类型 new_pipe_instance)
 {
   fifo_client_handler fc;
 
-  if (nhandlers >= shandlers)
+  如果 (nhandlers >= shandlers)
     {
-      void *temp = realloc (fc_handler,
-			    (shandlers += 64) * sizeof (fc_handler[0]));
-      if (!temp)
+      空 *temp = realloc (fc_handler,
+			    (shandlers += 64) * 大小 (fc_handler[0]));
+      如果 (!temp)
 	{
 	  shandlers -= 64;
 	  set_errno (ENOMEM);
-	  return -1;
+	  返回 -1;
 	}
       fc_handler = (fifo_client_handler *) temp;
     }
-  if (new_pipe_instance)
+  如果 (new_pipe_instance)
     {
       HANDLE ph = create_pipe_instance ();
-      if (!ph)
-	return -1;
+      如果 (!ph)
+	返回 -1;
       fc.h = ph;
       fc.set_state (fc_listening);
     }
   fc_handler[nhandlers++] = fc;
-  return 0;
+  返回 0;
 }
 
 /* Always called with fifo_client_lock in place.  Delete a
    client_handler by swapping it with the last one in the list. */
-void
-fhandler_fifo::delete_client_handler (int i)
+空
+fhandler_fifo::delete_client_handler (整数 i)
 {
   fc_handler[i].close ();
-  if (i < --nhandlers)
+  如果 (i < --nhandlers)
     fc_handler[i] = fc_handler[nhandlers];
 }
 
 /* Delete handlers that we will never read from.  Always called with
    fifo_client_lock in place. */
-void
+空
 fhandler_fifo::cleanup_handlers ()
 {
   /* Work from the top down to try to avoid copying. */
-  for (int i = nhandlers - 1; i >= 0; --i)
-    if (fc_handler[i].get_state () < fc_connected)
+  循环 (整数 i = nhandlers - 1; i >= 0; --i)
+    如果 (fc_handler[i].get_state () < fc_connected)
       delete_client_handler (i);
 }
 
 /* Always called with fifo_client_lock in place. */
-void
-fhandler_fifo::record_connection (fifo_client_handler& fc, bool set,
+空
+fhandler_fifo::record_connection (fifo_client_handler& fc, 布尔类型 set,
 				  fifo_client_connect_state s)
 {
-  if (set)
+  如果 (set)
     fc.set_state (s);
-  set_pipe_non_blocking (fc.h, true);
+  set_pipe_non_blocking (fc.h, 真);
 }
 
 /* Called from fifo_reader_thread_func with owner_lock in place. */
-int
+整数
 fhandler_fifo::update_my_handlers ()
 {
-  int ret = 0;
+  整数 ret = 0;
 
   close_all_handlers ();
   fifo_reader_id_t prev = get_prev_owner ();
-  if (!prev)
+  如果 (!prev)
     {
       debug_printf ("No previous owner to copy handles from");
-      return 0;
+      返回 0;
     }
   HANDLE prev_proc;
-  if (prev.winpid == me.winpid)
+  如果 (prev.winpid == me.winpid)
     prev_proc =  GetCurrentProcess ();
-  else
-    prev_proc = OpenProcess (PROCESS_DUP_HANDLE, false, prev.winpid);
-  if (!prev_proc)
+  否则
+    prev_proc = OpenProcess (PROCESS_DUP_HANDLE, 假, prev.winpid);
+  如果 (!prev_proc)
     api_fatal ("Can't open process of previous owner, %E");
 
   fifo_client_lock ();
-  for (int i = 0; i < get_shared_nhandlers (); i++)
+  循环 (整数 i = 0; i < get_shared_nhandlers (); i++)
     {
-      if (add_client_handler (false) < 0)
+      如果 (add_client_handler (假) < 0)
 	api_fatal ("Can't add client handler, %E");
       fifo_client_handler &fc = fc_handler[nhandlers - 1];
-      if (!DuplicateHandle (prev_proc, shared_fc_handler[i].h,
+      如果 (!DuplicateHandle (prev_proc, shared_fc_handler[i].h,
 			    GetCurrentProcess (), &fc.h, 0,
 			    !close_on_exec (), DUPLICATE_SAME_ACCESS))
 	{
 	  debug_printf ("Can't duplicate handle of previous owner, %E");
 	  __seterrno ();
 	  fc.set_state (fc_error);
-	  fc.last_read = false;
+	  fc.last_read = 假;
 	  ret = -1;
 	}
-      else
+      否则
 	{
 	  fc.set_state (shared_fc_handler[i].get_state ());
 	  fc.last_read = shared_fc_handler[i].last_read;
@@ -426,31 +426,31 @@ fhandler_fifo::update_my_handlers ()
   fifo_client_unlock ();
   NtClose (prev_proc);
   set_prev_owner (null_fr_id);
-  return ret;
+  返回 ret;
 }
 
 /* Always called with fifo_client_lock and owner_lock in place. */
-int
+整数
 fhandler_fifo::update_shared_handlers ()
 {
   cleanup_handlers ();
-  if (nhandlers > get_shared_shandlers ())
+  如果 (nhandlers > get_shared_shandlers ())
     {
-      if (remap_shared_fc_handler (nhandlers * sizeof (fc_handler[0])) < 0)
-	return -1;
+      如果 (remap_shared_fc_handler (nhandlers * 大小 (fc_handler[0])) < 0)
+	返回 -1;
     }
   set_shared_nhandlers (nhandlers);
-  memcpy (shared_fc_handler, fc_handler, nhandlers * sizeof (fc_handler[0]));
-  shared_fc_handler_updated (true);
+  memcpy (shared_fc_handler, fc_handler, nhandlers * 大小 (fc_handler[0]));
+  shared_fc_handler_updated (真);
   set_prev_owner (me);
-  return 0;
+  返回 0;
 }
 
-static DWORD
-fifo_reader_thread (LPVOID param)
+静态 DWORD
+先进先出读线程 (LPVOID param)
 {
   fhandler_fifo *fh = (fhandler_fifo *) param;
-  return fh->fifo_reader_thread_func ();
+  返回 fh->fifo_reader_thread_func ();
 }
 
 DWORD
@@ -458,77 +458,77 @@ fhandler_fifo::fifo_reader_thread_func ()
 {
   HANDLE conn_evt;
 
-  if (!(conn_evt = CreateEvent (NULL, false, false, NULL)))
+  如果 (!(conn_evt = CreateEvent (NULL, 假, 假, NULL)))
     api_fatal ("Can't create connection event, %E");
 
-  while (1)
+  当 (1)
     {
       fifo_reader_id_t cur_owner, pending_owner;
-      bool idle = false, take_ownership = false;
+      布尔类型 idle = 假, take_ownership = 假;
 
       owner_lock ();
       cur_owner = get_owner ();
       pending_owner = get_pending_owner ();
 
-      if (pending_owner)
+      如果 (pending_owner)
 	{
-	  if (pending_owner == me)
-	    take_ownership = true;
-	  else if (cur_owner != me)
-	    idle = true;
-	  else
+	  如果 (pending_owner == me)
+	    take_ownership = 真;
+	  否则 如果 (cur_owner != me)
+	    idle = 真;
+	  否则
 	    {
 	      /* I'm the owner but someone else wants to be.  Have I
 		 already seen and reacted to update_needed_evt? */
-	      if (WaitForSingleObject (update_needed_evt, 0) == WAIT_OBJECT_0)
+	      如果 (WaitForSingleObject (update_needed_evt, 0) == WAIT_OBJECT_0)
 		{
 		  /* No, I haven't. */
 		  fifo_client_lock ();
-		  if (update_shared_handlers () < 0)
+		  如果 (update_shared_handlers () < 0)
 		    api_fatal ("Can't update shared handlers, %E");
 		  fifo_client_unlock ();
 		}
 	      owner_unlock ();
 	      /* Yield to pending owner. */
 	      Sleep (1);
-	      continue;
+	      继续;
 	    }
 	}
-      else if (!cur_owner)
-	take_ownership = true;
-      else if (cur_owner != me)
-	idle = true;
-      else
+      否则 如果 (!cur_owner)
+	take_ownership = 真;
+      否则 如果 (cur_owner != me)
+	idle = 真;
+      否则
 	/* I'm the owner and there's no pending owner. */
-	goto owner_listen;
-      if (idle)
+	跳转 owner_listen;
+      如果 (idle)
 	{
 	  owner_unlock ();
 	  HANDLE w[2] = { owner_needed_evt, cancel_evt };
-	  switch (WaitForMultipleObjects (2, w, false, INFINITE))
+	  开关 (WaitForMultipleObjects (2, w, 假, INFINITE))
 	    {
-	    case WAIT_OBJECT_0:
-	      continue;
-	    case WAIT_OBJECT_0 + 1:
-	      goto canceled;
-	    default:
+	    情况 WAIT_OBJECT_0:
+	      继续;
+	    情况 WAIT_OBJECT_0 + 1:
+	      跳转 canceled;
+	    默认:
 	      api_fatal ("WFMO failed, %E");
 	    }
 	}
-      else if (take_ownership)
+      否则 如果 (take_ownership)
 	{
-	  if (!shared_fc_handler_updated ())
+	  如果 (!shared_fc_handler_updated ())
 	    {
 	      owner_unlock ();
-	      if (IsEventSignalled (cancel_evt))
-		goto canceled;
-	      continue;
+	      如果 (IsEventSignalled (cancel_evt))
+		跳转 canceled;
+	      继续;
 	    }
-	  else
+	  否则
 	    {
 	      set_owner (me);
 	      set_pending_owner (null_fr_id);
-	      if (update_my_handlers () < 0)
+	      如果 (update_my_handlers () < 0)
 		debug_printf ("error updating my handlers, %E");
 	      owner_found ();
 	      /* Fall through to owner_listen. */
@@ -538,124 +538,124 @@ fhandler_fifo::fifo_reader_thread_func ()
 owner_listen:
       fifo_client_lock ();
       cleanup_handlers ();
-      if (add_client_handler () < 0)
+      如果 (add_client_handler () < 0)
 	api_fatal ("Can't add a client handler, %E");
 
       /* Listen for a writer to connect to the new client handler. */
       fifo_client_handler& fc = fc_handler[nhandlers - 1];
       fifo_client_unlock ();
-      shared_fc_handler_updated (false);
+      shared_fc_handler_updated (假);
       owner_unlock ();
       NTSTATUS status;
       IO_STATUS_BLOCK io;
-      bool cancel = false;
-      bool update = false;
+      布尔类型 cancel = 假;
+      布尔类型 update = 假;
 
       status = NtFsControlFile (fc.h, conn_evt, NULL, NULL, &io,
 				FSCTL_PIPE_LISTEN, NULL, 0, NULL, 0);
-      if (status == STATUS_PENDING)
+      如果 (status == STATUS_PENDING)
 	{
 	  HANDLE w[3] = { conn_evt, update_needed_evt, cancel_evt };
-	  switch (WaitForMultipleObjects (3, w, false, INFINITE))
+	  开关 (WaitForMultipleObjects (3, w, 假, INFINITE))
 	    {
-	    case WAIT_OBJECT_0:
+	    情况 WAIT_OBJECT_0:
 	      status = io.Status;
 	      debug_printf ("NtFsControlFile STATUS_PENDING, then %y",
 			    status);
-	      break;
-	    case WAIT_OBJECT_0 + 1:
+	      中断;
+	    情况 WAIT_OBJECT_0 + 1:
 	      status = STATUS_WAIT_1;
-	      update = true;
-	      break;
-	    case WAIT_OBJECT_0 + 2:
+	      update = 真;
+	      中断;
+	    情况 WAIT_OBJECT_0 + 2:
 	      status = STATUS_THREAD_IS_TERMINATING;
-	      cancel = true;
-	      update = true;
-	      break;
-	    default:
+	      cancel = 真;
+	      update = 真;
+	      中断;
+	    默认:
 	      api_fatal ("WFMO failed, %E");
 	    }
 	}
-      else
+      否则
 	debug_printf ("NtFsControlFile status %y, no STATUS_PENDING",
 		      status);
       HANDLE ph = NULL;
       NTSTATUS status1;
 
       fifo_client_lock ();
-      if (fc.get_state () != fc_listening)
+      如果 (fc.get_state () != fc_listening)
 	/* select.cc:peek_fifo has already recorded a connection. */
 	;
-      else
+      否则
 	{
-	  switch (status)
+	  开关 (status)
 	    {
-	    case STATUS_SUCCESS:
-	    case STATUS_PIPE_CONNECTED:
+	    情况 STATUS_SUCCESS:
+	    情况 STATUS_PIPE_CONNECTED:
 	      record_connection (fc);
-	      break;
-	    case STATUS_PIPE_CLOSING:
+	      中断;
+	    情况 STATUS_PIPE_CLOSING:
 	      debug_printf ("NtFsControlFile got STATUS_PIPE_CLOSING...");
 	      /* Maybe a writer already connected, wrote, and closed.
 		 Just query the O/S. */
 	      fc.query_and_set_state ();
 	      debug_printf ("...O/S reports state %d", fc.get_state ());
-	      record_connection (fc, false);
-	      break;
-	    case STATUS_THREAD_IS_TERMINATING:
-	    case STATUS_WAIT_1:
+	      record_connection (fc, 假);
+	      中断;
+	    情况 STATUS_THREAD_IS_TERMINATING:
+	    情况 STATUS_WAIT_1:
 	      /* Try to connect a bogus client.  Otherwise fc is still
 		 listening, and the next connection might not get recorded. */
 	      status1 = open_pipe (ph);
 	      WaitForSingleObject (conn_evt, INFINITE);
-	      if (NT_SUCCESS (status1))
+	      如果 (NT_SUCCESS (status1))
 		/* Bogus cilent connected. */
 		delete_client_handler (nhandlers - 1);
-	      else
+	      否则
 		/* Did a real client connect? */
-		switch (io.Status)
+		开关 (io.Status)
 		  {
-		  case STATUS_SUCCESS:
-		  case STATUS_PIPE_CONNECTED:
+		  情况 STATUS_SUCCESS:
+		  情况 STATUS_PIPE_CONNECTED:
 		    record_connection (fc);
-		    break;
-		  case STATUS_PIPE_CLOSING:
+		    中断;
+		  情况 STATUS_PIPE_CLOSING:
 		    debug_printf ("got STATUS_PIPE_CLOSING when trying to connect bogus client...");
 		    fc.query_and_set_state ();
 		    debug_printf ("...O/S reports state %d", fc.get_state ());
-		    record_connection (fc, false);
-		    break;
-		  default:
+		    record_connection (fc, 假);
+		    中断;
+		  默认:
 		    debug_printf ("NtFsControlFile status %y after failing to connect bogus client or real client", io.Status);
 		    fc.set_state (fc_error);
-		    break;
+		    中断;
 		  }
-	      break;
-	    default:
+	      中断;
+	    默认:
 	      debug_printf ("NtFsControlFile got unexpected status %y", status);
 	      fc.set_state (fc_error);
-	      break;
+	      中断;
 	    }
 	}
-      if (ph)
+      如果 (ph)
 	NtClose (ph);
-      if (update)
+      如果 (update)
 	{
 	  owner_lock ();
-	  if (get_owner () == me && update_shared_handlers () < 0)
+	  如果 (get_owner () == me && update_shared_handlers () < 0)
 	    api_fatal ("Can't update shared handlers, %E");
 	  owner_unlock ();
 	}
       fifo_client_unlock ();
-      if (cancel)
-	goto canceled;
+      如果 (cancel)
+	跳转 canceled;
     }
 canceled:
-  if (conn_evt)
+  如果 (conn_evt)
     NtClose (conn_evt);
   /* automatically return the cygthread to the cygthread pool */
   _my_tls._ctinfo->auto_release ();
-  return 0;
+  返回 0;
 }
 
 /* Return -1 on error and 0 or 1 on success.  If ONLY_OPEN is true, we
@@ -664,75 +664,75 @@ canceled:
 
    Otherwise, we create the shared memory if it doesn't exist, and we
    return 1 if it already existed and we successfully open it. */
-int
-fhandler_fifo::create_shmem (bool only_open)
+整数
+fhandler_fifo::create_shmem (布尔类型 only_open)
 {
   HANDLE sect;
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status = STATUS_SUCCESS;
-  LARGE_INTEGER size = { .QuadPart = sizeof (fifo_shmem_t) };
-  SIZE_T viewsize = sizeof (fifo_shmem_t);
+  LARGE_INTEGER size = { .QuadPart = 大小 (fifo_shmem_t) };
+  SIZE_T viewsize = 大小 (fifo_shmem_t);
   PVOID addr = NULL;
   UNICODE_STRING uname;
   WCHAR shmem_name[MAX_PATH];
-  bool already_exists = false;
+  布尔类型 already_exists = 假;
 
   __small_swprintf (shmem_name, L"fifo-shmem.%08x.%016X", get_dev (),
 		    get_ino ());
   RtlInitUnicodeString (&uname, shmem_name);
   InitializeObjectAttributes (&attr, &uname, OBJ_INHERIT,
 			      get_shared_parent_dir (), NULL);
-  if (!only_open)
+  如果 (!only_open)
     {
       status = NtCreateSection (&sect, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY
 				| SECTION_MAP_READ | SECTION_MAP_WRITE,
 				&attr, &size, PAGE_READWRITE, SEC_COMMIT, NULL);
-      if (status == STATUS_OBJECT_NAME_COLLISION)
-	already_exists = true;
+      如果 (status == STATUS_OBJECT_NAME_COLLISION)
+	already_exists = 真;
     }
-  if (only_open || already_exists)
+  如果 (only_open || already_exists)
     status = NtOpenSection (&sect, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY
 			    | SECTION_MAP_READ | SECTION_MAP_WRITE, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   status = NtMapViewOfSection (sect, NtCurrentProcess (), &addr, 0, viewsize,
 			       NULL, &viewsize, ViewShare, 0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       NtClose (sect);
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shmem_handle = sect;
   shmem = (fifo_shmem_t *) addr;
-  return already_exists ? 1 : 0;
+  返回 already_exists ? 1 : 0;
 }
 
 /* shmem_handle must be valid when this is called. */
-int
+整数
 fhandler_fifo::reopen_shmem ()
 {
   NTSTATUS status;
-  SIZE_T viewsize = sizeof (fifo_shmem_t);
+  SIZE_T viewsize = 大小 (fifo_shmem_t);
   PVOID addr = NULL;
 
   status = NtMapViewOfSection (shmem_handle, NtCurrentProcess (), &addr,
 			       0, viewsize, NULL, &viewsize, ViewShare,
 			       0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shmem = (fifo_shmem_t *) addr;
-  return 0;
+  返回 0;
 }
 
 /* On first creation, map and commit one page of memory. */
-int
+整数
 fhandler_fifo::create_shared_fc_handler ()
 {
   HANDLE sect;
@@ -753,32 +753,32 @@ fhandler_fifo::create_shared_fc_handler ()
   status = NtCreateSection (&sect, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY
 			    | SECTION_MAP_READ | SECTION_MAP_WRITE, &attr,
 			    &size, PAGE_READWRITE, SEC_RESERVE, NULL);
-  if (status == STATUS_OBJECT_NAME_COLLISION)
+  如果 (status == STATUS_OBJECT_NAME_COLLISION)
     status = NtOpenSection (&sect, STANDARD_RIGHTS_REQUIRED | SECTION_QUERY
 			    | SECTION_MAP_READ | SECTION_MAP_WRITE, &attr);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   status = NtMapViewOfSection (sect, NtCurrentProcess (), &addr, 0, viewsize,
 			       NULL, &viewsize, ViewShare, 0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       NtClose (sect);
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shared_fc_hdl = sect;
   shared_fc_handler = (fifo_client_handler *) addr;
-  if (!get_shared_fc_handler_committed ())
+  如果 (!get_shared_fc_handler_committed ())
     set_shared_fc_handler_committed (viewsize);
-  set_shared_shandlers (viewsize / sizeof (fifo_client_handler));
-  return 0;
+  set_shared_shandlers (viewsize / 大小 (fifo_client_handler));
+  返回 0;
 }
 
 /* shared_fc_hdl must be valid when this is called. */
-int
+整数
 fhandler_fifo::reopen_shared_fc_handler ()
 {
   NTSTATUS status;
@@ -788,157 +788,157 @@ fhandler_fifo::reopen_shared_fc_handler ()
   status = NtMapViewOfSection (shared_fc_hdl, NtCurrentProcess (),
 			       &addr, 0, viewsize, NULL, &viewsize,
 			       ViewShare, 0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shared_fc_handler = (fifo_client_handler *) addr;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_fifo::remap_shared_fc_handler (size_t nbytes)
 {
   NTSTATUS status;
   SIZE_T viewsize = roundup2 (nbytes, wincap.page_size ());
   PVOID addr = NULL;
 
-  if (viewsize > SH_FC_HANDLER_PAGES * wincap.page_size ())
+  如果 (viewsize > SH_FC_HANDLER_PAGES * wincap.page_size ())
     {
       set_errno (ENOMEM);
-      return -1;
+      返回 -1;
     }
 
   NtUnmapViewOfSection (NtCurrentProcess (), shared_fc_handler);
   status = NtMapViewOfSection (shared_fc_hdl, NtCurrentProcess (),
 			       &addr, 0, viewsize, NULL, &viewsize,
 			       ViewShare, 0, PAGE_READWRITE);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return -1;
+      返回 -1;
     }
   shared_fc_handler = (fifo_client_handler *) addr;
   set_shared_fc_handler_committed (viewsize);
-  set_shared_shandlers (viewsize / sizeof (fc_handler[0]));
-  return 0;
+  set_shared_shandlers (viewsize / 大小 (fc_handler[0]));
+  返回 0;
 }
 
-int
-fhandler_fifo::open (int flags, mode_t)
+整数
+fhandler_fifo::open (整数 flags, mode_t)
 {
-  int saved_errno = 0, shmem_res = 0;
+  整数 saved_errno = 0, shmem_res = 0;
 
-  if (flags & O_PATH)
-    return open_fs (flags);
+  如果 (flags & O_PATH)
+    返回 open_fs (flags);
 
   /* Determine what we're doing with this fhandler: reading, writing, both */
-  switch (flags & O_ACCMODE)
+  开关 (flags & O_ACCMODE)
     {
-    case O_RDONLY:
-      reader = true;
-      break;
-    case O_WRONLY:
-      writer = true;
-      break;
-    case O_RDWR:
-      reader = writer = duplexer = true;
-      break;
-    default:
+    情况 O_RDONLY:
+      reader = 真;
+      中断;
+    情况 O_WRONLY:
+      writer = 真;
+      中断;
+    情况 O_RDWR:
+      reader = writer = duplexer = 真;
+      中断;
+    默认:
       set_errno (EINVAL);
-      goto err;
+      跳转 err;
     }
 
   debug_only_printf ("reader %d, writer %d, duplexer %d", reader, writer, duplexer);
   set_flags (flags);
-  if (reader && !duplexer)
-    nohandle (true);
+  如果 (reader && !duplexer)
+    nohandle (真);
 
   /* Create control events for this named pipe */
-  char char_sa_buf[1024];
+  字符 char_sa_buf[1024];
   LPSECURITY_ATTRIBUTES sa_buf;
   sa_buf = sec_user_cloexec (flags & O_CLOEXEC, (PSECURITY_ATTRIBUTES) char_sa_buf,
 		      cygheap->user.sid());
 
-  char npbuf[MAX_PATH];
+  字符 npbuf[MAX_PATH];
   __small_sprintf (npbuf, "r-event.%08x.%016X", get_dev (), get_ino ());
-  if (!(read_ready = CreateEvent (sa_buf, true, false, npbuf)))
+  如果 (!(read_ready = CreateEvent (sa_buf, 真, 假, npbuf)))
     {
       debug_printf ("CreateEvent for %s failed, %E", npbuf);
       __seterrno ();
-      goto err;
+      跳转 err;
     }
   npbuf[0] = 'w';
-  if (!(write_ready = CreateEvent (sa_buf, true, false, npbuf)))
+  如果 (!(write_ready = CreateEvent (sa_buf, 真, 假, npbuf)))
     {
       debug_printf ("CreateEvent for %s failed, %E", npbuf);
       __seterrno ();
-      goto err_close_read_ready;
+      跳转 err_close_read_ready;
     }
   npbuf[0] = 'o';
-  if (!(writer_opening = CreateEvent (sa_buf, true, false, npbuf)))
+  如果 (!(writer_opening = CreateEvent (sa_buf, 真, 假, npbuf)))
     {
       debug_printf ("CreateEvent for %s failed, %E", npbuf);
       __seterrno ();
-      goto err_close_write_ready;
+      跳转 err_close_write_ready;
     }
 
   /* If we're reading, create the shared memory and the shared
      fc_handler memory, create some events, start the
      fifo_reader_thread, signal read_ready, and wait for a writer. */
-  if (reader)
+  如果 (reader)
     {
       /* Create/open shared memory. */
-      if ((shmem_res = create_shmem ()) < 0)
-	goto err_close_writer_opening;
-      else if (shmem_res == 0)
+      如果 ((shmem_res = create_shmem ()) < 0)
+	跳转 err_close_writer_opening;
+      否则 如果 (shmem_res == 0)
 	debug_printf ("shmem created");
-      else
+      否则
 	debug_printf ("shmem existed; ok if we're not the first reader");
-      if (create_shared_fc_handler () < 0)
-	goto err_close_shmem;
+      如果 (create_shared_fc_handler () < 0)
+	跳转 err_close_shmem;
       npbuf[0] = 'n';
-      if (!(owner_needed_evt = CreateEvent (sa_buf, true, false, npbuf)))
+      如果 (!(owner_needed_evt = CreateEvent (sa_buf, 真, 假, npbuf)))
 	{
 	  debug_printf ("CreateEvent for %s failed, %E", npbuf);
 	  __seterrno ();
-	  goto err_close_shared_fc_handler;
+	  跳转 err_close_shared_fc_handler;
 	}
       npbuf[0] = 'f';
-      if (!(owner_found_evt = CreateEvent (sa_buf, true, false, npbuf)))
+      如果 (!(owner_found_evt = CreateEvent (sa_buf, 真, 假, npbuf)))
 	{
 	  debug_printf ("CreateEvent for %s failed, %E", npbuf);
 	  __seterrno ();
-	  goto err_close_owner_needed_evt;
+	  跳转 err_close_owner_needed_evt;
 	}
       npbuf[0] = 'u';
-      if (!(update_needed_evt = CreateEvent (sa_buf, false, false, npbuf)))
+      如果 (!(update_needed_evt = CreateEvent (sa_buf, 假, 假, npbuf)))
 	{
 	  debug_printf ("CreateEvent for %s failed, %E", npbuf);
 	  __seterrno ();
-	  goto err_close_owner_found_evt;
+	  跳转 err_close_owner_found_evt;
 	}
-      if (!(cancel_evt = create_event ()))
-	goto err_close_update_needed_evt;
-      if (!(thr_sync_evt = create_event ()))
-	goto err_close_cancel_evt;
+      如果 (!(cancel_evt = 创建事件 ()))
+	跳转 err_close_update_needed_evt;
+      如果 (!(thr_sync_evt = 创建事件 ()))
+	跳转 err_close_cancel_evt;
 
       me.winpid = GetCurrentProcessId ();
-      me.fh = this;
+      me.fh = 这个;
       nreaders_lock ();
-      if (inc_nreaders () == 1)
+      如果 (inc_nreaders () == 1)
 	{
 	  /* Reinitialize _sh_fc_handler_updated, which starts as 0. */
-	  shared_fc_handler_updated (true);
+	  shared_fc_handler_updated (真);
 	  set_owner (me);
 	}
-      new cygthread (fifo_reader_thread, this, "fifo_reader", thr_sync_evt);
+      新建 cygthread (先进先出读线程, 这个, "fifo_reader", thr_sync_evt);
       SetEvent (read_ready);
       nreaders_unlock ();
 
       /* If we're a duplexer, we need a handle for writing. */
-      if (duplexer)
+      如果 (duplexer)
 	{
 	  HANDLE ph = NULL;
 	  NTSTATUS status;
@@ -948,97 +948,97 @@ fhandler_fifo::open (int flags, mode_t)
 	  SetEvent (write_ready);
 	  nwriters_unlock ();
 
-	  while (1)
+	  当 (1)
 	    {
 	      status = open_pipe (ph);
-	      if (NT_SUCCESS (status))
+	      如果 (NT_SUCCESS (status))
 		{
 		  set_handle (ph);
 		  set_pipe_non_blocking (ph, flags & O_NONBLOCK);
-		  break;
+		  中断;
 		}
-	      else if (status == STATUS_OBJECT_NAME_NOT_FOUND)
+	      否则 如果 (status == STATUS_OBJECT_NAME_NOT_FOUND)
 		{
 		  /* The pipe hasn't been created yet. */
 		  yield ();
-		  continue;
+		  继续;
 		}
-	      else
+	      否则
 		{
 		  __seterrno_from_nt_status (status);
-		  nohandle (true);
-		  goto err_close_reader;
+		  nohandle (真);
+		  跳转 err_close_reader;
 		}
 	    }
 	}
       /* Not a duplexer; wait for a writer to connect if we're blocking. */
-      else if (!wait (write_ready))
-	goto err_close_reader;
-      goto success;
+      否则 如果 (!wait (write_ready))
+	跳转 err_close_reader;
+      跳转 success;
     }
 
   /* If we're writing, wait for read_ready, connect to the pipe, open
      the shared memory, and signal write_ready.  */
-  if (writer)
+  如果 (writer)
     {
       NTSTATUS status;
 
       /* Don't let a reader see EOF at this point. */
       SetEvent (writer_opening);
-      while (1)
+      当 (1)
 	{
-	  if (!wait (read_ready))
+	  如果 (!wait (read_ready))
 	    {
 	      ResetEvent (writer_opening);
-	      goto err_close_writer_opening;
+	      跳转 err_close_writer_opening;
 	    }
 	  status = open_pipe (get_handle ());
-	  if (NT_SUCCESS (status))
-	    goto writer_shmem;
-	  else if (status == STATUS_OBJECT_NAME_NOT_FOUND)
+	  如果 (NT_SUCCESS (status))
+	    跳转 writer_shmem;
+	  否则 如果 (status == STATUS_OBJECT_NAME_NOT_FOUND)
 	    {
 	      /* The pipe hasn't been created yet or there's no longer
 		 a reader open. */
 	      yield ();
-	      continue;
+	      继续;
 	    }
-	  else if (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
-	    break;
-	  else
+	  否则 如果 (STATUS_PIPE_NO_INSTANCE_AVAILABLE (status))
+	    中断;
+	  否则
 	    {
 	      debug_printf ("create of writer failed");
 	      __seterrno_from_nt_status (status);
 	      ResetEvent (writer_opening);
-	      goto err_close_writer_opening;
+	      跳转 err_close_writer_opening;
 	    }
 	}
 
       /* We should get here only if the system is heavily loaded
 	 and/or many writers are trying to connect simultaneously */
-      while (1)
+      当 (1)
 	{
-	  if (!wait (read_ready))
+	  如果 (!wait (read_ready))
 	    {
 	      ResetEvent (writer_opening);
-	      goto err_close_writer_opening;
+	      跳转 err_close_writer_opening;
 	    }
 	  status = wait_open_pipe (get_handle ());
-	  if (NT_SUCCESS (status))
-	    goto writer_shmem;
-	  else if (status == STATUS_IO_TIMEOUT)
-	    continue;
-	  else
+	  如果 (NT_SUCCESS (status))
+	    跳转 writer_shmem;
+	  否则 如果 (status == STATUS_IO_TIMEOUT)
+	    继续;
+	  否则
 	    {
 	      debug_printf ("create of writer failed");
 	      __seterrno_from_nt_status (status);
 	      ResetEvent (writer_opening);
-	      goto err_close_writer_opening;
+	      跳转 err_close_writer_opening;
 	    }
 	}
     }
 writer_shmem:
-  if (create_shmem (true) < 0)
-    goto err_close_writer_opening;
+  如果 (create_shmem (真) < 0)
+    跳转 err_close_writer_opening;
 /* writer_success: */
   set_pipe_non_blocking (get_handle (), flags & O_NONBLOCK);
   nwriters_lock ();
@@ -1048,17 +1048,17 @@ writer_shmem:
   ResetEvent (writer_opening);
   nwriters_unlock ();
 success:
-  if (!select_sem)
+  如果 (!select_sem)
     {
       __small_sprintf (npbuf, "semaphore.%08x.%016X", get_dev (), get_ino ());
       select_sem = CreateSemaphore (sa_buf, 0, INT32_MAX, npbuf);
     }
-  return 1;
+  返回 1;
 err_close_reader:
   saved_errno = get_errno ();
   close ();
   set_errno (saved_errno);
-  return 0;
+  返回 0;
 /* err_close_thr_sync_evt: */
 /*   NtClose (thr_sync_evt); */
 err_close_cancel_evt:
@@ -1082,27 +1082,27 @@ err_close_write_ready:
 err_close_read_ready:
   NtClose (read_ready);
 err:
-  if (get_handle ())
+  如果 (get_handle ())
     NtClose (get_handle ());
-  return 0;
+  返回 0;
 }
 
 off_t
-fhandler_fifo::lseek (off_t offset, int whence)
+fhandler_fifo::lseek (off_t offset, 整数 whence)
 {
   debug_printf ("(%D, %d)", offset, whence);
   set_errno (ESPIPE);
-  return -1;
+  返回 -1;
 }
 
-bool
+布尔类型
 fhandler_fifo::wait (HANDLE h)
 {
 #ifdef DEBUGGING
-  const char *what;
-  if (h == read_ready)
+  常量 字符 *what;
+  如果 (h == read_ready)
     what = "reader";
-  else
+  否则
     what = "writer";
 #endif
   /* Set the wait to zero for non-blocking I/O-related events. */
@@ -1111,138 +1111,138 @@ fhandler_fifo::wait (HANDLE h)
 
   debug_only_printf ("waiting for %s", what);
   /* Wait for the event.  Set errno, as appropriate if something goes wrong. */
-  switch (cygwait (h, wait))
+  开关 (cygwait (h, wait))
     {
-    case WAIT_OBJECT_0:
+    情况 WAIT_OBJECT_0:
       debug_only_printf ("successfully waited for %s", what);
-      return true;
-    case WAIT_SIGNALED:
+      返回 真;
+    情况 WAIT_SIGNALED:
       debug_only_printf ("interrupted by signal while waiting for %s", what);
       set_errno (EINTR);
-      return false;
-    case WAIT_CANCELED:
+      返回 假;
+    情况 WAIT_CANCELED:
       debug_only_printf ("cancellable interruption while waiting for %s", what);
       pthread::static_cancel_self ();	/* never returns */
-      break;
-    case WAIT_TIMEOUT:
-      if (h == write_ready)
+      中断;
+    情况 WAIT_TIMEOUT:
+      如果 (h == write_ready)
 	{
 	  debug_only_printf ("wait timed out waiting for write but will still open reader since non-blocking mode");
-	  return true;
+	  返回 真;
 	}
-      else
+      否则
 	{
 	  set_errno (ENXIO);
-	  return false;
+	  返回 假;
 	}
-      break;
-    default:
+      中断;
+    默认:
       debug_only_printf ("unknown error while waiting for %s", what);
       __seterrno ();
-      return false;
+      返回 假;
    }
 }
 
 /* Called from raw_read and select.cc:peek_fifo. */
-int
+整数
 fhandler_fifo::take_ownership (DWORD timeout)
 {
-  int ret = 0;
+  整数 ret = 0;
 
   owner_lock ();
-  if (get_owner () == me)
+  如果 (get_owner () == me)
     {
       owner_unlock ();
-      return 0;
+      返回 0;
     }
   set_pending_owner (me);
   /* Wake up my fifo_reader_thread. */
   owner_needed ();
-  if (get_owner ())
+  如果 (get_owner ())
     /* Wake up the owner and request an update of the shared fc_handlers. */
     SetEvent (update_needed_evt);
   owner_unlock ();
   /* The reader threads should now do the transfer. */
-  switch (WaitForSingleObject (owner_found_evt, timeout))
+  开关 (WaitForSingleObject (owner_found_evt, timeout))
     {
-    case WAIT_OBJECT_0:
+    情况 WAIT_OBJECT_0:
       owner_lock ();
-      if (get_owner () != me)
+      如果 (get_owner () != me)
 	{
 	  debug_printf ("owner_found_evt signaled, but I'm not the owner");
 	  ret = -1;
 	}
       owner_unlock ();
-      break;
-    case WAIT_TIMEOUT:
+      中断;
+    情况 WAIT_TIMEOUT:
       debug_printf ("timed out");
       ret = -1;
-      break;
-    default:
+      中断;
+    默认:
       debug_printf ("WFSO failed, %E");
       ret = -1;
-      break;
+      中断;
     }
-  return ret;
+  返回 ret;
 }
 
-void
-fhandler_fifo::release_select_sem (const char *from)
+空
+fhandler_fifo::release_select_sem (常量 字符 *from)
 {
   LONG n_release;
-  if (reader) /* Number of select() call. */
+  如果 (reader) /* Number of select() call. */
     n_release = get_obj_handle_count (select_sem)
       - get_obj_handle_count (read_ready);
-  else /* Number of select() and reader */
+  否则 /* Number of select() and reader */
     n_release = get_obj_handle_count (select_sem)
       - get_obj_handle_count (get_handle ());
   debug_printf("%s(%s) release %d", from,
 	       reader ? "reader" : "writer", n_release);
-  if (n_release)
+  如果 (n_release)
     ReleaseSemaphore (select_sem, n_release, NULL);
 }
 
 /* Read from a non-blocking pipe and wait for completion. */
-static NTSTATUS
-nt_read (HANDLE h, HANDLE evt, PIO_STATUS_BLOCK pio, void *in_ptr, size_t& len)
+静态 NTSTATUS
+NT读 (HANDLE h, HANDLE evt, PIO_STATUS_BLOCK pio, 空 *in_ptr, size_t& len)
 {
   NTSTATUS status;
 
   ResetEvent (evt);
   status = NtReadFile (h, evt, NULL, NULL, pio, in_ptr, len, NULL, NULL);
-  if (status == STATUS_PENDING)
+  如果 (status == STATUS_PENDING)
     {
       /* Very short-lived */
       status = NtWaitForSingleObject (evt, FALSE, NULL);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	status = pio->Status;
     }
-  return status;
+  返回 status;
 }
 
-void
-fhandler_fifo::raw_read (void *in_ptr, size_t& len)
+空
+fhandler_fifo::raw_read (空 *in_ptr, size_t& len)
 {
   HANDLE evt;
 
-  if (!len)
-    return;
+  如果 (!len)
+    返回;
 
-  if (!(evt = CreateEvent (NULL, false, false, NULL)))
+  如果 (!(evt = CreateEvent (NULL, 假, 假, NULL)))
     {
       __seterrno ();
       len = (size_t) -1;
-      return;
+      返回;
     }
 
-  while (1)
+  当 (1)
     {
-      int nconnected = 0;
+      整数 nconnected = 0;
 
       /* No one else can take ownership while we hold the reading_lock. */
       reading_lock ();
-      if (take_ownership (10) < 0)
-	goto maybe_retry;
+      如果 (take_ownership (10) < 0)
+	跳转 maybe_retry;
 
       fifo_client_lock ();
       /* Poll the connected clients for input.  Make three passes.
@@ -1258,168 +1258,168 @@ fhandler_fifo::raw_read (void *in_ptr, size_t& len)
 	 On the third pass, try to read from all connected clients. */
 
       /* First pass. */
-      int j;
-      for (j = 0; j < nhandlers; j++)
-	if (fc_handler[j].last_read)
-	  break;
-      if (j < nhandlers && fc_handler[j].get_state () < fc_connected)
+      整数 j;
+      循环 (j = 0; j < nhandlers; j++)
+	如果 (fc_handler[j].last_read)
+	  中断;
+      如果 (j < nhandlers && fc_handler[j].get_state () < fc_connected)
 	{
-	  fc_handler[j].last_read = false;
+	  fc_handler[j].last_read = 假;
 	  j = nhandlers;
 	}
-      if (j < nhandlers)
+      如果 (j < nhandlers)
 	{
 	  NTSTATUS status;
 	  IO_STATUS_BLOCK io;
 
-	  status = nt_read (fc_handler[j].h, evt, &io, in_ptr, len);
-	  switch (status)
+	  status = NT读 (fc_handler[j].h, evt, &io, in_ptr, len);
+	  开关 (status)
 	    {
-	    case STATUS_SUCCESS:
-	    case STATUS_BUFFER_OVERFLOW:
-	      if (io.Information > 0)
+	    情况 STATUS_SUCCESS:
+	    情况 STATUS_BUFFER_OVERFLOW:
+	      如果 (io.Information > 0)
 		{
 		  len = io.Information;
-		  goto unlock_out;
+		  跳转 unlock_out;
 		}
-	      break;
-	    case STATUS_PIPE_EMPTY:
+	      中断;
+	    情况 STATUS_PIPE_EMPTY:
 	      /* Update state in case it's fc_input_avail. */
 	      fc_handler[j].set_state (fc_connected);
-	      break;
-	    case STATUS_PIPE_BROKEN:
+	      中断;
+	    情况 STATUS_PIPE_BROKEN:
 	      fc_handler[j].set_state (fc_disconnected);
-	      break;
-	    default:
+	      中断;
+	    默认:
 	      debug_printf ("nt_read status %y", status);
 	      fc_handler[j].set_state (fc_error);
-	      break;
+	      中断;
 	    }
 	}
 
       /* Second pass. */
-      for (int i = 0; i < nhandlers; i++)
-	if (fc_handler[i].get_state () == fc_input_avail)
+      循环 (整数 i = 0; i < nhandlers; i++)
+	如果 (fc_handler[i].get_state () == fc_input_avail)
 	  {
 	    NTSTATUS status;
 	    IO_STATUS_BLOCK io;
 
-	    status = nt_read (fc_handler[i].h, evt, &io, in_ptr, len);
-	    switch (status)
+	    status = NT读 (fc_handler[i].h, evt, &io, in_ptr, len);
+	    开关 (status)
 	      {
-	      case STATUS_SUCCESS:
-	      case STATUS_BUFFER_OVERFLOW:
-		if (io.Information > 0)
+	      情况 STATUS_SUCCESS:
+	      情况 STATUS_BUFFER_OVERFLOW:
+		如果 (io.Information > 0)
 		  {
 		    len = io.Information;
-		    if (j < nhandlers)
-		      fc_handler[j].last_read = false;
-		    fc_handler[i].last_read = true;
-		    goto unlock_out;
+		    如果 (j < nhandlers)
+		      fc_handler[j].last_read = 假;
+		    fc_handler[i].last_read = 真;
+		    跳转 unlock_out;
 		  }
-		break;
-	      case STATUS_PIPE_EMPTY:
+		中断;
+	      情况 STATUS_PIPE_EMPTY:
 		/* No input available after all. */
 		fc_handler[i].set_state (fc_connected);
-		break;
-	      case STATUS_PIPE_BROKEN:
+		中断;
+	      情况 STATUS_PIPE_BROKEN:
 		fc_handler[i].set_state (fc_disconnected);
-		break;
-	      default:
+		中断;
+	      默认:
 		debug_printf ("nt_read status %y", status);
 		fc_handler[i].set_state (fc_error);
-		break;
+		中断;
 	      }
 	  }
 
       /* Third pass. */
-      for (int i = 0; i < nhandlers; i++)
-	if (fc_handler[i].get_state () >= fc_connected)
+      循环 (整数 i = 0; i < nhandlers; i++)
+	如果 (fc_handler[i].get_state () >= fc_connected)
 	  {
 	    NTSTATUS status;
 	    IO_STATUS_BLOCK io;
 
 	    nconnected++;
-	    status = nt_read (fc_handler[i].h, evt, &io, in_ptr, len);
-	    switch (status)
+	    status = NT读 (fc_handler[i].h, evt, &io, in_ptr, len);
+	    开关 (status)
 	      {
-	      case STATUS_SUCCESS:
-	      case STATUS_BUFFER_OVERFLOW:
-		if (io.Information > 0)
+	      情况 STATUS_SUCCESS:
+	      情况 STATUS_BUFFER_OVERFLOW:
+		如果 (io.Information > 0)
 		  {
 		    len = io.Information;
-		    if (j < nhandlers)
-		      fc_handler[j].last_read = false;
-		    fc_handler[i].last_read = true;
-		    goto unlock_out;
+		    如果 (j < nhandlers)
+		      fc_handler[j].last_read = 假;
+		    fc_handler[i].last_read = 真;
+		    跳转 unlock_out;
 		  }
-		break;
-	      case STATUS_PIPE_EMPTY:
-		break;
-	      case STATUS_PIPE_BROKEN:
+		中断;
+	      情况 STATUS_PIPE_EMPTY:
+		中断;
+	      情况 STATUS_PIPE_BROKEN:
 		fc_handler[i].set_state (fc_disconnected);
 		nconnected--;
-		break;
-	      default:
+		中断;
+	      默认:
 		debug_printf ("nt_read status %y", status);
 		fc_handler[i].set_state (fc_error);
 		nconnected--;
-		break;
+		中断;
 	      }
 	  }
-      if (!nconnected && hit_eof ())
+      如果 (!nconnected && hit_eof ())
 	{
 	  len = 0;
-	  goto unlock_out;
+	  跳转 unlock_out;
 	}
       fifo_client_unlock ();
 maybe_retry:
       reading_unlock ();
-      if (is_nonblocking ())
+      如果 (is_nonblocking ())
 	{
 	  set_errno (EAGAIN);
 	  len = (size_t) -1;
-	  goto out;
+	  跳转 out;
 	}
-      else
+      否则
 	{
 	  /* Allow interruption and don't hog the CPU. */
 	  DWORD waitret = cygwait (select_sem, 1, cw_cancel | cw_sig_eintr);
-	  if (waitret == WAIT_CANCELED)
+	  如果 (waitret == WAIT_CANCELED)
 	    pthread::static_cancel_self ();
-	  else if (waitret == WAIT_SIGNALED)
+	  否则 如果 (waitret == WAIT_SIGNALED)
 	    {
-	      if (_my_tls.call_signal_handler ())
-		continue;
-	      else
+	      如果 (_my_tls.call_signal_handler ())
+		继续;
+	      否则
 		{
 		  set_errno (EINTR);
 		  len = (size_t) -1;
-		  goto out;
+		  跳转 out;
 		}
 	    }
 	}
       /* We might have been closed by a signal handler or another thread. */
-      if (isclosed ())
+      如果 (isclosed ())
 	{
 	  set_errno (EBADF);
 	  len = (size_t) -1;
-	  goto out;
+	  跳转 out;
 	}
     }
 unlock_out:
   fifo_client_unlock ();
   reading_unlock ();
 out:
-  if (select_sem)
+  如果 (select_sem)
     release_select_sem ("raw_read");
   CloseHandle (evt);
 }
 
-int
-fhandler_fifo::fstat (struct stat *buf)
+整数
+fhandler_fifo::fstat (结构体 stat *buf)
 {
-  if (reader || writer || duplexer)
+  如果 (reader || writer || duplexer)
     {
       /* fhandler_fifo::open has been called, and O_PATH is not set.
 	 We don't want to call fhandler_base::fstat.  In the writer
@@ -1430,36 +1430,36 @@ fhandler_fifo::fstat (struct stat *buf)
 	 would modify the flags and status_flags. */
       fhandler_disk_file fh (pc);
       fh.get_device () = FH_FS;
-      int res = fh.fstat (buf);
+      整数 res = fh.fstat (buf);
       buf->st_dev = buf->st_rdev = dev ();
       buf->st_mode = dev ().mode ();
       buf->st_size = 0;
-      return res;
+      返回 res;
     }
-  return fhandler_base::fstat (buf);
+  返回 fhandler_base::fstat (buf);
 }
 
-int
-fhandler_fifo::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_fifo::fstatvfs (结构体 statvfs *sfs)
 {
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We already have a handle. */
     {
       HANDLE h = get_handle ();
-      if (h)
-	return fstatvfs_by_handle (h, sfs);
+      如果 (h)
+	返回 fstatvfs_by_handle (h, sfs);
     }
 
   fhandler_disk_file fh (pc);
   fh.get_device () = FH_FS;
-  return fh.fstatvfs (sfs);
+  返回 fh.fstatvfs (sfs);
 }
 
-void
+空
 fhandler_fifo::close_all_handlers ()
 {
   fifo_client_lock ();
-  for (int i = 0; i < nhandlers; i++)
+  循环 (整数 i = 0; i < nhandlers; i++)
     fc_handler[i].close ();
   nhandlers = 0;
   fifo_client_unlock ();
@@ -1474,80 +1474,80 @@ fifo_client_handler::query_and_set_state ()
   NTSTATUS status;
   fifo_client_connect_state prev_state = get_state ();
 
-  if (!h)
+  如果 (!h)
     {
       set_state (fc_unknown);
-      goto out;
+      跳转 out;
     }
 
   status = NtQueryInformationFile (h, &io, &fpli,
-				   sizeof (fpli), FilePipeLocalInformation);
-  if (!NT_SUCCESS (status))
+				   大小 (fpli), FilePipeLocalInformation);
+  如果 (!NT_SUCCESS (status))
     {
       debug_printf ("NtQueryInformationFile status %y", status);
       set_state (fc_error);
     }
-  else if (fpli.ReadDataAvailable > 0)
+  否则 如果 (fpli.ReadDataAvailable > 0)
     set_state (fc_input_avail);
-  else
-    switch (fpli.NamedPipeState)
+  否则
+    开关 (fpli.NamedPipeState)
       {
-      case FILE_PIPE_DISCONNECTED_STATE:
+      情况 FILE_PIPE_DISCONNECTED_STATE:
 	set_state (fc_disconnected);
-	break;
-      case FILE_PIPE_LISTENING_STATE:
+	中断;
+      情况 FILE_PIPE_LISTENING_STATE:
 	set_state (fc_listening);
-	break;
-      case FILE_PIPE_CONNECTED_STATE:
+	中断;
+      情况 FILE_PIPE_CONNECTED_STATE:
 	set_state (fc_connected);
-	break;
-      case FILE_PIPE_CLOSING_STATE:
+	中断;
+      情况 FILE_PIPE_CLOSING_STATE:
 	set_state (fc_closing);
-	break;
-      default:
+	中断;
+      默认:
 	set_state (fc_error);
-	break;
+	中断;
       }
 out:
-  return prev_state;
+  返回 prev_state;
 }
 
-void
+空
 fhandler_fifo::cancel_reader_thread ()
 {
-  if (cancel_evt)
+  如果 (cancel_evt)
     SetEvent (cancel_evt);
-  if (thr_sync_evt)
+  如果 (thr_sync_evt)
     WaitForSingleObject (thr_sync_evt, INFINITE);
 }
 
-int
-fhandler_fifo::close (int flag)
+整数
+fhandler_fifo::close (整数 flag)
 {
-  isclosed (true);
-  if (select_sem)
+  isclosed (真);
+  如果 (select_sem)
     {
       release_select_sem ("close");
       NtClose (select_sem);
     }
-  if (writer)
+  如果 (writer)
     {
       nwriters_lock ();
-      if (dec_nwriters () == 0)
+      如果 (dec_nwriters () == 0)
 	ResetEvent (write_ready);
       nwriters_unlock ();
     }
-  if (reader)
+  如果 (reader)
     {
       /* If we're the owner, we can't close our fc_handlers if a new
 	 owner might need to duplicate them. */
-      bool close_fc_ok = false;
+      布尔类型 close_fc_ok = 假;
 
       cancel_reader_thread ();
       nreaders_lock ();
-      if (dec_nreaders () == 0)
+      如果 (dec_nreaders () == 0)
 	{
-	  close_fc_ok = true;
+	  close_fc_ok = 真;
 	  ResetEvent (read_ready);
 	  ResetEvent (owner_needed_evt);
 	  ResetEvent (owner_found_evt);
@@ -1556,145 +1556,145 @@ fhandler_fifo::close (int flag)
 	  set_pending_owner (null_fr_id);
 	  set_shared_nhandlers (0);
 	}
-      else
+      否则
 	{
 	  owner_lock ();
-	  if (get_owner () != me)
-	    close_fc_ok = true;
-	  else
+	  如果 (get_owner () != me)
+	    close_fc_ok = 真;
+	  否则
 	    {
 	      set_owner (null_fr_id);
 	      set_prev_owner (me);
-	      if (!get_pending_owner ())
+	      如果 (!get_pending_owner ())
 		owner_needed ();
 	    }
 	  owner_unlock ();
 	}
       nreaders_unlock ();
-      while (!close_fc_ok)
+      当 (!close_fc_ok)
 	{
-	  if (WaitForSingleObject (owner_found_evt, 1) == WAIT_OBJECT_0)
-	    close_fc_ok = true;
-	  else
+	  如果 (WaitForSingleObject (owner_found_evt, 1) == WAIT_OBJECT_0)
+	    close_fc_ok = 真;
+	  否则
 	    {
 	      nreaders_lock ();
-	      if (!nreaders ())
+	      如果 (!nreaders ())
 		{
-		  close_fc_ok = true;
+		  close_fc_ok = 真;
 		  nreaders_unlock ();
 		}
-	      else
+	      否则
 		{
 		  nreaders_unlock ();
 		  owner_lock ();
-		  if (get_owner () || get_prev_owner () != me)
-		    close_fc_ok = true;
+		  如果 (get_owner () || get_prev_owner () != me)
+		    close_fc_ok = 真;
 		  owner_unlock ();
 		}
 	    }
 	}
       close_all_handlers ();
-      if (fc_handler)
+      如果 (fc_handler)
 	free (fc_handler);
-      if (owner_needed_evt)
+      如果 (owner_needed_evt)
 	NtClose (owner_needed_evt);
-      if (owner_found_evt)
+      如果 (owner_found_evt)
 	NtClose (owner_found_evt);
-      if (update_needed_evt)
+      如果 (update_needed_evt)
 	NtClose (update_needed_evt);
-      if (cancel_evt)
+      如果 (cancel_evt)
 	NtClose (cancel_evt);
-      if (thr_sync_evt)
+      如果 (thr_sync_evt)
 	NtClose (thr_sync_evt);
-      if (shared_fc_handler)
+      如果 (shared_fc_handler)
 	NtUnmapViewOfSection (NtCurrentProcess (), shared_fc_handler);
-      if (shared_fc_hdl)
+      如果 (shared_fc_hdl)
 	NtClose (shared_fc_hdl);
     }
-  if (shmem)
+  如果 (shmem)
     NtUnmapViewOfSection (NtCurrentProcess (), shmem);
-  if (shmem_handle)
+  如果 (shmem_handle)
     NtClose (shmem_handle);
-  if (read_ready)
+  如果 (read_ready)
     NtClose (read_ready);
-  if (write_ready)
+  如果 (write_ready)
     NtClose (write_ready);
-  if (writer_opening)
+  如果 (writer_opening)
     NtClose (writer_opening);
-  if (nohandle ())
-    return 0;
-  else
-    return fhandler_base::close ();
+  如果 (nohandle ())
+    返回 0;
+  否则
+    返回 fhandler_base::close ();
 }
 
 /* If we have a write handle (i.e., we're a duplexer or a writer),
    keep the nonblocking state of the windows pipe in sync with our
    nonblocking state. */
-int
-fhandler_fifo::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_fifo::fcntl (整数 cmd, intptr_t arg)
 {
-  if (cmd != F_SETFL || nohandle () || (get_flags () & O_PATH))
-    return fhandler_base::fcntl (cmd, arg);
+  如果 (cmd != F_SETFL || nohandle () || (get_flags () & O_PATH))
+    返回 fhandler_base::fcntl (cmd, arg);
 
-  const bool was_nonblocking = is_nonblocking ();
-  int res = fhandler_base::fcntl (cmd, arg);
-  const bool now_nonblocking = is_nonblocking ();
-  if (now_nonblocking != was_nonblocking)
+  常量 布尔类型 was_nonblocking = is_nonblocking ();
+  整数 res = fhandler_base::fcntl (cmd, arg);
+  常量 布尔类型 now_nonblocking = is_nonblocking ();
+  如果 (now_nonblocking != was_nonblocking)
     set_pipe_non_blocking (get_handle (), now_nonblocking);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_fifo::dup (fhandler_base *child, int flags)
+整数
+fhandler_fifo::dup (fhandler_base *child, 整数 flags)
 {
   fhandler_fifo *fhf = NULL;
 
-  if (get_flags () & O_PATH)
-    return fhandler_base::dup (child, flags);
+  如果 (get_flags () & O_PATH)
+    返回 fhandler_base::dup (child, flags);
 
-  if (fhandler_base::dup (child, flags))
-    goto err;
+  如果 (fhandler_base::dup (child, flags))
+    跳转 err;
 
   fhf = (fhandler_fifo *) child;
-  if (!DuplicateHandle (GetCurrentProcess (), read_ready,
+  如果 (!DuplicateHandle (GetCurrentProcess (), read_ready,
 			GetCurrentProcess (), &fhf->read_ready,
 			0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto err;
+      跳转 err;
     }
-  if (!DuplicateHandle (GetCurrentProcess (), write_ready,
+  如果 (!DuplicateHandle (GetCurrentProcess (), write_ready,
 			GetCurrentProcess (), &fhf->write_ready,
 			0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto err_close_read_ready;
+      跳转 err_close_read_ready;
     }
-  if (!DuplicateHandle (GetCurrentProcess (), writer_opening,
+  如果 (!DuplicateHandle (GetCurrentProcess (), writer_opening,
 			GetCurrentProcess (), &fhf->writer_opening,
 			0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto err_close_write_ready;
+      跳转 err_close_write_ready;
     }
-  if (!DuplicateHandle (GetCurrentProcess (), shmem_handle,
+  如果 (!DuplicateHandle (GetCurrentProcess (), shmem_handle,
 			GetCurrentProcess (), &fhf->shmem_handle,
 			0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto err_close_writer_opening;
+      跳转 err_close_writer_opening;
     }
-  if (fhf->reopen_shmem () < 0)
-    goto err_close_shmem_handle;
-  if (select_sem &&
+  如果 (fhf->reopen_shmem () < 0)
+    跳转 err_close_shmem_handle;
+  如果 (select_sem &&
       !DuplicateHandle (GetCurrentProcess (), select_sem,
 			GetCurrentProcess (), &fhf->select_sem,
 			0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
     {
       __seterrno ();
-      goto err_close_shmem;
+      跳转 err_close_shmem;
     }
-  if (reader)
+  如果 (reader)
     {
       /* Make sure the child starts unlocked. */
       fhf->fifo_client_unlock ();
@@ -1703,47 +1703,47 @@ fhandler_fifo::dup (fhandler_base *child, int flags)
       fhf->nhandlers = fhf->shandlers = 0;
       fhf->fc_handler = NULL;
 
-      if (!DuplicateHandle (GetCurrentProcess (), shared_fc_hdl,
+      如果 (!DuplicateHandle (GetCurrentProcess (), shared_fc_hdl,
 			    GetCurrentProcess (), &fhf->shared_fc_hdl,
 			    0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
 	{
 	  __seterrno ();
-	  goto err_close_select_sem;
+	  跳转 err_close_select_sem;
 	}
-      if (fhf->reopen_shared_fc_handler () < 0)
-	goto err_close_shared_fc_hdl;
-      if (!DuplicateHandle (GetCurrentProcess (), owner_needed_evt,
+      如果 (fhf->reopen_shared_fc_handler () < 0)
+	跳转 err_close_shared_fc_hdl;
+      如果 (!DuplicateHandle (GetCurrentProcess (), owner_needed_evt,
 			    GetCurrentProcess (), &fhf->owner_needed_evt,
 			    0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
 	{
 	  __seterrno ();
-	  goto err_close_shared_fc_handler;
+	  跳转 err_close_shared_fc_handler;
 	}
-      if (!DuplicateHandle (GetCurrentProcess (), owner_found_evt,
+      如果 (!DuplicateHandle (GetCurrentProcess (), owner_found_evt,
 			    GetCurrentProcess (), &fhf->owner_found_evt,
 			    0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
 	{
 	  __seterrno ();
-	  goto err_close_owner_needed_evt;
+	  跳转 err_close_owner_needed_evt;
 	}
-      if (!DuplicateHandle (GetCurrentProcess (), update_needed_evt,
+      如果 (!DuplicateHandle (GetCurrentProcess (), update_needed_evt,
 			    GetCurrentProcess (), &fhf->update_needed_evt,
 			    0, !(flags & O_CLOEXEC), DUPLICATE_SAME_ACCESS))
 	{
 	  __seterrno ();
-	  goto err_close_owner_found_evt;
+	  跳转 err_close_owner_found_evt;
 	}
-      if (!(fhf->cancel_evt = create_event ()))
-	goto err_close_update_needed_evt;
-      if (!(fhf->thr_sync_evt = create_event ()))
-	goto err_close_cancel_evt;
+      如果 (!(fhf->cancel_evt = 创建事件 ()))
+	跳转 err_close_update_needed_evt;
+      如果 (!(fhf->thr_sync_evt = 创建事件 ()))
+	跳转 err_close_cancel_evt;
       inc_nreaders ();
       fhf->me.fh = fhf;
-      new cygthread (fifo_reader_thread, fhf, "fifo_reader", fhf->thr_sync_evt);
+      新建 cygthread (先进先出读线程, fhf, "fifo_reader", fhf->thr_sync_evt);
     }
-  if (writer)
+  如果 (writer)
     inc_nwriters ();
-  return 0;
+  返回 0;
 err_close_cancel_evt:
   NtClose (fhf->cancel_evt);
 err_close_update_needed_evt:
@@ -1769,10 +1769,10 @@ err_close_write_ready:
 err_close_read_ready:
   NtClose (fhf->read_ready);
 err:
-  return -1;
+  返回 -1;
 }
 
-void
+空
 fhandler_fifo::fixup_after_fork (HANDLE parent)
 {
   fhandler_base::fixup_after_fork (parent);
@@ -1780,85 +1780,85 @@ fhandler_fifo::fixup_after_fork (HANDLE parent)
   fork_fixup (parent, write_ready, "write_ready");
   fork_fixup (parent, writer_opening, "writer_opening");
   fork_fixup (parent, shmem_handle, "shmem_handle");
-  if (reopen_shmem () < 0)
+  如果 (reopen_shmem () < 0)
     api_fatal ("Can't reopen shared memory during fork, %E");
-  if (select_sem)
+  如果 (select_sem)
     fork_fixup (parent, select_sem, "select_sem");
-  if (reader)
+  如果 (reader)
     {
       /* Make sure the child starts unlocked. */
       fifo_client_unlock ();
 
       fork_fixup (parent, shared_fc_hdl, "shared_fc_hdl");
-      if (reopen_shared_fc_handler () < 0)
+      如果 (reopen_shared_fc_handler () < 0)
 	api_fatal ("Can't reopen shared fc_handler memory during fork, %E");
       fork_fixup (parent, owner_needed_evt, "owner_needed_evt");
       fork_fixup (parent, owner_found_evt, "owner_found_evt");
       fork_fixup (parent, update_needed_evt, "update_needed_evt");
-      if (close_on_exec ())
+      如果 (close_on_exec ())
 	/* Prevent a later attempt to close the non-inherited
 	   pipe-instance handles copied from the parent. */
 	nhandlers = 0;
-      if (!(cancel_evt = create_event ()))
+      如果 (!(cancel_evt = 创建事件 ()))
 	api_fatal ("Can't create reader thread cancel event during fork, %E");
-      if (!(thr_sync_evt = create_event ()))
+      如果 (!(thr_sync_evt = 创建事件 ()))
 	api_fatal ("Can't create reader thread sync event during fork, %E");
       inc_nreaders ();
       me.winpid = GetCurrentProcessId ();
-      new cygthread (fifo_reader_thread, this, "fifo_reader", thr_sync_evt);
+      新建 cygthread (先进先出读线程, 这个, "fifo_reader", thr_sync_evt);
     }
-  if (writer)
+  如果 (writer)
     inc_nwriters ();
 }
 
-void
+空
 fhandler_fifo::fixup_after_exec ()
 {
   fhandler_base::fixup_after_exec ();
-  if (close_on_exec ())
-    return;
-  if (reopen_shmem () < 0)
+  如果 (close_on_exec ())
+    返回;
+  如果 (reopen_shmem () < 0)
     api_fatal ("Can't reopen shared memory during exec, %E");
-  if (reader)
+  如果 (reader)
     {
       /* Make sure the child starts unlocked. */
       fifo_client_unlock ();
 
-      if (reopen_shared_fc_handler () < 0)
+      如果 (reopen_shared_fc_handler () < 0)
 	api_fatal ("Can't reopen shared fc_handler memory during exec, %E");
       fc_handler = NULL;
       nhandlers = shandlers = 0;
-      if (!(cancel_evt = create_event ()))
+      如果 (!(cancel_evt = 创建事件 ()))
 	api_fatal ("Can't create reader thread cancel event during exec, %E");
-      if (!(thr_sync_evt = create_event ()))
+      如果 (!(thr_sync_evt = 创建事件 ()))
 	api_fatal ("Can't create reader thread sync event during exec, %E");
       /* At this moment we're a new reader.  The count will be
 	 decremented when the parent closes. */
       inc_nreaders ();
       me.winpid = GetCurrentProcessId ();
-      new cygthread (fifo_reader_thread, this, "fifo_reader", thr_sync_evt);
+      新建 cygthread (先进先出读线程, 这个, "fifo_reader", thr_sync_evt);
     }
-  if (writer)
+  如果 (writer)
     inc_nwriters ();
 }
 
-void
-fhandler_fifo::set_close_on_exec (bool val)
+空
+fhandler_fifo::set_close_on_exec (布尔类型 val)
 {
   fhandler_base::set_close_on_exec (val);
   set_no_inheritance (read_ready, val);
   set_no_inheritance (write_ready, val);
   set_no_inheritance (writer_opening, val);
-  if (reader)
+  如果 (reader)
     {
       set_no_inheritance (owner_needed_evt, val);
       set_no_inheritance (owner_found_evt, val);
       set_no_inheritance (update_needed_evt, val);
       fifo_client_lock ();
-      for (int i = 0; i < nhandlers; i++)
+      循环 (整数 i = 0; i < nhandlers; i++)
 	set_no_inheritance (fc_handler[i].h, val);
       fifo_client_unlock ();
     }
-  if (select_sem)
+  如果 (select_sem)
     set_no_inheritance (select_sem, val);
 }

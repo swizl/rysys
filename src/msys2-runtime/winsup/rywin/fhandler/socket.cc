@@ -18,8 +18,8 @@
 #include "fhandler.h"
 #include "tls_pbuf.h"
 
-extern "C" {
-  int sscanf (const char *, const char *, ...);
+外部 "C" {
+  整数 sscanf (常量 字符 *, 常量 字符 *, ...);
 } /* End of "C" section */
 
 /**********************************************************************/
@@ -39,18 +39,18 @@ fhandler_socket::~fhandler_socket ()
 {
 }
 
-char *
-fhandler_socket::get_proc_fd_name (char *buf)
+字符 *
+fhandler_socket::get_proc_fd_name (字符 *buf)
 {
   __small_sprintf (buf, "socket:[%lu]", get_plain_ino ());
-  return buf;
+  返回 buf;
 }
 
-int
+整数
 fhandler_socket::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
 {
   set_errno (EINVAL);
-  return -1;
+  返回 -1;
 }
 
 /* Definitions of old ifreq stuff used prior to Cygwin 1.7.0. */
@@ -65,247 +65,247 @@ fhandler_socket::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
 
 #define CONV_OLD_TO_NEW_SIO(old) (((old)&0xff00ffff)|(((long)sizeof(struct ifreq)&IOCPARM_MASK)<<16))
 
-struct __old_ifreq {
+结构体 __old_ifreq {
 #define __OLD_IFNAMSIZ	16
-  union {
-    char    ifrn_name[__OLD_IFNAMSIZ];   /* if name, e.g. "en0" */
+  联合体 {
+    字符    ifrn_name[__OLD_IFNAMSIZ];   /* if name, e.g. "en0" */
   } ifr_ifrn;
 
-  union {
-    struct  sockaddr ifru_addr;
-    struct  sockaddr ifru_broadaddr;
-    struct  sockaddr ifru_netmask;
-    struct  sockaddr ifru_hwaddr;
-    short   ifru_flags;
-    int     ifru_metric;
-    int     ifru_mtu;
-    int     ifru_ifindex;
+  联合体 {
+    结构体  sockaddr ifru_addr;
+    结构体  sockaddr ifru_broadaddr;
+    结构体  sockaddr ifru_netmask;
+    结构体  sockaddr ifru_hwaddr;
+    短整型   ifru_flags;
+    整数     ifru_metric;
+    整数     ifru_mtu;
+    整数     ifru_ifindex;
   } ifr_ifru;
 };
 
-int
-fhandler_socket::ioctl (unsigned int cmd, void *p)
+整数
+fhandler_socket::ioctl (无符号 整数 cmd, 空 *p)
 {
-  extern int get_ifconf (struct ifconf *ifc, unsigned int what); /* net.cc */
-  int res;
-  struct ifconf ifc, *ifcp;
-  struct ifreq *ifrp;
+  外部 整数 get_ifconf (结构体 ifconf *ifc, 无符号 整数 what); /* net.cc */
+  整数 res;
+  结构体 ifconf ifc, *ifcp;
+  结构体 ifreq *ifrp;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case SIOCGIFCONF:
-      ifcp = (struct ifconf *) p;
-      if (!ifcp)
+    情况 SIOCGIFCONF:
+      ifcp = (结构体 ifconf *) p;
+      如果 (!ifcp)
 	{
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
       ifc.ifc_len = ifcp->ifc_len;
       ifc.ifc_buf = ifcp->ifc_buf;
       res = get_ifconf (&ifc, cmd);
-      if (res)
+      如果 (res)
 	debug_printf ("error in get_ifconf");
       ifcp->ifc_len = ifc.ifc_len;
-      break;
-    case OLD_SIOCGIFFLAGS:
-    case OLD_SIOCGIFADDR:
-    case OLD_SIOCGIFBRDADDR:
-    case OLD_SIOCGIFNETMASK:
-    case OLD_SIOCGIFHWADDR:
-    case OLD_SIOCGIFMETRIC:
-    case OLD_SIOCGIFMTU:
-    case OLD_SIOCGIFINDEX:
+      中断;
+    情况 OLD_SIOCGIFFLAGS:
+    情况 OLD_SIOCGIFADDR:
+    情况 OLD_SIOCGIFBRDADDR:
+    情况 OLD_SIOCGIFNETMASK:
+    情况 OLD_SIOCGIFHWADDR:
+    情况 OLD_SIOCGIFMETRIC:
+    情况 OLD_SIOCGIFMTU:
+    情况 OLD_SIOCGIFINDEX:
       cmd = CONV_OLD_TO_NEW_SIO (cmd);
       fallthrough;
-    case SIOCGIFFLAGS:
-    case SIOCGIFBRDADDR:
-    case SIOCGIFNETMASK:
-    case SIOCGIFADDR:
-    case SIOCGIFHWADDR:
-    case SIOCGIFMETRIC:
-    case SIOCGIFMTU:
-    case SIOCGIFINDEX:
-    case SIOCGIFFRNDLYNAM:
-    case SIOCGIFDSTADDR:
+    情况 SIOCGIFFLAGS:
+    情况 SIOCGIFBRDADDR:
+    情况 SIOCGIFNETMASK:
+    情况 SIOCGIFADDR:
+    情况 SIOCGIFHWADDR:
+    情况 SIOCGIFMETRIC:
+    情况 SIOCGIFMTU:
+    情况 SIOCGIFINDEX:
+    情况 SIOCGIFFRNDLYNAM:
+    情况 SIOCGIFDSTADDR:
       {
-	if (!p)
+	如果 (!p)
 	  {
 	    debug_printf ("ifr == NULL");
 	    set_errno (EINVAL);
-	    return -1;
+	    返回 -1;
 	  }
 
-	ifc.ifc_len = 64 * sizeof (struct ifreq);
+	ifc.ifc_len = 64 * 大小 (结构体 ifreq);
 	ifc.ifc_buf = (caddr_t) alloca (ifc.ifc_len);
-	if (cmd == SIOCGIFFRNDLYNAM)
+	如果 (cmd == SIOCGIFFRNDLYNAM)
 	  {
-	    struct ifreq_frndlyname *iff = (struct ifreq_frndlyname *)
-				alloca (64 * sizeof (struct ifreq_frndlyname));
-	    for (int i = 0; i < 64; ++i)
+	    结构体 ifreq_frndlyname *iff = (结构体 ifreq_frndlyname *)
+				alloca (64 * 大小 (结构体 ifreq_frndlyname));
+	    循环 (整数 i = 0; i < 64; ++i)
 	      ifc.ifc_req[i].ifr_frndlyname = &iff[i];
 	  }
 
 	res = get_ifconf (&ifc, cmd);
-	if (res)
+	如果 (res)
 	  {
 	    debug_printf ("error in get_ifconf");
-	    break;
+	    中断;
 	  }
 
-	struct ifreq *ifr = (struct ifreq *) p;
+	结构体 ifreq *ifr = (结构体 ifreq *) p;
 	debug_printf ("    name: %s", ifr->ifr_name);
-	for (ifrp = ifc.ifc_req;
+	循环 (ifrp = ifc.ifc_req;
 	     (caddr_t) ifrp < ifc.ifc_buf + ifc.ifc_len;
 	     ++ifrp)
 	  {
 	    debug_printf ("testname: %s", ifrp->ifr_name);
-	    if (! strcmp (ifrp->ifr_name, ifr->ifr_name))
+	    如果 (! strcmp (ifrp->ifr_name, ifr->ifr_name))
 	      {
-		if (cmd == SIOCGIFFRNDLYNAM)
+		如果 (cmd == SIOCGIFFRNDLYNAM)
 		  /* The application has to care for the space. */
 		  memcpy (ifr->ifr_frndlyname, ifrp->ifr_frndlyname,
-			  sizeof (struct ifreq_frndlyname));
-		else
+			  大小 (结构体 ifreq_frndlyname));
+		否则
 		  memcpy (&ifr->ifr_ifru, &ifrp->ifr_ifru,
-			  sizeof ifr->ifr_ifru);
-		break;
+			  大小 ifr->ifr_ifru);
+		中断;
 	      }
 	  }
 
-	if ((caddr_t) ifrp >= ifc.ifc_buf + ifc.ifc_len)
+	如果 ((caddr_t) ifrp >= ifc.ifc_buf + ifc.ifc_len)
 	  {
 	    set_errno (EINVAL);
-	    return -1;
+	    返回 -1;
 	  }
-	break;
+	中断;
       }
-    default:
+    默认:
       res = fhandler_base::ioctl (cmd, p);
-      break;
+      中断;
     }
   syscall_printf ("%d = ioctl_socket(%x, %p)", res, cmd, p);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_socket::fcntl (整数 cmd, intptr_t arg)
 {
-  int res = 0;
-  int request, current;
+  整数 res = 0;
+  整数 request, current;
 
-  switch (cmd)
+  开关 (cmd)
     {
-    case F_SETFL:
+    情况 F_SETFL:
       {
-	int new_flags = arg & O_NONBLOCK;
+	整数 new_flags = arg & O_NONBLOCK;
 	current = get_flags () & O_NONBLOCK;
 	request = new_flags ? 1 : 0;
-	if (!!current != !!new_flags && (res = ioctl (FIONBIO, &request)))
-	  break;
+	如果 (!!current != !!new_flags && (res = ioctl (FIONBIO, &request)))
+	  中断;
 	set_flags ((get_flags () & ~O_NONBLOCK) | new_flags);
-	break;
+	中断;
       }
-    default:
+    默认:
       res = fhandler_base::fcntl (cmd, arg);
-      break;
+      中断;
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket::open (int flags, mode_t mode)
+整数
+fhandler_socket::open (整数 flags, mode_t mode)
 {
   set_errno (ENXIO);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket::fstat (struct stat *buf)
+整数
+fhandler_socket::fstat (结构体 stat *buf)
 {
-  int res;
+  整数 res;
 
   res = fhandler_base::fstat (buf);
-  if (!res)
+  如果 (!res)
     {
       buf->st_dev = FHDEV (DEV_SOCK_MAJOR, 0);
-      if (!(buf->st_ino = get_plain_ino ()))
+      如果 (!(buf->st_ino = get_plain_ino ()))
 	sscanf (get_name (), "/proc/%*d/fd/socket:[%lld]",
-			     (long long *) &buf->st_ino);
+			     (长整型 长整型 *) &buf->st_ino);
       buf->st_uid = uid;
       buf->st_gid = gid;
       buf->st_mode = mode;
       buf->st_size = 0;
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_socket::fstatvfs (结构体 statvfs *sfs)
 {
-  memset (sfs, 0, sizeof (*sfs));
+  memset (sfs, 0, 大小 (*sfs));
   sfs->f_bsize = sfs->f_frsize = 4096;
   sfs->f_namemax = NAME_MAX;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket::fchmod (mode_t newmode)
 {
   mode = (newmode & ~S_IFMT) | S_IFSOCK;
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket::fchown (uid_t newuid, gid_t newgid)
 {
-  bool perms = check_token_membership (well_known_admins_sid);
+  布尔类型 perms = check_token_membership (well_known_admins_sid);
 
   /* Admin rulez */
-  if (!perms)
+  如果 (!perms)
     {
       /* Otherwise, new uid == old uid or current uid is fine */
-      if (newuid == ILLEGAL_UID || newuid == uid || newuid == myself->uid)
-	perms = true;
+      如果 (newuid == ILLEGAL_UID || newuid == uid || newuid == myself->uid)
+	perms = 真;
       /* Otherwise, new gid == old gid or current gid is fine */
-      else if (newgid == ILLEGAL_GID || newgid == gid || newgid == myself->gid)
-	perms = true;
-      else
+      否则 如果 (newgid == ILLEGAL_GID || newgid == gid || newgid == myself->gid)
+	perms = 真;
+      否则
 	{
 	  /* Last but not least, newgid in supplementary group list is fine */
 	  tmp_pathbuf tp;
 	  gid_t *gids = (gid_t *) tp.w_get ();
-	  int num = getgroups (65536 / sizeof (*gids), gids);
+	  整数 num = getgroups (65536 / 大小 (*gids), gids);
 
-	  for (int idx = 0; idx < num; ++idx)
-	    if (newgid == gids[idx])
+	  循环 (整数 idx = 0; idx < num; ++idx)
+	    如果 (newgid == gids[idx])
 	      {
-		perms = true;
-		break;
+		perms = 真;
+		中断;
 	      }
 	}
    }
 
-  if (perms)
+  如果 (perms)
     {
-      if (newuid != ILLEGAL_UID)
+      如果 (newuid != ILLEGAL_UID)
 	uid = newuid;
-      if (newgid != ILLEGAL_GID)
+      如果 (newgid != ILLEGAL_GID)
 	gid = newgid;
-      return 0;
+      返回 0;
     }
   set_errno (EPERM);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_socket::facl (int cmd, int nentries, aclent_t *aclbufp)
+整数
+fhandler_socket::facl (整数 cmd, 整数 nentries, aclent_t *aclbufp)
 {
   set_errno (EOPNOTSUPP);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_socket::link (const char *newpath)
+整数
+fhandler_socket::link (常量 字符 *newpath)
 {
-  return fhandler_base::link (newpath);
+  返回 fhandler_base::link (newpath);
 }

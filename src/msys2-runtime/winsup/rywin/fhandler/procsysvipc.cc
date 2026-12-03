@@ -35,54 +35,54 @@ details. */
 #include <sys/sem.h>
 #include <sys/shm.h>
 
-static off_t format_procsysvipc_msg (void *, char *&);
-static off_t format_procsysvipc_sem (void *, char *&);
-static off_t format_procsysvipc_shm (void *, char *&);
+静态 off_t 格式化procsysvipc消息 (空 *, 字符 *&);
+静态 off_t 格式化procsysvipc信号量 (空 *, 字符 *&);
+静态 off_t 格式化procsysvipc共享内存 (空 *, 字符 *&);
 
-static const virt_tab_t procsysvipc_tab[] =
+静态 常量 virt_tab_t procsysvipc_tab[] =
 {
   { _VN ("."),		FH_PROCSYSVIPC,   virt_directory, NULL },
   { _VN (".."),		FH_PROCSYSVIPC,   virt_directory, NULL },
-  { _VN ("msg"),	FH_PROCSYSVIPC,   virt_file,   format_procsysvipc_msg },
-  { _VN ("sem"),	FH_PROCSYSVIPC,   virt_file,   format_procsysvipc_sem },
-  { _VN ("shm"),	FH_PROCSYSVIPC,   virt_file,   format_procsysvipc_shm },
+  { _VN ("msg"),	FH_PROCSYSVIPC,   virt_file,   格式化procsysvipc消息 },
+  { _VN ("sem"),	FH_PROCSYSVIPC,   virt_file,   格式化procsysvipc信号量 },
+  { _VN ("shm"),	FH_PROCSYSVIPC,   virt_file,   格式化procsysvipc共享内存 },
   { NULL, 0,		FH_NADA,		  virt_none,   NULL }
 };
 
-static const int PROCSYSVIPC_LINK_COUNT =
-  (sizeof (procsysvipc_tab) / sizeof (virt_tab_t)) - 1;
+静态 常量 整数 PROCSYSVIPC_LINK_COUNT =
+  (大小 (procsysvipc_tab) / 大小 (virt_tab_t)) - 1;
 
 virtual_ftype_t
 fhandler_procsysvipc::exists ()
 {
-  const char *path = get_name ();
+  常量 字符 *path = get_name ();
   debug_printf ("exists (%s)", path);
   path += proc_len + 1;
-  while (*path != 0 && !isdirsep (*path))
+  当 (*path != 0 && !isdirsep (*path))
     path++;
-  if (*path == 0)
+  如果 (*path == 0)
     {
       fileid () = 0;
-      return virt_rootdir;
+      返回 virt_rootdir;
     }
 
-  virt_tab_t *entry = virt_tab_search (path + 1, true, procsysvipc_tab,
+  virt_tab_t *entry = virt_tab_search (path + 1, 真, procsysvipc_tab,
 				       PROCSYSVIPC_LINK_COUNT);
 
   cygserver_init ();
 
-  if (entry)
+  如果 (entry)
     {
-      if (entry->type == virt_file)
+      如果 (entry->type == virt_file)
 	{
-	  if (cygserver_running != CYGSERVER_OK)
-	    return virt_none;
+	  如果 (cygserver_running != CYGSERVER_OK)
+	    返回 virt_none;
 	}
 	  fileid () = entry - procsysvipc_tab;
-	  return entry->type;
+	  返回 entry->type;
 	}
   fileid () = -1;
-  return virt_none;
+  返回 virt_none;
 }
 
 fhandler_procsysvipc::fhandler_procsysvipc ():
@@ -90,39 +90,39 @@ fhandler_procsysvipc::fhandler_procsysvipc ():
 {
 }
 
-int
-fhandler_procsysvipc::fstat (struct stat *buf)
+整数
+fhandler_procsysvipc::fstat (结构体 stat *buf)
 {
   fhandler_base::fstat (buf);
   buf->st_mode &= ~_IFMT & NO_W;
-  int file_type = exists ();
-  switch (file_type)
+  整数 file_type = exists ();
+  开关 (file_type)
     {
-    case virt_none:
+    情况 virt_none:
       set_errno (ENOENT);
-      return -1;
-    case virt_directory:
-    case virt_rootdir:
+      返回 -1;
+    情况 virt_directory:
+    情况 virt_rootdir:
       buf->st_mode |= S_IFDIR | S_IXUSR | S_IXGRP | S_IXOTH;
       buf->st_nlink = 2;
-      return 0;
-    case virt_file:
-    default:
+      返回 0;
+    情况 virt_file:
+    默认:
       buf->st_mode |= S_IFREG | S_IRUSR | S_IRGRP | S_IROTH;
-      return 0;
+      返回 0;
     }
 }
 
-int
+整数
 fhandler_procsysvipc::readdir (DIR *dir, dirent *de)
 {
-  int res = ENMFILE;
-  if (dir->__d_position >= PROCSYSVIPC_LINK_COUNT)
-    goto out;
+  整数 res = ENMFILE;
+  如果 (dir->__d_position >= PROCSYSVIPC_LINK_COUNT)
+    跳转 out;
   {
     cygserver_init ();
-    if (cygserver_running != CYGSERVER_OK)
-      goto out;
+    如果 (cygserver_running != CYGSERVER_OK)
+      跳转 out;
   }
   strcpy (de->d_name, procsysvipc_tab[dir->__d_position].name);
   de->d_type = virt_ftype_to_dtype (procsysvipc_tab[dir->__d_position].type);
@@ -131,70 +131,70 @@ fhandler_procsysvipc::readdir (DIR *dir, dirent *de)
   res = 0;
 out:
   syscall_printf ("%d = readdir(%p, %p) (%s)", res, dir, de, de->d_name);
-  return res;
+  返回 res;
 }
 
-int
-fhandler_procsysvipc::open (int flags, mode_t mode)
+整数
+fhandler_procsysvipc::open (整数 flags, mode_t mode)
 {
-  int res = fhandler_virtual::open (flags, mode);
-  if (!res)
-    goto out;
+  整数 res = fhandler_virtual::open (flags, mode);
+  如果 (!res)
+    跳转 out;
 
-  nohandle (true);
+  nohandle (真);
 
-  const char *path;
+  常量 字符 *path;
   path = get_name () + proc_len + 1;
   pid = atoi (path);
-  while (*path != 0 && !isdirsep (*path))
+  当 (*path != 0 && !isdirsep (*path))
     path++;
 
-  if (*path == 0)
+  如果 (*path == 0)
     {
-      if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
+      如果 ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
 	{
 	  set_errno (EEXIST);
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
-      else if (flags & O_WRONLY)
+      否则 如果 (flags & O_WRONLY)
 	{
 	  set_errno (EISDIR);
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
-      else
+      否则
 	{
-	  diropen = true;
-	  goto success;
+	  diropen = 真;
+	  跳转 success;
 	}
     }
 
   virt_tab_t *entry;
-  entry = virt_tab_search (path + 1, true, procsysvipc_tab, PROCSYSVIPC_LINK_COUNT);
-  if (!entry)
+  entry = virt_tab_search (path + 1, 真, procsysvipc_tab, PROCSYSVIPC_LINK_COUNT);
+  如果 (!entry)
     {
       set_errno ((flags & O_CREAT) ? EROFS : ENOENT);
       res = 0;
-      goto out;
+      跳转 out;
     }
-  if (flags & O_WRONLY)
+  如果 (flags & O_WRONLY)
     {
       set_errno (EROFS);
       res = 0;
-      goto out;
+      跳转 out;
     }
 
   fileid () = entry - procsysvipc_tab;
-  if (!fill_filebuf ())
+  如果 (!fill_filebuf ())
 	{
 	  res = 0;
-	  goto out;
+	  跳转 out;
 	}
 
-  if (flags & O_APPEND)
+  如果 (flags & O_APPEND)
     position = filesize;
-  else
+  否则
     position = 0;
 
 success:
@@ -203,48 +203,48 @@ success:
   set_open_status ();
 out:
   syscall_printf ("%d = fhandler_proc::open(%p, 0%o)", res, flags, mode);
-  return res;
+  返回 res;
 }
 
-bool
+布尔类型
 fhandler_procsysvipc::fill_filebuf ()
 {
-  if (procsysvipc_tab[fileid ()].format_func)
+  如果 (procsysvipc_tab[fileid ()].format_func)
     {
       filesize = procsysvipc_tab[fileid ()].format_func (NULL, filebuf);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
 #define MSG_HEADLINE "       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime\n"
 
-static off_t
-format_procsysvipc_msg (void *, char *&destbuf)
+静态 off_t
+格式化procsysvipc消息 (空 *, 字符 *&destbuf)
 {
-  char *buf;
-  struct msginfo msginfo;
-  struct msqid_ds *xmsqids;
+  字符 *buf;
+  结构体 msginfo msginfo;
+  结构体 msqid_ds *xmsqids;
 
-  msgctl (0, IPC_INFO, (struct msqid_ds *) &msginfo);
+  msgctl (0, IPC_INFO, (结构体 msqid_ds *) &msginfo);
   /* Don't use tmp_pathbuf.  The required buffer sizes can be up to 128K! */
-  xmsqids = (struct msqid_ds *) malloc (sizeof (struct msqid_ds)
+  xmsqids = (结构体 msqid_ds *) malloc (大小 (结构体 msqid_ds)
 					* msginfo.msgmni);
-  if (!xmsqids)
-    return 0;
+  如果 (!xmsqids)
+    返回 0;
   /* buf size = sizeof headline + 128 bytes per msg queue entry. */
-  buf = (char *) malloc (sizeof (MSG_HEADLINE) + msginfo.msgmni * 128);
-  if (!buf)
+  buf = (字符 *) malloc (大小 (MSG_HEADLINE) + msginfo.msgmni * 128);
+  如果 (!buf)
     {
       free (xmsqids);
-      return 0;
+      返回 0;
     }
 
-  char *bufptr = stpcpy (buf, MSG_HEADLINE);
-  msgctl (msginfo.msgmni, IPC_INFO, (struct msqid_ds *) xmsqids);
-  for (int i = 0; i < msginfo.msgmni; i++)
+  字符 *bufptr = stpcpy (buf, MSG_HEADLINE);
+  msgctl (msginfo.msgmni, IPC_INFO, (结构体 msqid_ds *) xmsqids);
+  循环 (整数 i = 0; i < msginfo.msgmni; i++)
     {
-      if (xmsqids[i].msg_qbytes != 0)
+      如果 (xmsqids[i].msg_qbytes != 0)
 	{
 	   bufptr += sprintf (bufptr,
 		     "%10llu %10u %5o %11u %10u %5d %5d %5u %5u %5u %5u "
@@ -256,10 +256,10 @@ format_procsysvipc_msg (void *, char *&destbuf)
 		     xmsqids[i].msg_qnum,
 		     xmsqids[i].msg_lspid,
 		     xmsqids[i].msg_lrpid,
-		     (unsigned) xmsqids[i].msg_perm.uid,
-		     (unsigned) xmsqids[i].msg_perm.gid,
-		     (unsigned) xmsqids[i].msg_perm.cuid,
-		     (unsigned) xmsqids[i].msg_perm.cgid,
+		     (无符号) xmsqids[i].msg_perm.uid,
+		     (无符号) xmsqids[i].msg_perm.gid,
+		     (无符号) xmsqids[i].msg_perm.cuid,
+		     (无符号) xmsqids[i].msg_perm.cgid,
 		     xmsqids[i].msg_stime,
 		     xmsqids[i].msg_rtime,
 		     xmsqids[i].msg_ctime);
@@ -267,46 +267,46 @@ format_procsysvipc_msg (void *, char *&destbuf)
       }
 
   off_t size = bufptr - buf;
-  destbuf = (char *) crealloc_abort (destbuf, size);
+  destbuf = (字符 *) crealloc_abort (destbuf, size);
   memcpy (destbuf, buf, size);
   free (buf);
   free (xmsqids);
-  return size;
+  返回 size;
 }
 
 #undef MSG_HEADLINE
 
 #define SEM_HEADLINE "       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime\n"
 
-static off_t
-format_procsysvipc_sem (void *, char *&destbuf)
+静态 off_t
+格式化procsysvipc信号量 (空 *, 字符 *&destbuf)
 {
-  char *buf;
-  union semun semun;
-  struct seminfo seminfo;
-  struct semid_ds *xsemids;
+  字符 *buf;
+  联合体 semun semun;
+  结构体 seminfo seminfo;
+  结构体 semid_ds *xsemids;
 
-  semun.buf = (struct semid_ds *) &seminfo;
+  semun.buf = (结构体 semid_ds *) &seminfo;
   semctl (0, 0, IPC_INFO, semun);
   /* Don't use tmp_pathbuf.  The required buffer sizes can be up to 96K! */
-  xsemids = (struct semid_ds *) malloc (sizeof (struct semid_ds)
+  xsemids = (结构体 semid_ds *) malloc (大小 (结构体 semid_ds)
 					* seminfo.semmni);
-  if (!xsemids)
-    return 0;
+  如果 (!xsemids)
+    返回 0;
   /* buf size = sizeof headline + 96 bytes per semaphore entry. */
-  buf = (char *) malloc (sizeof (SEM_HEADLINE) + seminfo.semmni * 96);
-  if (!buf)
+  buf = (字符 *) malloc (大小 (SEM_HEADLINE) + seminfo.semmni * 96);
+  如果 (!buf)
     {
       free (xsemids);
-      return 0;
+      返回 0;
     }
 
-  char *bufptr = stpcpy (buf, SEM_HEADLINE);
+  字符 *bufptr = stpcpy (buf, SEM_HEADLINE);
   semun.buf = xsemids;
   semctl (seminfo.semmni, 0, IPC_INFO, semun);
-  for (int i = 0; i < seminfo.semmni; i++)
+  循环 (整数 i = 0; i < seminfo.semmni; i++)
     {
-      if ((xsemids[i].sem_perm.mode & SEM_ALLOC) != 0)
+      如果 ((xsemids[i].sem_perm.mode & SEM_ALLOC) != 0)
 	{
 	  bufptr += sprintf (bufptr,
 		    "%10llu %10u %5o %10d %5u %5u %5u %5u %10ld %10ld\n",
@@ -314,53 +314,53 @@ format_procsysvipc_sem (void *, char *&destbuf)
 		    IXSEQ_TO_IPCID(i, xsemids[i].sem_perm),
 		    xsemids[i].sem_perm.mode,
 		    xsemids[i].sem_nsems,
-		    (unsigned) xsemids[i].sem_perm.uid,
-		    (unsigned) xsemids[i].sem_perm.gid,
-		    (unsigned) xsemids[i].sem_perm.cuid,
-		    (unsigned) xsemids[i].sem_perm.cgid,
+		    (无符号) xsemids[i].sem_perm.uid,
+		    (无符号) xsemids[i].sem_perm.gid,
+		    (无符号) xsemids[i].sem_perm.cuid,
+		    (无符号) xsemids[i].sem_perm.cgid,
 		    xsemids[i].sem_otime,
 		    xsemids[i].sem_ctime);
 	}
     }
 
   off_t size = bufptr - buf;
-  destbuf = (char *) crealloc_abort (destbuf, size);
+  destbuf = (字符 *) crealloc_abort (destbuf, size);
   memcpy (destbuf, buf, size);
   free (buf);
   free (xsemids);
-  return size;
+  返回 size;
 }
 
 #undef SEM_HEADLINE
 
 #define SHM_HEADLINE "       key      shmid perms       size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime\n"
 
-static off_t
-format_procsysvipc_shm (void *, char *&destbuf)
+静态 off_t
+格式化procsysvipc共享内存 (空 *, 字符 *&destbuf)
 {
-  char *buf;
-  struct shminfo shminfo;
-  struct shmid_ds *xshmids;
+  字符 *buf;
+  结构体 shminfo shminfo;
+  结构体 shmid_ds *xshmids;
 
-  shmctl (0, IPC_INFO, (struct shmid_ds *) &shminfo);
+  shmctl (0, IPC_INFO, (结构体 shmid_ds *) &shminfo);
   /* Don't use tmp_pathbuf.  The required buffer sizes can be up to 120K! */
-  xshmids = (struct shmid_ds *) malloc (sizeof (struct shmid_ds)
+  xshmids = (结构体 shmid_ds *) malloc (大小 (结构体 shmid_ds)
 					* shminfo.shmmni);
-  if (!xshmids)
-    return 0;
+  如果 (!xshmids)
+    返回 0;
   /* buf size = sizeof headline + 120 bytes per shmem entry. */
-  buf = (char *) malloc (sizeof (SHM_HEADLINE) + shminfo.shmmni * 120);
-  if (!buf)
+  buf = (字符 *) malloc (大小 (SHM_HEADLINE) + shminfo.shmmni * 120);
+  如果 (!buf)
     {
       free (xshmids);
-      return 0;
+      返回 0;
     }
 
-  char *bufptr = stpcpy (buf, SHM_HEADLINE);
-  shmctl (shminfo.shmmni, IPC_INFO, (struct shmid_ds *) xshmids);
-  for (int i = 0; i < shminfo.shmmni; i++)
+  字符 *bufptr = stpcpy (buf, SHM_HEADLINE);
+  shmctl (shminfo.shmmni, IPC_INFO, (结构体 shmid_ds *) xshmids);
+  循环 (整数 i = 0; i < shminfo.shmmni; i++)
     {
-      if (xshmids[i].shm_perm.mode & 0x0800)
+      如果 (xshmids[i].shm_perm.mode & 0x0800)
 	{
 	  bufptr += sprintf (bufptr,
 		    "%10llu %10u %5o %10u %5d %5d %6u %5u %5u %5u %5u "
@@ -372,10 +372,10 @@ format_procsysvipc_shm (void *, char *&destbuf)
 		    xshmids[i].shm_cpid,
 		    xshmids[i].shm_lpid,
 		    xshmids[i].shm_nattch,
-		    (unsigned) xshmids[i].shm_perm.uid,
-		    (unsigned) xshmids[i].shm_perm.gid,
-		    (unsigned) xshmids[i].shm_perm.cuid,
-		    (unsigned) xshmids[i].shm_perm.cgid,
+		    (无符号) xshmids[i].shm_perm.uid,
+		    (无符号) xshmids[i].shm_perm.gid,
+		    (无符号) xshmids[i].shm_perm.cuid,
+		    (无符号) xshmids[i].shm_perm.cgid,
 		    xshmids[i].shm_atime,
 		    xshmids[i].shm_dtime,
 		    xshmids[i].shm_ctime);
@@ -383,11 +383,11 @@ format_procsysvipc_shm (void *, char *&destbuf)
 	  }
 
   off_t size = bufptr - buf;
-  destbuf = (char *) crealloc_abort (destbuf, size);
+  destbuf = (字符 *) crealloc_abort (destbuf, size);
   memcpy (destbuf, buf, size);
   free (buf);
   free (xshmids);
-  return size;
+  返回 size;
 }
 
 #undef SHM_HEADLINE

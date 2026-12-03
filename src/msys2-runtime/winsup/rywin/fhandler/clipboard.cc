@@ -22,43 +22,43 @@ details. */
 
 /* Opening clipboard immediately after CloseClipboard()
    sometimes fails. Therefore use retry-loop. */
-static inline bool
-open_clipboard ()
+静态 内联 布尔类型
+打开剪贴板 ()
 {
-  const int max_retry = 20;
-  for (int i = 0; i < max_retry; i++)
+  常量 整数 max_retry = 20;
+  循环 (整数 i = 0; i < max_retry; i++)
     {
       /* No appropriate HWND exists here. */
-      if (OpenClipboard (NULL))
+      如果 (OpenClipboard (NULL))
 	{
 	  /* SetClipboardData() and GetClipboardData() occasionally
 	     fail with ERROR_CLIPBOARD_NOT_OPEN, even though
 	     OpenClipboard() succeeded if NULL HWND is used.
 	     Retry until GetClipboardData() does not return
 	     ERROR_CLIPBOARD_NOT_OPEN. */
-	  if (GetClipboardData (CF_UNICODETEXT))
-	    return true;
+	  如果 (GetClipboardData (CF_UNICODETEXT))
+	    返回 真;
 	  DWORD err = GetLastError ();
 	  /* Here, ERROR_NOT_FOUND means the clipboard does not contains
 	     valid CF_UNICODETEXT. OpenClipboard() must have succeeded. */
 	  /* In Windows 10, ERROR_SXS_KEY_NOT_FOUND or NO_ERROR seem
 	     to be returned instead of ERROR_NOT_FOUND. */
-	  if (err == ERROR_NOT_FOUND || err == ERROR_SXS_KEY_NOT_FOUND
+	  如果 (err == ERROR_NOT_FOUND || err == ERROR_SXS_KEY_NOT_FOUND
 	      || err == NO_ERROR)
-	    return true;
+	    返回 真;
 	  CloseClipboard ();
-	  if (err != ERROR_CLIPBOARD_NOT_OPEN)
-	    return false;
+	  如果 (err != ERROR_CLIPBOARD_NOT_OPEN)
+	    返回 假;
 	}
       Sleep (1);
     }
-  return false;
+  返回 假;
 }
 
-static inline bool
-close_clipboard ()
+静态 内联 布尔类型
+关闭剪贴板 ()
 {
-  return CloseClipboard ();
+  返回 CloseClipboard ();
 }
 
 /*
@@ -71,9 +71,9 @@ fhandler_dev_clipboard::fhandler_dev_clipboard ()
   : fhandler_base (), pos (0), membuffer (NULL), msize (0)
 {
   /* FIXME: check for errors and loop until we can open the clipboard */
-  open_clipboard ();
+  打开剪贴板 ();
   cygnativeformat = RegisterClipboardFormatW (CYGWIN_NATIVE);
-  close_clipboard ();
+  关闭剪贴板 ();
 }
 
 /*
@@ -81,30 +81,30 @@ fhandler_dev_clipboard::fhandler_dev_clipboard ()
  * handles.
  */
 
-int
-fhandler_dev_clipboard::dup (fhandler_base * child, int flags)
+整数
+fhandler_dev_clipboard::dup (fhandler_base * child, 整数 flags)
 {
   fhandler_dev_clipboard *fhc = (fhandler_dev_clipboard *) child;
   fhc->pos = fhc->msize = 0;
   fhc->membuffer = NULL;
-  return fhandler_base::dup (child, flags);
+  返回 fhandler_base::dup (child, flags);
 }
 
-int
-fhandler_dev_clipboard::set_clipboard (const void *buf, size_t len)
+整数
+fhandler_dev_clipboard::set_clipboard (常量 空 *buf, size_t len)
 {
   HGLOBAL hmem;
   /* Native CYGWIN format */
-  if (open_clipboard ())
+  如果 (打开剪贴板 ())
     {
       cygcb_t *clipbuf;
 
-      hmem = GlobalAlloc (GMEM_MOVEABLE, sizeof (cygcb_t) + len);
-      if (!hmem)
+      hmem = GlobalAlloc (GMEM_MOVEABLE, 大小 (cygcb_t) + len);
+      如果 (!hmem)
 	{
 	  __seterrno ();
-	  close_clipboard ();
-	  return -1;
+	  关闭剪贴板 ();
+	  返回 -1;
 	}
       clipbuf = (cygcb_t *) GlobalLock (hmem);
 
@@ -115,82 +115,82 @@ fhandler_dev_clipboard::set_clipboard (const void *buf, size_t len)
       GlobalUnlock (hmem);
       EmptyClipboard ();
       HANDLE ret = SetClipboardData (cygnativeformat, hmem);
-      close_clipboard ();
+      关闭剪贴板 ();
       /* According to MSDN, hmem must not be free'd after transferring the
 	 data to the clipboard via SetClipboardData. */
       /* GlobalFree (hmem); */
-      if (!ret)
+      如果 (!ret)
 	{
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
 
   /* CF_TEXT/CF_OEMTEXT for copying to wordpad and the like */
-  len = sys_mbstowcs (NULL, 0, (const char *) buf, len);
-  if (!len)
+  len = sys_mbstowcs (NULL, 0, (常量 字符 *) buf, len);
+  如果 (!len)
     {
       set_errno (EILSEQ);
-      return -1;
+      返回 -1;
     }
-  if (open_clipboard ())
+  如果 (打开剪贴板 ())
     {
       PWCHAR clipbuf;
 
-      hmem = GlobalAlloc (GMEM_MOVEABLE, (len + 1) * sizeof (WCHAR));
-      if (!hmem)
+      hmem = GlobalAlloc (GMEM_MOVEABLE, (len + 1) * 大小 (WCHAR));
+      如果 (!hmem)
 	{
 	  __seterrno ();
-	  close_clipboard ();
-	  return -1;
+	  关闭剪贴板 ();
+	  返回 -1;
 	}
       clipbuf = (PWCHAR) GlobalLock (hmem);
-      sys_mbstowcs (clipbuf, len + 1, (const char *) buf);
+      sys_mbstowcs (clipbuf, len + 1, (常量 字符 *) buf);
       GlobalUnlock (hmem);
       HANDLE ret = SetClipboardData (CF_UNICODETEXT, hmem);
-      close_clipboard ();
+      关闭剪贴板 ();
       /* According to MSDN, hmem must not be free'd after transferring the
 	 data to the clipboard via SetClipboardData. */
       /* GlobalFree (hmem); */
-      if (!ret)
+      如果 (!ret)
 	{
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
-  return 0;
+  返回 0;
 }
 
 /* FIXME: arbitrary seeking is not handled */
 ssize_t
-fhandler_dev_clipboard::write (const void *buf, size_t len)
+fhandler_dev_clipboard::write (常量 空 *buf, size_t len)
 {
   /* write to our membuffer */
   size_t cursize = msize;
-  void *tempbuffer = realloc (membuffer, cursize + len);
-  if (!tempbuffer)
+  空 *tempbuffer = realloc (membuffer, cursize + len);
+  如果 (!tempbuffer)
     {
       debug_printf ("Couldn't realloc() clipboard buffer for write");
-      return -1;
+      返回 -1;
     }
   membuffer = tempbuffer;
   msize = cursize + len;
-  memcpy ((unsigned char *) membuffer + cursize, buf, len);
+  memcpy ((无符号 字符 *) membuffer + cursize, buf, len);
 
   /* now pass to windows */
-  if (set_clipboard (membuffer, msize))
+  如果 (set_clipboard (membuffer, msize))
     {
       /* FIXME: membuffer is now out of sync with pos, but msize
 		is used above */
-      return -1;
+      返回 -1;
     }
 
   pos = msize;
-  return len;
+  返回 len;
 }
 
-int
-fhandler_dev_clipboard::fstat (struct stat *buf)
+整数
+fhandler_dev_clipboard::fstat (结构体 stat *buf)
 {
   buf->st_mode = S_IFCHR | STD_RBITS | STD_WBITS | S_IWGRP | S_IWOTH;
   buf->st_uid = geteuid ();
@@ -202,14 +202,14 @@ fhandler_dev_clipboard::fstat (struct stat *buf)
   buf->st_ctim.tv_nsec = 0L;
   buf->st_birthtim = buf->st_atim = buf->st_mtim = buf->st_ctim;
 
-  if (open_clipboard ())
+  如果 (打开剪贴板 ())
     {
       UINT formatlist[1] = { cygnativeformat };
-      int format;
+      整数 format;
       HGLOBAL hglb;
       cygcb_t *clipbuf;
 
-      if ((format = GetPriorityClipboardFormat (formatlist, 1)) > 0
+      如果 ((format = GetPriorityClipboardFormat (formatlist, 1)) > 0
 	  && (hglb = GetClipboardData (format))
 	  && (clipbuf = (cygcb_t *) GlobalLock (hglb)))
 	{
@@ -217,76 +217,76 @@ fhandler_dev_clipboard::fstat (struct stat *buf)
 	  buf->st_size = clipbuf->cb_size;
 	  GlobalUnlock (hglb);
 	}
-      close_clipboard ();
+      关闭剪贴板 ();
     }
 
-  return 0;
+  返回 0;
 }
 
-void
-fhandler_dev_clipboard::read (void *ptr, size_t& len)
+空
+fhandler_dev_clipboard::read (空 *ptr, size_t& len)
 {
   HGLOBAL hglb;
   size_t ret = 0;
   UINT formatlist[2];
   UINT format;
   LPVOID cb_data;
-  int rach;
+  整数 rach;
 
-  if (!open_clipboard ())
+  如果 (!打开剪贴板 ())
     {
       len = 0;
-      return;
+      返回;
     }
   formatlist[0] = cygnativeformat;
   formatlist[1] = CF_UNICODETEXT;
-  if ((format = GetPriorityClipboardFormat (formatlist, 2)) <= 0
+  如果 ((format = GetPriorityClipboardFormat (formatlist, 2)) <= 0
       || !(hglb = GetClipboardData (format))
       || !(cb_data = GlobalLock (hglb)))
     {
-      close_clipboard ();
+      关闭剪贴板 ();
       len = 0;
-      return;
+      返回;
     }
-  if (format == cygnativeformat)
+  如果 (format == cygnativeformat)
     {
       cygcb_t *clipbuf = (cygcb_t *) cb_data;
 
-      if (pos < (off_t) clipbuf->cb_size)
+      如果 (pos < (off_t) clipbuf->cb_size)
 	{
 	  ret = (len > (clipbuf->cb_size - pos)) ? clipbuf->cb_size - pos : len;
 	  memcpy (ptr, clipbuf->cb_data + pos, ret);
 	  pos += ret;
 	}
     }
-  else if ((rach = get_readahead ()) >= 0)
+  否则 如果 ((rach = get_readahead ()) >= 0)
     {
       /* Deliver from read-ahead buffer. */
-      char * out_ptr = (char *) ptr;
+      字符 * out_ptr = (字符 *) ptr;
       * out_ptr++ = rach;
       ret = 1;
-      while (ret < len && (rach = get_readahead ()) >= 0)
+      当 (ret < len && (rach = get_readahead ()) >= 0)
 	{
 	  * out_ptr++ = rach;
 	  ret++;
 	}
     }
-  else
+  否则
     {
-      wchar_t *buf = (wchar_t *) cb_data;
+      宽字符 *buf = (宽字符 *) cb_data;
 
-      size_t glen = GlobalSize (hglb) / sizeof (WCHAR) - 1;
-      if (pos < (off_t) glen)
+      size_t glen = GlobalSize (hglb) / 大小 (WCHAR) - 1;
+      如果 (pos < (off_t) glen)
 	{
 	  /* If caller's buffer is too small to hold at least one
 	     max-size character, redirect algorithm to local
 	     read-ahead buffer, finally fill class read-ahead buffer
 	     with result and feed caller from there. */
-	  char *conv_ptr = (char *) ptr;
+	  字符 *conv_ptr = (字符 *) ptr;
 	  size_t conv_len = len;
 #define cprabuf_len MB_LEN_MAX	/* max MB_CUR_MAX of all encodings */
-	  char cprabuf [cprabuf_len];
-	  if (len < cprabuf_len)
+	  字符 cprabuf [cprabuf_len];
+	  如果 (len < cprabuf_len)
 	    {
 	      conv_ptr = cprabuf;
 	      conv_len = cprabuf_len;
@@ -295,33 +295,33 @@ fhandler_dev_clipboard::read (void *ptr, size_t& len)
 	  /* Comparing apples and oranges here, but the below loop could become
 	     extremly slow otherwise.  We rather return a few bytes less than
 	     possible instead of being even more slow than usual... */
-	  if (glen > pos + conv_len)
+	  如果 (glen > pos + conv_len)
 	    glen = pos + conv_len;
 	  /* This loop is necessary because the number of bytes returned by
 	     sys_wcstombs does not indicate the number of wide chars used for
 	     it, so we could potentially drop wide chars. */
-	  while ((ret = sys_wcstombs (NULL, 0, buf + pos, glen - pos))
+	  当 ((ret = sys_wcstombs (NULL, 0, buf + pos, glen - pos))
 		  != (size_t) -1
 		 && (ret > conv_len
 			/* Skip separated high surrogate: */
 		     || ((buf [glen - 1] & 0xFC00) == 0xD800
 			 && glen - pos > 1)))
 	     --glen;
-	  if (ret == (size_t) -1)
+	  如果 (ret == (size_t) -1)
 	    ret = 0;
-	  else
+	  否则
 	    {
-	      ret = sys_wcstombs ((char *) conv_ptr, (size_t) -1,
+	      ret = sys_wcstombs ((字符 *) conv_ptr, (size_t) -1,
 				  buf + pos, glen - pos);
 	      pos = glen;
 	      /* If using read-ahead buffer, copy to class read-ahead buffer
 	         and deliver first byte. */
-	      if (conv_ptr == cprabuf)
+	      如果 (conv_ptr == cprabuf)
 		{
 		  puts_readahead (cprabuf, ret);
-		  char *out_ptr = (char *) ptr;
+		  字符 *out_ptr = (字符 *) ptr;
 		  ret = 0;
-		  while (ret < len && (rach = get_readahead ()) >= 0)
+		  当 (ret < len && (rach = get_readahead ()) >= 0)
 		    {
 		      * out_ptr++ = rach;
 		      ret++;
@@ -331,54 +331,54 @@ fhandler_dev_clipboard::read (void *ptr, size_t& len)
 	}
     }
   GlobalUnlock (hglb);
-  close_clipboard ();
+  关闭剪贴板 ();
   len = ret;
 }
 
 off_t
-fhandler_dev_clipboard::lseek (off_t offset, int whence)
+fhandler_dev_clipboard::lseek (off_t offset, 整数 whence)
 {
   /* On reads we check this at read time, not seek time.
    * On writes we use this to decide how to write - empty and write, or open, copy, empty
    * and write
    */
-  if (whence == SEEK_CUR)
-    return 0;
-  if (whence != SEEK_SET)
+  如果 (whence == SEEK_CUR)
+    返回 0;
+  如果 (whence != SEEK_SET)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   pos = offset;
   /* treat seek like rewind */
-  if (membuffer)
+  如果 (membuffer)
     {
       free (membuffer);
       membuffer = NULL;
     }
   msize = 0;
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_dev_clipboard::close (int flag)
+整数
+fhandler_dev_clipboard::close (整数 flag)
 {
-  if (!have_execed)
+  如果 (!have_execed)
     {
       pos = msize = 0;
-      if (membuffer)
+      如果 (membuffer)
 	{
 	  free (membuffer);
 	  membuffer = NULL;
 	}
     }
-  return fhandler_base::close ();
+  返回 fhandler_base::close ();
 }
 
-void
+空
 fhandler_dev_clipboard::fixup_after_exec ()
 {
-  if (!close_on_exec ())
+  如果 (!close_on_exec ())
     {
       pos = msize = 0;
       membuffer = NULL;

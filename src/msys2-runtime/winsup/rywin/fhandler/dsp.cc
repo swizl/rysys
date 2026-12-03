@@ -46,119 +46,119 @@ details. */
      children. They only inherit the settings from the parent.
  */
 
-enum { DEFAULT_BLOCKS = 12, MAX_BLOCKS = 256 };
+枚举 { DEFAULT_BLOCKS = 12, MAX_BLOCKS = 256 };
 
-class fhandler_dev_dsp::Audio
+类 fhandler_dev_dsp::Audio
 { // This class contains functionality common to Audio_in and Audio_out
- public:
+ 公开:
    Audio (fhandler_dev_dsp *my_fh);
    ~Audio ();
 
-  class queue;
+  类 queue;
 
-  bool isvalid ();
-  void setconvert (int format);
-  void convert_none (unsigned char *buffer, int size_bytes) { }
-  void convert_U8_S8 (unsigned char *buffer, int size_bytes);
-  void convert_S16LE_U16LE (unsigned char *buffer, int size_bytes);
-  void convert_S16LE_U16BE (unsigned char *buffer, int size_bytes);
-  void convert_S16LE_S16BE (unsigned char *buffer, int size_bytes);
-  void fillFormat (WAVEFORMATEX * format,
-		   int rate, int bits, int channels);
-  static unsigned blockSize (double ms, int rate, int bits, int channels);
-  void (fhandler_dev_dsp::Audio::*convert_)
-    (unsigned char *buffer, int size_bytes);
+  布尔类型 isvalid ();
+  空 setconvert (整数 format);
+  空 convert_none (无符号 字符 *buffer, 整数 size_bytes) { }
+  空 convert_U8_S8 (无符号 字符 *buffer, 整数 size_bytes);
+  空 convert_S16LE_U16LE (无符号 字符 *buffer, 整数 size_bytes);
+  空 convert_S16LE_U16BE (无符号 字符 *buffer, 整数 size_bytes);
+  空 convert_S16LE_S16BE (无符号 字符 *buffer, 整数 size_bytes);
+  空 fillFormat (WAVEFORMATEX * format,
+		   整数 rate, 整数 bits, 整数 channels);
+  静态 无符号 块大小 (双精度 ms, 整数 rate, 整数 bits, 整数 channels);
+  空 (fhandler_dev_dsp::Audio::*convert_)
+    (无符号 字符 *buffer, 整数 size_bytes);
 
-  int bufferIndex_;  // offset into pHdr_->lpData
+  整数 bufferIndex_;  // offset into pHdr_->lpData
   WAVEHDR *pHdr_;    // data to be filled by write
   WAVEHDR wavehdr_[MAX_BLOCKS];
-  char *bigwavebuffer_; // audio samples only
+  字符 *bigwavebuffer_; // audio samples only
   // Member variables below must be locked
   queue *Qisr2app_; // blocks passed from wave callback
 
   fhandler_dev_dsp *fh;
 };
 
-class fhandler_dev_dsp::Audio::queue
+类 fhandler_dev_dsp::Audio::queue
 { // non-blocking fixed size queues for buffer management
- public:
-   queue (int depth = 4);
+ 公开:
+   queue (整数 depth = 4);
   ~queue ();
 
-  bool send (WAVEHDR *);  // queue an item, returns true if successful
-  bool recv (WAVEHDR **); // retrieve an item, returns true if successful
-  void reset ();
-  int query (); // return number of items queued
-  inline void lock () { EnterCriticalSection (&lock_); }
-  inline void unlock () { LeaveCriticalSection (&lock_); }
-  inline void dellock () { debug_printf ("Deleting Critical Section"); DeleteCriticalSection (&lock_); }
-  bool isvalid () { return storage_; }
- private:
+  布尔类型 send (WAVEHDR *);  // queue an item, returns true if successful
+  布尔类型 recv (WAVEHDR **); // retrieve an item, returns true if successful
+  空 reset ();
+  整数 query (); // return number of items queued
+  内联 空 lock () { EnterCriticalSection (&lock_); }
+  内联 空 unlock () { LeaveCriticalSection (&lock_); }
+  内联 空 dellock () { debug_printf ("Deleting Critical Section"); DeleteCriticalSection (&lock_); }
+  布尔类型 isvalid () { 返回 storage_; }
+ 私有:
   CRITICAL_SECTION lock_;
-  int head_;
-  int tail_;
-  int depth_;
+  整数 head_;
+  整数 tail_;
+  整数 depth_;
   WAVEHDR **storage_;
 };
 
-static void CALLBACK waveOut_callback (HWAVEOUT hWave, UINT msg,
+静态 空 CALLBACK 波形输出回调 (HWAVEOUT hWave, UINT msg,
 				       DWORD_PTR instance, DWORD_PTR param1,
 				       DWORD_PTR param2);
 
-class fhandler_dev_dsp::Audio_out: public Audio
+类 fhandler_dev_dsp::Audio_out: 公开 Audio
 {
- public:
+ 公开:
   Audio_out (fhandler_dev_dsp *my_fh) : Audio (my_fh) {}
 
-  void fork_fixup (HANDLE parent);
-  bool query (int rate, int bits, int channels);
-  bool start ();
-  void stop (bool immediately = false);
-  int write (const char *pSampleData, int nBytes);
-  void buf_info (audio_buf_info *p, int rate, int bits, int channels);
-  static void default_buf_info (audio_buf_info *p, int rate, int bits, int channels);
-  void callback_sampledone (WAVEHDR *pHdr);
-  bool parsewav (const char *&pData, int &nBytes,
-		 int rate, int bits, int channels);
+  空 fork_fixup (HANDLE parent);
+  布尔类型 query (整数 rate, 整数 bits, 整数 channels);
+  布尔类型 start ();
+  空 stop (布尔类型 immediately = 假);
+  整数 write (常量 字符 *pSampleData, 整数 nBytes);
+  空 buf_info (audio_buf_info *p, 整数 rate, 整数 bits, 整数 channels);
+  静态 空 默认缓冲信息 (audio_buf_info *p, 整数 rate, 整数 bits, 整数 channels);
+  空 callback_sampledone (WAVEHDR *pHdr);
+  布尔类型 parsewav (常量 字符 *&pData, 整数 &nBytes,
+		 整数 rate, 整数 bits, 整数 channels);
 
- private:
-  void init (unsigned blockSize);
-  void waitforallsent ();
-  bool waitforspace ();
-  bool sendcurrent ();
+ 私有:
+  空 init (无符号 块大小);
+  空 waitforallsent ();
+  布尔类型 waitforspace ();
+  布尔类型 sendcurrent ();
 
   HWAVEOUT dev_;     // The wave device
   /* Private copies of audiofreq_, audiobits_, audiochannels_,
      possibly set from wave file */
-  int freq_;
-  int bits_;
-  int channels_;
+  整数 freq_;
+  整数 bits_;
+  整数 channels_;
 
-  friend fhandler_dev_dsp;
+  友元 fhandler_dev_dsp;
 };
 
-static void CALLBACK waveIn_callback (HWAVEIN hWave, UINT msg,
+静态 空 CALLBACK 波形输入回调 (HWAVEIN hWave, UINT msg,
 				      DWORD_PTR instance, DWORD_PTR param1,
 				      DWORD_PTR param2);
 
-class fhandler_dev_dsp::Audio_in: public Audio
+类 fhandler_dev_dsp::Audio_in: 公开 Audio
 {
-public:
+公开:
   Audio_in (fhandler_dev_dsp *my_fh) : Audio (my_fh) {}
 
-  void fork_fixup (HANDLE parent);
-  bool query (int rate, int bits, int channels);
-  bool start (int rate, int bits, int channels);
-  void stop ();
-  bool read (char *pSampleData, int &nBytes);
-  void buf_info (audio_buf_info *p, int rate, int bits, int channels);
-  static void default_buf_info (audio_buf_info *p, int rate, int bits, int channels);
-  void callback_blockfull (WAVEHDR *pHdr);
+  空 fork_fixup (HANDLE parent);
+  布尔类型 query (整数 rate, 整数 bits, 整数 channels);
+  布尔类型 start (整数 rate, 整数 bits, 整数 channels);
+  空 stop ();
+  布尔类型 read (字符 *pSampleData, 整数 &nBytes);
+  空 buf_info (audio_buf_info *p, 整数 rate, 整数 bits, 整数 channels);
+  静态 空 默认缓冲信息 (audio_buf_info *p, 整数 rate, 整数 bits, 整数 channels);
+  空 callback_blockfull (WAVEHDR *pHdr);
 
-private:
-  bool init (unsigned blockSize);
-  bool queueblock (WAVEHDR *pHdr);
-  bool waitfordata (); // blocks until we have a good pHdr_ unless O_NONBLOCK
+私有:
+  布尔类型 init (无符号 块大小);
+  布尔类型 queueblock (WAVEHDR *pHdr);
+  布尔类型 waitfordata (); // blocks until we have a good pHdr_ unless O_NONBLOCK
 
   HWAVEIN dev_;
 };
@@ -167,70 +167,70 @@ private:
    Implementation */
 
 // Simple fixed length FIFO queue implementation for audio buffer management
-fhandler_dev_dsp::Audio::queue::queue (int depth)
+fhandler_dev_dsp::Audio::queue::queue (整数 depth)
 {
   // allow space for one extra object in the queue
   // so we can distinguish full and empty status
   depth_ = depth;
-  storage_ = new WAVEHDR *[depth_ + 1];
+  storage_ = 新建 WAVEHDR *[depth_ + 1];
 }
 
 fhandler_dev_dsp::Audio::queue::~queue ()
 {
-  delete[] storage_;
+  删除[] storage_;
 }
 
-void
+空
 fhandler_dev_dsp::Audio::queue::reset ()
  {
    /* When starting, after reset and after fork */
    head_ = tail_ = 0;
    debug_printf ("InitializeCriticalSection");
-   memset (&lock_, 0, sizeof (lock_));
+   memset (&lock_, 0, 大小 (lock_));
    InitializeCriticalSection (&lock_);
  }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio::queue::send (WAVEHDR *x)
 {
-  bool res = false;
+  布尔类型 res = 假;
   lock ();
-  if (query () == depth_)
+  如果 (query () == depth_)
     system_printf ("Queue overflow");
-  else
+  否则
     {
       storage_[tail_] = x;
-      if (++tail_ > depth_)
+      如果 (++tail_ > depth_)
 	tail_ = 0;
-      res = true;
+      res = 真;
     }
   unlock ();
-  return res;
+  返回 res;
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio::queue::recv (WAVEHDR **x)
 {
-  bool res = false;
+  布尔类型 res = 假;
   lock ();
-  if (query () != 0)
+  如果 (query () != 0)
     {
       *x = storage_[head_];
-      if (++head_ > depth_)
+      如果 (++head_ > depth_)
 	head_ = 0;
-      res = true;
+      res = 真;
     }
   unlock ();
-  return res;
+  返回 res;
 }
 
-int
+整数
 fhandler_dev_dsp::Audio::queue::query ()
 {
-  int n = tail_ - head_;
-  if (n < 0)
+  整数 n = tail_ - head_;
+  如果 (n < 0)
     n += depth_ + 1;
-  return n;
+  返回 n;
 }
 
 // Audio class implements functionality need for both read and write
@@ -238,96 +238,96 @@ fhandler_dev_dsp::Audio::Audio (fhandler_dev_dsp *my_fh)
 {
   bigwavebuffer_ = NULL;
   fh = my_fh;
-  Qisr2app_ = new queue (fh->fragstotal_);
+  Qisr2app_ = 新建 queue (fh->fragstotal_);
   convert_ = &fhandler_dev_dsp::Audio::convert_none;
 }
 
 fhandler_dev_dsp::Audio::~Audio ()
 {
   debug_printf("");
-  delete Qisr2app_;
-  delete[] bigwavebuffer_;
+  删除 Qisr2app_;
+  删除[] bigwavebuffer_;
 }
 
-inline bool
+内联 布尔类型
 fhandler_dev_dsp::Audio::isvalid ()
 {
-  return bigwavebuffer_ && Qisr2app_ && Qisr2app_->isvalid ();
+  返回 bigwavebuffer_ && Qisr2app_ && Qisr2app_->isvalid ();
 }
 
-void
-fhandler_dev_dsp::Audio::setconvert (int format)
+空
+fhandler_dev_dsp::Audio::setconvert (整数 format)
 {
-  switch (format)
+  开关 (format)
     {
-    case AFMT_S8:
+    情况 AFMT_S8:
       convert_ = &fhandler_dev_dsp::Audio::convert_U8_S8;
       debug_printf ("U8_S8");
-      break;
-    case AFMT_U16_LE:
+      中断;
+    情况 AFMT_U16_LE:
       convert_ = &fhandler_dev_dsp::Audio::convert_S16LE_U16LE;
       debug_printf ("S16LE_U16LE");
-      break;
-    case AFMT_U16_BE:
+      中断;
+    情况 AFMT_U16_BE:
       convert_ = &fhandler_dev_dsp::Audio::convert_S16LE_U16BE;
       debug_printf ("S16LE_U16BE");
-      break;
-    case AFMT_S16_BE:
+      中断;
+    情况 AFMT_S16_BE:
       convert_ = &fhandler_dev_dsp::Audio::convert_S16LE_S16BE;
       debug_printf ("S16LE_S16BE");
-      break;
-    default:
+      中断;
+    默认:
       convert_ = &fhandler_dev_dsp::Audio::convert_none;
       debug_printf ("none");
     }
 }
 
-void
-fhandler_dev_dsp::Audio::convert_U8_S8 (unsigned char *buffer,
-					int size_bytes)
+空
+fhandler_dev_dsp::Audio::convert_U8_S8 (无符号 字符 *buffer,
+					整数 size_bytes)
 {
-  while (size_bytes-- > 0)
+  当 (size_bytes-- > 0)
     {
-      *buffer ^= (unsigned char)0x80;
+      *buffer ^= (无符号 字符)0x80;
       buffer++;
     }
 }
 
-void
-fhandler_dev_dsp::Audio::convert_S16LE_U16BE (unsigned char *buffer,
-					      int size_bytes)
+空
+fhandler_dev_dsp::Audio::convert_S16LE_U16BE (无符号 字符 *buffer,
+					      整数 size_bytes)
 {
-  int size_samples = size_bytes / 2;
-  unsigned char hi, lo;
-  while (size_samples-- > 0)
+  整数 size_samples = size_bytes / 2;
+  无符号 字符 hi, lo;
+  当 (size_samples-- > 0)
     {
       hi = buffer[0];
       lo = buffer[1];
       *buffer++ = lo;
-      *buffer++ = hi ^ (unsigned char)0x80;
+      *buffer++ = hi ^ (无符号 字符)0x80;
     }
 }
 
-void
-fhandler_dev_dsp::Audio::convert_S16LE_U16LE (unsigned char *buffer,
-					      int size_bytes)
+空
+fhandler_dev_dsp::Audio::convert_S16LE_U16LE (无符号 字符 *buffer,
+					      整数 size_bytes)
 {
-  int size_samples = size_bytes / 2;
-  while (size_samples-- > 0)
+  整数 size_samples = size_bytes / 2;
+  当 (size_samples-- > 0)
     {
       buffer++;
-      *buffer ^= (unsigned char)0x80;
+      *buffer ^= (无符号 字符)0x80;
       buffer++;
     }
 }
 
-void
-fhandler_dev_dsp::Audio::convert_S16LE_S16BE (unsigned char *buffer,
-					      int size_bytes)
+空
+fhandler_dev_dsp::Audio::convert_S16LE_S16BE (无符号 字符 *buffer,
+					      整数 size_bytes)
 {
-  int size_samples = size_bytes / 2;
-  unsigned char hi, lo;
-  while (size_samples-- > 0)
+  整数 size_samples = size_bytes / 2;
+  无符号 字符 hi, lo;
+  当 (size_samples-- > 0)
     {
       hi = buffer[0];
       lo = buffer[1];
@@ -336,11 +336,11 @@ fhandler_dev_dsp::Audio::convert_S16LE_S16BE (unsigned char *buffer,
     }
 }
 
-void
+空
 fhandler_dev_dsp::Audio::fillFormat (WAVEFORMATEX * format,
-				     int rate, int bits, int channels)
+				     整数 rate, 整数 bits, 整数 channels)
 {
-  memset (format, 0, sizeof (*format));
+  memset (format, 0, 大小 (*format));
   format->wFormatTag = WAVE_FORMAT_PCM;
   format->wBitsPerSample = bits;
   format->nChannels = channels;
@@ -351,19 +351,19 @@ fhandler_dev_dsp::Audio::fillFormat (WAVEFORMATEX * format,
 }
 
 // calculate a good block size
-unsigned
-fhandler_dev_dsp::Audio::blockSize (double ms, int rate, int bits, int channels)
+无符号
+fhandler_dev_dsp::Audio::块大小 (双精度 ms, 整数 rate, 整数 bits, 整数 channels)
 {
-  unsigned blockSize;
-  blockSize = ms * ((bits / 8) * channels * rate) / 1000;
+  无符号 块大小;
+  块大小 = ms * ((bits / 8) * channels * rate) / 1000;
   // round up to multiple of 64
-  blockSize +=  0x3f;
-  blockSize &= ~0x3f;
-  return blockSize;
+  块大小 +=  0x3f;
+  块大小 &= ~0x3f;
+  返回 块大小;
 }
 
 //=======================================================================
-void
+空
 fhandler_dev_dsp::Audio_out::fork_fixup (HANDLE parent)
 {
   /* Null dev_.
@@ -374,8 +374,8 @@ fhandler_dev_dsp::Audio_out::fork_fixup (HANDLE parent)
 }
 
 
-bool
-fhandler_dev_dsp::Audio_out::query (int rate, int bits, int channels)
+布尔类型
+fhandler_dev_dsp::Audio_out::query (整数 rate, 整数 bits, 整数 channels)
 {
   WAVEFORMATEX format;
   MMRESULT rc;
@@ -383,46 +383,46 @@ fhandler_dev_dsp::Audio_out::query (int rate, int bits, int channels)
   fillFormat (&format, rate, bits, channels);
   rc = waveOutOpen (NULL, WAVE_MAPPER, &format, 0L, 0L, WAVE_FORMAT_QUERY);
   debug_printf ("%u = waveOutOpen(freq=%d bits=%d channels=%d)", rc, rate, bits, channels);
-  return (rc == MMSYSERR_NOERROR);
+  返回 (rc == MMSYSERR_NOERROR);
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio_out::start ()
 {
   WAVEFORMATEX format;
   MMRESULT rc;
 
-  if (dev_)
-    return true;
+  如果 (dev_)
+    返回 真;
 
   /* In case of fork bigwavebuffer may already exist */
-  if (!bigwavebuffer_)
-    bigwavebuffer_ = new char[fh->fragstotal_ * fh->fragsize_];
+  如果 (!bigwavebuffer_)
+    bigwavebuffer_ = 新建 字符[fh->fragstotal_ * fh->fragsize_];
 
-  if (!isvalid ())
-    return false;
+  如果 (!isvalid ())
+    返回 假;
 
   fillFormat (&format, freq_, bits_, channels_);
-  rc = waveOutOpen (&dev_, WAVE_MAPPER, &format, (DWORD_PTR) waveOut_callback,
-		     (DWORD_PTR) this, CALLBACK_FUNCTION);
-  if (rc == MMSYSERR_NOERROR)
+  rc = waveOutOpen (&dev_, WAVE_MAPPER, &format, (DWORD_PTR) 波形输出回调,
+		     (DWORD_PTR) 这个, CALLBACK_FUNCTION);
+  如果 (rc == MMSYSERR_NOERROR)
     init (fh->fragsize_);
 
   debug_printf ("%u = waveOutOpen(freq=%d bits=%d channels=%d)", rc, freq_, bits_, channels_);
 
-  return (rc == MMSYSERR_NOERROR);
+  返回 (rc == MMSYSERR_NOERROR);
 }
 
-void
-fhandler_dev_dsp::Audio_out::stop (bool immediately)
+空
+fhandler_dev_dsp::Audio_out::stop (布尔类型 immediately)
 {
   MMRESULT rc;
   WAVEHDR *pHdr;
 
   debug_printf ("dev_=%p", dev_);
-  if (dev_)
+  如果 (dev_)
     {
-      if (!immediately)
+      如果 (!immediately)
 	{
 	  sendcurrent ();	// force out last block whatever size..
 	  waitforallsent ();	// block till finished..
@@ -430,13 +430,13 @@ fhandler_dev_dsp::Audio_out::stop (bool immediately)
 
       rc = waveOutReset (dev_);
       debug_printf ("%u = waveOutReset()", rc);
-      while (Qisr2app_->recv (&pHdr))
+      当 (Qisr2app_->recv (&pHdr))
 	{
-	  rc = waveOutUnprepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+	  rc = waveOutUnprepareHeader (dev_, pHdr, 大小 (WAVEHDR));
 	  debug_printf ("%u = waveOutUnprepareHeader(%p)", rc, pHdr);
 	}
 
-      no_thread_exit_protect for_now (true);
+      no_thread_exit_protect for_now (真);
       rc = waveOutClose (dev_);
       debug_printf ("%u = waveOutClose()", rc);
 
@@ -444,49 +444,49 @@ fhandler_dev_dsp::Audio_out::stop (bool immediately)
     }
 }
 
-void
-fhandler_dev_dsp::Audio_out::init (unsigned blockSize)
+空
+fhandler_dev_dsp::Audio_out::init (无符号 块大小)
 {
-  int i;
+  整数 i;
 
   // internally queue all of our buffer for later use by write
   Qisr2app_->reset ();
-  for (i = 0; i < fh->fragstotal_; i++)
+  循环 (i = 0; i < fh->fragstotal_; i++)
     {
-      wavehdr_[i].lpData = &bigwavebuffer_[i * blockSize];
-      wavehdr_[i].dwUser = (int) blockSize;
+      wavehdr_[i].lpData = &bigwavebuffer_[i * 块大小];
+      wavehdr_[i].dwUser = (整数) 块大小;
       wavehdr_[i].dwFlags = 0;
-      if (!Qisr2app_->send (&wavehdr_[i]))
+      如果 (!Qisr2app_->send (&wavehdr_[i]))
 	{
 	  system_printf ("Internal Error i=%d", i);
-	  break; // should not happen
+	  中断; // should not happen
 	}
     }
   pHdr_ = NULL;
 }
 
-int
-fhandler_dev_dsp::Audio_out::write (const char *pSampleData, int nBytes)
+整数
+fhandler_dev_dsp::Audio_out::write (常量 字符 *pSampleData, 整数 nBytes)
 {
-  int bytes_to_write = nBytes;
-  while (bytes_to_write != 0)
+  整数 bytes_to_write = nBytes;
+  当 (bytes_to_write != 0)
     { // Block if all blocks used until at least one is free
-      if (!waitforspace ())
+      如果 (!waitforspace ())
 	{
-	  if (bytes_to_write != nBytes)
-	    break;
-	  return -1;
+	  如果 (bytes_to_write != nBytes)
+	    中断;
+	  返回 -1;
 	}
 
-      int sizeleft = (int)pHdr_->dwUser - bufferIndex_;
-      if (bytes_to_write < sizeleft)
+      整数 sizeleft = (整数)pHdr_->dwUser - bufferIndex_;
+      如果 (bytes_to_write < sizeleft)
 	{ // all data fits into the current block, with some space left
 	  memcpy (&pHdr_->lpData[bufferIndex_], pSampleData, bytes_to_write);
 	  bufferIndex_ += bytes_to_write;
 	  bytes_to_write = 0;
-	  break;
+	  中断;
 	}
-      else
+      否则
 	{ // data will fill up the current block
 	  memcpy (&pHdr_->lpData[bufferIndex_], pSampleData, sizeleft);
 	  bufferIndex_ += sizeleft;
@@ -495,44 +495,44 @@ fhandler_dev_dsp::Audio_out::write (const char *pSampleData, int nBytes)
 	  bytes_to_write -= sizeleft;
 	}
     }
-  return nBytes - bytes_to_write;
+  返回 nBytes - bytes_to_write;
 }
 
-void
+空
 fhandler_dev_dsp::Audio_out::buf_info (audio_buf_info *p,
-				       int rate, int bits, int channels)
+				       整数 rate, 整数 bits, 整数 channels)
 {
-  if (dev_)
+  如果 (dev_)
     {
       /* If the device is running we use the internal values,
 	 possibly set from the wave file. */
       p->fragstotal = fh->fragstotal_;
       p->fragsize = fh->fragsize_;
       p->fragments = Qisr2app_->query ();
-      if (pHdr_ != NULL)
-	p->bytes = (int)pHdr_->dwUser - bufferIndex_
+      如果 (pHdr_ != NULL)
+	p->bytes = (整数)pHdr_->dwUser - bufferIndex_
 	  + p->fragsize * p->fragments;
-      else
+      否则
 	p->bytes = p->fragsize * p->fragments;
     }
-  else
+  否则
     {
-      default_buf_info(p, rate, bits, channels);
+      默认缓冲信息(p, rate, bits, channels);
     }
 }
 
-void fhandler_dev_dsp::Audio_out::default_buf_info (audio_buf_info *p,
-                                                int rate, int bits, int channels)
+空 fhandler_dev_dsp::Audio_out::默认缓冲信息 (audio_buf_info *p,
+                                                整数 rate, 整数 bits, 整数 channels)
 {
   p->fragstotal = DEFAULT_BLOCKS;
-  p->fragsize = blockSize (125, rate, bits, channels);
+  p->fragsize = 块大小 (125, rate, bits, channels);
   p->fragments = p->fragstotal;
   p->bytes = p->fragsize * p->fragments;
 }
 
 /* This is called on an interupt so use locking.. Note Qisr2app_
    is used so we should wrap all references to it in locks. */
-inline void
+内联 空
 fhandler_dev_dsp::Audio_out::callback_sampledone (WAVEHDR *pHdr)
 {
   Qisr2app_->send (pHdr);
@@ -540,53 +540,53 @@ fhandler_dev_dsp::Audio_out::callback_sampledone (WAVEHDR *pHdr)
 		    get_obj_handle_count (fh->get_select_sem ()), NULL);
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio_out::waitforspace ()
 {
   WAVEHDR *pHdr;
   MMRESULT rc = WAVERR_STILLPLAYING;
 
-  if (pHdr_ != NULL)
-    return true;
-  while (!Qisr2app_->recv (&pHdr))
+  如果 (pHdr_ != NULL)
+    返回 真;
+  当 (!Qisr2app_->recv (&pHdr))
     {
-      if (fh->is_nonblocking ())
+      如果 (fh->is_nonblocking ())
 	{
 	  set_errno (EAGAIN);
-	  return false;
+	  返回 假;
 	}
-      switch (cygwait (fh->get_select_sem (), 10))
+      开关 (cygwait (fh->get_select_sem (), 10))
 	{
-	case WAIT_SIGNALED:
-	  if (!_my_tls.call_signal_handler ())
+	情况 WAIT_SIGNALED:
+	  如果 (!_my_tls.call_signal_handler ())
 	    {
 	      set_errno (EINTR);
-	      return false;
+	      返回 假;
 	    }
-	  break;
-	case WAIT_CANCELED:
+	  中断;
+	情况 WAIT_CANCELED:
 	  pthread::static_cancel_self ();
 	  /*NOTREACHED*/
-	default:
-	  break;
+	默认:
+	  中断;
 	}
     }
-  if (pHdr->dwFlags)
+  如果 (pHdr->dwFlags)
     {
       /* Errors are ignored here. They will probbaly cause a failure
 	 in the subsequent PrepareHeader */
-      rc = waveOutUnprepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+      rc = waveOutUnprepareHeader (dev_, pHdr, 大小 (WAVEHDR));
       debug_printf ("%u = waveOutUnprepareHeader(%p)", rc, pHdr);
     }
   pHdr_ = pHdr;
   bufferIndex_ = 0;
-  return true;
+  返回 真;
 }
 
-void
+空
 fhandler_dev_dsp::Audio_out::waitforallsent ()
 {
-  while (Qisr2app_->query () != fh->fragstotal_)
+  当 (Qisr2app_->query () != fh->fragstotal_)
     {
       debug_printf ("%d blocks in Qisr2app", Qisr2app_->query ());
       cygwait (1);
@@ -595,45 +595,45 @@ fhandler_dev_dsp::Audio_out::waitforallsent ()
 }
 
 // send the block described by pHdr_ and bufferIndex_ to wave device
-bool
+布尔类型
 fhandler_dev_dsp::Audio_out::sendcurrent ()
 {
   WAVEHDR *pHdr = pHdr_;
   MMRESULT rc;
   debug_printf ("pHdr=%p bytes=%d", pHdr, bufferIndex_);
 
-  if (pHdr_ == NULL)
-    return false;
+  如果 (pHdr_ == NULL)
+    返回 假;
   pHdr_ = NULL;
 
   // Sample buffer conversion
-  (this->*convert_) ((unsigned char *)pHdr->lpData, bufferIndex_);
+  (这个->*convert_) ((无符号 字符 *)pHdr->lpData, bufferIndex_);
 
   // Send internal buffer out to the soundcard
   pHdr->dwBufferLength = bufferIndex_;
-  rc = waveOutPrepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+  rc = waveOutPrepareHeader (dev_, pHdr, 大小 (WAVEHDR));
   debug_printf ("%u = waveOutPrepareHeader(%p)", rc, pHdr);
-  if (rc == MMSYSERR_NOERROR)
+  如果 (rc == MMSYSERR_NOERROR)
     {
-      rc = waveOutWrite (dev_, pHdr, sizeof (WAVEHDR));
+      rc = waveOutWrite (dev_, pHdr, 大小 (WAVEHDR));
       debug_printf ("%u = waveOutWrite(%p)", rc, pHdr);
     }
-  if (rc == MMSYSERR_NOERROR)
-    return true;
+  如果 (rc == MMSYSERR_NOERROR)
+    返回 真;
 
   /* FIXME: Should we return an error instead ?*/
   pHdr->dwFlags = 0; /* avoid calling UnprepareHeader again */
   Qisr2app_->send (pHdr);
-  return false;
+  返回 假;
 }
 
 //------------------------------------------------------------------------
 // Call back routine
-static void CALLBACK
-waveOut_callback (HWAVEOUT hWave, UINT msg, DWORD_PTR instance,
+静态 空 CALLBACK
+波形输出回调 (HWAVEOUT hWave, UINT msg, DWORD_PTR instance,
 		  DWORD_PTR param1, DWORD_PTR param2)
 {
-  if (msg == WOM_DONE)
+  如果 (msg == WOM_DONE)
     {
       fhandler_dev_dsp::Audio_out *ptr =
 	(fhandler_dev_dsp::Audio_out *) instance;
@@ -644,30 +644,30 @@ waveOut_callback (HWAVEOUT hWave, UINT msg, DWORD_PTR instance,
 //------------------------------------------------------------------------
 // wav file detection..
 #pragma pack(1)
-struct wavchunk
+结构体 wavchunk
 {
-  char id[4];
-  unsigned int len;
+  字符 id[4];
+  无符号 整数 len;
 };
-struct wavformat
+结构体 wavformat
 {
-  unsigned short wFormatTag;
-  unsigned short wChannels;
-  unsigned int dwSamplesPerSec;
-  unsigned int dwAvgBytesPerSec;
-  unsigned short wBlockAlign;
-  unsigned short wBitsPerSample;
+  无符号 短整型 wFormatTag;
+  无符号 短整型 wChannels;
+  无符号 整数 dwSamplesPerSec;
+  无符号 整数 dwAvgBytesPerSec;
+  无符号 短整型 wBlockAlign;
+  无符号 短整型 wBitsPerSample;
 };
 #pragma pack()
 
-bool
-fhandler_dev_dsp::Audio_out::parsewav (const char * &pData, int &nBytes,
-				       int dev_freq, int dev_bits, int dev_channels)
+布尔类型
+fhandler_dev_dsp::Audio_out::parsewav (常量 字符 * &pData, 整数 &nBytes,
+				       整数 dev_freq, 整数 dev_bits, 整数 dev_channels)
 {
-  int len;
-  const char *end = pData + nBytes;
-  const char *pDat;
-  int skip = 0;
+  整数 len;
+  常量 字符 *end = pData + nBytes;
+  常量 字符 *pDat;
+  整数 skip = 0;
 
   /* Start with default values from the device handler */
   freq_ = dev_freq;
@@ -676,35 +676,35 @@ fhandler_dev_dsp::Audio_out::parsewav (const char * &pData, int &nBytes,
   setconvert (bits_ == 8 ? AFMT_U8 : AFMT_S16_LE);
 
   // Check alignment first: A lot of the code below depends on it
-  if (((uintptr_t)pData & 0x3) != 0)
-    return false;
-  if (!(pData[0] == 'R' && pData[1] == 'I'
+  如果 (((uintptr_t)pData & 0x3) != 0)
+    返回 假;
+  如果 (!(pData[0] == 'R' && pData[1] == 'I'
 	&& pData[2] == 'F' && pData[3] == 'F'))
-    return false;
-  if (!(pData[8] == 'W' && pData[9] == 'A'
+    返回 假;
+  如果 (!(pData[8] == 'W' && pData[9] == 'A'
 	&& pData[10] == 'V' && pData[11] == 'E'))
-    return false;
+    返回 假;
 
-  len = *(int *) &pData[4];
+  len = *(整数 *) &pData[4];
   len -= 12;
   pDat = pData + 12;
   skip = 12;
-  while ((len > 0) && (pDat + sizeof (wavchunk) < end))
+  当 ((len > 0) && (pDat + 大小 (wavchunk) < end))
     { /* We recognize two kinds of wavchunk:
 	 "fmt " for the PCM parameters (only PCM supported here)
 	 "data" for the start of PCM data */
       wavchunk * pChunk = (wavchunk *) pDat;
-      int blklen = pChunk-> len;
-      if (pChunk->id[0] == 'f' && pChunk->id[1] == 'm'
+      整数 blklen = pChunk-> len;
+      如果 (pChunk->id[0] == 'f' && pChunk->id[1] == 'm'
 	  && pChunk->id[2] == 't' && pChunk->id[3] == ' ')
 	{
 	  wavformat *format = (wavformat *) (pChunk + 1);
-	  if ((char *) (format + 1) >= end)
-	    return false;
+	  如果 ((字符 *) (format + 1) >= end)
+	    返回 假;
 	  // We have found the parameter chunk
-	  if (format->wFormatTag == 0x0001)
+	  如果 (format->wFormatTag == 0x0001)
 	    { // Micr*s*ft PCM; check if parameters work with our device
-	      if (query (format->dwSamplesPerSec, format->wBitsPerSample,
+	      如果 (query (format->dwSamplesPerSec, format->wBitsPerSample,
 			 format->wChannels))
 		{ // return the parameters we found
 		  freq_ = format->dwSamplesPerSec;
@@ -713,24 +713,24 @@ fhandler_dev_dsp::Audio_out::parsewav (const char * &pData, int &nBytes,
 		}
 	    }
 	}
-      else
+      否则
 	{
-	  if (pChunk->id[0] == 'd' && pChunk->id[1] == 'a'
+	  如果 (pChunk->id[0] == 'd' && pChunk->id[1] == 'a'
 	      && pChunk->id[2] == 't' && pChunk->id[3] == 'a')
 	    { // throw away all the header & not output it to the soundcard.
-	      skip += sizeof (wavchunk);
+	      skip += 大小 (wavchunk);
 	      debug_printf ("Discard %d bytes wave header", skip);
 	      pData += skip;
 	      nBytes -= skip;
 	      setconvert (bits_ == 8 ? AFMT_U8 : AFMT_S16_LE);
-	      return true;
+	      返回 真;
 	    }
 	}
-      pDat += blklen + sizeof (wavchunk);
-      skip += blklen + sizeof (wavchunk);
-      len -= blklen + sizeof (wavchunk);
+      pDat += blklen + 大小 (wavchunk);
+      skip += blklen + 大小 (wavchunk);
+      len -= blklen + 大小 (wavchunk);
     }
-  return false;
+  返回 假;
 }
 
 /* ========================================================================
@@ -747,7 +747,7 @@ fhandler_dev_dsp::Audio_out::parsewav (const char * &pData, int &nBytes,
    The function read() iterates until all data requested has been
    received, there is no way to interrupt it */
 
-void
+空
 fhandler_dev_dsp::Audio_in::fork_fixup (HANDLE parent)
 {
   /* Null dev_.
@@ -757,8 +757,8 @@ fhandler_dev_dsp::Audio_in::fork_fixup (HANDLE parent)
   dev_ = NULL;
 }
 
-bool
-fhandler_dev_dsp::Audio_in::query (int rate, int bits, int channels)
+布尔类型
+fhandler_dev_dsp::Audio_in::query (整数 rate, 整数 bits, 整数 channels)
 {
   WAVEFORMATEX format;
   MMRESULT rc;
@@ -766,46 +766,46 @@ fhandler_dev_dsp::Audio_in::query (int rate, int bits, int channels)
   fillFormat (&format, rate, bits, channels);
   rc = waveInOpen (NULL, WAVE_MAPPER, &format, 0L, 0L, WAVE_FORMAT_QUERY);
   debug_printf ("%u = waveInOpen(freq=%d bits=%d channels=%d)", rc, rate, bits, channels);
-  return (rc == MMSYSERR_NOERROR);
+  返回 (rc == MMSYSERR_NOERROR);
 }
 
-bool
-fhandler_dev_dsp::Audio_in::start (int rate, int bits, int channels)
+布尔类型
+fhandler_dev_dsp::Audio_in::start (整数 rate, 整数 bits, 整数 channels)
 {
   WAVEFORMATEX format;
   MMRESULT rc;
 
-  if (dev_)
-    return true;
+  如果 (dev_)
+    返回 真;
 
   /* In case of fork bigwavebuffer may already exist */
-  if (!bigwavebuffer_)
-    bigwavebuffer_ = new char[fh->fragstotal_ * fh->fragsize_];
+  如果 (!bigwavebuffer_)
+    bigwavebuffer_ = 新建 字符[fh->fragstotal_ * fh->fragsize_];
 
-  if (!isvalid ())
-    return false;
+  如果 (!isvalid ())
+    返回 假;
 
   fillFormat (&format, rate, bits, channels);
-  rc = waveInOpen (&dev_, WAVE_MAPPER, &format, (DWORD_PTR) waveIn_callback,
-		   (DWORD_PTR) this, CALLBACK_FUNCTION);
+  rc = waveInOpen (&dev_, WAVE_MAPPER, &format, (DWORD_PTR) 波形输入回调,
+		   (DWORD_PTR) 这个, CALLBACK_FUNCTION);
   debug_printf ("%u = waveInOpen(rate=%d bits=%d channels=%d)", rc, rate, bits, channels);
 
-  if (rc == MMSYSERR_NOERROR)
+  如果 (rc == MMSYSERR_NOERROR)
     {
-      if (!init (fh->fragsize_))
-	return false;
+      如果 (!init (fh->fragsize_))
+	返回 假;
     }
-  return (rc == MMSYSERR_NOERROR);
+  返回 (rc == MMSYSERR_NOERROR);
 }
 
-void
+空
 fhandler_dev_dsp::Audio_in::stop ()
 {
   MMRESULT rc;
   WAVEHDR *pHdr;
 
   debug_printf ("dev_=%p", dev_);
-  if (dev_)
+  如果 (dev_)
     {
       /* Note that waveInReset calls our callback for all incomplete buffers.
 	 Since all the win32 wave functions appear to use a common lock,
@@ -814,13 +814,13 @@ fhandler_dev_dsp::Audio_in::stop ()
       rc = waveInReset (dev_);
       debug_printf ("%u = waveInReset()", rc);
 
-      while (Qisr2app_->recv (&pHdr))
+      当 (Qisr2app_->recv (&pHdr))
 	{
-	  rc = waveInUnprepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+	  rc = waveInUnprepareHeader (dev_, pHdr, 大小 (WAVEHDR));
 	  debug_printf ("%u = waveInUnprepareHeader(%p)", rc, pHdr);
 	}
 
-      no_thread_exit_protect for_now (true);
+      no_thread_exit_protect for_now (真);
       rc = waveInClose (dev_);
       debug_printf ("%u = waveInClose()", rc);
 
@@ -828,82 +828,82 @@ fhandler_dev_dsp::Audio_in::stop ()
     }
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio_in::queueblock (WAVEHDR *pHdr)
 {
   MMRESULT rc;
-  rc = waveInPrepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+  rc = waveInPrepareHeader (dev_, pHdr, 大小 (WAVEHDR));
   debug_printf ("%u = waveInPrepareHeader(%p)", rc, pHdr);
-  if (rc == MMSYSERR_NOERROR)
+  如果 (rc == MMSYSERR_NOERROR)
     {
-      rc = waveInAddBuffer (dev_, pHdr, sizeof (WAVEHDR));
+      rc = waveInAddBuffer (dev_, pHdr, 大小 (WAVEHDR));
       debug_printf ("%u = waveInAddBuffer(%p)", rc, pHdr);
     }
-  if (rc == MMSYSERR_NOERROR)
-    return true;
+  如果 (rc == MMSYSERR_NOERROR)
+    返回 真;
 
   /* FIXME: Should the calling function return an error instead ?*/
   pHdr->dwFlags = 0;  /* avoid calling UnprepareHeader again */
   pHdr->dwBytesRecorded = 0;  /* no data will have been read */
   Qisr2app_->send (pHdr);
-  return false;
+  返回 假;
 }
 
-bool
-fhandler_dev_dsp::Audio_in::init (unsigned blockSize)
+布尔类型
+fhandler_dev_dsp::Audio_in::init (无符号 块大小)
 {
   MMRESULT rc;
-  int i;
+  整数 i;
 
   // try to queue all of our buffer for reception
   Qisr2app_->reset ();
-  for (i = 0; i < fh->fragstotal_; i++)
+  循环 (i = 0; i < fh->fragstotal_; i++)
     {
-      wavehdr_[i].lpData = &bigwavebuffer_[i * blockSize];
-      wavehdr_[i].dwBufferLength = blockSize;
+      wavehdr_[i].lpData = &bigwavebuffer_[i * 块大小];
+      wavehdr_[i].dwBufferLength = 块大小;
       wavehdr_[i].dwFlags = 0;
-      if (!queueblock (&wavehdr_[i]))
-	break;
+      如果 (!queueblock (&wavehdr_[i]))
+	中断;
     }
   pHdr_ = NULL;
   rc = waveInStart (dev_);
   debug_printf ("%u = waveInStart(), queued=%d", rc, i);
-  return (rc == MMSYSERR_NOERROR);
+  返回 (rc == MMSYSERR_NOERROR);
 }
 
-bool
-fhandler_dev_dsp::Audio_in::read (char *pSampleData, int &nBytes)
+布尔类型
+fhandler_dev_dsp::Audio_in::read (字符 *pSampleData, 整数 &nBytes)
 {
-  int bytes_to_read = nBytes;
+  整数 bytes_to_read = nBytes;
   nBytes = 0;
   debug_printf ("pSampleData=%p nBytes=%d", pSampleData, bytes_to_read);
-  while (bytes_to_read != 0)
+  当 (bytes_to_read != 0)
     { // Block till next sound has been read
-      if (!waitfordata ())
+      如果 (!waitfordata ())
 	{
-	  if (nBytes)
-	    return true;
+	  如果 (nBytes)
+	    返回 真;
 	  nBytes = -1;
-	  return false;
+	  返回 假;
 	}
 
       // Handle gathering our blocks into smaller or larger buffer
-      int sizeleft = pHdr_->dwBytesRecorded - bufferIndex_;
-      if (bytes_to_read < sizeleft)
+      整数 sizeleft = pHdr_->dwBytesRecorded - bufferIndex_;
+      如果 (bytes_to_read < sizeleft)
 	{ // The current buffer holds more data than requested
 	  memcpy (pSampleData, &pHdr_->lpData[bufferIndex_], bytes_to_read);
-	  (this->*convert_) ((unsigned char *)pSampleData, bytes_to_read);
+	  (这个->*convert_) ((无符号 字符 *)pSampleData, bytes_to_read);
 	  nBytes += bytes_to_read;
 	  bufferIndex_ += bytes_to_read;
 	  debug_printf ("got %d", bytes_to_read);
-	  break; // done; use remaining data in next call to read
+	  中断; // done; use remaining data in next call to read
 	}
-      else
+      否则
 	{ // not enough or exact amount in the current buffer
-	  if (sizeleft)
+	  如果 (sizeleft)
 	    { // use up what we have
 	      memcpy (pSampleData, &pHdr_->lpData[bufferIndex_], sizeleft);
-	      (this->*convert_) ((unsigned char *)pSampleData, sizeleft);
+	      (这个->*convert_) ((无符号 字符 *)pSampleData, sizeleft);
 	      nBytes += sizeleft;
 	      bytes_to_read -= sizeleft;
 	      pSampleData += sizeleft;
@@ -915,83 +915,83 @@ fhandler_dev_dsp::Audio_in::read (char *pSampleData, int &nBytes)
 	}
     }
   debug_printf ("end nBytes=%d", nBytes);
-  return true;
+  返回 真;
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::Audio_in::waitfordata ()
 {
   WAVEHDR *pHdr;
   MMRESULT rc;
 
-  if (pHdr_ != NULL)
-    return true;
-  while (!Qisr2app_->recv (&pHdr))
+  如果 (pHdr_ != NULL)
+    返回 真;
+  当 (!Qisr2app_->recv (&pHdr))
     {
-      if (fh->is_nonblocking ())
+      如果 (fh->is_nonblocking ())
 	{
 	  set_errno (EAGAIN);
-	  return false;
+	  返回 假;
 	}
-      switch (cygwait (fh->get_select_sem (), 10))
+      开关 (cygwait (fh->get_select_sem (), 10))
 	{
-	case WAIT_SIGNALED:
-	  if (!_my_tls.call_signal_handler ())
+	情况 WAIT_SIGNALED:
+	  如果 (!_my_tls.call_signal_handler ())
 	    {
 	      set_errno (EINTR);
-	      return false;
+	      返回 假;
 	    }
-	  break;
-	case WAIT_CANCELED:
+	  中断;
+	情况 WAIT_CANCELED:
 	  pthread::static_cancel_self ();
 	  /*NOTREACHED*/
-	default:
-	  break;
+	默认:
+	  中断;
 	}
     }
-  if (pHdr->dwFlags) /* Zero if queued following error in queueblock */
+  如果 (pHdr->dwFlags) /* Zero if queued following error in queueblock */
     {
       /* Errors are ignored here. They will probbaly cause a failure
 	 in the subsequent PrepareHeader */
-      rc = waveInUnprepareHeader (dev_, pHdr, sizeof (WAVEHDR));
+      rc = waveInUnprepareHeader (dev_, pHdr, 大小 (WAVEHDR));
       debug_printf ("%u = waveInUnprepareHeader(%p)", rc, pHdr);
     }
   pHdr_ = pHdr;
   bufferIndex_ = 0;
-  return true;
+  返回 真;
 }
 
-void fhandler_dev_dsp::Audio_in::default_buf_info (audio_buf_info *p,
-                                                int rate, int bits, int channels)
+空 fhandler_dev_dsp::Audio_in::默认缓冲信息 (audio_buf_info *p,
+                                                整数 rate, 整数 bits, 整数 channels)
 {
   p->fragstotal = DEFAULT_BLOCKS;
-  p->fragsize = blockSize (125, rate, bits, channels);
+  p->fragsize = 块大小 (125, rate, bits, channels);
   p->fragments = 0;
   p->bytes = 0;
 }
 
-void
+空
 fhandler_dev_dsp::Audio_in::buf_info (audio_buf_info *p,
-				      int rate, int bits, int channels)
+				      整数 rate, 整数 bits, 整数 channels)
 {
-  if (dev_)
+  如果 (dev_)
     {
       p->fragstotal = fh->fragstotal_;
       p->fragsize = fh->fragsize_;
       p->fragments = Qisr2app_->query ();
-      if (pHdr_ != NULL)
+      如果 (pHdr_ != NULL)
 	p->bytes = pHdr_->dwBytesRecorded - bufferIndex_
 	  + p->fragsize * p->fragments;
-      else
+      否则
 	p->bytes = p->fragsize * p->fragments;
     }
-  else
+  否则
     {
-      default_buf_info(p, rate, bits, channels);
+      默认缓冲信息(p, rate, bits, channels);
     }
 }
 
-inline void
+内联 空
 fhandler_dev_dsp::Audio_in::callback_blockfull (WAVEHDR *pHdr)
 {
   Qisr2app_->send (pHdr);
@@ -999,11 +999,11 @@ fhandler_dev_dsp::Audio_in::callback_blockfull (WAVEHDR *pHdr)
 		    get_obj_handle_count (fh->get_select_sem ()), NULL);
 }
 
-static void CALLBACK
-waveIn_callback (HWAVEIN hWave, UINT msg, DWORD_PTR instance, DWORD_PTR param1,
+静态 空 CALLBACK
+波形输入回调 (HWAVEIN hWave, UINT msg, DWORD_PTR instance, DWORD_PTR param1,
 		 DWORD_PTR param2)
 {
-  if (msg == WIM_DATA)
+  如果 (msg == WIM_DATA)
     {
       fhandler_dev_dsp::Audio_in *ptr =
 	(fhandler_dev_dsp::Audio_in *) instance;
@@ -1024,46 +1024,46 @@ fhandler_dev_dsp::fhandler_dev_dsp ():
 }
 
 ssize_t
-fhandler_dev_dsp::write (const void *ptr, size_t len)
+fhandler_dev_dsp::write (常量 空 *ptr, size_t len)
 {
-  return base ()->_write (ptr, len, this);
+  返回 base ()->_write (ptr, len, 这个);
 }
 
-void
-fhandler_dev_dsp::read (void *ptr, size_t& len)
+空
+fhandler_dev_dsp::read (空 *ptr, size_t& len)
 {
-  base ()->_read (ptr, len, this);
+  base ()->_read (ptr, len, 这个);
 }
 
-int
-fhandler_dev_dsp::ioctl (unsigned int cmd, void *buf)
+整数
+fhandler_dev_dsp::ioctl (无符号 整数 cmd, 空 *buf)
 {
-  return base ()->_ioctl (cmd, buf, this);
+  返回 base ()->_ioctl (cmd, buf, 这个);
 }
 
-int
-fhandler_dev_dsp::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_dev_dsp::fcntl (整数 cmd, intptr_t arg)
 {
-  return base ()->_fcntl (cmd, arg);
+  返回 base ()->_fcntl (cmd, arg);
 }
 
-void
+空
 fhandler_dev_dsp::fixup_after_fork (HANDLE parent)
 {
   base ()->_fixup_after_fork (parent);
 }
 
-void
+空
 fhandler_dev_dsp::fixup_after_exec ()
 {
   base ()->_fixup_after_exec ();
 }
 
 
-int
-fhandler_dev_dsp::open (int flags, mode_t mode)
+整数
+fhandler_dev_dsp::open (整数 flags, mode_t mode)
 {
-  int ret = -1, err = 0;
+  整数 ret = -1, err = 0;
   UINT num_in = 0, num_out = 0;
   // Work out initial sample format & frequency, /dev/dsp defaults
   audioformat_ = AFMT_U8;
@@ -1071,330 +1071,330 @@ fhandler_dev_dsp::open (int flags, mode_t mode)
   audiobits_ = 8;
   audiochannels_ = 1;
   fragstotal_ = DEFAULT_BLOCKS;
-  fragment_has_been_set = false;
-  switch (flags & O_ACCMODE)
+  fragment_has_been_set = 假;
+  开关 (flags & O_ACCMODE)
     {
-    case O_RDWR:
-      if ((num_in = waveInGetNumDevs ()) == 0)
+    情况 O_RDWR:
+      如果 ((num_in = waveInGetNumDevs ()) == 0)
 	err = ENXIO;
       fallthrough;
-    case O_WRONLY:
-      if ((num_out = waveOutGetNumDevs ()) == 0)
+    情况 O_WRONLY:
+      如果 ((num_out = waveOutGetNumDevs ()) == 0)
 	err = ENXIO;
-      break;
-    case O_RDONLY:
-      if ((num_in = waveInGetNumDevs ()) == 0)
+      中断;
+    情况 O_RDONLY:
+      如果 ((num_in = waveInGetNumDevs ()) == 0)
 	err = ENXIO;
-      break;
-    default:
+      中断;
+    默认:
       err = EINVAL;
     }
 
-  if (err)
+  如果 (err)
     set_errno (err);
-  else
+  否则
     ret = open_null (flags);
 
   select_sem = CreateSemaphore (sec_none_cloexec (mode), 0, INT32_MAX, NULL);
 
   debug_printf ("ACCMODE=%y audio_in=%d audio_out=%d, err=%d, ret=%d",
 		flags & O_ACCMODE, num_in, num_out, err, ret);
-  if (ret >= 0)
-    being_closed = false;
-  return ret;
+  如果 (ret >= 0)
+    being_closed = 假;
+  返回 ret;
 }
 
 #define IS_WRITE() ((fh->get_flags() & O_ACCMODE) != O_RDONLY)
 #define IS_READ() ((fh->get_flags() & O_ACCMODE) != O_WRONLY)
 
 ssize_t
-fhandler_dev_dsp::_write (const void *ptr, size_t len, fhandler_dev_dsp *fh)
+fhandler_dev_dsp::_write (常量 空 *ptr, size_t len, fhandler_dev_dsp *fh)
 {
   debug_printf ("ptr=%p len=%ld", ptr, len);
-  int len_s = len;
-  const char *ptr_s = static_cast <const char *> (ptr);
+  整数 len_s = len;
+  常量 字符 *ptr_s = 静态转换 <常量 字符 *> (ptr);
 
-  if (being_closed)
+  如果 (being_closed)
     {
       set_errno (EBADF);
-      return -1;
+      返回 -1;
     }
 
-  if (audio_out_)
+  如果 (audio_out_)
     /* nothing to do */;
-  else if (IS_WRITE ())
+  否则 如果 (IS_WRITE ())
     {
-      if (fragment_has_been_set)
-	fragsize_ = max (Audio::blockSize (80.0 / fragstotal_, audiofreq_,
+      如果 (fragment_has_been_set)
+	fragsize_ = max (Audio::块大小 (80.0 / fragstotal_, audiofreq_,
 					   audiobits_, audiochannels_),
 			 fragsize_);
-      else
-	fragsize_ = Audio::blockSize (125, audiofreq_, audiobits_,
+      否则
+	fragsize_ = Audio::块大小 (125, audiofreq_, audiobits_,
 				      audiochannels_);
       debug_printf ("Allocating");
-      if (!(audio_out_ = new Audio_out (this)))
-	return -1;
+      如果 (!(audio_out_ = 新建 Audio_out (这个)))
+	返回 -1;
 
       /* check for wave file & get parameters & skip header if possible. */
 
-      if (audio_out_->parsewav (ptr_s, len_s,
+      如果 (audio_out_->parsewav (ptr_s, len_s,
 				audiofreq_, audiobits_, audiochannels_))
 	debug_printf ("=> ptr_s=%p len_s=%d", ptr_s, len_s);
     }
-  else
+  否则
     {
       set_errno (EBADF); // device was opened for read?
-      return -1;
+      返回 -1;
     }
 
   /* Open audio device properly with callbacks.
      Private parameters were set in call to parsewav.
      This is a no-op when there are successive writes in the same process */
-  if (!audio_out_->start ())
+  如果 (!audio_out_->start ())
     {
       set_errno (EIO);
-      return -1;
+      返回 -1;
     }
 
-  int written = audio_out_->write (ptr_s, len_s);
-  if (written < 0)
+  整数 written = audio_out_->write (ptr_s, len_s);
+  如果 (written < 0)
     {
-      if (len - len_s > 0)
-	return len - len_s;
-      return -1;
+      如果 (len - len_s > 0)
+	返回 len - len_s;
+      返回 -1;
     }
-  return len - len_s + written;
+  返回 len - len_s + written;
 }
 
-void
-fhandler_dev_dsp::_read (void *ptr, size_t& len, fhandler_dev_dsp *fh)
+空
+fhandler_dev_dsp::_read (空 *ptr, size_t& len, fhandler_dev_dsp *fh)
 {
   debug_printf ("ptr=%p len=%ld", ptr, len);
 
-  if (audio_in_)
+  如果 (audio_in_)
     /* nothing to do */;
-  else if (IS_READ ())
+  否则 如果 (IS_READ ())
     {
-      if (!fragment_has_been_set)
-	fragsize_ = Audio::blockSize (125, audiofreq_, audiobits_,
+      如果 (!fragment_has_been_set)
+	fragsize_ = Audio::块大小 (125, audiofreq_, audiobits_,
 				      audiochannels_);
       debug_printf ("Allocating");
-      if (!(audio_in_ = new Audio_in (this)))
+      如果 (!(audio_in_ = 新建 Audio_in (这个)))
 	{
 	  len = (size_t)-1;
-	  return;
+	  返回;
 	}
       audio_in_->setconvert (audioformat_);
     }
-  else
+  否则
     {
       len = (size_t)-1;
       set_errno (EBADF); // device was opened for write?
-      return;
+      返回;
     }
 
   /* Open audio device properly with callbacks.
      This is a noop when there are successive reads in the same process */
-  if (!audio_in_->start (audiofreq_, audiobits_, audiochannels_))
+  如果 (!audio_in_->start (audiofreq_, audiobits_, audiochannels_))
     {
       len = (size_t)-1;
       set_errno (EIO);
-      return;
+      返回;
     }
 
-  int res = len;
-  audio_in_->read ((char *)ptr, res);
+  整数 res = len;
+  audio_in_->read ((字符 *)ptr, res);
   len = (size_t)res;
 }
 
-void
+空
 fhandler_dev_dsp::close_audio_in ()
 {
-  if (audio_in_)
+  如果 (audio_in_)
     {
       audio_in_->stop ();
-      delete audio_in_;
+      删除 audio_in_;
       audio_in_ = NULL;
     }
 }
 
-void
-fhandler_dev_dsp::close_audio_out (bool immediately)
+空
+fhandler_dev_dsp::close_audio_out (布尔类型 immediately)
 {
-  if (audio_out_)
+  如果 (audio_out_)
     {
       audio_out_->stop (immediately);
-      delete audio_out_;
+      删除 audio_out_;
       audio_out_ = NULL;
     }
 }
 
-int
-fhandler_dev_dsp::close (int flag)
+整数
+fhandler_dev_dsp::close (整数 flag)
 {
   debug_printf ("audio_in=%p audio_out=%p", audio_in_, audio_out_);
-  being_closed = true;
+  being_closed = 真;
   close_audio_in ();
   close_audio_out ();
   ReleaseSemaphore (select_sem, get_obj_handle_count (select_sem), NULL);
   CloseHandle (select_sem);
   select_sem = NULL;
-  return fhandler_base::close ();
+  返回 fhandler_base::close ();
 }
 
-int
-fhandler_dev_dsp::_ioctl (unsigned int cmd, void *buf, fhandler_dev_dsp *fh)
+整数
+fhandler_dev_dsp::_ioctl (无符号 整数 cmd, 空 *buf, fhandler_dev_dsp *fh)
 {
   debug_printf ("audio_in=%p audio_out=%p", audio_in_, audio_out_);
-  int *intbuf = (int *) buf;
-  switch (cmd)
+  整数 *intbuf = (整数 *) buf;
+  开关 (cmd)
     {
 #define CASE(a) case a : debug_printf ("/dev/dsp: ioctl %s", #a);
 
       CASE (SNDCTL_DSP_RESET)
 	close_audio_in ();
-	close_audio_out (true);
-	return 0;
-	break;
+	close_audio_out (真);
+	返回 0;
+	中断;
 
       CASE (SNDCTL_DSP_GETBLKSIZE)
-	if (fragment_has_been_set)
-	  *intbuf = max (Audio::blockSize (80.0 / fragstotal_, audiofreq_,
+	如果 (fragment_has_been_set)
+	  *intbuf = max (Audio::块大小 (80.0 / fragstotal_, audiofreq_,
 					   audiobits_, audiochannels_),
 			 fragsize_);
-	else
-	  *intbuf = Audio::blockSize (125, audiofreq_, audiobits_,
+	否则
+	  *intbuf = Audio::块大小 (125, audiofreq_, audiobits_,
 					audiochannels_);
-	return 0;
+	返回 0;
 
       CASE (SNDCTL_DSP_SETFMT)
       {
-	int nBits;
-	switch (*intbuf)
+	整数 nBits;
+	开关 (*intbuf)
 	  {
-	  case AFMT_QUERY:
+	  情况 AFMT_QUERY:
 	    *intbuf = audioformat_;
-	    return 0;
-	    break;
-	  case AFMT_U16_BE:
-	  case AFMT_U16_LE:
-	  case AFMT_S16_BE:
-	  case AFMT_S16_LE:
+	    返回 0;
+	    中断;
+	  情况 AFMT_U16_BE:
+	  情况 AFMT_U16_LE:
+	  情况 AFMT_S16_BE:
+	  情况 AFMT_S16_LE:
 	    nBits = 16;
-	    break;
-	  case AFMT_U8:
-	  case AFMT_S8:
+	    中断;
+	  情况 AFMT_U8:
+	  情况 AFMT_S8:
 	    nBits = 8;
-	    break;
-	  default:
+	    中断;
+	  默认:
 	    nBits = 0;
 	  }
-	if (nBits && IS_WRITE ())
+	如果 (nBits && IS_WRITE ())
 	  {
 	    close_audio_out ();
-	    if (audio_out_->query (audiofreq_, nBits, audiochannels_))
+	    如果 (audio_out_->query (audiofreq_, nBits, audiochannels_))
 	      {
 		audiobits_ = nBits;
 		audioformat_ = *intbuf;
 	      }
-	    else
+	    否则
 	      {
 		*intbuf = audiobits_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	if (nBits && IS_READ ())
+	如果 (nBits && IS_READ ())
 	  {
 	    close_audio_in ();
-	    if (audio_in_->query (audiofreq_, nBits, audiochannels_))
+	    如果 (audio_in_->query (audiofreq_, nBits, audiochannels_))
 	      {
 		audiobits_ = nBits;
 		audioformat_ = *intbuf;
 	      }
-	    else
+	    否则
 	      {
 		*intbuf = audiobits_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	return 0;
+	返回 0;
       }
 
       CASE (SNDCTL_DSP_SPEED)
-	if (IS_WRITE ())
+	如果 (IS_WRITE ())
 	  {
 	    close_audio_out ();
-	    if (audio_out_->query (*intbuf, audiobits_, audiochannels_))
+	    如果 (audio_out_->query (*intbuf, audiobits_, audiochannels_))
 	      audiofreq_ = *intbuf;
-	    else
+	    否则
 	      {
 		*intbuf = audiofreq_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	if (IS_READ ())
+	如果 (IS_READ ())
 	  {
 	    close_audio_in ();
-	    if (audio_in_->query (*intbuf, audiobits_, audiochannels_))
+	    如果 (audio_in_->query (*intbuf, audiobits_, audiochannels_))
 	      audiofreq_ = *intbuf;
-	    else
+	    否则
 	      {
 		*intbuf = audiofreq_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	return 0;
+	返回 0;
 
       CASE (SNDCTL_DSP_STEREO)
       {
-	int nChannels = *intbuf + 1;
-	int res = _ioctl (SNDCTL_DSP_CHANNELS, &nChannels, fh);
+	整数 nChannels = *intbuf + 1;
+	整数 res = _ioctl (SNDCTL_DSP_CHANNELS, &nChannels, fh);
 	*intbuf = nChannels - 1;
-	return res;
+	返回 res;
       }
 
       CASE (SNDCTL_DSP_CHANNELS)
       {
-	int nChannels = *intbuf;
+	整数 nChannels = *intbuf;
 
-	if (IS_WRITE ())
+	如果 (IS_WRITE ())
 	  {
 	    close_audio_out ();
-	    if (audio_out_->query (audiofreq_, audiobits_, nChannels))
+	    如果 (audio_out_->query (audiofreq_, audiobits_, nChannels))
 	      audiochannels_ = nChannels;
-	    else
+	    否则
 	      {
 		*intbuf = audiochannels_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	if (IS_READ ())
+	如果 (IS_READ ())
 	  {
 	    close_audio_in ();
-	    if (audio_in_->query (audiofreq_, audiobits_, nChannels))
+	    如果 (audio_in_->query (audiofreq_, audiobits_, nChannels))
 	      audiochannels_ = nChannels;
-	    else
+	    否则
 	      {
 		*intbuf = audiochannels_;
-		return -1;
+		返回 -1;
 	      }
 	  }
-	return 0;
+	返回 0;
       }
 
       CASE (SNDCTL_DSP_GETOSPACE)
       {
-	if (!IS_WRITE ())
+	如果 (!IS_WRITE ())
 	  {
 	    set_errno(EBADF);
-	    return -1;
+	    返回 -1;
 	  }
 	audio_buf_info *p = (audio_buf_info *) buf;
-	if (audio_out_)
+	如果 (audio_out_)
 	  audio_out_->buf_info (p, audiofreq_, audiobits_, audiochannels_);
-	else if (fragment_has_been_set)
+	否则 如果 (fragment_has_been_set)
 	  {
-	    p->fragsize = max (Audio::blockSize (80.0 / fragstotal_,
+	    p->fragsize = max (Audio::块大小 (80.0 / fragstotal_,
 						 audiofreq_, audiobits_,
 						 audiochannels_),
 			       fragsize_);
@@ -1402,154 +1402,154 @@ fhandler_dev_dsp::_ioctl (unsigned int cmd, void *buf, fhandler_dev_dsp *fh)
 	    p->fragstotal = fragstotal_;
 	    p->fragments = fragstotal_;
 	  }
-	else
-	  Audio_out::default_buf_info(p, audiofreq_, audiobits_, audiochannels_);
+	否则
+	  Audio_out::默认缓冲信息(p, audiofreq_, audiobits_, audiochannels_);
         debug_printf ("buf=%p frags=%d fragsize=%d bytes=%d",
                       buf, p->fragments, p->fragsize, p->bytes);
-	return 0;
+	返回 0;
       }
 
       CASE (SNDCTL_DSP_GETISPACE)
       {
-	if (!IS_READ ())
+	如果 (!IS_READ ())
 	  {
 	    set_errno(EBADF);
-	    return -1;
+	    返回 -1;
 	  }
 	audio_buf_info *p = (audio_buf_info *) buf;
-	if (audio_in_)
+	如果 (audio_in_)
 	  audio_in_->buf_info (p, audiofreq_, audiobits_, audiochannels_);
-	else if (fragment_has_been_set)
+	否则 如果 (fragment_has_been_set)
 	  {
 	    p->bytes = 0;
-	    p->fragsize = max (Audio::blockSize (80.0 / fragstotal_,
+	    p->fragsize = max (Audio::块大小 (80.0 / fragstotal_,
 						 audiofreq_, audiobits_,
 						 audiochannels_),
 			       fragsize_);
 	    p->fragstotal = fragstotal_;
 	    p->fragments = 0;
 	  }
-	else
-	  Audio_in::default_buf_info(p, audiofreq_, audiobits_, audiochannels_);
+	否则
+	  Audio_in::默认缓冲信息(p, audiofreq_, audiobits_, audiochannels_);
         debug_printf ("buf=%p frags=%d fragsize=%d bytes=%d",
                       buf, p->fragments, p->fragsize, p->bytes);
-	return 0;
+	返回 0;
       }
 
       CASE (SNDCTL_DSP_SETFRAGMENT)
       {
-	if (audio_out_ || audio_in_)
-	  return 0; /* Too late to set fragment. Ignore. */
-	int *p = (int *) buf;
+	如果 (audio_out_ || audio_in_)
+	  返回 0; /* Too late to set fragment. Ignore. */
+	整数 *p = (整数 *) buf;
 	fragstotal_ = min (*p >> 16, MAX_BLOCKS);
 	fragsize_ = 1 << (*p & 0xffff);
-	if (fragstotal_ < 2)
+	如果 (fragstotal_ < 2)
 	  fragstotal_ = 2;
-	fragment_has_been_set = true;
-	return 0;
+	fragment_has_been_set = 真;
+	返回 0;
       }
 
       CASE (SNDCTL_DSP_GETFMTS)
 	*intbuf = AFMT_S16_LE | AFMT_U8; // only native formats returned here
-	return 0;
+	返回 0;
 
       CASE (SNDCTL_DSP_GETCAPS)
 	*intbuf = DSP_CAP_BATCH | DSP_CAP_DUPLEX;
-	return 0;
+	返回 0;
 
       CASE (SNDCTL_DSP_POST)
-	if (audio_out_)
+	如果 (audio_out_)
 	  audio_out_->sendcurrent (); // force out last block whatever size..
-	return 0;
+	返回 0;
 
       CASE (SNDCTL_DSP_SYNC)
-	if (audio_out_)
+	如果 (audio_out_)
 	  {
 	    audio_out_->sendcurrent (); // force out last block whatever size..
 	    audio_out_->waitforallsent (); // block till finished..
 	  }
-	return 0;
+	返回 0;
 
-    default:
-      return fhandler_base::ioctl (cmd, buf);
-      break;
+    默认:
+      返回 fhandler_base::ioctl (cmd, buf);
+      中断;
 
 #undef CASE
     }
 }
 
-int
-fhandler_dev_dsp::_fcntl (int cmd, intptr_t arg)
+整数
+fhandler_dev_dsp::_fcntl (整数 cmd, intptr_t arg)
 {
-  return fhandler_base::fcntl(cmd, arg);
+  返回 fhandler_base::fcntl(cmd, arg);
 }
 
-void
+空
 fhandler_dev_dsp::_fixup_after_fork (HANDLE parent)
 { // called from new child process
   debug_printf ("audio_in=%p audio_out=%p",
 		audio_in_, audio_out_);
 
   fhandler_base::fixup_after_fork (parent);
-  if (audio_in_)
+  如果 (audio_in_)
     audio_in_->fork_fixup (parent);
-  if (audio_out_)
+  如果 (audio_out_)
     audio_out_->fork_fixup (parent);
 }
 
-void
+空
 fhandler_dev_dsp::_fixup_after_exec ()
 {
   debug_printf ("audio_in=%p audio_out=%p, close_on_exec %d",
 		audio_in_, audio_out_, close_on_exec ());
-  if (!close_on_exec ())
+  如果 (!close_on_exec ())
     {
       audio_in_ = NULL;
       audio_out_ = NULL;
     }
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::_write_ready ()
 {
   audio_buf_info info;
-  if (audio_out_)
+  如果 (audio_out_)
     {
       audio_out_->buf_info (&info, audiofreq_, audiobits_, audiochannels_);
-      return info.bytes > 0;
+      返回 info.bytes > 0;
     }
-  else
-    return true;
+  否则
+    返回 真;
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::_read_ready ()
 {
   audio_buf_info info;
-  if (audio_in_)
+  如果 (audio_in_)
     {
       audio_in_->buf_info (&info, audiofreq_, audiobits_, audiochannels_);
-      return info.bytes > 0;
+      返回 info.bytes > 0;
     }
-  else
-    return true;
+  否则
+    返回 真;
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::write_ready ()
 {
-  return base ()->_write_ready ();
+  返回 base ()->_write_ready ();
 }
 
-bool
+布尔类型
 fhandler_dev_dsp::read_ready ()
 {
-  return base ()->_read_ready ();
+  返回 base ()->_read_ready ();
 }
 
-bool
-fhandler_dev_dsp::open_setup (int flags)
+布尔类型
+fhandler_dev_dsp::open_setup (整数 flags)
 {
   set_flags ((flags & ~O_TEXT) | O_BINARY);
-  return fhandler_base::open_setup (flags);
+  返回 fhandler_base::open_setup (flags);
 }

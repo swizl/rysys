@@ -49,62 +49,62 @@ details. */
 #define PLAN9_DIR   "wsl$"
 
 /* Define the required GUIDs here to avoid linking with libuuid.a */
-const GUID FOLDERID_NetworkFolder = {
+常量 GUID FOLDERID_NetworkFolder = {
   0xd20beec4, 0x5ca8, 0x4905,
   { 0xae, 0x3b, 0xbf, 0x25, 0x1e, 0xa0, 0x9b, 0x53 }
 };
 
-const GUID BHID_StorageEnum = {
+常量 GUID BHID_StorageEnum = {
   0x4621a4e3, 0xf0d6, 0x4773,
   { 0x8a, 0x9c, 0x46, 0xe7, 0x7b, 0x17, 0x48, 0x40 }
 };
 
-const GUID BHID_EnumItems = {
+常量 GUID BHID_EnumItems = {
   0x94f60519, 0x2850, 0x4924,
   { 0xaa, 0x5a, 0xd1, 0x5e, 0x84, 0x86, 0x80, 0x39 }
 };
 
-class dir_cache
+类 dir_cache
 {
   size_t max_entries;
   size_t num_entries;
-  wchar_t **entry;
-public:
+  宽字符 **entry;
+公开:
   dir_cache () : max_entries (0), num_entries (0), entry (NULL) {}
   ~dir_cache ()
   {
-    while (num_entries > 0)
+    当 (num_entries > 0)
       free (entry[--num_entries]);
     free (entry);
   }
-  size_t count () const { return num_entries; }
-  void add (const wchar_t *str, bool downcase = false)
+  size_t count () 常量 { 返回 num_entries; }
+  空 add (常量 宽字符 *str, 布尔类型 downcase = 假)
   {
-    if (num_entries >= max_entries)
+    如果 (num_entries >= max_entries)
       {
-	wchar_t **newentry;
+	宽字符 **newentry;
 
-	newentry = (wchar_t **) realloc (entry, (max_entries + 10)
-						* sizeof (wchar_t *));
-	if (!newentry)
-	  return;
+	newentry = (宽字符 **) realloc (entry, (max_entries + 10)
+						* 大小 (宽字符 *));
+	如果 (!newentry)
+	  返回;
 	entry = newentry;
 	max_entries += 10;
       }
     entry[num_entries] = wcsdup (str);
-    if (entry[num_entries])
+    如果 (entry[num_entries])
       {
-	if (downcase)
-	  for (wchar_t *p = entry[num_entries]; (*p = towlower (*p)); ++p)
+	如果 (downcase)
+	  循环 (宽字符 *p = entry[num_entries]; (*p = towlower (*p)); ++p)
 	    ;
 	++num_entries;
       }
   }
-  inline wchar_t *operator [](size_t idx) const
+  内联 宽字符 *运算符 [](size_t idx) 常量
   {
-    if (idx < num_entries)
-      return entry[idx];
-    return NULL;
+    如果 (idx < num_entries)
+      返回 entry[idx];
+    返回 NULL;
   }
 };
 
@@ -112,23 +112,23 @@ public:
 
 #define RETRY_SMB	INT_MAX
 
-struct netdriveinf
+结构体 netdriveinf
 {
   DIR *dir;
-  int err;
+  整数 err;
   DWORD provider;
   HANDLE sem;
 };
 
-static inline int
-hresult_to_errno (HRESULT wres)
+静态 内联 整数
+结果码转错误码 (HRESULT wres)
 {
-  if (SUCCEEDED (wres))
-    return 0;
-  if (((ULONG) wres & 0xffff0000)
+  如果 (SUCCEEDED (wres))
+    返回 0;
+  如果 (((ULONG) wres & 0xffff0000)
       == (ULONG) MAKE_HRESULT(SEVERITY_ERROR, FACILITY_WIN32, 0))
-    return geterrno_from_win_error ((ULONG) wres & 0xffff);
-  return EACCES;
+    返回 geterrno_from_win_error ((ULONG) wres & 0xffff);
+  返回 EACCES;
 }
 
 /* Workaround incompatible definitions. */
@@ -136,51 +136,51 @@ hresult_to_errno (HRESULT wres)
 #define WS_FIONBIO	_IOW('f', 126, u_long)
 #define WS_POLLOUT	0x10
 
-static bool
-server_is_running_nfs (const wchar_t *servername)
+静态 布尔类型
+服务器运行NFS (常量 宽字符 *servername)
 {
   /* Hack alarm: Only test TCP port 2049 */
-  struct addrinfoW hints = { 0 };
-  struct addrinfoW *ai = NULL, *aip;
-  bool ret = false;
+  结构体 addrinfoW hints = { 0 };
+  结构体 addrinfoW *ai = NULL, *aip;
+  布尔类型 ret = 假;
   INT wres;
 
   hints.ai_family = AF_UNSPEC;
   hints.ai_socktype = SOCK_STREAM;
   /* The services contains "nfs" only as UDP service... sigh. */
   wres = GetAddrInfoW (servername, L"2049", &hints, &ai);
-  if (wres)
-    return false;
-  for (aip = ai; !ret && aip; aip = aip->ai_next)
+  如果 (wres)
+    返回 假;
+  循环 (aip = ai; !ret && aip; aip = aip->ai_next)
     {
       SOCKET sock = ::socket (aip->ai_family, aip->ai_socktype,
 			      aip->ai_flags);
-      if (sock != INVALID_SOCKET)
+      如果 (sock != INVALID_SOCKET)
 	{
 	  __ms_u_long nonblocking = 1;
 	  ::ioctlsocket (sock, WS_FIONBIO, &nonblocking);
 	  wres = ::connect (sock, aip->ai_addr, aip->ai_addrlen);
-	  if (wres == 0)
-	    ret = true;
-	  else if (WSAGetLastError () == WSAEWOULDBLOCK)
+	  如果 (wres == 0)
+	    ret = 真;
+	  否则 如果 (WSAGetLastError () == WSAEWOULDBLOCK)
 	    {
 	      WSAPOLLFD fds = { .fd = sock,
 				.events = WS_POLLOUT };
 	      wres = WSAPoll (&fds, 1, 1500L);
-	      if (wres > 0 && fds.revents == WS_POLLOUT)
-		ret = true;
+	      如果 (wres > 0 && fds.revents == WS_POLLOUT)
+		ret = 真;
 	    }
 	  ::closesocket (sock);
 	}
     }
   FreeAddrInfoW (ai);
-  return ret;
+  返回 ret;
 }
 
 
 /* Use only to enumerate the Network top level. */
-static DWORD
-thread_netdrive_wsd (void *arg)
+静态 DWORD
+网络驱动器WSD线程 (空 *arg)
 {
   netdriveinf *ndi = (netdriveinf *) arg;
   DIR *dir = ndi->dir;
@@ -191,27 +191,27 @@ thread_netdrive_wsd (void *arg)
   ReleaseSemaphore (ndi->sem, 1, NULL);
 
   wres = CoInitialize (NULL);
-  if (FAILED (wres))
+  如果 (FAILED (wres))
     {
-      ndi->err = hresult_to_errno (wres);
-      goto out;
+      ndi->err = 结果码转错误码 (wres);
+      跳转 out;
     }
 
   wres = SHGetKnownFolderItem (FOLDERID_NetworkFolder, KF_FLAG_DEFAULT,
 			       NULL, IID_PPV_ARGS (&netparent));
-  if (FAILED (wres))
+  如果 (FAILED (wres))
     {
-      ndi->err = hresult_to_errno (wres);
-      goto out;
+      ndi->err = 结果码转错误码 (wres);
+      跳转 out;
     }
 
   wres = netparent->BindToHandler (NULL, BHID_StorageEnum,
 				   IID_PPV_ARGS (&netitem_enum));
-  if (FAILED (wres))
+  如果 (FAILED (wres))
     {
-      ndi->err = hresult_to_errno (wres);
+      ndi->err = 结果码转错误码 (wres);
       netparent->Release ();
-      goto out;
+      跳转 out;
     }
 
   netitem_enum->Reset ();
@@ -235,25 +235,25 @@ thread_netdrive_wsd (void *arg)
      available machines. */
   Sleep (3000L);
 
-  do
+  做
     {
       IShellItem *netitem = NULL;
       LPWSTR item_name = NULL;
 
       wres = netitem_enum->Next (1, &netitem, NULL);
-      if (wres == S_OK)
+      如果 (wres == S_OK)
 	{
-	  if (netitem->GetDisplayName (SIGDN_PARENTRELATIVEPARSING,
+	  如果 (netitem->GetDisplayName (SIGDN_PARENTRELATIVEPARSING,
 					    &item_name) == S_OK)
 	    {
 	      /* Skip "\\" on server names and downcase */
-	      DIR_cache.add (item_name + 2, true);
+	      DIR_cache.add (item_name + 2, 真);
 	      CoTaskMemFree (item_name);
 	    }
 	  netitem->Release ();
 	}
     }
-  while (wres == S_OK);
+  当 (wres == S_OK);
 
   netitem_enum->Release ();
   netparent->Release ();
@@ -263,13 +263,13 @@ thread_netdrive_wsd (void *arg)
 out:
   CoUninitialize ();
   ReleaseSemaphore (ndi->sem, 1, NULL);
-  return 0;
+  返回 0;
 }
 
 #define NO_PROVIDER_FOUND 1
 
-static DWORD
-wnet_find_server (wchar_t *srv_name, LPNETRESOURCEW nro, bool start)
+静态 DWORD
+WNet查找服务器 (宽字符 *srv_name, LPNETRESOURCEW nro, 布尔类型 start)
 {
   DWORD wres, cnt, size;
   DWORD provider = NO_PROVIDER_FOUND;
@@ -277,47 +277,47 @@ wnet_find_server (wchar_t *srv_name, LPNETRESOURCEW nro, bool start)
 
   wres = WNetOpenEnumW (RESOURCE_GLOBALNET, RESOURCETYPE_DISK,
 			RESOURCEUSAGE_CONTAINER, start ? NULL : nro, &dom);
-  if (wres != NO_ERROR)
-    return NO_PROVIDER_FOUND;
-  while ((wres = WNetEnumResourceW (dom, (cnt = 1, &cnt), nro,
+  如果 (wres != NO_ERROR)
+    返回 NO_PROVIDER_FOUND;
+  当 ((wres = WNetEnumResourceW (dom, (cnt = 1, &cnt), nro,
 				    (size = NT_MAX_PATH, &size))) == NO_ERROR)
     {
       NETINFOSTRUCT netinfo = { 0 };
-      netinfo.cbStructure = sizeof netinfo;
+      netinfo.cbStructure = 大小 netinfo;
       wres = WNetGetNetworkInformationW (nro->lpProvider, &netinfo);
-      if (wres != NO_ERROR)
-	continue;
+      如果 (wres != NO_ERROR)
+	继续;
       /* Do not even try to enumerate SMB servers!  It takes 10 seconds just to
          return with error 1208 ERROR_EXTENDED_ERROR, with extended error info
 	 "The list of servers for this workgroup is not currently available". */
-      if ((nro->dwDisplayType == RESOURCEDISPLAYTYPE_NETWORK
+      如果 ((nro->dwDisplayType == RESOURCEDISPLAYTYPE_NETWORK
 	   || nro->dwDisplayType == RESOURCEDISPLAYTYPE_DOMAIN)
 	  && ((DWORD) netinfo.wNetType << 16) != WNNC_NET_SMB)
-	provider = wnet_find_server (srv_name, nro, false);
-      else if (nro->dwDisplayType == RESOURCEDISPLAYTYPE_SERVER
+	provider = WNet查找服务器 (srv_name, nro, 假);
+      否则 如果 (nro->dwDisplayType == RESOURCEDISPLAYTYPE_SERVER
 	       && !wcscasecmp (srv_name, nro->lpRemoteName))
 	provider = ((DWORD) netinfo.wNetType << 16);
-      if (provider != NO_PROVIDER_FOUND)
-	break;
+      如果 (provider != NO_PROVIDER_FOUND)
+	中断;
     }
   WNetCloseEnum (dom);
-  return provider;
+  返回 provider;
 }
 
-static DWORD
-thread_netdrive_wnet (void *arg)
+静态 DWORD
+网络驱动器WNet线程 (空 *arg)
 {
   netdriveinf *ndi = (netdriveinf *) arg;
   DIR *dir = ndi->dir;
   DWORD wres;
 
-  DWORD connected_only = false;
+  DWORD connected_only = 假;
   size_t srv_len = 0;
 
   size_t entry_cache_size = DIR_cache.count ();
   WCHAR provider[256], *dummy = NULL;
-  wchar_t srv_name[CYG_MAX_PATH];
-  wchar_t *nfs_namebuf = NULL;
+  宽字符 srv_name[CYG_MAX_PATH];
+  宽字符 *nfs_namebuf = NULL;
   NETRESOURCEW nri = { 0 };
   LPNETRESOURCEW nro;
   NETINFOSTRUCT netinfo;
@@ -335,122 +335,122 @@ thread_netdrive_wnet (void *arg)
   nri.dwType = RESOURCETYPE_DISK;
   nro = (LPNETRESOURCEW) tp.c_get ();
 
-  if (ndi->provider)
+  如果 (ndi->provider)
     {
       wres = WNetGetProviderNameW (ndi->provider, provider,
 				   (size = 256, &size));
-      if (wres != NO_ERROR)
+      如果 (wres != NO_ERROR)
 	{
 	  ndi->err = geterrno_from_win_error (wres);
-	  goto out;
+	  跳转 out;
 	}
       nri.lpProvider = provider;
 
     }
   wres = WNetGetResourceInformationW (&nri, nro,
 				      (size = NT_MAX_PATH, &size), &dummy);
-  if (wres != NO_ERROR)
+  如果 (wres != NO_ERROR)
     {
       /* WNetGetResourceInformationW fails for instance for WebDAV server
          names, even if we have connected resources on the server.  We don't
 	 want a "No such file or directory" in this case, so try to find the
 	 server by WNet enumerating from the top. */
-      ndi->provider = wnet_find_server (srv_name, nro, true);
-      if (ndi->provider == NO_PROVIDER_FOUND)
+      ndi->provider = WNet查找服务器 (srv_name, nro, 真);
+      如果 (ndi->provider == NO_PROVIDER_FOUND)
 	{
 	  ndi->err = geterrno_from_win_error (wres);
-	  goto out;
+	  跳转 out;
 	}
     }
 
-  if (ndi->provider)
+  如果 (ndi->provider)
     net_type = ndi->provider;
-  else
+  否则
     {
-      netinfo.cbStructure = sizeof netinfo;
+      netinfo.cbStructure = 大小 netinfo;
       wres = WNetGetNetworkInformationW (nro->lpProvider, &netinfo);
-      if (wres == NO_ERROR)
+      如果 (wres == NO_ERROR)
 	net_type = ((DWORD) netinfo.wNetType << 16);
     }
 
   /* More heuristics... */
-  switch (net_type)
+  开关 (net_type)
     {
-    case 0:
-    case NO_PROVIDER_FOUND:
+    情况 0:
+    情况 NO_PROVIDER_FOUND:
       /* Nothing to enumerate. */
-      goto out;
-    case WNNC_NET_MS_NFS:
+      跳转 out;
+    情况 WNNC_NET_MS_NFS:
       /* If ndi->provider is 0 and the machine name contains dots, we already
 	 handled NFS.  However, if the machine supports both, NFS and SMB,
 	 sometimes WNetGetNetworkInformationW returns the NFS provider,
 	 sometimes the SMB provider.  So if we get the NFS provider again
 	 here, enforce the SMB provider. */
-      if (ndi->provider == 0)
+      如果 (ndi->provider == 0)
 	{
 	  ndi->err = RETRY_SMB;
-	  goto out;
+	  跳转 out;
 	}
       /* Check on port 2049 if the server is replying.  Otherwise the
          timeout on WNetOpenEnumW is excessive! */
-      if (!server_is_running_nfs (srv_name + 2))
+      如果 (!服务器运行NFS (srv_name + 2))
 	{
 	  ndi->err = ENOENT;
-	  goto out;
+	  跳转 out;
 	}
       /* We need a temporary buffer for the multibyte to widechar conversion
 	 only required for NFS shares. */
-      if (!nfs_namebuf)
+      如果 (!nfs_namebuf)
 	nfs_namebuf = tp.w_get ();
-      break;
-    case WNNC_NET_DAV:
+      中断;
+    情况 WNNC_NET_DAV:
       /* WebDAV enumeration isn't supported, by the provider, but we can
          find the connected shares of the server by enumerating all connected
 	 disk resources. */
-      connected_only = true;
+      connected_only = 真;
       srv_len = wcslen (srv_name);
-      break;
-    case WNNC_NET_RDR2SAMPLE:
+      中断;
+    情况 WNNC_NET_RDR2SAMPLE:
       /* Lots of OSS drivers uses this provider.  No idea yet, what
          to do with them. */
       fallthrough;
-    default:
-      break;
+    默认:
+      中断;
     }
 
-  if (connected_only)
+  如果 (connected_only)
     wres = WNetOpenEnumW (RESOURCE_CONNECTED, RESOURCETYPE_DISK, 0, NULL, &dom);
-  else
+  否则
     wres = WNetOpenEnumW (RESOURCE_GLOBALNET, RESOURCETYPE_DISK,
 			  RESOURCEUSAGE_ALL, nro, &dom);
-  if (wres != NO_ERROR)
+  如果 (wres != NO_ERROR)
     {
       ndi->err = geterrno_from_win_error (wres);
-      goto out;
+      跳转 out;
     }
 
-  while ((wres = WNetEnumResourceW (dom, (cnt = 1, &cnt), nro,
+  当 ((wres = WNetEnumResourceW (dom, (cnt = 1, &cnt), nro,
 				    (size = NT_MAX_PATH, &size))) == NO_ERROR)
     {
       size_t cache_idx;
 
       /* Skip unrelated entries in connection list. */
-      if (connected_only)
+      如果 (connected_only)
 	{
-	  if (wcsncasecmp (srv_name, nro->lpRemoteName, srv_len)
+	  如果 (wcsncasecmp (srv_name, nro->lpRemoteName, srv_len)
 	      || wcslen (nro->lpRemoteName) <= srv_len
 	      || nro->lpRemoteName[srv_len] != L'\\')
-	    continue;
+	    继续;
 	}
 
       /* Skip server name and trailing backslash */
-      wchar_t *name = nro->lpRemoteName + 2;
+      宽字符 *name = nro->lpRemoteName + 2;
       name = wcschr (name, L'\\');
-      if (!name)
-	continue;
+      如果 (!name)
+	继续;
       ++name;
 
-      if (net_type == WNNC_NET_MS_NFS)
+      如果 (net_type == WNNC_NET_MS_NFS)
 	{
 	  /* With MS NFS, the bytes of the share name on the remote side
 	     are simply dropped into a WCHAR buffer without conversion to
@@ -460,33 +460,33 @@ thread_netdrive_wnet (void *arg)
 	     Quirky: This conversion is already performed for files on an
 	     MS NFS filesystem when calling NtQueryDirectoryFile, but it's
 	     not performed on the strings returned by WNetEnumResourceW. */
-	  char mbname[wcslen (name) + 1];
-	  char *mb = mbname;
-	  while ((*mb++ = *name++))
+	  字符 mbname[wcslen (name) + 1];
+	  字符 *mb = mbname;
+	  当 ((*mb++ = *name++))
 	    ;
 
 	  name = nfs_namebuf;
 	  MultiByteToWideChar (CP_ACP, 0, mbname, -1, name, NT_MAX_PATH);
 	}
       /* Some providers have deep links so convert embedded '\\' to '/' here */
-      for (wchar_t *bs = name; (bs = wcschr (bs, L'\\')); *bs++ = L'/')
+      循环 (宽字符 *bs = name; (bs = wcschr (bs, L'\\')); *bs++ = L'/')
 	;
       /* If we already collected shares, drop duplicates. */
-      for (cache_idx = 0; cache_idx < entry_cache_size; ++ cache_idx)
-	if (!wcscmp (name, DIR_cache[cache_idx]))	// wcscasecmp?
-	  break;
-      if (cache_idx >= entry_cache_size)
+      循环 (cache_idx = 0; cache_idx < entry_cache_size; ++ cache_idx)
+	如果 (!wcscmp (name, DIR_cache[cache_idx]))	// wcscasecmp?
+	  中断;
+      如果 (cache_idx >= entry_cache_size)
 	DIR_cache.add (name);
     }
 out:
-  if (dom)
+  如果 (dom)
     WNetCloseEnum (dom);
   ReleaseSemaphore (ndi->sem, 1, NULL);
-  return 0;
+  返回 0;
 }
 
-static DWORD
-create_thread_and_wait (DIR *dir)
+静态 DWORD
+创建线程并等待 (DIR *dir)
 {
   netdriveinf ndi = { dir, 0, 0, NULL };
   WCHAR provider[256];
@@ -494,88 +494,88 @@ create_thread_and_wait (DIR *dir)
   DWORD size;
 
   /* For the Network root, fetch WSD info. */
-  if (strlen (dir->__d_dirname) == 2)
+  如果 (strlen (dir->__d_dirname) == 2)
     {
       ndi.provider = WNNC_NET_SMB;
       ndi.sem = CreateSemaphore (&sec_none_nih, 0, 2, NULL);
-      thr = new cygthread (thread_netdrive_wsd, &ndi, "netdrive_wsd");
-      if (thr->detach (ndi.sem))
+      thr = 新建 cygthread (网络驱动器WSD线程, &ndi, "netdrive_wsd");
+      如果 (thr->detach (ndi.sem))
 	ndi.err = EINTR;
       CloseHandle (ndi.sem);
       /* Add wsl$ if Plan 9 is installed */
-      if (WNetGetProviderNameW (WNNC_NET_9P, provider, (size = 256, &size))
+      如果 (WNetGetProviderNameW (WNNC_NET_9P, provider, (size = 256, &size))
 	  == NO_ERROR)
 	DIR_cache.add (__CONCAT(L,PLAN9_DIR));
-      goto out;
+      跳转 out;
     }
 
   /* For shares, use WNet functions. */
 
   /* Try NFS first, if the name contains a dot (i. e., supposedly is a FQDN
      as used in NFS server enumeration) but no at-sign. */
-  if (strchr (dir->__d_dirname, '.') && !strchr (dir->__d_dirname + 2, '@')
+  如果 (strchr (dir->__d_dirname, '.') && !strchr (dir->__d_dirname + 2, '@')
       && WNetGetProviderNameW (WNNC_NET_MS_NFS, provider, (size = 256, &size))
 	 == NO_ERROR)
     {
       ndi.provider = WNNC_NET_MS_NFS;
       ndi.sem = CreateSemaphore (&sec_none_nih, 0, 2, NULL);
-      thr = new cygthread (thread_netdrive_wnet, &ndi, "netdrive_nfs");
-      if (thr->detach (ndi.sem))
+      thr = 新建 cygthread (网络驱动器WNet线程, &ndi, "netdrive_nfs");
+      如果 (thr->detach (ndi.sem))
 	ndi.err = EINTR;
       CloseHandle (ndi.sem);
 
-      if (ndi.err == EINTR)
-	goto out;
+      如果 (ndi.err == EINTR)
+	跳转 out;
 
     }
 
   ndi.sem = CreateSemaphore (&sec_none_nih, 0, 2, NULL);
   ndi.provider = 0;
-  thr = new cygthread (thread_netdrive_wnet, &ndi, "netdrive_wnet");
-  if (thr->detach (ndi.sem))
+  thr = 新建 cygthread (网络驱动器WNet线程, &ndi, "netdrive_wnet");
+  如果 (thr->detach (ndi.sem))
     ndi.err = EINTR;
   CloseHandle (ndi.sem);
 
-  if (ndi.err == RETRY_SMB)
+  如果 (ndi.err == RETRY_SMB)
     {
       ndi.sem = CreateSemaphore (&sec_none_nih, 0, 2, NULL);
       ndi.provider = WNNC_NET_SMB;
-      thr = new cygthread (thread_netdrive_wnet, &ndi, "netdrive_smb");
-      if (thr->detach (ndi.sem))
+      thr = 新建 cygthread (网络驱动器WNet线程, &ndi, "netdrive_smb");
+      如果 (thr->detach (ndi.sem))
 	ndi.err = EINTR;
       CloseHandle (ndi.sem);
     }
 
 out:
-  return DIR_cache.count() > 0 ? 0 : ndi.err;
+  返回 DIR_cache.count() > 0 ? 0 : ndi.err;
 }
 
 virtual_ftype_t
 fhandler_netdrive::exists ()
 {
-  if (strlen (get_name ()) == 2)
-    return virt_rootdir;
+  如果 (strlen (get_name ()) == 2)
+    返回 virt_rootdir;
 
-  wchar_t name[CYG_MAX_PATH], *dav_at;
-  struct addrinfoW *ai;
+  宽字符 name[CYG_MAX_PATH], *dav_at;
+  结构体 addrinfoW *ai;
   INT ret;
   DWORD protocol = 0;
 
   /* Handle "tsclient" (Microsoft Terminal Services) and
      "wsl$" (Plan 9 Network Provider) explicitely.
      Both obviously don't resolve with GetAddrInfoW. */
-  if (!strcmp (get_name () + 2, TERMSRV_DIR))
+  如果 (!strcmp (get_name () + 2, TERMSRV_DIR))
     protocol = WNNC_NET_TERMSRV;
-  else if (!strcmp (get_name () + 2, PLAN9_DIR))
+  否则 如果 (!strcmp (get_name () + 2, PLAN9_DIR))
     protocol = WNNC_NET_9P;
-  if (protocol)
+  如果 (protocol)
     {
       WCHAR provider[256];
       DWORD size = 256;
 
-      if (WNetGetProviderNameW (protocol, provider, &size) == NO_ERROR)
-	return virt_directory;
-      return virt_none;
+      如果 (WNetGetProviderNameW (protocol, provider, &size) == NO_ERROR)
+	返回 virt_directory;
+      返回 virt_none;
     }
   /* Hopefully we are allowed to assume an IP network with existing name
      resolution these days.  Therefore, just try to resolve the name
@@ -584,18 +584,18 @@ fhandler_netdrive::exists ()
   sys_mbstowcs (name, CYG_MAX_PATH, get_name ());
   /* Webdav URLs contain a @ after the hostname, followed by stuff.
      Drop @ for GetAddrInfoW to succeed. */
-  if ((dav_at = wcschr (name, L'@')) != NULL)
+  如果 ((dav_at = wcschr (name, L'@')) != NULL)
     *dav_at = L'\0';
 
   ret = GetAddrInfoW (name + 2, NULL, NULL, &ai);
-  if (ret)
+  如果 (ret)
     {
       debug_printf ("GetAddrInfoW(%W) returned %d", name + 2, ret);
-      return virt_none;
+      返回 virt_none;
     }
 
   FreeAddrInfoW (ai);
-  return virt_directory;
+  返回 virt_directory;
 }
 
 fhandler_netdrive::fhandler_netdrive ():
@@ -603,10 +603,10 @@ fhandler_netdrive::fhandler_netdrive ():
 {
 }
 
-int
-fhandler_netdrive::fstat (struct stat *buf)
+整数
+fhandler_netdrive::fstat (结构体 stat *buf)
 {
-  const char *path = get_name ();
+  常量 字符 *path = get_name ();
   debug_printf ("fstat (%s)", path);
 
   fhandler_base::fstat (buf);
@@ -614,18 +614,18 @@ fhandler_netdrive::fstat (struct stat *buf)
   buf->st_mode = S_IFDIR | STD_RBITS | STD_XBITS;
   buf->st_ino = get_ino ();
 
-  return 0;
+  返回 0;
 }
 
 DIR *
-fhandler_netdrive::opendir (int fd)
+fhandler_netdrive::opendir (整数 fd)
 {
   DIR *dir;
-  int ret;
+  整数 ret;
 
   dir = fhandler_virtual::opendir (fd);
-  dir->__handle = (char *) new dir_cache ();
-  if (dir && (ret = create_thread_and_wait (dir)))
+  dir->__handle = (字符 *) 新建 dir_cache ();
+  如果 (dir && (ret = 创建线程并等待 (dir)))
     {
       free (dir->__d_dirname);
       free (dir->__d_dirent);
@@ -634,32 +634,32 @@ fhandler_netdrive::opendir (int fd)
       set_errno (ret);
       syscall_printf ("%p = opendir (%s)", dir, get_name ());
     }
-  return dir;
+  返回 dir;
 }
 
-int
+整数
 fhandler_netdrive::readdir (DIR *dir, dirent *de)
 {
-  int ret;
+  整数 ret;
 
-  if (!DIR_cache[dir->__d_position])
+  如果 (!DIR_cache[dir->__d_position])
     {
       ret = ENMFILE;
-      goto out;
+      跳转 out;
     }
 
-  sys_wcstombs (de->d_name, sizeof de->d_name, DIR_cache[dir->__d_position]);
-  if (strlen (dir->__d_dirname) == 2)
+  sys_wcstombs (de->d_name, 大小 de->d_name, DIR_cache[dir->__d_position]);
+  如果 (strlen (dir->__d_dirname) == 2)
     de->d_ino = hash_path_name (get_ino (), de->d_name);
-  else
+  否则
     {
-      char full[2 * CYG_MAX_PATH];
-      char *s;
+      字符 full[2 * CYG_MAX_PATH];
+      字符 *s;
 
       s = stpcpy (full, dir->__d_dirname);
       *s++ = '/';
       stpcpy (s, de->d_name);
-      de->d_ino = readdir_get_ino (full, false);
+      de->d_ino = readdir_get_ino (full, 假);
     }
   dir->__d_position++;
   de->d_type = DT_DIR;
@@ -667,54 +667,54 @@ fhandler_netdrive::readdir (DIR *dir, dirent *de)
 
 out:
   syscall_printf ("%d = readdir(%p, %p)", ret, dir, de);
-  return ret;
+  返回 ret;
 }
 
-void
-fhandler_netdrive::seekdir (DIR *dir, long pos)
+空
+fhandler_netdrive::seekdir (DIR *dir, 长整型 pos)
 {
   ::rewinddir (dir);
-  if (pos < 0)
-    return;
-  while (dir->__d_position < pos)
-    if (readdir (dir, dir->__d_dirent))
-      break;
+  如果 (pos < 0)
+    返回;
+  当 (dir->__d_position < pos)
+    如果 (readdir (dir, dir->__d_dirent))
+      中断;
 }
 
-void
+空
 fhandler_netdrive::rewinddir (DIR *dir)
 {
   dir->__d_position = 0;
 }
 
-int
+整数
 fhandler_netdrive::closedir (DIR *dir)
 {
-  if (dir->__handle != INVALID_HANDLE_VALUE)
-    delete &DIR_cache;
-  return fhandler_virtual::closedir (dir);
+  如果 (dir->__handle != INVALID_HANDLE_VALUE)
+    删除 &DIR_cache;
+  返回 fhandler_virtual::closedir (dir);
 }
 
-int
-fhandler_netdrive::open (int flags, mode_t mode)
+整数
+fhandler_netdrive::open (整数 flags, mode_t mode)
 {
-  if ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
+  如果 ((flags & (O_CREAT | O_EXCL)) == (O_CREAT | O_EXCL))
     {
       set_errno (EEXIST);
-      return 0;
+      返回 0;
     }
-  if (flags & O_WRONLY)
+  如果 (flags & O_WRONLY)
     {
       set_errno (EISDIR);
-      return 0;
+      返回 0;
     }
   /* Open a fake handle to \\Device\\Null */
-  return open_null (flags);
+  返回 open_null (flags);
 }
 
-int
-fhandler_netdrive::close (int flag)
+整数
+fhandler_netdrive::close (整数 flag)
 {
   /* Skip fhandler_virtual::close, which is a no-op. */
-  return fhandler_base::close ();
+  返回 fhandler_base::close ();
 }

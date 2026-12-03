@@ -42,8 +42,8 @@
 #include "wininfo.h"
 #include "ntdll.h"
 
-extern "C" {
-  int sscanf (const char *, const char *, ...);
+外部 "C" {
+  整数 sscanf (常量 字符 *, 常量 字符 *, ...);
 } /* End of "C" section */
 
 #define ASYNC_MASK (FD_READ|FD_WRITE|FD_OOB|FD_ACCEPT|FD_CONNECT)
@@ -58,8 +58,8 @@ extern "C" {
       ReleaseMutex (wsock_mtx); \
     }
 
-static inline mode_t
-adjust_socket_file_mode (mode_t mode)
+静态 内联 mode_t
+调整套接字文件模式 (mode_t mode)
 {
   /* Kludge: Don't allow to remove read bit on socket files for
      user/group/other, if the accompanying write bit is set.  It would
@@ -67,46 +67,46 @@ adjust_socket_file_mode (mode_t mode)
      necessary that somebody able to access the socket can always read
      the contents of the socket file to avoid spurious "permission
      denied" messages. */
-  return mode | ((mode & (S_IWUSR | S_IWGRP | S_IWOTH)) << 1);
+  返回 mode | ((mode & (S_IWUSR | S_IWGRP | S_IWOTH)) << 1);
 }
 
 /* cygwin internal: map sockaddr into internet domain address */
-int
-get_inet_addr_local (const struct sockaddr *in, int inlen,
-	       struct sockaddr_storage *out, int *outlen,
-	       int *type = NULL, int *secret = NULL)
+整数
+get_inet_addr_local (常量 结构体 sockaddr *in, 整数 inlen,
+	       结构体 sockaddr_storage *out, 整数 *outlen,
+	       整数 *type = NULL, 整数 *secret = NULL)
 {
-  int secret_buf [4];
-  int* secret_ptr = (secret ? : secret_buf);
+  整数 secret_buf [4];
+  整数* secret_ptr = (secret ? : secret_buf);
 
   /* Check for abstract socket. These are generated for AF_LOCAL datagram
      sockets in recv_internal, to allow a datagram server to use sendto
      after recvfrom. */
-  if (inlen >= (int) sizeof (in->sa_family) + 7
+  如果 (inlen >= (整数) 大小 (in->sa_family) + 7
       && in->sa_data[0] == '\0' && in->sa_data[1] == 'd'
       && in->sa_data[6] == '\0')
     {
-      struct sockaddr_in addr;
+      结构体 sockaddr_in addr;
       addr.sin_family = AF_INET;
       sscanf (in->sa_data + 2, "%04hx", &addr.sin_port);
       addr.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-      *outlen = sizeof addr;
+      *outlen = 大小 addr;
       memcpy (out, &addr, *outlen);
-      if (type)
+      如果 (type)
 	*type = SOCK_DGRAM;
-      return 0;
+      返回 0;
     }
 
   path_conv pc (in->sa_data, PC_SYM_FOLLOW);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
-  if (!pc.exists ())
+  如果 (!pc.exists ())
     {
       set_errno (ENOENT);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
   /* Do NOT test for the file being a socket file here.  The socket file
      creation is not an atomic operation, so there is a chance that socket
@@ -125,64 +125,64 @@ get_inet_addr_local (const struct sockaddr *in, int inlen,
   IO_STATUS_BLOCK io;
 
   pc.get_object_attr (attr, sec_none_nih);
-  do
+  做
     {
       status = NtOpenFile (&fh, GENERIC_READ | SYNCHRONIZE, &attr, &io,
 			   FILE_SHARE_VALID_FLAGS,
 			   FILE_SYNCHRONOUS_IO_NONALERT
 			   | FILE_OPEN_FOR_BACKUP_INTENT
 			   | FILE_NON_DIRECTORY_FILE);
-      if (status == STATUS_SHARING_VIOLATION)
+      如果 (status == STATUS_SHARING_VIOLATION)
 	{
 	  /* While we hope that the sharing violation is only temporary, we
 	     also could easily get stuck here, waiting for a file in use by
 	     some greedy Win32 application.  Therefore we should never wait
 	     endlessly without checking for signals and thread cancel event. */
 	  pthread_testcancel ();
-	  if (cygwait (NULL, cw_nowait, cw_sig_eintr) == WAIT_SIGNALED
+	  如果 (cygwait (NULL, cw_nowait, cw_sig_eintr) == WAIT_SIGNALED
 	      && !_my_tls.call_signal_handler ())
 	    {
 	      set_errno (EINTR);
-	      return SOCKET_ERROR;
+	      返回 SOCKET_ERROR;
 	    }
 	  yield ();
 	}
-      else if (!NT_SUCCESS (status))
+      否则 如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
-	  return SOCKET_ERROR;
+	  返回 SOCKET_ERROR;
 	}
     }
-  while (status == STATUS_SHARING_VIOLATION);
+  当 (status == STATUS_SHARING_VIOLATION);
   /* Now test for the SYSTEM bit. */
   FILE_BASIC_INFORMATION fbi;
-  status = NtQueryInformationFile (fh, &io, &fbi, sizeof fbi,
+  status = NtQueryInformationFile (fh, &io, &fbi, 大小 fbi,
 				   FileBasicInformation);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       __seterrno_from_nt_status (status);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
-  if (!(fbi.FileAttributes & FILE_ATTRIBUTE_SYSTEM))
+  如果 (!(fbi.FileAttributes & FILE_ATTRIBUTE_SYSTEM))
     {
       NtClose (fh);
       set_errno (EBADF);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
   /* Eventually check the content and fetch the required information. */
-  char buf[128];
-  memset (buf, 0, sizeof buf);
+  字符 buf[128];
+  memset (buf, 0, 大小 buf);
   status = NtReadFile (fh, NULL, NULL, NULL, &io, buf, 128, NULL, NULL);
   NtClose (fh);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
-      struct sockaddr_in sin;
-      char ctype;
+      结构体 sockaddr_in sin;
+      字符 ctype;
       sin.sin_family = AF_INET;
-      if (strncmp (buf, SOCKET_COOKIE, strlen (SOCKET_COOKIE)))
+      如果 (strncmp (buf, SOCKET_COOKIE, strlen (SOCKET_COOKIE)))
 	{
 	  set_errno (EBADF);
-	  return SOCKET_ERROR;
+	  返回 SOCKET_ERROR;
 	}
       sscanf (buf + strlen (SOCKET_COOKIE), "%hu %c %08x-%08x-%08x-%08x",
 	      &sin.sin_port,
@@ -190,29 +190,29 @@ get_inet_addr_local (const struct sockaddr *in, int inlen,
 	      secret_ptr, secret_ptr + 1, secret_ptr + 2, secret_ptr + 3);
       sin.sin_port = htons (sin.sin_port);
       sin.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-      memcpy (out, &sin, sizeof sin);
-      *outlen = sizeof sin;
-      if (type)
+      memcpy (out, &sin, 大小 sin);
+      *outlen = 大小 sin;
+      如果 (type)
 	*type = (ctype == 's' ? SOCK_STREAM :
 		 ctype == 'd' ? SOCK_DGRAM
 			      : 0);
-      return 0;
+      返回 0;
     }
   __seterrno_from_nt_status (status);
-  return SOCKET_ERROR;
+  返回 SOCKET_ERROR;
 }
 
 /* There's no DLL which exports the symbol WSARecvMsg.  One has to call
    WSAIoctl as below to fetch the function pointer.  Why on earth did the
    MS developers decide not to export a normal symbol for these extension
    functions? */
-inline int
-get_ext_funcptr (SOCKET sock, void *funcptr)
+内联 整数
+get_ext_funcptr (SOCKET sock, 空 *funcptr)
 {
   DWORD bret;
-  const GUID guid = WSAID_WSARECVMSG;
-  return WSAIoctl (sock, SIO_GET_EXTENSION_FUNCTION_POINTER,
-		   (void *) &guid, sizeof (GUID), funcptr, sizeof (void *),
+  常量 GUID guid = WSAID_WSARECVMSG;
+  返回 WSAIoctl (sock, SIO_GET_EXTENSION_FUNCTION_POINTER,
+		   (空 *) &guid, 大小 (GUID), funcptr, 大小 (空 *),
 		   &bret, NULL, NULL);
 }
 
@@ -226,147 +226,147 @@ fhandler_socket_local::fhandler_socket_local () :
 
 fhandler_socket_local::~fhandler_socket_local ()
 {
-  if (sun_path)
+  如果 (sun_path)
     cfree (sun_path);
-  if (peer_sun_path)
+  如果 (peer_sun_path)
     cfree (peer_sun_path);
 }
 
-int
-fhandler_socket_local::socket (int af, int type, int protocol, int flags)
+整数
+fhandler_socket_local::socket (整数 af, 整数 type, 整数 protocol, 整数 flags)
 {
   SOCKET sock;
-  int ret;
+  整数 ret;
 
-  if (type != SOCK_STREAM && type != SOCK_DGRAM)
+  如果 (type != SOCK_STREAM && type != SOCK_DGRAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (protocol != 0)
+  如果 (protocol != 0)
     {
       set_errno (EPROTONOSUPPORT);
-      return -1;
+      返回 -1;
     }
   sock = ::socket (AF_INET, type, protocol);
-  if (sock == INVALID_SOCKET)
+  如果 (sock == INVALID_SOCKET)
     {
       set_winsock_errno ();
-      return -1;
+      返回 -1;
     }
   ret = set_socket_handle (sock, af, type, flags);
-  if (ret < 0)
+  如果 (ret < 0)
     ::closesocket (sock);
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_local::socketpair (int af, int type, int protocol, int flags,
+整数
+fhandler_socket_local::socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 				   fhandler_socket *_fh_out)
 {
   SOCKET insock = INVALID_SOCKET;
   SOCKET outsock = INVALID_SOCKET;
   SOCKET sock = INVALID_SOCKET;
-  struct sockaddr_in sock_in, sock_out;
-  int len;
-  fhandler_socket_local *fh_out = reinterpret_cast<fhandler_socket_local *>
+  结构体 sockaddr_in sock_in, sock_out;
+  整数 len;
+  fhandler_socket_local *fh_out = 重新解释转换<fhandler_socket_local *>
 				  (_fh_out);
 
-  if (type != SOCK_STREAM && type != SOCK_DGRAM)
+  如果 (type != SOCK_STREAM && type != SOCK_DGRAM)
         {
           set_errno (EINVAL);
-          return -1;
+          返回 -1;
         }
-  if (protocol != 0)
+  如果 (protocol != 0)
     {
       set_errno (EPROTONOSUPPORT);
-      return -1;
+      返回 -1;
     }
   /* create listening socket */
   sock = ::socket (AF_INET, type, 0);
-  if (sock == INVALID_SOCKET)
+  如果 (sock == INVALID_SOCKET)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
   /* bind to unused port */
   sock_in.sin_family = AF_INET;
   sock_in.sin_port = 0;
   sock_in.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-  if (::bind (sock, (struct sockaddr *) &sock_in, sizeof (sock_in)) < 0)
+  如果 (::bind (sock, (结构体 sockaddr *) &sock_in, 大小 (sock_in)) < 0)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
   /* fetch socket name */
-  len = sizeof (sock_in);
-  if (::getsockname (sock, (struct sockaddr *) &sock_in, &len) < 0)
+  len = 大小 (sock_in);
+  如果 (::getsockname (sock, (结构体 sockaddr *) &sock_in, &len) < 0)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
   /* on stream sockets, create listener */
-  if (type == SOCK_STREAM && ::listen (sock, 2) < 0)
+  如果 (type == SOCK_STREAM && ::listen (sock, 2) < 0)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
   /* create connecting socket */
   outsock = ::socket (AF_INET, type, 0);
-  if (outsock == INVALID_SOCKET)
+  如果 (outsock == INVALID_SOCKET)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
   /* on datagram sockets, bind connecting socket */
-  if (type == SOCK_DGRAM)
+  如果 (type == SOCK_DGRAM)
     {
       sock_out.sin_family = AF_INET;
       sock_out.sin_port = 0;
       sock_out.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-      if (::bind (outsock, (struct sockaddr *) &sock_out,
-		  sizeof (sock_out)) < 0)
+      如果 (::bind (outsock, (结构体 sockaddr *) &sock_out,
+		  大小 (sock_out)) < 0)
 	{
 	  set_winsock_errno ();
-	  goto err;
+	  跳转 err;
 	}
       /* ...and fetch name */
-      len = sizeof (sock_out);
-      if (::getsockname (outsock, (struct sockaddr *) &sock_out, &len) < 0)
+      len = 大小 (sock_out);
+      如果 (::getsockname (outsock, (结构体 sockaddr *) &sock_out, &len) < 0)
 	{
 	  set_winsock_errno ();
-	  goto err;
+	  跳转 err;
 	}
     }
   sock_in.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-  if (type == SOCK_DGRAM)
+  如果 (type == SOCK_DGRAM)
     sock_out.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
   /* connect */
-  if (::connect (outsock, (struct sockaddr *) &sock_in, sizeof (sock_in)) < 0)
+  如果 (::connect (outsock, (结构体 sockaddr *) &sock_in, 大小 (sock_in)) < 0)
     {
       set_winsock_errno ();
-      goto err;
+      跳转 err;
     }
-  if (type == SOCK_STREAM)
+  如果 (type == SOCK_STREAM)
     {
       /* on stream sockets, accept connection and close listener */
-      len = sizeof (sock_in);
-      insock = ::accept (sock, (struct sockaddr *) &sock_in, &len);
-      if (insock == INVALID_SOCKET)
+      len = 大小 (sock_in);
+      insock = ::accept (sock, (结构体 sockaddr *) &sock_in, &len);
+      如果 (insock == INVALID_SOCKET)
 	{
 	  set_winsock_errno ();
-	  goto err;
+	  跳转 err;
 	}
       ::closesocket (sock);
     }
-  else
+  否则
     {
       /* on datagram sockets, connect vice versa */
-      if (::connect (sock, (struct sockaddr *) &sock_out,
-		   sizeof (sock_out)) < 0)
+      如果 (::connect (sock, (结构体 sockaddr *) &sock_out,
+		   大小 (sock_out)) < 0)
 	{
 	  set_winsock_errno ();
-	  goto err;
+	  跳转 err;
 	}
       insock = sock;
     }
@@ -375,28 +375,28 @@ fhandler_socket_local::socketpair (int af, int type, int protocol, int flags,
   /* postprocessing */
   connect_state (connected);
   fh_out->connect_state (connected);
-  if (af == AF_LOCAL && type == SOCK_STREAM)
+  如果 (af == AF_LOCAL && type == SOCK_STREAM)
     {
       af_local_set_sockpair_cred ();
       fh_out->af_local_set_sockpair_cred ();
     }
-  if (set_socket_handle (insock, af, type, flags) < 0
+  如果 (set_socket_handle (insock, af, type, flags) < 0
       || fh_out->set_socket_handle (outsock, af, type, flags) < 0)
-    goto err;
+    跳转 err;
 
-  return 0;
+  返回 0;
 
 err:
-  if (sock != INVALID_SOCKET)
+  如果 (sock != INVALID_SOCKET)
     ::closesocket (sock);
-  if (insock != INVALID_SOCKET)
+  如果 (insock != INVALID_SOCKET)
     ::closesocket (insock);
-  if (outsock != INVALID_SOCKET)
+  如果 (outsock != INVALID_SOCKET)
     ::closesocket (outsock);
-  return -1;
+  返回 -1;
 }
 
-void
+空
 fhandler_socket_local::af_local_set_sockpair_cred ()
 {
   sec_pid = sec_peer_pid = getpid ();
@@ -404,95 +404,95 @@ fhandler_socket_local::af_local_set_sockpair_cred ()
   sec_gid = sec_peer_gid = getegid ();
 }
 
-void
-fhandler_socket_local::af_local_setblocking (bool &async, bool &nonblocking)
+空
+fhandler_socket_local::af_local_setblocking (布尔类型 &async, 布尔类型 &nonblocking)
 {
   async = async_io ();
   nonblocking = is_nonblocking ();
-  if (async)
+  如果 (async)
     {
       WSAAsyncSelect (get_socket (), winmsg, 0, 0);
       WSAEventSelect (get_socket (), wsock_evt, EVENT_MASK);
     }
-  set_nonblocking (false);
-  async_io (false);
+  set_nonblocking (假);
+  async_io (假);
 }
 
-void
-fhandler_socket_local::af_local_unsetblocking (bool async, bool nonblocking)
+空
+fhandler_socket_local::af_local_unsetblocking (布尔类型 async, 布尔类型 nonblocking)
 {
-  if (nonblocking)
-    set_nonblocking (true);
-  if (async)
+  如果 (nonblocking)
+    set_nonblocking (真);
+  如果 (async)
     {
       WSAAsyncSelect (get_socket (), winmsg, WM_ASYNCIO, ASYNC_MASK);
-      async_io (true);
+      async_io (真);
     }
 }
 
-bool
+布尔类型
 fhandler_socket_local::af_local_recv_secret ()
 {
-  int out[4] = { 0, 0, 0, 0 };
-  int rest = sizeof out;
-  char *ptr = (char *) out;
-  while (rest > 0)
+  整数 out[4] = { 0, 0, 0, 0 };
+  整数 rest = 大小 out;
+  字符 *ptr = (字符 *) out;
+  当 (rest > 0)
     {
-      int ret = recvfrom (ptr, rest, 0, NULL, NULL);
-      if (ret <= 0)
-	break;
+      整数 ret = recvfrom (ptr, rest, 0, NULL, NULL);
+      如果 (ret <= 0)
+	中断;
       rest -= ret;
       ptr += ret;
     }
-  if (rest == 0)
+  如果 (rest == 0)
     {
       debug_printf ("Received af_local secret: %08x-%08x-%08x-%08x",
 		    out[0], out[1], out[2], out[3]);
-      if (out[0] != connect_secret[0] || out[1] != connect_secret[1]
+      如果 (out[0] != connect_secret[0] || out[1] != connect_secret[1]
 	  || out[2] != connect_secret[2] || out[3] != connect_secret[3])
 	{
 	  debug_printf ("Receiving af_local secret mismatch");
-	  return false;
+	  返回 假;
 	}
     }
-  else
+  否则
     debug_printf ("Receiving af_local secret failed");
-  return rest == 0;
+  返回 rest == 0;
 }
 
-bool
+布尔类型
 fhandler_socket_local::af_local_send_secret ()
 {
-  int rest = sizeof connect_secret;
-  char *ptr = (char *) connect_secret;
-  while (rest > 0)
+  整数 rest = 大小 connect_secret;
+  字符 *ptr = (字符 *) connect_secret;
+  当 (rest > 0)
     {
-      int ret = sendto (ptr, rest, 0, NULL, 0);
-      if (ret <= 0)
-	break;
+      整数 ret = sendto (ptr, rest, 0, NULL, 0);
+      如果 (ret <= 0)
+	中断;
       rest -= ret;
       ptr += ret;
     }
   debug_printf ("Sending af_local secret %s", rest == 0 ? "succeeded"
 							: "failed");
-  return rest == 0;
+  返回 rest == 0;
 }
 
-bool
+布尔类型
 fhandler_socket_local::af_local_recv_cred ()
 {
-  struct ucred out = { (pid_t) 0, (uid_t) -1, (gid_t) -1 };
-  int rest = sizeof out;
-  char *ptr = (char *) &out;
-  while (rest > 0)
+  结构体 ucred out = { (pid_t) 0, (uid_t) -1, (gid_t) -1 };
+  整数 rest = 大小 out;
+  字符 *ptr = (字符 *) &out;
+  当 (rest > 0)
     {
-      int ret = recvfrom (ptr, rest, 0, NULL, NULL);
-      if (ret <= 0)
-	break;
+      整数 ret = recvfrom (ptr, rest, 0, NULL, NULL);
+      如果 (ret <= 0)
+	中断;
       rest -= ret;
       ptr += ret;
     }
-  if (rest == 0)
+  如果 (rest == 0)
     {
       debug_printf ("Received eid credentials: pid: %d, uid: %d, gid: %d",
 		    out.pid, out.uid, out.gid);
@@ -500,100 +500,100 @@ fhandler_socket_local::af_local_recv_cred ()
       sec_peer_uid = out.uid;
       sec_peer_gid = out.gid;
     }
-  else
+  否则
     debug_printf ("Receiving eid credentials failed");
-  return rest == 0;
+  返回 rest == 0;
 }
 
-bool
+布尔类型
 fhandler_socket_local::af_local_send_cred ()
 {
-  struct ucred in = { sec_pid, sec_uid, sec_gid };
-  int rest = sizeof in;
-  char *ptr = (char *) &in;
-  while (rest > 0)
+  结构体 ucred in = { sec_pid, sec_uid, sec_gid };
+  整数 rest = 大小 in;
+  字符 *ptr = (字符 *) &in;
+  当 (rest > 0)
     {
-      int ret = sendto (ptr, rest, 0, NULL, 0);
-      if (ret <= 0)
-	break;
+      整数 ret = sendto (ptr, rest, 0, NULL, 0);
+      如果 (ret <= 0)
+	中断;
       rest -= ret;
       ptr += ret;
     }
-  if (rest == 0)
+  如果 (rest == 0)
     debug_printf ("Sending eid credentials succeeded");
-  else
+  否则
     debug_printf ("Sending eid credentials failed");
-  return rest == 0;
+  返回 rest == 0;
 }
 
-int
+整数
 fhandler_socket_local::af_local_connect ()
 {
-  bool orig_async_io, orig_is_nonblocking;
+  布尔类型 orig_async_io, orig_is_nonblocking;
 
-  if (get_socket_type () != SOCK_STREAM)
-    return 0;
+  如果 (get_socket_type () != SOCK_STREAM)
+    返回 0;
 
   debug_printf ("af_local_connect called, no_getpeereid=%d", no_getpeereid ());
-  if (no_getpeereid ())
-    return 0;
+  如果 (no_getpeereid ())
+    返回 0;
 
   af_local_setblocking (orig_async_io, orig_is_nonblocking);
-  if (!af_local_send_secret () || !af_local_recv_secret ()
+  如果 (!af_local_send_secret () || !af_local_recv_secret ()
       || !af_local_send_cred () || !af_local_recv_cred ())
     {
       debug_printf ("accept from unauthorized server");
       ::shutdown (get_socket (), SD_BOTH);
       WSASetLastError (WSAECONNREFUSED);
-      return -1;
+      返回 -1;
     }
   af_local_unsetblocking (orig_async_io, orig_is_nonblocking);
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket_local::af_local_accept ()
 {
-  bool orig_async_io, orig_is_nonblocking;
+  布尔类型 orig_async_io, orig_is_nonblocking;
 
   debug_printf ("af_local_accept called, no_getpeereid=%d", no_getpeereid ());
-  if (no_getpeereid ())
-    return 0;
+  如果 (no_getpeereid ())
+    返回 0;
 
   af_local_setblocking (orig_async_io, orig_is_nonblocking);
-  if (!af_local_recv_secret () || !af_local_send_secret ()
+  如果 (!af_local_recv_secret () || !af_local_send_secret ()
       || !af_local_recv_cred () || !af_local_send_cred ())
     {
       debug_printf ("connect from unauthorized client");
       ::shutdown (get_socket (), SD_BOTH);
       ::closesocket (get_socket ());
       WSASetLastError (WSAECONNABORTED);
-      return -1;
+      返回 -1;
     }
   af_local_unsetblocking (orig_async_io, orig_is_nonblocking);
-  return 0;
+  返回 0;
 }
 
-int
+整数
 fhandler_socket_local::af_local_set_no_getpeereid ()
 {
-  if (get_addr_family () != AF_LOCAL || get_socket_type () != SOCK_STREAM)
+  如果 (get_addr_family () != AF_LOCAL || get_socket_type () != SOCK_STREAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (connect_state () != unconnected)
+  如果 (connect_state () != unconnected)
     {
       set_errno (EALREADY);
-      return -1;
+      返回 -1;
     }
 
   debug_printf ("no_getpeereid set");
-  no_getpeereid (true);
-  return 0;
+  no_getpeereid (真);
+  返回 0;
 }
 
-void
+空
 fhandler_socket_local::af_local_set_cred ()
 {
   sec_pid = getpid ();
@@ -604,7 +604,7 @@ fhandler_socket_local::af_local_set_cred ()
   sec_peer_gid = (gid_t) -1;
 }
 
-void
+空
 fhandler_socket_local::af_local_copy (fhandler_socket_local *sock)
 {
   sock->connect_secret[0] = connect_secret[0];
@@ -620,172 +620,172 @@ fhandler_socket_local::af_local_copy (fhandler_socket_local *sock)
   sock->no_getpeereid (no_getpeereid ());
 }
 
-void
-fhandler_socket_local::af_local_set_secret (char *buf)
+空
+fhandler_socket_local::af_local_set_secret (字符 *buf)
 {
-  if (!RtlGenRandom (connect_secret, sizeof (connect_secret)))
-    bzero ((char*) connect_secret, sizeof (connect_secret));
+  如果 (!RtlGenRandom (connect_secret, 大小 (connect_secret)))
+    bzero ((字符*) connect_secret, 大小 (connect_secret));
   __small_sprintf (buf, "%08x-%08x-%08x-%08x",
 		   connect_secret [0], connect_secret [1],
 		   connect_secret [2], connect_secret [3]);
 }
 
-int
-fhandler_socket_local::dup (fhandler_base *child, int flags)
+整数
+fhandler_socket_local::dup (fhandler_base *child, 整数 flags)
 {
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We're viewing the socket as a disk file, but fhandler_base::dup
        suffices here. */
-    return fhandler_base::dup (child, flags);
+    返回 fhandler_base::dup (child, flags);
 
   fhandler_socket_local *fhs = (fhandler_socket_local *) child;
   fhs->set_sun_path (get_sun_path ());
   fhs->set_peer_sun_path (get_peer_sun_path ());
-  return fhandler_socket_wsock::dup (child, flags);
+  返回 fhandler_socket_wsock::dup (child, flags);
 }
 
-int
-fhandler_socket_local::open (int flags, mode_t mode)
+整数
+fhandler_socket_local::open (整数 flags, mode_t mode)
 {
   /* We don't support opening sockets unless O_PATH is specified. */
-  if (flags & O_PATH)
-    return open_fs (flags, mode);
+  如果 (flags & O_PATH)
+    返回 open_fs (flags, mode);
 
   set_errno (EOPNOTSUPP);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_socket_local::close (int flag)
+整数
+fhandler_socket_local::close (整数 flag)
 {
-  if (get_flags () & O_PATH)
-    return fhandler_base::close ();
-  else
-    return fhandler_socket_wsock::close ();
+  如果 (get_flags () & O_PATH)
+    返回 fhandler_base::close ();
+  否则
+    返回 fhandler_socket_wsock::close ();
 }
 
-int
-fhandler_socket_local::fcntl (int cmd, intptr_t arg)
+整数
+fhandler_socket_local::fcntl (整数 cmd, intptr_t arg)
 {
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We're viewing the socket as a disk file, but
        fhandler_base::fcntl suffices here. */
-    return fhandler_base::fcntl (cmd, arg);
-  else
-    return fhandler_socket_wsock::fcntl (cmd, arg);
+    返回 fhandler_base::fcntl (cmd, arg);
+  否则
+    返回 fhandler_socket_wsock::fcntl (cmd, arg);
 }
 
-int
-fhandler_socket_local::fstat (struct stat *buf)
+整数
+fhandler_socket_local::fstat (结构体 stat *buf)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fstat called on a socket. */
-    return fhandler_socket_wsock::fstat (buf);
+    返回 fhandler_socket_wsock::fstat (buf);
 
   /* stat/lstat on a socket file or fstat on a socket opened w/ O_PATH. */
-  int res = fhandler_base::fstat_fs (buf);
-  if (!res)
+  整数 res = fhandler_base::fstat_fs (buf);
+  如果 (!res)
     {
       buf->st_mode = (buf->st_mode & ~S_IFMT) | S_IFSOCK;
       buf->st_size = 0;
     }
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket_local::fstatvfs (struct statvfs *sfs)
+整数
+fhandler_socket_local::fstatvfs (结构体 statvfs *sfs)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fstatvfs called on a socket. */
-    return fhandler_socket_wsock::fstatvfs (sfs);
+    返回 fhandler_socket_wsock::fstatvfs (sfs);
 
   /* statvfs on a socket file or fstatvfs on a socket opened w/ O_PATH. */
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     /* We already have a handle. */
     {
       HANDLE h = get_handle ();
-      if (h)
-	return fstatvfs_by_handle (h, sfs);
+      如果 (h)
+	返回 fstatvfs_by_handle (h, sfs);
     }
   fhandler_disk_file fh (pc);
   fh.get_device () = FH_FS;
-  return fh.fstatvfs (sfs);
+  返回 fh.fstatvfs (sfs);
 }
 
-int
+整数
 fhandler_socket_local::fchmod (mode_t newmode)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fchmod called on a socket. */
-    return fhandler_socket_wsock::fchmod (newmode);
+    返回 fhandler_socket_wsock::fchmod (newmode);
 
   /* chmod on a socket file.  [We won't get here if fchmod is called
      on a socket opened w/ O_PATH.] */
   fhandler_disk_file fh (pc);
   fh.get_device () = FH_FS;
-  return fh.fchmod (S_IFSOCK | adjust_socket_file_mode (newmode));
+  返回 fh.fchmod (S_IFSOCK | 调整套接字文件模式 (newmode));
 }
 
-int
+整数
 fhandler_socket_local::fchown (uid_t uid, gid_t gid)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* fchown called on a socket. */
-    return fhandler_socket_wsock::fchown (uid, gid);
+    返回 fhandler_socket_wsock::fchown (uid, gid);
 
   /* chown/lchown on a socket file.  [We won't get here if fchown is
      called on a socket opened w/ O_PATH.] */
   fhandler_disk_file fh (pc);
-  return fh.fchown (uid, gid);
+  返回 fh.fchown (uid, gid);
 }
 
-int
-fhandler_socket_local::facl (int cmd, int nentries, aclent_t *aclbufp)
+整数
+fhandler_socket_local::facl (整数 cmd, 整数 nentries, aclent_t *aclbufp)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* facl called on a socket. */
-    return fhandler_socket_wsock::facl (cmd, nentries, aclbufp);
+    返回 fhandler_socket_wsock::facl (cmd, nentries, aclbufp);
 
   /* facl on a socket file.  [We won't get here if facl is called on a
      socket opened w/ O_PATH.] */
   fhandler_disk_file fh (pc);
-  return fh.facl (cmd, nentries, aclbufp);
+  返回 fh.facl (cmd, nentries, aclbufp);
 }
 
-int
-fhandler_socket_local::link (const char *newpath)
+整数
+fhandler_socket_local::link (常量 字符 *newpath)
 {
-  if (!dev ().isfs ())
+  如果 (!dev ().isfs ())
     /* linkat w/ AT_EMPTY_PATH called on a socket not opened w/ O_PATH. */
-    return fhandler_socket_wsock::link (newpath);
+    返回 fhandler_socket_wsock::link (newpath);
   /* link on a socket file or linkat w/ AT_EMPTY_PATH called on a
      socket opened w/ O_PATH. */
   fhandler_disk_file fh (pc);
-  if (get_flags () & O_PATH)
+  如果 (get_flags () & O_PATH)
     fh.set_handle (get_handle ());
-  return fh.link (newpath);
+  返回 fh.link (newpath);
 }
 
-int
-fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
+整数
+fhandler_socket_local::bind (常量 结构体 sockaddr *name, 整数 namelen)
 {
-  int res = -1;
+  整数 res = -1;
 
 #define un_addr ((struct sockaddr_un *) name)
-  struct sockaddr_in sin;
-  int len = namelen - offsetof (struct sockaddr_un, sun_path);
+  结构体 sockaddr_in sin;
+  整数 len = namelen - offsetof (结构体 sockaddr_un, sun_path);
 
   /* Check that name is within bounds.  Don't check if the string is
      NUL-terminated, because there are projects out there which set
      namelen to a value which doesn't cover the trailing NUL. */
-  if (len <= 1 || (len = strnlen (un_addr->sun_path, len)) > UNIX_PATH_MAX)
+  如果 (len <= 1 || (len = strnlen (un_addr->sun_path, len)) > UNIX_PATH_MAX)
     {
       set_errno (len <= 1 ? (len == 1 ? ENOENT : EINVAL) : ENAMETOOLONG);
-      return -1;
+      返回 -1;
     }
   /* Copy over the sun_path string into a buffer big enough to add a
      trailing NUL. */
-  char sun_path[len + 1];
+  字符 sun_path[len + 1];
   strncpy (sun_path, un_addr->sun_path, len);
   sun_path[len] = '\0';
 
@@ -795,31 +795,31 @@ fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
      another filename.  If we bind first, the application will not be able
      to call bind successfully ever again. */
   path_conv pc (sun_path, PC_SYM_FOLLOW);
-  if (pc.error)
+  如果 (pc.error)
     {
       set_errno (pc.error);
-      return -1;
+      返回 -1;
     }
-  if (pc.exists ())
+  如果 (pc.exists ())
     {
       set_errno (EADDRINUSE);
-      return -1;
+      返回 -1;
     }
 
   sin.sin_family = AF_INET;
   sin.sin_port = 0;
   sin.sin_addr.s_addr = htonl (INADDR_LOOPBACK);
-  if (::bind (get_socket (), (sockaddr *) &sin, len = sizeof sin))
+  如果 (::bind (get_socket (), (sockaddr *) &sin, len = 大小 sin))
     {
       syscall_printf ("AF_LOCAL: bind failed");
       set_winsock_errno ();
-      return -1;
+      返回 -1;
     }
-  if (::getsockname (get_socket (), (sockaddr *) &sin, &len))
+  如果 (::getsockname (get_socket (), (sockaddr *) &sin, &len))
     {
       syscall_printf ("AF_LOCAL: getsockname failed");
       set_winsock_errno ();
-      return -1;
+      返回 -1;
     }
 
   sin.sin_port = ntohs (sin.sin_port);
@@ -827,7 +827,7 @@ fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
 
   mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH;
   DWORD fattr = FILE_ATTRIBUTE_SYSTEM;
-  if (!pc.has_acls ()
+  如果 (!pc.has_acls ()
       && !(mode & ~cygheap->umask & (S_IWUSR | S_IWGRP | S_IWOTH)))
     fattr |= FILE_ATTRIBUTE_READONLY;
   SECURITY_ATTRIBUTES sa = sec_none_nih;
@@ -845,7 +845,7 @@ fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
      creator of the file doesn't have the right to change the DACL.
      I don't know what setting that is or how to recognize such a share,
      so for now we don't request WRITE_DAC on remote drives. */
-  if (pc.has_acls () && !pc.isremote ())
+  如果 (pc.has_acls () && !pc.isremote ())
     access |= READ_CONTROL | WRITE_DAC | WRITE_OWNER;
 
   status = NtCreateFile (&fh, access, pc.get_object_attr (attr, sa), &io,
@@ -854,35 +854,35 @@ fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
 			 | FILE_SYNCHRONOUS_IO_NONALERT
 			 | FILE_OPEN_FOR_BACKUP_INTENT,
 			 NULL, 0);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
-      if (io.Information == FILE_EXISTS)
+      如果 (io.Information == FILE_EXISTS)
 	set_errno (EADDRINUSE);
-      else
+      否则
 	__seterrno_from_nt_status (status);
     }
-  else
+  否则
     {
-      if (pc.has_acls ())
+      如果 (pc.has_acls ())
 	set_created_file_access (fh, pc, mode);
-      char buf[sizeof (SOCKET_COOKIE) + 80];
+      字符 buf[大小 (SOCKET_COOKIE) + 80];
       __small_sprintf (buf, "%s%u %c ", SOCKET_COOKIE, sin.sin_port,
 		       get_socket_type () == SOCK_STREAM ? 's'
 		       : get_socket_type () == SOCK_DGRAM ? 'd' : '-');
       af_local_set_secret (strchr (buf, '\0'));
       DWORD blen = strlen (buf) + 1;
       status = NtWriteFile (fh, NULL, NULL, NULL, &io, buf, blen, NULL, 0);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  __seterrno_from_nt_status (status);
 	  FILE_DISPOSITION_INFORMATION fdi = { TRUE };
-	  status = NtSetInformationFile (fh, &io, &fdi, sizeof fdi,
+	  status = NtSetInformationFile (fh, &io, &fdi, 大小 fdi,
 					 FileDispositionInformation);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    debug_printf ("Setting delete dispostion failed, status = %y",
 			  status);
 	}
-      else
+      否则
 	{
 	  set_sun_path (sun_path);
 	  res = 0;
@@ -891,47 +891,47 @@ fhandler_socket_local::bind (const struct sockaddr *name, int namelen)
     }
 #undef un_addr
 
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket_local::connect (const struct sockaddr *name, int namelen)
+整数
+fhandler_socket_local::connect (常量 结构体 sockaddr *name, 整数 namelen)
 {
-  struct sockaddr_storage sst;
-  int type = 0;
-  bool reset = (name->sa_family == AF_UNSPEC
+  结构体 sockaddr_storage sst;
+  整数 type = 0;
+  布尔类型 reset = (name->sa_family == AF_UNSPEC
 		&& get_socket_type () == SOCK_DGRAM);
 
-  if (reset)
+  如果 (reset)
     {
-      if (connect_state () == unconnected)
-	return 0;
+      如果 (connect_state () == unconnected)
+	返回 0;
       /* To reset a connected DGRAM socket, call Winsock's connect
 	 function with the address member of the sockaddr structure
 	 filled with zeroes. */
-      memset (&sst, 0, sizeof sst);
+      memset (&sst, 0, 大小 sst);
       sst.ss_family = get_addr_family ();
     }
-  else if (get_inet_addr_local (name, namelen, &sst, &namelen, &type,
+  否则 如果 (get_inet_addr_local (name, namelen, &sst, &namelen, &type,
 				connect_secret) == SOCKET_ERROR)
-    return SOCKET_ERROR;
+    返回 SOCKET_ERROR;
 
-  if (get_socket_type () != type && !reset)
+  如果 (get_socket_type () != type && !reset)
     {
       WSASetLastError (WSAEPROTOTYPE);
       set_winsock_errno ();
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
 
-  if (reset)
+  如果 (reset)
     set_peer_sun_path (NULL);
-  else
+  否则
     set_peer_sun_path (name->sa_data);
 
   /* Don't move af_local_set_cred into af_local_connect which may be called
      via select, possibly running under another identity.  Call early here,
      because af_local_connect is called in wait_for_events. */
-  if (get_socket_type () == SOCK_STREAM)
+  如果 (get_socket_type () == SOCK_STREAM)
     af_local_set_cred ();
 
   /* Initialize connect state to "connect_pending".  In the SOCK_STREAM
@@ -948,23 +948,23 @@ fhandler_socket_local::connect (const struct sockaddr *name, int namelen)
 
      Set connect_state before calling connect, otherwise a race condition with
      an already running select or poll might occur. */
-  if (connect_state () == unconnected || connect_state () == connect_failed)
+  如果 (connect_state () == unconnected || connect_state () == connect_failed)
     connect_state (connect_pending);
 
-  int res = ::connect (get_socket (), (struct sockaddr *) &sst, namelen);
-  if (!res)
+  整数 res = ::connect (get_socket (), (结构体 sockaddr *) &sst, namelen);
+  如果 (!res)
     {
-      if (reset)
+      如果 (reset)
 	connect_state (unconnected);
-      else
+      否则
 	connect_state (connected);
     }
-  else if (!is_nonblocking ()
+  否则 如果 (!is_nonblocking ()
       && res == SOCKET_ERROR
       && WSAGetLastError () == WSAEWOULDBLOCK)
     res = wait_for_events (FD_CONNECT | FD_CLOSE, 0);
 
-  if (res)
+  如果 (res)
     {
       DWORD err = WSAGetLastError ();
 
@@ -972,117 +972,117 @@ fhandler_socket_local::connect (const struct sockaddr *name, int namelen)
          connect succeeded by calling connect again, until it returns EISCONN.
 	 This circumvents the event handling and connect_state is never set.
 	 Thus we check for this situation here. */
-      if (err == WSAEISCONN)
+      如果 (err == WSAEISCONN)
 	connect_state (connected);
       /* Winsock returns WSAEWOULDBLOCK if the non-blocking socket cannot be
          conected immediately.  Convert to POSIX/Linux compliant EINPROGRESS. */
-      else if (is_nonblocking () && err == WSAEWOULDBLOCK)
+      否则 如果 (is_nonblocking () && err == WSAEWOULDBLOCK)
 	WSASetLastError (WSAEINPROGRESS);
       /* Winsock returns WSAEINVAL if the socket is already a listener.
 	 Convert to POSIX/Linux compliant EISCONN. */
-      else if (err == WSAEINVAL && connect_state () == listener)
+      否则 如果 (err == WSAEINVAL && connect_state () == listener)
 	WSASetLastError (WSAEISCONN);
       /* Any other error except WSAEALREADY means the connect failed. */
-      else if (connect_state () == connect_pending && err != WSAEALREADY)
+      否则 如果 (connect_state () == connect_pending && err != WSAEALREADY)
 	connect_state (connect_failed);
       set_winsock_errno ();
     }
 
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket_local::listen (int backlog)
+整数
+fhandler_socket_local::listen (整数 backlog)
 {
-  int res = ::listen (get_socket (), backlog);
-  if (res && WSAGetLastError () == WSAEINVAL)
+  整数 res = ::listen (get_socket (), backlog);
+  如果 (res && WSAGetLastError () == WSAEINVAL)
     {
       /* It's perfectly valid to call listen on an unbound INET socket.
 	 In this case the socket is automatically bound to an unused
 	 port number, listening on all interfaces.  On WinSock, listen
 	 fails with WSAEINVAL when it's called on an unbound socket.
 	 So we have to bind manually here to have POSIX semantics. */
-      if (get_addr_family () == AF_INET)
+      如果 (get_addr_family () == AF_INET)
 	{
-	  struct sockaddr_in sin;
+	  结构体 sockaddr_in sin;
 	  sin.sin_family = AF_INET;
 	  sin.sin_port = 0;
 	  sin.sin_addr.s_addr = INADDR_ANY;
-	  if (!::bind (get_socket (), (struct sockaddr *) &sin, sizeof sin))
+	  如果 (!::bind (get_socket (), (结构体 sockaddr *) &sin, 大小 sin))
 	    res = ::listen (get_socket (), backlog);
 	}
-      else if (get_addr_family () == AF_INET6)
+      否则 如果 (get_addr_family () == AF_INET6)
 	{
-	  struct sockaddr_in6 sin6;
-	  memset (&sin6, 0, sizeof sin6);
+	  结构体 sockaddr_in6 sin6;
+	  memset (&sin6, 0, 大小 sin6);
 	  sin6.sin6_family = AF_INET6;
-	  if (!::bind (get_socket (), (struct sockaddr *) &sin6, sizeof sin6))
+	  如果 (!::bind (get_socket (), (结构体 sockaddr *) &sin6, 大小 sin6))
 	    res = ::listen (get_socket (), backlog);
 	}
     }
-  if (!res)
+  如果 (!res)
     {
-      if (get_addr_family () == AF_LOCAL && get_socket_type () == SOCK_STREAM)
+      如果 (get_addr_family () == AF_LOCAL && get_socket_type () == SOCK_STREAM)
 	af_local_set_cred ();
       connect_state (listener);	/* gets set to connected on accepted socket. */
     }
-  else
+  否则
     set_winsock_errno ();
-  return res;
+  返回 res;
 }
 
-int
-fhandler_socket_local::accept4 (struct sockaddr *peer, int *len, int flags)
+整数
+fhandler_socket_local::accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags)
 {
-  int ret = -1;
+  整数 ret = -1;
   /* Allows NULL peer and len parameters. */
-  struct sockaddr_storage lpeer;
-  int llen = sizeof (struct sockaddr_storage);
+  结构体 sockaddr_storage lpeer;
+  整数 llen = 大小 (结构体 sockaddr_storage);
 
   /* Windows event handling does not check for the validity of the desired
      flags so we have to do it here. */
-  if (connect_state () != listener)
+  如果 (connect_state () != listener)
     {
       WSASetLastError (WSAEINVAL);
       set_winsock_errno ();
-      return -1;
+      返回 -1;
     }
 
   SOCKET res = INVALID_SOCKET;
-  while (!(res = wait_for_events (FD_ACCEPT | FD_CLOSE, 0))
-	 && (res = ::accept (get_socket (), (struct sockaddr *) &lpeer, &llen))
+  当 (!(res = wait_for_events (FD_ACCEPT | FD_CLOSE, 0))
+	 && (res = ::accept (get_socket (), (结构体 sockaddr *) &lpeer, &llen))
 	    == INVALID_SOCKET
 	 && WSAGetLastError () == WSAEWOULDBLOCK)
     ;
-  if (res == INVALID_SOCKET)
+  如果 (res == INVALID_SOCKET)
     set_winsock_errno ();
-  else
+  否则
     {
       cygheap_fdnew fd;
 
-      if (fd >= 0)
+      如果 (fd >= 0)
 	{
 	  fhandler_socket_local *sock = (fhandler_socket_local *)
 					build_fh_dev (dev ());
-	  if (sock && sock->set_socket_handle (res, get_addr_family (),
+	  如果 (sock && sock->set_socket_handle (res, get_addr_family (),
 					       get_socket_type (),
 					       get_socket_flags ()) == 0)
 	    {
-	      sock->async_io (false); /* set_socket_handle disables async. */
+	      sock->async_io (假); /* set_socket_handle disables async. */
 	      sock->set_sun_path (get_sun_path ());
 	      sock->set_peer_sun_path (get_peer_sun_path ());
-	      if (get_socket_type () == SOCK_STREAM)
+	      如果 (get_socket_type () == SOCK_STREAM)
 		{
 		  /* Don't forget to copy credentials from accepting
 		     socket to accepted socket and start transaction
 		     on accepted socket! */
 		  af_local_copy (sock);
 		  ret = sock->af_local_accept ();
-		  if (ret == -1)
+		  如果 (ret == -1)
 		    {
-		      delete sock;
+		      删除 sock;
 		      set_winsock_errno ();
-		      return -1;
+		      返回 -1;
 		    }
 		}
 	      /* No locking necessary at this point. */
@@ -1090,77 +1090,77 @@ fhandler_socket_local::accept4 (struct sockaddr *peer, int *len, int flags)
 	      sock->wsock_events->owner = wsock_events->owner;
 	      sock->connect_state (connected);
 	      fd = sock;
-	      if (fd <= 2)
+	      如果 (fd <= 2)
 		set_std_handle (fd);
 	      ret = fd;
-	      if (peer)
+	      如果 (peer)
 		{
 		  /* FIXME: Right now we have no way to determine the
 		     bound socket name of the peer's socket.  For now
 		     we just fake an unbound socket on the other side. */
-		  static struct sockaddr_un un = { AF_LOCAL, "" };
-		  memcpy (peer, &un, MIN (*len, (int) sizeof (un.sun_family)));
-		  *len = (int) sizeof (un.sun_family);
+		  静态 结构体 sockaddr_un un = { AF_LOCAL, "" };
+		  memcpy (peer, &un, MIN (*len, (整数) 大小 (un.sun_family)));
+		  *len = (整数) 大小 (un.sun_family);
 		}
 	    }
-	  else
-	    delete sock;
+	  否则
+	    删除 sock;
 	}
-      if (ret == -1)
+      如果 (ret == -1)
 	::closesocket (res);
     }
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_local::getsockname (struct sockaddr *name, int *namelen)
+整数
+fhandler_socket_local::getsockname (结构体 sockaddr *name, 整数 *namelen)
 {
-  struct sockaddr_un sun;
+  结构体 sockaddr_un sun;
 
   sun.sun_family = AF_LOCAL;
   sun.sun_path[0] = '\0';
-  if (get_sun_path ())
+  如果 (get_sun_path ())
     strncat (sun.sun_path, get_sun_path (), UNIX_PATH_MAX - 1);
-  memcpy (name, &sun, MIN (*namelen, (int) SUN_LEN (&sun) + 1));
-  *namelen = (int) SUN_LEN (&sun) + (get_sun_path () ? 1 : 0);
-  return 0;
+  memcpy (name, &sun, MIN (*namelen, (整数) SUN_LEN (&sun) + 1));
+  *namelen = (整数) SUN_LEN (&sun) + (get_sun_path () ? 1 : 0);
+  返回 0;
 }
 
-int
-fhandler_socket_local::getpeername (struct sockaddr *name, int *namelen)
+整数
+fhandler_socket_local::getpeername (结构体 sockaddr *name, 整数 *namelen)
 {
   /* Always use a local big enough buffer and truncate later as necessary
      per POSIX.  WinSock unfortunately only returns WSAEFAULT if the buffer
      is too small. */
-  struct sockaddr_storage sock;
-  int len = sizeof sock;
-  int res = ::getpeername (get_socket (), (struct sockaddr *) &sock, &len);
-  if (res)
+  结构体 sockaddr_storage sock;
+  整数 len = 大小 sock;
+  整数 res = ::getpeername (get_socket (), (结构体 sockaddr *) &sock, &len);
+  如果 (res)
     set_winsock_errno ();
-  else
+  否则
     {
-      struct sockaddr_un sun;
-      memset (&sun, 0, sizeof sun);
+      结构体 sockaddr_un sun;
+      memset (&sun, 0, 大小 sun);
       sun.sun_family = AF_LOCAL;
       sun.sun_path[0] = '\0';
-      if (get_peer_sun_path ())
+      如果 (get_peer_sun_path ())
 	strncat (sun.sun_path, get_peer_sun_path (), UNIX_PATH_MAX - 1);
-      memcpy (name, &sun, MIN (*namelen, (int) SUN_LEN (&sun) + 1));
-      *namelen = (int) SUN_LEN (&sun) + (get_peer_sun_path () ? 1 : 0);
+      memcpy (name, &sun, MIN (*namelen, (整数) SUN_LEN (&sun) + 1));
+      *namelen = (整数) SUN_LEN (&sun) + (get_peer_sun_path () ? 1 : 0);
     }
-  return res;
+  返回 res;
 }
 
 ssize_t
-fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
+fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, 布尔类型 use_recvmsg)
 {
   ssize_t res = 0;
   DWORD ret = 0, wret;
-  int evt_mask = FD_READ;
+  整数 evt_mask = FD_READ;
   LPWSABUF &wsabuf = wsamsg->lpBuffers;
   ULONG &wsacnt = wsamsg->dwBufferCount;
-  static NO_COPY LPFN_WSARECVMSG WSARecvMsg;
-  int orig_namelen = wsamsg->namelen;
+  静态 NO_COPY LPFN_WSARECVMSG WSARecvMsg;
+  整数 orig_namelen = wsamsg->namelen;
 
   /* CV 2014-10-26: Do not check for the connect_state at this point.  In
      certain scenarios there's no way to check the connect state reliably.
@@ -1170,51 +1170,51 @@ fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
      scenario we can easily break. */
 
   DWORD wait_flags = wsamsg->dwFlags;
-  bool waitall = !!(wait_flags & MSG_WAITALL);
+  布尔类型 waitall = !!(wait_flags & MSG_WAITALL);
 
   /* Out-of-band data not supported by AF_LOCAL */
-  if (wsamsg->dwFlags & MSG_OOB)
+  如果 (wsamsg->dwFlags & MSG_OOB)
     {
       set_errno (EOPNOTSUPP);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
 
   wsamsg->dwFlags &= (MSG_PEEK | MSG_DONTROUTE);
-  if (use_recvmsg)
+  如果 (use_recvmsg)
     {
-      if (!WSARecvMsg
+      如果 (!WSARecvMsg
 	  && get_ext_funcptr (get_socket (), &WSARecvMsg) == SOCKET_ERROR)
 	{
-	  if (wsamsg->Control.len > 0)
+	  如果 (wsamsg->Control.len > 0)
 	    {
 	      set_winsock_errno ();
-	      return SOCKET_ERROR;
+	      返回 SOCKET_ERROR;
 	    }
-	  use_recvmsg = false;
+	  use_recvmsg = 假;
 	}
-      else /* Only MSG_PEEK is supported by WSARecvMsg. */
+      否则 /* Only MSG_PEEK is supported by WSARecvMsg. */
 	wsamsg->dwFlags &= MSG_PEEK;
     }
-  if (waitall)
+  如果 (waitall)
     {
-      if (get_socket_type () != SOCK_STREAM)
+      如果 (get_socket_type () != SOCK_STREAM)
 	{
 	  WSASetLastError (WSAEOPNOTSUPP);
 	  set_winsock_errno ();
-	  return SOCKET_ERROR;
+	  返回 SOCKET_ERROR;
 	}
-      if (is_nonblocking () || (wsamsg->dwFlags & MSG_PEEK))
-	waitall = false;
+      如果 (is_nonblocking () || (wsamsg->dwFlags & MSG_PEEK))
+	waitall = 假;
     }
 
   /* Note: Don't call WSARecvFrom(MSG_PEEK) without actually having data
      waiting in the buffers, otherwise the event handling gets messed up
      for some reason. */
-  while (!(res = wait_for_events (evt_mask | FD_CLOSE, wait_flags))
+  当 (!(res = wait_for_events (evt_mask | FD_CLOSE, wait_flags))
 	 || saw_shutdown_read ())
     {
       DWORD dwFlags = wsamsg->dwFlags;
-      if (use_recvmsg)
+      如果 (use_recvmsg)
 	res = WSARecvMsg (get_socket (), wsamsg, &wret, NULL, NULL);
       /* This is working around a really weird problem in WinSock.
 
@@ -1234,61 +1234,61 @@ fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
 	 This also covers another weird case: WinSock returns WSAEFAULT if
 	 namelen is a valid pointer while name is NULL.  Both parameters are
 	 ignored for TCP sockets, so this only occurs when using UDP socket. */
-      else if (!wsamsg->name || get_socket_type () == SOCK_STREAM)
+      否则 如果 (!wsamsg->name || get_socket_type () == SOCK_STREAM)
 	res = WSARecv (get_socket (), wsabuf, wsacnt, &wret, &dwFlags,
 		       NULL, NULL);
-      else
+      否则
 	res = WSARecvFrom (get_socket (), wsabuf, wsacnt, &wret,
 			   &dwFlags, wsamsg->name, &wsamsg->namelen,
 			   NULL, NULL);
-      if (!res)
+      如果 (!res)
 	{
 	  ret += wret;
-	  if (!waitall)
-	    break;
-	  while (wret && wsacnt)
+	  如果 (!waitall)
+	    中断;
+	  当 (wret && wsacnt)
 	    {
-	      if (wsabuf->len > wret)
+	      如果 (wsabuf->len > wret)
 		{
 		  wsabuf->len -= wret;
 		  wsabuf->buf += wret;
 		  wret = 0;
 		}
-	      else
+	      否则
 		{
 		  wret -= wsabuf->len;
 		  ++wsabuf;
 		  --wsacnt;
 		}
 	    }
-	  if (!wsacnt)
-	    break;
+	  如果 (!wsacnt)
+	    中断;
 	}
-      else if (WSAGetLastError () != WSAEWOULDBLOCK)
-	break;
+      否则 如果 (WSAGetLastError () != WSAEWOULDBLOCK)
+	中断;
     }
 
-  if (res)
+  如果 (res)
     {
       /* According to SUSv3, errno isn't set in that case and no error
 	 condition is returned. */
-      if (WSAGetLastError () == WSAEMSGSIZE)
+      如果 (WSAGetLastError () == WSAEMSGSIZE)
 	ret += wret;
-      else if (!ret)
+      否则 如果 (!ret)
 	{
 	  /* ESHUTDOWN isn't defined for recv in SUSv3.  Simply EOF is returned
 	     in this case. */
-	  if (WSAGetLastError () == WSAESHUTDOWN)
+	  如果 (WSAGetLastError () == WSAESHUTDOWN)
 	    ret = 0;
-	  else
+	  否则
 	    {
 	      set_winsock_errno ();
-	      return SOCKET_ERROR;
+	      返回 SOCKET_ERROR;
 	    }
 	}
     }
 
-  if (wsamsg->name != NULL && orig_namelen >= (int) sizeof (sa_family_t))
+  如果 (wsamsg->name != NULL && orig_namelen >= (整数) 大小 (sa_family_t))
     {
       /* WSARecvFrom copied the sockaddr_in block to wsamsg->name.  We have to
 	 overwrite it with a sockaddr_un block.  For datagram sockets we
@@ -1296,174 +1296,174 @@ fhandler_socket_local::recv_internal (LPWSAMSG wsamsg, bool use_recvmsg)
 	 names under Linux.  See `man 7 unix' under Linux for a description. */
       sockaddr_un *un = (sockaddr_un *) wsamsg->name;
       un->sun_family = AF_LOCAL;
-      int len = orig_namelen - offsetof (struct sockaddr_un, sun_path);
-      if (len > 0)
+      整数 len = orig_namelen - offsetof (结构体 sockaddr_un, sun_path);
+      如果 (len > 0)
 	{
-	  if (get_socket_type () == SOCK_DGRAM)
+	  如果 (get_socket_type () == SOCK_DGRAM)
 	    {
-	      if (len >= 7)
+	      如果 (len >= 7)
 		{
 		  __small_sprintf (un->sun_path + 1, "d%04x",
-			       ((struct sockaddr_in *) wsamsg->name)->sin_port);
-		  wsamsg->namelen = offsetof (struct sockaddr_un, sun_path) + 7;
+			       ((结构体 sockaddr_in *) wsamsg->name)->sin_port);
+		  wsamsg->namelen = offsetof (结构体 sockaddr_un, sun_path) + 7;
 		}
-	      else
-		wsamsg->namelen = offsetof (struct sockaddr_un, sun_path) + 1;
+	      否则
+		wsamsg->namelen = offsetof (结构体 sockaddr_un, sun_path) + 1;
 	      un->sun_path[0] = '\0';
 	    }
-	  else if (!get_peer_sun_path ())
-	    wsamsg->namelen = sizeof (sa_family_t);
-	  else
+	  否则 如果 (!get_peer_sun_path ())
+	    wsamsg->namelen = 大小 (sa_family_t);
+	  否则
 	    {
 	      memset (un->sun_path, 0, len);
 	      strncpy (un->sun_path, get_peer_sun_path (), len);
-	      if (un->sun_path[len - 1] == '\0')
+	      如果 (un->sun_path[len - 1] == '\0')
 		len = strlen (un->sun_path) + 1;
-	      if (len > UNIX_PATH_MAX)
+	      如果 (len > UNIX_PATH_MAX)
 		len = UNIX_PATH_MAX;
-	      wsamsg->namelen = offsetof (struct sockaddr_un, sun_path) + len;
+	      wsamsg->namelen = offsetof (结构体 sockaddr_un, sun_path) + len;
 	    }
 	}
     }
 
-  return ret;
+  返回 ret;
 }
 
 ssize_t
-fhandler_socket_local::sendto (const void *in_ptr, size_t len, int flags,
-			       const struct sockaddr *to, int tolen)
+fhandler_socket_local::sendto (常量 空 *in_ptr, size_t len, 整数 flags,
+			       常量 结构体 sockaddr *to, 整数 tolen)
 {
-  char *ptr = (char *) in_ptr;
-  struct sockaddr_storage sst;
+  字符 *ptr = (字符 *) in_ptr;
+  结构体 sockaddr_storage sst;
 
   /* Out-of-band data not supported by AF_LOCAL */
-  if (flags & MSG_OOB)
+  如果 (flags & MSG_OOB)
     {
       set_errno (EOPNOTSUPP);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
 
-  if (to && get_inet_addr_local (to, tolen, &sst, &tolen) == SOCKET_ERROR)
-    return SOCKET_ERROR;
+  如果 (to && get_inet_addr_local (to, tolen, &sst, &tolen) == SOCKET_ERROR)
+    返回 SOCKET_ERROR;
 
   /* size_t is 64 bit, but the len member in WSABUF is 32 bit.
      Split buffer if necessary. */
   DWORD bufcnt = len / UINT32_MAX + ((!len || (len % UINT32_MAX)) ? 1 : 0);
   WSABUF wsabuf[bufcnt];
-  WSAMSG wsamsg = { to ? (struct sockaddr *) &sst : NULL, tolen,
+  WSAMSG wsamsg = { to ? (结构体 sockaddr *) &sst : NULL, tolen,
 		    wsabuf, bufcnt,
 		    { 0,  NULL },
 		    0 };
   /* Don't use len as loop condition, it could be 0. */
-  for (WSABUF *wsaptr = wsabuf; bufcnt--; ++wsaptr)
+  循环 (WSABUF *wsaptr = wsabuf; bufcnt--; ++wsaptr)
     {
       wsaptr->len = MIN (len, UINT32_MAX);
       wsaptr->buf = ptr;
       len -= wsaptr->len;
       ptr += wsaptr->len;
     }
-  return send_internal (&wsamsg, flags);
+  返回 send_internal (&wsamsg, flags);
 }
 
 ssize_t
-fhandler_socket_local::sendmsg (const struct msghdr *msg, int flags)
+fhandler_socket_local::sendmsg (常量 结构体 msghdr *msg, 整数 flags)
 {
   /* TODO: Descriptor passing on AF_LOCAL sockets. */
 
-  struct sockaddr_storage sst;
-  int len = 0;
+  结构体 sockaddr_storage sst;
+  整数 len = 0;
 
   /* Out-of-band data not supported by AF_LOCAL */
-  if (flags & MSG_OOB)
+  如果 (flags & MSG_OOB)
     {
       set_errno (EOPNOTSUPP);
-      return SOCKET_ERROR;
+      返回 SOCKET_ERROR;
     }
 
-  if (msg->msg_name
-      && get_inet_addr_local ((struct sockaddr *) msg->msg_name,
+  如果 (msg->msg_name
+      && get_inet_addr_local ((结构体 sockaddr *) msg->msg_name,
 			      msg->msg_namelen, &sst, &len) == SOCKET_ERROR)
-    return SOCKET_ERROR;
+    返回 SOCKET_ERROR;
 
   WSABUF wsabuf[msg->msg_iovlen];
   WSABUF *wsaptr = wsabuf;
-  const struct iovec *iovptr = msg->msg_iov;
-  for (int i = 0; i < msg->msg_iovlen; ++i)
+  常量 结构体 iovec *iovptr = msg->msg_iov;
+  循环 (整数 i = 0; i < msg->msg_iovlen; ++i)
     {
       wsaptr->len = iovptr->iov_len;
-      (wsaptr++)->buf = (char *) (iovptr++)->iov_base;
+      (wsaptr++)->buf = (字符 *) (iovptr++)->iov_base;
     }
   /* Disappointing but true:  Even if WSASendMsg is supported, it's only
      supported for datagram and raw sockets. */
   DWORD controllen = (DWORD) (get_socket_type () == SOCK_STREAM
 			      || get_addr_family () == AF_LOCAL
 			      ? 0 : msg->msg_controllen);
-  WSAMSG wsamsg = { msg->msg_name ? (struct sockaddr *) &sst : NULL, len,
+  WSAMSG wsamsg = { msg->msg_name ? (结构体 sockaddr *) &sst : NULL, len,
 		    wsabuf, (DWORD) msg->msg_iovlen,
-		    { controllen, (char *) msg->msg_control },
+		    { controllen, (字符 *) msg->msg_control },
 		    0 };
-  return send_internal (&wsamsg, flags);
+  返回 send_internal (&wsamsg, flags);
 }
 
-void
-fhandler_socket_local::set_sun_path (const char *path)
+空
+fhandler_socket_local::set_sun_path (常量 字符 *path)
 {
   sun_path = path ? cstrdup (path) : NULL;
 }
 
-void
-fhandler_socket_local::set_peer_sun_path (const char *path)
+空
+fhandler_socket_local::set_peer_sun_path (常量 字符 *path)
 {
   peer_sun_path = path ? cstrdup (path) : NULL;
 }
 
-int
+整数
 fhandler_socket_local::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
 {
-  if (get_socket_type () != SOCK_STREAM)
+  如果 (get_socket_type () != SOCK_STREAM)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  if (no_getpeereid ())
+  如果 (no_getpeereid ())
     {
       set_errno (ENOTSUP);
-      return -1;
+      返回 -1;
     }
-  if (connect_state () != connected)
+  如果 (connect_state () != connected)
     {
       set_errno (ENOTCONN);
-      return -1;
+      返回 -1;
     }
 
   __try
     {
-      if (pid)
+      如果 (pid)
 	*pid = sec_peer_pid;
-      if (euid)
+      如果 (euid)
 	*euid = sec_peer_uid;
-      if (egid)
+      如果 (egid)
 	*egid = sec_peer_gid;
-      return 0;
+      返回 0;
     }
   __except (EFAULT) {}
   __endtry
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_socket_local::setsockopt (int level, int optname, const void *optval,
+整数
+fhandler_socket_local::setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 				   socklen_t optlen)
 {
-  int ret = -1;
+  整数 ret = -1;
 
   /* Preprocessing setsockopt. */
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_PEERCRED:
+	情况 SO_PEERCRED:
 	  /* Switch off the AF_LOCAL handshake and thus SO_PEERCRED handling
 	     for AF_LOCAL/SOCK_STREAM sockets.  This allows to handle special
 	     situations in which connect is called before a listening socket
@@ -1474,225 +1474,225 @@ fhandler_socket_local::setsockopt (int level, int optname, const void *optval,
 	  /* Temporary: Allow SO_PEERCRED to only be zeroed. Two ways to
 	     accomplish this: pass NULL,0 for optval,optlen; or pass the
 	     address,length of an '(int) 0' set up by the caller. */
-	  if ((!optval && !optlen) ||
-		(optlen == (socklen_t) sizeof (int) && !*(int *) optval))
+	  如果 ((!optval && !optlen) ||
+		(optlen == (socklen_t) 大小 (整数) && !*(整数 *) optval))
 	    ret = af_local_set_no_getpeereid ();
-	  else
+	  否则
 	    set_errno (EINVAL);
-	  return ret;
+	  返回 ret;
 
-	case SO_REUSEADDR:
-	  saw_reuseaddr (*(int *) optval);
-	  return 0;
+	情况 SO_REUSEADDR:
+	  saw_reuseaddr (*(整数 *) optval);
+	  返回 0;
 
-	case SO_RCVTIMEO:
-	case SO_SNDTIMEO:
-	  if (optlen < (socklen_t) sizeof (struct timeval))
+	情况 SO_RCVTIMEO:
+	情况 SO_SNDTIMEO:
+	  如果 (optlen < (socklen_t) 大小 (结构体 timeval))
 	    {
 	      set_errno (EINVAL);
-	      return ret;
+	      返回 ret;
 	    }
-	  if (timeval_to_ms ((struct timeval *) optval,
+	  如果 (timeval_to_ms ((结构体 timeval *) optval,
 			     (optname == SO_RCVTIMEO) ? rcvtimeo ()
 						      : sndtimeo ()))
-	    return 0;
+	    返回 0;
 	  set_errno (EDOM);
-	  return -1;
+	  返回 -1;
 
-	case SO_DEBUG:
-	case SO_RCVBUF:
-	case SO_RCVLOWAT:
-	case SO_SNDBUF:
-	case SO_SNDLOWAT:
-	  break;
+	情况 SO_DEBUG:
+	情况 SO_RCVBUF:
+	情况 SO_RCVLOWAT:
+	情况 SO_SNDBUF:
+	情况 SO_SNDLOWAT:
+	  中断;
 
-	default:
+	默认:
 	  /* AF_LOCAL sockets simply ignore all other SOL_SOCKET options. */
-	  return 0;
+	  返回 0;
 	}
-      break;
+      中断;
 
-    default:
+    默认:
       set_errno (ENOPROTOOPT);
-      return -1;
+      返回 -1;
     }
 
   /* Call Winsock setsockopt */
-  ret = ::setsockopt (get_socket (), level, optname, (const char *) optval,
+  ret = ::setsockopt (get_socket (), level, optname, (常量 字符 *) optval,
 		      optlen);
-  if (ret == SOCKET_ERROR)
+  如果 (ret == SOCKET_ERROR)
     {
       set_winsock_errno ();
-      return ret;
+      返回 ret;
     }
 
-  if (optlen == (socklen_t) sizeof (int))
-    debug_printf ("setsockopt optval=%x", *(int *) optval);
+  如果 (optlen == (socklen_t) 大小 (整数))
+    debug_printf ("setsockopt optval=%x", *(整数 *) optval);
 
   /* Postprocessing setsockopt, setting fhandler_socket members, etc. */
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_RCVBUF:
-	  rmem (*(int *) optval);
-	  break;
+	情况 SO_RCVBUF:
+	  rmem (*(整数 *) optval);
+	  中断;
 
-	case SO_SNDBUF:
-	  wmem (*(int *) optval);
-	  break;
+	情况 SO_SNDBUF:
+	  wmem (*(整数 *) optval);
+	  中断;
 
-	default:
-	  break;
+	默认:
+	  中断;
 	}
-      break;
+      中断;
 
-    default:
-      break;
+    默认:
+      中断;
     }
 
-  return ret;
+  返回 ret;
 }
 
-int
-fhandler_socket_local::getsockopt (int level, int optname, const void *optval,
+整数
+fhandler_socket_local::getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 				   socklen_t *optlen)
 {
-  int ret = -1;
+  整数 ret = -1;
 
   /* Preprocessing getsockopt.*/
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_PEERCRED:
+	情况 SO_PEERCRED:
 	  {
-	    struct ucred *cred = (struct ucred *) optval;
+	    结构体 ucred *cred = (结构体 ucred *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *cred)
+	    如果 (*optlen < (socklen_t) 大小 *cred)
 	      {
 		set_errno (EINVAL);
-		return ret;
+		返回 ret;
 	      }
 	    ret = getpeereid (&cred->pid, &cred->uid, &cred->gid);
-	    if (!ret)
-	      *optlen = (socklen_t) sizeof *cred;
-	    return ret;
+	    如果 (!ret)
+	      *optlen = (socklen_t) 大小 *cred;
+	    返回 ret;
 	  }
 
-	case SO_REUSEADDR:
+	情况 SO_REUSEADDR:
 	  {
-	    unsigned int *reuseaddr = (unsigned int *) optval;
+	    无符号 整数 *reuseaddr = (无符号 整数 *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *reuseaddr)
+	    如果 (*optlen < (socklen_t) 大小 *reuseaddr)
 	      {
 		set_errno (EINVAL);
-		return -1;
+		返回 -1;
 	      }
 	    *reuseaddr = saw_reuseaddr();
-	    *optlen = (socklen_t) sizeof *reuseaddr;
-	    return 0;
+	    *optlen = (socklen_t) 大小 *reuseaddr;
+	    返回 0;
 	  }
 
-	case SO_RCVTIMEO:
-	case SO_SNDTIMEO:
+	情况 SO_RCVTIMEO:
+	情况 SO_SNDTIMEO:
 	  {
-	    struct timeval *time_out = (struct timeval *) optval;
+	    结构体 timeval *time_out = (结构体 timeval *) optval;
 
-	    if (*optlen < (socklen_t) sizeof *time_out)
+	    如果 (*optlen < (socklen_t) 大小 *time_out)
 	      {
 		set_errno (EINVAL);
-		return ret;
+		返回 ret;
 	      }
 	    DWORD ms = (optname == SO_RCVTIMEO) ? rcvtimeo () : sndtimeo ();
-	    if (ms == 0 || ms == INFINITE)
+	    如果 (ms == 0 || ms == INFINITE)
 	      {
 		time_out->tv_sec = 0;
 		time_out->tv_usec = 0;
 	      }
-	    else
+	    否则
 	      {
 		time_out->tv_sec = ms / MSPERSEC;
 		time_out->tv_usec = ((ms % MSPERSEC) * USPERSEC) / MSPERSEC;
 	      }
-	    *optlen = (socklen_t) sizeof *time_out;
-	    return 0;
+	    *optlen = (socklen_t) 大小 *time_out;
+	    返回 0;
 	  }
 
-	case SO_TYPE:
+	情况 SO_TYPE:
 	  {
-	    unsigned int *type = (unsigned int *) optval;
+	    无符号 整数 *type = (无符号 整数 *) optval;
 	    *type = get_socket_type ();
-	    *optlen = (socklen_t) sizeof *type;
-	    return 0;
+	    *optlen = (socklen_t) 大小 *type;
+	    返回 0;
 	  }
 
-	case SO_ACCEPTCONN:
-	case SO_DEBUG:
-	case SO_ERROR:
-	case SO_RCVBUF:
-	case SO_RCVLOWAT:
-	case SO_SNDBUF:
-	case SO_SNDLOWAT:
-	  break;
+	情况 SO_ACCEPTCONN:
+	情况 SO_DEBUG:
+	情况 SO_ERROR:
+	情况 SO_RCVBUF:
+	情况 SO_RCVLOWAT:
+	情况 SO_SNDBUF:
+	情况 SO_SNDLOWAT:
+	  中断;
 
 	/* AF_LOCAL sockets simply ignore all other SOL_SOCKET options. */
 
-	case SO_LINGER:
+	情况 SO_LINGER:
 	  {
-	    struct linger *linger = (struct linger *) optval;
-	    memset (linger, 0, sizeof *linger);
-	    *optlen = (socklen_t) sizeof *linger;
-	    return 0;
+	    结构体 linger *linger = (结构体 linger *) optval;
+	    memset (linger, 0, 大小 *linger);
+	    *optlen = (socklen_t) 大小 *linger;
+	    返回 0;
 	  }
 
-	default:
+	默认:
 	  {
-	    unsigned int *val = (unsigned int *) optval;
+	    无符号 整数 *val = (无符号 整数 *) optval;
 	    *val = 0;
-	    *optlen = (socklen_t) sizeof *val;
-	    return 0;
+	    *optlen = (socklen_t) 大小 *val;
+	    返回 0;
 	  }
 	}
-      break;
+      中断;
 
-    default:
+    默认:
       set_errno (ENOPROTOOPT);
-      return -1;
+      返回 -1;
     }
 
   /* Call Winsock getsockopt */
-  ret = ::getsockopt (get_socket (), level, optname, (char *) optval,
-		      (int *) optlen);
-  if (ret == SOCKET_ERROR)
+  ret = ::getsockopt (get_socket (), level, optname, (字符 *) optval,
+		      (整数 *) optlen);
+  如果 (ret == SOCKET_ERROR)
     {
       set_winsock_errno ();
-      return ret;
+      返回 ret;
     }
 
   /* Postprocessing getsockopt, setting fhandler_socket members, etc. */
-  switch (level)
+  开关 (level)
     {
-    case SOL_SOCKET:
-      switch (optname)
+    情况 SOL_SOCKET:
+      开关 (optname)
 	{
-	case SO_ERROR:
+	情况 SO_ERROR:
 	  {
-	    int *e = (int *) optval;
+	    整数 *e = (整数 *) optval;
 	    debug_printf ("WinSock SO_ERROR = %d", *e);
 	    *e = find_winsock_errno (*e);
 	  }
-	  break;
+	  中断;
 
-	default:
-	  break;
+	默认:
+	  中断;
 	}
-      break;
-    default:
-      break;
+      中断;
+    默认:
+      中断;
     }
 
-  return ret;
+  返回 ret;
 }

@@ -48,114 +48,114 @@ fhandler_windows::fhandler_windows ()
 {
 }
 
-int
-fhandler_windows::open (int flags, mode_t mode)
+整数
+fhandler_windows::open (整数 flags, mode_t mode)
 {
-  return fhandler_base::open ((flags & ~O_TEXT) | O_BINARY, mode);
+  返回 fhandler_base::open ((flags & ~O_TEXT) | O_BINARY, mode);
 }
 
 ssize_t
-fhandler_windows::write (const void *buf, size_t)
+fhandler_windows::write (常量 空 *buf, size_t)
 {
   MSG *ptr = (MSG *) buf;
 
-  if (method_ == WINDOWS_POST)
+  如果 (method_ == WINDOWS_POST)
     {
-      if (!PostMessageW (ptr->hwnd, ptr->message, ptr->wParam, ptr->lParam))
+      如果 (!PostMessageW (ptr->hwnd, ptr->message, ptr->wParam, ptr->lParam))
 	{
 	  __seterrno ();
-	  return -1;
+	  返回 -1;
 	}
     }
-  else if (!SendNotifyMessageW (ptr->hwnd, ptr->message, ptr->wParam,
+  否则 如果 (!SendNotifyMessageW (ptr->hwnd, ptr->message, ptr->wParam,
 				ptr->lParam))
     {
       __seterrno ();
-      return -1;
+      返回 -1;
     }
-  return sizeof (MSG);
+  返回 大小 (MSG);
 }
 
-void
-fhandler_windows::read (void *buf, size_t& len)
+空
+fhandler_windows::read (空 *buf, size_t& len)
 {
   MSG *ptr = (MSG *) buf;
 
-  if (len < sizeof (MSG))
+  如果 (len < 大小 (MSG))
     {
       set_errno (EINVAL);
       len = (size_t) -1;
-      return;
+      返回;
     }
 
   HANDLE w4[2];
   wait_signal_arrived here (w4[0]);
   DWORD cnt = 1;
-  if ((w4[1] = pthread::get_cancel_event ()) != NULL)
+  如果 ((w4[1] = pthread::get_cancel_event ()) != NULL)
     ++cnt;
-  for (;;)
+  循环 (;;)
     {
-      switch (MsgWaitForMultipleObjectsEx (cnt, w4,
+      开关 (MsgWaitForMultipleObjectsEx (cnt, w4,
 					   is_nonblocking () ? 0 : INFINITE,
 					   QS_ALLINPUT | QS_ALLPOSTMESSAGE,
 					   MWMO_INPUTAVAILABLE))
 	{
-	case WAIT_OBJECT_0:
-	  if (_my_tls.call_signal_handler ())
-	    continue;
+	情况 WAIT_OBJECT_0:
+	  如果 (_my_tls.call_signal_handler ())
+	    继续;
 	  len = (size_t) -1;
 	  set_errno (EINTR);
-	  break;
-	case WAIT_OBJECT_0 + 1:
-	  if (cnt > 1) /* WAIT_OBJECT_0 + 1 is the cancel event object. */
+	  中断;
+	情况 WAIT_OBJECT_0 + 1:
+	  如果 (cnt > 1) /* WAIT_OBJECT_0 + 1 is the cancel event object. */
 	    {
 	      pthread::static_cancel_self ();
-	      break;
+	      中断;
 	    }
 	  fallthrough;
-	case WAIT_OBJECT_0 + 2:
-	  if (!PeekMessageW (ptr, hWnd_, 0, 0, PM_REMOVE))
+	情况 WAIT_OBJECT_0 + 2:
+	  如果 (!PeekMessageW (ptr, hWnd_, 0, 0, PM_REMOVE))
 	    {
 	      len = (size_t) -1;
 	      __seterrno ();
 	    }
-	  else if (ptr->message == WM_QUIT)
+	  否则 如果 (ptr->message == WM_QUIT)
 	    len = 0;
-	  else
-	    len = sizeof (MSG);
-	  break;
-	case WAIT_TIMEOUT:
+	  否则
+	    len = 大小 (MSG);
+	  中断;
+	情况 WAIT_TIMEOUT:
 	  len = (size_t) -1;
 	  set_errno (EAGAIN);
-	  break;
-	default:
+	  中断;
+	默认:
 	  len = (size_t) -1;
 	  __seterrno ();
-	  break;
+	  中断;
 	}
-      break;
+      中断;
     }
 }
 
-int
-fhandler_windows::ioctl (unsigned int cmd, void *val)
+整数
+fhandler_windows::ioctl (无符号 整数 cmd, 空 *val)
 {
-  switch (cmd)
+  开关 (cmd)
     {
-    case WINDOWS_POST:
-    case WINDOWS_SEND:
+    情况 WINDOWS_POST:
+    情况 WINDOWS_SEND:
       method_ = cmd;
-      break;
-    case WINDOWS_HWND:
-      if (val == NULL)
+      中断;
+    情况 WINDOWS_HWND:
+      如果 (val == NULL)
 	{
 	  set_errno (EINVAL);
-	  return -1;
+	  返回 -1;
 	}
       hWnd_ = * ((HWND *) val);
-      break;
-    default:
-      return fhandler_base::ioctl (cmd, val);
+      中断;
+    默认:
+      返回 fhandler_base::ioctl (cmd, val);
     }
-  return 0;
+  返回 0;
 }
