@@ -25,7 +25,7 @@
 #include "util.h" /* For Localization */
 
 属性((format(printf, 3, 0)))
-静态 空 output_cb(空 *ctx, alpm_loglevel_t level, 常量 字符 *fmt, va_list args)
+静态 空 输出回调(空 *ctx, alpm_loglevel_t level, 常量 字符 *fmt, va_list args)
 {
 	(空)ctx;
 	如果(fmt[0] == '\0') {
@@ -65,7 +65,7 @@
 	}
 
 	/* let us get log messages from libalpm */
-	alpm_option_set_logcb(handle, output_cb, NULL);
+	alpm_option_set_logcb(handle, 输出回调, NULL);
 
 	/* set gpgdir to default */
 	alpm_option_set_gpgdir(handle, GPGDIR);

@@ -27,7 +27,7 @@
  * in directly so we don't have any library deps */
 整数 alpm_pkg_vercmp(常量 字符 *a, 常量 字符 *b);
 
-静态 空 usage(空)
+静态 空 用法(空)
 {
 	fprintf(stderr, "版本比较 (日月) v" PACKAGE_VERSION "\n\n"
 		"Compare package version numbers using pacman's version comparison logic.\n\n"
@@ -43,12 +43,12 @@
 	整数 ret;
 
 	如果(argc == 1) {
-		usage();
+		用法();
 		返回 2;
 	}
 	如果(argc > 1 &&
 			(strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
-		usage();
+		用法();
 		返回 0;
 	}
 	如果(argc != 3) {
