@@ -610,7 +610,7 @@ _pinfo::alive ()
 }
 
 静态 commune_result
-commune_process_siginfo ()
+通信进程信号信息 ()
 {
   commune_result res = { 0 };
 
@@ -692,7 +692,7 @@ commune_process (空 *arg)
     情况 PICOM_SIGINFO:
       {
 	sigproc_printf ("processing PICOM_SIGINFO");
-	commune_result cr = commune_process_siginfo ();
+	commune_result cr = 通信进程信号信息 ();
 	如果 (!WritePipeOverlapped (tothem, &cr, 大小 cr, &nr, 1000L))
 	  sigproc_printf ("WritePipeOverlapped siginfo failed, %E");
 	中断;
@@ -1040,7 +1040,7 @@ _pinfo::siginfo (sigset_t &pnd, sigset_t &blk, sigset_t &ign)
   如果 (pid != myself->pid && !ISSTATE (这个, PID_NOTCYGWIN))
     cr = commune_request (PICOM_SIGINFO);
   否则
-    cr = commune_process_siginfo ();
+    cr = 通信进程信号信息 ();
   pnd = cr.pnd;
   blk = cr.blk;
   ign = cr.ign;
@@ -1048,7 +1048,7 @@ _pinfo::siginfo (sigset_t &pnd, sigset_t &blk, sigset_t &ign)
 }
 
 静态 HANDLE
-open_commune_proc_parms (DWORD pid, PRTL_USER_PROCESS_PARAMETERS prupp)
+打开通信进程参数 (DWORD pid, PRTL_USER_PROCESS_PARAMETERS prupp)
 {
   HANDLE proc;
   NTSTATUS status;
@@ -1079,7 +1079,7 @@ _pinfo::cwd (size_t& n)
   如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
-      HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
+      HANDLE proc = 打开通信进程参数 (dwProcessId, &rupp);
 
       n = 0;
       如果 (!proc)
@@ -1125,7 +1125,7 @@ _pinfo::cmdline (size_t& n)
   如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
-      HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
+      HANDLE proc = 打开通信进程参数 (dwProcessId, &rupp);
 
       n = 0;
       如果 (!proc)
@@ -1184,7 +1184,7 @@ _pinfo::environ (size_t& n)
   如果 (ISSTATE (这个, PID_NOTCYGWIN))
     {
       RTL_USER_PROCESS_PARAMETERS rupp;
-      HANDLE proc = open_commune_proc_parms (dwProcessId, &rupp);
+      HANDLE proc = 打开通信进程参数 (dwProcessId, &rupp);
 
       如果 (!proc)
         返回 NULL;
@@ -1237,7 +1237,7 @@ _pinfo::environ (size_t& n)
    Otherwise, various "signals" can be sent to the parent to inform the
    parent to perform a certain action. */
 静态 DWORD
-proc_waiter (空 *arg)
+进程等待者 (空 *arg)
 {
   pinfo vchild = *(pinfo *) arg;
   ((pinfo *) arg)->waiter_ready = 真;
@@ -1333,7 +1333,7 @@ pinfo::wait ()
 
   waiter_ready = 假;
   /* Fire up a new thread to track the subprocess */
-  cygthread *h = 新建 cygthread (proc_waiter, 这个, "waitproc");
+  cygthread *h = 新建 cygthread (进程等待者, 这个, "waitproc");
   如果 (!h)
     sigproc_printf ("tracking thread creation failed for pid %d", (*这个)->pid);
   否则

@@ -46,7 +46,7 @@ wininfo::process (HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 }
 
 静态 LRESULT CALLBACK
-process_window_events (HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+处理窗口事件 (HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
   返回 winmsg.process (hwnd, uMsg, wParam, lParam);
 }
@@ -63,7 +63,7 @@ wininfo::winthread ()
   /* Register the window class for the main window. */
 
   wc.style = 0;
-  wc.lpfnWndProc = (WNDPROC) process_window_events;
+  wc.lpfnWndProc = (WNDPROC) 处理窗口事件;
   wc.cbClsExtra = 0;
   wc.cbWndExtra = 0;
   wc.hInstance = user_data->hmodule;

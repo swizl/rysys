@@ -71,7 +71,7 @@
 } runtime_pseudo_reloc_v2;
 
 静态 空 ATTRIBUTE_NORETURN
-__report_error (常量 字符 *msg, ...)
+报告错误 (常量 字符 *msg, ...)
 {
 #ifdef __日月__
   /* This function is used to print short error messages
@@ -129,7 +129,7 @@ __report_error (常量 字符 *msg, ...)
  * Hence not thread safe.
  */
 静态 空
-auto_protect_for (空* addr)
+自动保护 (空* addr)
 {
   静态 MEMORY_BASIC_INFORMATION mbi;
   静态 布尔类型 state = 假;
@@ -179,12 +179,12 @@ auto_protect_for (空* addr)
  * is folded into the (writable) .data when --enable-auto-import.
  */
 静态 空
-__write_memory (空 *addr, 常量 空 *src, size_t len)
+写内存 (空 *addr, 常量 空 *src, size_t len)
 {
   如果 (!len)
     返回;
   /* Fix page protection for writing. */
-  auto_protect_for (addr);
+  自动保护 (addr);
   /* write the data. */
   memcpy (addr, src, len);
 }
@@ -193,7 +193,7 @@ __write_memory (空 *addr, 常量 空 *src, size_t len)
 #define RP_VERSION_V2 1
 
 静态 空
-do_pseudo_reloc (空 * start, 空 * end, 空 * base)
+执行伪重定位 (空 * start, 空 * end, 空 * base)
 {
   ptrdiff_t addr_imp, reldata;
   ptrdiff_t reloc_target = (ptrdiff_t) ((字符 *)end - (字符*)start);
@@ -254,10 +254,10 @@ do_pseudo_reloc (空 * start, 空 * end, 空 * base)
 	  DWORD newval;
 	  reloc_target = (ptrdiff_t) base + o->target;
 	  newval = (*((DWORD*) reloc_target)) + o->addend;
-	  __write_memory ((空 *) reloc_target, &newval, 大小 (DWORD));
+	  写内存 ((空 *) reloc_target, &newval, 大小 (DWORD));
 	}
       /* Restore original protection. */
-      auto_protect_for (NULL);
+      自动保护 (NULL);
       返回;
     }
 
@@ -266,7 +266,7 @@ do_pseudo_reloc (空 * start, 空 * end, 空 * base)
   /* Check if this is a known version.  */
   如果 (v2_hdr->version != RP_VERSION_V2)
     {
-      __report_error ("  Unknown pseudo relocation protocol version %d.\n",
+      报告错误 ("  Unknown pseudo relocation protocol version %d.\n",
 		      (整数) v2_hdr->version);
       返回;
     }
@@ -321,7 +321,7 @@ do_pseudo_reloc (空 * start, 空 * end, 空 * base)
 #endif
 	默认:
 	  reldata=0;
-	  __report_error ("  Unknown pseudo relocation bit size %d.\n",
+	  报告错误 ("  Unknown pseudo relocation bit size %d.\n",
 		  (整数) (r->flags & 0xff));
 	  中断;
 	}
@@ -334,29 +334,29 @@ do_pseudo_reloc (空 * start, 空 * end, 空 * base)
       开关 ((r->flags & 0xff))
 	{
 	情况 8:
-	  __write_memory ((空 *) reloc_target, &reldata, 1);
+	  写内存 ((空 *) reloc_target, &reldata, 1);
 	  中断;
 	情况 16:
-	  __write_memory ((空 *) reloc_target, &reldata, 2);
+	  写内存 ((空 *) reloc_target, &reldata, 2);
 	  中断;
 	情况 32:
 #if defined (__日月__) && defined (__x86_64__)
 	  如果 (reldata > (ptrdiff_t) __INT32_MAX__
 	      || reldata < -((ptrdiff_t) __INT32_MAX__) - 1)
-	    __report_error ("Invalid relocation.  Offset %p at address %p "
+	    报告错误 ("Invalid relocation.  Offset %p at address %p "
 			    "doesn't fit into 32 bits", reldata, reloc_target);
 #endif
-	  __write_memory ((空 *) reloc_target, &reldata, 4);
+	  写内存 ((空 *) reloc_target, &reldata, 4);
 	  中断;
 #if defined (__x86_64__) || defined (_WIN64)
 	情况 64:
-	  __write_memory ((空 *) reloc_target, &reldata, 8);
+	  写内存 ((空 *) reloc_target, &reldata, 8);
 	  中断;
 #endif
 	}
     }
   /* Restore original protection. */
-  auto_protect_for (NULL);
+  自动保护 (NULL);
 }
 
 #ifdef __日月__
@@ -364,7 +364,7 @@ do_pseudo_reloc (空 * start, 空 * end, 空 * base)
 _pei386_runtime_relocator (per_process *u)
 {
   如果 (u)
-    do_pseudo_reloc (u->pseudo_reloc_start, u->pseudo_reloc_end, u->image_base);
+    执行伪重定位 (u->pseudo_reloc_start, u->pseudo_reloc_end, u->image_base);
 }
 #else
 外部 "C" 空
@@ -374,7 +374,7 @@ _pei386_runtime_relocator (空)
   如果 (was_init)
     返回;
   ++was_init;
-  do_pseudo_reloc (&__RUNTIME_PSEUDO_RELOC_LIST__,
+  执行伪重定位 (&__RUNTIME_PSEUDO_RELOC_LIST__,
 		   &__RUNTIME_PSEUDO_RELOC_LIST_END__,
 		   &__MINGW_LSYMBOL(_image_base__));
 }

@@ -27,7 +27,7 @@ details. */
 
 #define _SA_NORESTART	0x8000
 
-静态 整数 sigaction_worker (整数, 常量 结构体 sigaction *, 结构体 sigaction *, 布尔类型);
+静态 整数 信号动作工作 (整数, 常量 结构体 sigaction *, 结构体 sigaction *, 布尔类型);
 
 #define sigtrapped(func) ((func) != SIG_IGN && (func) != SIG_DFL)
 
@@ -314,7 +314,7 @@ raise (整数 sig)
 }
 
 静态 整数
-kill0 (pid_t pid, siginfo_t& si)
+发送信号0 (pid_t pid, siginfo_t& si)
 {
   syscall_printf ("kill (%d, %d)", pid, si.si_signo);
   /* check that sig is in right range */
@@ -343,7 +343,7 @@ kill (pid_t pid, 整数 sig)
   siginfo_t si = {0};
   si.si_signo = sig;
   si.si_code = SI_USER;
-  返回 kill0 (pid, si);
+  返回 发送信号0 (pid, si);
 }
 
 整数
@@ -416,7 +416,7 @@ abort (空)
 }
 
 静态 整数
-sigaction_worker (整数 sig, 常量 结构体 sigaction *newact,
+信号动作工作 (整数 sig, 常量 结构体 sigaction *newact,
 		  结构体 sigaction *oldact, 布尔类型 isinternal)
 {
   整数 res = -1;
@@ -480,7 +480,7 @@ sigaction_worker (整数 sig, 常量 结构体 sigaction *newact,
 外部 "C" 整数
 sigaction (整数 sig, 常量 结构体 sigaction *newact, 结构体 sigaction *oldact)
 {
-  整数 res = sigaction_worker (sig, newact, oldact, 假);
+  整数 res = 信号动作工作 (sig, newact, oldact, 假);
   syscall_printf ("%R = sigaction(%d, %p, %p)", res, sig, newact, oldact);
   返回 res;
 }
@@ -586,7 +586,7 @@ pause (空)
 siginterrupt (整数 sig, 整数 flag)
 {
   结构体 sigaction act;
-  整数 res = sigaction_worker (sig, NULL, &act, 假);
+  整数 res = 信号动作工作 (sig, NULL, &act, 假);
   如果 (res == 0)
     {
       如果 (flag)
@@ -599,7 +599,7 @@ siginterrupt (整数 sig, 整数 flag)
 	  act.sa_flags &= ~_SA_NORESTART;
 	  act.sa_flags |= SA_RESTART;
 	}
-      res = sigaction_worker (sig, &act, NULL, 真);
+      res = 信号动作工作 (sig, &act, NULL, 真);
     }
   syscall_printf ("%R = siginterrupt(%d, %y)", sig, flag);
   返回 res;

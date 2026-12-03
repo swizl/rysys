@@ -46,7 +46,7 @@ details. */
 #include <rywin/fs.h>  /* needed for RENAME_NOREPLACE */
 #include <sys/reent.h>  /* needed for _fwalk_sglue() declaration */
 
-静态 整数 mknod_worker (path_conv &, mode_t, _major_t, _minor_t);
+静态 整数 建节点工作 (path_conv &, mode_t, _major_t, _minor_t);
 
 /* Close all files and process any queued deletions.
    Lots of unix style applications will open a tmp file, unlink it,
@@ -220,7 +220,7 @@ dup3 (整数 oldfd, 整数 newfd, 整数 flags)
 静态 WCHAR recycler_basename_other[] = L"\\$RECYCLE.BIN\\";
 
 静态 bin_status
-try_to_bin (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
+尝试入回收站 (path_conv &pc, HANDLE &fh, ACCESS_MASK access, ULONG flags)
 {
   bin_status bin_stat = move_to_bin;
   NTSTATUS status;
@@ -615,7 +615,7 @@ out:
 }
 
 静态 NTSTATUS
-check_dir_not_empty (HANDLE dir, path_conv &pc)
+检查目录非空 (HANDLE dir, path_conv &pc)
 {
   IO_STATUS_BLOCK io;
   常量 ULONG bufsiz = 3 * 大小 (FILE_NAMES_INFORMATION)
@@ -689,7 +689,7 @@ check_dir_not_empty (HANDLE dir, path_conv &pc)
 }
 
 静态 内联 NTSTATUS
-_unlink_nt_post_dir_check (NTSTATUS status, POBJECT_ATTRIBUTES attr, 常量 path_conv &pc)
+删除NT后目录检查 (NTSTATUS status, POBJECT_ATTRIBUTES attr, 常量 path_conv &pc)
 {
   /* Check for existence of remote dirs after trying to delete them.
      Two reasons:
@@ -910,7 +910,7 @@ retry_open:
 			       flags | FILE_SYNCHRONOUS_IO_NONALERT);
 	  如果 (NT_SUCCESS (status))
 	    {
-	      status = check_dir_not_empty (fh, pc);
+	      status = 检查目录非空 (fh, pc);
 	      如果 (!NT_SUCCESS (status))
 		{
 		  NtClose (fh);
@@ -938,7 +938,7 @@ retry_open:
   /* Try to move to bin if a sharing violation occured.  If that worked,
      we're done. */
   如果 (bin_stat == move_to_bin
-      && (bin_stat = try_to_bin (pc, fh, access, flags)) >= has_been_moved)
+      && (bin_stat = 尝试入回收站 (pc, fh, access, flags)) >= has_been_moved)
     {
       如果 (bin_stat == has_been_moved)
 	status = STATUS_SUCCESS;
@@ -999,7 +999,7 @@ try_again:
 		 pending" state but an application holds an open handle to it
 		 for a longer time.  So we don't try this more than 20 times,
 		 which means a process time of 100-120ms. */
-	      如果 (check_dir_not_empty (fh, pc) == STATUS_SUCCESS)
+	      如果 (检查目录非空 (fh, pc) == STATUS_SUCCESS)
 		{
 		  如果 (bin_stat == dont_move)
 		    {
@@ -1008,7 +1008,7 @@ try_again:
 			{
 			  debug_printf ("Try-to-bin %S",
 					pc.get_nt_native_path ());
-			  bin_stat = try_to_bin (pc, fh, access, flags);
+			  bin_stat = 尝试入回收站 (pc, fh, access, flags);
 			}
 		    }
 		  /* Do NOT handle bin_stat == dir_not_empty here! */
@@ -1068,7 +1068,7 @@ try_again:
 		 succeeds, we got rid of the file in some way, even if
 		 unlinking didn't work. */
 	      如果 (bin_stat == dont_move)
-		bin_stat = try_to_bin (pc, fh, access, flags);
+		bin_stat = 尝试入回收站 (pc, fh, access, flags);
 	      如果 (bin_stat >= has_been_moved)
 		status = bin_stat == has_been_moved
 				     ? STATUS_SUCCESS
@@ -1109,7 +1109,7 @@ out:
     stop_transaction (status, old_trans, trans);
 
   如果 (pc.isdir ())
-    status = _unlink_nt_post_dir_check (status, &attr, pc);
+    status = 删除NT后目录检查 (status, &attr, pc);
 
   syscall_printf ("%S, return status = %y", pc.get_nt_native_path (), status);
   返回 status;
@@ -1587,7 +1587,7 @@ open (常量 字符 *unix_path, 整数 flags, ...)
 	}
       /* Move O_TMPFILEs to the bin to avoid blocking the parent dir. */
       如果 ((flags & O_TMPFILE) && !fh->pc.isremote ())
-	try_to_bin (fh->pc, fh->get_handle (), DELETE,
+	尝试入回收站 (fh->pc, fh->get_handle (), DELETE,
 		    FILE_OPEN_FOR_BACKUP_INTENT);
 
       cygheap->fdtab.lock ();
@@ -1614,7 +1614,7 @@ open (常量 字符 *unix_path, 整数 flags, ...)
 }
 
 静态 整数
-posix_getdents_lseek (cygheap_fdget &cfd, off_t pos, 整数 dir)
+POSIX取目录项定位 (cygheap_fdget &cfd, off_t pos, 整数 dir)
 {
   长整型 cur = cfd->telldir (cfd->getdents_dir ());
   长整型 abs_pos;
@@ -1689,7 +1689,7 @@ lseek (整数 fd, off_t pos, 整数 dir)
       如果 (cfd < 0)
 	res = -1;
       否则 如果 (cfd->getdents_dir ())
-	res = posix_getdents_lseek (cfd, pos, dir);
+	res = POSIX取目录项定位 (cfd, pos, dir);
       否则
 	res = cfd->lseek (pos, dir);
     }
@@ -1718,7 +1718,7 @@ lseek (整数 fd, off_t pos, 整数 dir)
 
      Note that POSIX_CLOSE_RESTART means the opposite of SA_RESTART! */
 静态 内联 整数
-__close (整数 fd, 整数 flag)
+关闭 (整数 fd, 整数 flag)
 {
   整数 res;
 
@@ -1741,7 +1741,7 @@ __close (整数 fd, 整数 flag)
 close (整数 fd)
 {
   syscall_printf ("close(%d)", fd);
-  整数 ret =  __close (fd, -1);
+  整数 ret =  关闭 (fd, -1);
   syscall_printf ("%R = close(%d)", ret, fd);
   返回 ret;
 }
@@ -1757,7 +1757,7 @@ posix_close (整数 fd, 整数 flag)
   如果 (real_flag != 0 && real_flag != POSIX_CLOSE_RESTART)
     real_flag = 0;
   syscall_printf ("posix_close(%d, %d)", fd, flag);
-  整数 ret = __close (fd, real_flag);
+  整数 ret = 关闭 (fd, real_flag);
   如果 (!ret && flag != real_flag)
     {
       set_errno (EINVAL);
@@ -1815,7 +1815,7 @@ link (常量 字符 *oldpath, 常量 字符 *newpath)
  * systems, it is only a stub that always returns zero.
  */
 静态 整数
-chown_worker (常量 字符 *name, 无符号 fmode, uid_t uid, gid_t gid)
+改属主工作 (常量 字符 *name, 无符号 fmode, uid_t uid, gid_t gid)
 {
   整数 res = -1;
   fhandler_base *fh;
@@ -1841,13 +1841,13 @@ chown_worker (常量 字符 *name, 无符号 fmode, uid_t uid, gid_t gid)
 外部 "C" 整数
 chown (常量 字符 * name, uid_t uid, gid_t gid)
 {
-  返回 chown_worker (name, PC_SYM_FOLLOW, uid, gid);
+  返回 改属主工作 (name, PC_SYM_FOLLOW, uid, gid);
 }
 
 外部 "C" 整数
 lchown (常量 字符 * name, uid_t uid, gid_t gid)
 {
-  返回 chown_worker (name, PC_SYM_NOFOLLOW, uid, gid);
+  返回 改属主工作 (name, PC_SYM_NOFOLLOW, uid, gid);
 }
 
 外部 "C" 整数
@@ -1888,7 +1888,7 @@ umask (mode_t mask)
 整数
 chmod_device (path_conv& pc, mode_t mode)
 {
-  返回 mknod_worker (pc, (pc.dev.mode () & S_IFMT) | FILTERED_MODE (mode),
+  返回 建节点工作 (pc, (pc.dev.mode () & S_IFMT) | FILTERED_MODE (mode),
 		       pc.dev.get_major (), pc.dev.get_minor ());
 }
 
@@ -2033,7 +2033,7 @@ fsync (整数 fd)
 }
 
 静态 空
-sync_worker (HANDLE dir, USHORT len, LPCWSTR vol)
+同步工作 (HANDLE dir, USHORT len, LPCWSTR vol)
 {
   NTSTATUS status;
   HANDLE fh;
@@ -2100,7 +2100,7 @@ sync ()
 	  如果 (dbi->ObjectName.Length >= 15 * 大小 (WCHAR)
 	      && !wcsncasecmp (dbi->ObjectName.Buffer, L"HarddiskVolume", 14)
 	      && iswdigit (dbi->ObjectName.Buffer[14]))
-	    sync_worker (devhdl, dbi->ObjectName.Length,
+	    同步工作 (devhdl, dbi->ObjectName.Length,
 			 dbi->ObjectName.Buffer);
 	}
     }
@@ -2223,7 +2223,7 @@ euidaccess (常量 字符 *fn, 整数 flags)
 }
 
 静态 空
-rename_append_suffix (path_conv &pc, 常量 字符 *path, size_t len,
+重命名加后缀 (path_conv &pc, 常量 字符 *path, size_t len,
 		      常量 字符 *suffix)
 {
   字符 buf[len + 5];
@@ -2238,7 +2238,7 @@ rename_append_suffix (path_conv &pc, 常量 字符 *path, size_t len,
 /* This function tests if a filename has one of the "approved" executable
    suffix.  This list is probably not complete... */
 静态 内联 布尔类型
-nt_path_has_executable_suffix (PUNICODE_STRING upath)
+NT路径有可执行后缀 (PUNICODE_STRING upath)
 {
   静态 常量 PUNICODE_STRING blessed_executable_suffixes[] =
   {
@@ -2280,7 +2280,7 @@ set_same_file_return (布尔类型 noreplace)
    of the rename is just to change the case of oldpath on a
    case-insensitive file system. */
 静态 整数
-rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2flags)
+重命名2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2flags)
 {
   tmp_pathbuf tp;
   整数 res = -1;
@@ -2495,10 +2495,10 @@ rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2fla
 	  否则 如果 (oldpc.is_lnk_special ()
 		   && !RtlEqualUnicodePathSuffix (newpc.get_nt_native_path (),
 						  &ro_u_lnk, TRUE))
-	    rename_append_suffix (newpc, newpath, nlen, ".lnk");
+	    重命名加后缀 (newpc, newpath, nlen, ".lnk");
 	  否则 如果 (oldpc.is_binary () && !old_explicit_suffix
 		   && oldpc.known_suffix ()
-		   && !nt_path_has_executable_suffix
+		   && !NT路径有可执行后缀
 						(newpc.get_nt_native_path ()))
 	    /* Never append .exe suffix if oldpath had .exe suffix given
 	       explicitely, or if oldpath wasn't already a .exe file, or
@@ -2506,7 +2506,7 @@ rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2fla
 	       suffixes.
 	       Note: To rename an executable foo.exe to bar-without-suffix,
 	       the .exe suffix must be given explicitly in oldpath. */
-	    rename_append_suffix (newpc, newpath, nlen, ".exe");
+	    重命名加后缀 (newpc, newpath, nlen, ".exe");
 	}
       否则
 	{
@@ -2527,7 +2527,7 @@ rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2fla
 		  && !RtlEqualUnicodePathSuffix (newpc.get_nt_native_path (),
 						 &ro_u_lnk, TRUE))
 		{
-		  rename_append_suffix (new2pc, newpath, nlen, ".lnk");
+		  重命名加后缀 (new2pc, newpath, nlen, ".lnk");
 		  removepc = &newpc;
 		}
 	    }
@@ -2539,10 +2539,10 @@ rename2 (常量 字符 *oldpath, 常量 字符 *newpath, 无符号 整数 at2fla
 		 filename has one of the blessed executable suffixes. */
 	      如果 (!old_explicit_suffix && oldpc.known_suffix ()
 		  && !newpc.is_binary ()
-		  && !nt_path_has_executable_suffix
+		  && !NT路径有可执行后缀
 						(newpc.get_nt_native_path ()))
 		{
-		  rename_append_suffix (new2pc, newpath, nlen, ".exe");
+		  重命名加后缀 (new2pc, newpath, nlen, ".exe");
 		  removepc = &newpc;
 		}
 	    }
@@ -2867,7 +2867,7 @@ skip_pre_W10_checks:
 外部 "C" 整数
 rename (常量 字符 *oldpath, 常量 字符 *newpath)
 {
-  返回 rename2 (oldpath, newpath, 0);
+  返回 重命名2 (oldpath, newpath, 0);
 }
 
 外部 "C" 整数
@@ -3049,7 +3049,7 @@ _cygwin_istext_for_stdio (整数 fd)
 }
 
 静态 整数
-setmode_helper (结构体 _reent *ptr __unused, FILE *f)
+设置模式辅助 (结构体 _reent *ptr __unused, FILE *f)
 {
   如果 (fileno (f) != _my_tls.locals.setmode_file)
     {
@@ -3125,7 +3125,7 @@ cygwin_setmode (整数 fd, 整数 mode)
 	_my_tls.locals.setmode_mode = O_TEXT;
       否则
 	_my_tls.locals.setmode_mode = O_BINARY;
-      _fwalk_sglue (_GLOBAL_REENT, setmode_helper, &__sglue);
+      _fwalk_sglue (_GLOBAL_REENT, 设置模式辅助, &__sglue);
     }
   返回 res;
 }
@@ -3436,7 +3436,7 @@ ptsname_r (整数 fd, 字符 *buf, size_t buflen)
 }
 
 静态 整数
-mknod_worker (path_conv &pc, mode_t mode, _major_t major, _minor_t minor)
+建节点工作 (path_conv &pc, mode_t mode, _major_t major, _minor_t minor)
 {
   字符 buf[大小 (":\\00000000:00000000:00000000") + PATH_MAX];
   sprintf (buf, ":\\%x:%x:%x", major, minor, mode);
@@ -3498,7 +3498,7 @@ mknod (常量 字符 *path, mode_t mode, dev_t dev)
 	  __leave;
 	}
 
-      返回 mknod_worker (w32path, mode, major, minor);
+      返回 建节点工作 (w32path, mode, major, minor);
     }
   __except (EFAULT)
   __endtry
@@ -4048,7 +4048,7 @@ nice (整数 incr)
 }
 
 静态 空
-locked_append (整数 fd, 常量 空 * buf, size_t size)
+加锁追加 (整数 fd, 常量 空 * buf, size_t size)
 {
   结构体 flock lock_buffer = {F_WRLCK, SEEK_SET, 0, 0, 0};
   整数 count = 0;
@@ -4075,7 +4075,7 @@ updwtmp (常量 字符 *wtmp_file, 常量 结构体 utmp *ut)
 
   如果 ((fd = open (wtmp_file, O_WRONLY | O_BINARY, 0)) >= 0)
     {
-      locked_append (fd, ut, 大小 *ut);
+      加锁追加 (fd, ut, 大小 *ut);
       close (fd);
     }
 }
@@ -4085,7 +4085,7 @@ updwtmp (常量 字符 *wtmp_file, 常量 结构体 utmp *ut)
 静态 字符 *utmp_file = (字符 *) _PATH_UTMP;
 
 静态 空
-internal_setutent (布尔类型 force_readwrite)
+内部设置用户项 (布尔类型 force_readwrite)
 {
   如果 (force_readwrite && utmp_readonly)
     endutent ();
@@ -4109,7 +4109,7 @@ internal_setutent (布尔类型 force_readwrite)
 外部 "C" 空
 setutent ()
 {
-  internal_setutent (假);
+  内部设置用户项 (假);
 }
 
 外部 "C" 空
@@ -4156,7 +4156,7 @@ utmpname (常量 字符 *file)
 })
 
 静态 结构体 utmpx *
-copy_ut_to_utx (结构体 utmp *ut, 结构体 utmpx *utx)
+复制用户项到utx (结构体 utmp *ut, 结构体 utmpx *utx)
 {
   如果 (!ut)
     返回 NULL;
@@ -4171,7 +4171,7 @@ getutent ()
 {
   如果 (utmp_fd < 0)
     {
-      internal_setutent (假);
+      内部设置用户项 (假);
       如果 (utmp_fd < 0)
 	返回 NULL;
     }
@@ -4189,7 +4189,7 @@ getutid (常量 结构体 utmp *id)
     {
       如果 (utmp_fd < 0)
 	{
-	  internal_setutent (假);
+	  内部设置用户项 (假);
 	  如果 (utmp_fd < 0)
 	    __leave;
 	}
@@ -4229,7 +4229,7 @@ getutline (常量 结构体 utmp *line)
     {
       如果 (utmp_fd < 0)
 	{
-	  internal_setutent (假);
+	  内部设置用户项 (假);
 	  如果 (utmp_fd < 0)
 	    __leave;
 	}
@@ -4251,7 +4251,7 @@ pututline (常量 结构体 utmp *ut)
 {
   __try
     {
-      internal_setutent (真);
+      内部设置用户项 (真);
       如果 (utmp_fd < 0)
 	{
 	  debug_printf ("error: utmp_fd %d", utmp_fd);
@@ -4269,7 +4269,7 @@ pututline (常量 结构体 utmp *ut)
 	  write (utmp_fd, ut, 大小 *ut);
 	}
       否则
-	locked_append (utmp_fd, ut, 大小 *ut);
+	加锁追加 (utmp_fd, ut, 大小 *ut);
       /* The documentation says to return a pointer to this which implies that
 	 this has to be cast from a const.  That doesn't seem right but the
 	 documentation seems pretty clear on this.  */
@@ -4283,7 +4283,7 @@ pututline (常量 结构体 utmp *ut)
 外部 "C" 空
 setutxent ()
 {
-  internal_setutent (假);
+  内部设置用户项 (假);
 }
 
 外部 "C" 空
@@ -4297,7 +4297,7 @@ getutxent ()
 {
   /* POSIX: Not required to be thread safe. */
   静态 结构体 utmpx utx;
-  返回 copy_ut_to_utx (getutent (), &utx);
+  返回 复制用户项到utx (getutent (), &utx);
 }
 
 外部 "C" 结构体 utmpx *
@@ -4309,7 +4309,7 @@ getutxid (常量 结构体 utmpx *id)
   __try
     {
       ((结构体 utmpx *)id)->ut_time = id->ut_tv.tv_sec;
-      返回 copy_ut_to_utx (getutid ((结构体 utmp *) id), &utx);
+      返回 复制用户项到utx (getutid ((结构体 utmp *) id), &utx);
     }
   __except (EFAULT) {}
   __endtry
@@ -4325,7 +4325,7 @@ getutxline (常量 结构体 utmpx *line)
   __try
     {
       ((结构体 utmpx *)line)->ut_time = line->ut_tv.tv_sec;
-      返回 copy_ut_to_utx (getutline ((结构体 utmp *) line), &utx);
+      返回 复制用户项到utx (getutline ((结构体 utmp *) line), &utx);
     }
   __except (EFAULT) {}
   __endtry
@@ -4341,7 +4341,7 @@ pututxline (常量 结构体 utmpx *utmpx)
   __try
     {
       ((结构体 utmpx *)utmpx)->ut_time = utmpx->ut_tv.tv_sec;
-      返回 copy_ut_to_utx (pututline ((结构体 utmp *) utmpx), &utx);
+      返回 复制用户项到utx (pututline ((结构体 utmp *) utmpx), &utx);
     }
   __except (EFAULT) {}
   __endtry
@@ -4639,7 +4639,7 @@ pclose (FILE *fp)
 /* Preliminary(?) implementation of the openat family of functions. */
 
 静态 整数
-gen_full_path_at (字符 *path_ret, 整数 dirfd, 常量 字符 *pathname,
+生成完整路径 (字符 *path_ret, 整数 dirfd, 常量 字符 *pathname,
 		  整数 flags = 0)
 {
   /* futimesat allows a NULL pathname. */
@@ -4701,7 +4701,7 @@ openat (整数 dirfd, 常量 字符 *pathname, 整数 flags, ...)
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
 
       va_list ap;
@@ -4726,7 +4726,7 @@ faccessat (整数 dirfd, 常量 字符 *pathname, 整数 mode, 整数 flags)
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (!gen_full_path_at (path, dirfd, pathname))
+      如果 (!生成完整路径 (path, dirfd, pathname))
 	{
 	  如果 ((mode & ~(F_OK|R_OK|W_OK|X_OK))
 	      || (flags & ~(AT_SYMLINK_NOFOLLOW|AT_EACCESS)))
@@ -4765,7 +4765,7 @@ fchmodat (整数 dirfd, 常量 字符 *pathname, mode_t mode, 整数 flags)
 	  __leave;
 	}
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       如果 (flags & AT_SYMLINK_NOFOLLOW)
 	{
@@ -4799,7 +4799,7 @@ fchownat (整数 dirfd, 常量 字符 *pathname, uid_t uid, gid_t gid, 整数 fl
 	  __leave;
 	}
       字符 *path = tp.c_get ();
-      整数 res = gen_full_path_at (path, dirfd, pathname, flags);
+      整数 res = 生成完整路径 (path, dirfd, pathname, flags);
       如果 (res)
 	__leave;
       如果 (!*pathname) /* Implies AT_EMPTY_PATH */
@@ -4808,7 +4808,7 @@ fchownat (整数 dirfd, 常量 字符 *pathname, uid_t uid, gid_t gid, 整数 fl
 	     O_PATH | O_NOFOLLOW), we must operate directly on that symlink. */
 	  flags = AT_SYMLINK_NOFOLLOW;
 	}
-      返回 chown_worker (path, (flags & AT_SYMLINK_NOFOLLOW)
+      返回 改属主工作 (path, (flags & AT_SYMLINK_NOFOLLOW)
 				 ? PC_SYM_NOFOLLOW : PC_SYM_FOLLOW, uid, gid);
     }
   __except (EFAULT) {}
@@ -4829,7 +4829,7 @@ fstatat (整数 dirfd, 常量 字符 *__restrict pathname, 结构体 stat *__res
 	  __leave;
 	}
       字符 *path = tp.c_get ();
-      整数 res = gen_full_path_at (path, dirfd, pathname, flags);
+      整数 res = 生成完整路径 (path, dirfd, pathname, flags);
       如果 (res)
 	  __leave;
       path_conv pc (path, ((flags & AT_SYMLINK_NOFOLLOW)
@@ -4857,7 +4857,7 @@ utimensat (整数 dirfd, 常量 字符 *pathname, 常量 结构体 timespec *tim
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       path_conv win32 (path, PC_POSIX | ((flags & AT_SYMLINK_NOFOLLOW)
 					 ? PC_SYM_NOFOLLOW : PC_SYM_FOLLOW),
@@ -4876,7 +4876,7 @@ futimesat (整数 dirfd, 常量 字符 *pathname, 常量 结构体 timeval times
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname, _AT_NULL_PATHNAME_ALLOWED))
+      如果 (生成完整路径 (path, dirfd, pathname, _AT_NULL_PATHNAME_ALLOWED))
 	__leave;
       返回 utimes (path, times);
     }
@@ -4921,10 +4921,10 @@ linkat (整数 olddirfd, 常量 字符 *oldpathname,
 	  fh = cfd;
 	  flags = 0;		/* In case AT_SYMLINK_FOLLOW was set. */
 	}
-      否则 如果 (gen_full_path_at (oldpath, olddirfd, oldpathname))
+      否则 如果 (生成完整路径 (oldpath, olddirfd, oldpathname))
 	__leave;
       字符 *newpath = tp.c_get ();
-      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
+      如果 (生成完整路径 (newpath, newdirfd, newpathname))
 	__leave;
       如果 (flags & AT_SYMLINK_FOLLOW)
 	{
@@ -4954,7 +4954,7 @@ mkdirat (整数 dirfd, 常量 字符 *pathname, mode_t mode)
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       返回 mkdir (path, mode);
     }
@@ -4970,7 +4970,7 @@ mkfifoat (整数 dirfd, 常量 字符 *pathname, mode_t mode)
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       返回 mkfifo (path, mode);
     }
@@ -4986,7 +4986,7 @@ mknodat (整数 dirfd, 常量 字符 *pathname, mode_t mode, dev_t dev)
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       返回 mknod (path, mode, dev);
     }
@@ -5004,7 +5004,7 @@ readlinkat (整数 dirfd, 常量 字符 *__restrict pathname, 字符 *__restrict
     {
       字符 *path = tp.c_get ();
       整数 save_errno = errno;
-      整数 res = gen_full_path_at (path, dirfd, pathname);
+      整数 res = 生成完整路径 (path, dirfd, pathname);
       如果 (res)
 	{
 	  如果 (errno != ENOENT && errno != ENOTDIR)
@@ -5040,12 +5040,12 @@ renameat2 (整数 olddirfd, 常量 字符 *oldpathname,
   __try
     {
       字符 *oldpath = tp.c_get ();
-      如果 (gen_full_path_at (oldpath, olddirfd, oldpathname))
+      如果 (生成完整路径 (oldpath, olddirfd, oldpathname))
 	__leave;
       字符 *newpath = tp.c_get ();
-      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
+      如果 (生成完整路径 (newpath, newdirfd, newpathname))
 	__leave;
-      返回 rename2 (oldpath, newpath, flags);
+      返回 重命名2 (oldpath, newpath, flags);
     }
   __except (EFAULT) {}
   __endtry
@@ -5068,7 +5068,7 @@ scandirat (整数 dirfd, 常量 字符 *pathname, 结构体 dirent ***namelist,
   __try
     {
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       返回 scandir (path, namelist, select, compar);
     }
@@ -5084,7 +5084,7 @@ symlinkat (常量 字符 *oldpath, 整数 newdirfd, 常量 字符 *newpathname)
   __try
     {
       字符 *newpath = tp.c_get ();
-      如果 (gen_full_path_at (newpath, newdirfd, newpathname))
+      如果 (生成完整路径 (newpath, newdirfd, newpathname))
 	__leave;
       返回 symlink (oldpath, newpath);
     }
@@ -5105,7 +5105,7 @@ unlinkat (整数 dirfd, 常量 字符 *pathname, 整数 flags)
 	  __leave;
 	}
       字符 *path = tp.c_get ();
-      如果 (gen_full_path_at (path, dirfd, pathname))
+      如果 (生成完整路径 (path, dirfd, pathname))
 	__leave;
       返回 (flags & AT_REMOVEDIR) ? rmdir (path) : unlink (path);
     }
@@ -5115,7 +5115,7 @@ unlinkat (整数 dirfd, 常量 字符 *pathname, 整数 flags)
 }
 
 静态 整数
-pipe_worker (整数 filedes[2], 无符号 整数 psize, 整数 mode)
+管道工作 (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 {
   fhandler_pipe *fhs[2];
   整数 res = fhandler_pipe::create (fhs, psize, mode);
@@ -5140,7 +5140,7 @@ pipe_worker (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 外部 "C" 整数
 _pipe (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 {
-  整数 res = pipe_worker (filedes, psize, mode);
+  整数 res = 管道工作 (filedes, psize, mode);
   整数 read, write;
   如果 (res != 0)
     read = write = -1;
@@ -5156,7 +5156,7 @@ _pipe (整数 filedes[2], 无符号 整数 psize, 整数 mode)
 外部 "C" 整数
 pipe (整数 filedes[2])
 {
-  整数 res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, O_BINARY);
+  整数 res = 管道工作 (filedes, DEFAULT_PIPEBUFSIZE, O_BINARY);
   整数 read, write;
   如果 (res != 0)
     read = write = -1;
@@ -5172,7 +5172,7 @@ pipe (整数 filedes[2])
 外部 "C" 整数
 pipe2 (整数 filedes[2], 整数 mode)
 {
-  整数 res = pipe_worker (filedes, DEFAULT_PIPEBUFSIZE, mode);
+  整数 res = 管道工作 (filedes, DEFAULT_PIPEBUFSIZE, mode);
   整数 read, write;
   如果 (res != 0)
     read = write = -1;

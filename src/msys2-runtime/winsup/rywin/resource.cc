@@ -25,7 +25,7 @@ details. */
 
 /* add timeval values */
 静态 空
-add_timeval (结构体 timeval *tv1, 结构体 timeval *tv2)
+加时间值 (结构体 timeval *tv1, 结构体 timeval *tv2)
 {
   tv1->tv_sec += tv2->tv_sec;
   tv1->tv_usec += tv2->tv_usec;
@@ -40,8 +40,8 @@ add_timeval (结构体 timeval *tv1, 结构体 timeval *tv2)
 空
 add_rusage (结构体 rusage *r1, 结构体 rusage *r2)
 {
-  add_timeval (&r1->ru_utime, &r2->ru_utime);
-  add_timeval (&r1->ru_stime, &r2->ru_stime);
+  加时间值 (&r1->ru_utime, &r2->ru_utime);
+  加时间值 (&r1->ru_stime, &r2->ru_stime);
   r1->ru_maxrss += r2->ru_maxrss;
   r1->ru_ixrss += r2->ru_ixrss;
   r1->ru_idrss += r2->ru_idrss;
@@ -70,9 +70,9 @@ fill_rusage (结构体 rusage *r, HANDLE h)
   memset (r, 0, 大小 *r);
   NtQueryInformationProcess (h, ProcessTimes, &kut, 大小 kut, NULL);
   totimeval (&tv, &kut.KernelTime, 0, 0);
-  add_timeval (&r->ru_stime, &tv);
+  加时间值 (&r->ru_stime, &tv);
   totimeval (&tv, &kut.UserTime, 0, 0);
-  add_timeval (&r->ru_utime, &tv);
+  加时间值 (&r->ru_utime, &tv);
 
   VM_COUNTERS vmc;
   NTSTATUS status = NtQueryInformationProcess (h, ProcessVmCounters, &vmc,
@@ -120,7 +120,7 @@ muto NO_COPY rlimit_stack_guard;
 静态 结构体 rlimit rlimit_stack = { 0, RLIM_INFINITY };
 
 静态 空
-__set_rlimit_stack (常量 结构体 rlimit *rlp)
+设置栈限制 (常量 结构体 rlimit *rlp)
 {
   rlimit_stack_guard.init ("rlimit_stack_guard")->acquire ();
   rlimit_stack = *rlp;
@@ -128,7 +128,7 @@ __set_rlimit_stack (常量 结构体 rlimit *rlp)
 }
 
 静态 空
-__get_rlimit_stack (结构体 rlimit *rlp)
+取栈限制 (结构体 rlimit *rlp)
 {
   rlimit_stack_guard.init ("rlimit_stack_guard")->acquire ();
   如果 (!rlimit_stack.rlim_cur)
@@ -154,7 +154,7 @@ get_rlimit_stack (空)
 {
   结构体 rlimit rl;
 
-  __get_rlimit_stack (&rl);
+  取栈限制 (&rl);
   /* RLIM_INFINITY doesn't make much sense.  As in glibc, use an
      "architecture-specific default". */
   如果 (rl.rlim_cur == RLIM_INFINITY)
@@ -168,14 +168,14 @@ get_rlimit_stack (空)
 静态 LONG job_serial_number 属性((section (".cygwin_dll_common"), shared));
 
 静态 PWCHAR
-job_shared_name (PWCHAR buf, LONG num)
+作业共享名 (PWCHAR buf, LONG num)
 {
   __small_swprintf (buf, L"rlimit.%d", num);
   返回 buf;
 }
 
 静态 空
-__get_rlimit_as (结构体 rlimit *rlp)
+取地址空间限制 (结构体 rlimit *rlp)
 {
   UNICODE_STRING uname;
   WCHAR jobname[32];
@@ -187,7 +187,7 @@ __get_rlimit_as (结构体 rlimit *rlp)
   如果 (cygheap->rlim_as_id)
     {
       RtlInitUnicodeString (&uname,
-			    job_shared_name (jobname,
+			    作业共享名 (jobname,
 					     cygheap->rlim_as_id));
       InitializeObjectAttributes (&attr, &uname, 0,
 				  get_session_parent_dir (), NULL);
@@ -206,7 +206,7 @@ __get_rlimit_as (结构体 rlimit *rlp)
 }
 
 静态 整数
-__set_rlimit_as (无符号 长整型 new_as_limit)
+设置地址空间限制 (无符号 长整型 new_as_limit)
 {
   LONG new_as_id = 0;
   UNICODE_STRING uname;
@@ -222,7 +222,7 @@ __set_rlimit_as (无符号 长整型 new_as_limit)
   当 (new_as_id == 0)
     new_as_id = InterlockedIncrement (&job_serial_number);
   RtlInitUnicodeString (&uname,
-			job_shared_name (jobname, new_as_id));
+			作业共享名 (jobname, new_as_id));
   InitializeObjectAttributes (&attr, &uname, 0,
 			      get_session_parent_dir (), NULL);
   status = NtCreateJobObject (&job, JOB_OBJECT_ALL_ACCESS, &attr);
@@ -269,10 +269,10 @@ getrlimit (整数 resource, 结构体 rlimit *rlp)
 	情况 RLIMIT_DATA:
 	  中断;
 	情况 RLIMIT_AS:
-	  __get_rlimit_as (rlp);
+	  取地址空间限制 (rlp);
 	  中断;
 	情况 RLIMIT_STACK:
-	  __get_rlimit_stack (rlp);
+	  取栈限制 (rlp);
 	  中断;
 	情况 RLIMIT_NOFILE:
 	  rlp->rlim_cur = rlp->rlim_max = OPEN_MAX;
@@ -324,7 +324,7 @@ setrlimit (整数 resource, 常量 结构体 rlimit *rlp)
 	{
 	情况 RLIMIT_AS:
 	  如果 (rlp->rlim_cur != RLIM_INFINITY)
-	    返回 __set_rlimit_as (rlp->rlim_cur);
+	    返回 设置地址空间限制 (rlp->rlim_cur);
 	  中断;
 	情况 RLIMIT_CORE:
 	  cygheap->rlim_core = rlp->rlim_cur;
@@ -334,7 +334,7 @@ setrlimit (整数 resource, 常量 结构体 rlimit *rlp)
 	    返回 setdtablesize (rlp->rlim_cur);
 	  中断;
 	情况 RLIMIT_STACK:
-	  __set_rlimit_stack (rlp);
+	  设置栈限制 (rlp);
 	  中断;
 	默认:
 	  set_errno (EINVAL);

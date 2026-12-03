@@ -220,7 +220,7 @@ __FBSDID("$FreeBSD: src/lib/libc/stdlib/random.c,v 1.25 2007/01/09 00:28:10 imp 
 静态 整数 rand_sep = SEP_3;
 静态 uint32_t *end_ptr = &randtbl[DEG_3 + 1];
 
-静态 内联 uint32_t good_rand (int32_t x)
+静态 内联 uint32_t 良好随机 (int32_t x)
 {
 #ifdef  USE_WEAK_SEEDING
 /*
@@ -252,7 +252,7 @@ __FBSDID("$FreeBSD: src/lib/libc/stdlib/random.c,v 1.25 2007/01/09 00:28:10 imp 
 #endif  /* !USE_WEAK_SEEDING */
 }
 
-静态 长整型 __random_unlocked();
+静态 长整型 无锁随机();
 
 /*
  * srandom:
@@ -267,7 +267,7 @@ __FBSDID("$FreeBSD: src/lib/libc/stdlib/random.c,v 1.25 2007/01/09 00:28:10 imp 
  * for default usage relies on values produced by this routine.
  */
 静态 空
-__srandom_unlocked(无符号 x)
+无锁设随机种子(无符号 x)
 {
 	整数 i, lim;
 
@@ -276,20 +276,20 @@ __srandom_unlocked(无符号 x)
 		lim = NSHUFF;
 	否则 {
 		循环 (i = 1; i < rand_deg; i++)
-			state[i] = good_rand(state[i - 1]);
+			state[i] = 良好随机(state[i - 1]);
 		fptr = &state[rand_sep];
 		rptr = &state[0];
 		lim = 10 * rand_deg;
 	}
 	循环 (i = 0; i < lim; i++)
-		(空)__random_unlocked();
+		(空)无锁随机();
 }
 
 空
 srandom(无符号 x)
 {
 	__random_lock();
-	__srandom_unlocked(x);
+	无锁设随机种子(x);
 	__random_unlock();
 }
 
@@ -359,7 +359,7 @@ initstate(无符号 seed,		/* seed for R.N.G. */
 	}
 	state = int_arg_state + 1; /* first location */
 	end_ptr = &state[rand_deg];	/* must set end_ptr before srandom */
-	__srandom_unlocked(seed);
+	无锁设随机种子(seed);
 	如果 (rand_type == TYPE_0)
 		int_arg_state[0] = rand_type;
 	否则
@@ -442,14 +442,14 @@ setstate(字符 *arg_state /* pointer to state array */)
  * Returns a 31-bit random number.
  */
 静态 长整型
-__random_unlocked()
+无锁随机()
 {
 	uint32_t i;
 	uint32_t *f, *r;
 
 	如果 (rand_type == TYPE_0) {
 		i = state[0];
-		state[0] = i = (good_rand(i)) & 0x7fffffff;
+		state[0] = i = (良好随机(i)) & 0x7fffffff;
 	} 否则 {
 		/*
 		 * Use local variables rather than static variables for speed.
@@ -476,7 +476,7 @@ random()
 	长整型 r;
 
 	__random_lock();
-	r = __random_unlocked();
+	r = 无锁随机();
 	__random_unlock();
 	返回 (r);
 }

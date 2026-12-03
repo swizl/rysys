@@ -22,13 +22,13 @@ details. */
 #include "clock.h"
 
 静态 长整型
-get_page_size (整数 in)
+取页大小 (整数 in)
 {
   返回 wincap.allocation_granularity ();
 }
 
 静态 布尔类型
-__nt_query_system (PSYSTEM_BASIC_INFORMATION psbi)
+查询NT系统信息 (PSYSTEM_BASIC_INFORMATION psbi)
 {
   NTSTATUS status;
 
@@ -40,7 +40,7 @@ __nt_query_system (PSYSTEM_BASIC_INFORMATION psbi)
 #define add_size(p,s) ((p) = ((__typeof__(p))((PBYTE)(p)+(s))))
 
 静态 长整型
-get_nproc_values (整数 in)
+取处理器数值 (整数 in)
 {
   tmp_pathbuf tp;
   PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX lpi, plpi;
@@ -74,14 +74,14 @@ get_phys_pages (整数 in)
 {
   SYSTEM_BASIC_INFORMATION sbi;
 
-  如果 (!__nt_query_system (&sbi))
+  如果 (!查询NT系统信息 (&sbi))
     返回 -1;
   返回 sbi.NumberOfPhysicalPages
 	 / (wincap.allocation_granularity () / wincap.page_size ());
 }
 
 静态 长整型
-get_avphys (整数 in)
+取可用物理内存 (整数 in)
 {
   NTSTATUS status;
   SYSTEM_PERFORMANCE_INFORMATION spi;
@@ -190,7 +190,7 @@ get_avphys (整数 in)
 };
 
 静态 整数
-cpuid2_cache_desc_compar (常量 空 *key, 常量 空 *memb)
+比较缓存描述 (常量 空 *key, 常量 空 *memb)
 {
   cpuid2_cache_desc *ckey = (cpuid2_cache_desc *) key;
   cpuid2_cache_desc *cmemb = (cpuid2_cache_desc *) memb;
@@ -198,7 +198,7 @@ cpuid2_cache_desc_compar (常量 空 *key, 常量 空 *memb)
 }
 
 静态 长整型
-get_cpu_cache_intel_cpuid2 (整数 in)
+取Intel缓存CPUID2 (整数 in)
 {
   uint32_t reg[4];
   长整型 ret = 0;
@@ -223,7 +223,7 @@ get_cpu_cache_intel_cpuid2 (整数 in)
 				 大小 cpuid2_cache_descriptor
 				 / 大小 *cpuid2_cache_descriptor,
 				 大小 *cpuid2_cache_descriptor,
-				 cpuid2_cache_desc_compar);
+				 比较缓存描述);
 	      如果 (!cdp)
 		继续;
 	      开关 (in)
@@ -284,7 +284,7 @@ get_cpu_cache_intel_cpuid2 (整数 in)
 }
 
 静态 长整型
-get_cpu_cache_intel_cpuid4 (整数 in)
+取Intel缓存CPUID4 (整数 in)
 {
   uint32_t eax, ebx, ecx, edx;
   长整型 ret = 0;
@@ -377,9 +377,9 @@ get_cpu_cache_intel (整数 in, uint32_t maxf)
     情况 _SC_LEVEL3_CACHE_ASSOC:
     情况 _SC_LEVEL3_CACHE_LINESIZE:
       如果 (maxf >= 4)
-	ret = get_cpu_cache_intel_cpuid4 (in);
+	ret = 取Intel缓存CPUID4 (in);
       否则 如果 (maxf >= 2)
-	ret = get_cpu_cache_intel_cpuid2 (in);
+	ret = 取Intel缓存CPUID2 (in);
       中断;
     默认:
       中断;
@@ -455,7 +455,7 @@ get_cpu_cache_amd (整数 in, uint32_t maxe)
 }
 
 静态 长整型
-get_cpu_cache (整数 in)
+取CPU缓存 (整数 in)
 {
   uint32_t maxf, vendor_id[4];
   cpuid (&maxf, &vendor_id[0], &vendor_id[2], &vendor_id[1], 0x00000000);
@@ -493,11 +493,11 @@ get_cpu_cache (整数 in)
   {cons, {c:_POSIX_JOB_CONTROL}},	/*   5, _SC_JOB_CONTROL */
   {cons, {c:_POSIX_SAVED_IDS}},		/*   6, _SC_SAVED_IDS */
   {cons, {c:_POSIX_VERSION}},		/*   7, _SC_VERSION */
-  {func, {f:get_page_size}},		/*   8, _SC_PAGESIZE */
-  {func, {f:get_nproc_values}},		/*   9, _SC_NPROCESSORS_CONF */
-  {func, {f:get_nproc_values}},		/*  10, _SC_NPROCESSORS_ONLN */
+  {func, {f:取页大小}},		/*   8, _SC_PAGESIZE */
+  {func, {f:取处理器数值}},		/*   9, _SC_NPROCESSORS_CONF */
+  {func, {f:取处理器数值}},		/*  10, _SC_NPROCESSORS_ONLN */
   {func, {f:get_phys_pages}},		/*  11, _SC_PHYS_PAGES */
-  {func, {f:get_avphys}},		/*  12, _SC_AVPHYS_PAGES */
+  {func, {f:取可用物理内存}},		/*  12, _SC_AVPHYS_PAGES */
   {cons, {c:MQ_OPEN_MAX}},		/*  13, _SC_MQ_OPEN_MAX */
   {cons, {c:MQ_PRIO_MAX}},		/*  14, _SC_MQ_PRIO_MAX */
   {cons, {c:RTSIG_MAX}},		/*  15, _SC_RTSIG_MAX */
@@ -610,21 +610,21 @@ get_cpu_cache (整数 in)
   {cons, {c:-1L}},			/* 122, _SC_THREAD_ROBUST_PRIO_INHERIT */
   {cons, {c:-1L}},			/* 123, _SC_THREAD_ROBUST_PRIO_PROTECT */
   {cons, {c:-1L}},			/* 124, _SC_XOPEN_UUCP */
-  {func, {f:get_cpu_cache}},		/* 125, _SC_LEVEL1_ICACHE_SIZE */
-  {func, {f:get_cpu_cache}},		/* 126, _SC_LEVEL1_ICACHE_ASSOC */
-  {func, {f:get_cpu_cache}},		/* 127, _SC_LEVEL1_ICACHE_LINESIZE */
-  {func, {f:get_cpu_cache}},		/* 128, _SC_LEVEL1_DCACHE_SIZE */
-  {func, {f:get_cpu_cache}},		/* 129, _SC_LEVEL1_DCACHE_ASSOC */
-  {func, {f:get_cpu_cache}},		/* 130, _SC_LEVEL1_DCACHE_LINESIZE */
-  {func, {f:get_cpu_cache}},		/* 131, _SC_LEVEL2_CACHE_SIZE */
-  {func, {f:get_cpu_cache}},		/* 132, _SC_LEVEL2_CACHE_ASSOC */
-  {func, {f:get_cpu_cache}},		/* 133, _SC_LEVEL2_CACHE_LINESIZE */
-  {func, {f:get_cpu_cache}},		/* 134, _SC_LEVEL3_CACHE_SIZE */
-  {func, {f:get_cpu_cache}},		/* 135, _SC_LEVEL3_CACHE_ASSOC */
-  {func, {f:get_cpu_cache}},		/* 136, _SC_LEVEL3_CACHE_LINESIZE */
-  {func, {f:get_cpu_cache}},		/* 137, _SC_LEVEL4_CACHE_SIZE */
-  {func, {f:get_cpu_cache}},		/* 138, _SC_LEVEL4_CACHE_ASSOC */
-  {func, {f:get_cpu_cache}},		/* 139, _SC_LEVEL4_CACHE_LINESIZE */
+  {func, {f:取CPU缓存}},		/* 125, _SC_LEVEL1_ICACHE_SIZE */
+  {func, {f:取CPU缓存}},		/* 126, _SC_LEVEL1_ICACHE_ASSOC */
+  {func, {f:取CPU缓存}},		/* 127, _SC_LEVEL1_ICACHE_LINESIZE */
+  {func, {f:取CPU缓存}},		/* 128, _SC_LEVEL1_DCACHE_SIZE */
+  {func, {f:取CPU缓存}},		/* 129, _SC_LEVEL1_DCACHE_ASSOC */
+  {func, {f:取CPU缓存}},		/* 130, _SC_LEVEL1_DCACHE_LINESIZE */
+  {func, {f:取CPU缓存}},		/* 131, _SC_LEVEL2_CACHE_SIZE */
+  {func, {f:取CPU缓存}},		/* 132, _SC_LEVEL2_CACHE_ASSOC */
+  {func, {f:取CPU缓存}},		/* 133, _SC_LEVEL2_CACHE_LINESIZE */
+  {func, {f:取CPU缓存}},		/* 134, _SC_LEVEL3_CACHE_SIZE */
+  {func, {f:取CPU缓存}},		/* 135, _SC_LEVEL3_CACHE_ASSOC */
+  {func, {f:取CPU缓存}},		/* 136, _SC_LEVEL3_CACHE_LINESIZE */
+  {func, {f:取CPU缓存}},		/* 137, _SC_LEVEL4_CACHE_SIZE */
+  {func, {f:取CPU缓存}},		/* 138, _SC_LEVEL4_CACHE_ASSOC */
+  {func, {f:取CPU缓存}},		/* 139, _SC_LEVEL4_CACHE_LINESIZE */
 };
 
 #define SC_MIN _SC_ARG_MAX
@@ -709,13 +709,13 @@ confstr (整数 in, 字符 *buf, size_t len)
 外部 "C" 整数
 get_nprocs_conf (空)
 {
-  返回 get_nproc_values (_SC_NPROCESSORS_CONF);
+  返回 取处理器数值 (_SC_NPROCESSORS_CONF);
 }
 
 外部 "C" 整数
 get_nprocs (空)
 {
-  返回 get_nproc_values (_SC_NPROCESSORS_ONLN);
+  返回 取处理器数值 (_SC_NPROCESSORS_ONLN);
 }
 
 外部 "C" 长整型
@@ -727,7 +727,7 @@ get_phys_pages (空)
 外部 "C" 长整型
 get_avphys_pages (空)
 {
-  返回 get_avphys (_SC_AVPHYS_PAGES);
+  返回 取可用物理内存 (_SC_AVPHYS_PAGES);
 }
 
 外部 "C" 整数

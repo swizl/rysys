@@ -25,7 +25,7 @@ details. */
 #endif
 
 静态 常量 字符*
-get_sysname()
+取系统名()
 {
 #ifdef __日月系统__
   字符* msystem = getenv("MSYSTEM");
@@ -55,7 +55,7 @@ uname_x (结构体 utsname *name)
 
       memset (name, 0, 大小 (*name));
       /* sysname */
-      常量 字符* sysname = get_sysname();
+      常量 字符* sysname = 取系统名();
       n = __small_sprintf (name->sysname, "%s_%s-%u",
 			   sysname,
 			   wincap.osname (), wincap.build_number ());
@@ -139,7 +139,7 @@ uname (结构体 utsname *in_name)
   __try
     {
       memset (name, 0, 大小 (*name));
-      常量 字符* sysname = get_sysname();
+      常量 字符* sysname = 取系统名();
       __small_sprintf (name->sysname, "%s_%s", sysname, wincap.osname ());
 
       /* Computer name */

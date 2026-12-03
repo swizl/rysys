@@ -101,11 +101,11 @@ HANDLE NO_COPY my_pendingsigs_evt;
 静态 NO_COPY HANDLE sigflush_done_evt;
 
 /* Function declarations */
-静态 整数 checkstate (waitq *);
-静态 __inline__ 布尔类型 get_proc_lock (DWORD, DWORD);
-静态 整数 remove_proc (整数);
-静态 布尔类型 stopped_or_terminated (waitq *, _pinfo *);
-静态 空 wait_sig (VOID *arg);
+静态 整数 检查状态 (waitq *);
+静态 __inline__ 布尔类型 取进程锁 (DWORD, DWORD);
+静态 整数 移除进程 (整数);
+静态 布尔类型 停止或终止 (waitq *, _pinfo *);
+静态 空 等待信号 (VOID *arg);
 
 /* wait_sig bookkeeping */
 
@@ -126,7 +126,7 @@ HANDLE NO_COPY my_pendingsigs_evt;
   空 clear (整数 sig, 布尔类型 need_lock);
   空 clear (_cygtls *tls);
   友元 空 sig_dispatch_pending (布尔类型);
-  友元 空 wait_sig (VOID *arg);
+  友元 空 等待信号 (VOID *arg);
   友元 sigset_t sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls);
 };
 
@@ -163,7 +163,7 @@ signal_fixup_after_exec ()
  * the mutex.
  */
 静态 布尔类型
-get_proc_lock (DWORD what, DWORD val)
+取进程锁 (DWORD what, DWORD val)
 {
   如果 (!cygwin_finished_initializing)
     返回 真;
@@ -184,7 +184,7 @@ get_proc_lock (DWORD what, DWORD val)
 }
 
 静态 布尔类型
-proc_can_be_signalled (_pinfo *p)
+进程可被通知 (_pinfo *p)
 {
   如果 (!(p->exitcode & EXITCODE_SET))
     {
@@ -207,7 +207,7 @@ pid_exists (pid_t pid)
 
 /* Return true if this is one of our children, false otherwise.  */
 静态 内联 布尔类型
-mychild (整数 pid)
+我的子进程 (整数 pid)
 {
   循环 (整数 i = 0; i < chld_procs.count (); i++)
     如果 (chld_procs[i]->pid == pid)
@@ -231,7 +231,7 @@ proc_subproc (DWORD what, uintptr_t val)
 
   sigproc_printf ("args: %x, %d", what, val);
 
-  如果 (!get_proc_lock (what, val))	// Serialize access to this function
+  如果 (!取进程锁 (what, val))	// Serialize access to this function
     {
       system_printf ("couldn't get proc lock. what %d, val %d", what, val);
       跳转 out1;
@@ -285,7 +285,7 @@ proc_subproc (DWORD what, uintptr_t val)
     情况 PROC_WAIT:
       wval->ev = NULL;		// Don't know event flag yet
 
-      如果 (wval->pid != -1 && wval->pid && !mychild (wval->pid))
+      如果 (wval->pid != -1 && wval->pid && !我的子进程 (wval->pid))
 	跳转 out;		// invalid pid.  flag no such child
 
       wval->status = 0;		// Don't know status yet
@@ -312,7 +312,7 @@ proc_subproc (DWORD what, uintptr_t val)
       /* Cleanup backwards to eliminate redundant copying of chld_procs
 	 array members inside remove_proc. */
       当 (chld_procs.count ())
-	remove_proc (chld_procs.count () - 1);
+	移除进程 (chld_procs.count () - 1);
       循环 (w = &waitq_head; w->next != NULL; w = w->next)
 	CloseHandle (w->next->ev);
       中断;
@@ -334,7 +334,7 @@ proc_subproc (DWORD what, uintptr_t val)
 	 match this pid, then activate it.  */
       循环 (w = &waitq_head; w->next != NULL; w = w->next)
 	{
-	  如果 ((potential_match = checkstate (w)) > 0)
+	  如果 ((potential_match = 检查状态 (w)) > 0)
 	    sigproc_printf ("released waiting thread");
 	  否则 如果 (!clearing && !(w->next->options & WNOHANG) && potential_match < 0)
 	    sigproc_printf ("only found non-terminated children");
@@ -364,7 +364,7 @@ proc_subproc (DWORD what, uintptr_t val)
 	}
 
       如果 (global_sigs[SIGCHLD].sa_handler == (空 *) SIG_IGN)
-	循环 (整数 i = 0; i < chld_procs.count (); i += remove_proc (i))
+	循环 (整数 i = 0; i < chld_procs.count (); i += 移除进程 (i))
 	  继续;
   }
 
@@ -544,7 +544,7 @@ sigproc_init ()
   /* sync_proc_subproc is used by proc_subproc.  It serializes
      access to the children and proc arrays.  */
   sync_proc_subproc.init ("sync_proc_subproc");
-  新建 cygthread ((LPVOID_THREAD_START_ROUTINE) wait_sig, cygself, "sig");
+  新建 cygthread ((LPVOID_THREAD_START_ROUTINE) 等待信号, cygself, "sig");
 }
 
 /* Exit the current thread very carefully.
@@ -617,7 +617,7 @@ sig_send (_pinfo *p, siginfo_t& si, _cygtls *tls)
       /* It is possible that the process is not yet ready to receive messages
        * or that it has exited.  Detect this.
        */
-      如果 (!proc_can_be_signalled (p))	/* Is the process accepting messages? */
+      如果 (!进程可被通知 (p))	/* Is the process accepting messages? */
 	{
 	  sigproc_printf ("invalid pid %d(%x), signal %d",
 			  p->pid, p->process_state, si.si_signo);
@@ -968,7 +968,7 @@ child_info_spawn::child_info_spawn (child_info_types chtype, 布尔类型 need_s
       否则 如果 (!(ev = CreateEvent (&sec_none_nih, 假, 假, NULL)))
 	api_fatal ("couldn't create signalling event for exec, %E");
 
-      get_proc_lock (PROC_EXECING, 0);
+      取进程锁 (PROC_EXECING, 0);
       /* exit with lock held */
     }
 }
@@ -1235,7 +1235,7 @@ child_info_fork::abort (常量 字符 *fmt, ...)
  * terminated.
  */
 静态 整数
-checkstate (waitq *parent_w)
+检查状态 (waitq *parent_w)
 {
   整数 potential_match = 0;
 
@@ -1245,9 +1245,9 @@ checkstate (waitq *parent_w)
    * given in w->next.  */
   整数 res;
   循环 (整数 i = 0; i < chld_procs.count (); i++)
-    如果 ((res = stopped_or_terminated (parent_w, chld_procs[i])))
+    如果 ((res = 停止或终止 (parent_w, chld_procs[i])))
       {
-	remove_proc (i);
+	移除进程 (i);
 	potential_match = 1;
 	跳转 out;
       }
@@ -1263,7 +1263,7 @@ out:
 /* Remove a proc from chld_procs by swapping it with the last child in the list.
    Also releases shared memory of exited processes.  */
 静态 整数
-remove_proc (整数 ci)
+移除进程 (整数 ci)
 {
   如果 (have_execed)
     {
@@ -1298,7 +1298,7 @@ remove_proc (整数 ci)
 
    Returns non-zero if waiting thread released.  */
 静态 布尔类型
-stopped_or_terminated (waitq *parent_w, _pinfo *child)
+停止或终止 (waitq *parent_w, _pinfo *child)
 {
   整数 might_match;
   waitq *w = parent_w->next;
@@ -1356,7 +1356,7 @@ stopped_or_terminated (waitq *parent_w, _pinfo *child)
 }
 
 静态 空
-talktome (siginfo_t *si)
+与我通信 (siginfo_t *si)
 {
   无符号 size = 大小 (*si);
   sigproc_printf ("pid %d wants some information", si->si_pid);
@@ -1381,21 +1381,21 @@ talktome (siginfo_t *si)
 }
 
 静态 内联 布尔类型
-is_sigsys (整数 sig)
+是否系统信号 (整数 sig)
 {
   返回 sig == SIGKILL || sig == SIGSTOP || sig == SIGCONT;
 }
 
 静态 内联 布尔类型
-is_sigrt (整数 sig)
+是否实时信号 (整数 sig)
 {
   返回 sig >= SIGRTMIN && sig <= SIGRTMAX;
 }
 
 静态 内联 布尔类型
-is_sigsysrt (整数 sig)
+是否系统实时信号 (整数 sig)
 {
-  返回 is_sigsys (sig) || is_sigrt (sig);
+  返回 是否系统信号 (sig) || 是否实时信号 (sig);
 }
 
 /* Add a packet to the end of the queue to process signals
@@ -1405,7 +1405,7 @@ is_sigsysrt (整数 sig)
 pending_signals::add (sigpacket& pack)
 {
   sigpacket *se = NULL, *q = &start;
-  布尔类型 queue_once = !is_sigsysrt (pack.si.si_signo)
+  布尔类型 queue_once = !是否系统实时信号 (pack.si.si_signo)
     && !(global_sigs[pack.si.si_signo].sa_flags & SA_SIGINFO);
 
   lock ();
@@ -1415,7 +1415,7 @@ pending_signals::add (sigpacket& pack)
 	/* Linux man signal(7) says:
 	   "If different real-time signals are sent to a process, they are
 	   delivered starting with the lowest-numbered signal." */
-	如果 (is_sigrt (q->next->si.si_signo) && is_sigrt (pack.si.si_signo)
+	如果 (是否实时信号 (q->next->si.si_signo) && 是否实时信号 (pack.si.si_signo)
 	    && q->next->si.si_signo > pack.si.si_signo)
 	  中断;
 	/* Linux man signal(7) says:
@@ -1423,7 +1423,7 @@ pending_signals::add (sigpacket& pack)
 	   POSIX leaves it unspecified which is delivered first.  Linux, like
 	   many other implementations, gives priority to standard signals in
 	   this case." */
-	如果 (is_sigrt (q->next->si.si_signo) && !is_sigrt (pack.si.si_signo))
+	如果 (是否实时信号 (q->next->si.si_signo) && !是否实时信号 (pack.si.si_signo))
 	  中断;
 	q = q->next;
 	/* Linux man signal(7) says:
@@ -1465,7 +1465,7 @@ pending_signals::add (sigpacket& pack)
 /* Process signals by waiting for signal data to arrive in a pipe.
    Set a completion event if one was specified. */
 静态 空
-wait_sig (VOID *)
+等待信号 (VOID *)
 {
   _sig_tls = &_my_tls;
   布尔类型 sig_held = 假;
@@ -1538,7 +1538,7 @@ wait_sig (VOID *)
       开关 (pack.si.si_signo)
 	{
 	情况 __SIGCOMMUNE:
-	  talktome (&pack.si);
+	  与我通信 (&pack.si);
 	  中断;
 	情况 __SIGSTRACE:
 	  strace.activate (假);
@@ -1640,7 +1640,7 @@ wait_sig (VOID *)
 			q->next->prev = q->prev;
 		      sigq.queue_left++;
 		    }
-		  否则 如果 (is_sigsysrt (q->si.si_signo)
+		  否则 如果 (是否系统实时信号 (q->si.si_signo)
 		       || ((global_sigs[q->si.si_signo].sa_flags & SA_SIGINFO)
 			   && NOTSTATE (myself, PID_STOPPED)))
 		    /* Stop processing further to prevent the signals from

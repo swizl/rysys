@@ -37,7 +37,7 @@ details. */
    Returns (possibly NULL) suffix */
 
 静态 常量 字符 *
-perhaps_suffix (常量 字符 *prog, path_conv& buf, 整数& err, 无符号 opt)
+可能后缀 (常量 字符 *prog, path_conv& buf, 整数& err, 无符号 opt)
 {
   常量 字符 *ext;
 
@@ -94,7 +94,7 @@ find_exec (常量 字符 *name, path_conv& buf, 常量 字符 *search,
 
   /* Check to see if file can be opened as is first. */
   如果 ((has_slash || opt & FE_CWD)
-      && (suffix = perhaps_suffix (name, buf, err, opt)) != NULL)
+      && (suffix = 可能后缀 (name, buf, err, opt)) != NULL)
     {
       /* Overwrite potential symlink target with original path.
 	 See comment preceeding this method. */
@@ -153,7 +153,7 @@ find_exec (常量 字符 *name, path_conv& buf, 常量 字符 *search,
 
       整数 err1;
 
-      如果 ((suffix = perhaps_suffix (tmp_path, buf, err1, opt)) != NULL)
+      如果 ((suffix = 可能后缀 (tmp_path, buf, err1, opt)) != NULL)
 	{
 	  如果 (buf.has_acls () && check_file_access (buf, X_OK, 真))
 	    继续;
@@ -362,7 +362,7 @@ child_info_spawn::worker (常量 字符 *prog_arg, 常量 字符 *常量 *argv,
 
       整数 err;
       常量 字符 *ext;
-      如果 ((ext = perhaps_suffix (prog_arg, real_path, err, FE_NADA)) == NULL)
+      如果 ((ext = 可能后缀 (prog_arg, real_path, err, FE_NADA)) == NULL)
 	{
 	  set_errno (err);
 	  res = -1;
@@ -1360,7 +1360,7 @@ __posix_spawn_sem_release (空 *sem, 整数 error)
 
 /* Helper to check the semaphore value. */
 静态 内联 整数
-__posix_spawn_sem_query (空 *sem)
+POSIX派生信号量查询 (空 *sem)
 {
   SEMAPHORE_BASIC_INFORMATION sbi;
 
@@ -1380,13 +1380,13 @@ __posix_spawn_sem_wait_and_close (空 *sem, 空 *proc)
   开关 (WaitForMultipleObjects (2, w4, FALSE, INFINITE))
     {
     情况 WAIT_OBJECT_0:
-      ret = __posix_spawn_sem_query (sem);
+      ret = POSIX派生信号量查询 (sem);
       中断;
     情况 WAIT_OBJECT_0 + 1:
       /* If we return here due to the child process dying, the semaphore is
 	 very likely not signalled.  Check this here and return a valid error
 	 code. */
-      ret = __posix_spawn_sem_query (sem);
+      ret = POSIX派生信号量查询 (sem);
       如果 (ret == 0)
 	ret = ECHILD;
       中断;

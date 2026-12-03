@@ -46,7 +46,7 @@ details. */
 };
 
 静态 布尔类型
-check_path (字符 *res_name, ipc_type_t type, 常量 字符 *name, size_t len)
+检查路径 (字符 *res_name, ipc_type_t type, 常量 字符 *name, size_t len)
 {
   /* Note that we require the existance of the appropriate /dev subdirectories
      for POSIX IPC object support, similar to Linux (which supports the
@@ -136,7 +136,7 @@ shm_open (常量 字符 *name, 整数 oflag, mode_t mode)
   size_t len = strlen (name);
   字符 shmname[ipc_names[shmem].prefix_len + len];
 
-  如果 (!check_path (shmname, shmem, name, len))
+  如果 (!检查路径 (shmname, shmem, name, len))
     返回 -1;
 
   /* Check for valid flags. */
@@ -157,7 +157,7 @@ shm_unlink (常量 字符 *name)
   size_t len = strlen (name);
   字符 shmname[ipc_names[shmem].prefix_len + len];
 
-  如果 (!check_path (shmname, shmem, name, len))
+  如果 (!检查路径 (shmname, shmem, name, len))
     返回 -1;
 
   返回 unlink (shmname);
@@ -181,7 +181,7 @@ mq_open (常量 字符 *name, 整数 oflag, ...)
   size_t len = strlen (name);
   字符 mqname[ipc_names[mqueue].prefix_len + len];
 
-  如果 (!check_path (mqname, mqueue, name, len))
+  如果 (!检查路径 (mqname, mqueue, name, len))
     返回 (mqd_t) -1;
 
   __try
@@ -348,7 +348,7 @@ mq_unlink (常量 字符 *name)
   size_t len = strlen (name);
   字符 mqname[ipc_names[mqueue].prefix_len + len];
 
-  如果 (!check_path (mqname, mqueue, name, len))
+  如果 (!检查路径 (mqname, mqueue, name, len))
     返回 -1;
   如果 (unlink (mqname) == -1)
     返回 -1;
@@ -385,7 +385,7 @@ sem_open (常量 字符 *name, 整数 oflag, ...)
   size_t len = strlen (name);
   字符 semname[ipc_names[semaphore].prefix_len + len];
 
-  如果 (!check_path (semname, semaphore, name, len))
+  如果 (!检查路径 (semname, semaphore, name, len))
     返回 SEM_FAILED;
 
   __try
@@ -526,7 +526,7 @@ sem_unlink (常量 字符 *name)
   size_t len = strlen (name);
   字符 semname[ipc_names[semaphore].prefix_len + len];
 
-  如果 (!check_path (semname, semaphore, name, len))
+  如果 (!检查路径 (semname, semaphore, name, len))
     返回 -1;
   如果 (unlink (semname) == -1)
     返回 -1;

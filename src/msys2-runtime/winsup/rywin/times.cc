@@ -26,14 +26,14 @@ details. */
 #include "ntdll.h"
 
 静态 内联 空 属性 ((always_inline))
-get_system_time (PLARGE_INTEGER systime)
+取系统时间 (PLARGE_INTEGER systime)
 {
   GetSystemTimePreciseAsFileTime ((LPFILETIME) systime);
 }
 
 /* Cygwin internal */
 静态 uint64_t
-__to_clock_t (PLARGE_INTEGER src, 整数 flag)
+转时钟滴答 (PLARGE_INTEGER src, 整数 flag)
 {
   uint64_t total = src->QuadPart;
   /* Convert into clock ticks - the total is in 10ths of a usec.  */
@@ -62,7 +62,7 @@ times (结构体 tms *buf)
 
       NtQueryInformationProcess (NtCurrentProcess (), ProcessTimes,
 				 &kut, 大小 kut, NULL);
-      get_system_time (&ticks);
+      取系统时间 (&ticks);
 
       /* uptime */
       ticks.QuadPart -= stodi.BootTime.QuadPart;
@@ -73,12 +73,12 @@ times (结构体 tms *buf)
 	 mimic that */
       如果 (buf)
 	{
-	  buf->tms_stime = __to_clock_t (&kut.KernelTime, 0);
-	  buf->tms_utime = __to_clock_t (&kut.UserTime, 0);
+	  buf->tms_stime = 转时钟滴答 (&kut.KernelTime, 0);
+	  buf->tms_utime = 转时钟滴答 (&kut.UserTime, 0);
 	  timeval_to_filetime (&myself->rusage_children.ru_stime, &kut.KernelTime);
-	  buf->tms_cstime = __to_clock_t (&kut.KernelTime, 1);
+	  buf->tms_cstime = 转时钟滴答 (&kut.KernelTime, 1);
 	  timeval_to_filetime (&myself->rusage_children.ru_utime, &kut.UserTime);
-	  buf->tms_cutime = __to_clock_t (&kut.UserTime, 1);
+	  buf->tms_cutime = 转时钟滴答 (&kut.UserTime, 1);
 	}
     }
   __except (EFAULT)
@@ -152,7 +152,7 @@ timezone (空)
 空
 totimeval (结构体 timeval *dst, PLARGE_INTEGER src, 整数 sub, 整数 flag)
 {
-  int64_t x = __to_clock_t (src, flag);
+  int64_t x = 转时钟滴答 (src, flag);
 
   x *= (int64_t) USPERSEC / CLOCKS_PER_SEC; /* Turn x into usecs */
   x -= (int64_t) sub * USPERSEC;
@@ -227,7 +227,7 @@ timeval_to_ms (常量 结构体 timeval *time_in, DWORD &ms)
 
 /* Cygwin internal */
 静态 timeval
-time_t_to_timeval (time_t in)
+时间转时间值 (time_t in)
 {
   timeval res;
   res.tv_sec = in;
@@ -237,7 +237,7 @@ time_t_to_timeval (time_t in)
 
 /* Cygwin internal */
 静态 常量 结构体 timespec *
-timeval_to_timespec (常量 结构体 timeval *tvp, 结构体 timespec *tmp)
+时间值转时间规格 (常量 结构体 timeval *tvp, 结构体 timespec *tmp)
 {
   如果 (!tvp)
     返回 NULL;
@@ -310,7 +310,7 @@ time_as_timestruc_t (timestruc_t * out)
 {
   LARGE_INTEGER systime;
 
-  get_system_time (&systime);
+  取系统时间 (&systime);
   to_timestruc_t (&systime, out);
 }
 
@@ -322,7 +322,7 @@ time (time_t * ptr)
   time_t res;
   LARGE_INTEGER systime;
 
-  get_system_time (&systime);
+  取系统时间 (&systime);
   res = to_time_t (&systime);
   如果 (ptr)
     *ptr = res;
@@ -385,7 +385,7 @@ utimes (常量 字符 *path, 常量 结构体 timeval tvp[2])
 {
   path_conv win32 (path, PC_POSIX | PC_SYM_FOLLOW, stat_suffixes);
   结构体 timespec tmp[2];
-  返回 utimens_worker (win32, timeval_to_timespec (tvp, tmp));
+  返回 utimens_worker (win32, 时间值转时间规格 (tvp, tmp));
 }
 
 /* BSD */
@@ -394,7 +394,7 @@ lutimes (常量 字符 *path, 常量 结构体 timeval tvp[2])
 {
   path_conv win32 (path, PC_POSIX | PC_SYM_NOFOLLOW, stat_suffixes);
   结构体 timespec tmp[2];
-  返回 utimens_worker (win32, timeval_to_timespec (tvp, tmp));
+  返回 utimens_worker (win32, 时间值转时间规格 (tvp, tmp));
 }
 
 /* futimens: POSIX/SUSv4 */
@@ -419,7 +419,7 @@ futimens (整数 fd, 常量 结构体 timespec tvp[2])
 futimes (整数 fd, 常量 结构体 timeval tvp[2])
 {
   结构体 timespec tmp[2];
-  返回 futimens (fd,  timeval_to_timespec (tvp, tmp));
+  返回 futimens (fd,  时间值转时间规格 (tvp, tmp));
 }
 
 /* utime: POSIX 5.6.6.1 */
@@ -432,8 +432,8 @@ utime (常量 字符 *path, 常量 结构体 utimbuf *buf)
     返回 utimes (path, 0);
 
   debug_printf ("incoming utime act %lx", buf->actime);
-  tmp[0] = time_t_to_timeval (buf->actime);
-  tmp[1] = time_t_to_timeval (buf->modtime);
+  tmp[0] = 时间转时间值 (buf->actime);
+  tmp[1] = 时间转时间值 (buf->modtime);
 
   返回 utimes (path, tmp);
 }

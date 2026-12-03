@@ -20,7 +20,7 @@ details. */
 /* Opens a key under the appropriate Cygwin key.
    Do not use HKCU per MS KB 199190  */
 静态 NTSTATUS
-top_key (布尔类型 isHKLM, REGSAM access, PHANDLE top)
+顶部键 (布尔类型 isHKLM, REGSAM access, PHANDLE top)
 {
   WCHAR rbuf[PATH_MAX], *p;
   UNICODE_STRING rpath;
@@ -66,7 +66,7 @@ reg_key::reg_key (布尔类型 isHKLM, REGSAM access, ...): _disposition (0)
   va_list av;
   HANDLE top;
 
-  key_is_invalid = top_key (isHKLM, access, &top);
+  key_is_invalid = 顶部键 (isHKLM, access, &top);
   如果 (NT_SUCCESS (key_is_invalid))
     {
       新建 (这个) reg_key ((HKEY) top, access, L"SOFTWARE",
@@ -94,7 +94,7 @@ reg_key::build_reg (HKEY top, REGSAM access, va_list av)
 
   如果 (top != HKEY_LOCAL_MACHINE && top != HKEY_CURRENT_USER)
     r = (HANDLE) top;
-  否则 如果 (!NT_SUCCESS (top_key (top == HKEY_LOCAL_MACHINE, access, &r)))
+  否则 如果 (!NT_SUCCESS (顶部键 (top == HKEY_LOCAL_MACHINE, access, &r)))
     返回;
   key_is_invalid = 0;
   当 ((name = va_arg (av, PWCHAR)) != NULL)

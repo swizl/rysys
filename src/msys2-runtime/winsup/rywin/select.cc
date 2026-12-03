@@ -516,7 +516,7 @@ out:
 }
 
 静态 整数
-set_bits (select_record *me, fd_set *readfds, fd_set *writefds,
+设置位集 (select_record *me, fd_set *readfds, fd_set *writefds,
 	  fd_set *exceptfds)
 {
   整数 ready = 0;
@@ -565,32 +565,32 @@ select_stuff::poll (fd_set *readfds, fd_set *writefds, fd_set *exceptfds)
 	  set_errno (s->thread_errno);
 	  返回 -1;
 	}
-      n += (ret > 0) ?  set_bits (s, readfds, writefds, exceptfds) : 0;
+      n += (ret > 0) ?  设置位集 (s, readfds, writefds, exceptfds) : 0;
     }
   返回 n;
 }
 
 静态 整数
-verify_true (select_record *, fd_set *, fd_set *, fd_set *)
+验证真 (select_record *, fd_set *, fd_set *, fd_set *)
 {
   返回 1;
 }
 
 静态 整数
-verify_ok (select_record *me, fd_set *readfds, fd_set *writefds,
+验证通过 (select_record *me, fd_set *readfds, fd_set *writefds,
 	   fd_set *exceptfds)
 {
-  返回 set_bits (me, readfds, writefds, exceptfds);
+  返回 设置位集 (me, readfds, writefds, exceptfds);
 }
 
 静态 整数
-no_startup (select_record *, select_stuff *)
+无启动 (select_record *, select_stuff *)
 {
   返回 1;
 }
 
 静态 整数
-no_verify (select_record *, fd_set *, fd_set *, fd_set *)
+无验证 (select_record *, fd_set *, fd_set *, fd_set *)
 {
   返回 0;
 }
@@ -792,10 +792,10 @@ out:
   返回 gotone;
 }
 
-静态 整数 start_thread_pipe (select_record *me, select_stuff *stuff);
+静态 整数 启动管道线程 (select_record *me, select_stuff *stuff);
 
 静态 DWORD
-thread_pipe (空 *arg)
+管道线程 (空 *arg)
 {
   select_pipe_info *pi = (select_pipe_info *) arg;
   DWORD sleep_time = 0;
@@ -804,7 +804,7 @@ thread_pipe (空 *arg)
   当 (looping)
     {
       循环 (select_record *s = pi->start; (s = s->next); )
-	如果 (s->startup == start_thread_pipe)
+	如果 (s->startup == 启动管道线程)
 	  {
 	    如果 (peek_pipe (s, 真))
 	      looping = 假;
@@ -827,7 +827,7 @@ thread_pipe (空 *arg)
 }
 
 静态 整数
-start_thread_pipe (select_record *me, select_stuff *stuff)
+启动管道线程 (select_record *me, select_stuff *stuff)
 {
   select_pipe_info *pi = stuff->device_specific_pipe;
   如果 (pi->start)
@@ -843,7 +843,7 @@ start_thread_pipe (select_record *me, select_stuff *stuff)
 			 0, 0, DUPLICATE_SAME_ACCESS);
       否则
 	pi->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-      pi->thread = 新建 cygthread (thread_pipe, pi, "pipesel");
+      pi->thread = 新建 cygthread (管道线程, pi, "pipesel");
       me->h = *pi->thread;
       如果 (!me->h)
 	返回 0;
@@ -852,7 +852,7 @@ start_thread_pipe (select_record *me, select_stuff *stuff)
 }
 
 静态 空
-pipe_cleanup (select_record *, select_stuff *stuff)
+管道清理 (select_record *, select_stuff *stuff)
 {
   select_pipe_info *pi = (select_pipe_info *) stuff->device_specific_pipe;
   如果 (!pi)
@@ -876,10 +876,10 @@ fhandler_pipe::select_read (select_stuff *ss)
     返回 NULL;
 
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->read_selected = 真;
   s->read_ready = 假;
   返回 s;
@@ -892,10 +892,10 @@ fhandler_pipe::select_write (select_stuff *ss)
       && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->write_selected = 真;
   s->write_ready = 假;
   返回 s;
@@ -908,10 +908,10 @@ fhandler_pipe::select_except (select_stuff *ss)
       && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->except_selected = 真;
   s->except_ready = 假;
   返回 s;
@@ -1005,10 +1005,10 @@ out:
   返回 gotone;
 }
 
-静态 整数 start_thread_fifo (select_record *me, select_stuff *stuff);
+静态 整数 启动FIFO线程 (select_record *me, select_stuff *stuff);
 
 静态 DWORD
-thread_fifo (空 *arg)
+FIFO线程 (空 *arg)
 {
   select_fifo_info *pi = (select_fifo_info *) arg;
   DWORD sleep_time = 0;
@@ -1017,7 +1017,7 @@ thread_fifo (空 *arg)
   当 (looping)
     {
       循环 (select_record *s = pi->start; (s = s->next); )
-	如果 (s->startup == start_thread_fifo)
+	如果 (s->startup == 启动FIFO线程)
 	  {
 	    如果 (peek_fifo (s, 真))
 	      looping = 假;
@@ -1040,7 +1040,7 @@ thread_fifo (空 *arg)
 }
 
 静态 整数
-start_thread_fifo (select_record *me, select_stuff *stuff)
+启动FIFO线程 (select_record *me, select_stuff *stuff)
 {
   select_fifo_info *pi = stuff->device_specific_fifo;
   如果 (pi->start)
@@ -1056,7 +1056,7 @@ start_thread_fifo (select_record *me, select_stuff *stuff)
 			 0, 0, DUPLICATE_SAME_ACCESS);
       否则
 	pi->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
-      pi->thread = 新建 cygthread (thread_fifo, pi, "fifosel");
+      pi->thread = 新建 cygthread (FIFO线程, pi, "fifosel");
       me->h = *pi->thread;
       如果 (!me->h)
 	返回 0;
@@ -1065,7 +1065,7 @@ start_thread_fifo (select_record *me, select_stuff *stuff)
 }
 
 静态 空
-fifo_cleanup (select_record *, select_stuff *stuff)
+FIFO清理 (select_record *, select_stuff *stuff)
 {
   select_fifo_info *pi = (select_fifo_info *) stuff->device_specific_fifo;
   如果 (!pi)
@@ -1088,10 +1088,10 @@ fhandler_fifo::select_read (select_stuff *ss)
       && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_fifo;
+  s->startup = 启动FIFO线程;
   s->peek = peek_fifo;
-  s->verify = verify_ok;
-  s->cleanup = fifo_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = FIFO清理;
   s->read_selected = 真;
   s->read_ready = 假;
   返回 s;
@@ -1104,10 +1104,10 @@ fhandler_fifo::select_write (select_stuff *ss)
       && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_fifo;
+  s->startup = 启动FIFO线程;
   s->peek = peek_fifo;
-  s->verify = verify_ok;
-  s->cleanup = fifo_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = FIFO清理;
   s->write_selected = 真;
   s->write_ready = 假;
   返回 s;
@@ -1120,17 +1120,17 @@ fhandler_fifo::select_except (select_stuff *ss)
       && (ss->device_specific_fifo = 新建 select_fifo_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_fifo;
+  s->startup = 启动FIFO线程;
   s->peek = peek_fifo;
-  s->verify = verify_ok;
-  s->cleanup = fifo_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = FIFO清理;
   s->except_selected = 真;
   s->except_ready = 假;
   返回 s;
 }
 
 静态 整数
-peek_console (select_record *me, 布尔类型)
+窥探控制台 (select_record *me, 布尔类型)
 {
   fhandler_console *fh = (fhandler_console *) me->fh;
 
@@ -1202,16 +1202,16 @@ out:
 }
 
 静态 整数
-verify_console (select_record *me, fd_set *rfds, fd_set *wfds,
+验证控制台 (select_record *me, fd_set *rfds, fd_set *wfds,
 	      fd_set *efds)
 {
-  返回 peek_console (me, 真);
+  返回 窥探控制台 (me, 真);
 }
 
-静态 整数 console_startup (select_record *me, select_stuff *stuff);
+静态 整数 控制台启动 (select_record *me, select_stuff *stuff);
 
 静态 DWORD
-thread_console (空 *arg)
+控制台线程 (空 *arg)
 {
   select_console_info *ci = (select_console_info *) arg;
   DWORD sleep_time = 0;
@@ -1220,9 +1220,9 @@ thread_console (空 *arg)
   当 (looping)
     {
       循环 (select_record *s = ci->start; (s = s->next); )
-	如果 (s->startup == console_startup)
+	如果 (s->startup == 控制台启动)
 	  {
-	    如果 (peek_console (s, 真))
+	    如果 (窥探控制台 (s, 真))
 	      looping = 假;
 	    如果 (ci->stop_thread)
 	      {
@@ -1243,7 +1243,7 @@ thread_console (空 *arg)
 }
 
 静态 整数
-console_startup (select_record *me, select_stuff *stuff)
+控制台启动 (select_record *me, select_stuff *stuff)
 {
   select_console_info *ci = stuff->device_specific_console;
   如果 (ci->start)
@@ -1253,7 +1253,7 @@ console_startup (select_record *me, select_stuff *stuff)
       ci->start = &stuff->start;
       ci->stop_thread = 假;
       ci->bye = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
-      ci->thread = 新建 cygthread (thread_console, ci, "conssel");
+      ci->thread = 新建 cygthread (控制台线程, ci, "conssel");
       me->h = *ci->thread;
       如果 (!me->h)
 	返回 0;
@@ -1262,7 +1262,7 @@ console_startup (select_record *me, select_stuff *stuff)
 }
 
 静态 空
-console_cleanup (select_record *me, select_stuff *stuff)
+控制台清理 (select_record *me, select_stuff *stuff)
 {
   select_console_info *ci = stuff->device_specific_console;
   如果 (!ci)
@@ -1288,15 +1288,15 @@ fhandler_console::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = console_startup;
-      s->verify = verify_console;
+      s->startup = 控制台启动;
+      s->verify = 验证控制台;
       set_cursor_maybe ();
     }
 
-  s->peek = peek_console;
+  s->peek = 窥探控制台;
   s->read_selected = 真;
   s->read_ready = input_ready () || get_cons_readahead_valid ();
-  s->cleanup = console_cleanup;
+  s->cleanup = 控制台清理;
   返回 s;
 }
 
@@ -1306,12 +1306,12 @@ fhandler_console::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
       set_cursor_maybe ();
     }
 
-  s->peek = peek_console;
+  s->peek = 窥探控制台;
   s->write_selected = 真;
   s->write_ready = 真;
   返回 s;
@@ -1323,12 +1323,12 @@ fhandler_console::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
       set_cursor_maybe ();
     }
 
-  s->peek = peek_console;
+  s->peek = 窥探控制台;
   s->except_selected = 真;
   s->except_ready = 假;
   返回 s;
@@ -1342,10 +1342,10 @@ fhandler_pty_common::select_read (select_stuff *ss)
     返回 NULL;
 
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->read_selected = 真;
   s->read_ready = 假;
   返回 s;
@@ -1358,10 +1358,10 @@ fhandler_pty_common::select_write (select_stuff *ss)
       && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->write_selected = 真;
   s->write_ready = 假;
   返回 s;
@@ -1374,27 +1374,27 @@ fhandler_pty_common::select_except (select_stuff *ss)
       && (ss->device_specific_pipe = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = start_thread_pipe;
+  s->startup = 启动管道线程;
   s->peek = peek_pipe;
-  s->verify = verify_ok;
-  s->cleanup = pipe_cleanup;
+  s->verify = 验证通过;
+  s->cleanup = 管道清理;
   s->except_selected = 真;
   s->except_ready = 假;
   返回 s;
 }
 
 静态 整数
-verify_tty_slave (select_record *me, fd_set *readfds, fd_set *writefds,
+验证终端从端 (select_record *me, fd_set *readfds, fd_set *writefds,
 	   fd_set *exceptfds)
 {
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) me->fh;
   如果 (me->read_selected && IsEventSignalled (ptys->input_available_event))
     me->read_ready = 真;
-  返回 set_bits (me, readfds, writefds, exceptfds);
+  返回 设置位集 (me, readfds, writefds, exceptfds);
 }
 
 静态 整数
-peek_pty_slave (select_record *s, 布尔类型 from_select)
+窥探终端从端 (select_record *s, 布尔类型 from_select)
 {
   整数 gotone = 0;
   fhandler_base *fh = (fhandler_base *) s->fh;
@@ -1444,10 +1444,10 @@ out:
   返回 gotone;
 }
 
-静态 整数 pty_slave_startup (select_record *me, select_stuff *stuff);
+静态 整数 终端从端启动 (select_record *me, select_stuff *stuff);
 
 静态 DWORD
-thread_pty_slave (空 *arg)
+终端从端线程 (空 *arg)
 {
   select_pipe_info *pi = (select_pipe_info *) arg;
   DWORD sleep_time = 0;
@@ -1456,9 +1456,9 @@ thread_pty_slave (空 *arg)
   当 (looping)
     {
       循环 (select_record *s = pi->start; (s = s->next); )
-	如果 (s->startup == pty_slave_startup)
+	如果 (s->startup == 终端从端启动)
 	  {
-	    如果 (peek_pty_slave (s, 真))
+	    如果 (窥探终端从端 (s, 真))
 	      looping = 假;
 	    如果 (pi->stop_thread)
 	      {
@@ -1479,7 +1479,7 @@ thread_pty_slave (空 *arg)
 }
 
 静态 整数
-pty_slave_startup (select_record *me, select_stuff *stuff)
+终端从端启动 (select_record *me, select_stuff *stuff)
 {
   fhandler_base *fh = (fhandler_base *) me->fh;
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) fh;
@@ -1494,7 +1494,7 @@ pty_slave_startup (select_record *me, select_stuff *stuff)
       pi->start = &stuff->start;
       pi->stop_thread = 假;
       pi->bye = CreateEvent (&sec_none_nih, TRUE, FALSE, NULL);
-      pi->thread = 新建 cygthread (thread_pty_slave, pi, "ptyssel");
+      pi->thread = 新建 cygthread (终端从端线程, pi, "ptyssel");
       me->h = *pi->thread;
       如果 (!me->h)
 	返回 0;
@@ -1503,7 +1503,7 @@ pty_slave_startup (select_record *me, select_stuff *stuff)
 }
 
 静态 空
-pty_slave_cleanup (select_record *me, select_stuff *stuff)
+终端从端清理 (select_record *me, select_stuff *stuff)
 {
   fhandler_base *fh = (fhandler_base *) me->fh;
   fhandler_pty_slave *ptys = (fhandler_pty_slave *) fh;
@@ -1530,12 +1530,12 @@ fhandler_pty_slave::select_read (select_stuff *ss)
       && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = pty_slave_startup;
-  s->peek = peek_pty_slave;
-  s->verify = verify_tty_slave;
+  s->startup = 终端从端启动;
+  s->peek = 窥探终端从端;
+  s->verify = 验证终端从端;
   s->read_selected = 真;
   s->read_ready = 假;
-  s->cleanup = pty_slave_cleanup;
+  s->cleanup = 终端从端清理;
   返回 s;
 }
 
@@ -1546,12 +1546,12 @@ fhandler_pty_slave::select_write (select_stuff *ss)
       && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = pty_slave_startup;
-  s->peek = peek_pty_slave;
-  s->verify = verify_tty_slave;
+  s->startup = 终端从端启动;
+  s->peek = 窥探终端从端;
+  s->verify = 验证终端从端;
   s->write_selected = 真;
   s->write_ready = 假;
-  s->cleanup = pty_slave_cleanup;
+  s->cleanup = 终端从端清理;
   返回 s;
 }
 
@@ -1562,12 +1562,12 @@ fhandler_pty_slave::select_except (select_stuff *ss)
       && (ss->device_specific_ptys = 新建 select_pipe_info) == NULL)
     返回 NULL;
   select_record *s = ss->start.next;
-  s->startup = pty_slave_startup;
-  s->peek = peek_pty_slave;
-  s->verify = verify_tty_slave;
+  s->startup = 终端从端启动;
+  s->peek = 窥探终端从端;
+  s->verify = 验证终端从端;
   s->except_selected = 真;
   s->except_ready = 假;
-  s->cleanup = pty_slave_cleanup;
+  s->cleanup = 终端从端清理;
   返回 s;
 }
 
@@ -1577,8 +1577,8 @@ fhandler_dev_null::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->h = get_handle ();
   s->read_selected = 真;
@@ -1592,8 +1592,8 @@ fhandler_dev_null::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->h = get_handle ();
   s->write_selected = 真;
@@ -1607,8 +1607,8 @@ fhandler_dev_null::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->h = get_handle ();
   s->except_selected = 真;
@@ -1617,7 +1617,7 @@ fhandler_dev_null::select_except (select_stuff *ss)
 }
 
 静态 整数
-peek_serial (select_record *s, 布尔类型)
+窥探串口 (select_record *s, 布尔类型)
 {
   HANDLE h;
   COMSTAT st;
@@ -1659,7 +1659,7 @@ err:
 }
 
 静态 空
-serial_read_cleanup (select_record *s, select_stuff *stuff)
+串口读清理 (select_record *s, select_stuff *stuff)
 {
   如果 (s->h)
     {
@@ -1677,9 +1677,9 @@ serial_read_cleanup (select_record *s, select_stuff *stuff)
 }
 
 静态 整数
-verify_serial (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
+验证串口 (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
 {
-  返回 peek_serial (me, 真);
+  返回 窥探串口 (me, 真);
 }
 
 select_record *
@@ -1690,10 +1690,10 @@ fhandler_serial::select_read (select_stuff *ss)
 
   select_record *s = ss->start.next;
 
-  s->startup = no_startup;
-  s->verify = verify_serial;
-  s->cleanup = serial_read_cleanup;
-  s->peek = peek_serial;
+  s->startup = 无启动;
+  s->verify = 验证串口;
+  s->cleanup = 串口读清理;
+  s->peek = 窥探串口;
   s->read_selected = 真;
   s->read_ready = 假;
 
@@ -1728,9 +1728,9 @@ fhandler_serial::select_write (select_stuff *ss)
 {
   select_record *s = ss->start.next;
 
-  s->startup = no_startup;
-  s->verify = verify_serial;
-  s->peek = peek_serial;
+  s->startup = 无启动;
+  s->verify = 验证串口;
+  s->peek = 窥探串口;
   s->write_selected = 真;
   s->write_ready = 真;
   返回 s;
@@ -1741,9 +1741,9 @@ fhandler_serial::select_except (select_stuff *ss)
 {
   select_record *s = ss->start.next;
 
-  s->startup = no_startup;
-  s->verify = verify_serial;
-  s->peek = peek_serial;
+  s->startup = 无启动;
+  s->verify = 验证串口;
+  s->peek = 窥探串口;
   s->except_selected = 假;	// Can't do this
   s->except_ready = 假;
   返回 s;
@@ -1755,8 +1755,8 @@ fhandler_base::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = get_handle ();
   s->read_selected = 真;
@@ -1770,8 +1770,8 @@ fhandler_base::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = get_output_handle ();
   s->write_selected = 真;
@@ -1785,8 +1785,8 @@ fhandler_base::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = NULL;
   s->except_selected = 真;
@@ -1795,7 +1795,7 @@ fhandler_base::select_except (select_stuff *ss)
 }
 
 静态 整数
-peek_socket (select_record *me, 布尔类型)
+窥探套接字 (select_record *me, 布尔类型)
 {
   fhandler_socket_wsock *fh = (fhandler_socket_wsock *) me->fh;
   长整型 events;
@@ -1820,10 +1820,10 @@ peek_socket (select_record *me, 布尔类型)
   返回 me->read_ready || me->write_ready || me->except_ready;
 }
 
-静态 整数 start_thread_socket (select_record *, select_stuff *);
+静态 整数 启动套接字线程 (select_record *, select_stuff *);
 
 静态 DWORD
-thread_socket (空 *arg)
+套接字线程 (空 *arg)
 {
   select_socket_info *si = (select_socket_info *) arg;
   DWORD timeout = (si->num_w4 <= MAXIMUM_WAIT_OBJECTS)
@@ -1836,8 +1836,8 @@ thread_socket (空 *arg)
   当 (!event)
     {
       循环 (select_record *s = si->start; (s = s->next); )
-	如果 (s->startup == start_thread_socket)
-	  如果 (peek_socket (s, 假))
+	如果 (s->startup == 启动套接字线程)
+	  如果 (窥探套接字 (s, 假))
 	    event = 真;
       如果 (!event)
 	循环 (整数 i = 0; i < si->num_w4; i += MAXIMUM_WAIT_OBJECTS)
@@ -1862,9 +1862,9 @@ out:
   返回 0;
 }
 
-静态 内联 布尔类型 init_tls_select_info () 属性 ((always_inline));
+静态 内联 布尔类型 初始化TLS选择信息 () 属性 ((always_inline));
 静态 内联 布尔类型
-init_tls_select_info ()
+初始化TLS选择信息 ()
 {
   如果 (!_my_tls.locals.select.sockevt)
     {
@@ -1893,7 +1893,7 @@ init_tls_select_info ()
 }
 
 静态 整数
-start_thread_socket (select_record *me, select_stuff *stuff)
+启动套接字线程 (select_record *me, select_stuff *stuff)
 {
   select_socket_info *si;
 
@@ -1905,7 +1905,7 @@ start_thread_socket (select_record *me, select_stuff *stuff)
 
   si = 新建 select_socket_info;
 
-  如果 (!init_tls_select_info ())
+  如果 (!初始化TLS选择信息 ())
     {
       删除 si;
       返回 0;
@@ -1919,7 +1919,7 @@ start_thread_socket (select_record *me, select_stuff *stuff)
 
   select_record *s = &stuff->start;
   当 ((s = s->next))
-    如果 (s->startup == start_thread_socket)
+    如果 (s->startup == 启动套接字线程)
       {
 	/* No event/socket should show up multiple times.  Every socket
 	   is uniquely identified by its serial number in the global
@@ -1960,7 +1960,7 @@ start_thread_socket (select_record *me, select_stuff *stuff)
   stuff->device_specific_socket = si;
   si->start = &stuff->start;
   select_printf ("stuff_start %p", &stuff->start);
-  si->thread = 新建 cygthread (thread_socket, si, "socksel");
+  si->thread = 新建 cygthread (套接字线程, si, "socksel");
   me->h = *si->thread;
   返回 1;
 }
@@ -1990,11 +1990,11 @@ fhandler_socket_wsock::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = start_thread_socket;
-      s->verify = verify_true;
+      s->startup = 启动套接字线程;
+      s->verify = 验证真;
       s->cleanup = socket_cleanup;
     }
-  s->peek = peek_socket;
+  s->peek = 窥探套接字;
   s->read_ready = saw_shutdown_read ();
   s->read_selected = 真;
   返回 s;
@@ -2006,11 +2006,11 @@ fhandler_socket_wsock::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = start_thread_socket;
-      s->verify = verify_true;
+      s->startup = 启动套接字线程;
+      s->verify = 验证真;
       s->cleanup = socket_cleanup;
     }
-  s->peek = peek_socket;
+  s->peek = 窥探套接字;
   s->write_ready = saw_shutdown_write () || connect_state () == unconnected;
   s->write_selected = 真;
   如果 (connect_state () != unconnected)
@@ -2024,11 +2024,11 @@ fhandler_socket_wsock::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = start_thread_socket;
-      s->verify = verify_true;
+      s->startup = 启动套接字线程;
+      s->verify = 验证真;
       s->cleanup = socket_cleanup;
     }
-  s->peek = peek_socket;
+  s->peek = 窥探套接字;
   s->except_selected = 真;
   返回 s;
 }
@@ -2041,8 +2041,8 @@ fhandler_socket_unix::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = get_handle ();
   s->read_selected = 真;
@@ -2056,8 +2056,8 @@ fhandler_socket_unix::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = get_handle ();
   s->write_selected = 真;
@@ -2071,8 +2071,8 @@ fhandler_socket_unix::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
   s->h = NULL;
   s->except_selected = 真;
@@ -2083,7 +2083,7 @@ fhandler_socket_unix::select_except (select_stuff *ss)
 #endif /* __WITH_AF_UNIX */
 
 静态 整数
-peek_windows (select_record *me, 布尔类型)
+窥探窗口 (select_record *me, 布尔类型)
 {
   MSG m;
   HANDLE h;
@@ -2106,10 +2106,10 @@ peek_windows (select_record *me, 布尔类型)
 }
 
 静态 整数
-verify_windows (select_record *me, fd_set *rfds, fd_set *wfds,
+验证窗口 (select_record *me, fd_set *rfds, fd_set *wfds,
 		fd_set *efds)
 {
-  返回 peek_windows (me, 真);
+  返回 窥探窗口 (me, 真);
 }
 
 select_record *
@@ -2118,10 +2118,10 @@ fhandler_windows::select_read (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
+      s->startup = 无启动;
     }
-  s->verify = verify_windows;
-  s->peek = peek_windows;
+  s->verify = 验证窗口;
+  s->peek = 窥探窗口;
   s->read_selected = 真;
   s->read_ready = 假;
   s->windows_handle = 真;
@@ -2134,10 +2134,10 @@ fhandler_windows::select_write (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
-  s->peek = peek_windows;
+  s->peek = 窥探窗口;
   s->write_selected = 真;
   s->write_ready = 真;
   s->windows_handle = 真;
@@ -2150,10 +2150,10 @@ fhandler_windows::select_except (select_stuff *ss)
   select_record *s = ss->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_ok;
+      s->startup = 无启动;
+      s->verify = 验证通过;
     }
-  s->peek = peek_windows;
+  s->peek = 窥探窗口;
   s->except_selected = 真;
   s->except_ready = 假;
   s->windows_handle = 真;
@@ -2161,7 +2161,7 @@ fhandler_windows::select_except (select_stuff *ss)
 }
 
 静态 整数
-peek_signalfd (select_record *me, 布尔类型)
+窥探信号描述符 (select_record *me, 布尔类型)
 {
   如果 (((fhandler_signalfd *) me->fh)->poll () == 0)
     {
@@ -2174,9 +2174,9 @@ peek_signalfd (select_record *me, 布尔类型)
 }
 
 静态 整数
-verify_signalfd (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
+验证信号描述符 (select_record *me, fd_set *rfds, fd_set *wfds, fd_set *efds)
 {
-  返回 peek_signalfd (me, 真);
+  返回 窥探信号描述符 (me, 真);
 }
 
 外部 HANDLE my_pendingsigs_evt;
@@ -2187,10 +2187,10 @@ fhandler_signalfd::select_read (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_signalfd;
+      s->startup = 无启动;
+      s->verify = 验证信号描述符;
     }
-  s->peek = peek_signalfd;
+  s->peek = 窥探信号描述符;
   s->h = my_pendingsigs_evt;	/* wait_sig sets this if signal are pending */
   s->read_selected = 真;
   s->read_ready = 假;
@@ -2203,8 +2203,8 @@ fhandler_signalfd::select_write (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->peek = NULL;
   s->write_selected = 假;
@@ -2218,8 +2218,8 @@ fhandler_signalfd::select_except (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->peek = NULL;
   s->except_selected = 假;
@@ -2228,7 +2228,7 @@ fhandler_signalfd::select_except (select_stuff *stuff)
 }
 
 静态 整数
-peek_timerfd (select_record *me, 布尔类型)
+窥探定时器描述符 (select_record *me, 布尔类型)
 {
   如果 (WaitForSingleObject (me->h, 0) == WAIT_OBJECT_0)
     {
@@ -2241,10 +2241,10 @@ peek_timerfd (select_record *me, 布尔类型)
 }
 
 静态 整数
-verify_timerfd (select_record *me, fd_set *rfds, fd_set *wfds,
+验证定时器描述符 (select_record *me, fd_set *rfds, fd_set *wfds,
 		fd_set *efds)
 {
-  返回 peek_timerfd (me, 真);
+  返回 窥探定时器描述符 (me, 真);
 }
 
 select_record *
@@ -2253,11 +2253,11 @@ fhandler_timerfd::select_read (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = verify_timerfd;
+      s->startup = 无启动;
+      s->verify = 验证定时器描述符;
     }
   s->h = get_timerfd_handle ();
-  s->peek = peek_timerfd;
+  s->peek = 窥探定时器描述符;
   s->read_selected = 真;
   s->read_ready = 假;
   返回 s;
@@ -2269,8 +2269,8 @@ fhandler_timerfd::select_write (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->peek = NULL;
   s->write_selected = 假;
@@ -2284,8 +2284,8 @@ fhandler_timerfd::select_except (select_stuff *stuff)
   select_record *s = stuff->start.next;
   如果 (!s->startup)
     {
-      s->startup = no_startup;
-      s->verify = no_verify;
+      s->startup = 无启动;
+      s->verify = 无验证;
     }
   s->peek = NULL;
   s->except_selected = 假;
@@ -2294,7 +2294,7 @@ fhandler_timerfd::select_except (select_stuff *stuff)
 }
 
 静态 整数
-peek_dsp (select_record *s, 布尔类型 from_select)
+窥探音频 (select_record *s, 布尔类型 from_select)
 {
   整数 gotone = 0;
   fhandler_dev_dsp *fh = (fhandler_dev_dsp *)(fhandler_base *) s->fh;
@@ -2311,10 +2311,10 @@ peek_dsp (select_record *s, 布尔类型 from_select)
   返回 gotone;
 }
 
-静态 整数 start_thread_dsp (select_record *me, select_stuff *stuff);
+静态 整数 启动音频线程 (select_record *me, select_stuff *stuff);
 
 静态 DWORD
-thread_dsp (空 *arg)
+音频线程 (空 *arg)
 {
   select_dsp_info *di = (select_dsp_info *) arg;
   DWORD sleep_time = 0;
@@ -2323,9 +2323,9 @@ thread_dsp (空 *arg)
   当 (looping)
     {
       循环 (select_record *s = di->start; (s = s->next); )
-	如果 (s->startup == start_thread_dsp)
+	如果 (s->startup == 启动音频线程)
 	  {
-	    如果 (peek_dsp (s, 真))
+	    如果 (窥探音频 (s, 真))
 	      looping = 假;
 	    如果 (di->stop_thread)
 	      {
@@ -2346,7 +2346,7 @@ thread_dsp (空 *arg)
 }
 
 静态 整数
-start_thread_dsp (select_record *me, select_stuff *stuff)
+启动音频线程 (select_record *me, select_stuff *stuff)
 {
   select_dsp_info *di = stuff->device_specific_dsp;
   如果 (di->start)
@@ -2362,7 +2362,7 @@ start_thread_dsp (select_record *me, select_stuff *stuff)
 	di->bye = CreateSemaphore (&sec_none_nih, 0, INT32_MAX, NULL);
       di->start = &stuff->start;
       di->stop_thread = 假;
-      di->thread = 新建 cygthread (thread_dsp, di, "dspsel");
+      di->thread = 新建 cygthread (音频线程, di, "dspsel");
       me->h = *di->thread;
       如果 (!me->h)
 	返回 0;
@@ -2371,7 +2371,7 @@ start_thread_dsp (select_record *me, select_stuff *stuff)
 }
 
 静态 空
-dsp_cleanup (select_record *, select_stuff *stuff)
+音频清理 (select_record *, select_stuff *stuff)
 {
   select_dsp_info *di = (select_dsp_info *) stuff->device_specific_dsp;
   如果 (!di)
@@ -2394,10 +2394,10 @@ fhandler_dev_dsp::select_read (select_stuff *stuff)
       && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
     返回 NULL;
   select_record *s = stuff->start.next;
-  s->startup = start_thread_dsp;
-  s->peek = peek_dsp;
-  s->verify = verify_ok;
-  s->cleanup = dsp_cleanup;
+  s->startup = 启动音频线程;
+  s->peek = 窥探音频;
+  s->verify = 验证通过;
+  s->cleanup = 音频清理;
   s->read_selected = 真;
   s->read_ready = 假;
   返回 s;
@@ -2410,10 +2410,10 @@ fhandler_dev_dsp::select_write (select_stuff *stuff)
       && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
     返回 NULL;
   select_record *s = stuff->start.next;
-  s->startup = start_thread_dsp;
-  s->peek = peek_dsp;
-  s->verify = verify_ok;
-  s->cleanup = dsp_cleanup;
+  s->startup = 启动音频线程;
+  s->peek = 窥探音频;
+  s->verify = 验证通过;
+  s->cleanup = 音频清理;
   s->write_selected = 真;
   s->write_ready = 假;
   返回 s;
@@ -2426,10 +2426,10 @@ fhandler_dev_dsp::select_except (select_stuff *stuff)
       && (stuff->device_specific_dsp = 新建 select_dsp_info) == NULL)
     返回 NULL;
   select_record *s = stuff->start.next;
-  s->startup = start_thread_dsp;
-  s->peek = peek_dsp;
-  s->verify = verify_ok;
-  s->cleanup = dsp_cleanup;
+  s->startup = 启动音频线程;
+  s->peek = 窥探音频;
+  s->verify = 验证通过;
+  s->cleanup = 音频清理;
   s->except_selected = 真;
   s->except_ready = 假;
   返回 s;

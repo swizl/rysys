@@ -91,7 +91,7 @@ strace::microseconds ()
 }
 
 静态 整数
-getfunc (字符 *in_dst, 常量 字符 *func)
+取功能名 (字符 *in_dst, 常量 字符 *func)
 {
   常量 字符 *p;
   常量 字符 *pe;
@@ -184,7 +184,7 @@ strace::vsprntf (字符 *buf, 常量 字符 *func, 常量 字符 *infmt, va_list
       count = __small_sprintf (buf, fmt, pn, mypid (tmpbuf),
 			       execing ? "!" : "");
       如果 (func)
-	count += getfunc (buf + count, func);
+	count += 取功能名 (buf + count, func);
     }
 
   count += __small_vsprintf (buf + count, infmt, ap);

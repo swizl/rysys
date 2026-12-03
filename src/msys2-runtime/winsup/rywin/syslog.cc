@@ -195,7 +195,7 @@ pass_handler::print_va (常量 字符 *fmt, va_list list)
 			  整数 * = NULL, 整数 * = NULL);
 
 静态 空
-connect_syslogd ()
+连接日志服务 ()
 {
   整数 fd;
   结构体 sockaddr_un sun;
@@ -263,13 +263,13 @@ connect_syslogd ()
 }
 
 静态 整数
-try_connect_syslogd (整数 priority, 常量 字符 *msg, size_t len)
+尝试连接日志服务 (整数 priority, 常量 字符 *msg, size_t len)
 {
   ssize_t ret = -1;
 
   try_connect_guard.init ("try_connect_guard")->acquire ();
   如果 (syslogd_inited == not_inited)
-    connect_syslogd ();
+    连接日志服务 ();
   如果 (syslogd_inited != inited_failed)
     {
       字符 pribuf[16];
@@ -286,7 +286,7 @@ try_connect_syslogd (整数 priority, 常量 字符 *msg, size_t len)
 	 try to reopen the socket and try again. */
       如果 (ret < 0 && syslogd_inited == inited_stream)
 	{
-	  connect_syslogd ();
+	  连接日志服务 ();
 	  如果 (syslogd_sock >= 0)
 	    ret = writev (syslogd_sock, iv, 2);
 	}
@@ -427,7 +427,7 @@ vsyslog (整数 priority, 常量 字符 *message, va_list ap)
     }
 
   整数 fd;
-  如果 ((fd = try_connect_syslogd (priority, total_msg, len + 1)) < 0)
+  如果 ((fd = 尝试连接日志服务 (priority, total_msg, len + 1)) < 0)
     {
       /* If syslogd isn't present, open the event log and send the message */
       HANDLE hEventSrc;

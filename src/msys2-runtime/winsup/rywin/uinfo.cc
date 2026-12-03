@@ -778,7 +778,7 @@ cygheap_pwdgrp::nss_init_line (常量 字符 *line)
 }
 
 静态 字符 *
-fetch_windows_home (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid,
+取窗口主目录 (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid,
 		    PCWSTR dnsdomain)
 {
   PCWSTR home_from_db = NULL;
@@ -838,7 +838,7 @@ fetch_windows_home (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid,
    "Comment" field in XML short style.  For symmetry, this is also allowed
    from the equivalent "description" AD attribute. */
 静态 字符 *
-fetch_from_description (PCWSTR desc, PCWSTR search, size_t len)
+从描述取 (PCWSTR desc, PCWSTR search, size_t len)
 {
   PWCHAR s, e;
   字符 *ret = NULL;
@@ -869,7 +869,7 @@ fetch_from_description (PCWSTR desc, PCWSTR search, size_t len)
 }
 
 静态 字符 *
-fetch_from_path (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid, PCWSTR str,
+从路径取 (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid, PCWSTR str,
 		 PCWSTR dom, PCWSTR dnsdomain, PCWSTR name, 布尔类型 full_qualified)
 {
   tmp_pathbuf tp;
@@ -903,7 +903,7 @@ fetch_from_path (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid, PCWSTR str,
 	      w = wcpncpy (w, dom, we - w);
 	      中断;
 	    情况 L'H':
-	      home = fetch_windows_home (pldap, ui, sid, dnsdomain);
+	      home = 取窗口主目录 (pldap, ui, sid, dnsdomain);
 	      如果 (home)
 		{
 		  /* Drop one leading slash to accommodate home being an
@@ -931,7 +931,7 @@ fetch_from_path (cyg_ldap *pldap, PUSER_INFO_3 ui, cygpsid &sid, PCWSTR str,
 }
 
 静态 字符 *
-fetch_home_env (空)
+从环境取主目录 (空)
 {
   /* If `HOME` is set, prefer it */
   常量 字符 *home = getenv ("HOME");
@@ -987,7 +987,7 @@ cygheap_pwdgrp::get_home (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	  返回 NULL;
 	情况 NSS_SCHEME_WINDOWS:
 	  如果 (pldap->fetch_ad_account (sid, 假, dnsdomain))
-	    home = fetch_windows_home (pldap, NULL, sid, dnsdomain);
+	    home = 取窗口主目录 (pldap, NULL, sid, dnsdomain);
 	  中断;
 	情况 NSS_SCHEME_CYGWIN:
 	  如果 (pldap->fetch_ad_account (sid, 假, dnsdomain))
@@ -1010,11 +1010,11 @@ cygheap_pwdgrp::get_home (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	    {
 	      val = pldap->get_string_attribute (L"description");
 	      如果 (val && *val)
-		home = fetch_from_description (val, L"home=\"", 6);
+		home = 从描述取 (val, L"home=\"", 6);
 	    }
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  home = fetch_from_path (pldap, NULL, sid, home_scheme[idx].attrib,
+	  home = 从路径取 (pldap, NULL, sid, home_scheme[idx].attrib,
 				  dom, dnsdomain, name, full_qualified);
 	  中断;
 	情况 NSS_SCHEME_FREEATTR:
@@ -1033,7 +1033,7 @@ cygheap_pwdgrp::get_home (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	  中断;
 	情况 NSS_SCHEME_ENV:
 	  如果 (RtlEqualSid (sid, cygheap->user.sid ()))
-	    home = fetch_home_env ();
+	    home = 从环境取主目录 ();
 	  中断;
 	}
     }
@@ -1053,7 +1053,7 @@ cygheap_pwdgrp::get_home (PUSER_INFO_3 ui, cygpsid &sid, PCWSTR dom,
 	情况 NSS_SCHEME_FALLBACK:
 	  返回 NULL;
 	情况 NSS_SCHEME_WINDOWS:
-	  home = fetch_windows_home (NULL, ui, sid, NULL);
+	  home = 取窗口主目录 (NULL, ui, sid, NULL);
 	  中断;
 	情况 NSS_SCHEME_CYGWIN:
 	情况 NSS_SCHEME_UNIX:
@@ -1061,15 +1061,15 @@ cygheap_pwdgrp::get_home (PUSER_INFO_3 ui, cygpsid &sid, PCWSTR dom,
 	  中断;
 	情况 NSS_SCHEME_DESC:
 	  如果 (ui)
-	    home = fetch_from_description (ui->usri3_comment, L"home=\"", 6);
+	    home = 从描述取 (ui->usri3_comment, L"home=\"", 6);
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  home = fetch_from_path (NULL, ui, sid, home_scheme[idx].attrib,
+	  home = 从路径取 (NULL, ui, sid, home_scheme[idx].attrib,
 				  dom, NULL, name, full_qualified);
 	  中断;
 	情况 NSS_SCHEME_ENV:
 	  如果 (RtlEqualSid (sid, cygheap->user.sid ()))
-	    home = fetch_home_env ();
+	    home = 从环境取主目录 ();
 	  中断;
 	}
     }
@@ -1113,11 +1113,11 @@ cygheap_pwdgrp::get_shell (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	    {
 	      val = pldap->get_string_attribute (L"description");
 	      如果 (val && *val)
-		shell = fetch_from_description (val, L"shell=\"", 7);
+		shell = 从描述取 (val, L"shell=\"", 7);
 	    }
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  shell = fetch_from_path (pldap, NULL, sid, shell_scheme[idx].attrib,
+	  shell = 从路径取 (pldap, NULL, sid, shell_scheme[idx].attrib,
 				   dom, dnsdomain, name, full_qualified);
 	  中断;
 	情况 NSS_SCHEME_FREEATTR:
@@ -1159,10 +1159,10 @@ cygheap_pwdgrp::get_shell (PUSER_INFO_3 ui, cygpsid &sid, PCWSTR dom,
 	  中断;
 	情况 NSS_SCHEME_DESC:
 	  如果 (ui)
-	    shell = fetch_from_description (ui->usri3_comment, L"shell=\"", 7);
+	    shell = 从描述取 (ui->usri3_comment, L"shell=\"", 7);
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  shell = fetch_from_path (NULL, ui, sid, shell_scheme[idx].attrib,
+	  shell = 从路径取 (NULL, ui, sid, shell_scheme[idx].attrib,
 				   dom, NULL, name, full_qualified);
 	  中断;
 	}
@@ -1172,7 +1172,7 @@ cygheap_pwdgrp::get_shell (PUSER_INFO_3 ui, cygpsid &sid, PCWSTR dom,
 
 /* Helper function to replace colons with semicolons in pw_gecos field. */
 静态 内联 空
-colon_to_semicolon (字符 *str)
+冒号转分号 (字符 *str)
 {
   字符 *cp = str;
   当 ((cp = strchr (cp, L':')) != NULL)
@@ -1221,11 +1221,11 @@ cygheap_pwdgrp::get_gecos (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	    {
 	      val = pldap->get_string_attribute (L"description");
 	      如果 (val && *val)
-		gecos = fetch_from_description (val, L"gecos=\"", 7);
+		gecos = 从描述取 (val, L"gecos=\"", 7);
 	    }
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  gecos = fetch_from_path (pldap, NULL, sid,
+	  gecos = 从路径取 (pldap, NULL, sid,
 				   gecos_scheme[idx].attrib + 1,
 				   dom, dnsdomain, name, full_qualified);
 	  中断;
@@ -1242,7 +1242,7 @@ cygheap_pwdgrp::get_gecos (cyg_ldap *pldap, cygpsid &sid, PCWSTR dom,
 	}
     }
   如果 (gecos)
-    colon_to_semicolon (gecos);
+    冒号转分号 (gecos);
   返回 gecos;
 }
 
@@ -1269,16 +1269,16 @@ cygheap_pwdgrp::get_gecos (PUSER_INFO_3 ui, cygpsid &sid, PCWSTR dom,
 	  中断;
 	情况 NSS_SCHEME_DESC:
 	  如果 (ui)
-	    gecos = fetch_from_description (ui->usri3_comment, L"gecos=\"", 7);
+	    gecos = 从描述取 (ui->usri3_comment, L"gecos=\"", 7);
 	  中断;
 	情况 NSS_SCHEME_PATH:
-	  gecos = fetch_from_path (NULL, ui, sid, gecos_scheme[idx].attrib + 1,
+	  gecos = 从路径取 (NULL, ui, sid, gecos_scheme[idx].attrib + 1,
 				   dom, NULL, name, full_qualified);
 	  中断;
 	}
     }
   如果 (gecos)
-    colon_to_semicolon (gecos);
+    冒号转分号 (gecos);
   返回 gecos;
 }
 
@@ -1470,12 +1470,12 @@ cygheap_domain_info::add_domain (PCWSTR domain, PSID sid)
 }
 
 /* Per session, so it changes potentially when switching the user context. */
-静态 cygsid logon_sid ("");
+静态 cygsid 登录安全标识 ("");
 
 静态 空
-get_logon_sid ()
+取登录安全标识 ()
 {
-  如果 (PSID (logon_sid) == NO_SID)
+  如果 (PSID (登录安全标识) == NO_SID)
     {
       NTSTATUS status;
       ULONG size;
@@ -1491,7 +1491,7 @@ get_logon_sid ()
 	  循环 (DWORD pg = 0; pg < groups->GroupCount; ++pg)
 	    如果 (groups->Groups[pg].Attributes & SE_GROUP_LOGON_ID)
 	      {
-		logon_sid = groups->Groups[pg].Sid;
+		登录安全标识 = groups->Groups[pg].Sid;
 		中断;
 	      }
 	}
@@ -1500,12 +1500,12 @@ get_logon_sid ()
 
 /* Fetch special AzureAD and IIS APPPOOL groups, which are part of the token
    group list but *not* recognized by LookupAccountSid (ERROR_NONE_MAPPED). */
-静态 cygsid azure_grp_sid (""), iis_apppool_grp_sid ("");
+静态 cygsid Azure组安全标识 (""), iis_apppool_grp_sid ("");
 
 静态 空
-get_azure_grp_sid ()
+取Azure组安全标识 ()
 {
-  如果 (PSID (azure_grp_sid) == NO_SID)
+  如果 (PSID (Azure组安全标识) == NO_SID)
     {
       NTSTATUS status;
       ULONG size;
@@ -1521,7 +1521,7 @@ get_azure_grp_sid ()
 	  循环 (DWORD pg = 0; pg < groups->GroupCount; ++pg)
 	    如果 (sid_id_auth (groups->Groups[pg].Sid) == 12)
 	      {
-		azure_grp_sid = groups->Groups[pg].Sid;
+		Azure组安全标识 = groups->Groups[pg].Sid;
 		中断;
 	      }
 	}
@@ -1529,7 +1529,7 @@ get_azure_grp_sid ()
 }
 
 静态 空
-get_iis_apppool_grp_sid ()
+取IIS应用池组安全标识 ()
 {
   如果 (PSID (iis_apppool_grp_sid) == NO_SID)
     {
@@ -1782,7 +1782,7 @@ pwdgrp::fetch_account_from_file (fetch_user_arg_t &arg)
 }
 
 静态 ULONG
-fetch_posix_offset (PDS_DOMAIN_TRUSTSW td, cyg_ldap *cldap)
+取POSIX偏移 (PDS_DOMAIN_TRUSTSW td, cyg_ldap *cldap)
 {
   uint32_t id_val = UINT32_MAX;
 
@@ -1831,18 +1831,18 @@ pwdgrp::construct_sid_from_name (cygsid &sid, 宽字符 *name, 宽字符 *sep)
     }
   如果 (sep && wcscmp (name, L"AzureAD\\Group") == 0)
     {
-      get_azure_grp_sid ();
-      如果 (PSID (logon_sid) != NO_SID)
+      取Azure组安全标识 ();
+      如果 (PSID (登录安全标识) != NO_SID)
 	{
-	  sid = azure_grp_sid;
+	  sid = Azure组安全标识;
 	  返回 真;
 	}
       返回 假;
     }
   如果 (sep && wcscmp (name, L"IIS APPPOOL\\Group") == 0)
     {
-      get_iis_apppool_grp_sid ();
-      如果 (PSID (logon_sid) != NO_SID)
+      取IIS应用池组安全标识 ();
+      如果 (PSID (登录安全标识) != NO_SID)
 	{
 	  sid = iis_apppool_grp_sid;
 	  返回 真;
@@ -1851,10 +1851,10 @@ pwdgrp::construct_sid_from_name (cygsid &sid, 宽字符 *name, 宽字符 *sep)
     }
   如果 (!sep && wcscmp (name, L"CurrentSession") == 0)
     {
-      get_logon_sid ();
-      如果 (PSID (logon_sid) == NO_SID)
+      取登录安全标识 ();
+      如果 (PSID (登录安全标识) == NO_SID)
 	返回 假;
-      sid = logon_sid;
+      sid = 登录安全标识;
       返回 真;
     }
   如果 (!sep && wcscmp (name, L"Authentication authority asserted identity") == 0)
@@ -2173,18 +2173,18 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
       如果 (arg.id == 0xffe)
 	{
 	  /* OtherSession != Logon SID. */
-	  get_logon_sid ();
+	  取登录安全标识 ();
 	  /* LookupAccountSidW will fail. */
-	  sid = csid = logon_sid;
+	  sid = csid = 登录安全标识;
 	  sid_sub_auth_rid (sid) = 0;
 	  中断;
 	}
       否则 如果 (arg.id == 0xfff)
 	{
 	  /* CurrentSession == Logon SID. */
-	  get_logon_sid ();
+	  取登录安全标识 ();
 	  /* LookupAccountSidW will fail. */
-	  sid = logon_sid;
+	  sid = 登录安全标识;
 	  中断;
 	}
       否则 如果 (arg.id == 0x1000)
@@ -2195,9 +2195,9 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
       否则 如果 (arg.id == 0x1001)
         {
 	  /* Special AzureAD group SID */
-	  get_azure_grp_sid ();
+	  取Azure组安全标识 ();
 	  /* LookupAccountSidW will fail. */
-	  sid = csid = azure_grp_sid;
+	  sid = csid = Azure组安全标识;
 	  中断;
 	}
       否则 如果 (arg.id == 0x1002)
@@ -2208,7 +2208,7 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
       否则 如果 (arg.id == 0x1003)
         {
 	  /* Special IIS APPPOOL group SID */
-	  get_iis_apppool_grp_sid ();
+	  取IIS应用池组安全标识 ();
 	  /* LookupAccountSidW will fail. */
 	  sid = csid = iis_apppool_grp_sid;
 	  中断;
@@ -2286,7 +2286,7 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 
 	  循环 (ULONG idx = 0; (td = cygheap->dom.trusted_domain (idx)); ++idx)
 	    {
-	      fetch_posix_offset (td, &loc_ldap);
+	      取POSIX偏移 (td, &loc_ldap);
 	      如果 (td->PosixOffset > posix_offset && td->PosixOffset <= arg.id)
 		posix_offset = (this_td = td)->PosixOffset;
 	    }
@@ -2429,7 +2429,7 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 			domain = td->DnsDomainName;
 		    }
 		  如果 (domain)
-		    posix_offset = fetch_posix_offset (td, &loc_ldap);
+		    posix_offset = 取POSIX偏移 (td, &loc_ldap);
 		}
 	    }
 	  /* AzureAD S-1-12-1-W-X-Y-Z and IIS APPOOL S-1-5-82-* user */
@@ -2536,9 +2536,9 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 						 fully_qualified_name);
 		  gecos = cygheap->pg.get_gecos (ui, sid, dom, name,
 						 fully_qualified_name);
-		  uxid = fetch_from_description (ui->usri3_comment,
+		  uxid = 从描述取 (ui->usri3_comment,
 						 L"unix=\"", 6);
-		  pgrp = fetch_from_description (ui->usri3_comment,
+		  pgrp = 从描述取 (ui->usri3_comment,
 						 L"group=\"", 7);
 		}
 	      否则 /* acc_type == SidTypeAlias */
@@ -2552,7 +2552,7 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 		  /* Overwrite name to be sure case is same as in SAM */
 		  wcscpy (name, gi->lgrpi1_name);
 		  /* Fetch unix gid from comment field. */
-		  uxid = fetch_from_description (gi->lgrpi1_comment,
+		  uxid = 从描述取 (gi->lgrpi1_comment,
 						 L"unix=\"", 6);
 		}
 
@@ -2654,10 +2654,10 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 	     SidTypeLogonSession.  To return the same info as on
 	     pre-Windows 10, we have to handle this type explicitely here
 	     now and convert the name to "CurrentSession". */
-	  get_logon_sid ();
-	  如果 (PSID (logon_sid) == NO_SID)
+	  取登录安全标识 ();
+	  如果 (PSID (登录安全标识) == NO_SID)
 	    返回 NULL;
-	  如果 (RtlEqualSid (sid, logon_sid))
+	  如果 (RtlEqualSid (sid, 登录安全标识))
 	    {
 	      uid = 0xfff;
 	      wcpcpy (name = namebuf, L"CurrentSession");
@@ -2704,10 +2704,10 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 	   && sid_sub_auth (sid, 0) == SECURITY_LOGON_IDS_RID)
     {
       /* Logon ID. Mine or other? */
-      get_logon_sid ();
-      如果 (PSID (logon_sid) == NO_SID)
+      取登录安全标识 ();
+      如果 (PSID (登录安全标识) == NO_SID)
 	返回 NULL;
-      如果 (RtlEqualSid (sid, logon_sid))
+      如果 (RtlEqualSid (sid, 登录安全标识))
 	{
 	  uid = 0xfff;
 	  wcpcpy (name = namebuf, L"CurrentSession");
@@ -2773,7 +2773,7 @@ pwdgrp::fetch_account_from_windows (fetch_user_arg_t &arg, 布尔类型 ugid_cac
 	      如果 (td->DomainSid && RtlEqualSid (sid, td->DomainSid))
 		{
 		  domain = td->NetbiosDomainName;
-		  posix_offset = fetch_posix_offset (td, &loc_ldap);
+		  posix_offset = 取POSIX偏移 (td, &loc_ldap);
 		  中断;
 		}
 	  sid_sub_auth_count (sid) = sid_sub_auth_count (sid) + 1;

@@ -505,7 +505,7 @@ mbsnrtowci(wint_t *dst, 常量 字符 **src, size_t nms, size_t len, mbstate_t *
    in newlib. */
 
 静态 整数
-__db_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, UINT cp)
+双字节宽转多字节 (结构体 _reent *r, 字符 *s, 宽字符 wchar, UINT cp)
 {
   如果 (s == NULL)
     返回 0;
@@ -529,7 +529,7 @@ __db_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, UINT cp)
 外部 "C" 整数
 __sjis_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  返回 __db_wctomb (r,s, wchar, 932);
+  返回 双字节宽转多字节 (r,s, wchar, 932);
 }
 
 外部 "C" 整数
@@ -579,7 +579,7 @@ __eucjp_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *stat
 外部 "C" 整数
 __gbk_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  返回 __db_wctomb (r,s, wchar, 936);
+  返回 双字节宽转多字节 (r,s, wchar, 936);
 }
 
 外部 "C" 整数
@@ -639,17 +639,17 @@ ilseq:
 外部 "C" 整数
 __kr_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  返回 __db_wctomb (r,s, wchar, 949);
+  返回 双字节宽转多字节 (r,s, wchar, 949);
 }
 
 外部 "C" 整数
 __big5_wctomb (结构体 _reent *r, 字符 *s, 宽字符 wchar, mbstate_t *state)
 {
-  返回 __db_wctomb (r,s, wchar, 950);
+  返回 双字节宽转多字节 (r,s, wchar, 950);
 }
 
 静态 整数
-__db_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n, UINT cp,
+双字节多字节转宽 (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n, UINT cp,
 	     mbstate_t *state)
 {
   宽字符 dummy;
@@ -706,7 +706,7 @@ __db_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n, UI
 __sjis_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	       mbstate_t *state)
 {
-  返回 __db_mbtowc (r, pwc, s, n, 932, state);
+  返回 双字节多字节转宽 (r, pwc, s, n, 932, state);
 }
 
 外部 "C" 整数
@@ -790,7 +790,7 @@ jis_x_0212:
 __gbk_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	      mbstate_t *state)
 {
-  返回 __db_mbtowc (r, pwc, s, n, 936, state);
+  返回 双字节多字节转宽 (r, pwc, s, n, 936, state);
 }
 
 外部 "C" 整数
@@ -902,14 +902,14 @@ ilseq:
 __kr_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	     mbstate_t *state)
 {
-  返回 __db_mbtowc (r, pwc, s, n, 949, state);
+  返回 双字节多字节转宽 (r, pwc, s, n, 949, state);
 }
 
 外部 "C" 整数
 __big5_mbtowc (结构体 _reent *r, 宽字符 *pwc, 常量 字符 *s, size_t n,
 	       mbstate_t *state)
 {
-  返回 __db_mbtowc (r, pwc, s, n, 950, state);
+  返回 双字节多字节转宽 (r, pwc, s, n, 950, state);
 }
 
 /* Our own sys_wcstombs/sys_mbstowcs functions differ from the

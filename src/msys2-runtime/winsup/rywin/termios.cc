@@ -256,7 +256,7 @@ cfgetispeed (常量 结构体 termios *tp)
 }
 
 静态 内联 整数
-setspeed (speed_t &set_speed, speed_t from_speed)
+设置速率 (speed_t &set_speed, speed_t from_speed)
 {
   整数 res;
   开关 (from_speed)
@@ -307,14 +307,14 @@ setspeed (speed_t &set_speed, speed_t from_speed)
 外部 "C" 整数
 cfsetospeed (结构体 termios *tp, speed_t speed)
 {
-  返回 setspeed (tp->c_ospeed, speed);
+  返回 设置速率 (tp->c_ospeed, speed);
 }
 
 /* cfsetispeed: POSIX96 7.1.3.1 */
 外部 "C" 整数
 cfsetispeed (结构体 termios *tp, speed_t speed)
 {
-  返回 setspeed (tp->c_ispeed, speed);
+  返回 设置速率 (tp->c_ispeed, speed);
 }
 
 结构体 speed_struct
@@ -361,7 +361,7 @@ cfsetispeed (结构体 termios *tp, speed_t speed)
 /* Given a numerical baud rate (e.g., 9600), convert it to a Bnnn
    constant (e.g., B9600). */
 静态 speed_t
-convert_speed (speed_t speed)
+转换速率 (speed_t speed)
 {
   循环 (size_t i = 0; i < 大小 speeds / 大小 speeds[0]; i++)
     {
@@ -380,11 +380,11 @@ cfsetspeed (结构体 termios *tp, speed_t speed)
 {
   整数 res;
 
-  speed = convert_speed (speed);
+  speed = 转换速率 (speed);
   /* errors come only from unsupported baud rates, so setspeed() would return
      identical results in both calls */
-  如果 ((res = setspeed (tp->c_ospeed, speed)) == 0)
-    setspeed (tp->c_ispeed, speed);
+  如果 ((res = 设置速率 (tp->c_ospeed, speed)) == 0)
+    设置速率 (tp->c_ispeed, speed);
   返回 res;
 }
 

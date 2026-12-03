@@ -208,7 +208,7 @@ sched_rr_get_interval (pid_t pid, 结构体 timespec *interval)
 
 /* set the scheduling parameters */
 静态 整数
-sched_setparam_pinfo (pinfo & p, 常量 结构体 sched_param *param)
+设置调度参数进程信息 (pinfo & p, 常量 结构体 sched_param *param)
 {
   整数 pri = param->sched_priority;
 
@@ -267,7 +267,7 @@ sched_setparam (pid_t pid, 常量 结构体 sched_param *param)
       返回 -1;
     }
 
-  返回 sched_setparam_pinfo (p, param);
+  返回 设置调度参数进程信息 (p, param);
 }
 
 /* POSIX thread priorities loosely compare to Windows thread base priorities.
@@ -296,7 +296,7 @@ sched_setparam (pid_t pid, 常量 结构体 sched_param *param)
 */
 
 静态 整数
-sched_base_prio_from_win_prio_class (DWORD pclass)
+由窗口优先级类得基础优先级 (DWORD pclass)
 {
   整数 base;
 
@@ -335,7 +335,7 @@ sched_get_thread_priority (HANDLE thread)
   开关 (tprio)
     {
     情况 THREAD_PRIORITY_ERROR_RETURN:
-      priority = sched_base_prio_from_win_prio_class (pclass);
+      priority = 由窗口优先级类得基础优先级 (pclass);
       中断;
     情况 THREAD_PRIORITY_IDLE:
       priority = 1;
@@ -344,7 +344,7 @@ sched_get_thread_priority (HANDLE thread)
       priority = 15;
       中断;
     默认:
-      priority = tprio + sched_base_prio_from_win_prio_class (pclass);
+      priority = tprio + 由窗口优先级类得基础优先级 (pclass);
       中断;
     }
   返回 priority << 1; /* See above note 3 */
@@ -374,7 +374,7 @@ sched_set_thread_priority (HANDLE thread, 整数 priority)
     tprio = THREAD_PRIORITY_TIME_CRITICAL;
   否则
     {
-      tprio = priority - sched_base_prio_from_win_prio_class (pclass);
+      tprio = priority - 由窗口优先级类得基础优先级 (pclass);
       /* Intermediate values only allowed in REALTIME_PRIORITY_CLASS. */
       如果 (pclass != REALTIME_PRIORITY_CLASS)
 	{
@@ -415,7 +415,7 @@ sched_setscheduler (pid_t pid, 整数 policy,
 
   整数 prev_policy = p->sched_policy;
   p->sched_policy = new_policy;
-  如果 (sched_setparam_pinfo (p, param))
+  如果 (设置调度参数进程信息 (p, param))
     {
       p->sched_policy = prev_policy;
       返回 -1;
@@ -444,7 +444,7 @@ sched_getcpu ()
 
 /* construct an affinity mask with just the 'count' lower-order bits set */
 静态 __cpu_mask
-groupmask (整数 count)
+组掩码 (整数 count)
 {
   如果 (count >= (整数) (NBBY * 大小 (__cpu_mask)))
     返回 ~(__cpu_mask) 0;
@@ -454,7 +454,7 @@ groupmask (整数 count)
 
 /* return the affinity mask of the indicated group from the given cpu set */
 静态 __cpu_mask
-getgroup (size_t sizeof_set, 常量 cpu_set_t *set, 整数 groupnum)
+取组 (size_t sizeof_set, 常量 cpu_set_t *set, 整数 groupnum)
 {
   整数 groupsize = __get_cpus_per_group ();
   整数 bitindex = groupnum * groupsize;
@@ -479,14 +479,14 @@ getgroup (size_t sizeof_set, 常量 cpu_set_t *set, 整数 groupnum)
   如果 (offset < groupsize)
     result |= (set->__bits[wordindex + 1] << offset);
   如果 (groupsize < wordsize)
-    result &= groupmask (groupsize);
+    result &= 组掩码 (groupsize);
 
   返回 result;
 }
 
 /* set the given affinity mask for indicated group within the given cpu set */
 静态 __cpu_mask
-setgroup (size_t sizeof_set, cpu_set_t *set, 整数 groupnum, __cpu_mask aff)
+设置组 (size_t sizeof_set, cpu_set_t *set, 整数 groupnum, __cpu_mask aff)
 {
   整数 groupsize = __get_cpus_per_group ();
   整数 bitindex = groupnum * groupsize;
@@ -498,7 +498,7 @@ setgroup (size_t sizeof_set, cpu_set_t *set, 整数 groupnum, __cpu_mask aff)
   整数 wordsize = NBBY * 大小 (cpu_set_t);
   整数 wordindex = bitindex / wordsize;
   整数 offset = bitindex % wordsize;
-  __cpu_mask mask = groupmask (groupsize);
+  __cpu_mask mask = 组掩码 (groupsize);
   aff &= mask;
 
   set->__bits[wordindex] &= ~(mask << offset);
@@ -516,14 +516,14 @@ setgroup (size_t sizeof_set, cpu_set_t *set, 整数 groupnum, __cpu_mask aff)
 
 /* figure out which processor group the set bits indicate; can only be one */
 静态 整数
-whichgroup (size_t sizeof_set, 常量 cpu_set_t *set)
+哪个组 (size_t sizeof_set, 常量 cpu_set_t *set)
 {
   整数 res = -1;
   整数 maxgroup = min (__get_group_count (),
                       (NBBY * sizeof_set) / __get_cpus_per_group ());
 
   循环 (整数 i = 0; i < maxgroup; ++i)
-    如果 (getgroup (sizeof_set, set, i))
+    如果 (取组 (sizeof_set, set, i))
       {
 	如果 (res >= 0)
 	  返回 -1; // error return if more than one group indicated
@@ -548,7 +548,7 @@ sched_get_thread_affinity (HANDLE thread, size_t sizeof_set, cpu_set_t *set)
 	  status = geterrno_from_win_error (GetLastError (), EPERM);
 	  跳转 done;
 	}
-      setgroup (sizeof_set, set, ga.Group, ga.Mask);
+      设置组 (sizeof_set, set, ga.Group, ga.Mask);
     }
   否则
     status = ESRCH;
@@ -587,7 +587,7 @@ __sched_getaffinity_sys (pid_t pid, size_t sizeof_set, cpu_set_t *set)
 	  跳转 done;
 	}
 
-      KAFFINITY fullmask = groupmask (__get_cpus_per_group ());
+      KAFFINITY fullmask = 组掩码 (__get_cpus_per_group ());
       /* if process is multi-group, we don't have processor visibility. */
       /*TODO We could provide the missing Windows visibility by book-keeping
         each thread's current group and mask in our thread overhead, updating
@@ -596,7 +596,7 @@ __sched_getaffinity_sys (pid_t pid, size_t sizeof_set, cpu_set_t *set)
       如果 (groupcount > 1)
 	procmask = fullmask;
       循环 (整数 i = 0; i < groupcount; i++)
-	setgroup (sizeof_set, set, grouparray[i], fullmask & procmask);
+	设置组 (sizeof_set, set, grouparray[i], fullmask & procmask);
     }
   否则
     status = ESRCH;
@@ -629,7 +629,7 @@ sched_getaffinity (pid_t pid, size_t sizeof_set, cpu_set_t *set)
 sched_set_thread_affinity (HANDLE thread, size_t sizeof_set, 常量 cpu_set_t *set)
 {
   GROUP_AFFINITY ga;
-  整数 group = whichgroup (sizeof_set, set);
+  整数 group = 哪个组 (sizeof_set, set);
   整数 status = 0;
 
   如果 (thread)
@@ -640,7 +640,7 @@ sched_set_thread_affinity (HANDLE thread, size_t sizeof_set, 常量 cpu_set_t *s
 	  跳转 done;
 	}
       memset (&ga, 0, 大小 (ga));
-      ga.Mask = getgroup (sizeof_set, set, group);
+      ga.Mask = 取组 (sizeof_set, set, group);
       ga.Group = group;
       如果 (!SetThreadGroupAffinity (thread, &ga, NULL))
 	{
@@ -660,7 +660,7 @@ sched_setaffinity (pid_t pid, size_t sizeof_set, 常量 cpu_set_t *set)
 {
   USHORT groupcount = __CPU_GROUPMAX;
   USHORT grouparray[__CPU_GROUPMAX];
-  整数 group = whichgroup (sizeof_set, set);
+  整数 group = 哪个组 (sizeof_set, set);
   HANDLE process = 0;
   整数 status = 0;
 
@@ -683,7 +683,7 @@ sched_setaffinity (pid_t pid, size_t sizeof_set, 常量 cpu_set_t *set)
 	}
       如果 (groupcount == 1 && grouparray[0] == group)
 	{
-	  如果 (!SetProcessAffinityMask (process, getgroup (sizeof_set, set, group)))
+	  如果 (!SetProcessAffinityMask (process, 取组 (sizeof_set, set, group)))
 	    status = geterrno_from_win_error (GetLastError (), EPERM);
 	  跳转 done;
 	}

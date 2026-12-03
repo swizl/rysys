@@ -48,8 +48,8 @@ details. */
 #define LLMASK	(0xffffffffffffffffULL)
 #define LMASK	(0xffffffff)
 
-#define rnarg(dst, base, dosign, len, pad) __rn ((dst), (base), (dosign), va_arg (ap, int32_t), len, pad, LMASK)
-#define rnargLL(dst, base, dosign, len, pad) __rn ((dst), (base), (dosign), va_arg (ap, uint64_t), len, pad, LLMASK)
+#define rnarg(dst, base, dosign, len, pad) 数字转串 ((dst), (base), (dosign), va_arg (ap, int32_t), len, pad, LMASK)
+#define rnargLL(dst, base, dosign, len, pad) 数字转串 ((dst), (base), (dosign), va_arg (ap, uint64_t), len, pad, LLMASK)
 
 静态 常量 字符 hex_str_upper[] = "0123456789ABCDEF";
 静态 常量 字符 hex_str_lower[] = "0123456789abcdef";
@@ -77,7 +77,7 @@ details. */
 };
 
 静态 字符 *
-__rn (字符 *dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
+数字转串 (字符 *dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
 {
   /* longest number is ULLONG_MAX, 18446744073709551615, 20 digits */
   无符号 长整型 长整型 uval = 0;
@@ -194,7 +194,7 @@ __small_vsprintf (字符 *dst, 常量 字符 *fmt, va_list ap)
 		      {
 			*dst++ = '0';
 			*dst++ = 'x';
-			dst = __rn (dst, h_opt * 16, 0, c, len, pad, LMASK);
+			dst = 数字转串 (dst, h_opt * 16, 0, c, len, pad, LMASK);
 		      }
 		  }
 		  中断;
@@ -209,7 +209,7 @@ __small_vsprintf (字符 *dst, 常量 字符 *fmt, va_list ap)
 		  中断;
 		情况 'E':
 		  strcpy (dst, "Win32 error ");
-		  dst = __rn (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
+		  dst = 数字转串 (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
 		  中断;
 		情况 'R':
 		  {
@@ -217,7 +217,7 @@ __small_vsprintf (字符 *dst, 常量 字符 *fmt, va_list ap)
 		      Rval = va_arg (ap, int64_t);
 		    否则
 		      Rval = va_arg (ap, int32_t);
-		    dst = __rn (dst, 10, addsign, Rval, len, pad, LMASK);
+		    dst = 数字转串 (dst, 10, addsign, Rval, len, pad, LMASK);
 		  }
 		  中断;
 		情况 'd':
@@ -346,7 +346,7 @@ gen_decimalLL:
   如果 (Rval < 0)
     {
       dst = stpcpy (dst, ", errno ");
-      dst = __rn (dst, 10, 假, get_errno (), 0, 0, LMASK);
+      dst = 数字转串 (dst, 10, 假, get_errno (), 0, 0, LMASK);
     }
   *dst = 0;
   SetLastError (err);
@@ -416,11 +416,11 @@ console_printf (常量 字符 *fmt, ...)
 }
 #endif
 
-#define wrnarg(dst, base, dosign, len, pad) __wrn ((dst), (base), (dosign), va_arg (ap, long), len, pad, LMASK)
-#define wrnargLL(dst, base, dosign, len, pad) __wrn ((dst), (base), (dosign), va_arg (ap, unsigned long long), len, pad, LLMASK)
+#define wrnarg(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, long), len, pad, LMASK)
+#define wrnargLL(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, unsigned long long), len, pad, LLMASK)
 
 静态 PWCHAR
-__wrn (PWCHAR dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
+宽数字转串 (PWCHAR dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)
 {
   /* longest number is ULLONG_MAX, 18446744073709551615, 20 digits */
   无符号 长整型 长整型 uval = 0;
@@ -532,7 +532,7 @@ __small_vswprintf (PWCHAR dst, 常量 WCHAR *fmt, va_list ap)
 		  中断;
 		情况 L'E':
 		  wcscpy (dst, L"Win32 error ");
-		  dst = __wrn (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
+		  dst = 宽数字转串 (dst + 大小 ("Win32 error"), 10, 0, err, len, pad, LMASK);
 		  中断;
 		情况 'R':
 		  {
@@ -540,7 +540,7 @@ __small_vswprintf (PWCHAR dst, 常量 WCHAR *fmt, va_list ap)
 		      Rval = va_arg (ap, int64_t);
 		    否则
 		      Rval = va_arg (ap, int32_t);
-		    dst = __wrn (dst, 10, addsign, Rval, len, pad, LMASK);
+		    dst = 宽数字转串 (dst, 10, addsign, Rval, len, pad, LMASK);
 		  }
 		  中断;
 		情况 L'd':
@@ -641,7 +641,7 @@ gen_decimalLL:
   如果 (Rval < 0)
     {
       dst = wcpcpy (dst, L", errno ");
-      dst = __wrn (dst, 10, 假, get_errno (), 0, 0, LMASK);
+      dst = 宽数字转串 (dst, 10, 假, get_errno (), 0, 0, LMASK);
     }
   *dst = L'\0';
   SetLastError (err);

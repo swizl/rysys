@@ -226,7 +226,7 @@ canceled:
 }
 
 静态 DWORD
-timerfd_thread (VOID *arg)
+定时器描述符线程 (VOID *arg)
 {
   timerfd_tracker *tt = ((timerfd_tracker *) arg);
   返回 tt->thread_func ();
@@ -333,7 +333,7 @@ timerfd_tracker::create (clockid_t clock_id)
   /* Set our winpid for fixup_after_fork_exec */
   winpid = GetCurrentProcessId ();
   /* Start timerfd thread */
-  新建 cygthread (timerfd_thread, 这个, "timerfd", sync_thr);
+  新建 cygthread (定时器描述符线程, 这个, "timerfd", sync_thr);
   返回 0;
 
 err_close_sync_thr:
@@ -457,7 +457,7 @@ timerfd_tracker::fixup_after_fork_exec (布尔类型 execing)
 	       execing ? "execve" : "fork", status);
   /* Set winpid so we don't run this twice */
   winpid = GetCurrentProcessId ();
-  新建 cygthread (timerfd_thread, 这个, "timerfd", sync_thr);
+  新建 cygthread (定时器描述符线程, 这个, "timerfd", sync_thr);
 }
 
 LONG64

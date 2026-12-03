@@ -101,7 +101,7 @@ timer_tracker::disarm_overrun_event ()
 }
 
 静态 空 *
-notify_thread_wrapper (空 *arg)
+通知线程包装 (空 *arg)
 {
   timer_tracker *tt = (timer_tracker *) arg;
   sigevent_t *evt = tt->sigevt ();
@@ -201,7 +201,7 @@ timer_tracker::thread_func ()
 		pthread_attr_setdetachstate (attr, PTHREAD_CREATE_DETACHED);
 	      }
 	    整数 rc = pthread_create (&notify_thread, attr,
-				     notify_thread_wrapper, 这个);
+				     通知线程包装, 这个);
 	    如果 (rc)
 	      {
 		debug_printf ("thread creation failed, %E");
@@ -229,7 +229,7 @@ out:
 }
 
 静态 DWORD
-timer_thread (VOID *x)
+定时器线程 (VOID *x)
 {
   timer_tracker *tt = ((timer_tracker *) x);
   返回 tt->thread_func ();
@@ -392,7 +392,7 @@ timer_tracker::settime (整数 flags, 常量 itimerspec *new_value,
 	      ret = -geterrno_from_nt_status (status);
 	      __leave;
 	    }
-	  新建 cygthread (timer_thread, 这个, "itimer", sync_thr);
+	  新建 cygthread (定时器线程, 这个, "itimer", sync_thr);
 	}
       ReleaseSRWLockExclusive (&srwlock);
       ret = 0;

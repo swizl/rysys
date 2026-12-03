@@ -51,7 +51,7 @@ details. */
 模板 <类型名 T>
 静态 内联
 空
-delete_and_clear (T * * 常量 ptr)
+删除并清除 (T * * 常量 ptr)
 {
   删除 *ptr;
   *ptr = 0;
@@ -125,7 +125,7 @@ __cygwin_lock_unlock (_LOCK_T *lock)
 }
 
 静态 内联 verifyable_object_state
-verifyable_object_isvalid (空 常量 *objectptr, thread_magic_t magic,
+可验证对象有效 (空 常量 *objectptr, thread_magic_t magic,
 			   空 *static_ptr1 = NULL,
 			   空 *static_ptr2 = NULL,
 			   空 *static_ptr3 = NULL)
@@ -155,7 +155,7 @@ verifyable_object_isvalid (空 常量 *objectptr, thread_magic_t magic,
 内联 布尔类型
 pthread_attr::is_good_object (pthread_attr_t 常量 *attr)
 {
-  如果 (verifyable_object_isvalid (attr, PTHREAD_ATTR_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (attr, PTHREAD_ATTR_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -163,7 +163,7 @@ pthread_attr::is_good_object (pthread_attr_t 常量 *attr)
 内联 布尔类型
 pthread_condattr::is_good_object (pthread_condattr_t 常量 *attr)
 {
-  如果 (verifyable_object_isvalid (attr, PTHREAD_CONDATTR_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (attr, PTHREAD_CONDATTR_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -171,7 +171,7 @@ pthread_condattr::is_good_object (pthread_condattr_t 常量 *attr)
 内联 布尔类型
 pthread_rwlockattr::is_good_object (pthread_rwlockattr_t 常量 *attr)
 {
-  如果 (verifyable_object_isvalid (attr, PTHREAD_RWLOCKATTR_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (attr, PTHREAD_RWLOCKATTR_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -179,7 +179,7 @@ pthread_rwlockattr::is_good_object (pthread_rwlockattr_t 常量 *attr)
 内联 布尔类型
 pthread_key::is_good_object (pthread_key_t 常量 *key)
 {
-  如果 (verifyable_object_isvalid (key, PTHREAD_KEY_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (key, PTHREAD_KEY_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -187,7 +187,7 @@ pthread_key::is_good_object (pthread_key_t 常量 *key)
 内联 布尔类型
 pthread_spinlock::is_good_object (pthread_spinlock_t 常量 *mutex)
 {
-  如果 (verifyable_object_isvalid (mutex, PTHREAD_SPINLOCK_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (mutex, PTHREAD_SPINLOCK_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -195,7 +195,7 @@ pthread_spinlock::is_good_object (pthread_spinlock_t 常量 *mutex)
 内联 布尔类型
 pthread_mutex::is_good_object (pthread_mutex_t 常量 *mutex)
 {
-  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (mutex, PTHREAD_MUTEX_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -203,7 +203,7 @@ pthread_mutex::is_good_object (pthread_mutex_t 常量 *mutex)
 内联 布尔类型
 pthread_mutex::is_initializer (pthread_mutex_t 常量 *mutex)
 {
-  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
+  如果 (可验证对象有效 (mutex, PTHREAD_MUTEX_MAGIC,
 				 PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP,
 				 PTHREAD_NORMAL_MUTEX_INITIALIZER_NP,
 				 PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP) != VALID_STATIC_OBJECT)
@@ -214,7 +214,7 @@ pthread_mutex::is_initializer (pthread_mutex_t 常量 *mutex)
 内联 布尔类型
 pthread_mutex::is_initializer_or_object (pthread_mutex_t 常量 *mutex)
 {
-  如果 (verifyable_object_isvalid (mutex, PTHREAD_MUTEX_MAGIC,
+  如果 (可验证对象有效 (mutex, PTHREAD_MUTEX_MAGIC,
 				 PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP,
 				 PTHREAD_NORMAL_MUTEX_INITIALIZER_NP,
 				 PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP) == INVALID_OBJECT)
@@ -238,7 +238,7 @@ pthread_mutex::can_be_unlocked ()
 内联 布尔类型
 pthread_mutexattr::is_good_object (pthread_mutexattr_t 常量 * attr)
 {
-  如果 (verifyable_object_isvalid (attr, PTHREAD_MUTEXATTR_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (attr, PTHREAD_MUTEXATTR_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -246,7 +246,7 @@ pthread_mutexattr::is_good_object (pthread_mutexattr_t 常量 * attr)
 内联 布尔类型 属性 ((used))
 pthread::is_good_object (pthread_t 常量 *thread)
 {
-  如果 (verifyable_object_isvalid (thread, PTHREAD_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (thread, PTHREAD_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -255,7 +255,7 @@ pthread::is_good_object (pthread_t 常量 *thread)
 内联 布尔类型
 pthread_cond::is_good_object (pthread_cond_t 常量 *cond)
 {
-  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (cond, PTHREAD_COND_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -263,7 +263,7 @@ pthread_cond::is_good_object (pthread_cond_t 常量 *cond)
 内联 布尔类型
 pthread_cond::is_initializer (pthread_cond_t 常量 *cond)
 {
-  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) != VALID_STATIC_OBJECT)
+  如果 (可验证对象有效 (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) != VALID_STATIC_OBJECT)
     返回 假;
   返回 真;
 }
@@ -271,7 +271,7 @@ pthread_cond::is_initializer (pthread_cond_t 常量 *cond)
 内联 布尔类型
 pthread_cond::is_initializer_or_object (pthread_cond_t 常量 *cond)
 {
-  如果 (verifyable_object_isvalid (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) == INVALID_OBJECT)
+  如果 (可验证对象有效 (cond, PTHREAD_COND_MAGIC, PTHREAD_COND_INITIALIZER) == INVALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -279,7 +279,7 @@ pthread_cond::is_initializer_or_object (pthread_cond_t 常量 *cond)
 内联 布尔类型
 pthread_barrierattr::is_good_object (pthread_barrierattr_t 常量 *cond)
 {
-  如果 (verifyable_object_isvalid (cond, PTHREAD_BARRIERATTR_MAGIC)
+  如果 (可验证对象有效 (cond, PTHREAD_BARRIERATTR_MAGIC)
       != VALID_OBJECT)
     返回 假;
   返回 真;
@@ -288,7 +288,7 @@ pthread_barrierattr::is_good_object (pthread_barrierattr_t 常量 *cond)
 内联 布尔类型
 pthread_barrier::is_good_object (pthread_barrier_t 常量 *cond)
 {
-  如果 (verifyable_object_isvalid (cond, PTHREAD_BARRIER_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (cond, PTHREAD_BARRIER_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -297,7 +297,7 @@ pthread_barrier::is_good_object (pthread_barrier_t 常量 *cond)
 内联 布尔类型
 pthread_rwlock::is_good_object (pthread_rwlock_t 常量 *rwlock)
 {
-  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (rwlock, PTHREAD_RWLOCK_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -305,7 +305,7 @@ pthread_rwlock::is_good_object (pthread_rwlock_t 常量 *rwlock)
 内联 布尔类型
 pthread_rwlock::is_initializer (pthread_rwlock_t 常量 *rwlock)
 {
-  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) != VALID_STATIC_OBJECT)
+  如果 (可验证对象有效 (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) != VALID_STATIC_OBJECT)
     返回 假;
   返回 真;
 }
@@ -313,7 +313,7 @@ pthread_rwlock::is_initializer (pthread_rwlock_t 常量 *rwlock)
 内联 布尔类型
 pthread_rwlock::is_initializer_or_object (pthread_rwlock_t 常量 *rwlock)
 {
-  如果 (verifyable_object_isvalid (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) == INVALID_OBJECT)
+  如果 (可验证对象有效 (rwlock, PTHREAD_RWLOCK_MAGIC, PTHREAD_RWLOCK_INITIALIZER) == INVALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -321,7 +321,7 @@ pthread_rwlock::is_initializer_or_object (pthread_rwlock_t 常量 *rwlock)
 内联 布尔类型
 semaphore::is_good_object (sem_t 常量 * sem)
 {
-  如果 (verifyable_object_isvalid (sem, SEM_MAGIC) != VALID_OBJECT)
+  如果 (可验证对象有效 (sem, SEM_MAGIC) != VALID_OBJECT)
     返回 假;
   返回 真;
 }
@@ -2330,7 +2330,7 @@ pthread::resume (pthread_t *thread)
 }
 
 静态 内联 整数
-pthread_convert_abstime (clockid_t clock_id, 常量 结构体 timespec *abstime,
+线程转换绝对时间 (clockid_t clock_id, 常量 结构体 timespec *abstime,
 			 PLARGE_INTEGER timeout)
 {
   结构体 timespec tp;
@@ -2837,7 +2837,7 @@ semaphore::clockwait (sem_t *sem, clockid_t clock_id,
 
   __try
     {
-      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      整数 err = 线程转换绝对时间 (clock_id, abstime, &timeout);
       如果 (err)
 	返回 err;
 
@@ -3245,7 +3245,7 @@ pthread_timedjoin_np (pthread_t thread, 空 **return_val,
 {
   LARGE_INTEGER timeout;
 
-  整数 err = pthread_convert_abstime (CLOCK_REALTIME, abstime, &timeout);
+  整数 err = 线程转换绝对时间 (CLOCK_REALTIME, abstime, &timeout);
   如果 (err)
     返回 err;
   返回 pthread::join (&thread, (空 **) return_val, &timeout);
@@ -3843,7 +3843,7 @@ pthread_mutex_clocklock (pthread_mutex_t *mutex, clockid_t clock_id,
 
   __try
     {
-      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      整数 err = 线程转换绝对时间 (clock_id, abstime, &timeout);
       如果 (err)
 	返回 err;
 
@@ -4118,7 +4118,7 @@ pthread_cond_signal (pthread_cond_t *cond)
 }
 
 静态 整数
-__pthread_cond_wait_init (pthread_cond_t *cond, pthread_mutex_t *mutex)
+线程条件等待初始化 (pthread_cond_t *cond, pthread_mutex_t *mutex)
 {
   如果 (!pthread_mutex::is_good_object (mutex))
     返回 EINVAL;
@@ -4134,7 +4134,7 @@ __pthread_cond_wait_init (pthread_cond_t *cond, pthread_mutex_t *mutex)
 }
 
 静态 整数
-__pthread_cond_clockwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
+线程条件时钟等待 (pthread_cond_t *cond, pthread_mutex_t *mutex,
 			  clockid_t clock_id, 常量 结构体 timespec *abstime)
 {
   整数 err = 0;
@@ -4142,7 +4142,7 @@ __pthread_cond_clockwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
 
   做
     {
-      err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      err = 线程转换绝对时间 (clock_id, abstime, &timeout);
       如果 (err)
 	中断;
 
@@ -4162,10 +4162,10 @@ pthread_cond_clockwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
 
   __try
     {
-      err = __pthread_cond_wait_init (cond, mutex);
+      err = 线程条件等待初始化 (cond, mutex);
       如果 (err)
 	__leave;
-      err = __pthread_cond_clockwait (cond, mutex, clock_id, abstime);
+      err = 线程条件时钟等待 (cond, mutex, clock_id, abstime);
     }
   __except (NO_ERROR)
     {
@@ -4185,10 +4185,10 @@ pthread_cond_timedwait (pthread_cond_t *cond, pthread_mutex_t *mutex,
 
   __try
     {
-      err = __pthread_cond_wait_init (cond, mutex);
+      err = 线程条件等待初始化 (cond, mutex);
       如果 (err)
 	__leave;
-      err = __pthread_cond_clockwait (cond, mutex, (*cond)->clock_id, abstime);
+      err = 线程条件时钟等待 (cond, mutex, (*cond)->clock_id, abstime);
     }
   __except (NO_ERROR)
     {
@@ -4203,7 +4203,7 @@ pthread_cond_wait (pthread_cond_t *cond, pthread_mutex_t *mutex)
 {
   pthread_testcancel ();
 
-  整数 err = __pthread_cond_wait_init (cond, mutex);
+  整数 err = 线程条件等待初始化 (cond, mutex);
   如果 (err)
     返回 err;
   返回 (*cond)->wait (*mutex, NULL);
@@ -4337,7 +4337,7 @@ pthread_rwlock_clockrdlock (pthread_rwlock_t *rwlock, clockid_t clock_id,
 
   __try
     {
-      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      整数 err = 线程转换绝对时间 (clock_id, abstime, &timeout);
       如果 (err)
 	返回 err;
 
@@ -4399,7 +4399,7 @@ pthread_rwlock_clockwrlock (pthread_rwlock_t *rwlock, clockid_t clock_id,
 
   __try
     {
-      整数 err = pthread_convert_abstime (clock_id, abstime, &timeout);
+      整数 err = 线程转换绝对时间 (clock_id, abstime, &timeout);
       如果 (err)
 	返回 err;
 
@@ -4509,7 +4509,7 @@ pthread_barrier_destroy (pthread_barrier_t * bar)
   整数 ret;
   ret = (*bar)->destroy ();
   如果 (ret == 0)
-    delete_and_clear (bar);
+    删除并清除 (bar);
 
   返回 ret;
 }
@@ -4569,7 +4569,7 @@ pthread_barrierattr_destroy (pthread_barrierattr_t * battr)
   如果 (unlikely (! pthread_barrierattr::is_good_object (battr)))
     返回 EINVAL;
 
-  delete_and_clear (battr);
+  删除并清除 (battr);
   返回 0;
 }
 
