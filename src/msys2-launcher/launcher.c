@@ -8,74 +8,74 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <wchar.h>
-int _CRT_glob = 0;
+整数 _CRT_glob = 0;
 
 #include "macros.h"
 
 // if any of the properties change, it's best to use a brand new AppID
 #define APPID_REVISION 9
 
-static void ShowError(const wchar_t* desc, const wchar_t* err, const long code) {
+静态 空 显示错误(常量 wchar_t* desc, 常量 wchar_t* err, 常量 长整型 code) {
 	wchar_t msg[1024];
 
 	swprintf(msg, 1024, L"%ls. Reason: %ls (0x%lx)", desc, err, code);
 	MessageBox(NULL, msg, L"Launcher error", MB_ICONEXCLAMATION | MB_OK);
 }
 
-static void ShowLastError(const wchar_t* desc) {
+静态 空 显示上次错误(常量 wchar_t* desc) {
 	DWORD code;
 	wchar_t* err;
 
 	code = GetLastError();
 	FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, code, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), (LPWSTR)&err, 0, NULL);
-	ShowError(desc, err, code);
+	显示错误(desc, err, code);
 	LocalFree(err);
 }
 
-static void ShowErrno(const wchar_t* desc) {
+静态 空 显示错误码(常量 wchar_t* desc) {
 	wchar_t* err;
 
 	err = _wcserror(errno);
-	ShowError(desc, err, errno);
+	显示错误(desc, err, errno);
 }
 
 // adapted from http://www.partow.net/programming/hashfunctions/index.html
 // MIT licensed
-static unsigned int APHash(const wchar_t* str, size_t length) {
-	unsigned int hash = 0xAAAAAAAA;
+静态 无符号 整数 计算散列(常量 wchar_t* str, size_t length) {
+	无符号 整数 hash = 0xAAAAAAAA;
 	size_t i = 0;
 
-	for (i = 0; i < length; ++str, ++i) {
+	循环 (i = 0; i < length; ++str, ++i) {
 		hash ^= ((i & 1) == 0)
 			? ((hash <<  7) ^ (*str) * (hash >> 3))
 			: (~((hash << 11) + ((*str) ^ (hash >> 5))))
 		;
 	}
 
-	return hash;
+	返回 hash;
 }
 
-static PROCESS_INFORMATION StartChild(wchar_t* cmdline) {
+静态 PROCESS_INFORMATION 启动子进程(wchar_t* cmdline) {
 	STARTUPINFOW si;
 	PROCESS_INFORMATION pi;
 	DWORD code;
 
-	ZeroMemory(&si, sizeof(si));
-	si.cb = sizeof(si);
-	ZeroMemory(&pi, sizeof(pi));
+	ZeroMemory(&si, 大小(si));
+	si.cb = 大小(si);
+	ZeroMemory(&pi, 大小(pi));
 	SetLastError(0);
 	code = CreateProcess(NULL, cmdline, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi);
-	if (code == 0) {
-		ShowLastError(L"Could not start the shell");
-		ShowError(L"The command was", cmdline, 0);
-		return pi;
+	如果 (code == 0) {
+		显示上次错误(L"Could not start the shell");
+		显示错误(L"The command was", cmdline, 0);
+		返回 pi;
 	}
 
-	return pi;
+	返回 pi;
 }
 
-static wchar_t* SetEnv(wchar_t* conffile) {
-	int code;
+静态 wchar_t* 设置环境(wchar_t* conffile) {
+	整数 code;
 	size_t buflen;
 	size_t expandedlen;
 	wchar_t* tmp;
@@ -87,81 +87,88 @@ static wchar_t* SetEnv(wchar_t* conffile) {
 	msystem = NULL;
 
 	handle = _wfopen(conffile, L"rt");
-	if (handle == NULL) {
-		ShowErrno(L"Could not open configuration file");
-		return msystem;
+	如果 (handle == NULL) {
+		显示错误码(L"Could not open configuration file");
+		返回 msystem;
 	}
 
 	buflen = 512;
-	buf = (wchar_t*)malloc(buflen * sizeof(wchar_t));
+	buf = (wchar_t*)malloc(buflen * 大小(wchar_t));
 	*buf = L'\0';
 	expandedlen = 2 * buflen;
-	expanded = (wchar_t*)malloc(expandedlen * sizeof(wchar_t));
-	while (true) {
+	expanded = (wchar_t*)malloc(expandedlen * 大小(wchar_t));
+	当 (true) {
 		tmp = fgetws(buf + wcslen(buf), buflen - wcslen(buf), handle);
-		if (tmp == NULL && !feof(handle)) {
-			ShowErrno(L"Could not read from configuration file");
-			return NULL;
+		如果 (tmp == NULL && !feof(handle)) {
+			显示错误码(L"Could not read from configuration file");
+			返回 NULL;
 		}
 
 		tmp = buf + wcslen(buf) - 1;
-		if (!feof(handle) && *tmp != L'\n') {
+		如果 (!feof(handle) && *tmp != L'\n') {
 			buflen *= 2;
-			buf = (wchar_t*)realloc(buf, buflen * sizeof(wchar_t));
-			continue;
+			buf = (wchar_t*)realloc(buf, buflen * 大小(wchar_t));
+			继续;
 		}
-		if (!feof(handle)) {
+		如果 (!feof(handle)) {
 			*tmp = L'\0';
 		}
 
-		if (*buf != L'\0' && *buf != L'#') {
+		如果 (*buf != L'\0' && *buf != L'#') {
 			tmp = wcschr(buf, L'=');
-			if (tmp != NULL) {
+			如果 (tmp != NULL) {
 				*tmp++ = L'\0';
-				while (expandedlen < 32768) {
+				当 (expandedlen < 32768) {
 					code = ExpandEnvironmentStrings(tmp, expanded, expandedlen);
-					if ((size_t)code <= expandedlen) {
-						break;
+					如果 ((size_t)code <= expandedlen) {
+						中断;
 					}
 					expandedlen *= 2;
-					expanded = (wchar_t*)realloc(expanded, expandedlen * sizeof(wchar_t));
+					expanded = (wchar_t*)realloc(expanded, expandedlen * 大小(wchar_t));
 				}
-				if ((*tmp != L'\0' && code == 0) || (size_t)code > expandedlen) {
-					ShowLastError(L"Could not expand string");
+				如果 ((*tmp != L'\0' && code == 0) || (size_t)code > expandedlen) {
+					显示上次错误(L"Could not expand string");
 				}
-				if (0 == wcscmp(L"MSYSTEM", buf)) {
+				如果 (0 == wcscmp(L"MSYSTEM", buf)) {
 					msystem = _wcsdup(expanded);
-					if (msystem == NULL) {
-						ShowError(L"Could not duplicate string", expanded, 0);
-						return NULL;
+					如果 (msystem == NULL) {
+						显示错误(L"Could not duplicate string", expanded, 0);
+						返回 NULL;
 					}
 				}
 				code = SetEnvironmentVariable(buf, expanded);
-				if (code == 0) {
-					ShowLastError(L"Could not set environment variable");
+				如果 (code == 0) {
+					显示上次错误(L"Could not set environment variable");
 				}
-			} else {
-				ShowError(L"Could not parse environment line", buf, 0);
+			} 否则 {
+				显示错误(L"Could not parse environment line", buf, 0);
 			}
 		}
 
 		*buf = L'\0';
-		if (feof(handle)) {
-			break;
+		如果 (feof(handle)) {
+			中断;
 		}
 	}
 
 	code = fclose(handle);
-	if (code != 0) {
-		ShowErrno(L"Could not close configuration file");
+	如果 (code != 0) {
+		显示错误码(L"Could not close configuration file");
 	}
 
-	return msystem;
+	返回 msystem;
 }
 
-int wmain(int argc, wchar_t* argv[]) {
+// wmain 是 CRT 约定的入口符号，必须保留原名；实际逻辑放在中文名的 主函数 里。
+静态 整数 主函数(整数 argc, wchar_t* argv[]);
+
+整数 wmain(整数 argc, wchar_t* argv[]) {
+	返回 主函数(argc, argv);
+}
+
+静态 整数 主函数(整数 argc, wchar_t* argv[]) {
 	PROCESS_INFORMATION child;
-	int code;
+	整数 code;
 	size_t buflen;
 	wchar_t* buf;
 	wchar_t* tmp;
@@ -172,110 +179,110 @@ int wmain(int argc, wchar_t* argv[]) {
 	wchar_t exepath[PATH_MAX];
 	wchar_t confpath[PATH_MAX];
 
-	code = GetModuleFileName(NULL, exepath, sizeof(exepath) / sizeof(*exepath));
-	if (code == 0) {
-		ShowLastError(L"Could not determine executable path");
-		return __LINE__;
+	code = GetModuleFileName(NULL, exepath, 大小(exepath) / 大小(*exepath));
+	如果 (code == 0) {
+		显示上次错误(L"Could not determine executable path");
+		返回 __LINE__;
 	}
 
 	tmp = exepath;
-	while ((tmp = wcschr(tmp, L'/')) != NULL) {
+	当 ((tmp = wcschr(tmp, L'/')) != NULL) {
 		*tmp = L'\\';
 	}
 
 	wcscpy(msysdir, exepath);
 	tmp = wcsrchr(msysdir, L'\\');
-	if (tmp == NULL) {
-		ShowError(L"Could not find root directory", msysdir, 0);
-		return __LINE__;
+	如果 (tmp == NULL) {
+		显示错误(L"Could not find root directory", msysdir, 0);
+		返回 __LINE__;
 	}
 	*tmp = L'\0';
 
-	msysdirhash = (wchar_t*)alloca(10 * sizeof(wchar_t)); // dot + unsigned int as %x + null
-	if (msysdirhash == NULL) {
-		ShowError(L"Could not allocate memory", L"", 0);
-		return __LINE__;
+	msysdirhash = (wchar_t*)alloca(10 * 大小(wchar_t)); // dot + unsigned int as %x + null
+	如果 (msysdirhash == NULL) {
+		显示错误(L"Could not allocate memory", L"", 0);
+		返回 __LINE__;
 	}
-	if (wcsicmp(msysdir, L"C:\\msys64") == 0) {
+	如果 (wcsicmp(msysdir, L"C:\\msys64") == 0) {
 		code = swprintf(msysdirhash, 10, L""); // no change in AppID for default installations
-	} else {
-		code = swprintf(msysdirhash, 10, L".%8x", APHash(msysdir, wcslen(msysdir)));
+	} 否则 {
+		code = swprintf(msysdirhash, 10, L".%8x", 计算散列(msysdir, wcslen(msysdir)));
 	}
-	if (code < 0) {
-		ShowErrno(L"Could not write to buffer");
-		return __LINE__;
+	如果 (code < 0) {
+		显示错误码(L"Could not write to buffer");
+		返回 __LINE__;
 	}
 
 	wcscpy(confpath, exepath);
 	tmp = confpath + wcslen(confpath) - wcslen(LAUNCHER_EXE_SUFFIX);
-	if (wcsicmp(LAUNCHER_EXE_SUFFIX, tmp) != 0) {
-		ShowError(L"Could not find configuration file", confpath, 0);
-		return __LINE__;
+	如果 (wcsicmp(LAUNCHER_EXE_SUFFIX, tmp) != 0) {
+		显示错误(L"Could not find configuration file", confpath, 0);
+		返回 __LINE__;
 	}
 	wcscpy(tmp, LAUNCHER_CONF_SUFFIX);
 
-	if (argc > 1) {
+	如果 (argc > 1) {
 		code = SetEnvironmentVariable(L"CHERE_INVOKING", L"1");
-		if (code == 0) {
-			ShowLastError(L"Could not set environment variable");
+		如果 (code == 0) {
+			显示上次错误(L"Could not set environment variable");
 		}
 	}
 
-	msystem = SetEnv(confpath);
-	if (msystem == NULL) {
-		ShowError(L"Did not find the MSYSTEM variable", confpath, 0);
-		return __LINE__;
+	msystem = 设置环境(confpath);
+	如果 (msystem == NULL) {
+		显示错误(L"Did not find the MSYSTEM variable", confpath, 0);
+		返回 __LINE__;
 	}
 
 	code = SetEnvironmentVariable(L"MSYSCON", L"mintty.exe");
-	if (code == 0) {
-		ShowLastError(L"Could not set environment variable");
+	如果 (code == 0) {
+		显示上次错误(L"Could not set environment variable");
 	}
 
 	args = GetCommandLine();
 	tmp = argv[0];
-	while (*tmp != L'\0') {
-		if (*args == *tmp) {
+	当 (*tmp != L'\0') {
+		如果 (*args == *tmp) {
 			args++;
 			tmp++;
-		} else if (*args == L'"') {
+		} 否则 如果 (*args == L'"') {
 			args++;
-		} else {
-			ShowError(L"Could not parse command name", argv[0], 0);
-			return __LINE__;
+		} 否则 {
+			显示错误(L"Could not parse command name", argv[0], 0);
+			返回 __LINE__;
 		}
 	}
-	while (*args == L'"') {
+	当 (*args == L'"') {
 		args++;
 	}
-	while (*args == L' ') {
+	当 (*args == L' ') {
 		args++;
 	}
 
 	code = -1;
 	buf = NULL;
 	buflen = 1024;
-	while (code < 0 && buflen < 8192) {
-		buf = (wchar_t*)realloc(buf, buflen * sizeof(wchar_t));
-		if (buf == NULL) {
-			ShowError(L"Could not allocate memory", L"", 0);
-			return __LINE__;
+	当 (code < 0 && buflen < 8192) {
+		buf = (wchar_t*)realloc(buf, buflen * 大小(wchar_t));
+		如果 (buf == NULL) {
+			显示错误(L"Could not allocate memory", L"", 0);
+			返回 __LINE__;
 		}
 		code = swprintf(buf, buflen, L"%ls\\usr\\bin\\mintty.exe -i '%ls' -o 'AppLaunchCmd=%ls' -o 'AppID=MSYS2.Shell.%ls.%d%ls' -o 'AppName=MSYS2 %ls Shell' -t 'MSYS2 %ls Shell' --store-taskbar-properties -- %ls %ls", msysdir, exepath, exepath, msystem, APPID_REVISION, msysdirhash, msystem, msystem, argc == 1 ? L"-" : L"/usr/bin/sh -lc '\"$@\"' sh", args);
 		buflen *= 2;
 	}
-	if (code < 0) {
-		ShowErrno(L"Could not write to buffer");
-		return __LINE__;
+	如果 (code < 0) {
+		显示错误码(L"Could not write to buffer");
+		返回 __LINE__;
 	}
 
-	child = StartChild(buf);
-	if (child.hProcess == NULL) {
-		return __LINE__;
+	child = 启动子进程(buf);
+	如果 (child.hProcess == NULL) {
+		返回 __LINE__;
 	}
 
 	free(buf);
 	buf = NULL;
 
-	return 0;
+	返回 0;
 }
