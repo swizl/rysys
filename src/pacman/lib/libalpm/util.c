@@ -456,7 +456,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 	返回 files;
 }
 
-静态 整数 should_retry(整数 errnum)
+静态 整数 应重试(整数 errnum)
 {
 	返回 errnum == EAGAIN
 /* EAGAIN may be the same value as EWOULDBLOCK (POSIX.1) - prevent GCC warning */
@@ -466,7 +466,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 	|| errnum == EINTR;
 }
 
-静态 整数 _alpm_chroot_write_to_child(alpm_handle_t *handle, 整数 fd,
+静态 整数 chroot写入子进程(alpm_handle_t *handle, 整数 fd,
 		字符 *buf, ssize_t *buf_size, ssize_t buf_limit,
 		_alpm_cb_io out_cb, 空 *cb_ctx)
 {
@@ -486,7 +486,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 		/* write was successful, remove the written data from the buffer */
 		*buf_size -= nwrite;
 		memmove(buf, buf + nwrite, *buf_size);
-	} 否则 如果(should_retry(errno)) {
+	} 否则 如果(应重试(errno)) {
 		/* nothing written, try again later */
 	} 否则 {
 		_alpm_log(handle, ALPM_LOG_ERROR,
@@ -497,7 +497,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 	返回 0;
 }
 
-静态 空 _alpm_chroot_process_output(alpm_handle_t *handle, 常量 字符 *line)
+静态 空 chroot处理输出(alpm_handle_t *handle, 常量 字符 *line)
 {
 	alpm_event_scriptlet_info_t event = {
 		.type = ALPM_EVENT_SCRIPTLET_INFO,
@@ -507,7 +507,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 	EVENT(handle, &event);
 }
 
-静态 整数 _alpm_chroot_read_from_child(alpm_handle_t *handle, 整数 fd,
+静态 整数 chroot读取子进程(alpm_handle_t *handle, 整数 fd,
 		字符 *buf, ssize_t *buf_size, ssize_t buf_limit)
 {
 	ssize_t space = buf_limit - *buf_size - 2; /* reserve 2 for "\n\0" */
@@ -520,7 +520,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 				size_t linelen = newline - buf + 1;
 				字符 old = buf[linelen];
 				buf[linelen] = '\0';
-				_alpm_chroot_process_output(handle, buf);
+				chroot处理输出(handle, buf);
 				buf[linelen] = old;
 
 				*buf_size -= linelen;
@@ -530,23 +530,23 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 		} 否则 如果(nread == space) {
 			/* we didn't read a full line, but we're out of space */
 			strcpy(buf + *buf_size, "\n");
-			_alpm_chroot_process_output(handle, buf);
+			chroot处理输出(handle, buf);
 			*buf_size = 0;
 		}
 	} 否则 如果(nread == 0) {
 		/* end-of-file */
 		如果(*buf_size) {
 			strcpy(buf + *buf_size, "\n");
-			_alpm_chroot_process_output(handle, buf);
+			chroot处理输出(handle, buf);
 		}
 		返回 -1;
-	} 否则 如果(should_retry(errno)) {
+	} 否则 如果(应重试(errno)) {
 		/* nothing read, try again */
 	} 否则 {
 		/* read error */
 		如果(*buf_size) {
 			strcpy(buf + *buf_size, "\n");
-			_alpm_chroot_process_output(handle, buf);
+			chroot处理输出(handle, buf);
 		}
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("unable to read from pipe (%s)\n"), strerror(errno));
@@ -555,7 +555,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 	返回 0;
 }
 
-静态 空 _alpm_reset_signals(空)
+静态 空 重置信号(空)
 {
 	/* reset POSIX defined signals (see signal.h) */
 	/* there are likely more but there is no easy way
@@ -674,7 +674,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 		/* bash sources $BASH_ENV when run non-interactively */
 		unsetenv("BASH_ENV");
 		umask(0022);
-		_alpm_reset_signals();
+		重置信号();
 		_alpm_handle_free(handle);
 		execv(cmd, argv);
 		/* execv only returns if there was an error */
@@ -718,7 +718,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 				}
 			}
 			如果(child2parent->revents & POLLIN) {
-				如果(_alpm_chroot_read_from_child(handle, child2parent->fd,
+				如果(chroot读取子进程(handle, child2parent->fd,
 							ibuf, &ilen, 大小(ibuf)) != 0) {
 					/* we encountered end-of-file or an error */
 					STOP_POLLING(child2parent);
@@ -728,7 +728,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 				STOP_POLLING(child2parent);
 			}
 			如果(parent2child->revents & POLLOUT) {
-				如果(_alpm_chroot_write_to_child(handle, parent2child->fd, obuf, &olen,
+				如果(chroot写入子进程(handle, parent2child->fd, obuf, &olen,
 							大小(obuf), stdin_cb, stdin_ctx) != 0) {
 					STOP_POLLING(parent2child);
 				}
@@ -741,7 +741,7 @@ ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
 		如果(ilen) {
 			/* buffer would have already been flushed if it had a newline */
 			strcpy(ibuf + ilen, "\n");
-			_alpm_chroot_process_output(handle, ibuf);
+			chroot处理输出(handle, ibuf);
 		}
 
 #undef STOP_POLLING
@@ -935,7 +935,7 @@ cleanup:
  * @param output string to hold computed MD5 digest
  * @return 0 on success, 1 on file open error, 2 on file read error
  */
-静态 整数 md5_file(常量 字符 *path, 无符号 字符 output[16])
+静态 整数 计算MD5文件(常量 字符 *path, 无符号 字符 output[16])
 {
 #if HAVE_LIBSSL
 	EVP_MD_CTX *ctx;
@@ -994,7 +994,7 @@ cleanup:
  * @param output string to hold computed SHA256 digest
  * @return 0 on success, 1 on file open error, 2 on file read error
  */
-静态 整数 sha256_file(常量 字符 *path, 无符号 字符 output[32])
+静态 整数 计算SHA256文件(常量 字符 *path, 无符号 字符 output[32])
 {
 #if HAVE_LIBSSL
 	EVP_MD_CTX *ctx;
@@ -1055,7 +1055,7 @@ cleanup:
 
 	ASSERT(filename != NULL, 返回 NULL);
 
-	如果(md5_file(filename, output) > 0) {
+	如果(计算MD5文件(filename, output) > 0) {
 		返回 NULL;
 	}
 
@@ -1068,7 +1068,7 @@ cleanup:
 
 	ASSERT(filename != NULL, 返回 NULL);
 
-	如果(sha256_file(filename, output) > 0) {
+	如果(计算SHA256文件(filename, output) > 0) {
 		返回 NULL;
 	}
 
