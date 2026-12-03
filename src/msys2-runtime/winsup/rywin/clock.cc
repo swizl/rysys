@@ -5,7 +5,7 @@
 #include "miscfuncs.h"
 
 静态 内联 LONGLONG
-system_qpc_tickspersec ()
+系统性能计数频率 ()
 {
   LARGE_INTEGER qpf;
 
@@ -15,7 +15,7 @@ system_qpc_tickspersec ()
 }
 
 静态 内联 LONGLONG
-system_tickcount_period ()
+系统滴答周期 ()
 {
   ULONG coarsest = 0, finest, actual;
 
@@ -32,19 +32,19 @@ system_tickcount_period ()
 空 内联
 clk_t::init ()
 {
-  InterlockedCompareExchange64 (&period, system_tickcount_period (), 0);
+  InterlockedCompareExchange64 (&period, 系统滴答周期 (), 0);
 }
 
 空 内联
 clk_realtime_t::init ()
 {
-  InterlockedCompareExchange64 (&ticks_per_sec, system_qpc_tickspersec (), 0);
+  InterlockedCompareExchange64 (&ticks_per_sec, 系统性能计数频率 (), 0);
 }
 
 空 内联
 clk_monotonic_t::init ()
 {
-  InterlockedCompareExchange64 (&ticks_per_sec, system_qpc_tickspersec (), 0);
+  InterlockedCompareExchange64 (&ticks_per_sec, 系统性能计数频率 (), 0);
 }
 
 整数

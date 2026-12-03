@@ -641,7 +641,7 @@ dll_list::track_self ()
    to clobber the dll's target address range because it often overlaps.
  */
 静态 PVOID
-reserve_at (PCWCHAR name, PVOID here, PVOID dll_base, DWORD dll_size)
+预留地址 (PCWCHAR name, PVOID here, PVOID dll_base, DWORD dll_size)
 {
   SIZE_T size;
   MEMORY_BASIC_INFORMATION mb;
@@ -670,7 +670,7 @@ reserve_at (PCWCHAR name, PVOID here, PVOID dll_base, DWORD dll_size)
 
 /* Release the memory previously allocated by "reserve_at" above. */
 静态 空
-release_at (PCWCHAR name, PVOID here)
+释放地址 (PCWCHAR name, PVOID here)
 {
   如果 (!VirtualFree (here, 0, MEM_RELEASE))
     fabort ("couldn't release memory %p for '%W' alignment, %E\n",
@@ -759,7 +759,7 @@ dll_list::load_after_fork (HANDLE parent)
 			    d->ntname, buffered_shortname (d->forkedntname ()),
 			    h, d->handle);
 	    FreeLibrary (h);
-	    PVOID reservation = reserve_at (d->ntname, h,
+	    PVOID reservation = 预留地址 (d->ntname, h,
 					    d->handle, d->image_size);
 	    如果 (!reservation)
 	      fabort ("unable to block off %p to prevent %W from loading there",
@@ -774,7 +774,7 @@ dll_list::load_after_fork (HANDLE parent)
 	    /* once the above returns all the dlls are mapped; release
 	       the reservation and continue unwinding */
 	    sigproc_printf ("releasing blocked space at %p", reservation);
-	    release_at (d->ntname, reservation);
+	    释放地址 (d->ntname, reservation);
 	    返回;
 	  }
       }

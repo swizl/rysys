@@ -57,7 +57,7 @@ PWCHAR dumper_command;
 外部 uint8_t _sigbe;
 外部 uint8_t _sigdelayed_end;
 
-静态 BOOL ctrl_c_handler (DWORD);
+静态 BOOL 中断处理 (DWORD);
 
 静态 常量 结构体
 {
@@ -105,10 +105,10 @@ init_console_handler (布尔类型 install_handler)
 {
   BOOL res;
 
-  SetConsoleCtrlHandler (ctrl_c_handler, FALSE);
+  SetConsoleCtrlHandler (中断处理, FALSE);
   SetConsoleCtrlHandler (NULL, FALSE);
   如果 (install_handler)
-    res = SetConsoleCtrlHandler (ctrl_c_handler, TRUE);
+    res = SetConsoleCtrlHandler (中断处理, TRUE);
   否则
     res = SetConsoleCtrlHandler (NULL, TRUE);
   如果 (!res)
@@ -310,7 +310,7 @@ stack_info::init (PUINT_PTR framep, 布尔类型 wantargs, PCONTEXT ctx)
 外部 "C" 空 _cygwin_exit_return ();
 
 静态 内联 空
-__unwind_single_frame (PCONTEXT ctx)
+展开单帧 (PCONTEXT ctx)
 {
   PRUNTIME_FUNCTION f;
   ULONG64 imagebase;
@@ -352,7 +352,7 @@ stack_info::walk ()
       sigstackptr--;
       返回 1;
     }
-  __unwind_single_frame (&c);
+  展开单帧 (&c);
   如果 (needargs && c._CX_instPtr)
     {
       PULONG_PTR p = (PULONG_PTR) c._CX_stackPtr;
@@ -370,7 +370,7 @@ stack_info::walk ()
    calls, so it should be safe in the context of an exception handler.
 */
 静态 字符 *
-prettyprint_va (PVOID func_va)
+美化打印参数 (PVOID func_va)
 {
   静态 字符 buf[256];
   buf[0] = '\0';
@@ -418,7 +418,7 @@ cygwin_exception::dumpstack ()
 	  循环 (无符号 j = 0; j < NPARAMS; j++)
 	    small_printf ("%s%012X", j == 0 ? " (" : ", ",
 			  thestack.sf.Params[j]);
-	  small_printf (") %s\r\n", prettyprint_va((PVOID)thestack.sf.AddrPC.Offset));
+	  small_printf (") %s\r\n", 美化打印参数((PVOID)thestack.sf.AddrPC.Offset));
 	}
       small_printf ("End of stack trace%s\r\n",
 		    i == DUMPSTACK_FRAME_LIMIT ?
@@ -495,7 +495,7 @@ rywin_stackdump ()
 }
 
 静态
-整数 exec_prepared_command (PWCHAR command)
+整数 执行预备命令 (PWCHAR command)
 {
   如果 (!command)
     返回 0;
@@ -602,7 +602,7 @@ try_to_debug ()
     }
 
   /* Otherwise, invoke the JIT debugger, if set */
-  返回 exec_prepared_command (debugger_command);
+  返回 执行预备命令 (debugger_command);
 }
 
 /* myfault exception handler. */
@@ -639,7 +639,7 @@ myfault_altstack_handler (EXCEPTION_POINTERS *exc)
 	 is necessary because RtlUnwindEx checks the stack for validity,
 	 which, as outlined above, fails for the alternate stack. */
       当 (c->_CX_stackPtr < me.andreas->frame)
-	__unwind_single_frame (c);
+	展开单帧 (c);
       c->_CX_instPtr = me.andreas->ret;
       RtlRestoreContext (c, NULL);
     }
@@ -882,7 +882,7 @@ handle_sigsuspend (sigset_t tempmask)
 
 外部 "C" {
 静态 空
-sig_handle_tty_stop (整数 sig, siginfo_t *, 空 *)
+处理终端停止 (整数 sig, siginfo_t *, 空 *)
 {
   /* Silently ignore attempts to suspend if there is no accommodating
      cygwin parent to deal with this behavior. */
@@ -919,7 +919,7 @@ sig_handle_tty_stop (整数 sig, siginfo_t *, 空 *)
 
 #ifdef __x86_64__
 静态 LONG CALLBACK
-singlestep_handler (EXCEPTION_POINTERS *ep)
+单步处理 (EXCEPTION_POINTERS *ep)
 {
   如果 (_my_tls.suspend_on_exception)
     {
@@ -961,7 +961,7 @@ _cygtls::interrupt_now (CONTEXT *cx, siginfo_t& si, 空 *handler,
 	 and the thread can resume execution without unexpected crashes. */
       如果 (!inside_kernel (cx, 真))
 	{
-	  HANDLE h_veh = AddVectoredExceptionHandler (0, singlestep_handler);
+	  HANDLE h_veh = AddVectoredExceptionHandler (0, 单步处理);
 	  cx->EFlags |= 0x100; /* Set TF (setup single step execution) */
 	  SetThreadContext (*这个, cx);
 	  suspend_on_exception = 真;
@@ -1006,7 +1006,7 @@ _cygtls::interrupt_setup (siginfo_t& si, 空 *handler, 结构体 sigaction& siga
   如果 (siga.sa_flags & SA_RESETHAND)
     siga.sa_handler = SIG_DFL;
   saved_errno = -1;		// Flag: no errno to save
-  如果 (handler == sig_handle_tty_stop)
+  如果 (handler == 处理终端停止)
     {
       myself->stopsig = 0;
       InterlockedOr ((LONG *) &myself->process_state, PID_STOPPED);
@@ -1112,7 +1112,7 @@ out:
 }
 
 静态 内联 布尔类型
-has_visible_window_station ()
+有可见窗口站 ()
 {
   HWINSTA station_hdl;
   USEROBJECTFLAGS uof;
@@ -1134,7 +1134,7 @@ has_visible_window_station ()
 
 /* Keyboard interrupt handler.  */
 静态 BOOL
-ctrl_c_handler (DWORD type)
+中断处理 (DWORD type)
 {
   静态 布尔类型 saw_close;
 
@@ -1377,7 +1377,7 @@ dumpstack_overflow_wrapper (PVOID arg)
 /* Exit due to a signal.  Should only be called from the signal thread.  */
 外部 "C" {
 静态 空
-signal_exit (整数 sig, siginfo_t *si, 空 *)
+信号退出 (整数 sig, siginfo_t *si, 空 *)
 {
   debug_printf ("exiting due to signal %d", sig);
   exit_state = ES_SIGNAL_EXIT;
@@ -1406,7 +1406,7 @@ signal_exit (整数 sig, siginfo_t *si, 空 *)
 	   .core file */
 	如果 (cygheap->rlim_core > 1024*1024)
 	  {
-	    如果 (exec_prepared_command (dumper_command))
+	    如果 (执行预备命令 (dumper_command))
 	      中断;
 	    /* If that failed, fall-through to... */
 	  }
@@ -1474,7 +1474,7 @@ api_fatal_debug ()
     返回;
 
   如果 (cygheap->rlim_core > 1024*1024)
-    如果 (exec_prepared_command (dumper_command))
+    如果 (执行预备命令 (dumper_command))
       返回;
 
   rywin_stackdump();
@@ -1501,7 +1501,7 @@ _cygtls::handle_SIGCONT ()
 }
 
 内联 静态 布尔类型
-is_stop_or_cont (整数 sig)
+是否停止或继续 (整数 sig)
 {
   开关 (sig)
     {
@@ -1659,18 +1659,18 @@ stop:
       tl_entry = cygheap->find_tls (_main_tls);
       tls = _main_tls;
     }
-  handler = (空 *) sig_handle_tty_stop;
+  handler = (空 *) 处理终端停止;
   thissig = global_sigs[SIGSTOP];
   跳转 dosig;
 
 exit_sig:
-  handler = (空 *) signal_exit;
+  handler = (空 *) 信号退出;
   thissig.sa_flags |= SA_SIGINFO;
   /* Don't run signal_exit on alternate stack. */
   thissig.sa_flags &= ~SA_ONSTACK;
 
 dosig:
-  如果 (have_execed && (ch_spawn.iscygwin () || !is_stop_or_cont (si.si_signo)))
+  如果 (have_execed && (ch_spawn.iscygwin () || !是否停止或继续 (si.si_signo)))
     {
       开关 (si.si_signo)
         {
@@ -1704,7 +1704,7 @@ done:
 }
 
 静态 空
-altstack_wrapper (整数 sig, siginfo_t *siginfo, ucontext_t *sigctx,
+备用栈包装 (整数 sig, siginfo_t *siginfo, ucontext_t *sigctx,
 		  空 (*handler) (整数, siginfo_t *, 空 *))
 {
   siginfo_t si = *siginfo;
@@ -1811,7 +1811,7 @@ _cygtls::call_signal_handler ()
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 	      RtlCaptureContext ((PCONTEXT) &context1.uc_mcontext);
 #pragma GCC diagnostic pop
-	      __unwind_single_frame ((PCONTEXT) &context1.uc_mcontext);
+	      展开单帧 ((PCONTEXT) &context1.uc_mcontext);
 	      如果 (stackptr > stack)
 		{
 #ifdef __x86_64__
@@ -1934,7 +1934,7 @@ _cygtls::call_signal_handler ()
 		       [SI]	"o" (thissi),
 		       [CTX]	"o" (thiscontext),
 		       [FUNC]	"o" (thisfunc),
-		       [WRAPPER] "o" (altstack_wrapper)
+		       [WRAPPER] "o" (备用栈包装)
 		   : "memory");
 #else
 #error unimplemented for this target
@@ -2026,7 +2026,7 @@ getcontext (ucontext_t *ucp)
 {
   PCONTEXT ctx = (PCONTEXT) &ucp->uc_mcontext;
   RtlCaptureContext (ctx);
-  __unwind_single_frame (ctx);
+  展开单帧 (ctx);
   /* Successful getcontext is supposed to return 0.  If we don't set the
      return register to 0 here, there's a chance that code like this:
 
@@ -2045,7 +2045,7 @@ swapcontext (ucontext_t *oucp, 常量 ucontext_t *ucp)
   PCONTEXT ctx = (PCONTEXT) &oucp->uc_mcontext;
   ctx->ContextFlags = CONTEXT_FULL;
   RtlCaptureContext (ctx);
-  __unwind_single_frame (ctx);
+  展开单帧 (ctx);
   /* See comment in getcontext. */
   oucp->uc_mcontext._MC_retReg = 0;
   oucp->uc_sigmask = oucp->uc_mcontext.oldmask = _my_tls.sigmask;

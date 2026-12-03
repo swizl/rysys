@@ -56,7 +56,7 @@ details. */
 TAILQ_HEAD(queue, aiocb) worklist = TAILQ_HEAD_INITIALIZER(worklist);
 
 静态 整数
-aiochkslot (结构体 aiocb *aio)
+检查异步槽 (结构体 aiocb *aio)
 {
   EnterCriticalSection (&slotcrit);
 
@@ -74,7 +74,7 @@ aiochkslot (结构体 aiocb *aio)
 }
 
 静态 整数
-aiogetslot (结构体 aiocb *aio)
+取异步槽 (结构体 aiocb *aio)
 {
   EnterCriticalSection (&slotcrit);
 
@@ -94,7 +94,7 @@ aiogetslot (结构体 aiocb *aio)
 }
 
 静态 整数
-aiorelslot (结构体 aiocb *aio)
+释放异步槽 (结构体 aiocb *aio)
 {
   EnterCriticalSection (&slotcrit);
 
@@ -112,7 +112,7 @@ aiorelslot (结构体 aiocb *aio)
 }
 
 静态 空
-aionotify_on_pthread (结构体 sigevent *evp)
+异步通知线程 (结构体 sigevent *evp)
 {
   pthread_attr_t *attr;
   pthread_attr_t  default_attr;
@@ -150,7 +150,7 @@ aionotify_on_pthread (结构体 sigevent *evp)
 }
 
 静态 空
-aionotify (结构体 aiocb *aio)
+异步通知 (结构体 aiocb *aio)
 {
   siginfo_t si = {0};
   si.si_code = SI_ASYNCIO;
@@ -168,7 +168,7 @@ aionotify (结构体 aiocb *aio)
     中断;
 
   情况 SIGEV_THREAD:
-    aionotify_on_pthread (&aio->aio_sigevent);
+    异步通知线程 (&aio->aio_sigevent);
     中断;
   }
 
@@ -190,7 +190,7 @@ aionotify (结构体 aiocb *aio)
             中断;
 
           情况 SIGEV_THREAD:
-            aionotify_on_pthread (aio->aio_liocb->lio_sigevent);
+            异步通知线程 (aio->aio_liocb->lio_sigevent);
             中断;
           }
 
@@ -201,7 +201,7 @@ aionotify (结构体 aiocb *aio)
 }
 
 静态 DWORD 属性 ((noreturn))
-aiowaiter (空 *unused)
+异步等待者 (空 *unused)
 { /* One instance, called on its own cygthread; runs until program exits */
   结构体 aiocb *aio;
 
@@ -247,7 +247,7 @@ aiowaiter (空 *unused)
               }
 
             /* Send completion signal if user requested it */
-            aionotify (aio);
+            异步通知 (aio);
 
             /* Free up the slot used for this inline AIO.  We do this
              * manually rather than calling aiorelslot() because we
@@ -265,7 +265,7 @@ aiowaiter (空 *unused)
 }
 
 静态 ssize_t
-asyncread (结构体 aiocb *aio)
+异步读 (结构体 aiocb *aio)
 { /* Try to initiate an asynchronous read, either from app or worker thread */
   ssize_t       res = 0;
 
@@ -274,7 +274,7 @@ asyncread (结构体 aiocb *aio)
     res = -1; /* errno has been set to EBADF */
   否则
     {
-      整数 slot = aiogetslot (aio);
+      整数 slot = 取异步槽 (aio);
       debug_printf ("slot %d%s", slot, slot >= 0 ? " acquired" : "");
       如果 (slot >= 0)
         {
@@ -296,7 +296,7 @@ asyncread (结构体 aiocb *aio)
 }
 
 静态 ssize_t
-asyncwrite (结构体 aiocb *aio)
+异步写 (结构体 aiocb *aio)
 { /* Try to initiate an asynchronous write, either from app or worker thread */
   ssize_t       res = 0;
 
@@ -305,7 +305,7 @@ asyncwrite (结构体 aiocb *aio)
     res = -1; /* errno has been set to EBADF */
   否则
     {
-      整数 slot = aiogetslot (aio);
+      整数 slot = 取异步槽 (aio);
       debug_printf ("slot %d%s", slot, slot >= 0 ? " acquired" : "");
       如果 (slot >= 0)
         {
@@ -327,10 +327,10 @@ asyncwrite (结构体 aiocb *aio)
 }
 
 /* Have to forward ref because of chicken v. egg situation */
-静态 DWORD 属性 ((noreturn)) aioworker (空 *);
+静态 DWORD 属性 ((noreturn)) 异步工作 (空 *);
 
 静态 空
-aioinit (空)
+初始化异步 (空)
 {
   /* First a cheap test to speed processing after initialization completes */
   如果 (aioinitialized >= 0)
@@ -353,7 +353,7 @@ aioinit (空)
           当 (i--)
             {
               __small_sprintf (&tnames[i * 8], "aio%d", AIO_MAX - i);
-              如果 (!新建 cygthread (aioworker, NULL, &tnames[i * 8]))
+              如果 (!新建 cygthread (异步工作, NULL, &tnames[i * 8]))
                 api_fatal ("couldn't create an aioworker thread, %E");
             }
 
@@ -369,7 +369,7 @@ aioinit (空)
             }
 
           /* Create aiowaiter thread; waits for inline AIO completion events */
-          如果 (!新建 cygthread (aiowaiter, NULL, "aio"))
+          如果 (!新建 cygthread (异步等待者, NULL, "aio"))
             api_fatal ("couldn't create aiowaiter thread, %E");
 
           /* Indicate we have completed initialization */
@@ -385,10 +385,10 @@ aioinit (空)
 }
 
 静态 整数
-aioqueue (结构体 aiocb *aio)
+异步队列 (结构体 aiocb *aio)
 { /* Add an AIO to the worklist, to be serviced by a worker thread */
   如果 (aioinitialized >= 0)
-    aioinit ();
+    初始化异步 ();
 
   EnterCriticalSection (&workcrit);
   TAILQ_INSERT_TAIL(&worklist, aio, aio_chain);
@@ -401,7 +401,7 @@ aioqueue (结构体 aiocb *aio)
 }
 
 静态 DWORD 属性 ((noreturn))
-aioworker (空 *unused)
+异步工作 (空 *unused)
 { /* Multiple instances; called on own cygthreads; runs 'til program exits */
   结构体 aiocb *aio;
 
@@ -421,7 +421,7 @@ look4work:
 
       /* Make sure a slot is available before starting this AIO */
       aio = TAILQ_FIRST(&worklist);
-      整数 slot = aiogetslot (NULL);
+      整数 slot = 取异步槽 (NULL);
       如果 (slot >= 0) // a slot is available
         TAILQ_REMOVE(&worklist, aio, aio_chain);
       LeaveCriticalSection (&workcrit);
@@ -436,11 +436,11 @@ look4work:
             中断;
 
           情况 LIO_READ:
-            aio->aio_rbytes = asyncread (aio);
+            aio->aio_rbytes = 异步读 (aio);
             中断;
 
           情况 LIO_WRITE:
-            aio->aio_rbytes = asyncwrite (aio);
+            aio->aio_rbytes = 异步写 (aio);
             中断;
 
           默认:
@@ -463,7 +463,7 @@ look4work:
       如果 (aio->aio_errno == ENOBUFS)
         {
           aio->aio_errno = EINPROGRESS;
-          aioqueue (aio); /* Re-queue the AIO */
+          异步队列 (aio); /* Re-queue the AIO */
 
           /* Another option would be to fail the AIO with error EAGAIN, but
            * experience with iozone showed apps might not expect to see a
@@ -532,12 +532,12 @@ done:
               }
 
           /* Free up the slot we ended up not using */
-          整数 slot = aiorelslot (aio);
+          整数 slot = 释放异步槽 (aio);
           debug_printf ("slot %d released", slot);
         }
 
       /* Send completion signal if user requested it */
-      aionotify (aio);
+      异步通知 (aio);
 
 truly_done:
       debug_printf ("completed aio %p", aio);
@@ -580,7 +580,7 @@ restart:
             中断;
 
           情况 SIGEV_THREAD:
-            aionotify_on_pthread (&ptr->aio_sigevent);
+            异步通知线程 (&ptr->aio_sigevent);
             中断;
           }
 
@@ -670,8 +670,8 @@ aio_read (结构体 aiocb *aio)
       返回 -1;
     }
   如果 (aioinitialized >= 0)
-    aioinit ();
-  如果 (aio->aio_errno == EINPROGRESS || -1 != aiochkslot (aio))
+    初始化异步 ();
+  如果 (aio->aio_errno == EINPROGRESS || -1 != 检查异步槽 (aio))
     {
       set_errno (EAGAIN);
       返回 -1;
@@ -687,14 +687,14 @@ aio_read (结构体 aiocb *aio)
 
   /* Try to launch inline async read; only on ESPIPE/ENOBUFS is it queued */
   pthread_testcancel ();
-  res = asyncread (aio);
+  res = 异步读 (aio);
 
   /* If async read couldn't be launched, queue the AIO for a worker thread */
   如果 (res == -1)
     开关 (get_errno ()) {
     情况 ESPIPE:
       {
-        整数 slot = aiorelslot (aio);
+        整数 slot = 释放异步槽 (aio);
         如果 (slot >= 0)
           debug_printf ("slot %d released", slot);
       }
@@ -704,7 +704,7 @@ aio_read (结构体 aiocb *aio)
       aio->aio_errno = EINPROGRESS;
       aio->aio_rbytes = -1;
 
-      res = aioqueue (aio);
+      res = 异步队列 (aio);
       中断;
 
     默认:
@@ -750,7 +750,7 @@ aio_return (结构体 aiocb *aio)
 }
 
 静态 整数
-aiosuspend (常量 结构体 aiocb *常量 aiolist[],
+挂起异步 (常量 结构体 aiocb *常量 aiolist[],
          整数 nent, 常量 结构体 timespec *timeout)
 {
   /* Returns lowest list index of completed aios, else 'nent' if all completed.
@@ -834,7 +834,7 @@ aio_suspend (常量 结构体 aiocb *常量 aiolist[],
     }
 
   pthread_testcancel ();
-  res = aiosuspend (aiolist, nent, timeout);
+  res = 挂起异步 (aiolist, nent, timeout);
 
   /* If there was an error, or no AIOs completed before or during timeout */
   如果 (res == -1)
@@ -860,8 +860,8 @@ aio_write (结构体 aiocb *aio)
       返回 -1;
     }
   如果 (aioinitialized >= 0)
-    aioinit ();
-  如果 (aio->aio_errno == EINPROGRESS || -1 != aiochkslot (aio))
+    初始化异步 ();
+  如果 (aio->aio_errno == EINPROGRESS || -1 != 检查异步槽 (aio))
     {
       set_errno (EAGAIN);
       返回 -1;
@@ -877,14 +877,14 @@ aio_write (结构体 aiocb *aio)
 
   /* Try to launch inline async write; only on ESPIPE/ENOBUFS is it queued */
   pthread_testcancel ();
-  res = asyncwrite (aio);
+  res = 异步写 (aio);
 
   /* If async write couldn't be launched, queue the AIO for a worker thread */
   如果 (res == -1)
     开关 (get_errno ()) {
     情况 ESPIPE:
       {
-        整数 slot = aiorelslot (aio);
+        整数 slot = 释放异步槽 (aio);
         如果 (slot >= 0)
           debug_printf ("slot %d released", slot);
       }
@@ -894,7 +894,7 @@ aio_write (结构体 aiocb *aio)
       aio->aio_errno = EINPROGRESS;
       aio->aio_rbytes = -1;
 
-      res = aioqueue (aio);
+      res = 异步队列 (aio);
       中断;
 
     默认:
@@ -989,7 +989,7 @@ lio_listio (整数 mode, 结构体 aiocb *__restrict 常量 aiolist[__restrict_a
   /* Else mode is LIO_WAIT so wait for all AIOs to complete or error */
   当 (nent)
     {
-      整数 i = aiosuspend ((常量 结构体 aiocb *常量 *) aiolist, nent, NULL);
+      整数 i = 挂起异步 ((常量 结构体 aiocb *常量 *) aiolist, nent, NULL);
       如果 (i >= nent)
         中断;
       否则

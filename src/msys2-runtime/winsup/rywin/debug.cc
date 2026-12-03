@@ -30,11 +30,11 @@ details. */
 
 SRWLOCK NO_COPY lock_debug::lock = SRWLOCK_INIT;
 
-静态 布尔类型 mark_closed (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型);
+静态 布尔类型 标记关闭 (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型);
 
 /* Find a registered handle in the linked list of handles. */
 静态 handle_list *
-find_handle (HANDLE h)
+查找句柄 (HANDLE h)
 {
   handle_list *hl;
   循环 (hl = &cygheap->debug.starth; hl->next != NULL; hl = hl->next)
@@ -50,7 +50,7 @@ out:
 verify_handle (常量 字符 *func, 整数 ln, HANDLE h)
 {
   lock_debug here;
-  handle_list *hl = find_handle (h);
+  handle_list *hl = 查找句柄 (h);
   如果 (!hl)
     返回;
   system_printf ("%s:%d - multiple attempts to add handle %p", func, ln, h);
@@ -63,7 +63,7 @@ verify_handle (常量 字符 *func, 整数 ln, HANDLE h)
 setclexec (HANDLE oh, HANDLE nh, 布尔类型 not_inheriting)
 {
   lock_debug here;
-  handle_list *hl = find_handle (oh);
+  handle_list *hl = 查找句柄 (oh);
   如果 (hl)
     {
       hl = hl->next;
@@ -74,7 +74,7 @@ setclexec (HANDLE oh, HANDLE nh, 布尔类型 not_inheriting)
 
 /* Create a new handle record */
 静态 handle_list *
-newh ()
+新句柄 ()
 {
   handle_list *hl;
 
@@ -89,7 +89,7 @@ newh ()
 modify_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 inh)
 {
   lock_debug here;
-  handle_list *hl = find_handle (h);
+  handle_list *hl = 查找句柄 (h);
   如果 (!hl)
     {
       system_printf ("%s:%d handle %s<%p> not found", func, ln, name, h);
@@ -110,7 +110,7 @@ add_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布�
     返回;
 
   lock_debug here;
-  如果 ((hl = find_handle (h)))
+  如果 ((hl = 查找句柄 (h)))
     {
       hl = hl->next;
       如果 (hl->name == name && hl->func == func && hl->ln == ln)
@@ -122,7 +122,7 @@ add_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布�
       返回;
     }
 
-  如果 ((hl = newh ()) == NULL)
+  如果 ((hl = 新句柄 ()) == NULL)
     {
       debug_printf ("couldn't allocate memory for %s(%d): %s(%p)",
 		    func, ln, name, h);
@@ -141,7 +141,7 @@ add_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布�
 }
 
 静态 空
-delete_handle (handle_list *hl)
+删除句柄 (handle_list *hl)
 {
   handle_list *hnuke = hl->next;
   debug_printf ("nuking handle '%s' (%p)", hnuke->name, hnuke->h);
@@ -158,18 +158,18 @@ debug_fixup_after_fork_exec ()
     如果 (hl->next->inherited)
       hl = hl->next;
     否则
-      delete_handle (hl);	// removes hl->next
+      删除句柄 (hl);	// removes hl->next
 }
 
 静态 布尔类型
-mark_closed (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 force)
+标记关闭 (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布尔类型 force)
 {
   handle_list *hl;
 
   如果 (!cygheap)
     返回 真;
 
-  如果 ((hl = find_handle (h)) && !force)
+  如果 ((hl = 查找句柄 (h)) && !force)
     {
       hl = hl->next;
       system_printf ("attempt to close protected handle %s:%d(%s<%p>) winpid %d",
@@ -187,7 +187,7 @@ mark_closed (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布�
     }
 
   如果 (hl)
-    delete_handle (hl);
+    删除句柄 (hl);
 
   返回 真;
 }
@@ -200,7 +200,7 @@ close_handle (常量 字符 *func, 整数 ln, HANDLE h, 常量 字符 *name, 布
   布尔类型 ret;
 
   lock_debug here;
-  如果 (!mark_closed (func, ln, h, name, force))
+  如果 (!标记关闭 (func, ln, h, name, force))
     返回 假;
 
   SetHandleInformation (h, HANDLE_FLAG_PROTECT_FROM_CLOSE, 0);

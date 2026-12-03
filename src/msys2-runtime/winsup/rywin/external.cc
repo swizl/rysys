@@ -36,7 +36,7 @@ child_info *get_cygwin_startup_info ();
 静态 winpids pids;
 
 静态 external_pinfo *
-fillout_pinfo (pid_t pid, 整数 winpid)
+填充进程信息 (pid_t pid, 整数 winpid)
 {
   BOOL nextpid;
   静态 external_pinfo ep;
@@ -126,7 +126,7 @@ get_cygdrive_info (字符 *user, 字符 *system, 字符 *user_flags,
 }
 
 静态 布尔类型
-check_ntsec (常量 字符 *filename)
+检查NT安全 (常量 字符 *filename)
 {
   如果 (!filename)
     返回 真;
@@ -136,7 +136,7 @@ check_ntsec (常量 字符 *filename)
 
 /* Copy cygwin environment variables to the Windows environment. */
 静态 PWCHAR
-create_winenv (常量 字符 * 常量 *env)
+创建窗口环境 (常量 字符 * 常量 *env)
 {
   整数 unused_envc;
   PWCHAR envblock = NULL;
@@ -190,7 +190,7 @@ create_winenv (常量 字符 * 常量 *env)
 exit_process (UINT status, 布尔类型 useTerminateProcess)
 {
   pid_t pid = getpid ();
-  external_pinfo *ep = fillout_pinfo (pid, 1);
+  external_pinfo *ep = 填充进程信息 (pid, 1);
   DWORD dwpid = ep ? ep->dwProcessId : pid;
   pinfo p (pid, PID_MAP_RW);
   如果 (ep)
@@ -233,7 +233,7 @@ rywin_internal (cygwin_getinfo_types t, ...)
 	中断;
 
       情况 CW_GETPINFO:
-	res = (uintptr_t) fillout_pinfo (va_arg (arg, DWORD), 0);
+	res = (uintptr_t) 填充进程信息 (va_arg (arg, DWORD), 0);
 	中断;
 
       情况 CW_GETVERSIONINFO:
@@ -263,7 +263,7 @@ rywin_internal (cygwin_getinfo_types t, ...)
 	中断;
 
       情况 CW_GETPINFO_FULL:
-	res = (uintptr_t) fillout_pinfo (va_arg (arg, pid_t), 1);
+	res = (uintptr_t) 填充进程信息 (va_arg (arg, pid_t), 1);
 	中断;
 
       情况 CW_INIT_EXCEPTIONS:
@@ -371,7 +371,7 @@ rywin_internal (cygwin_getinfo_types t, ...)
       情况 CW_CHECK_NTSEC:
 	{
 	  字符 *filename = va_arg (arg, 字符 *);
-	  res = check_ntsec (filename);
+	  res = 检查NT安全 (filename);
 	}
 	中断;
 
@@ -465,7 +465,7 @@ rywin_internal (cygwin_getinfo_types t, ...)
 	中断;
 
       情况 CW_SYNC_WINENV:
-	create_winenv (NULL);
+	创建窗口环境 (NULL);
 	res = 0;
 	中断;
 
@@ -570,7 +570,7 @@ rywin_internal (cygwin_getinfo_types t, ...)
       情况 CW_CVT_ENV_TO_WINENV:
 	{
 	  字符 **posix_env = va_arg (arg, 字符 **);
-	  res = (uintptr_t) create_winenv (posix_env);
+	  res = (uintptr_t) 创建窗口环境 (posix_env);
 	}
 	中断;
 

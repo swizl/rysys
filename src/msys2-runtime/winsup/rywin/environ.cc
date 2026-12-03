@@ -52,7 +52,7 @@ details. */
    "ignorecase": enables case-insensitive globbing
    anything else: enables case-sensitive globbing */
 静态 空
-glob_init (常量 字符 *buf)
+通配初始化 (常量 字符 *buf)
 {
   如果 (!buf || !*buf)
     {
@@ -72,13 +72,13 @@ glob_init (常量 字符 *buf)
 }
 
 静态 空
-set_proc_retry (常量 字符 *buf)
+设置进程重试 (常量 字符 *buf)
 {
   child_info::retry_count = strtoul (buf, NULL, 0);
 }
 
 静态 空
-set_winsymlinks (常量 字符 *buf)
+设置符号链接方式 (常量 字符 *buf)
 {
   如果 (!buf || !*buf)
     allow_winsymlinks = WSYM_lnk;
@@ -124,21 +124,21 @@ set_winsymlinks (常量 字符 *buf)
   {"enable_pcon", {&disable_pcon}, setnegbool, NULL, {{真}, {假}}},
   {"error_start", {func: error_start_init}, isfunc, NULL, {{0}, {0}}},
   {"export", {&export_settings}, setbool, NULL, {{假}, {真}}},
-  {"glob", {func: glob_init}, isfunc, NULL, {{0}, {s: "normal"}}},
+  {"glob", {func: 通配初始化}, isfunc, NULL, {{0}, {s: "normal"}}},
   {"nativeinnerlinks", {&nativeinnerlinks}, setbool, NULL, {{假}, {真}}},
   {"pipe_byte", {&pipe_byte}, setbool, NULL, {{假}, {真}}},
-  {"proc_retry", {func: set_proc_retry}, isfunc, NULL, {{0}, {5}}},
+  {"proc_retry", {func: 设置进程重试}, isfunc, NULL, {{0}, {5}}},
   {"reset_com", {&reset_com}, setbool, NULL, {{假}, {真}}},
   {"wincmdln", {&wincmdln}, setbool, NULL, {{假}, {真}}},
   {"winjitdebug", {&winjitdebug}, setbool, NULL, {{假}, {真}}},
-  {"winsymlinks", {func: set_winsymlinks}, isfunc, NULL, {{0}, {0}}},
+  {"winsymlinks", {func: 设置符号链接方式}, isfunc, NULL, {{0}, {0}}},
   {NULL, {0}, setdword, 0, {{0}, {0}}}
 };
 
 /* Return a possibly-quoted token.
    Returns NULL when no more tokens available.  */
 静态 字符 *
-strbrk(字符 *&buf)
+字符串断点(字符 *&buf)
 {
   buf += strspn(buf, " \t");
   如果 (!*buf)
@@ -180,7 +180,7 @@ strbrk(字符 *&buf)
 /* Parse a string of the form "something=stuff somethingelse=more-stuff",
    silently ignoring unknown "somethings".  */
 静态 空
-parse_options (常量 字符 *inbuf)
+解析选项 (常量 字符 *inbuf)
 {
   整数 istrue;
   parse_thing *k;
@@ -212,7 +212,7 @@ parse_options (常量 字符 *inbuf)
 
   字符 *buf = strcpy ((字符 *) alloca (strlen (inbuf) + 1), inbuf);
 
-  当 (字符 *p = strbrk (buf))
+  当 (字符 *p = 字符串断点 (buf))
     {
       字符 *keyword_here = p;
       如果 (!(istrue = !ascii_strncasematch (p, "no", 2)))
@@ -371,7 +371,7 @@ env_path_to_win32 (常量 空 *posix, 空 *win32, size_t size)
   };
 
 静态 内联 字符
-match_first_char (常量 字符 *s, 无符号 字符 m)
+匹配首字符 (常量 字符 *s, 无符号 字符 m)
 {
   返回 conv_start_chars[*(无符号 字符 *)s] & m;
 }
@@ -436,7 +436,7 @@ win_env::add_cache (常量 字符 *in_posix, 常量 字符 *in_native)
 win_env *
 getwinenv (常量 字符 *env, 常量 字符 *in_posix, win_env *temp)
 {
-  如果 (!match_first_char (env, WC))
+  如果 (!匹配首字符 (env, WC))
     返回 NULL;
 
   循环 (整数 i = 0; conv_envvars[i].name != NULL; i++)
@@ -464,7 +464,7 @@ getwinenv (常量 字符 *env, 常量 字符 *in_posix, win_env *temp)
 /* Convert windows path specs to POSIX, if appropriate.
  */
 内联 静态 空
-posify_maybe (字符 **here, 常量 字符 *value, 字符 *outenv)
+可能转POSIX (字符 **here, 常量 字符 *value, 字符 *outenv)
 {
   字符 *src = *here;
   win_env *conv;
@@ -504,7 +504,7 @@ posify_maybe (字符 **here, 常量 字符 *value, 字符 *outenv)
   Explicitly removes '=' in argument name.  */
 
 静态 字符 *
-my_findenv (常量 字符 *name, 整数 *offset)
+查找环境变量 (常量 字符 *name, 整数 *offset)
 {
   整数 len;
   字符 **p;
@@ -534,7 +534,7 @@ my_findenv (常量 字符 *name, 整数 *offset)
 /* Primitive getenv before the environment is built.  */
 
 静态 字符 *
-getearly (常量 字符 * name, 整数 *)
+取早期环境 (常量 字符 * name, 整数 *)
 {
   字符 *ret;
   字符 **ptr;
@@ -555,7 +555,7 @@ getearly (常量 字符 * name, 整数 *)
   返回 NULL;
 }
 
-静态 字符 * (*findenv_func)(常量 字符 *, 整数 *) = getearly;
+静态 字符 * (*findenv_func)(常量 字符 *, 整数 *) = 取早期环境;
 
 /* Returns ptr to value associated with name, if any, else NULL.  */
 
@@ -587,7 +587,7 @@ secure_getenv (常量 字符 *name)
 
 /* Return number of environment entries, including terminating NULL. */
 静态 整数
-envsize (常量 字符 * 常量 *in_envp)
+环境大小 (常量 字符 * 常量 *in_envp)
 {
   常量 字符 * 常量 *envp;
 
@@ -603,14 +603,14 @@ envsize (常量 字符 * 常量 *in_envp)
    either -1, 0, or 1.  0 or 1 signify that the function should
    perform similarly to setenv.  Otherwise putenv is assumed. */
 静态 整数
-_addenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
+添加环境变量 (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
 {
   整数 issetenv = overwrite >= 0;
   整数 offset;
   字符 *p;
 
   无符号 整数 valuelen = strlen (value);
-  如果 ((p = my_findenv (name, &offset)))
+  如果 ((p = 查找环境变量 (name, &offset)))
     {				/* Already exists. */
       如果 (!overwrite)		/* Ok to overwrite? */
 	返回 0;		/* No.  Wanted to add new value.  FIXME: Right return value? */
@@ -626,7 +626,7 @@ _addenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
     }
   否则
     {				/* Create new slot. */
-      整数 sz = envsize (environ);
+      整数 sz = 环境大小 (environ);
 
       /* If sz == 0, we need two new slots, one for the terminating NULL. */
       整数 newsz = sz == 0 ? 2 : sz + 1;
@@ -679,7 +679,7 @@ _addenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
   如果 ((spenv = getwinenv (envhere)))
     spenv->add_cache (value);
   如果 (strcmp (name, "MSYS") == 0)
-    parse_options (value);
+    解析选项 (value);
 
   返回 0;
 }
@@ -694,7 +694,7 @@ putenv (字符 *str)
 	{
 	  字符 *eq = strchr (str, '=');
 	  如果 (eq)
-	    返回 _addenv (str, eq + 1, -1);
+	    返回 添加环境变量 (str, eq + 1, -1);
 
 	  /* Remove str from the environment. */
 	  unsetenv (str);
@@ -718,7 +718,7 @@ setenv (常量 字符 *name, 常量 字符 *value, 整数 overwrite)
 	  set_errno (EINVAL);
 	  __leave;
 	}
-      返回 _addenv (name, value, !!overwrite);
+      返回 添加环境变量 (name, value, !!overwrite);
     }
   __except (EFAULT) {}
   __endtry
@@ -740,7 +740,7 @@ unsetenv (常量 字符 *name)
 	  __leave;
 	}
 
-      当 (my_findenv (name, &offset))	/* if set multiple times */
+      当 (查找环境变量 (name, &offset))	/* if set multiple times */
 	/* Move up the rest of the array */
 	循环 (e = environ + offset; ; e++)
 	  如果 (!(*e = *(e + 1)))
@@ -814,7 +814,7 @@ clearenv (空)
 /* Turn environment variable part of a=b string into uppercase - for some
    environment variables only. */
 静态 __inline__ 空
-ucenv (字符 *p, 常量 字符 *eq)
+更新环境缓存 (字符 *p, 常量 字符 *eq)
 {
   /* Hopefully as quickly as possible - only upper case specific set of important
      Windows variables. */
@@ -872,7 +872,7 @@ environ_init (字符 **envp, 整数 envc)
       FreeEnvironmentStringsW (rawenv);
 
     out:
-      findenv_func = (字符 * (*)(常量 字符*, 整数*)) my_findenv;
+      findenv_func = (字符 * (*)(常量 字符*, 整数*)) 查找环境变量;
       environ = envp;
       dumper_init ();
       如果 (envp_passed_in)
@@ -883,7 +883,7 @@ environ_init (字符 **envp, 整数 envc)
 	  p = getenv ("CYGWIN");
 #endif
 	  如果 (p)
-	    parse_options (p);
+	    解析选项 (p);
 	}
     }
   __except (NO_ERROR)
@@ -925,7 +925,7 @@ win32env_to_cygenv (PWCHAR rawenv, 布尔类型 posify)
       如果 (*newp == '=')
         *newp = '!';
       字符 *eq = strchrnul (newp, '=');
-      ucenv (newp, eq);    /* uppercase env vars which need it */
+      更新环境缓存 (newp, eq);    /* uppercase env vars which need it */
       如果 (*newp == 'T' && strncmp (newp, "TERM=", 5) == 0)
 	    {
 	      /* backwards compatibility: override TERM=msys by TERM=cygwin */
@@ -939,13 +939,13 @@ win32env_to_cygenv (PWCHAR rawenv, 布尔类型 posify)
 	    }
 #ifdef __日月系统__
       否则 如果 (*newp == 'M' && strncmp (newp, "MSYS=", 5) == 0)
-        parse_options (newp + 5);
+        解析选项 (newp + 5);
 #else
       否则 如果 (*newp == 'C' && strncmp (newp, "CYGWIN=", 7) == 0)
-        parse_options (newp + 7);
+        解析选项 (newp + 7);
 #endif
       如果 (*eq && posify)
-        posify_maybe (envp + i, *++eq ? eq : --eq, tmpbuf);
+        可能转POSIX (envp + i, *++eq ? eq : --eq, tmpbuf);
       debug_printf ("%p: %s", envp[i], envp[i]);
     }
 
@@ -960,7 +960,7 @@ win32env_to_cygenv (PWCHAR rawenv, 布尔类型 posify)
 
 /* Function called by qsort to sort environment strings.  */
 静态 整数
-env_sort (常量 空 *a, 常量 空 *b)
+环境排序 (常量 空 *a, 常量 空 *b)
 {
   常量 字符 **p = (常量 字符 **) a;
   常量 字符 **q = (常量 字符 **) b;
@@ -1063,7 +1063,7 @@ spenv::retrieve (布尔类型 no_envblock, 常量 字符 *常量 env)
 }
 
 静态 内联 整数
-raise_envblock (整数 new_tl, PWCHAR &envblock, PWCHAR &s)
+提升环境块 (整数 new_tl, PWCHAR &envblock, PWCHAR &s)
 {
   整数 tl = new_tl + 100;
   PWCHAR new_envblock =
@@ -1171,7 +1171,7 @@ build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
 	    }
 	  循环 (字符 **elem = winenv; *elem; elem++)
 	    {
-	      如果 (match_first_char (*elem, WC))
+	      如果 (匹配首字符 (*elem, WC))
 		循环 (整数 i = 0; conv_envvars[i].name != NULL; i++)
 		  如果 (strncmp (*elem, conv_envvars[i].name,
 			       conv_envvars[i].namelen) == 0)
@@ -1206,7 +1206,7 @@ build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
 #ifdef __日月系统__
       如果 (ascii_strncasematch(*srcp, "MSYS=", 5))
         {
-          parse_options (*srcp + 5);
+          解析选项 (*srcp + 5);
 	}
       否则 如果 (!keep_posix)
         {
@@ -1313,7 +1313,7 @@ build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
       temp.reset ();
 
       /* Windows programs expect the environment block to be sorted.  */
-      qsort (pass_env, pass_envc, 大小 (字符 *), env_sort);
+      qsort (pass_env, pass_envc, 大小 (字符 *), 环境排序);
 
       /* Create an environment block suitable for passing to CreateProcess.  */
       PWCHAR s;
@@ -1367,7 +1367,7 @@ build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
 
 	  /* See if we need to increase the size of the block. */
 	  如果 (new_tl > tl)
-	    tl = raise_envblock (new_tl, envblock, s);
+	    tl = 提升环境块 (new_tl, envblock, s);
 
 	  len = sys_mbstowcs (s, len, p);
 
@@ -1387,7 +1387,7 @@ build_env (常量 字符 * 常量 *envp, PWCHAR &envblock, 整数 &envc,
 	{
 	  new_tl += cygheap->installation_dir.Length / 大小 (WCHAR) + 5 + 1;
 	  如果 (new_tl > tl)
-	    tl = raise_envblock (new_tl, envblock, s);
+	    tl = 提升环境块 (new_tl, envblock, s);
 	  s = wcpcpy (wcpcpy (s, L"PATH="),
 		      cygheap->installation_dir.Buffer) + 1;
 	}

@@ -94,7 +94,7 @@ fdopendir (整数 fd)
 }
 
 静态 整数
-readdir_worker (DIR *dir, dirent *de)
+读目录工作 (DIR *dir, dirent *de)
 {
   整数 res = 0;
 
@@ -181,7 +181,7 @@ readdir_worker (DIR *dir, dirent *de)
 外部 "C" 结构体 dirent *
 readdir (DIR *dir)
 {
-  整数 res = readdir_worker (dir, dir->__d_dirent);
+  整数 res = 读目录工作 (dir, dir->__d_dirent);
   如果 (res == 0)
     返回 dir->__d_dirent;
   如果 (res != ENMFILE)
@@ -192,7 +192,7 @@ readdir (DIR *dir)
 外部 "C" 整数
 readdir_r (DIR *__restrict dir, dirent *__restrict de, dirent **__restrict ode)
 {
-  整数 res = readdir_worker (dir, de);
+  整数 res = 读目录工作 (dir, de);
   如果 (!res)
     *ode = de;
   否则
@@ -324,7 +324,7 @@ rewinddir (DIR *dir)
 }
 
 静态 整数
-closedir_worker (DIR *dir, 整数 *fdret)
+关目录工作 (DIR *dir, 整数 *fdret)
 {
   __try
     {
@@ -358,7 +358,7 @@ closedir (DIR *dir)
 {
   整数 res;
 
-  res = closedir_worker (dir, NULL);
+  res = 关目录工作 (dir, NULL);
   syscall_printf ("%R = closedir(%p)", res, dir);
   返回 res;
 }
@@ -368,7 +368,7 @@ fdclosedir (DIR *dir)
 {
   整数 fd = -1;
 
-  closedir_worker (dir, &fd);
+  关目录工作 (dir, &fd);
   syscall_printf ("%d = fdclosedir(%p)", fd, dir);
   返回 fd;
 }

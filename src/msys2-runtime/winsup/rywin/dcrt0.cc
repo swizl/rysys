@@ -50,7 +50,7 @@ details. */
 布尔类型 NO_COPY jit_debug;
 
 静态 空
-do_global_dtors ()
+执行全局析构 ()
 {
   空 (**pfunc) () = user_data->dtors;
   如果 (pfunc)
@@ -62,7 +62,7 @@ do_global_dtors ()
 }
 
 静态 空
-do_global_ctors (空 (**in_pfunc)(), 整数 force)
+执行全局构造 (空 (**in_pfunc)(), 整数 force)
 {
   如果 (!force && __in_forkee == FORKING)
     返回;		// inherit constructed stuff from parent pid
@@ -85,7 +85,7 @@ do_global_ctors (空 (**in_pfunc)(), 整数 force)
  * @foo and not the contents of foo.
  */
 静态 布尔类型
-insert_file (字符 *name, 字符 *&cmd)
+插入文件 (字符 *name, 字符 *&cmd)
 {
   HANDLE f;
   DWORD size;
@@ -146,7 +146,7 @@ insert_file (字符 *name, 字符 *&cmd)
 }
 
 静态 内联 整数
-isquote (字符 c)
+是否引号 (字符 c)
 {
   字符 ch = c;
   返回 ch == '"' || ch == '\'';
@@ -154,7 +154,7 @@ isquote (字符 c)
 
 /* Step over a run of characters delimited by quotes */
 静态 /*__inline*/ 字符 *
-quoted (字符 *cmd, 整数 winshell, 整数 glob)
+引号处理 (字符 *cmd, 整数 winshell, 整数 glob)
 {
   字符 *p;
   字符 quote = *cmd;
@@ -204,7 +204,7 @@ quoted (字符 *cmd, 整数 winshell, 整数 glob)
 			    && strchr ((s) + 3, '\\')))
 
 静态 整数
-globify (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
+通配化 (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
 {
   如果 (*word != '~' && strpbrk (word, "?*[\"\'(){}") == NULL)
     返回 0;
@@ -212,7 +212,7 @@ globify (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
   整数 n = 0;
   字符 *p, *s;
   整数 dos_spec = is_dos_path (word);
-  如果 (!dos_spec && isquote (*word) && word[1] && word[2])
+  如果 (!dos_spec && 是否引号 (*word) && word[1] && word[2])
     dos_spec = is_dos_path (word + 1);
 
   /* We'll need more space if there are quoting characters in
@@ -225,7 +225,7 @@ globify (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
   /* Fill pattern with characters from word, quoting any
      characters found within quotes. */
   循环 (p = pattern, s = word; *s != '\000'; s++, p++)
-    如果 (!isquote (*s))
+    如果 (!是否引号 (*s))
       {
 	如果 (dos_spec && *s == '\\')
 	  *p++ = '\\';
@@ -302,7 +302,7 @@ globify (字符 *word, 字符 **&argv, 整数 &argc, 整数 &argvlen)
 /* Build argv, argc from string passed from Windows.  */
 
 静态 空
-build_argv (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 glob)
+构造参数 (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 glob)
 {
   整数 argvlen = 0;
   整数 nesting = 0;		// monitor "nesting" from insert_file
@@ -338,7 +338,7 @@ build_argv (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 g
 		 a Cygwin process, or if the word starts with a '@'.
 		 In this case, the insert_file function needs an unquoted
 		 DOS filename and globbing isn't performed anyway. */
-	      cmd = quoted (cmd, winshell && argc > 0 && *word != '@', glob);
+	      cmd = 引号处理 (cmd, winshell && argc > 0 && *word != '@', glob);
 	    }
 	  如果 (issep (*cmd))	// End of argument if space
 	    中断;
@@ -352,7 +352,7 @@ build_argv (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 g
 	{
 	  如果 (++nesting > MAX_AT_FILE_LEVEL)
 	    api_fatal ("Too many levels of nesting for %s", word);
-	  如果 (insert_file (word, cmd))
+	  如果 (插入文件 (word, cmd))
 	      继续;			// There's new stuff in cmd now
 	}
 
@@ -364,7 +364,7 @@ build_argv (字符 *cmd, 字符 **&argv, 整数 &argc, 整数 winshell, 整数 g
 	}
 
       /* Add word to argv file after (optional) wildcard expansion. */
-      如果 (!glob || !argc || !globify (word, argv, argc, argvlen))
+      如果 (!glob || !argc || !通配化 (word, argv, argc, argvlen))
 	{
 	  debug_printf ("argv[%d] = '%s'", argc, word);
 	  argv[argc++] = word;
@@ -487,7 +487,7 @@ break_here ()
 }
 
 静态 空
-initial_env ()
+初始环境 ()
 {
   如果 (GetEnvironmentVariableA ("CYGWIN_TESTING", NULL, 0))
     _cygwin_testing = 1;
@@ -709,7 +709,7 @@ child_info_spawn::handle_spawn ()
 /* Retrieve and store system directory for later use.  Note that the
    directory is stored with a trailing backslash! */
 静态 空
-init_windows_system_directory ()
+初始化系统目录 ()
 {
   如果 (!windows_system_directory_length)
     {
@@ -737,8 +737,8 @@ dll_crt0_0 ()
   wincap.init ();
   GetModuleFileNameW (NULL, global_progname, NT_MAX_PATH);
   child_proc_info = get_cygwin_startup_info ();
-  init_windows_system_directory ();
-  initial_env ();
+  初始化系统目录 ();
+  初始环境 ();
 
   SetErrorMode (SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
 
@@ -757,7 +757,7 @@ dll_crt0_0 ()
   /* Ctors may allocate: atexit -> pthread_mutex::init -> calloc -> mmap ->
      cmalloc, so the cygheap allocator has to be ready beforehand. */
   cygheap_init ();
-  do_global_ctors (&__CTOR_LIST__, 1);
+  执行全局构造 (&__CTOR_LIST__, 1);
   cygthread::init ();
 
   如果 (!child_proc_info)
@@ -797,7 +797,7 @@ dll_crt0_0 ()
 }
 
 静态 内联 空
-main_thread_sinit ()
+主线程静态初始化 ()
 {
   __sinit (_impure_ptr);
   /* At this point, _impure_ptr == _GLOBAL_REENT is
@@ -899,7 +899,7 @@ dll_crt0_1 (空 *)
       longjmp (fork_info->jmp, 真);
     }
 
-  main_thread_sinit ();
+  主线程静态初始化 ();
 
 #ifdef DEBUGGING
   {
@@ -930,7 +930,7 @@ dll_crt0_1 (空 *)
 
       /* Scan the command line and build argv.  Expand wildcards if not
 	 called from another cygwin process. */
-      build_argv (line, __argv, __argc,
+      构造参数 (line, __argv, __argc,
 		  NOTSTATE (myself, PID_CYGPARENT),
 		  NOTSTATE (myself, PID_CYGPARENT) && allow_glob);
 
@@ -1122,14 +1122,14 @@ __main (空)
      run as they were being loaded, so we should stack the
      queued call to DLL dtors now.  */
   atexit (dll_global_dtors);
-  do_global_ctors (user_data->ctors, 假);
+  执行全局构造 (user_data->ctors, 假);
   /* Now we have run global ctors, register their dtors.
 
      At exit, global dtors will run first, so the app can still
      use shared library functions while terminating; then the
      DLLs will be destroyed; finally newlib will shut down stdio
      and terminate itself.  */
-  atexit (do_global_dtors);
+  atexit (执行全局析构);
   sig_dispatch_pending (真);
 }
 

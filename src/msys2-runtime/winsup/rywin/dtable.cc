@@ -32,7 +32,7 @@ details. */
 静态 常量 DWORD std_consts[] = {STD_INPUT_HANDLE, STD_OUTPUT_HANDLE,
 				   STD_ERROR_HANDLE};
 
-静态 布尔类型 handle_to_fn (HANDLE, 字符 *);
+静态 布尔类型 句柄转文件名 (HANDLE, 字符 *);
 
 #define WCLEN(x) ((sizeof (x) / sizeof (WCHAR)) - 1)
 静态 常量 字符 unknown_file[] = "some disk file";
@@ -303,7 +303,7 @@ dtable::init_std_file_from_handle (整数 fd, HANDLE handle)
     {
       整数 rcv = 0, len = 大小 (整数);
 
-      如果 (handle_to_fn (handle, name))
+      如果 (句柄转文件名 (handle, name))
 	dev.parse (name);
       否则 如果 (strcmp (name, ":sock:") == 0
 	       /* NtQueryObject returns an error when called on an LSP socket
@@ -336,7 +336,7 @@ dtable::init_std_file_from_handle (整数 fd, HANDLE handle)
     dev.parse (DEV_SERIAL_MAJOR, 0);
   否则
     /* Try to figure it out from context - probably a disk file */
-    handle_to_fn (handle, name);
+    句柄转文件名 (handle, name);
 
   如果 (!name[0] && !dev)
     fds.set_fhandler (fd, NULL);
@@ -469,7 +469,7 @@ build_fh_dev (常量 device& dev, 常量 字符 *unix_name)
 #define fh_last_tty_dev ((fhandler_termios *) cygheap->fdtab.find_archetype (last_tty_dev))
 
 静态 fhandler_base *
-fh_alloc (path_conv& pc)
+分配文件句柄 (path_conv& pc)
 {
   fhandler_base *fh = fh_unset;
   fhandler_base *fhraw = NULL;
@@ -662,7 +662,7 @@ fh_alloc (path_conv& pc)
 fhandler_base *
 build_fh_pc (path_conv& pc)
 {
-  fhandler_base *fh = fh_alloc (pc);
+  fhandler_base *fh = 分配文件句柄 (pc);
 
   如果 (!fh)
     {
@@ -952,7 +952,7 @@ dtable::fixup_after_fork (HANDLE parent)
 }
 
 静态 空
-decode_tty (字符 *buf, WCHAR *w32)
+解码终端 (字符 *buf, WCHAR *w32)
 {
   整数 ttyn = wcstol (w32, NULL, 10);
   __ptsname (buf, ttyn);
@@ -961,7 +961,7 @@ decode_tty (字符 *buf, WCHAR *w32)
 /* Try to derive posix filename from given handle.  Return true if
    the handle is associated with a cygwin tty. */
 静态 布尔类型
-handle_to_fn (HANDLE h, 字符 *posix_fn)
+句柄转文件名 (HANDLE h, 字符 *posix_fn)
 {
   tmp_pathbuf tp;
   ULONG len = 0;
@@ -1017,7 +1017,7 @@ handle_to_fn (HANDLE h, 字符 *posix_fn)
 	  ++w32;
 	  布尔类型 istty = wcsncmp (w32, L"pty", WCLEN (L"pty")) == 0;
 	  如果 (istty)
-	    decode_tty (posix_fn, w32 + WCLEN (L"pty"));
+	    解码终端 (posix_fn, w32 + WCLEN (L"pty"));
 	  否则 如果 (wcsncmp (w32, L"pipe", WCLEN (L"pipe")) == 0)
 	    strcpy (posix_fn, "/dev/pipe");
 	  返回 istty;

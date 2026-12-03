@@ -145,7 +145,7 @@
    to wait for this process to die when blocking in a F_SETLKW on a lock
    which is hold by this process. */
 静态 空
-allow_others_to_sync ()
+允许他人同步 ()
 {
   静态 NO_COPY 布尔类型 done;
 
@@ -439,7 +439,7 @@ fixup_lockf_after_exec (布尔类型 exec)
 
   INODE_LIST_LOCK ();
   如果 (LIST_FIRST (&cygheap->inode_list))
-    allow_others_to_sync ();
+    允许他人同步 ();
   LIST_FOREACH_SAFE (node, &cygheap->inode_list, i_next, next_node)
     {
       node->notused ();
@@ -935,13 +935,13 @@ lockf_t::~lockf_t ()
 #define NOLOCKF (struct lockf_t *)0
 #define SELF    0x1
 #define OTHERS  0x2
-静态 整数      lf_clearlock (lockf_t *, lockf_t **, HANDLE);
-静态 整数      lf_findoverlap (lockf_t *, lockf_t *, 整数, lockf_t ***, lockf_t **);
-静态 lockf_t *lf_getblock (lockf_t *, inode_t *node);
-静态 整数      lf_getlock (lockf_t *, inode_t *, 结构体 flock *);
+静态 整数      清除锁 (lockf_t *, lockf_t **, HANDLE);
+静态 整数      查找重叠 (lockf_t *, lockf_t *, 整数, lockf_t ***, lockf_t **);
+静态 lockf_t *取阻塞 (lockf_t *, inode_t *node);
+静态 整数      取锁 (lockf_t *, inode_t *, 结构体 flock *);
 静态 整数      lf_setlock (lockf_t *, inode_t *, lockf_t **, HANDLE);
-静态 空     lf_split (lockf_t *, lockf_t *, lockf_t **);
-静态 空     lf_wakelock (lockf_t *, HANDLE);
+静态 空     拆分锁 (lockf_t *, lockf_t *, lockf_t **);
+静态 空     唤醒锁 (lockf_t *, HANDLE);
 
 /* This is the fcntl advisory lock implementation.  For the implementation
    of mandatory locks using the Windows mandatory locking functions, see the
@@ -1159,13 +1159,13 @@ restart:	/* Entry point after a restartable signal came in. */
 	 from lf_clearlock() but rather here to avoid calling the (potentially
 	 timeconsuming) function twice if called through lf_setlock(). */
       node->get_all_locks_list ();
-      error = lf_clearlock (lock, &clean, get_handle ());
+      error = 清除锁 (lock, &clean, get_handle ());
       lock->lf_next = clean;
       clean = lock;
       中断;
 
     情况 F_GETLK:
-      error = lf_getlock (lock, node, fl);
+      error = 取锁 (lock, node, fl);
       lock->lf_next = clean;
       clean = lock;
       中断;
@@ -1229,7 +1229,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
   /*
    * Scan lock list for this file looking for locks that would block us.
    */
-  当 ((block = lf_getblock(lock, node)))
+  当 ((block = 取阻塞(lock, node)))
     {
       HANDLE obj = block->lf_obj;
       block->lf_obj = NULL;
@@ -1275,7 +1275,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
       如果 ((lock->lf_flags & F_FLOCK) && lock->lf_type == F_WRLCK)
 	{
 	  lock->lf_type = F_UNLCK;
-	  (空) lf_clearlock (lock, clean, fhdl);
+	  (空) 清除锁 (lock, clean, fhdl);
 	  lock->lf_type = F_WRLCK;
 	}
 
@@ -1358,7 +1358,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	   just a timeout.  Just retry. */
 	继续;
     }
-  allow_others_to_sync ();
+  允许他人同步 ();
   /*
    * No blocks!!  Add the lock.  Note that we will
    * downgrade or upgrade any overlapping locks this
@@ -1379,7 +1379,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
   needtolink = 1;
   循环 (;;)
     {
-      ovcase = lf_findoverlap (block, lock, SELF, &prev, &overlap);
+      ovcase = 查找重叠 (block, lock, SELF, &prev, &overlap);
       /* Estimate the maximum increase in number of the locks that
 	 can occur here. If this possibly exceeds the MAX_LOCKF_CNT,
 	 return ENOLCK. */
@@ -1423,7 +1423,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	    返回 ENOLCK;
 	  /* Do not create a lock here. It should be done after all
 	     overlaps have been removed. */
-	  lf_wakelock (overlap, fhdl);
+	  唤醒锁 (overlap, fhdl);
 	  *prev = overlap->lf_next;
 	  overlap->lf_next = *clean;
 	  *clean = overlap;
@@ -1454,8 +1454,8 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	      overlap->lf_start = lock->lf_end + 1;
 	    }
 	  否则
-	    lf_split (overlap, lock, clean);
-	  lf_wakelock (overlap, fhdl);
+	    拆分锁 (overlap, lock, clean);
+	  唤醒锁 (overlap, fhdl);
 	  overlap->create_lock_obj ();
 	  lock->create_lock_obj ();
 	  如果 (lock->lf_next && !lock->lf_next->lf_obj)
@@ -1470,7 +1470,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	   * acquire it, otherwise take the list.
 	   * Cygwin: Always wake old lock and create new lock.
 	   */
-	  lf_wakelock (overlap, fhdl);
+	  唤醒锁 (overlap, fhdl);
 	  /*
 	   * Add the new lock if necessary and delete the overlap.
 	   */
@@ -1498,7 +1498,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	  overlap->lf_next = lock;
 	  overlap->lf_end = lock->lf_start - 1;
 	  prev = &lock->lf_next;
-	  lf_wakelock (overlap, fhdl);
+	  唤醒锁 (overlap, fhdl);
 	  overlap->create_lock_obj ();
 	  lock->create_lock_obj ();
 	  needtolink = 0;
@@ -1517,7 +1517,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
 	      lock->create_lock_obj ();
 	    }
 	  overlap->lf_start = lock->lf_end + 1;
-	  lf_wakelock (overlap, fhdl);
+	  唤醒锁 (overlap, fhdl);
 	  overlap->create_lock_obj ();
 	  中断;
 	}
@@ -1533,7 +1533,7 @@ lf_setlock (lockf_t *lock, inode_t *node, lockf_t **clean, HANDLE fhdl)
  * and remove it (or shrink it), then wakeup anyone we can.
  */
 静态 整数
-lf_clearlock (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
+清除锁 (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
 {
   lockf_t **head = unlock->lf_head;
   lockf_t *lf = *head;
@@ -1548,7 +1548,7 @@ lf_clearlock (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
   布尔类型 first_loop = 真;
 
   prev = head;
-  当 ((ovcase = lf_findoverlap (lf, unlock, SELF, &prev, &overlap)))
+  当 ((ovcase = 查找重叠 (lf, unlock, SELF, &prev, &overlap)))
     {
       /* Estimate the maximum increase in number of the locks that
 	 can occur here. If this possibly exceeds the MAX_LOCKF_CNT,
@@ -1570,7 +1570,7 @@ lf_clearlock (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
       /*
        * Wakeup the list of locks to be retried.
        */
-      lf_wakelock (overlap, fhdl);
+      唤醒锁 (overlap, fhdl);
 
       开关 (ovcase)
 	{
@@ -1593,7 +1593,7 @@ lf_clearlock (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
 	      overlap->create_lock_obj ();
 	      中断;
 	    }
-	  lf_split (overlap, unlock, clean);
+	  拆分锁 (overlap, unlock, clean);
 	  overlap->lf_next = unlock->lf_next;
 	  overlap->create_lock_obj ();
 	  如果 (overlap->lf_next && !overlap->lf_next->lf_obj)
@@ -1626,11 +1626,11 @@ lf_clearlock (lockf_t *unlock, lockf_t **clean, HANDLE fhdl)
  * and if so return its process identifier.
  */
 静态 整数
-lf_getlock (lockf_t *lock, inode_t *node, 结构体 flock *fl)
+取锁 (lockf_t *lock, inode_t *node, 结构体 flock *fl)
 {
   lockf_t *block;
 
-  如果 ((block = lf_getblock (lock, node)))
+  如果 ((block = 取阻塞 (lock, node)))
     {
       如果 (block->lf_obj)
 	block->close_lock_obj ();
@@ -1656,14 +1656,14 @@ lf_getlock (lockf_t *lock, inode_t *node, 结构体 flock *fl)
  * return the first blocking lock.
  */
 静态 lockf_t *
-lf_getblock (lockf_t *lock, inode_t *node)
+取阻塞 (lockf_t *lock, inode_t *node)
 {
   lockf_t **prev, *overlap;
   lockf_t *lf = node->get_all_locks_list ();
   整数 ovcase;
 
   prev = lock->lf_head;
-  当 ((ovcase = lf_findoverlap (lf, lock, OTHERS, &prev, &overlap)))
+  当 ((ovcase = 查找重叠 (lf, lock, OTHERS, &prev, &overlap)))
     {
       /*
        * We've found an overlap, see if it blocks us
@@ -1698,7 +1698,7 @@ lf_getblock (lockf_t *lock, inode_t *node)
  *   may be more than one.
  */
 静态 整数
-lf_findoverlap (lockf_t *lf, lockf_t *lock, 整数 type, lockf_t ***prev,
+查找重叠 (lockf_t *lf, lockf_t *lock, 整数 type, lockf_t ***prev,
 		lockf_t **overlap)
 {
   off_t start, end;
@@ -1781,7 +1781,7 @@ lf_findoverlap (lockf_t *lf, lockf_t *lock, 整数 type, lockf_t ***prev,
  * two or three locks as necessary.
  */
 静态 空
-lf_split (lockf_t *lock1, lockf_t *lock2, lockf_t **split)
+拆分锁 (lockf_t *lock1, lockf_t *lock2, lockf_t **split)
 {
   lockf_t *splitlock;
 
@@ -1830,7 +1830,7 @@ lf_split (lockf_t *lock1, lockf_t *lock2, lockf_t **split)
  * all threads waiting for this lock.
  */
 静态 空
-lf_wakelock (lockf_t *listhead, HANDLE fhdl)
+唤醒锁 (lockf_t *listhead, HANDLE fhdl)
 {
   listhead->del_lock_obj (fhdl, 真);
 }
@@ -1948,7 +1948,7 @@ lockf (整数 filedes, 整数 function, off_t size)
 };
 
 静态 DWORD
-blocking_lock_thr (LPVOID param)
+阻塞锁线程 (LPVOID param)
 {
   结构体 lock_parms *lp = (结构体 lock_parms *) param;
   lp->status = NtLockFile (lp->h, NULL, NULL, NULL, lp->pio, lp->poff,
@@ -2055,7 +2055,7 @@ fhandler_disk_file::mand_lock (整数 a_op, 结构体 flock *fl)
       status = NtCreateEvent (&evt, EVENT_ALL_ACCESS, &attr,
 			      NotificationEvent, FALSE);
       如果 (evt)
-	thr = 新建 cygthread (blocking_lock_thr, &lp, "blk_lock", evt);
+	thr = 新建 cygthread (阻塞锁线程, &lp, "blk_lock", evt);
       如果 (!thr)
 	{
 	  /* Thread creation failed.  Fall back to blocking lock call. */

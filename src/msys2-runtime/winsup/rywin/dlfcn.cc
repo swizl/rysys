@@ -92,7 +92,7 @@ details. */
 };
 
 静态 空
-set_dl_error (常量 字符 *str)
+设置动态加载错误 (常量 字符 *str)
 {
   strcpy (_my_tls.locals.dl_buffer, strerror (get_errno ()));
   _my_tls.locals.dl_error = 1;
@@ -101,7 +101,7 @@ set_dl_error (常量 字符 *str)
 /* Identify basename and baselen within name,
    return true if there is a dir in name. */
 静态 布尔类型
-spot_basename (常量 字符 * &basename, 整数 &baselen, 常量 字符 * name)
+定位基名 (常量 字符 * &basename, 整数 &baselen, 常量 字符 * name)
 {
   basename = strrchr (name, '/');
   basename = basename ? basename + 1 : name;
@@ -112,7 +112,7 @@ spot_basename (常量 字符 * &basename, 整数 &baselen, 常量 字符 * name)
 /* Setup basenames using basename and baselen,
    return true if basenames do have some suffix. */
 静态 空
-collect_basenames (pathfinder::basenamelist & basenames,
+收集基名 (pathfinder::basenamelist & basenames,
 		   常量 字符 * basename, 整数 baselen)
 {
   /* like strrchr (basename, '.'), but limited to baselen */
@@ -163,7 +163,7 @@ collect_basenames (pathfinder::basenamelist & basenames,
 /* Identify dir of current executable into exedirbuf using wpathbuf buffer.
    Return length of exedirbuf on success, or zero on error. */
 静态 整数
-get_exedir (字符 * exedirbuf, 宽字符 * wpathbuf)
+取可执行目录 (字符 * exedirbuf, 宽字符 * wpathbuf)
 {
   /* Unless we have a special cygwin loader, there is no such thing like
      DT_RUNPATH on Windows we can use to search for dlls, except for the
@@ -209,8 +209,8 @@ dlopen (常量 字符 *name, 整数 flags)
 
       常量 字符 *basename;
       整数 baselen;
-      布尔类型 have_dir = spot_basename (basename, baselen, name);
-      collect_basenames (basenames, basename, baselen);
+      布尔类型 have_dir = 定位基名 (basename, baselen, name);
+      收集基名 (basenames, basename, baselen);
 
       /* handle for the named library */
       path_conv real_filename;
@@ -228,7 +228,7 @@ dlopen (常量 字符 *name, 整数 flags)
 	     same actually as adding the executable dir */
 	  如果 (dirlen >= 4 && !strncmp (name + dirlen - 4, "/lib", 4))
 	    {
-	      整数 exedirlen = get_exedir (cpath, wpath);
+	      整数 exedirlen = 取可执行目录 (cpath, wpath);
 	      如果 (exedirlen == dirlen &&
 		  !strncmp (cpath, name, dirlen - 4) &&
 		  !strcmp (cpath + dirlen - 4, "/bin"))
@@ -311,7 +311,7 @@ dlopen (常量 字符 *name, 整数 flags)
   当 (0);
 
   如果 (!ret)
-    set_dl_error ("dlopen");
+    设置动态加载错误 ("dlopen");
   debug_printf ("ret %p", ret);
 
   返回 ret;
@@ -344,7 +344,7 @@ dlsym (空 *handle, 常量 字符 *name)
 	__seterrno ();
     }
   如果 (!ret)
-    set_dl_error ("dlsym");
+    设置动态加载错误 ("dlsym");
   debug_printf ("ret %p", ret);
   返回 ret;
 }
@@ -378,7 +378,7 @@ dlclose (空 *handle)
 	}
     }
   如果 (ret)
-    set_dl_error ("dlclose");
+    设置动态加载错误 ("dlclose");
   返回 ret;
 }
 

@@ -226,7 +226,7 @@ seterrno_from_nt_status (常量 字符 *file, 整数 line, NTSTATUS status)
 }
 
 静态 字符 *
-strerror_worker (整数 errnum)
+错误串工作 (整数 errnum)
 {
   字符 *res;
   如果 (errnum >= 0 && errnum < _sys_nerr)
@@ -247,7 +247,7 @@ strerror_worker (整数 errnum)
 外部 "C" 字符 *
 _strerror_r (结构体 _reent *, 整数 errnum, 整数 internal, 整数 *errptr)
 {
-  字符 *errstr = strerror_worker (errnum);
+  字符 *errstr = 错误串工作 (errnum);
   如果 (!errstr)
     {
       errstr = internal ? _my_tls.locals.strerror_r_buf
@@ -301,7 +301,7 @@ __xpg_strerror_r (整数 errnum, 字符 *buf, size_t n)
   如果 (!n)
     返回 ERANGE;
   整数 result = 0;
-  字符 *error = strerror_worker (errnum);
+  字符 *error = 错误串工作 (errnum);
   字符 tmp[大小 "Unknown error -2147483648"];
   如果 (!error)
     {
@@ -323,7 +323,7 @@ __xpg_strerror_r (整数 errnum, 字符 *buf, size_t n)
 空 (*error_print_progname) (空) = NULL;
 
 静态 空
-_verror (整数 status, 整数 errnum, 常量 字符 *filename, 无符号 整数 lineno, 常量 字符 *fmt, va_list ap)
+错误输出 (整数 status, 整数 errnum, 常量 字符 *filename, 无符号 整数 lineno, 常量 字符 *fmt, va_list ap)
 {
   error_message_count++;
 
@@ -353,7 +353,7 @@ error (整数 status, 整数 errnum, 常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
-  _verror (status, errnum, NULL, 0, fmt, ap);
+  错误输出 (status, errnum, NULL, 0, fmt, ap);
   va_end (ap);
 }
 
@@ -378,6 +378,6 @@ error_at_line (整数 status, 整数 errnum, 常量 字符 *filename, 无符号 
     }
 
   va_start (ap, fmt);
-  _verror (status, errnum, filename, lineno, fmt, ap);
+  错误输出 (status, errnum, filename, lineno, fmt, ap);
   va_end (ap);
 }
