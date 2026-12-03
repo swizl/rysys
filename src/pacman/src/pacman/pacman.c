@@ -50,7 +50,7 @@
 静态 alpm_list_t *pm_targets;
 
 /* Used to sort the options in --help */
-静态 整数 options_cmp(常量 空 *p1, 常量 空 *p2)
+静态 整数 选项比较(常量 空 *p1, 常量 空 *p2)
 {
 	常量 字符 *s1 = p1;
 	常量 字符 *s2 = p2;
@@ -91,7 +91,7 @@
  * @param op     the operation code requested
  * @param myname basename(argv[0])
  */
-静态 空 usage(整数 op, 常量 字符 * 常量 myname)
+静态 空 用法(整数 op, 常量 字符 * 常量 myname)
 {
 #define addlist(s) (list = alpm_list_add(list, s))
 	alpm_list_t *list = NULL, *i;
@@ -227,7 +227,7 @@
 		addlist(_("      --disable-download-timeout\n"
 		          "                       use relaxed timeouts for download\n"));
 	}
-	list = alpm_list_msort(list, alpm_list_count(list), options_cmp);
+	list = alpm_list_msort(list, alpm_list_count(list), 选项比较);
 	循环(i = list; i; i = alpm_list_next(i)) {
 		fputs((常量 字符 *)i->data, stdout);
 	}
@@ -237,7 +237,7 @@
 
 /** Output pacman version and copyright.
  */
-静态 空 version(空)
+静态 空 版本(空)
 {
 	printf("\n");
 	printf(" .--.                  包管理 v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
@@ -253,7 +253,7 @@
  */
 /* Inspired by the monotone function localize_monotone. */
 #if defined(ENABLE_NLS)
-静态 空 localize(空)
+静态 空 本地化(空)
 {
 	静态 整数 init = 0;
 	如果(!init) {
@@ -267,7 +267,7 @@
 
 /** Set user agent environment variable.
  */
-静态 空 setuseragent(空)
+静态 空 设置用户代理(空)
 {
 	字符 agent[100];
 	结构体 utsname un;
@@ -287,7 +287,7 @@
  *
  * @param ret the return value
  */
-静态 空 cleanup(整数 ret)
+静态 空 清理(整数 ret)
 {
 	console_cursor_show();
 	remove_soft_interrupt_handler();
@@ -306,17 +306,17 @@
 	exit(ret);
 }
 
-静态 空 invalid_opt(整数 used, 常量 字符 *opt1, 常量 字符 *opt2)
+静态 空 无效选项(整数 used, 常量 字符 *opt1, 常量 字符 *opt2)
 {
 	如果(used) {
 		pm_printf(ALPM_LOG_ERROR,
 				_("invalid option: '%s' and '%s' may not be used together\n"),
 				opt1, opt2);
-		cleanup(1);
+		清理(1);
 	}
 }
 
-静态 整数 parsearg_util_addlist(alpm_list_t **list)
+静态 整数 解析参数工具添加列表(alpm_list_t **list)
 {
 	字符 *i, *save = NULL;
 
@@ -332,7 +332,7 @@
  * @param dryrun If nonzero, application state is NOT changed
  * @return 0 if opt was handled, 1 if it was not handled
  */
-静态 整数 parsearg_op(整数 opt, 整数 dryrun)
+静态 整数 解析参数操作(整数 opt, 整数 dryrun)
 {
 	开关(opt) {
 		/* operations */
@@ -373,7 +373,7 @@
  * @param opt Keycode returned by getopt_long
  * @return 0 on success, 1 on unkown option, 2 on invalid argument
  */
-静态 整数 parsearg_global(整数 opt)
+静态 整数 解析参数全局(整数 opt)
 {
 	开关(opt) {
 		情况 OP_ARCH:
@@ -500,7 +500,7 @@
 	返回 0;
 }
 
-静态 整数 parsearg_database(整数 opt)
+静态 整数 解析参数数据库(整数 opt)
 {
 	开关(opt) {
 		情况 OP_ASDEPS:
@@ -523,21 +523,21 @@
 	返回 0;
 }
 
-静态 空 checkargs_database(空)
+静态 空 检查参数数据库(空)
 {
-	invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS
+	无效选项(config->flags & ALPM_TRANS_FLAG_ALLDEPS
 			&& config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
 			"--asdeps", "--asexplicit");
 
 	如果(config->op_q_check) {
-		invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS,
+		无效选项(config->flags & ALPM_TRANS_FLAG_ALLDEPS,
 				"--asdeps", "--check");
-		invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
+		无效选项(config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
 				"--asexplicit", "--check");
 	}
 }
 
-静态 整数 parsearg_query(整数 opt)
+静态 整数 解析参数查询(整数 opt)
 {
 	开关(opt) {
 		情况 OP_CHANGELOG:
@@ -606,49 +606,49 @@
 	返回 0;
 }
 
-静态 空 checkargs_query_display_opts(常量 字符 *opname) {
-	invalid_opt(config->op_q_changelog, opname, "--changelog");
-	invalid_opt(config->op_q_check, opname, "--check");
-	invalid_opt(config->op_q_info, opname, "--info");
-	invalid_opt(config->op_q_list, opname, "--list");
+静态 空 检查查询显示选项(常量 字符 *opname) {
+	无效选项(config->op_q_changelog, opname, "--changelog");
+	无效选项(config->op_q_check, opname, "--check");
+	无效选项(config->op_q_info, opname, "--info");
+	无效选项(config->op_q_list, opname, "--list");
 }
 
-静态 空 checkargs_query_filter_opts(常量 字符 *opname) {
-	invalid_opt(config->op_q_deps, opname, "--deps");
-	invalid_opt(config->op_q_explicit, opname, "--explicit");
-	invalid_opt(config->op_q_upgrade, opname, "--upgrade");
-	invalid_opt(config->op_q_unrequired, opname, "--unrequired");
-	invalid_opt(config->op_q_locality & PKG_LOCALITY_NATIVE, opname, "--native");
-	invalid_opt(config->op_q_locality & PKG_LOCALITY_FOREIGN, opname, "--foreign");
+静态 空 检查查询过滤选项(常量 字符 *opname) {
+	无效选项(config->op_q_deps, opname, "--deps");
+	无效选项(config->op_q_explicit, opname, "--explicit");
+	无效选项(config->op_q_upgrade, opname, "--upgrade");
+	无效选项(config->op_q_unrequired, opname, "--unrequired");
+	无效选项(config->op_q_locality & PKG_LOCALITY_NATIVE, opname, "--native");
+	无效选项(config->op_q_locality & PKG_LOCALITY_FOREIGN, opname, "--foreign");
 }
 
-静态 空 checkargs_query(空)
+静态 空 检查参数查询(空)
 {
 	如果(config->op_q_isfile) {
-		invalid_opt(config->group, "--file", "--groups");
-		invalid_opt(config->op_q_search, "--file", "--search");
-		invalid_opt(config->op_q_owns, "--file", "--owns");
+		无效选项(config->group, "--file", "--groups");
+		无效选项(config->op_q_search, "--file", "--search");
+		无效选项(config->op_q_owns, "--file", "--owns");
 	} 否则 如果(config->op_q_search) {
-		invalid_opt(config->group, "--search", "--groups");
-		invalid_opt(config->op_q_owns, "--search", "--owns");
-		checkargs_query_display_opts("--search");
-		checkargs_query_filter_opts("--search");
+		无效选项(config->group, "--search", "--groups");
+		无效选项(config->op_q_owns, "--search", "--owns");
+		检查查询显示选项("--search");
+		检查查询过滤选项("--search");
 	} 否则 如果(config->op_q_owns) {
-		invalid_opt(config->group, "--owns", "--groups");
-		checkargs_query_display_opts("--owns");
-		checkargs_query_filter_opts("--owns");
+		无效选项(config->group, "--owns", "--groups");
+		检查查询显示选项("--owns");
+		检查查询过滤选项("--owns");
 	} 否则 如果(config->group) {
-		checkargs_query_display_opts("--groups");
+		检查查询显示选项("--groups");
 	}
 
-	invalid_opt(config->op_q_deps && config->op_q_explicit, "--deps", "--explicit");
-	invalid_opt((config->op_q_locality & PKG_LOCALITY_NATIVE) &&
+	无效选项(config->op_q_deps && config->op_q_explicit, "--deps", "--explicit");
+	无效选项((config->op_q_locality & PKG_LOCALITY_NATIVE) &&
 				 (config->op_q_locality & PKG_LOCALITY_FOREIGN),
 			"--native", "--foreign");
 }
 
 /* options common to -S -R -U */
-静态 整数 parsearg_trans(整数 opt)
+静态 整数 解析参数事务(整数 opt)
 {
 	开关(opt) {
 		情况 OP_NODEPS:
@@ -680,7 +680,7 @@
 			config->print_format = strdup(optarg);
 			中断;
 		情况 OP_ASSUMEINSTALLED:
-			parsearg_util_addlist(&(config->assumeinstalled));
+			解析参数工具添加列表(&(config->assumeinstalled));
 			中断;
 		默认:
 			返回 1;
@@ -688,19 +688,19 @@
 	返回 0;
 }
 
-静态 空 checkargs_trans(空)
+静态 空 检查参数事务(空)
 {
 	如果(config->print) {
-		invalid_opt(config->flags & ALPM_TRANS_FLAG_DBONLY,
+		无效选项(config->flags & ALPM_TRANS_FLAG_DBONLY,
 				"--print", "--dbonly");
-		invalid_opt(config->flags & ALPM_TRANS_FLAG_NOSCRIPTLET,
+		无效选项(config->flags & ALPM_TRANS_FLAG_NOSCRIPTLET,
 				"--print", "--noscriptlet");
 	}
 }
 
-静态 整数 parsearg_remove(整数 opt)
+静态 整数 解析参数移除(整数 opt)
 {
-	如果(parsearg_trans(opt) == 0) {
+	如果(解析参数事务(opt) == 0) {
 		返回 0;
 	}
 	开关(opt) {
@@ -730,25 +730,25 @@
 	返回 0;
 }
 
-静态 空 checkargs_remove(空)
+静态 空 检查参数移除(空)
 {
-	checkargs_trans();
+	检查参数事务();
 	如果(config->flags & ALPM_TRANS_FLAG_NOSAVE) {
-		invalid_opt(config->print, "--nosave", "--print");
-		invalid_opt(config->flags & ALPM_TRANS_FLAG_DBONLY,
+		无效选项(config->print, "--nosave", "--print");
+		无效选项(config->flags & ALPM_TRANS_FLAG_DBONLY,
 				"--nosave", "--dbonly");
 	}
 }
 
 /* options common to -S -U */
-静态 整数 parsearg_upgrade(整数 opt)
+静态 整数 解析参数升级(整数 opt)
 {
-	如果(parsearg_trans(opt) == 0) {
+	如果(解析参数事务(opt) == 0) {
 		返回 0;
 	}
 	开关(opt) {
 		情况 OP_OVERWRITE_FILES:
-			parsearg_util_addlist(&(config->overwrite_files));
+			解析参数工具添加列表(&(config->overwrite_files));
 			中断;
 		情况 OP_ASDEPS:
 			config->flags |= ALPM_TRANS_FLAG_ALLDEPS;
@@ -760,10 +760,10 @@
 			config->flags |= ALPM_TRANS_FLAG_NEEDED;
 			中断;
 		情况 OP_IGNORE:
-			parsearg_util_addlist(&(config->ignorepkg));
+			解析参数工具添加列表(&(config->ignorepkg));
 			中断;
 		情况 OP_IGNOREGROUP:
-			parsearg_util_addlist(&(config->ignoregrp));
+			解析参数工具添加列表(&(config->ignoregrp));
 			中断;
 		情况 OP_DOWNLOADONLY:
 		情况 'w':
@@ -776,17 +776,17 @@
 	返回 0;
 }
 
-静态 空 checkargs_upgrade(空)
+静态 空 检查参数升级(空)
 {
-	checkargs_trans();
-	invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS
+	检查参数事务();
+	无效选项(config->flags & ALPM_TRANS_FLAG_ALLDEPS
 			&& config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
 			"--asdeps", "--asexplicit");
 }
 
-静态 整数 parsearg_files(整数 opt)
+静态 整数 解析参数文件(整数 opt)
 {
-	如果(parsearg_trans(opt) == 0) {
+	如果(解析参数事务(opt) == 0) {
 		返回 0;
 	}
 	开关(opt) {
@@ -815,16 +815,16 @@
 	返回 0;
 }
 
-静态 空 checkargs_files(空)
+静态 空 检查参数文件(空)
 {
 	如果(config->op_q_search) {
-		invalid_opt(config->op_q_list, "--regex", "--list");
+		无效选项(config->op_q_list, "--regex", "--list");
 	}
 }
 
-静态 整数 parsearg_sync(整数 opt)
+静态 整数 解析参数同步(整数 opt)
 {
-	如果(parsearg_upgrade(opt) == 0) {
+	如果(解析参数升级(opt) == 0) {
 		返回 0;
 	}
 	开关(opt) {
@@ -866,35 +866,35 @@
 	返回 0;
 }
 
-静态 空 checkargs_sync(空)
+静态 空 检查参数同步(空)
 {
-	checkargs_upgrade();
+	检查参数升级();
 	如果(config->op_s_clean) {
-		invalid_opt(config->group, "--clean", "--groups");
-		invalid_opt(config->op_s_info, "--clean", "--info");
-		invalid_opt(config->op_q_list, "--clean", "--list");
-		invalid_opt(config->op_s_sync, "--clean", "--refresh");
-		invalid_opt(config->op_s_search, "--clean", "--search");
-		invalid_opt(config->op_s_upgrade, "--clean", "--sysupgrade");
-		invalid_opt(config->op_s_downloadonly, "--clean", "--downloadonly");
+		无效选项(config->group, "--clean", "--groups");
+		无效选项(config->op_s_info, "--clean", "--info");
+		无效选项(config->op_q_list, "--clean", "--list");
+		无效选项(config->op_s_sync, "--clean", "--refresh");
+		无效选项(config->op_s_search, "--clean", "--search");
+		无效选项(config->op_s_upgrade, "--clean", "--sysupgrade");
+		无效选项(config->op_s_downloadonly, "--clean", "--downloadonly");
 	} 否则 如果(config->op_s_info) {
-		invalid_opt(config->group, "--info", "--groups");
-		invalid_opt(config->op_q_list, "--info", "--list");
-		invalid_opt(config->op_s_search, "--info", "--search");
-		invalid_opt(config->op_s_upgrade, "--info", "--sysupgrade");
-		invalid_opt(config->op_s_downloadonly, "--info", "--downloadonly");
+		无效选项(config->group, "--info", "--groups");
+		无效选项(config->op_q_list, "--info", "--list");
+		无效选项(config->op_s_search, "--info", "--search");
+		无效选项(config->op_s_upgrade, "--info", "--sysupgrade");
+		无效选项(config->op_s_downloadonly, "--info", "--downloadonly");
 	} 否则 如果(config->op_s_search) {
-		invalid_opt(config->group, "--search", "--groups");
-		invalid_opt(config->op_q_list, "--search", "--list");
-		invalid_opt(config->op_s_upgrade, "--search", "--sysupgrade");
-		invalid_opt(config->op_s_downloadonly, "--search", "--downloadonly");
+		无效选项(config->group, "--search", "--groups");
+		无效选项(config->op_q_list, "--search", "--list");
+		无效选项(config->op_s_upgrade, "--search", "--sysupgrade");
+		无效选项(config->op_s_downloadonly, "--search", "--downloadonly");
 	} 否则 如果(config->op_q_list) {
-		invalid_opt(config->group, "--list", "--groups");
-		invalid_opt(config->op_s_upgrade, "--list", "--sysupgrade");
-		invalid_opt(config->op_s_downloadonly, "--list", "--downloadonly");
+		无效选项(config->group, "--list", "--groups");
+		无效选项(config->op_s_upgrade, "--list", "--sysupgrade");
+		无效选项(config->op_s_downloadonly, "--list", "--downloadonly");
 	} 否则 如果(config->group) {
-		invalid_opt(config->op_s_upgrade, "--groups", "--sysupgrade");
-		invalid_opt(config->op_s_downloadonly, "--groups", "--downloadonly");
+		无效选项(config->op_s_upgrade, "--groups", "--sysupgrade");
+		无效选项(config->op_s_downloadonly, "--groups", "--downloadonly");
 	}
 }
 
@@ -903,7 +903,7 @@
  * @param argv argv
  * @return 0 on success, 1 on error
  */
-静态 整数 parseargs(整数 argc, 字符 *argv[])
+静态 整数 解析参数(整数 argc, 字符 *argv[])
 {
 	整数 opt;
 	整数 option_index = 0;
@@ -987,7 +987,7 @@
 			/* unknown option, getopt printed an error */
 			返回 1;
 		}
-		parsearg_op(opt, 0);
+		解析参数操作(opt, 0);
 	}
 
 	如果(config->op == 0) {
@@ -995,12 +995,12 @@
 		返回 1;
 	}
 	如果(config->help) {
-		usage(config->op, mbasename(argv[0]));
-		cleanup(0);
+		用法(config->op, mbasename(argv[0]));
+		清理(0);
 	}
 	如果(config->version) {
-		version();
-		cleanup(0);
+		版本();
+		清理(0);
 	}
 
 	/* parse all other options */
@@ -1011,29 +1011,29 @@
 		} 否则 如果(opt == '?') {
 			/* this should have failed during first pass already */
 			返回 1;
-		} 否则 如果(parsearg_op(opt, 1) == 0) {
+		} 否则 如果(解析参数操作(opt, 1) == 0) {
 			/* opt is an operation */
 			继续;
 		}
 
 		开关(config->op) {
 			情况 PM_OP_DATABASE:
-				result = parsearg_database(opt);
+				result = 解析参数数据库(opt);
 				中断;
 			情况 PM_OP_QUERY:
-				result = parsearg_query(opt);
+				result = 解析参数查询(opt);
 				中断;
 			情况 PM_OP_REMOVE:
-				result = parsearg_remove(opt);
+				result = 解析参数移除(opt);
 				中断;
 			情况 PM_OP_SYNC:
-				result = parsearg_sync(opt);
+				result = 解析参数同步(opt);
 				中断;
 			情况 PM_OP_UPGRADE:
-				result = parsearg_upgrade(opt);
+				result = 解析参数升级(opt);
 				中断;
 			情况 PM_OP_FILES:
-				result = parsearg_files(opt);
+				result = 解析参数文件(opt);
 				中断;
 			情况 PM_OP_DEPTEST:
 			默认:
@@ -1045,7 +1045,7 @@
 		}
 
 		/* fall back to global options */
-		result = parsearg_global(opt);
+		result = 解析参数全局(opt);
 		如果(result != 0) {
 			如果(result == 1) {
 			/* global option parsing failed, abort */
@@ -1068,25 +1068,25 @@
 
 	开关(config->op) {
 		情况 PM_OP_DATABASE:
-			checkargs_database();
+			检查参数数据库();
 			中断;
 		情况 PM_OP_DEPTEST:
 			/* no conflicting options */
 			中断;
 		情况 PM_OP_SYNC:
-			checkargs_sync();
+			检查参数同步();
 			中断;
 		情况 PM_OP_QUERY:
-			checkargs_query();
+			检查参数查询();
 			中断;
 		情况 PM_OP_REMOVE:
-			checkargs_remove();
+			检查参数移除();
 			中断;
 		情况 PM_OP_UPGRADE:
-			checkargs_upgrade();
+			检查参数升级();
 			中断;
 		情况 PM_OP_FILES:
-			checkargs_files();
+			检查参数文件();
 			中断;
 		默认:
 			中断;
@@ -1099,7 +1099,7 @@
  * @param argc
  * @param argv
  */
-静态 空 cl_to_log(整数 argc, 字符 *argv[])
+静态 空 命令行写日志(整数 argc, 字符 *argv[])
 {
 	字符 *cl_text = arg_to_string(argc, argv);
 	如果(cl_text) {
@@ -1124,16 +1124,16 @@
 
 	/* i18n init */
 #if defined(ENABLE_NLS)
-	localize();
+	本地化();
 #endif
 
 	/* set user agent for downloading */
-	setuseragent();
+	设置用户代理();
 
 	/* init config data */
 	如果(!(config = config_new())) {
 		/* config_new prints the appropriate error message */
-		cleanup(1);
+		清理(1);
 	}
 
 	install_soft_interrupt_handler();
@@ -1156,15 +1156,15 @@
 	 */
 
 	/* parse the command line */
-	ret = parseargs(argc, argv);
+	ret = 解析参数(argc, argv);
 	如果(ret != 0) {
-		cleanup(ret);
+		清理(ret);
 	}
 
 	/* check if we have sufficient permission for the requested operation */
 	如果(myuid > 0 && needs_root()) {
 		pm_printf(ALPM_LOG_ERROR, _("you cannot perform this operation unless you are root.\n"));
-		cleanup(EXIT_FAILURE);
+		清理(EXIT_FAILURE);
 	}
 
 	/* we support reading targets from stdin if a cmdline parameter is '-' */
@@ -1198,7 +1198,7 @@
 			如果(ferror(stdin)) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("failed to read arguments from stdin: (%s)\n"), strerror(errno));
-				cleanup(EXIT_FAILURE);
+				清理(EXIT_FAILURE);
 			}
 
 			如果(!freopen(ctermid(NULL), "r", stdin)) {
@@ -1208,12 +1208,12 @@
 
 			如果(!target_found) {
 				pm_printf(ALPM_LOG_ERROR, _("argument '-' specified with empty stdin\n"));
-				cleanup(1);
+				清理(1);
 			}
 		} 否则 {
 			/* do not read stdin from terminal */
 			pm_printf(ALPM_LOG_ERROR, _("argument '-' specified without input on stdin\n"));
-			cleanup(1);
+			清理(1);
 		}
 	}
 
@@ -1222,7 +1222,7 @@
 	/* parse the config file */
 	ret = parseconfig(config->configfile);
 	如果(ret != 0) {
-		cleanup(ret);
+		清理(ret);
 	}
 
 	/* noask is meant to be non-interactive */
@@ -1262,7 +1262,7 @@
 
 	/* Log command line */
 	如果(needs_root()) {
-		cl_to_log(argc, argv);
+		命令行写日志(argc, argv);
 	}
 
 	/* start the requested operation */
@@ -1293,7 +1293,7 @@
 			ret = EXIT_FAILURE;
 	}
 
-	cleanup(ret);
+	清理(ret);
 	/* not reached */
 	返回 EXIT_SUCCESS;
 }

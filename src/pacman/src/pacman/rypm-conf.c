@@ -29,13 +29,13 @@ alpm_list_t *directives = NULL;
 常量 字符 *config_file = NULL;
 整数 repo_list = 0, verbose = 0;
 
-静态 空 cleanup(空)
+静态 空 清理(空)
 {
 	alpm_list_free(directives);
 	config_free(config);
 }
 
-静态 空 usage(整数 ret)
+静态 空 用法(整数 ret)
 {
 	FILE *stream = (ret ? stderr : stdout);
 	fputs(_("包管理配置 - 查询日月配置文件\n"), stream);
@@ -50,11 +50,11 @@ alpm_list_t *directives = NULL;
 	fputs(_("  -l, --repo-list      list configured repositories\n"), stream);
 	fputs(_("  -h, --help           display this help information\n"), stream);
 	fputs(_("  -V, --version        display version information\n"), stream);
-	cleanup();
+	清理();
 	exit(ret);
 }
 
-静态 空 parse_opts(整数 argc, 字符 **argv)
+静态 空 解析选项(整数 argc, 字符 **argv)
 {
 	整数 c;
 	config_file = CONFFILE;
@@ -81,7 +81,7 @@ alpm_list_t *directives = NULL;
 				free(config->rootdir);
 				如果 ((config->rootdir = strdup(optarg)) == NULL) {
 					fprintf(stderr, _("error setting rootdir '%s': out of memory\n"), optarg);
-					cleanup();
+					清理();
 					exit(1);
 				}
 				中断;
@@ -89,7 +89,7 @@ alpm_list_t *directives = NULL;
 				free(config->sysroot);
 				如果((config->sysroot = strdup(optarg)) == NULL) {
 					fprintf(stderr, _("error setting sysroot '%s': out of memory\n"), optarg);
-					cleanup();
+					清理();
 					exit(1);
 				}
 				中断;
@@ -103,28 +103,28 @@ alpm_list_t *directives = NULL;
 				verbose = 1;
 				中断;
 			情况 'h':
-				usage(0);
+				用法(0);
 				中断;
 			情况 'V':
 				printf("%s v%s\n", myname, myver);
-				cleanup();
+				清理();
 				exit(0);
 				中断;
 			情况 '?':
 			默认:
-				usage(1);
+				用法(1);
 				中断;
 		}
 	}
 
 	如果(parseconfigfile(config_file) != 0 || setdefaults(config) != 0) {
 		fprintf(stderr, _("error parsing '%s'\n"), config_file);
-		cleanup();
+		清理();
 		exit(1);
 	}
 }
 
-静态 空 list_repos(空)
+静态 空 列出仓库(空)
 {
 	alpm_list_t *r;
 	循环(r = config->repos; r; r = r->next) {
@@ -135,14 +135,14 @@ alpm_list_t *directives = NULL;
 	}
 }
 
-静态 空 show_bool(常量 字符 *directive, 短整型 无符号 整数 val)
+静态 空 显示布尔(常量 字符 *directive, 短整型 无符号 整数 val)
 {
 	如果(val) {
 		printf("%s%c", directive, sep);
 	}
 }
 
-静态 空 show_str(常量 字符 *directive, 常量 字符 *val)
+静态 空 显示字符串(常量 字符 *directive, 常量 字符 *val)
 {
 	如果(!val) {
 		返回;
@@ -153,7 +153,7 @@ alpm_list_t *directives = NULL;
 	printf("%s%c", val, sep);
 }
 
-静态 空 show_int(常量 字符 *directive, 无符号 整数 val)
+静态 空 显示整数(常量 字符 *directive, 无符号 整数 val)
 {
 	如果 (verbose) {
 		printf("%s = ", directive);
@@ -161,25 +161,25 @@ alpm_list_t *directives = NULL;
 	printf("%u%c", val, sep);
 }
 
-静态 空 show_list_str(常量 字符 *directive, alpm_list_t *list)
+静态 空 显示字符串列表(常量 字符 *directive, alpm_list_t *list)
 {
 	alpm_list_t *i;
 	循环(i = list; i; i = i->next) {
-		show_str(directive, i->data);
+		显示字符串(directive, i->data);
 	}
 }
 
-静态 空 show_cleanmethod(常量 字符 *directive, 无符号 整数 method)
+静态 空 显示清理方法(常量 字符 *directive, 无符号 整数 method)
 {
 	如果(method & PM_CLEAN_KEEPINST) {
-		show_str(directive, "KeepInstalled");
+		显示字符串(directive, "KeepInstalled");
 	}
 	如果(method & PM_CLEAN_KEEPCUR) {
-		show_str(directive, "KeepCurrent");
+		显示字符串(directive, "KeepCurrent");
 	}
 }
 
-静态 空 show_siglevel(常量 字符 *directive, alpm_siglevel_t level, 整数 pkgonly)
+静态 空 显示签名级别(常量 字符 *directive, alpm_siglevel_t level, 整数 pkgonly)
 {
 	如果(level == ALPM_SIG_USE_DEFAULT) {
 		返回;
@@ -187,18 +187,18 @@ alpm_list_t *directives = NULL;
 
 	如果(level & ALPM_SIG_PACKAGE) {
 		如果(level & ALPM_SIG_PACKAGE_OPTIONAL) {
-			show_str(directive, "PackageOptional");
+			显示字符串(directive, "PackageOptional");
 		} 否则 {
-			show_str(directive, "PackageRequired");
+			显示字符串(directive, "PackageRequired");
 		}
 
 		如果(level & ALPM_SIG_PACKAGE_UNKNOWN_OK) {
-			show_str(directive, "PackageTrustAll");
+			显示字符串(directive, "PackageTrustAll");
 		} 否则 {
-			show_str(directive, "PackageTrustedOnly");
+			显示字符串(directive, "PackageTrustedOnly");
 		}
 	} 否则 {
-		show_str(directive, "PackageNever");
+		显示字符串(directive, "PackageNever");
 	}
 
 	如果(pkgonly) {
@@ -207,95 +207,95 @@ alpm_list_t *directives = NULL;
 
 	如果(level & ALPM_SIG_DATABASE) {
 		如果(level & ALPM_SIG_DATABASE_OPTIONAL) {
-			show_str(directive, "DatabaseOptional");
+			显示字符串(directive, "DatabaseOptional");
 		} 否则 {
-			show_str(directive, "DatabaseRequired");
+			显示字符串(directive, "DatabaseRequired");
 		}
 
 		如果(level & ALPM_SIG_DATABASE_UNKNOWN_OK) {
-			show_str(directive, "DatabaseTrustAll");
+			显示字符串(directive, "DatabaseTrustAll");
 		} 否则 {
-			show_str(directive, "DatabaseTrustedOnly");
+			显示字符串(directive, "DatabaseTrustedOnly");
 		}
 	} 否则 {
-		show_str(directive, "DatabaseNever");
+		显示字符串(directive, "DatabaseNever");
 	}
 }
 
-静态 空 show_usage(常量 字符 *directive, 整数 usage)
+静态 空 显示用途(常量 字符 *directive, 整数 usage)
 {
 	如果(usage == ALPM_DB_USAGE_ALL) {
-		show_str(directive, "All");
+		显示字符串(directive, "All");
 	} 否则 {
 		如果(usage & ALPM_DB_USAGE_SYNC) {
-			show_str(directive, "Sync");
+			显示字符串(directive, "Sync");
 		}
 		如果(usage & ALPM_DB_USAGE_SEARCH) {
-			show_str(directive, "Search");
+			显示字符串(directive, "Search");
 		}
 		如果(usage & ALPM_DB_USAGE_INSTALL) {
-			show_str(directive, "Install");
+			显示字符串(directive, "Install");
 		}
 		如果(usage & ALPM_DB_USAGE_UPGRADE) {
-			show_str(directive, "Upgrade");
+			显示字符串(directive, "Upgrade");
 		}
 	}
 }
 
-静态 空 dump_repo(config_repo_t *repo)
+静态 空 导出仓库(config_repo_t *repo)
 {
-	show_usage("Usage", repo->usage);
-	show_siglevel("SigLevel", repo->siglevel, 0);
-	show_list_str("CacheServer", repo->cache_servers);
-	show_list_str("Server", repo->servers);
+	显示用途("Usage", repo->usage);
+	显示签名级别("SigLevel", repo->siglevel, 0);
+	显示字符串列表("CacheServer", repo->cache_servers);
+	显示字符串列表("Server", repo->servers);
 }
 
-静态 空 dump_config(空)
+静态 空 导出配置(空)
 {
 	alpm_list_t *i;
 
 	printf("[options]%c", sep);
 
-	show_str("RootDir", config->rootdir);
-	show_str("DBPath", config->dbpath);
-	show_list_str("CacheDir", config->cachedirs);
-	show_list_str("HookDir", config->hookdirs);
-	show_str("GPGDir", config->gpgdir);
-	show_str("LogFile", config->logfile);
+	显示字符串("RootDir", config->rootdir);
+	显示字符串("DBPath", config->dbpath);
+	显示字符串列表("CacheDir", config->cachedirs);
+	显示字符串列表("HookDir", config->hookdirs);
+	显示字符串("GPGDir", config->gpgdir);
+	显示字符串("LogFile", config->logfile);
 
-	show_list_str("HoldPkg", config->holdpkg);
-	show_list_str("IgnorePkg", config->ignorepkg);
-	show_list_str("IgnoreGroup", config->ignoregrp);
-	show_list_str("NoUpgrade", config->noupgrade);
-	show_list_str("NoExtract", config->noextract);
+	显示字符串列表("HoldPkg", config->holdpkg);
+	显示字符串列表("IgnorePkg", config->ignorepkg);
+	显示字符串列表("IgnoreGroup", config->ignoregrp);
+	显示字符串列表("NoUpgrade", config->noupgrade);
+	显示字符串列表("NoExtract", config->noextract);
 
-	show_list_str("Architecture", config->architectures);
-	show_str("XferCommand", config->xfercommand);
+	显示字符串列表("Architecture", config->architectures);
+	显示字符串("XferCommand", config->xfercommand);
 
-	show_bool("UseSyslog", config->usesyslog);
-	show_bool("Color", config->color);
-	show_bool("CheckSpace", config->checkspace);
-	show_bool("VerbosePkgLists", config->verbosepkglists);
-	show_bool("DisableDownloadTimeout", config->disable_dl_timeout);
-	show_bool("ILoveCandy", config->chomp);
-	show_bool("NoProgressBar", config->noprogressbar);
+	显示布尔("UseSyslog", config->usesyslog);
+	显示布尔("Color", config->color);
+	显示布尔("CheckSpace", config->checkspace);
+	显示布尔("VerbosePkgLists", config->verbosepkglists);
+	显示布尔("DisableDownloadTimeout", config->disable_dl_timeout);
+	显示布尔("ILoveCandy", config->chomp);
+	显示布尔("NoProgressBar", config->noprogressbar);
 
-	show_int("ParallelDownloads", config->parallel_downloads);
+	显示整数("ParallelDownloads", config->parallel_downloads);
 
-	show_cleanmethod("CleanMethod", config->cleanmethod);
+	显示清理方法("CleanMethod", config->cleanmethod);
 
-	show_siglevel("SigLevel", config->siglevel, 0);
-	show_siglevel("LocalFileSigLevel", config->localfilesiglevel, 1);
-	show_siglevel("RemoteFileSigLevel", config->remotefilesiglevel, 1);
+	显示签名级别("SigLevel", config->siglevel, 0);
+	显示签名级别("LocalFileSigLevel", config->localfilesiglevel, 1);
+	显示签名级别("RemoteFileSigLevel", config->remotefilesiglevel, 1);
 
 	循环(i = config->repos; i; i = i->next) {
 		config_repo_t *repo = i->data;
 		printf("[%s]%c", repo->name, sep);
-		dump_repo(repo);
+		导出仓库(repo);
 	}
 }
 
-静态 整数 list_repo_directives(空)
+静态 整数 列出仓库指令(空)
 {
 	整数 ret = 0;
 	alpm_list_t *i;
@@ -314,19 +314,19 @@ alpm_list_t *directives = NULL;
 	}
 
 	如果(!directives) {
-		dump_repo(repo);
+		导出仓库(repo);
 		返回 0;
 	}
 
 	循环(i = directives; i; i = i->next) {
 		如果(strcasecmp(i->data, "Server") == 0) {
-			show_list_str("Server", repo->servers);
+			显示字符串列表("Server", repo->servers);
 		} 否则 如果(strcasecmp(i->data, "CacheServer") == 0) {
-			show_list_str("CacheServer", repo->cache_servers);
+			显示字符串列表("CacheServer", repo->cache_servers);
 		} 否则 如果(strcasecmp(i->data, "SigLevel") == 0) {
-			show_siglevel("SigLevel", repo->siglevel, 0);
+			显示签名级别("SigLevel", repo->siglevel, 0);
 		} 否则 如果(strcasecmp(i->data, "Usage") == 0) {
-			show_usage("Usage", repo->usage);
+			显示用途("Usage", repo->usage);
 		} 否则 如果(strcasecmp(i->data, "Include") == 0) {
 			fprintf(stderr,_("warning: '%s' directives cannot be queried\n"), "Include");
 			ret = 1;
@@ -339,74 +339,74 @@ alpm_list_t *directives = NULL;
 	返回 ret;
 }
 
-静态 整数 list_directives(空)
+静态 整数 列出指令(空)
 {
 	整数 ret = 0;
 	alpm_list_t *i;
 
 	如果(!directives) {
-		dump_config();
+		导出配置();
 		返回 0;
 	}
 
 	循环(i = directives; i; i = i->next) {
 		如果(strcasecmp(i->data, "RootDir") == 0) {
-			show_str("RootDir", config->rootdir);
+			显示字符串("RootDir", config->rootdir);
 		} 否则 如果(strcasecmp(i->data, "DBPath") == 0) {
-			show_str("DBPath", config->dbpath);
+			显示字符串("DBPath", config->dbpath);
 		} 否则 如果(strcasecmp(i->data, "CacheDir") == 0) {
-			show_list_str("CacheDir", config->cachedirs);
+			显示字符串列表("CacheDir", config->cachedirs);
 		} 否则 如果(strcasecmp(i->data, "HookDir") == 0) {
-			show_list_str("HookDir", config->hookdirs);
+			显示字符串列表("HookDir", config->hookdirs);
 		} 否则 如果(strcasecmp(i->data, "GPGDir") == 0) {
-			show_str("GPGDir", config->gpgdir);
+			显示字符串("GPGDir", config->gpgdir);
 		} 否则 如果(strcasecmp(i->data, "LogFile") == 0) {
-			show_str("LogFile", config->logfile);
+			显示字符串("LogFile", config->logfile);
 
 		} 否则 如果(strcasecmp(i->data, "HoldPkg") == 0) {
-			show_list_str("HoldPkg", config->holdpkg);
+			显示字符串列表("HoldPkg", config->holdpkg);
 		} 否则 如果(strcasecmp(i->data, "IgnorePkg") == 0) {
-			show_list_str("IgnorePkg", config->ignorepkg);
+			显示字符串列表("IgnorePkg", config->ignorepkg);
 		} 否则 如果(strcasecmp(i->data, "IgnoreGroup") == 0) {
-			show_list_str("IgnoreGroup", config->ignoregrp);
+			显示字符串列表("IgnoreGroup", config->ignoregrp);
 		} 否则 如果(strcasecmp(i->data, "NoUpgrade") == 0) {
-			show_list_str("NoUpgrade", config->noupgrade);
+			显示字符串列表("NoUpgrade", config->noupgrade);
 		} 否则 如果(strcasecmp(i->data, "NoExtract") == 0) {
-			show_list_str("NoExtract", config->noextract);
+			显示字符串列表("NoExtract", config->noextract);
 
 
 		} 否则 如果(strcasecmp(i->data, "Architecture") == 0) {
-			show_list_str("Architecture", config->architectures);
+			显示字符串列表("Architecture", config->architectures);
 		} 否则 如果(strcasecmp(i->data, "XferCommand") == 0) {
-			show_str("XferCommand", config->xfercommand);
+			显示字符串("XferCommand", config->xfercommand);
 
 		} 否则 如果(strcasecmp(i->data, "UseSyslog") == 0) {
-			show_bool("UseSyslog", config->usesyslog);
+			显示布尔("UseSyslog", config->usesyslog);
 		} 否则 如果(strcasecmp(i->data, "Color") == 0) {
-			show_bool("Color", config->color);
+			显示布尔("Color", config->color);
 		} 否则 如果(strcasecmp(i->data, "CheckSpace") == 0) {
-			show_bool("CheckSpace", config->checkspace);
+			显示布尔("CheckSpace", config->checkspace);
 		} 否则 如果(strcasecmp(i->data, "VerbosePkgLists") == 0) {
-			show_bool("VerbosePkgLists", config->verbosepkglists);
+			显示布尔("VerbosePkgLists", config->verbosepkglists);
 		} 否则 如果(strcasecmp(i->data, "DisableDownloadTimeout") == 0) {
-			show_bool("DisableDownloadTimeout", config->disable_dl_timeout);
+			显示布尔("DisableDownloadTimeout", config->disable_dl_timeout);
 		} 否则 如果(strcasecmp(i->data, "ILoveCandy") == 0) {
-			show_bool("ILoveCandy", config->chomp);
+			显示布尔("ILoveCandy", config->chomp);
 		} 否则 如果(strcasecmp(i->data, "NoProgressBar") == 0) {
-			show_bool("NoProgressBar", config->noprogressbar);
+			显示布尔("NoProgressBar", config->noprogressbar);
 
 		} 否则 如果(strcasecmp(i->data, "ParallelDownloads") == 0) {
-			show_int("ParallelDownloads", config->parallel_downloads);
+			显示整数("ParallelDownloads", config->parallel_downloads);
 
 		} 否则 如果(strcasecmp(i->data, "CleanMethod") == 0) {
-			show_cleanmethod("CleanMethod", config->cleanmethod);
+			显示清理方法("CleanMethod", config->cleanmethod);
 
 		} 否则 如果(strcasecmp(i->data, "SigLevel") == 0) {
-			show_siglevel("SigLevel", config->siglevel, 0);
+			显示签名级别("SigLevel", config->siglevel, 0);
 		} 否则 如果(strcasecmp(i->data, "LocalFileSigLevel") == 0) {
-			show_siglevel("LocalFileSigLevel", config->localfilesiglevel, 1);
+			显示签名级别("LocalFileSigLevel", config->localfilesiglevel, 1);
 		} 否则 如果(strcasecmp(i->data, "RemoteFileSigLevel") == 0) {
-			show_siglevel("RemoteFileSigLevel", config->remotefilesiglevel, 1);
+			显示签名级别("RemoteFileSigLevel", config->remotefilesiglevel, 1);
 
 		} 否则 如果(strcasecmp(i->data, "Include") == 0) {
 			fprintf(stderr, _("warning: '%s' directives cannot be queried\n"), "Include");
@@ -428,7 +428,7 @@ alpm_list_t *directives = NULL;
 		/* config_new prints the appropriate error message */
 		返回 1;
 	}
-	parse_opts(argc, argv);
+	解析选项(argc, argv);
 	如果(!config) {
 		ret = 1;
 		跳转 cleanup;
@@ -453,15 +453,15 @@ alpm_list_t *directives = NULL;
 			ret = 1;
 			跳转 cleanup;
 		}
-		list_repos();
+		列出仓库();
 	} 否则 如果(repo_name) {
-		ret = list_repo_directives();
+		ret = 列出仓库指令();
 	} 否则 {
-		ret = list_directives();
+		ret = 列出指令();
 	}
 
 cleanup:
-	cleanup();
+	清理();
 
 	返回 ret;
 }

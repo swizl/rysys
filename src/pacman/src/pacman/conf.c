@@ -178,8 +178,8 @@ config_t *config_new(空)
 	free(repo);
 }
 
-/** Helper function for download_with_xfercommand() */
-静态 字符 *get_filename(常量 字符 *url)
+/** Helper function for 用传输命令下载() */
+静态 字符 *取文件名(常量 字符 *url)
 {
 	字符 *filename = strrchr(url, '/');
 	如果(filename != NULL) {
@@ -188,8 +188,8 @@ config_t *config_new(空)
 	返回 filename;
 }
 
-/** Helper function for download_with_xfercommand() */
-静态 字符 *get_destfile(常量 字符 *path, 常量 字符 *filename)
+/** Helper function for 用传输命令下载() */
+静态 字符 *取目标文件(常量 字符 *path, 常量 字符 *filename)
 {
 	字符 *destfile;
 	/* len = localpath len + filename len + null */
@@ -200,8 +200,8 @@ config_t *config_new(空)
 	返回 destfile;
 }
 
-/** Helper function for download_with_xfercommand() */
-静态 字符 *get_tempfile(常量 字符 *path, 常量 字符 *filename)
+/** Helper function for 用传输命令下载() */
+静态 字符 *取临时文件(常量 字符 *path, 常量 字符 *filename)
 {
 	字符 *tempfile;
 	/* len = localpath len + filename len + '.part' len + null */
@@ -217,7 +217,7 @@ config_t *config_new(空)
  * - not thread-safe
  * - errno may be set by fork(), pipe(), or execvp()
  */
-静态 整数 systemvp(常量 字符 *file, 字符 *常量 argv[])
+静态 整数 执行命令(常量 字符 *file, 字符 *常量 argv[])
 {
 	整数 pid, err = 0, ret = -1, err_fd[2];
 	sigset_t oldblock;
@@ -280,7 +280,7 @@ config_t *config_new(空)
 }
 
 /** External fetch callback */
-静态 整数 download_with_xfercommand(空 *ctx, 常量 字符 *url,
+静态 整数 用传输命令下载(空 *ctx, 常量 字符 *url,
 		常量 字符 *localpath, 整数 force)
 {
 	整数 ret = 0, retval;
@@ -297,12 +297,12 @@ config_t *config_new(空)
 		返回 -1;
 	}
 
-	filename = get_filename(url);
+	filename = 取文件名(url);
 	如果(!filename) {
 		返回 -1;
 	}
-	destfile = get_destfile(localpath, filename);
-	tempfile = get_tempfile(localpath, filename);
+	destfile = 取目标文件(localpath, filename);
+	tempfile = 取临时文件(localpath, filename);
 
 	如果(force && stat(tempfile, &st) == 0) {
 		unlink(tempfile);
@@ -354,7 +354,7 @@ config_t *config_new(空)
 			free(cmd);
 		}
 	}
-	retval = systemvp(argv[0], (字符**)argv);
+	retval = 执行命令(argv[0], (字符**)argv);
 
 	如果(retval == -1) {
 		pm_printf(ALPM_LOG_WARNING, _("running XferCommand: fork failed!\n"));
@@ -422,7 +422,7 @@ cleanup:
  *   This result is modified if the input string parsed successfully.
  * @return 0 in case if value parsed successfully, 1 otherwise.
  */
-静态 整数 parse_number(字符 *value, 长整型 *result) {
+静态 整数 解析数字(字符 *value, 长整型 *result) {
 	字符 *endptr;
 	长整型 val;
 	整数 invalid;
@@ -449,7 +449,7 @@ cleanup:
  * @param linenum current line number in file
  * @return 0 on success, 1 on any parsing error
  */
-静态 整数 process_siglevel(alpm_list_t *values, 整数 *storage,
+静态 整数 处理签名级别(alpm_list_t *values, 整数 *storage,
 		整数 *storage_mask, 常量 字符 *file, 整数 linenum)
 {
 	整数 level = *storage, mask = *storage_mask;
@@ -550,12 +550,12 @@ cleanup:
  * @param over overriding siglevel
  * @return merged siglevel
  */
-静态 整数 merge_siglevel(整数 base, 整数 over, 整数 mask)
+静态 整数 合并签名级别(整数 base, 整数 over, 整数 mask)
 {
 	返回 mask ? (over & mask) | (base & ~mask) : over;
 }
 
-静态 整数 process_cleanmethods(alpm_list_t *values,
+静态 整数 处理清理方法(alpm_list_t *values,
 		常量 字符 *file, 整数 linenum)
 {
 	alpm_list_t *i;
@@ -582,7 +582,7 @@ cleanup:
  * @param option the string (friendly) name of the option, used for messages
  * @param list the list to add the option to
  */
-静态 空 setrepeatingoption(字符 *ptr, 常量 字符 *option,
+静态 空 设置重复选项(字符 *ptr, 常量 字符 *option,
 		alpm_list_t **list)
 {
 	字符 *val, *saveptr = NULL;
@@ -595,7 +595,7 @@ cleanup:
 	}
 }
 
-静态 整数 _parse_options(常量 字符 *key, 字符 *value,
+静态 整数 解析选项(常量 字符 *key, 字符 *value,
 		常量 字符 *file, 整数 linenum)
 {
 	如果(value == NULL) {
@@ -628,22 +628,22 @@ cleanup:
 	} 否则 {
 		/* options with settings */
 		如果(strcmp(key, "NoUpgrade") == 0) {
-			setrepeatingoption(value, "NoUpgrade", &(config->noupgrade));
+			设置重复选项(value, "NoUpgrade", &(config->noupgrade));
 		} 否则 如果(strcmp(key, "NoExtract") == 0) {
-			setrepeatingoption(value, "NoExtract", &(config->noextract));
+			设置重复选项(value, "NoExtract", &(config->noextract));
 		} 否则 如果(strcmp(key, "IgnorePkg") == 0) {
-			setrepeatingoption(value, "IgnorePkg", &(config->ignorepkg));
+			设置重复选项(value, "IgnorePkg", &(config->ignorepkg));
 		} 否则 如果(strcmp(key, "IgnoreGroup") == 0) {
-			setrepeatingoption(value, "IgnoreGroup", &(config->ignoregrp));
+			设置重复选项(value, "IgnoreGroup", &(config->ignoregrp));
 		} 否则 如果(strcmp(key, "HoldPkg") == 0) {
-			setrepeatingoption(value, "HoldPkg", &(config->holdpkg));
+			设置重复选项(value, "HoldPkg", &(config->holdpkg));
 		} 否则 如果(strcmp(key, "CacheDir") == 0) {
-			setrepeatingoption(value, "CacheDir", &(config->cachedirs));
+			设置重复选项(value, "CacheDir", &(config->cachedirs));
 		} 否则 如果(strcmp(key, "HookDir") == 0) {
-			setrepeatingoption(value, "HookDir", &(config->hookdirs));
+			设置重复选项(value, "HookDir", &(config->hookdirs));
 		} 否则 如果(strcmp(key, "Architecture") == 0) {
 			alpm_list_t *i, *arches = NULL;
-			setrepeatingoption(value, "Architecture", &arches);
+			设置重复选项(value, "Architecture", &arches);
 			循环(i = arches; i; i = alpm_list_next(i)) {
 				config_add_architecture(i->data);
 			}
@@ -686,16 +686,16 @@ cleanup:
 			pm_printf(ALPM_LOG_DEBUG, "config: xfercommand: %s\n", value);
 		} 否则 如果(strcmp(key, "CleanMethod") == 0) {
 			alpm_list_t *methods = NULL;
-			setrepeatingoption(value, "CleanMethod", &methods);
-			如果(process_cleanmethods(methods, file, linenum)) {
+			设置重复选项(value, "CleanMethod", &methods);
+			如果(处理清理方法(methods, file, linenum)) {
 				FREELIST(methods);
 				返回 1;
 			}
 			FREELIST(methods);
 		} 否则 如果(strcmp(key, "SigLevel") == 0) {
 			alpm_list_t *values = NULL;
-			setrepeatingoption(value, "SigLevel", &values);
-			如果(process_siglevel(values, &config->siglevel,
+			设置重复选项(value, "SigLevel", &values);
+			如果(处理签名级别(values, &config->siglevel,
 						&config->siglevel_mask, file, linenum)) {
 				FREELIST(values);
 				返回 1;
@@ -703,8 +703,8 @@ cleanup:
 			FREELIST(values);
 		} 否则 如果(strcmp(key, "LocalFileSigLevel") == 0) {
 			alpm_list_t *values = NULL;
-			setrepeatingoption(value, "LocalFileSigLevel", &values);
-			如果(process_siglevel(values, &config->localfilesiglevel,
+			设置重复选项(value, "LocalFileSigLevel", &values);
+			如果(处理签名级别(values, &config->localfilesiglevel,
 						&config->localfilesiglevel_mask, file, linenum)) {
 				FREELIST(values);
 				返回 1;
@@ -712,8 +712,8 @@ cleanup:
 			FREELIST(values);
 		} 否则 如果(strcmp(key, "RemoteFileSigLevel") == 0) {
 			alpm_list_t *values = NULL;
-			setrepeatingoption(value, "RemoteFileSigLevel", &values);
-			如果(process_siglevel(values, &config->remotefilesiglevel,
+			设置重复选项(value, "RemoteFileSigLevel", &values);
+			如果(处理签名级别(values, &config->remotefilesiglevel,
 						&config->remotefilesiglevel_mask, file, linenum)) {
 				FREELIST(values);
 				返回 1;
@@ -723,7 +723,7 @@ cleanup:
 			长整型 number;
 			整数 err;
 
-			err = parse_number(value, &number);
+			err = 解析数字(value, &number);
 			如果(err) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
@@ -756,7 +756,7 @@ cleanup:
 	返回 0;
 }
 
-静态 字符 *replace_server_vars(config_t *c, config_repo_t *r, 常量 字符 *s)
+静态 字符 *替换服务器变量(config_t *c, config_repo_t *r, 常量 字符 *s)
 {
 	如果(c->architectures == NULL && strstr(s, "$arch")) {
 		pm_printf(ALPM_LOG_ERROR,
@@ -783,11 +783,11 @@ cleanup:
 	}
 }
 
-静态 整数 replace_server_list_vars(config_t *c, config_repo_t *r, alpm_list_t *list)
+静态 整数 替换服务器列表变量(config_t *c, config_repo_t *r, alpm_list_t *list)
 {
 	alpm_list_t *i;
 	循环(i = list; i; i = i->next) {
-		字符 *newurl = replace_server_vars(c, r, i->data);
+		字符 *newurl = 替换服务器变量(c, r, i->data);
 		如果(newurl == NULL) {
 			返回 -1;
 		} 否则 {
@@ -798,7 +798,7 @@ cleanup:
 	返回 0;
 }
 
-静态 整数 register_repo(config_repo_t *repo)
+静态 整数 注册仓库(config_repo_t *repo)
 {
 	alpm_list_t *i;
 	alpm_db_t *db;
@@ -842,7 +842,7 @@ cleanup:
  * of our paths to live under the rootdir that was specified. Safe to call
  * multiple times (will only do anything the first time).
  */
-静态 整数 setup_libalpm(空)
+静态 整数 初始化libalpm(空)
 {
 	整数 ret = 0;
 	alpm_errno_t err;
@@ -910,11 +910,11 @@ cleanup:
 	alpm_option_set_remote_file_siglevel(handle, config->remotefilesiglevel);
 
 	循环(i = config->repos; i; i = alpm_list_next(i)) {
-		register_repo(i->data);
+		注册仓库(i->data);
 	}
 
 	如果(config->xfercommand) {
-		alpm_option_set_fetchcb(handle, download_with_xfercommand, NULL);
+		alpm_option_set_fetchcb(handle, 用传输命令下载, NULL);
 	} 否则 如果(!(alpm_capabilities() & ALPM_CAPABILITY_DOWNLOADER)) {
 		pm_printf(ALPM_LOG_WARNING, _("no '%s' configured\n"), "XferCommand");
 	}
@@ -960,7 +960,7 @@ cleanup:
 	整数 depth;
 };
 
-静态 整数 process_usage(alpm_list_t *values, 整数 *usage,
+静态 整数 处理用途(alpm_list_t *values, 整数 *usage,
 		常量 字符 *file, 整数 linenum)
 {
 	alpm_list_t *i;
@@ -994,7 +994,7 @@ cleanup:
 }
 
 
-静态 整数 _parse_repo(常量 字符 *key, 字符 *value, 常量 字符 *file,
+静态 整数 解析仓库(常量 字符 *key, 字符 *value, 常量 字符 *file,
 		整数 line, 结构体 section_t *section)
 {
 	整数 ret = 0;
@@ -1017,18 +1017,18 @@ cleanup:
 	} 否则 如果(strcmp(key, "SigLevel") == 0) {
 		CHECK_VALUE(value);
 		alpm_list_t *values = NULL;
-		setrepeatingoption(value, "SigLevel", &values);
+		设置重复选项(value, "SigLevel", &values);
 		如果(values) {
-			ret = process_siglevel(values, &repo->siglevel,
+			ret = 处理签名级别(values, &repo->siglevel,
 					&repo->siglevel_mask, file, line);
 			FREELIST(values);
 		}
 	} 否则 如果(strcmp(key, "Usage") == 0) {
 		CHECK_VALUE(value);
 		alpm_list_t *values = NULL;
-		setrepeatingoption(value, "Usage", &values);
+		设置重复选项(value, "Usage", &values);
 		如果(values) {
-			如果(process_usage(values, &repo->usage, file, line)) {
+			如果(处理用途(values, &repo->usage, file, line)) {
 				FREELIST(values);
 				返回 1;
 			}
@@ -1045,10 +1045,10 @@ cleanup:
 	返回 ret;
 }
 
-静态 整数 _parse_directive(常量 字符 *file, 整数 linenum, 常量 字符 *name,
+静态 整数 解析指令(常量 字符 *file, 整数 linenum, 常量 字符 *name,
 		字符 *key, 字符 *value, 空 *data);
 
-静态 字符 *escape_chars(常量 字符 *pattern, 常量 字符 *escape)
+静态 字符 *转义字符(常量 字符 *pattern, 常量 字符 *escape)
 {
 	size_t escape_len, len, pattern_chars;
 	常量 字符 *c;
@@ -1090,12 +1090,12 @@ cleanup:
 	返回 escaped;
 }
 
-静态 字符 *escape_glob_pattern(常量 字符 *pattern)
+静态 字符 *转义通配模式(常量 字符 *pattern)
 {
-	返回 escape_chars(pattern, "\\*?[");
+	返回 转义字符(pattern, "\\*?[");
 }
 
-静态 字符 *prepend_dir(常量 字符 *dir, 常量 字符 *path)
+静态 字符 *前置目录(常量 字符 *dir, 常量 字符 *path)
 {
 	如果(dir == NULL) {
 		返回 strdup(path);
@@ -1108,7 +1108,7 @@ cleanup:
 	}
 }
 
-静态 整数 globdir(常量 字符 *dir, 常量 字符 *pattern, 整数 flags,
+静态 整数 通配目录(常量 字符 *dir, 常量 字符 *pattern, 整数 flags,
 		整数 (*errfunc) (常量 字符 *epath, 整数 eerrno), glob_t *globbuf)
 {
 	整数 gret;
@@ -1118,21 +1118,21 @@ cleanup:
 		返回 glob(pattern, flags, errfunc, globbuf);
 	}
 
-	如果((escaped_dir = escape_glob_pattern(dir)) == NULL) {
+	如果((escaped_dir = 转义通配模式(dir)) == NULL) {
 		跳转 nospace;
 	}
 
 	如果(flags & GLOB_NOESCAPE) {
 		/* "disable" backslash escaping by escaping any backlashes */
-		字符 *escaped_pattern = escape_chars(pattern, "\\");
+		字符 *escaped_pattern = 转义字符(pattern, "\\");
 		如果(escaped_pattern == NULL) {
 			跳转 nospace;
 		}
-		fullpattern = prepend_dir(escaped_dir, escaped_pattern);
+		fullpattern = 前置目录(escaped_dir, escaped_pattern);
 		free(escaped_pattern);
 		flags &= ~GLOB_NOESCAPE;
 	} 否则 {
-		fullpattern = prepend_dir(escaped_dir, pattern);
+		fullpattern = 前置目录(escaped_dir, pattern);
 	}
 
 	如果(fullpattern == NULL) {
@@ -1150,7 +1150,7 @@ nospace:
 	返回 GLOB_NOSPACE;
 }
 
-静态 整数 process_include(常量 字符 *value, 空 *data,
+静态 整数 处理包含(常量 字符 *value, 空 *data,
 		常量 字符 *file, 整数 linenum)
 {
 	glob_t globbuf;
@@ -1175,7 +1175,7 @@ nospace:
 	section->depth++;
 
 	/* Ignore include failures... assume non-critical */
-	globret = globdir(config->sysroot, value, GLOB_NOCHECK, NULL, &globbuf);
+	globret = 通配目录(config->sysroot, value, GLOB_NOCHECK, NULL, &globbuf);
 	开关(globret) {
 		情况 GLOB_NOSPACE:
 			pm_printf(ALPM_LOG_DEBUG,
@@ -1196,7 +1196,7 @@ nospace:
 			循环(gindex = 0; gindex < globbuf.gl_pathc; gindex++) {
 				pm_printf(ALPM_LOG_DEBUG, "config file %s, line %d: including %s\n",
 						file, linenum, globbuf.gl_pathv[gindex]);
-				ret = parse_ini(globbuf.gl_pathv[gindex], _parse_directive, data);
+				ret = parse_ini(globbuf.gl_pathv[gindex], 解析指令, data);
 				如果(ret) {
 					跳转 cleanup;
 				}
@@ -1210,7 +1210,7 @@ cleanup:
 	返回 ret;
 }
 
-静态 整数 _parse_directive(常量 字符 *file, 整数 linenum, 常量 字符 *name,
+静态 整数 解析指令(常量 字符 *file, 整数 linenum, 常量 字符 *name,
 		字符 *key, 字符 *value, 空 *data)
 {
 	结构体 section_t *section = data;
@@ -1234,7 +1234,7 @@ cleanup:
 	}
 
 	如果(strcmp(key, "Include") == 0) {
-		返回 process_include(value, data, file, linenum);
+		返回 处理包含(value, data, file, linenum);
 	}
 
 	如果(section->name == NULL) {
@@ -1245,14 +1245,14 @@ cleanup:
 
 	如果(!section->repo) {
 		/* we are either in options ... */
-		返回 _parse_options(key, value, file, linenum);
+		返回 解析选项(key, value, file, linenum);
 	} 否则 {
 		/* ... or in a repo section */
-		返回 _parse_repo(key, value, file, linenum, section);
+		返回 解析仓库(key, value, file, linenum, section);
 	}
 }
 
-静态 整数 prepend_sysroot(config_t *c)
+静态 整数 前置系统根(config_t *c)
 {
 	alpm_list_t *i;
 
@@ -1262,7 +1262,7 @@ cleanup:
 
 #define SETSYSROOT(opt) \
   if(opt) { \
-    char *n = prepend_dir(c->sysroot, opt);\
+    char *n = 前置目录(c->sysroot, opt);\
     if(n == NULL) { return -1; } \
     else { free(opt); opt = n; } \
   }
@@ -1285,7 +1285,7 @@ cleanup:
 			如果(strncmp("file://", j->data, 7) == 0) {
 				字符 *newdir = NULL, *newurl = NULL, *oldurl = j->data;
 				常量 字符 *olddir = oldurl + 7;
-				如果((newdir = prepend_dir(c->sysroot, olddir)) == NULL
+				如果((newdir = 前置目录(c->sysroot, olddir)) == NULL
 						|| (pm_asprintf(&newurl, "file://%s", newdir)) == -1) {
 					free(newdir);
 					free(newurl);
@@ -1349,24 +1349,24 @@ cleanup:
 	SETDEFAULT(c->hookdirs, alpm_list_add(NULL, strdup(HOOKDIR)));
 	SETDEFAULT(c->cleanmethod, PM_CLEAN_KEEPINST);
 
-	c->localfilesiglevel = merge_siglevel(c->siglevel,
+	c->localfilesiglevel = 合并签名级别(c->siglevel,
 			c->localfilesiglevel, c->localfilesiglevel_mask);
-	c->remotefilesiglevel = merge_siglevel(c->siglevel,
+	c->remotefilesiglevel = 合并签名级别(c->siglevel,
 			c->remotefilesiglevel, c->remotefilesiglevel_mask);
 
 	循环(i = c->repos; i; i = i->next) {
 		config_repo_t *r = i->data;
 		SETDEFAULT(r->usage, ALPM_DB_USAGE_ALL);
-		r->siglevel = merge_siglevel(c->siglevel, r->siglevel, r->siglevel_mask);
-		如果(replace_server_list_vars(c, r, r->cache_servers) == -1
-				|| replace_server_list_vars(c, r, r->servers) == -1) {
+		r->siglevel = 合并签名级别(c->siglevel, r->siglevel, r->siglevel_mask);
+		如果(替换服务器列表变量(c, r, r->cache_servers) == -1
+				|| 替换服务器列表变量(c, r, r->servers) == -1) {
 			返回 -1;
 		}
 	}
 
 #undef SETDEFAULT
 
-	prepend_sysroot(c);
+	前置系统根(c);
 
 	返回 0;
 }
@@ -1375,13 +1375,13 @@ cleanup:
 {
 	结构体 section_t section = {0};
 	字符 *realfile;
-	如果((realfile = prepend_dir(config->sysroot, file)) == NULL) {
+	如果((realfile = 前置目录(config->sysroot, file)) == NULL) {
 		返回 -1;
 	}
 	pm_printf(ALPM_LOG_DEBUG, "config: attempting to read file %s\n", realfile);
 	free(config->configfile);
 	config->configfile = realfile;
-	返回 parse_ini(realfile, _parse_directive, &section);
+	返回 parse_ini(realfile, 解析指令, &section);
 }
 
 /** Parse a configuration file.
@@ -1398,7 +1398,7 @@ cleanup:
 		返回 ret;
 	}
 	pm_printf(ALPM_LOG_DEBUG, "config: finished parsing %s\n", file);
-	如果((ret = setup_libalpm())) {
+	如果((ret = 初始化libalpm())) {
 		返回 ret;
 	}
 	alpm_list_free_inner(config->repos, (alpm_list_fn_free) config_repo_free);
