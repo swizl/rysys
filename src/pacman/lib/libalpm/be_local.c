@@ -47,12 +47,12 @@
 /* local database format version */
 size_t ALPM_LOCAL_DB_VERSION = 9;
 
-静态 整数 local_db_read(alpm_pkg_t *info, 整数 inforeq);
+静态 整数 本地数据库读取(alpm_pkg_t *info, 整数 inforeq);
 
 #define LAZY_LOAD(info) \
 	do { \
 		if(!(pkg->infolevel & info)) { \
-			local_db_read(pkg, info); \
+			本地数据库读取(pkg, info); \
 		} \
 	} while(0)
 
@@ -63,139 +63,139 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
  * initialized.
  */
 
-静态 常量 字符 *_cache_get_base(alpm_pkg_t *pkg)
+静态 常量 字符 *缓存取基础(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->base;
 }
 
-静态 常量 字符 *_cache_get_desc(alpm_pkg_t *pkg)
+静态 常量 字符 *缓存取描述(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->desc;
 }
 
-静态 常量 字符 *_cache_get_url(alpm_pkg_t *pkg)
+静态 常量 字符 *缓存取URL(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->url;
 }
 
-静态 alpm_time_t _cache_get_builddate(alpm_pkg_t *pkg)
+静态 alpm_time_t 缓存取构建日期(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->builddate;
 }
 
-静态 alpm_time_t _cache_get_installdate(alpm_pkg_t *pkg)
+静态 alpm_time_t 缓存取安装日期(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->installdate;
 }
 
-静态 常量 字符 *_cache_get_packager(alpm_pkg_t *pkg)
+静态 常量 字符 *缓存取打包者(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->packager;
 }
 
-静态 常量 字符 *_cache_get_arch(alpm_pkg_t *pkg)
+静态 常量 字符 *缓存取架构(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->arch;
 }
 
-静态 off_t _cache_get_isize(alpm_pkg_t *pkg)
+静态 off_t 缓存取安装大小(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->isize;
 }
 
-静态 alpm_pkgreason_t _cache_get_reason(alpm_pkg_t *pkg)
+静态 alpm_pkgreason_t 缓存取原因(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->reason;
 }
 
-静态 整数 _cache_get_validation(alpm_pkg_t *pkg)
+静态 整数 缓存取校验(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->validation;
 }
 
-静态 alpm_list_t *_cache_get_licenses(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取许可证(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->licenses;
 }
 
-静态 alpm_list_t *_cache_get_groups(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取组(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->groups;
 }
 
-静态 整数 _cache_has_scriptlet(alpm_pkg_t *pkg)
+静态 整数 缓存有脚本(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_SCRIPTLET);
 	返回 pkg->scriptlet;
 }
 
-静态 alpm_list_t *_cache_get_depends(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取依赖(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->depends;
 }
 
-静态 alpm_list_t *_cache_get_optdepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取可选依赖(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->optdepends;
 }
 
-静态 alpm_list_t *_cache_get_makedepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取构建依赖(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->makedepends;
 }
 
-静态 alpm_list_t *_cache_get_checkdepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取检查依赖(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->checkdepends;
 }
 
-静态 alpm_list_t *_cache_get_conflicts(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取冲突(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->conflicts;
 }
 
-静态 alpm_list_t *_cache_get_provides(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取提供(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->provides;
 }
 
-静态 alpm_list_t *_cache_get_replaces(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取替代(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->replaces;
 }
 
-静态 alpm_filelist_t *_cache_get_files(alpm_pkg_t *pkg)
+静态 alpm_filelist_t *缓存取文件(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_FILES);
 	返回 &(pkg->files);
 }
 
-静态 alpm_list_t *_cache_get_backup(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取备份(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_FILES);
 	返回 pkg->backup;
 }
 
-静态 alpm_list_t *_cache_get_xdata(alpm_pkg_t *pkg)
+静态 alpm_list_t *缓存取扩展数据(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
 	返回 pkg->xdata;
@@ -207,7 +207,7 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
  * @param pkg the package (from db) to read the changelog
  * @return a 'file stream' to the package changelog
  */
-静态 空 *_cache_changelog_open(alpm_pkg_t *pkg)
+静态 空 *缓存变更日志打开(alpm_pkg_t *pkg)
 {
 	alpm_db_t *db = alpm_pkg_get_db(pkg);
 	字符 *clfile = _alpm_local_db_pkgpath(db, pkg, "changelog");
@@ -225,7 +225,7 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
  * @param fp a 'file stream' to the package changelog
  * @return the number of characters read, or 0 if there is no more data
  */
-静态 size_t _cache_changelog_read(空 *ptr, size_t size,
+静态 size_t 缓存变更日志读取(空 *ptr, size_t size,
 		常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
 	返回 fread(ptr, 1, size, (FILE *)fp);
@@ -238,7 +238,7 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
  * @param fp a 'file stream' to the package changelog
  * @return whether closing the package changelog stream was successful
  */
-静态 整数 _cache_changelog_close(常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
+静态 整数 缓存变更日志关闭(常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
 	返回 fclose((FILE *)fp);
 }
@@ -248,7 +248,7 @@ size_t ALPM_LOCAL_DB_VERSION = 9;
  * @param pkg the local package to read the changelog of
  * @return a archive structure for the package mtree file
  */
-静态 结构体 archive *_cache_mtree_open(alpm_pkg_t *pkg)
+静态 结构体 archive *缓存mtree打开(alpm_pkg_t *pkg)
 {
 	结构体 archive *mtree;
 
@@ -289,7 +289,7 @@ error:
  * @param entry an archive_entry to store the entry header information
  * @return 0 on success, 1 if end of archive is reached, -1 otherwise.
  */
-静态 整数 _cache_mtree_next(常量 alpm_pkg_t UNUSED *pkg,
+静态 整数 缓存mtree下一项(常量 alpm_pkg_t UNUSED *pkg,
 		结构体 archive *mtree, 结构体 archive_entry **entry)
 {
 	整数 ret;
@@ -315,15 +315,15 @@ error:
  * @param mtree the archive structure use for reading from the mtree file
  * @return whether closing the package changelog stream was successful
  */
-静态 整数 _cache_mtree_close(常量 alpm_pkg_t UNUSED *pkg,
+静态 整数 缓存mtree关闭(常量 alpm_pkg_t UNUSED *pkg,
 		结构体 archive *mtree)
 {
 	返回 归档读取释放(mtree);
 }
 
-静态 整数 _cache_force_load(alpm_pkg_t *pkg)
+静态 整数 缓存强制加载(alpm_pkg_t *pkg)
 {
-	返回 local_db_read(pkg, INFRQ_ALL);
+	返回 本地数据库读取(pkg, INFRQ_ALL);
 }
 
 
@@ -332,42 +332,42 @@ error:
  * logic.
  */
 静态 常量 结构体 pkg_operations local_pkg_ops = {
-	.get_base = _cache_get_base,
-	.get_desc = _cache_get_desc,
-	.get_url = _cache_get_url,
-	.get_builddate = _cache_get_builddate,
-	.get_installdate = _cache_get_installdate,
-	.get_packager = _cache_get_packager,
-	.get_arch = _cache_get_arch,
-	.get_isize = _cache_get_isize,
-	.get_reason = _cache_get_reason,
-	.get_validation = _cache_get_validation,
-	.has_scriptlet = _cache_has_scriptlet,
-	.get_licenses = _cache_get_licenses,
-	.get_groups = _cache_get_groups,
-	.get_depends = _cache_get_depends,
-	.get_optdepends = _cache_get_optdepends,
-	.get_makedepends = _cache_get_makedepends,
-	.get_checkdepends = _cache_get_checkdepends,
-	.get_conflicts = _cache_get_conflicts,
-	.get_provides = _cache_get_provides,
-	.get_replaces = _cache_get_replaces,
-	.get_files = _cache_get_files,
-	.get_backup = _cache_get_backup,
-	.get_xdata = _cache_get_xdata,
+	.get_base = 缓存取基础,
+	.get_desc = 缓存取描述,
+	.get_url = 缓存取URL,
+	.get_builddate = 缓存取构建日期,
+	.get_installdate = 缓存取安装日期,
+	.get_packager = 缓存取打包者,
+	.get_arch = 缓存取架构,
+	.get_isize = 缓存取安装大小,
+	.get_reason = 缓存取原因,
+	.get_validation = 缓存取校验,
+	.has_scriptlet = 缓存有脚本,
+	.get_licenses = 缓存取许可证,
+	.get_groups = 缓存取组,
+	.get_depends = 缓存取依赖,
+	.get_optdepends = 缓存取可选依赖,
+	.get_makedepends = 缓存取构建依赖,
+	.get_checkdepends = 缓存取检查依赖,
+	.get_conflicts = 缓存取冲突,
+	.get_provides = 缓存取提供,
+	.get_replaces = 缓存取替代,
+	.get_files = 缓存取文件,
+	.get_backup = 缓存取备份,
+	.get_xdata = 缓存取扩展数据,
 
-	.changelog_open = _cache_changelog_open,
-	.changelog_read = _cache_changelog_read,
-	.changelog_close = _cache_changelog_close,
+	.changelog_open = 缓存变更日志打开,
+	.changelog_read = 缓存变更日志读取,
+	.changelog_close = 缓存变更日志关闭,
 
-	.mtree_open = _cache_mtree_open,
-	.mtree_next = _cache_mtree_next,
-	.mtree_close = _cache_mtree_close,
+	.mtree_open = 缓存mtree打开,
+	.mtree_next = 缓存mtree下一项,
+	.mtree_close = 缓存mtree关闭,
 
-	.force_load = _cache_force_load,
+	.force_load = 缓存强制加载,
 };
 
-静态 整数 checkdbdir(alpm_db_t *db)
+静态 整数 检查数据库目录(alpm_db_t *db)
 {
 	结构体 stat buf;
 	常量 字符 *path = _alpm_db_path(db);
@@ -387,7 +387,7 @@ error:
 	返回 0;
 }
 
-静态 整数 is_dir(常量 字符 *path, 结构体 dirent *entry)
+静态 整数 是目录(常量 字符 *path, 结构体 dirent *entry)
 {
 #ifdef HAVE_STRUCT_DIRENT_D_TYPE
 	如果(entry->d_type != DT_UNKNOWN) {
@@ -408,7 +408,7 @@ error:
 	返回 0;
 }
 
-静态 整数 local_db_add_version(alpm_db_t UNUSED *db, 常量 字符 *dbpath)
+静态 整数 本地数据库添加版本(alpm_db_t UNUSED *db, 常量 字符 *dbpath)
 {
 	字符 dbverpath[PATH_MAX];
 	FILE *dbverfile;
@@ -427,21 +427,21 @@ error:
 	返回 0;
 }
 
-静态 整数 local_db_create(alpm_db_t *db, 常量 字符 *dbpath)
+静态 整数 本地数据库创建(alpm_db_t *db, 常量 字符 *dbpath)
 {
 	如果(mkdir(dbpath, 0755) != 0) {
 		_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not create directory %s: %s\n"),
 				dbpath, strerror(errno));
 		RET_ERR(db->handle, ALPM_ERR_DB_CREATE, -1);
 	}
-	如果(local_db_add_version(db, dbpath) != 0) {
+	如果(本地数据库添加版本(db, dbpath) != 0) {
 		返回 1;
 	}
 
 	返回 0;
 }
 
-静态 整数 local_db_validate(alpm_db_t *db)
+静态 整数 本地数据库校验(alpm_db_t *db)
 {
 	结构体 dirent *ent = NULL;
 	常量 字符 *dbpath;
@@ -467,7 +467,7 @@ error:
 	如果(dbdir == NULL) {
 		如果(errno == ENOENT) {
 			/* local database dir doesn't exist yet - create it */
-			如果(local_db_create(db, dbpath) == 0) {
+			如果(本地数据库创建(db, dbpath) == 0) {
 				db->status |= DB_STATUS_VALID;
 				db->status &= ~DB_STATUS_INVALID;
 				db->status |= DB_STATUS_EXISTS;
@@ -476,7 +476,7 @@ error:
 			} 否则 {
 				db->status &= ~DB_STATUS_EXISTS;
 				db->status |= DB_STATUS_MISSING;
-				/* pm_errno is set by local_db_create */
+				/* pm_errno is set by 本地数据库创建 */
 				返回 -1;
 			}
 		} 否则 {
@@ -499,7 +499,7 @@ error:
 			}
 		}
 
-		如果(local_db_add_version(db, dbpath) != 0) {
+		如果(本地数据库添加版本(db, dbpath) != 0) {
 			跳转 version_error;
 		}
 		跳转 version_latest;
@@ -530,7 +530,7 @@ version_error:
 	返回 -1;
 }
 
-静态 整数 local_db_populate(alpm_db_t *db)
+静态 整数 本地数据库填充(alpm_db_t *db)
 {
 	size_t est_count;
 	size_t count = 0;
@@ -593,7 +593,7 @@ version_error:
 		如果(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
 			继续;
 		}
-		如果(!is_dir(dbpath, ent)) {
+		如果(!是目录(dbpath, ent)) {
 			继续;
 		}
 
@@ -624,7 +624,7 @@ version_error:
 		pkg->handle = db->handle;
 
 		/* explicitly read with only 'BASE' data, accessors will handle the rest */
-		如果(local_db_read(pkg, INFRQ_BASE) == -1) {
+		如果(本地数据库读取(pkg, INFRQ_BASE) == -1) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("corrupted database entry '%s'\n"), name);
 			_alpm_pkg_free(pkg);
 			继续;
@@ -654,7 +654,7 @@ version_error:
 	返回 0;
 }
 
-静态 alpm_pkgreason_t _read_pkgreason(alpm_handle_t *handle, 常量 字符 *pkgname, 常量 字符 *line) {
+静态 alpm_pkgreason_t 读取包原因(alpm_handle_t *handle, 常量 字符 *pkgname, 常量 字符 *line) {
 	如果(strcmp(line, "0") == 0) {
 		返回 ALPM_PKG_REASON_EXPLICIT;
 	} 否则 如果(strcmp(line, "1") == 0) {
@@ -710,7 +710,7 @@ version_error:
 	f = alpm_list_add(f, alpm_dep_from_string(line)); \
 } while(1) /* note the while(1) and not (0) */
 
-静态 整数 local_db_read(alpm_pkg_t *info, 整数 inforeq)
+静态 整数 本地数据库读取(alpm_pkg_t *info, 整数 inforeq)
 {
 	FILE *fp = NULL;
 	字符 line[1024] = {0};
@@ -787,7 +787,7 @@ version_error:
 				READ_AND_STORE(info->packager);
 			} 否则 如果(strcmp(line, "%REASON%") == 0) {
 				READ_NEXT();
-				info->reason = _read_pkgreason(db->handle, info->name, line);
+				info->reason = 读取包原因(db->handle, info->name, line);
 			} 否则 如果(strcmp(line, "%VALIDATION%") == 0) {
 				alpm_list_t *i, *v = NULL;
 				READ_AND_STORE_ALL(v);
@@ -936,7 +936,7 @@ error:
 	整数 retval = 0;
 	字符 *pkgpath;
 
-	如果(checkdbdir(db) != 0) {
+	如果(检查数据库目录(db) != 0) {
 		返回 -1;
 	}
 
@@ -954,7 +954,7 @@ error:
 	返回 retval;
 }
 
-静态 空 write_deps(FILE *fp, 常量 字符 *header, alpm_list_t *deplist)
+静态 空 写入依赖(FILE *fp, 常量 字符 *header, alpm_list_t *deplist)
 {
 	alpm_list_t *lp;
 	如果(!deplist) {
@@ -1072,11 +1072,11 @@ error:
 			fputc('\n', fp);
 		}
 
-		write_deps(fp, "%REPLACES%", info->replaces);
-		write_deps(fp, "%DEPENDS%", info->depends);
-		write_deps(fp, "%OPTDEPENDS%", info->optdepends);
-		write_deps(fp, "%CONFLICTS%", info->conflicts);
-		write_deps(fp, "%PROVIDES%", info->provides);
+		写入依赖(fp, "%REPLACES%", info->replaces);
+		写入依赖(fp, "%DEPENDS%", info->depends);
+		写入依赖(fp, "%OPTDEPENDS%", info->optdepends);
+		写入依赖(fp, "%CONFLICTS%", info->conflicts);
+		写入依赖(fp, "%PROVIDES%", info->provides);
 
 		如果(info->xdata) {
 			fputs("%XDATA%\n", fp);
@@ -1206,8 +1206,8 @@ cleanup:
 }
 
 静态 常量 结构体 db_operations local_db_ops = {
-	.validate         = local_db_validate,
-	.populate         = local_db_populate,
+	.validate         = 本地数据库校验,
+	.populate         = 本地数据库填充,
 	.unregister       = _alpm_db_unregister,
 };
 
@@ -1226,8 +1226,8 @@ alpm_db_t *_alpm_db_register_local(alpm_handle_t *handle)
 	db->handle = handle;
 	db->usage = ALPM_DB_USAGE_ALL;
 
-	如果(local_db_validate(db)) {
-		/* pm_errno set in local_db_validate() */
+	如果(本地数据库校验(db)) {
+		/* pm_errno set in 本地数据库校验() */
 		_alpm_db_free(db);
 		返回 NULL;
 	}

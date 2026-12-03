@@ -53,7 +53,7 @@
  * @param pkg the package (file) to read the changelog
  * @return a 'file stream' to the package changelog
  */
-静态 空 *_package_changelog_open(alpm_pkg_t *pkg)
+静态 空 *包变更日志打开(alpm_pkg_t *pkg)
 {
 	ASSERT(pkg != NULL, 返回 NULL);
 
@@ -103,7 +103,7 @@
  * @param fp a 'file stream' to the package changelog
  * @return the number of characters read, or 0 if there is no more data
  */
-静态 size_t _package_changelog_read(空 *ptr, size_t size,
+静态 size_t 包变更日志读取(空 *ptr, size_t size,
 		常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
 	结构体 package_changelog *changelog = fp;
@@ -123,7 +123,7 @@
  * @param fp a 'file stream' to the package changelog
  * @return whether closing the package changelog stream was successful
  */
-静态 整数 _package_changelog_close(常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
+静态 整数 包变更日志关闭(常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
 	整数 ret;
 	结构体 package_changelog *changelog = fp;
@@ -137,15 +137,15 @@
  * because we want to reuse the majority of the default_pkg_ops struct and
  * add only a few operations of our own on top.
  */
-静态 常量 结构体 pkg_operations *get_file_pkg_ops(空)
+静态 常量 结构体 pkg_operations *取文件包操作(空)
 {
 	静态 结构体 pkg_operations file_pkg_ops;
 	静态 整数 file_pkg_ops_initialized = 0;
 	如果(!file_pkg_ops_initialized) {
 		file_pkg_ops = default_pkg_ops;
-		file_pkg_ops.changelog_open  = _package_changelog_open;
-		file_pkg_ops.changelog_read  = _package_changelog_read;
-		file_pkg_ops.changelog_close = _package_changelog_close;
+		file_pkg_ops.changelog_open  = 包变更日志打开;
+		file_pkg_ops.changelog_read  = 包变更日志读取;
+		file_pkg_ops.changelog_close = 包变更日志关闭;
 		file_pkg_ops_initialized = 1;
 	}
 	返回 &file_pkg_ops;
@@ -158,7 +158,7 @@
  *
  * @return 0 on success, -1 on error
  */
-静态 整数 parse_descfile(alpm_handle_t *handle, 结构体 archive *a, alpm_pkg_t *newpkg)
+静态 整数 解析描述文件(alpm_handle_t *handle, 结构体 archive *a, alpm_pkg_t *newpkg)
 {
 	字符 *ptr = NULL;
 	字符 *key = NULL;
@@ -370,7 +370,7 @@
  * @param path path to examine
  * @return 0 if path doesn't match any rule, 1 if it has been handled
  */
-静态 整数 handle_simple_path(alpm_pkg_t *pkg, 常量 字符 *path)
+静态 整数 处理简单路径(alpm_pkg_t *pkg, 常量 字符 *path)
 {
 	如果(strcmp(path, ".INSTALL") == 0) {
 		pkg->scriptlet = 1;
@@ -393,7 +393,7 @@
  * @param path path of the file to be added
  * @return <0 on error, 0 on success
  */
-静态 整数 add_entry_to_files_list(alpm_filelist_t *filelist,
+静态 整数 添加条目到文件列表(alpm_filelist_t *filelist,
 		size_t *files_size, 结构体 archive_entry *entry, 常量 字符 *path)
 {
 	常量 size_t files_count = filelist->count;
@@ -444,7 +444,7 @@
  * @param archive archive containing the mtree
  * @return 0 on success, <0 on error
  */
-静态 整数 build_filelist_from_mtree(alpm_handle_t *handle, alpm_pkg_t *pkg, 结构体 archive *archive)
+静态 整数 从mtree构建文件列表(alpm_handle_t *handle, alpm_pkg_t *pkg, 结构体 archive *archive)
 {
 	整数 ret = 0;
 	size_t i;
@@ -505,11 +505,11 @@
 			path += 2;
 		}
 
-		如果(handle_simple_path(pkg, path)) {
+		如果(处理简单路径(pkg, path)) {
 			继续;
 		}
 
-		如果(add_entry_to_files_list(&filelist, &files_size, mtree_entry, path) < 0) {
+		如果(添加条目到文件列表(&filelist, &files_size, mtree_entry, path) < 0) {
 			跳转 error;
 		}
 	}
@@ -597,7 +597,7 @@ alpm_pkg_t *_alpm_pkg_load_internal(alpm_handle_t *handle,
 
 		如果(strcmp(entry_name, ".PKGINFO") == 0) {
 			/* parse the info file */
-			如果(parse_descfile(handle, archive, newpkg) != 0) {
+			如果(解析描述文件(handle, archive, newpkg) != 0) {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("could not parse package description file in %s\n"),
 						pkgfile);
 				跳转 pkg_invalid;
@@ -620,13 +620,13 @@ alpm_pkg_t *_alpm_pkg_load_internal(alpm_handle_t *handle,
 			/* building the file list: cheap way
 			 * get the filelist from the mtree file rather than scanning
 			 * the whole archive  */
-			hit_mtree = build_filelist_from_mtree(handle, newpkg, archive) == 0;
+			hit_mtree = 从mtree构建文件列表(handle, newpkg, archive) == 0;
 			继续;
-		} 否则 如果(handle_simple_path(newpkg, entry_name)) {
+		} 否则 如果(处理简单路径(newpkg, entry_name)) {
 			继续;
 		} 否则 如果(full && !hit_mtree) {
 			/* building the file list: expensive way */
-			如果(add_entry_to_files_list(&newpkg->files, &files_size, entry, entry_name) < 0) {
+			如果(添加条目到文件列表(&newpkg->files, &files_size, entry, entry_name) < 0) {
 				跳转 error;
 			}
 		}
@@ -657,7 +657,7 @@ alpm_pkg_t *_alpm_pkg_load_internal(alpm_handle_t *handle,
 	/* internal fields for package struct */
 	newpkg->origin = ALPM_PKG_FROM_FILE;
 	STRDUP(newpkg->origin_data.file, pkgfile, 跳转 error);
-	newpkg->ops = get_file_pkg_ops();
+	newpkg->ops = 取文件包操作();
 	newpkg->handle = handle;
 	newpkg->infolevel = INFRQ_BASE | INFRQ_DESC | INFRQ_SCRIPTLET;
 	newpkg->validation = ALPM_PKG_VALIDATION_NONE;
@@ -696,7 +696,7 @@ error:
 /* adopted limit from repo-add */
 #define MAX_SIGFILE_SIZE 16384
 
-静态 整数 read_sigfile(常量 字符 *sigpath, 无符号 字符 **sig)
+静态 整数 读取签名文件(常量 字符 *sigpath, 无符号 字符 **sig)
 {
 	结构体 stat st;
 	FILE *fp;
@@ -738,7 +738,7 @@ error:
 			alpm_list_t *keys = NULL;
 			整数 fail = 0;
 			无符号 字符 *sig = NULL;
-			整数 len = read_sigfile(sigpath, &sig);
+			整数 len = 读取签名文件(sigpath, &sig);
 
 			如果(len == -1) {
 				_alpm_log(handle, ALPM_LOG_ERROR,

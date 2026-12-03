@@ -41,7 +41,7 @@
 #include "dload.h"
 #include "filelist.h"
 
-静态 字符 *get_sync_dir(alpm_handle_t *handle)
+静态 字符 *取同步目录(alpm_handle_t *handle)
 {
 	size_t len = strlen(handle->dbpath) + 6;
 	字符 *syncpath;
@@ -68,7 +68,7 @@
 	返回 syncpath;
 }
 
-静态 整数 sync_db_validate(alpm_db_t *db)
+静态 整数 同步数据库校验(alpm_db_t *db)
 {
 	整数 siglevel;
 	常量 字符 *dbpath;
@@ -150,7 +150,7 @@ valid:
 	ASSERT(dbs != NULL, 返回 -1);
 	handle->pm_errno = ALPM_ERR_OK;
 
-	syncpath = get_sync_dir(handle);
+	syncpath = 取同步目录(handle);
 	ASSERT(syncpath != NULL, 返回 -1);
 
 	/* make sure we have a sane umask */
@@ -230,7 +230,7 @@ valid:
 		db->status &= ~DB_STATUS_MISSING;
 
 		/* if the download failed skip validation to preserve the download error */
-		如果(sync_db_validate(db) != 0) {
+		如果(同步数据库校验(db) != 0) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "failed to validate db: %s\n",
 					db->treename);
 			/* pm_errno should be set */
@@ -259,10 +259,10 @@ cleanup:
 }
 
 /* Forward decl so I don't reorganize the whole file right now */
-静态 整数 sync_db_read(alpm_db_t *db, 结构体 archive *archive,
+静态 整数 同步数据库读取(alpm_db_t *db, 结构体 archive *archive,
 		结构体 archive_entry *entry, alpm_pkg_t **likely_pkg);
 
-静态 整数 _sync_get_validation(alpm_pkg_t *pkg)
+静态 整数 同步取校验(alpm_pkg_t *pkg)
 {
 	如果(pkg->validation) {
 		返回 pkg->validation;
@@ -289,19 +289,19 @@ cleanup:
  * because we want to reuse the majority of the default_pkg_ops struct and
  * add only a few operations of our own on top.
  */
-静态 常量 结构体 pkg_operations *get_sync_pkg_ops(空)
+静态 常量 结构体 pkg_operations *取同步包操作(空)
 {
 	静态 结构体 pkg_operations sync_pkg_ops;
 	静态 整数 sync_pkg_ops_initalized = 0;
 	如果(!sync_pkg_ops_initalized) {
 		sync_pkg_ops = default_pkg_ops;
-		sync_pkg_ops.get_validation = _sync_get_validation;
+		sync_pkg_ops.get_validation = 同步取校验;
 		sync_pkg_ops_initalized = 1;
 	}
 	返回 &sync_pkg_ops;
 }
 
-静态 alpm_pkg_t *load_pkg_for_entry(alpm_db_t *db, 常量 字符 *entryname,
+静态 alpm_pkg_t *为条目加载包(alpm_db_t *db, 常量 字符 *entryname,
 		常量 字符 **entry_filename, alpm_pkg_t *likely_pkg)
 {
 	字符 *pkgname = NULL, *pkgver = NULL;
@@ -341,7 +341,7 @@ cleanup:
 
 		pkg->origin = ALPM_PKG_FROM_SYNCDB;
 		pkg->origin_data.db = db;
-		pkg->ops = get_sync_pkg_ops();
+		pkg->ops = 取同步包操作();
 		pkg->handle = db->handle;
 
 		如果(_alpm_pkg_check_meta(pkg) != 0) {
@@ -368,7 +368,7 @@ cleanup:
  * entries varies considerably. Adding signatures nearly doubles the size of a
  * single entry. These  current values are heavily influenced by Arch Linux;
  * databases with a single signature per package. */
-静态 size_t estimate_package_count(结构体 stat *st, 结构体 archive *archive)
+静态 size_t 估算包数量(结构体 stat *st, 结构体 archive *archive)
 {
 	整数 per_package;
 
@@ -400,7 +400,7 @@ cleanup:
 	返回 (size_t)((st->st_size / per_package) + 1);
 }
 
-静态 整数 sync_db_populate(alpm_db_t *db)
+静态 整数 同步数据库填充(alpm_db_t *db)
 {
 	常量 字符 *dbpath;
 	size_t est_count, count;
@@ -431,7 +431,7 @@ cleanup:
 		db->status |= DB_STATUS_INVALID;
 		返回 -1;
 	}
-	est_count = estimate_package_count(&buf, archive);
+	est_count = 估算包数量(&buf, archive);
 
 	/* currently only .files dbs contain file lists - make flexible when required*/
 	如果(strcmp(db->handle->dbext, ".files") == 0) {
@@ -449,7 +449,7 @@ cleanup:
 		mode_t mode = archive_entry_mode(entry);
 		如果(!S_ISDIR(mode)) {
 			/* we have desc or depends - parse it */
-			如果(sync_db_read(db, archive, entry, &pkg) != 0) {
+			如果(同步数据库读取(db, archive, entry, &pkg) != 0) {
 				_alpm_log(db->handle, ALPM_LOG_ERROR,
 						_("could not parse package description file '%s' from db '%s'\n"),
 						archive_entry_pathname(entry), db->treename);
@@ -492,7 +492,7 @@ cleanup:
 
 /* This function validates %FILENAME%. filename must be between 3 and
  * PATH_MAX characters and cannot be contain a path */
-静态 整数 _alpm_validate_filename(alpm_db_t *db, 常量 字符 *pkgname,
+静态 整数 校验文件名(alpm_db_t *db, 常量 字符 *pkgname,
 		常量 字符 *filename)
 {
 	size_t len = strlen(filename);
@@ -542,7 +542,7 @@ cleanup:
 	f = alpm_list_add(f, alpm_dep_from_string(line)); \
 } while(1) /* note the while(1) and not (0) */
 
-静态 整数 sync_db_read(alpm_db_t *db, 结构体 archive *archive,
+静态 整数 同步数据库读取(alpm_db_t *db, 结构体 archive *archive,
 		结构体 archive_entry *entry, alpm_pkg_t **likely_pkg)
 {
 	常量 字符 *entryname, *filename;
@@ -562,7 +562,7 @@ cleanup:
 	/* 512K for a line length seems reasonable */
 	buf.max_line_size = 512 * 1024;
 
-	pkg = load_pkg_for_entry(db, entryname, &filename, *likely_pkg);
+	pkg = 为条目加载包(db, entryname, &filename, *likely_pkg);
 
 	如果(pkg == NULL) {
 		_alpm_log(db->handle, ALPM_LOG_DEBUG,
@@ -603,7 +603,7 @@ cleanup:
 				}
 			} 否则 如果(strcmp(line, "%FILENAME%") == 0) {
 				READ_AND_STORE(pkg->filename);
-				如果(_alpm_validate_filename(db, pkg->name, pkg->filename) < 0) {
+				如果(校验文件名(db, pkg->name, pkg->filename) < 0) {
 					返回 -1;
 				}
 			} 否则 如果(strcmp(line, "%BASE%") == 0) {
@@ -715,8 +715,8 @@ error:
 }
 
 结构体 db_operations sync_db_ops = {
-	.validate         = sync_db_validate,
-	.populate         = sync_db_populate,
+	.validate         = 同步数据库校验,
+	.populate         = 同步数据库填充,
 	.unregister       = _alpm_db_unregister,
 };
 
@@ -741,7 +741,7 @@ alpm_db_t *_alpm_db_register_sync(alpm_handle_t *handle, 常量 字符 *treename
 	db->handle = handle;
 	db->siglevel = level;
 
-	sync_db_validate(db);
+	同步数据库校验(db);
 
 	handle->dbs_sync = alpm_list_add(handle->dbs_sync, db);
 	返回 db;

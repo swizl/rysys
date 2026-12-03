@@ -44,7 +44,7 @@
 	FREE(dep);
 }
 
-静态 alpm_depmissing_t *depmiss_new(常量 字符 *target, alpm_depend_t *dep,
+静态 alpm_depmissing_t *新建缺失依赖(常量 字符 *target, alpm_depend_t *dep,
 		常量 字符 *causingpkg)
 {
 	alpm_depmissing_t *miss;
@@ -72,7 +72,7 @@ error:
 }
 
 /** Check if pkg2 satisfies a dependency of pkg1 */
-静态 整数 _alpm_pkg_depends_on(alpm_pkg_t *pkg1, alpm_pkg_t *pkg2)
+静态 整数 包依赖于(alpm_pkg_t *pkg1, alpm_pkg_t *pkg2)
 {
 	alpm_list_t *i;
 	循环(i = alpm_pkg_get_depends(pkg1); i; i = i->next) {
@@ -83,7 +83,7 @@ error:
 	返回 0;
 }
 
-静态 alpm_pkg_t *find_dep_satisfier(alpm_list_t *pkgs, alpm_depend_t *dep)
+静态 alpm_pkg_t *查找依赖满足者(alpm_list_t *pkgs, alpm_depend_t *dep)
 {
 	alpm_list_t *i;
 
@@ -101,7 +101,7 @@ error:
  * Returns a list of vertices (one vertex = one package)
  * (used by alpm_sortbydeps)
  */
-静态 alpm_list_t *dep_graph_init(alpm_handle_t *handle,
+静态 alpm_list_t *依赖图初始化(alpm_handle_t *handle,
 		alpm_list_t *targets, alpm_list_t *ignore)
 {
 	alpm_list_t *i, *j;
@@ -130,7 +130,7 @@ error:
 		循环(j = vertices; j; j = j->next) {
 			alpm_graph_t *vertex_j = j->data;
 			alpm_pkg_t *p_j = vertex_j->data;
-			如果(_alpm_pkg_depends_on(p_i, p_j)) {
+			如果(包依赖于(p_i, p_j)) {
 				vertex_i->children =
 					alpm_list_add(vertex_i->children, vertex_j);
 			}
@@ -141,7 +141,7 @@ error:
 		j = localpkgs;
 		当(j) {
 			alpm_list_t *next = j->next;
-			如果(_alpm_pkg_depends_on(p_i, j->data)) {
+			如果(包依赖于(p_i, j->data)) {
 				alpm_graph_t *vertex_j = _alpm_graph_new();
 				vertex_j->data = (空 *)j->data;
 				vertices = alpm_list_add(vertices, vertex_j);
@@ -158,7 +158,7 @@ error:
 	返回 vertices;
 }
 
-静态 空 _alpm_warn_dep_cycle(alpm_handle_t *handle, alpm_list_t *targets,
+静态 空 警告依赖循环(alpm_handle_t *handle, alpm_list_t *targets,
 		alpm_graph_t *ancestor, alpm_graph_t *vertex, 整数 reverse)
 {
 	/* vertex depends on and is required by ancestor */
@@ -224,7 +224,7 @@ alpm_list_t *_alpm_sortbydeps(alpm_handle_t *handle,
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "started sorting dependencies\n");
 
-	vertices = dep_graph_init(handle, targets, ignore);
+	vertices = 依赖图初始化(handle, targets, ignore);
 
 	i = vertices;
 	vertex = vertices->data;
@@ -240,7 +240,7 @@ alpm_list_t *_alpm_sortbydeps(alpm_handle_t *handle,
 				nextchild->parent = vertex;
 				vertex = nextchild;
 			} 否则 如果(nextchild->state == ALPM_GRAPH_STATE_PROCESSING) {
-				_alpm_warn_dep_cycle(handle, targets, vertex, nextchild, reverse);
+				警告依赖循环(handle, targets, vertex, nextchild, reverse);
 			}
 		}
 		如果(!switched_to_child) {
@@ -278,7 +278,7 @@ alpm_list_t *_alpm_sortbydeps(alpm_handle_t *handle,
 	返回 newtargs;
 }
 
-静态 整数 no_dep_version(alpm_handle_t *handle)
+静态 整数 无依赖版本(alpm_handle_t *handle)
 {
 	如果(!handle->trans) {
 		返回 0;
@@ -292,7 +292,7 @@ alpm_pkg_t SYMEXPORT *alpm_find_satisfier(alpm_list_t *pkgs, 常量 字符 *deps
 	如果(!dep) {
 		返回 NULL;
 	}
-	alpm_pkg_t *pkg = find_dep_satisfier(pkgs, dep);
+	alpm_pkg_t *pkg = 查找依赖满足者(pkgs, dep);
 	alpm_dep_free(dep);
 	返回 pkg;
 }
@@ -317,7 +317,7 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 		}
 	}
 
-	nodepversion = no_dep_version(handle);
+	nodepversion = 无依赖版本(handle);
 
 	/* look for unsatisfied dependencies of the upgrade list */
 	循环(i = upgrade; i; i = i->next) {
@@ -334,8 +334,8 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 			/* 1. we check the upgrade list */
 			/* 2. we check database for untouched satisfying packages */
 			/* 3. we check the dependency ignore list */
-			如果(!find_dep_satisfier(upgrade, depend) &&
-					!find_dep_satisfier(dblist, depend) &&
+			如果(!查找依赖满足者(upgrade, depend) &&
+					!查找依赖满足者(dblist, depend) &&
 					!_alpm_depcmp_provides(depend, handle->assumeinstalled)) {
 				/* Unsatisfied dependency in the upgrade list */
 				alpm_depmissing_t *miss;
@@ -343,7 +343,7 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 				_alpm_log(handle, ALPM_LOG_DEBUG, "checkdeps: missing dependency '%s' for package '%s'\n",
 						missdepstring, tp->name);
 				free(missdepstring);
-				miss = depmiss_new(tp->name, depend, NULL);
+				miss = 新建缺失依赖(tp->name, depend, NULL);
 				baddeps = alpm_list_add(baddeps, miss);
 			}
 			depend->mod = orig_mod;
@@ -361,21 +361,21 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 				如果(nodepversion) {
 					depend->mod = ALPM_DEP_MOD_ANY;
 				}
-				alpm_pkg_t *causingpkg = find_dep_satisfier(modified, depend);
+				alpm_pkg_t *causingpkg = 查找依赖满足者(modified, depend);
 				/* we won't break this depend, if it is already broken, we ignore it */
 				/* 1. check upgrade list for satisfiers */
 				/* 2. check dblist for satisfiers */
 				/* 3. we check the dependency ignore list */
 				如果(causingpkg &&
-						!find_dep_satisfier(upgrade, depend) &&
-						!find_dep_satisfier(dblist, depend) &&
+						!查找依赖满足者(upgrade, depend) &&
+						!查找依赖满足者(dblist, depend) &&
 						!_alpm_depcmp_provides(depend, handle->assumeinstalled)) {
 					alpm_depmissing_t *miss;
 					字符 *missdepstring = alpm_dep_compute_string(depend);
 					_alpm_log(handle, ALPM_LOG_DEBUG, "checkdeps: transaction would break '%s' dependency of '%s'\n",
 							missdepstring, lp->name);
 					free(missdepstring);
-					miss = depmiss_new(lp->name, depend, causingpkg->name);
+					miss = 新建缺失依赖(lp->name, depend, causingpkg->name);
 					baddeps = alpm_list_add(baddeps, miss);
 				}
 				depend->mod = orig_mod;
@@ -389,7 +389,7 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 	返回 baddeps;
 }
 
-静态 整数 dep_vercmp(常量 字符 *version1, alpm_depmod_t mod,
+静态 整数 依赖版本比较(常量 字符 *version1, alpm_depmod_t mod,
 		常量 字符 *version2)
 {
 	整数 equal = 0;
@@ -417,7 +417,7 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 		/* skip more expensive checks */
 		返回 0;
 	}
-	返回 dep_vercmp(pkg->version, dep->mod, dep->version);
+	返回 依赖版本比较(pkg->version, dep->mod, dep->version);
 }
 
 /**
@@ -442,7 +442,7 @@ alpm_list_t SYMEXPORT *alpm_checkdeps(alpm_handle_t *handle,
 			/* provision specifies a version, so try it out */
 			satisfy = (provision->name_hash == dep->name_hash
 					&& strcmp(provision->name, dep->name) == 0
-					&& dep_vercmp(provision->version, dep->mod, dep->version));
+					&& 依赖版本比较(provision->version, dep->mod, dep->version));
 		}
 	}
 
@@ -546,7 +546,7 @@ error:
  * @param pkg package whose dependencies are moved
  * @param explicit if 0, explicitly installed packages are not moved
  */
-静态 空 _alpm_select_depends(alpm_list_t **from, alpm_list_t **to,
+静态 空 选择依赖(alpm_list_t **from, alpm_list_t **to,
 		alpm_pkg_t *pkg, 整数 explicit)
 {
 	alpm_list_t *i, *next;
@@ -557,7 +557,7 @@ error:
 		alpm_pkg_t *deppkg = i->data;
 		next = i->next;
 		如果((explicit || alpm_pkg_get_reason(deppkg) == ALPM_PKG_REASON_DEPEND)
-				&& _alpm_pkg_depends_on(pkg, deppkg)) {
+				&& 包依赖于(pkg, deppkg)) {
 			*to = alpm_list_add(*to, deppkg);
 			*from = alpm_list_remove_item(*from, i);
 			free(i);
@@ -591,15 +591,15 @@ error:
 
 	/* recursively select all dependencies for removal */
 	循环(i = *targs; i; i = i->next) {
-		_alpm_select_depends(&keep, &rem, i->data, include_explicit);
+		选择依赖(&keep, &rem, i->data, include_explicit);
 	}
 	循环(i = rem; i; i = i->next) {
-		_alpm_select_depends(&keep, &rem, i->data, include_explicit);
+		选择依赖(&keep, &rem, i->data, include_explicit);
 	}
 
 	/* recursively select any still needed packages to keep */
 	循环(i = keep; i && rem; i = i->next) {
-		_alpm_select_depends(&rem, &keep, i->data, 1);
+		选择依赖(&rem, &keep, i->data, 1);
 	}
 	alpm_list_free(keep);
 
@@ -633,7 +633,7 @@ error:
  *        packages.
  * @return the resolved package
  **/
-静态 alpm_pkg_t *resolvedep(alpm_handle_t *handle, alpm_depend_t *dep,
+静态 alpm_pkg_t *解析依赖(alpm_handle_t *handle, alpm_depend_t *dep,
 		alpm_list_t *dbs, alpm_list_t *excluding, 整数 prompt)
 {
 	alpm_list_t *i, *j;
@@ -759,7 +759,7 @@ alpm_pkg_t SYMEXPORT *alpm_find_dbs_satisfier(alpm_handle_t *handle,
 
 	dep = alpm_dep_from_string(depstring);
 	ASSERT(dep, 返回 NULL);
-	pkg = resolvedep(handle, dep, dbs, NULL, 1);
+	pkg = 解析依赖(handle, dep, dbs, NULL, 1);
 	alpm_dep_free(dep);
 	返回 pkg;
 }
@@ -817,23 +817,23 @@ alpm_pkg_t SYMEXPORT *alpm_find_dbs_satisfier(alpm_handle_t *handle,
 		alpm_depend_t *missdep = miss->depend;
 		/* check if one of the packages in the [*packages] list already satisfies
 		 * this dependency */
-		如果(find_dep_satisfier(*packages, missdep)) {
+		如果(查找依赖满足者(*packages, missdep)) {
 			alpm_depmissing_free(miss);
 			继续;
 		}
 		/* check if one of the packages in the [preferred] list already satisfies
 		 * this dependency */
-		alpm_pkg_t *spkg = find_dep_satisfier(preferred, missdep);
+		alpm_pkg_t *spkg = 查找依赖满足者(preferred, missdep);
 		如果(!spkg) {
 			/* find a satisfier package in the given repositories */
-			spkg = resolvedep(handle, missdep, handle->dbs_sync, *packages, 0);
+			spkg = 解析依赖(handle, missdep, handle->dbs_sync, *packages, 0);
 		}
 		如果(spkg && _alpm_resolvedeps(handle, localpkgs, spkg, preferred, packages, rem, data) == 0) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"pulling dependency %s (needed by %s)\n",
 					spkg->name, pkg->name);
 			alpm_depmissing_free(miss);
-		} 否则 如果(resolvedep(handle, missdep, (targ = alpm_list_add(NULL, handle->db_local)), rem, 0)) {
+		} 否则 如果(解析依赖(handle, missdep, (targ = alpm_list_add(NULL, handle->db_local)), rem, 0)) {
 			alpm_depmissing_free(miss);
 		} 否则 {
 			handle->pm_errno = ALPM_ERR_UNSATISFIED_DEPS;
