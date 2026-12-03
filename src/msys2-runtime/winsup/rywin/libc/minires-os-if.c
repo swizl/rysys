@@ -37,27 +37,27 @@ details. */
 #define PUTDOMAIN(d,p)\
  {int res = dn_comp(d, p, EndPtr - p, dnptrs, lastdnptr); p += res < 0 ? (int) strlen(d) : res; }
 
-static unsigned char * write_record(unsigned char * ptr, PDNS_RECORD rr,
-				    unsigned char * EndPtr,
-				    unsigned char ** dnptrs,
-				    unsigned char ** lastdnptr, int debug)
+静态 无符号 字符 * write_record(无符号 字符 * ptr, PDNS_RECORD rr,
+				    无符号 字符 * EndPtr,
+				    无符号 字符 ** dnptrs,
+				    无符号 字符 ** lastdnptr, 整数 debug)
 {
-  unsigned char * rd_length_ptr;
+  无符号 字符 * rd_length_ptr;
 
   PUTDOMAIN(rr->pName, ptr);
 
-  if (ptr + 4 > EndPtr)
+  如果 (ptr + 4 > EndPtr)
     ptr += 4;
-  else {
+  否则 {
     PUTSHORT(rr->wType, ptr);
     PUTSHORT(ns_c_in, ptr);
   }
-  if ((rr->Flags.DW & 0x3) == DnsSectionQuestion)
-    return ptr;
+  如果 ((rr->Flags.DW & 0x3) == DnsSectionQuestion)
+    返回 ptr;
 
-  if (ptr + 4 > EndPtr)
+  如果 (ptr + 4 > EndPtr)
     ptr += 4;
-  else {
+  否则 {
     PUTLONG(rr->dwTtl, ptr);
   }
   rd_length_ptr = ptr;
@@ -67,114 +67,114 @@ static unsigned char * write_record(unsigned char * ptr, PDNS_RECORD rr,
      resolver for types greater than 16.
      The DNS_RECORD Data contains the record in wire format. */
 
-  switch(rr->wType) {
-  case DNS_TYPE_A:
-  case DNS_TYPE_AAAA:
+  开关(rr->wType) {
+  情况 DNS_TYPE_A:
+  情况 DNS_TYPE_AAAA:
   {
     u_int8_t * aptr = rr->wType == DNS_TYPE_A
       ? (u_int8_t *) & rr->Data.A.IpAddress : (u_int8_t *) & rr->Data.AAAA.Ip6Address;
-    int sz = rr->wType == DNS_TYPE_A ? NS_INADDRSZ/*4*/ : NS_IN6ADDRSZ/*16*/;
-    if (ptr + sz <= EndPtr)
+    整数 sz = rr->wType == DNS_TYPE_A ? NS_INADDRSZ/*4*/ : NS_IN6ADDRSZ/*16*/;
+    如果 (ptr + sz <= EndPtr)
       memcpy(ptr, aptr, sz);
     ptr += sz;
-    break;
+    中断;
   }
-  case DNS_TYPE_NS:
-  case DNS_TYPE_MD:
-  case DNS_TYPE_MF:
-  case DNS_TYPE_CNAME:
-  case DNS_TYPE_MB:
-  case DNS_TYPE_MG:
-  case DNS_TYPE_MR:
-  case DNS_TYPE_PTR:
+  情况 DNS_TYPE_NS:
+  情况 DNS_TYPE_MD:
+  情况 DNS_TYPE_MF:
+  情况 DNS_TYPE_CNAME:
+  情况 DNS_TYPE_MB:
+  情况 DNS_TYPE_MG:
+  情况 DNS_TYPE_MR:
+  情况 DNS_TYPE_PTR:
     PUTDOMAIN(rr->Data.PTR.pNameHost, ptr);
-    break;
-  case DNS_TYPE_SOA:
+    中断;
+  情况 DNS_TYPE_SOA:
     PUTDOMAIN(rr->Data.SOA.pNamePrimaryServer, ptr);
     PUTDOMAIN(rr->Data.SOA.pNameAdministrator, ptr);
-    if (ptr + 20 > EndPtr)
+    如果 (ptr + 20 > EndPtr)
       ptr += 20;
-    else {
+    否则 {
       PUTLONG(rr->Data.SOA.dwSerialNo, ptr);
       PUTLONG(rr->Data.SOA.dwRefresh, ptr);
       PUTLONG(rr->Data.SOA.dwRetry, ptr);
       PUTLONG(rr->Data.SOA.dwExpire, ptr);
       PUTLONG(rr->Data.SOA.dwDefaultTtl, ptr);
     }
-    break;
-  case DNS_TYPE_NULL:
-    if (ptr +  rr->Data.Null.dwByteCount <= EndPtr)
+    中断;
+  情况 DNS_TYPE_NULL:
+    如果 (ptr +  rr->Data.Null.dwByteCount <= EndPtr)
       memcpy(ptr, rr->Data.Null.Data, rr->Data.Null.dwByteCount);
     ptr += rr->Data.Null.dwByteCount;
-    if (rr->Data.Null.dwByteCount == rr->wDataLength - sizeof(DNS_NULL_DATA) + 1)
+    如果 (rr->Data.Null.dwByteCount == rr->wDataLength - 大小(DNS_NULL_DATA) + 1)
       DPRINTF(debug, "Null byte count has an unexpected value\n");
-    break;
-  case DNS_TYPE_WKS:
-    if (ptr + rr->wDataLength - sizeof(DNS_WKS_DATA) + 1 + 5 > EndPtr)
-      ptr += rr->wDataLength - sizeof(DNS_WKS_DATA) + 1 + 5;
-    else {
+    中断;
+  情况 DNS_TYPE_WKS:
+    如果 (ptr + rr->wDataLength - 大小(DNS_WKS_DATA) + 1 + 5 > EndPtr)
+      ptr += rr->wDataLength - 大小(DNS_WKS_DATA) + 1 + 5;
+    否则 {
       PUTLONG(rr->Data.WKS.IpAddress, ptr);
       *ptr++ = rr->Data.WKS.chProtocol;
-      memcpy(ptr, rr->Data.WKS.BitMask, rr->wDataLength - sizeof(DNS_WKS_DATA) + 1);
-      ptr += rr->wDataLength - sizeof(DNS_WKS_DATA) + 1;
+      memcpy(ptr, rr->Data.WKS.BitMask, rr->wDataLength - 大小(DNS_WKS_DATA) + 1);
+      ptr += rr->wDataLength - 大小(DNS_WKS_DATA) + 1;
     }
-    break;
-  case DNS_TYPE_MINFO:
-  case DNS_TYPE_RP:
+    中断;
+  情况 DNS_TYPE_MINFO:
+  情况 DNS_TYPE_RP:
     PUTDOMAIN(rr->Data.MINFO.pNameMailbox, ptr);
     PUTDOMAIN(rr->Data.MINFO.pNameErrorsMailbox, ptr);
-    break;
-  case DNS_TYPE_MX:
-  case DNS_TYPE_AFSDB:
-  case DNS_TYPE_RT:
-    if (ptr + 2 > EndPtr)
+    中断;
+  情况 DNS_TYPE_MX:
+  情况 DNS_TYPE_AFSDB:
+  情况 DNS_TYPE_RT:
+    如果 (ptr + 2 > EndPtr)
       ptr += 2;
-    else
+    否则
       PUTSHORT(rr->Data.MX.wPreference, ptr);
     PUTDOMAIN(rr->Data.MX.pNameExchange, ptr);
-    break;
-  case DNS_TYPE_HINFO:
-  case DNS_TYPE_ISDN:
-  case DNS_TYPE_TEXT:
-  case DNS_TYPE_X25:
+    中断;
+  情况 DNS_TYPE_HINFO:
+  情况 DNS_TYPE_ISDN:
+  情况 DNS_TYPE_TEXT:
+  情况 DNS_TYPE_X25:
   {
-    unsigned int i, len;
-    for (i = 0; i < rr->Data.TXT.dwStringCount; i++) {
+    无符号 整数 i, len;
+    循环 (i = 0; i < rr->Data.TXT.dwStringCount; i++) {
       len = strlen(rr->Data.TXT.pStringArray[i]) & 0xFF;
-      if (ptr + len + 1 > EndPtr)
+      如果 (ptr + len + 1 > EndPtr)
 	ptr += len + 1;
-      else {
+      否则 {
 	*ptr++ = len;
 	memcpy(ptr, rr->Data.TXT.pStringArray[i], len);
 	ptr += len;
       }
     }
-    break;
+    中断;
   }
-  case DNS_TYPE_SRV:
-    if (ptr + 6 > EndPtr)
+  情况 DNS_TYPE_SRV:
+    如果 (ptr + 6 > EndPtr)
       ptr += 6;
-    else {
+    否则 {
       PUTSHORT(rr->Data.SRV.wPriority, ptr);
       PUTSHORT(rr->Data.SRV.wWeight, ptr);
       PUTSHORT(rr->Data.SRV.wPort, ptr);
     }
     dnptrs = 0;  /* compression not allowed */
     PUTDOMAIN(rr->Data.SRV.pNameTarget, ptr);
-    break;
-  default:
+    中断;
+  默认:
   {
-    unsigned int len = rr->wDataLength;
+    无符号 整数 len = rr->wDataLength;
     DPRINTF(debug, "No structure for wType %u\n", rr->wType);
-    if (ptr + len <= EndPtr)
-      memcpy(ptr, (char *) &rr->Data, len);
+    如果 (ptr + len <= EndPtr)
+      memcpy(ptr, (字符 *) &rr->Data, len);
     ptr += len;
-    break;
+    中断;
   }
   }
-  if (rd_length_ptr + 2 <= EndPtr)
+  如果 (rd_length_ptr + 2 <= EndPtr)
     PUTSHORT(ptr - rd_length_ptr - 2, rd_length_ptr);
-  return ptr;
+  返回 ptr;
 }
 
 /***********************************************************************
@@ -182,28 +182,28 @@ static unsigned char * write_record(unsigned char * ptr, PDNS_RECORD rr,
  cygwin_query: implements res_nquery by calling DnsQuery
 
  ***********************************************************************/
-static int cygwin_query(res_state statp, const char * DomName, int Class, int Type,
-			unsigned char * AnsPtr, int AnsLength)
+静态 整数 cygwin_query(res_state statp, 常量 字符 * DomName, 整数 Class, 整数 Type,
+			无符号 字符 * AnsPtr, 整数 AnsLength)
 {
   DNS_STATUS res;
   PDNS_RECORD pQueryResultsSet, rr;
   DWORD section;
-  int len, counts[4] = {0, 0, 0, 0}, debug = statp->options & RES_DEBUG;
-  unsigned char * dnptrs[256], * ptr;
-  unsigned short Id = 0;
+  整数 len, counts[4] = {0, 0, 0, 0}, debug = statp->options & RES_DEBUG;
+  无符号 字符 * dnptrs[256], * ptr;
+  无符号 短整型 Id = 0;
 
   dnptrs[0] = AnsPtr;
   dnptrs[1] = NULL;
 
-  if (AnsLength >= 2)
+  如果 (AnsLength >= 2)
     memcpy(&Id, AnsPtr, 2);
 
   memset(AnsPtr, 0, AnsLength);
 
-  if (Class != ns_c_in) {
+  如果 (Class != ns_c_in) {
     errno = ENOSYS;
     statp->res_h_errno = NETDB_INTERNAL;
-    return -1;
+    返回 -1;
   }
 
   res = DnsQuery_A(DomName, Type, DNS_QUERY_TREAT_AS_FQDN,
@@ -217,58 +217,58 @@ static int cygwin_query(res_state statp, const char * DomName, int Class, int Ty
 #endif
 
   DPRINTF(debug, "DnsQuery for \"%s\" %d: %u (Windows)\n", DomName, Type, res);
-  if (res) {
-    switch (res) {
-    case ERROR_INVALID_NAME:
+  如果 (res) {
+    开关 (res) {
+    情况 ERROR_INVALID_NAME:
       errno = EINVAL;
       statp->res_h_errno = NETDB_INTERNAL;
-      break;
-    case ERROR_TIMEOUT:
+      中断;
+    情况 ERROR_TIMEOUT:
       statp->res_h_errno = TRY_AGAIN;
-      break;
-    case DNS_ERROR_RCODE_NAME_ERROR:
+      中断;
+    情况 DNS_ERROR_RCODE_NAME_ERROR:
       statp->res_h_errno = HOST_NOT_FOUND;
-      break;
-    case DNS_ERROR_RCODE_SERVER_FAILURE:
+      中断;
+    情况 DNS_ERROR_RCODE_SERVER_FAILURE:
       statp->res_h_errno = TRY_AGAIN;
-      break;
-    case DNS_ERROR_NO_DNS_SERVERS:
-    case DNS_ERROR_RCODE_FORMAT_ERROR:
-    case DNS_ERROR_RCODE_NOT_IMPLEMENTED:
-    case DNS_ERROR_RCODE_REFUSED:
+      中断;
+    情况 DNS_ERROR_NO_DNS_SERVERS:
+    情况 DNS_ERROR_RCODE_FORMAT_ERROR:
+    情况 DNS_ERROR_RCODE_NOT_IMPLEMENTED:
+    情况 DNS_ERROR_RCODE_REFUSED:
       statp->res_h_errno = NO_RECOVERY;
-      break;
-    case DNS_INFO_NO_RECORDS:      /* May be returned even if the host doesn't exist */
+      中断;
+    情况 DNS_INFO_NO_RECORDS:      /* May be returned even if the host doesn't exist */
       statp->res_h_errno = NO_DATA;
-      break;
-    default:
+      中断;
+    默认:
       DPRINTF(debug, "Unknown code %u\n", res);
       statp->res_h_errno = NO_RECOVERY;
-      break;
+      中断;
     }
-    return -1;
+    返回 -1;
   }
 
   ptr = AnsPtr + HFIXEDSZ; /* Skip header */
 
   rr = pQueryResultsSet;
   section = 0;
-  while (rr) {
+  当 (rr) {
     /* Some Windows versions return questions when providing locally generated
        answers, for example for "localhost" or for the computer name. */
-    if (((rr->Flags.DW & 0x3) == DnsSectionQuestion) &&
+    如果 (((rr->Flags.DW & 0x3) == DnsSectionQuestion) &&
        (rr->wDataLength > 0)) {
       DPRINTF(debug, "Changing record below from question to answer\n");
       rr->Flags.DW ^= DnsSectionQuestion ^ DnsSectionAnswer;
     }
-    if (!counts[0] && (rr->Flags.DW & 0x3)) {
+    如果 (!counts[0] && (rr->Flags.DW & 0x3)) {
       /* No question. Adopt the first name as the name in the question */
-      if ((len = dn_comp(rr->pName, ptr, AnsLength - 4,
+      如果 ((len = dn_comp(rr->pName, ptr, AnsLength - 4,
 			 dnptrs, &dnptrs[DIM(dnptrs) - 1])) < 0) {
 	statp->res_h_errno = NETDB_INTERNAL;  /* dn_comp sets errno */
 	AnsLength = 0;
 	len = -1;
-	goto done;
+	跳转 done;
       }
       ptr += len;
       PUTSHORT(Type, ptr);
@@ -280,9 +280,9 @@ static int cygwin_query(res_state statp, const char * DomName, int Class, int Ty
 	    rr->pName, rr->Flags.DW & 0x3, rr->wType, rr->wDataLength);
 
     /* Check the records are in correct section order */
-    if ((rr->Flags.DW & 0x3) < section) {
+    如果 ((rr->Flags.DW & 0x3) < section) {
       DPRINTF(debug, "Unexpected section order for \"%s\" %d\n", DomName, Type);
-      continue;
+      继续;
     }
     section = rr->Flags.DW & 0x3;
 
@@ -299,15 +299,15 @@ done:
 
   DnsFree(pQueryResultsSet, DnsFreeRecordList);
 
-  if (HFIXEDSZ <= AnsLength) {
+  如果 (HFIXEDSZ <= AnsLength) {
     ptr = AnsPtr;
     PUTSHORT(Id, ptr);
     PUTSHORT((QR << 8) + RA + RD, ptr);
-    for (section = 0; section < DIM(counts); section++) {
+    循环 (section = 0; section < DIM(counts); section++) {
       PUTSHORT(counts[section], ptr);
     }
   }
-  return len;
+  返回 len;
 }
 
 /***********************************************************************
@@ -318,37 +318,37 @@ done:
  what: 0 addresses ; 1 search list
 
 ***********************************************************************/
-static void get_registry_dns_items(PUNICODE_STRING in, res_state statp,
-				   int what)
+静态 空 get_registry_dns_items(PUNICODE_STRING in, res_state statp,
+				   整数 what)
 {
-  int debug = statp->options & RES_DEBUG;
+  整数 debug = statp->options & RES_DEBUG;
 
-  if (in->Length) {
-    char list[in->Length];
+  如果 (in->Length) {
+    字符 list[in->Length];
     size_t size = wcstombs (list, in->Buffer, in->Length);
-    if (what == 0) { /* Get the addresses */
-      char *ap, *srch;
+    如果 (what == 0) { /* Get the addresses */
+      字符 *ap, *srch;
       size_t numAddresses = 0;
-      for (ap = list; ap < list + size && *ap; ap = srch) {
+      循环 (ap = list; ap < list + size && *ap; ap = srch) {
 	/* The separation character can be 0, ' ', or ','. */
-	for (srch = ap; *srch && (isdigit((unsigned) *srch) || *srch == '.' );
+	循环 (srch = ap; *srch && (isdigit((无符号) *srch) || *srch == '.' );
 	     srch++);
 	*srch++ = 0;
-	if (numAddresses < DIM(statp->nsaddr_list)) {
+	如果 (numAddresses < DIM(statp->nsaddr_list)) {
 	  DPRINTF(debug, "registry server \"%s\"\n", ap);
-	  statp->nsaddr_list[numAddresses].sin_addr.s_addr = cygwin_inet_addr((char *) ap);
-	  if ( statp->nsaddr_list[numAddresses].sin_addr.s_addr != 0 )
+	  statp->nsaddr_list[numAddresses].sin_addr.s_addr = cygwin_inet_addr((字符 *) ap);
+	  如果 ( statp->nsaddr_list[numAddresses].sin_addr.s_addr != 0 )
 	    numAddresses++;
 	}
-	else
+	否则
 	  DPRINTF(debug, "no space for server \"%s\"\n", ap);
       }
       statp->nscount = numAddresses;
     }
-    else /* Parse the search line */
+    否则 /* Parse the search line */
       minires_get_search(list, statp);
   }
-  return;
+  返回;
 }
 
 /***********************************************************************
@@ -361,18 +361,18 @@ static void get_registry_dns_items(PUNICODE_STRING in, res_state statp,
 
 ***********************************************************************/
 
-static void get_registry_dns(res_state statp)
+静态 空 get_registry_dns(res_state statp)
 {
   NTSTATUS status;
-  const PCWSTR keyName = L"Tcpip\\Parameters";
+  常量 PCWSTR keyName = L"Tcpip\\Parameters";
 
   DPRINTF(statp->options & RES_DEBUG, "key \"%ls\"\n", keyName);
   status = RtlCheckRegistryKey (RTL_REGISTRY_SERVICES, keyName);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       DPRINTF (statp->options & RES_DEBUG, "RtlCheckRegistryKey: status 0x%08X\n",
 	       status);
-      return;
+      返回;
     }
 
   UNICODE_STRING uns = { 0, 0, NULL };
@@ -389,28 +389,28 @@ static void get_registry_dns(res_state statp)
 
   status = RtlQueryRegistryValues (RTL_REGISTRY_SERVICES, keyName, tab,
 				   NULL, NULL);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       DPRINTF (statp->options & RES_DEBUG,
 	       "RtlQueryRegistryValues: status 0x%08X\n", status);
-      return;
+      返回;
     }
 
-  if (statp->nscount == 0)
+  如果 (statp->nscount == 0)
     get_registry_dns_items(&uns, statp, 0);
-  if (statp->nscount == 0)
+  如果 (statp->nscount == 0)
     get_registry_dns_items(&udns, statp, 0);
-  if (statp->dnsrch[0] == NULL)
+  如果 (statp->dnsrch[0] == NULL)
     get_registry_dns_items(&usl, statp, 1);
 
-  if (uns.Buffer)
+  如果 (uns.Buffer)
     RtlFreeUnicodeString (&uns);
-  if (udns.Buffer)
+  如果 (udns.Buffer)
     RtlFreeUnicodeString (&udns);
-  if (usl.Buffer)
+  如果 (usl.Buffer)
     RtlFreeUnicodeString (&usl);
 
-  return;
+  返回;
 }
 
 /***********************************************************************
@@ -420,7 +420,7 @@ static void get_registry_dns(res_state statp)
 	       Set statp->os_query if DnsQuery is available.
 
 ***********************************************************************/
-void get_dns_info(res_state statp)
+空 get_dns_info(res_state statp)
 {
 #if MAX_HOSTNAME_LEN > MAXHOSTNAMELEN
 #define MAX_HOSTNAME_SIZE (MAX_HOSTNAME_LEN + 1)
@@ -431,7 +431,7 @@ void get_dns_info(res_state statp)
 #error stap->defdname too short
 #endif
 
-  int res, debug = statp->options & RES_DEBUG;
+  整数 res, debug = statp->options & RES_DEBUG;
 
   ULONG ulOutBufLen = 0;
   DWORD dwRetVal;
@@ -439,7 +439,7 @@ void get_dns_info(res_state statp)
   FIXED_INFO * pFixedInfo;
   size_t numAddresses = 0;
 
-  if (statp->use_os)
+  如果 (statp->use_os)
   {
     DPRINTF(debug, "using dnsapi.dll\n");
     statp->os_query = (typeof(statp->os_query)) cygwin_query;
@@ -447,48 +447,48 @@ void get_dns_info(res_state statp)
     statp->nscount = -1;
   }
 
-  if (statp->nscount != 0)
-    goto use_registry;
+  如果 (statp->nscount != 0)
+    跳转 use_registry;
 
   /* First call to get the buffer length we need */
   dwRetVal = GetNetworkParams((FIXED_INFO *) 0, &ulOutBufLen);
-  if (dwRetVal != ERROR_BUFFER_OVERFLOW) {
+  如果 (dwRetVal != ERROR_BUFFER_OVERFLOW) {
     DPRINTF(debug, "GetNetworkParams: error %u (Windows)\n", dwRetVal);
-    goto use_registry;
+    跳转 use_registry;
   }
-  if ((pFixedInfo = (FIXED_INFO *) alloca(ulOutBufLen)) == 0) {
+  如果 ((pFixedInfo = (FIXED_INFO *) alloca(ulOutBufLen)) == 0) {
     DPRINTF(debug, "alloca: %s\n", strerror(errno));
-    goto use_registry;
+    跳转 use_registry;
   }
-  if ((dwRetVal = GetNetworkParams(pFixedInfo, & ulOutBufLen))) {
+  如果 ((dwRetVal = GetNetworkParams(pFixedInfo, & ulOutBufLen))) {
     DPRINTF(debug, "GetNetworkParams: error %u (Windows)\n", dwRetVal);
-    goto use_registry;
+    跳转 use_registry;
   }
 
   DPRINTF(debug, "GetNetworkParams: OK\n");
   /* Record server addresses, up to array size */
-  for (pIPAddr = &(pFixedInfo->DnsServerList), numAddresses = 0;
+  循环 (pIPAddr = &(pFixedInfo->DnsServerList), numAddresses = 0;
        pIPAddr;
        pIPAddr = pIPAddr->Next) {
-    if (numAddresses < DIM(statp->nsaddr_list)) {
+    如果 (numAddresses < DIM(statp->nsaddr_list)) {
 	DPRINTF(debug, "params server \"%s\"\n", pIPAddr->IpAddress.String);
       statp->nsaddr_list[numAddresses].sin_addr.s_addr = cygwin_inet_addr(pIPAddr->IpAddress.String);
-      if (statp->nsaddr_list[numAddresses].sin_addr.s_addr != 0) {
+      如果 (statp->nsaddr_list[numAddresses].sin_addr.s_addr != 0) {
 	numAddresses++;
 	statp->nscount++;
       }
     }
-    else
+    否则
       DPRINTF(debug, "no space for server \"%s\"\n", pIPAddr->IpAddress.String);
   }
 
  use_registry:
   get_registry_dns(statp);
 
-  if (!statp->dnsrch[0]) {
-    statp->defdname[sizeof(statp->defdname) - 1] = 0;
-    if (!(res = getdomainname(statp->defdname, sizeof(statp->defdname)))) {
-      if (statp->defdname[0] && !statp->defdname[sizeof(statp->defdname) - 1])
+  如果 (!statp->dnsrch[0]) {
+    statp->defdname[大小(statp->defdname) - 1] = 0;
+    如果 (!(res = getdomainname(statp->defdname, 大小(statp->defdname)))) {
+      如果 (statp->defdname[0] && !statp->defdname[大小(statp->defdname) - 1])
 	statp->dnsrch[0] = statp->defdname;
     }
     DPRINTF(debug, "getdomainname \"%s\"\n",
@@ -503,9 +503,9 @@ void get_dns_info(res_state statp)
 
 ***********************************************************************/
 
-void get_dns_info(res_state statp)
+空 get_dns_info(res_state statp)
 {
-  return;
+  返回;
 }
 
 #endif

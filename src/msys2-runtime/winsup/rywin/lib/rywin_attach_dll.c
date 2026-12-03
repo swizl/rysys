@@ -21,13 +21,13 @@ msys_attach_dll (HMODULE h, MainFunc f)
 cygwin_attach_dll (HMODULE h, MainFunc f)
 #endif
 {
-  static struct per_process u;
+  静态 结构体 per_process u;
 #ifdef __日月系统__
-  (void) _msys_crt0_common (f, &u);
+  (空) _msys_crt0_common (f, &u);
 #else
-  (void) _cygwin_crt0_common (f, &u);
+  (空) _cygwin_crt0_common (f, &u);
 #endif
 
   /* jump into the dll. */
-  return dll_dllcrt0 (h, &u);
+  返回 dll_dllcrt0 (h, &u);
 }

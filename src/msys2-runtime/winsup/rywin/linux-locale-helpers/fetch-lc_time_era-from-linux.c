@@ -9,60 +9,60 @@
 #include <langinfo.h>
 #include <wchar.h>
 
-struct lc_era_t {
-  char locale[64];
-  char *date_fmt;
-  char *d_fmt;
-  char *d_t_fmt;
-  char *t_fmt;
-  char *t_fmt_ampm;
-  char *era;
-  char *era_d_fmt;
-  char *era_d_t_fmt;
-  char *era_t_fmt;
-  char *alt_digits;
+结构体 lc_era_t {
+  字符 locale[64];
+  字符 *date_fmt;
+  字符 *d_fmt;
+  字符 *d_t_fmt;
+  字符 *t_fmt;
+  字符 *t_fmt_ampm;
+  字符 *era;
+  字符 *era_d_fmt;
+  字符 *era_d_t_fmt;
+  字符 *era_t_fmt;
+  字符 *alt_digits;
 } era[512];
-int ecnt = 0;
+整数 ecnt = 0;
 
-char *
-xfrm_utf (const wchar_t *ws, int slist)
+字符 *
+xfrm_utf (常量 wchar_t *ws, 整数 slist)
 {
-  static char xfrm[4096];
-  char *p = xfrm;
-  int wconst = 0;
+  静态 字符 xfrm[4096];
+  字符 *p = xfrm;
+  整数 wconst = 0;
 
-  while (*ws)
+  当 (*ws)
     {
-      if (*ws < 0x80 && (!wconst || !wcschr (L"aAbBcCdDeEfF", *ws)))
+      如果 (*ws < 0x80 && (!wconst || !wcschr (L"aAbBcCdDeEfF", *ws)))
 	{
 	  *p++ = *ws;
 	  wconst = 0;
 	}
-      else
+      否则
 	{
 	  p += sprintf (p, "\\x%04lx", *ws);
 	  wconst = 1;
 	}
       ++ws;
-      if (!*ws && slist)
+      如果 (!*ws && slist)
       	{
 	  ++ws;
-	  if (*ws)
+	  如果 (*ws)
 	    p += sprintf (p, ";");
 	}
     }
   *p = '\0';
-  return xfrm;
+  返回 xfrm;
 }
 
-char *
-xfrm_slist (const char *slist)
+字符 *
+xfrm_slist (常量 字符 *slist)
 {
-  static wchar_t wxfrm[4096], *wp;
-  char *xfrm, *p, *ret;
+  静态 wchar_t wxfrm[4096], *wp;
+  字符 *xfrm, *p, *ret;
 
   wp = wxfrm;
-  while (*slist)
+  当 (*slist)
     {
       size_t len = mbstowcs (wp, slist, wxfrm + 4096 - wp) + 1;
       slist += strlen (slist) + 1;
@@ -71,26 +71,26 @@ xfrm_slist (const char *slist)
   *wp++ = L'\0';
   xfrm = xfrm_utf (wxfrm, 1);
   p = xfrm;
-  while (*p)
+  当 (*p)
     p += strlen (p) + 1;
   ++p;
-  ret = (char *) malloc (p - xfrm);
+  ret = (字符 *) malloc (p - xfrm);
   memcpy (ret, xfrm, p - xfrm);
-  return ret;
+  返回 ret;
 }
 
-void
-read_locale_era (char *name)
+空
+read_locale_era (字符 *name)
 {
-  char *nl, *nlera, *altd;
-  char locale[64];
+  字符 *nl, *nlera, *altd;
+  字符 locale[64];
   wchar_t nlbuf[256];
 
   strcpy (locale, name);
   nl = strchr (locale, '@');
-  if (nl)
+  如果 (nl)
     stpcpy (stpcpy (nl, ".utf8"), strchr (name, '@'));
-  else
+  否则
     strcat (locale, ".utf8");
   printf ("%s\n", locale);
   setlocale (LC_ALL, locale);
@@ -98,8 +98,8 @@ read_locale_era (char *name)
   nlera = nl_langinfo (ERA);
   altd = nl_langinfo (ALT_DIGITS);
 
-  if (!*nlera && !*altd)
-    return;
+  如果 (!*nlera && !*altd)
+    返回;
 
   strcpy (era[ecnt].locale, name);
   nl = nl_langinfo (_DATE_FMT);
@@ -131,18 +131,18 @@ read_locale_era (char *name)
   mbstowcs (nlbuf, nl, 256);
   era[ecnt].era_t_fmt = strdup (xfrm_utf (nlbuf, 0));
   /* Serbian locale rename weirdness */
-  if (!strncmp (era[ecnt].locale, "sr_RS", 5))
+  如果 (!strncmp (era[ecnt].locale, "sr_RS", 5))
     {
       /* Create additional equivalent entries for the old locale sr_SP. */
       ++ecnt;
-      memcpy (&era[ecnt], &era[ecnt - 1], sizeof era[ecnt]);
+      memcpy (&era[ecnt], &era[ecnt - 1], 大小 era[ecnt]);
       era[ecnt].locale[3] = 'S';
       era[ecnt].locale[4] = 'P';
       /* Create additional equivalent entry for sr_ME@latin missing in Linux. */
-      if (!strcmp (era[ecnt].locale, "sr_SP@latin"))
+      如果 (!strcmp (era[ecnt].locale, "sr_SP@latin"))
 	{
 	  ++ecnt;
-	  memcpy (&era[ecnt], &era[ecnt - 1], sizeof era[ecnt]);
+	  memcpy (&era[ecnt], &era[ecnt - 1], 大小 era[ecnt]);
 	  era[ecnt].locale[3] = 'M';
 	  era[ecnt].locale[4] = 'E';
 	}
@@ -150,28 +150,28 @@ read_locale_era (char *name)
   ++ecnt;
 }
 
-int
-locale_cmp (const void *a, const void *b)
+整数
+locale_cmp (常量 空 *a, 常量 空 *b)
 {
-  struct lc_era_t *la = (struct lc_era_t *) a;
-  struct lc_era_t *lb = (struct lc_era_t *) b;
-  return strcmp (la->locale, lb->locale);
+  结构体 lc_era_t *la = (结构体 lc_era_t *) a;
+  结构体 lc_era_t *lb = (结构体 lc_era_t *) b;
+  返回 strcmp (la->locale, lb->locale);
 }
 
-void
+空
 create_list ()
 {
   FILE *fp = fopen ("lc_era.h", "w");
   FILE *pp = popen ("rpm -q glibc", "r");
-  char vers[64];
-  int i;
-  struct tm *tm;
+  字符 vers[64];
+  整数 i;
+  结构体 tm *tm;
   time_t tim;
-  char tstr[64];
+  字符 tstr[64];
 
   fgets (vers, 64, pp);
   pclose (pp);
-  if (strchr (vers, '\n'))
+  如果 (strchr (vers, '\n'))
     *strchr (vers, '\n') = '\0';
   tim = time (NULL);
   tm = gmtime (&tim);
@@ -198,8 +198,8 @@ create_list ()
 "static struct lc_era_t lc_era[] =\n"
 "{\n", vers, tstr);
 
-  qsort (era, ecnt, sizeof (struct lc_era_t), locale_cmp);
-  for (i = 0; i < ecnt; ++i)
+  qsort (era, ecnt, 大小 (结构体 lc_era_t), locale_cmp);
+  循环 (i = 0; i < ecnt; ++i)
     fprintf (fp, "  { \"%s\", L\"%s\", L\"%s\", L\"%s\", L\"%s\", L\"%s\", "
 		     "L\"%s\", L\"%s\", L\"%s\", L\"%s\", L\"%s\" },\n",
 		 era[i].locale, era[i].date_fmt,
@@ -212,26 +212,26 @@ create_list ()
   fclose (fp);
 }
 
-int
+整数
 main ()
 {
-  char name[32], *c;
+  字符 name[32], *c;
   FILE *pp;
 
   pp = popen ("locale -a | grep -a '_' | grep -F -v .", "r");
-  if (!pp)
+  如果 (!pp)
     {
       perror ("popen failed");
-      return 1;
+      返回 1;
     }
-  while (fgets (name, 32, pp))
+  当 (fgets (name, 32, pp))
     {
       c = strchr (name, '\n');
-      if (c)
+      如果 (c)
 	*c = '\0';
       read_locale_era (name);
     }
   pclose (pp);
   create_list ();
-  return 0;
+  返回 0;
 }

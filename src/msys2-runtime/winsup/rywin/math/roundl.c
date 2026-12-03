@@ -5,22 +5,22 @@
  */
 #include <math.h>
 
-long double
-roundl (long double x)
+长整型 双精度
+roundl (长整型 双精度 x)
 {
-  long double res = 0.0L;
-  if (x >= 0.0L)
+  长整型 双精度 res = 0.0L;
+  如果 (x >= 0.0L)
     {
       res = ceill (x);
-      if (res - x > 0.5L)
+      如果 (res - x > 0.5L)
 	res -= 1.0L;
     }
-  else
+  否则
     {
       res = ceill (-x);
-      if (res + x > 0.5L)
+      如果 (res + x > 0.5L)
 	res -= 1.0L;
       res = -res;
     }
-  return res;
+  返回 res;
 }

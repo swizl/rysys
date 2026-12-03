@@ -13,31 +13,31 @@
 
 #include <math.h>
 
-float
-nexttowardf (float x, long double y)
+浮点
+nexttowardf (浮点 x, 长整型 双精度 y)
 {
-  union
+  联合体
   {
-    float f;
-    unsigned int i;
+    浮点 f;
+    无符号 整数 i;
   } u;
 
-  long double xx = x;
+  长整型 双精度 xx = x;
 
-  if (isnan (y) || isnan (x))
-    return x + y;
-  if (xx == y )
+  如果 (isnan (y) || isnan (x))
+    返回 x + y;
+  如果 (xx == y )
      /* nextafter (0.0, -O.0) should return -0.0.  */
-     return y;
+     返回 y;
   u.f = x;
-  if (x == 0.0F)
+  如果 (x == 0.0F)
     {
       u.i = 1;
-      return y > 0.0L ? u.f : -u.f;
+      返回 y > 0.0L ? u.f : -u.f;
     }
-  if (((x > 0.0F) ^ (y > xx)) == 0)
+  如果 (((x > 0.0F) ^ (y > xx)) == 0)
     u.i++;
-  else
+  否则
     u.i--;
-  return u.f;
+  返回 u.f;
 }

@@ -38,35 +38,35 @@ __FBSDID("$FreeBSD$");
 
 #include "threads.h"
 
-int
+整数
 tss_create(tss_t *key, tss_dtor_t dtor)
 {
-	if (pthread_key_create(key, dtor) != 0)
-		return (thrd_error);
-	return (thrd_success);
+	如果 (pthread_key_create(key, dtor) != 0)
+		返回 (thrd_error);
+	返回 (thrd_success);
 }
 
-void
+空
 tss_delete(tss_t key)
 {
 
-	(void)pthread_key_delete(key);
+	(空)pthread_key_delete(key);
 }
 
-void *
+空 *
 tss_get(tss_t key)
 {
 
-	return (pthread_getspecific(key));
+	返回 (pthread_getspecific(key));
 }
 
-int
-tss_set(tss_t key, void *val)
+整数
+tss_set(tss_t key, 空 *val)
 {
 
-	if (pthread_setspecific(key, val) != 0)
-		return (thrd_error);
-	return (thrd_success);
+	如果 (pthread_setspecific(key, val) != 0)
+		返回 (thrd_error);
+	返回 (thrd_success);
 }
 
 _Static_assert(TSS_DTOR_ITERATIONS == PTHREAD_DESTRUCTOR_ITERATIONS,

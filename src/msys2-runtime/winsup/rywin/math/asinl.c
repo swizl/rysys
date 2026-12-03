@@ -10,13 +10,13 @@
  */
 
 /* asin = atan (x / sqrt(1 - x^2)) */
-long double asinl (long double x);
+长整型 双精度 asinl (长整型 双精度 x);
 
-long double asinl (long double x)
+长整型 双精度 asinl (长整型 双精度 x)
 {
-  long double res = 0.0L;
+  长整型 双精度 res = 0.0L;
 
-  asm volatile (
+  asm 易变 (
 	"fld	%%st\n\t"
 	"fmul	%%st(0)\n\t"			/* x^2 */
 	"fld1\n\t"
@@ -24,5 +24,5 @@ long double asinl (long double x)
 	"fsqrt\n\t"				/* sqrt (1 - x^2) */
 	"fpatan"
 	: "=t" (res) : "0" (x) : "st(1)");
-  return res;
+  返回 res;
 }

@@ -3,12 +3,12 @@
  * This file is part of the mingw-w64 runtime package.
  * No warranty is given; refer to the file DISCLAIMER.PD within this package.
  */
-long double atan2l (long double y, long double x);
+长整型 双精度 atan2l (长整型 双精度 y, 长整型 双精度 x);
 
-long double
-atan2l (long double y, long double x)
+长整型 双精度
+atan2l (长整型 双精度 y, 长整型 双精度 x)
 {
-  long double res = 0.0L;
-  asm volatile ("fpatan" : "=t" (res) : "u" (y), "0" (x) : "st(1)");
-  return res;
+  长整型 双精度 res = 0.0L;
+  asm 易变 ("fpatan" : "=t" (res) : "u" (y), "0" (x) : "st(1)");
+  返回 res;
 }

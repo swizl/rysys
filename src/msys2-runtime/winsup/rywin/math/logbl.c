@@ -11,13 +11,13 @@
 
 #include <math.h>
 
-long double
-logbl (long double x)
+长整型 双精度
+logbl (长整型 双精度 x)
 {
-  long double res = 0.0L;
+  长整型 双精度 res = 0.0L;
 
-  asm volatile (
+  asm 易变 (
        "fxtract\n\t"
        "fstp	%%st" : "=t" (res) : "0" (x));
-  return res;
+  返回 res;
 }

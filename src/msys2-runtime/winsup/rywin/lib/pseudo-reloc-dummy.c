@@ -3,8 +3,8 @@
    Stub for older binaries.
 */
 
-void
+空
 _pei386_runtime_relocator ()
 {
-  return;
+  返回;
 }

@@ -7,7 +7,7 @@
 
 #if defined(__arm__) || defined(_ARM_)
 /* This works around a compiler bug */
-double __rint_internal( double x );
+双精度 __rint_internal( 双精度 x );
 asm(".def __rint_internal; .scl 2; .type 32; .endef\n"
     "\t.text\n"
     "\t.align 4\n"
@@ -18,12 +18,12 @@ asm(".def __rint_internal; .scl 2; .type 32; .endef\n"
     "\tbx lr");
 #endif /* defined(__arm__) || defined(_ARM_) */
 
-double rint (double x) {
-  double retval = 0.0;
+双精度 rint (双精度 x) {
+  双精度 retval = 0.0;
 #if defined(_AMD64_) || defined(__x86_64__) || defined(_X86_) || defined(__i386__)
   __asm__ __volatile__ ("frndint;" : "=t" (retval) : "0" (x));
 #elif defined(__arm__) || defined(_ARM_)
     retval = __rint_internal(x);
 #endif
-  return retval;
+  返回 retval;
 }

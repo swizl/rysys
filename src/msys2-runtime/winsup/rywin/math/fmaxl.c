@@ -5,9 +5,9 @@
  */
 #include <math.h>
 
-long double
-fmaxl (long double _x, long double  _y)
+长整型 双精度
+fmaxl (长整型 双精度 _x, 长整型 双精度  _y)
 {
-  return (__builtin_isgreaterequal (_x, _y) || __builtin_isnan (_y))
+  返回 (__builtin_isgreaterequal (_x, _y) || __builtin_isnan (_y))
 	 ?  _x : _y;
 }

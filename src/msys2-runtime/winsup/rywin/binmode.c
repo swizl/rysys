@@ -10,11 +10,11 @@ details. */
 #include <sys/fcntl.h>
 #include <sys/cygwin.h>
 
-extern int _fmode;
-void
-cygwin_premain0 (int argc __attribute__ ((unused)),
-		 char **argv __attribute__ ((unused)),
-		 struct per_process *myself __attribute__ ((unused)))
+外部 整数 _fmode;
+空
+cygwin_premain0 (整数 argc 属性 ((unused)),
+		 字符 **argv 属性 ((unused)),
+		 结构体 per_process *myself 属性 ((unused)))
 {
   _fmode &= ~O_TEXT;
   _fmode |= O_BINARY;

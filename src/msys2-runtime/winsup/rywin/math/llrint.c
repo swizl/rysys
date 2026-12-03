@@ -5,14 +5,14 @@
  */
 #include <math.h>
 
-long long llrint (double x)
+长整型 长整型 llrint (双精度 x)
 {
-  long long retval = 0ll;
+  长整型 长整型 retval = 0ll;
 #if defined(_AMD64_) || defined(__x86_64__) || defined(_X86_) || defined(__i386__)
   __asm__ __volatile__ ("fistpll %0"  : "=m" (retval) : "t" (x) : "st");
 #else
-  retval = (long long)x;
+  retval = (长整型 长整型)x;
 #endif
-  return retval;
+  返回 retval;
 }
 

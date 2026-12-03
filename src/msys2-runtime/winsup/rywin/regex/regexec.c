@@ -36,7 +36,7 @@
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)regexec.c	8.3 (Berkeley) 3/20/94";
+静态 字符 sccsid[] = "@(#)regexec.c	8.3 (Berkeley) 3/20/94";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD$");
@@ -61,39 +61,39 @@ __FBSDID("$FreeBSD$");
 #include "utils.h"
 #include "regex2.h"
 
-static int nope __unused = 0;	/* for use in asserts; shuts lint up */
+静态 整数 nope __unused = 0;	/* for use in asserts; shuts lint up */
 
-static __inline size_t
-xmbrtowc(wint_t *wi, const char *s, size_t n, mbstate_t *mbs, wint_t dummy)
+静态 __inline size_t
+xmbrtowc(wint_t *wi, 常量 字符 *s, size_t n, mbstate_t *mbs, wint_t dummy)
 {
 	size_t nr;
 	wint_t wc;
 
 	nr = mbrtowi(&wc, s, n, mbs);
-	if (wi != NULL)
+	如果 (wi != NULL)
 		*wi = wc;
-	if (nr == 0)
-		return (1);
-	else if (nr == (size_t)-1 || nr == (size_t)-2) {
-		memset(mbs, 0, sizeof(*mbs));
-		if (wi != NULL)
+	如果 (nr == 0)
+		返回 (1);
+	否则 如果 (nr == (size_t)-1 || nr == (size_t)-2) {
+		memset(mbs, 0, 大小(*mbs));
+		如果 (wi != NULL)
 			*wi = dummy;
-		return (1);
-	} else
-                return (nr);
+		返回 (1);
+	} 否则
+                返回 (nr);
 }
 
-static __inline size_t
+静态 __inline size_t
 xmbrtowc_dummy(wint_t *wi,
-		const char *s,
+		常量 字符 *s,
 		size_t n __unused,
 		mbstate_t *mbs __unused,
 		wint_t dummy __unused)
 {
 
-	if (wi != NULL)
-		*wi = (unsigned char)*s;
-	return (1);
+	如果 (wi != NULL)
+		*wi = (无符号 字符)*s;
+	返回 (1);
 }
 
 /* macros for manipulating states, small version */
@@ -205,31 +205,31 @@ xmbrtowc_dummy(wint_t *wi,
  * when choosing which matcher to call.  Also, by this point the matchers
  * have been prototyped.
  */
-int				/* 0 success, REG_NOMATCH failure */
-regexec(const regex_t * __restrict preg,
-	const char * __restrict string,
+整数				/* 0 success, REG_NOMATCH failure */
+regexec(常量 regex_t * __restrict preg,
+	常量 字符 * __restrict string,
 	size_t nmatch,
 	regmatch_t pmatch[__restrict],
-	int eflags)
+	整数 eflags)
 {
-	struct re_guts *g = preg->re_g;
+	结构体 re_guts *g = preg->re_g;
 #ifdef REDEBUG
 #	define	GOODFLAGS(f)	(f)
 #else
 #	define	GOODFLAGS(f)	((f)&(REG_NOTBOL|REG_NOTEOL|REG_STARTEND))
 #endif
 
-	if (preg->re_magic != MAGIC1 || g->magic != MAGIC2)
-		return(REG_BADPAT);
+	如果 (preg->re_magic != MAGIC1 || g->magic != MAGIC2)
+		返回(REG_BADPAT);
 	assert(!(g->iflags&BAD));
-	if (g->iflags&BAD)		/* backstop for no-debug case */
-		return(REG_BADPAT);
+	如果 (g->iflags&BAD)		/* backstop for no-debug case */
+		返回(REG_BADPAT);
 	eflags = GOODFLAGS(eflags);
 
-	if (MB_CUR_MAX > 1)
-		return(mmatcher(g, string, nmatch, pmatch, eflags));
-	else if (g->nstates <= CHAR_BIT*sizeof(states1) && !(eflags&REG_LARGE))
-		return(smatcher(g, string, nmatch, pmatch, eflags));
-	else
-		return(lmatcher(g, string, nmatch, pmatch, eflags));
+	如果 (MB_CUR_MAX > 1)
+		返回(mmatcher(g, string, nmatch, pmatch, eflags));
+	否则 如果 (g->nstates <= CHAR_BIT*大小(states1) && !(eflags&REG_LARGE))
+		返回(smatcher(g, string, nmatch, pmatch, eflags));
+	否则
+		返回(lmatcher(g, string, nmatch, pmatch, eflags));
 }

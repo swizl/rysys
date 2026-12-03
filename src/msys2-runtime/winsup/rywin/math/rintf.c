@@ -7,7 +7,7 @@
 
 #if defined(__arm__) || defined(_ARM_)
 /* This works around a compiler bug */
-float __rintf_internal( float x );
+浮点 __rintf_internal( 浮点 x );
 asm(".def __rintf_internal; .scl 2; .type 32; .endef\n"
     "\t.text\n"
     "\t.align 4\n"
@@ -18,12 +18,12 @@ asm(".def __rintf_internal; .scl 2; .type 32; .endef\n"
     "\tbx lr");
 #endif /* defined(__arm__) || defined(_ARM_) */
 
-float rintf (float x) {
-  float retval = 0.0F;
+浮点 rintf (浮点 x) {
+  浮点 retval = 0.0F;
 #if defined(_AMD64_) || defined(__x86_64__) || defined(_X86_) || defined(__i386__)
   __asm__ __volatile__ ("frndint;": "=t" (retval) : "0" (x));
 #elif defined(__arm__) || defined(_ARM_)
     retval = __rintf_internal(x);
 #endif
-  return retval;
+  返回 retval;
 }

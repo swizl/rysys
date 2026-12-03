@@ -60,9 +60,9 @@ __FBSDID("$FreeBSD: src/lib/libc/net/base64.c,v 1.6 2012/11/17 01:49:32 svnexp E
 
 #define Assert(Cond) if (!(Cond)) abort()
 
-static const char Base64[] =
+静态 常量 字符 Base64[] =
 	"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-static const char Pad64 = '=';
+静态 常量 字符 Pad64 = '=';
 
 /* (From RFC1521 and draft-ietf-dnssec-secext-03.txt)
    The following encoding technique is taken from RFC 1521 by Borenstein
@@ -127,16 +127,16 @@ static const char Pad64 = '=';
 	   characters followed by one "=" padding character.
    */
 
-int
-b64_ntop(unsigned char const *src, size_t srclength, char *target,
+整数
+b64_ntop(无符号 字符 常量 *src, size_t srclength, 字符 *target,
 	 size_t targsize)
 {
 	size_t datalength = 0;
-	unsigned char input[3];
-	unsigned char output[4];
+	无符号 字符 input[3];
+	无符号 字符 output[4];
 	size_t i;
 
-	while (2 < srclength) {
+	当 (2 < srclength) {
 		input[0] = *src++;
 		input[1] = *src++;
 		input[2] = *src++;
@@ -151,8 +151,8 @@ b64_ntop(unsigned char const *src, size_t srclength, char *target,
 		Assert(output[2] < 64);
 		Assert(output[3] < 64);
 
-		if (datalength + 4 > targsize)
-			return (-1);
+		如果 (datalength + 4 > targsize)
+			返回 (-1);
 		target[datalength++] = Base64[output[0]];
 		target[datalength++] = Base64[output[1]];
 		target[datalength++] = Base64[output[2]];
@@ -160,10 +160,10 @@ b64_ntop(unsigned char const *src, size_t srclength, char *target,
 	}
 
 	/* Now we worry about padding. */
-	if (0 != srclength) {
+	如果 (0 != srclength) {
 		/* Get what's left. */
 		input[0] = input[1] = input[2] = '\0';
-		for (i = 0; i < srclength; i++)
+		循环 (i = 0; i < srclength; i++)
 			input[i] = *src++;
 
 		output[0] = input[0] >> 2;
@@ -173,20 +173,20 @@ b64_ntop(unsigned char const *src, size_t srclength, char *target,
 		Assert(output[1] < 64);
 		Assert(output[2] < 64);
 
-		if (datalength + 4 > targsize)
-			return (-1);
+		如果 (datalength + 4 > targsize)
+			返回 (-1);
 		target[datalength++] = Base64[output[0]];
 		target[datalength++] = Base64[output[1]];
-		if (srclength == 1)
+		如果 (srclength == 1)
 			target[datalength++] = Pad64;
-		else
+		否则
 			target[datalength++] = Base64[output[2]];
 		target[datalength++] = Pad64;
 	}
-	if (datalength >= targsize)
-		return (-1);
+	如果 (datalength >= targsize)
+		返回 (-1);
 	target[datalength] = '\0';	/* Returned value doesn't count \0. */
-	return (datalength);
+	返回 (datalength);
 }
 
 /* skips all whitespace anywhere.
@@ -195,67 +195,67 @@ b64_ntop(unsigned char const *src, size_t srclength, char *target,
    it returns the number of data bytes stored at the target, or -1 on error.
  */
 
-int
-b64_pton(char const *src, unsigned char *target, size_t targsize)
+整数
+b64_pton(字符 常量 *src, 无符号 字符 *target, size_t targsize)
 {
-	int tarindex, state, ch;
-	char *pos;
+	整数 tarindex, state, ch;
+	字符 *pos;
 
 	state = 0;
 	tarindex = 0;
 
-	while ((ch = *src++) != '\0') {
-		if (isspace((unsigned char)ch))        /* Skip whitespace anywhere. */
-			continue;
+	当 ((ch = *src++) != '\0') {
+		如果 (isspace((无符号 字符)ch))        /* Skip whitespace anywhere. */
+			继续;
 
-		if (ch == Pad64)
-			break;
+		如果 (ch == Pad64)
+			中断;
 
 		pos = strchr(Base64, ch);
-		if (pos == 0)		/* A non-base64 character. */
-			return (-1);
+		如果 (pos == 0)		/* A non-base64 character. */
+			返回 (-1);
 
-		switch (state) {
-		case 0:
-			if (target) {
-				if ((size_t)tarindex >= targsize)
-					return (-1);
+		开关 (state) {
+		情况 0:
+			如果 (target) {
+				如果 ((size_t)tarindex >= targsize)
+					返回 (-1);
 				target[tarindex] = (pos - Base64) << 2;
 			}
 			state = 1;
-			break;
-		case 1:
-			if (target) {
-				if ((size_t)tarindex + 1 >= targsize)
-					return (-1);
+			中断;
+		情况 1:
+			如果 (target) {
+				如果 ((size_t)tarindex + 1 >= targsize)
+					返回 (-1);
 				target[tarindex]   |=  (pos - Base64) >> 4;
 				target[tarindex+1]  = ((pos - Base64) & 0x0f)
 							<< 4 ;
 			}
 			tarindex++;
 			state = 2;
-			break;
-		case 2:
-			if (target) {
-				if ((size_t)tarindex + 1 >= targsize)
-					return (-1);
+			中断;
+		情况 2:
+			如果 (target) {
+				如果 ((size_t)tarindex + 1 >= targsize)
+					返回 (-1);
 				target[tarindex]   |=  (pos - Base64) >> 2;
 				target[tarindex+1]  = ((pos - Base64) & 0x03)
 							<< 6;
 			}
 			tarindex++;
 			state = 3;
-			break;
-		case 3:
-			if (target) {
-				if ((size_t)tarindex >= targsize)
-					return (-1);
+			中断;
+		情况 3:
+			如果 (target) {
+				如果 ((size_t)tarindex >= targsize)
+					返回 (-1);
 				target[tarindex] |= (pos - Base64);
 			}
 			tarindex++;
 			state = 0;
-			break;
-		default:
+			中断;
+		默认:
 			abort();
 		}
 	}
@@ -265,33 +265,33 @@ b64_pton(char const *src, unsigned char *target, size_t targsize)
 	 * on a byte boundary, and/or with erroneous trailing characters.
 	 */
 
-	if (ch == Pad64) {		/* We got a pad char. */
+	如果 (ch == Pad64) {		/* We got a pad char. */
 		ch = *src++;		/* Skip it, get next. */
-		switch (state) {
-		case 0:		/* Invalid = in first position */
-		case 1:		/* Invalid = in second position */
-			return (-1);
+		开关 (state) {
+		情况 0:		/* Invalid = in first position */
+		情况 1:		/* Invalid = in second position */
+			返回 (-1);
 
-		case 2:		/* Valid, means one byte of info */
+		情况 2:		/* Valid, means one byte of info */
 			/* Skip any number of spaces. */
-			for ((void)NULL; ch != '\0'; ch = *src++)
-				if (!isspace((unsigned char)ch))
-					break;
+			循环 ((空)NULL; ch != '\0'; ch = *src++)
+				如果 (!isspace((无符号 字符)ch))
+					中断;
 			/* Make sure there is another trailing = sign. */
-			if (ch != Pad64)
-				return (-1);
+			如果 (ch != Pad64)
+				返回 (-1);
 			ch = *src++;		/* Skip the = */
 			/* Fall through to "single trailing =" case. */
 			fallthrough;
 
-		case 3:		/* Valid, means two bytes of info */
+		情况 3:		/* Valid, means two bytes of info */
 			/*
 			 * We know this char is an =.  Is there anything but
 			 * whitespace after it?
 			 */
-			for ((void)NULL; ch != '\0'; ch = *src++)
-				if (!isspace((unsigned char)ch))
-					return (-1);
+			循环 ((空)NULL; ch != '\0'; ch = *src++)
+				如果 (!isspace((无符号 字符)ch))
+					返回 (-1);
 
 			/*
 			 * Now make sure for cases 2 and 3 that the "extra"
@@ -299,17 +299,17 @@ b64_pton(char const *src, unsigned char *target, size_t targsize)
 			 * zeros.  If we don't check them, they become a
 			 * subliminal channel.
 			 */
-			if (target && target[tarindex] != 0)
-				return (-1);
+			如果 (target && target[tarindex] != 0)
+				返回 (-1);
 		}
-	} else {
+	} 否则 {
 		/*
 		 * We ended by seeing the end of the string.  Make sure we
 		 * have no partial bytes lying around.
 		 */
-		if (state != 0)
-			return (-1);
+		如果 (state != 0)
+			返回 (-1);
 	}
 
-	return (tarindex);
+	返回 (tarindex);
 }

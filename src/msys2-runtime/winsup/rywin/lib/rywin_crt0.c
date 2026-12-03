@@ -9,11 +9,11 @@ details. */
 #undef __日月内部__
 #include "crt0.h"
 
-extern void _dll_crt0 ()
-  __declspec (dllimport) __attribute__ ((noreturn));
+外部 空 _dll_crt0 ()
+  __declspec (dllimport) 属性 ((noreturn));
 
 /* for main module */
-void
+空
 #ifdef __日月系统__
 msys_crt0 (MainFunc f)
 #else

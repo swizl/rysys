@@ -3,19 +3,19 @@
  * This file is part of the mingw-w64 runtime package.
  * No warranty is given; refer to the file DISCLAIMER.PD within this package.
  */
-long double fmodl (long double x, long double y);
+长整型 双精度 fmodl (长整型 双精度 x, 长整型 双精度 y);
 
-long double
-fmodl (long double x, long double y)
+长整型 双精度
+fmodl (长整型 双精度 x, 长整型 双精度 y)
 {
-  long double res = 0.0L;
+  长整型 双精度 res = 0.0L;
 
-  asm volatile (
+  asm 易变 (
        "1:\tfprem\n\t"
        "fstsw   %%ax\n\t"
        "sahf\n\t"
        "jp      1b\n\t"
        "fstp    %%st(1)"
        : "=t" (res) : "0" (x), "u" (y) : "ax", "st(1)");
-  return res;
+  返回 res;
 }

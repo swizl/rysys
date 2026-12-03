@@ -22,7 +22,7 @@
 
 #if 0
 #if defined(LIBC_SCCS) && !defined(lint)
-static const char rcsid[] = "$OpenBSD: nftw.c,v 1.4 2004/07/07 16:05:23 millert Exp $";
+静态 常量 字符 rcsid[] = "$OpenBSD: nftw.c,v 1.4 2004/07/07 16:05:23 millert Exp $";
 #endif /* LIBC_SCCS and not lint */
 #endif
 
@@ -40,87 +40,87 @@ __FBSDID("$FreeBSD: /repoman/r/ncvs/src/lib/libc/gen/nftw.c,v 1.1.2.1 2004/08/29
 #include <ftw.h>
 #include <limits.h>
 
-int
-nftw(const char *path, int (*fn)(const char *, const struct stat *, int,
-     struct FTW *), int nfds __attribute__ ((unused)), int ftwflags)
+整数
+nftw(常量 字符 *path, 整数 (*fn)(常量 字符 *, 常量 结构体 stat *, 整数,
+     结构体 FTW *), 整数 nfds 属性 ((unused)), 整数 ftwflags)
 {
-	char * const paths[2] = { (char *)path, NULL };
-	struct FTW ftw;
+	字符 * 常量 paths[2] = { (字符 *)path, NULL };
+	结构体 FTW ftw;
 	FTSENT *cur;
 	FTS *ftsp;
-	int error = 0, ftsflags, fnflag, postorder, sverrno;
+	整数 error = 0, ftsflags, fnflag, postorder, sverrno;
 
 #if 0
 	/* GLibc allows nfds < 1 and treats it as nfds == 1.  Since nfds is
 	   not used in this OpenBSD version anyway, just ignore it for
 	   Linux compatibility. */
 	/* XXX - nfds is currently unused */
-	if (nfds < 1 || nfds > OPEN_MAX) {
+	如果 (nfds < 1 || nfds > OPEN_MAX) {
 		errno = EINVAL;
-		return (-1);
+		返回 (-1);
 	}
 #endif
 
 	ftsflags = FTS_COMFOLLOW;
-	if (!(ftwflags & FTW_CHDIR))
+	如果 (!(ftwflags & FTW_CHDIR))
 		ftsflags |= FTS_NOCHDIR;
-	if (ftwflags & FTW_MOUNT)
+	如果 (ftwflags & FTW_MOUNT)
 		ftsflags |= FTS_XDEV;
-	if (ftwflags & FTW_PHYS)
+	如果 (ftwflags & FTW_PHYS)
 		ftsflags |= FTS_PHYSICAL;
-	else
+	否则
 		ftsflags |= FTS_LOGICAL;
 	postorder = (ftwflags & FTW_DEPTH) != 0;
 	ftsp = fts_open(paths, ftsflags, NULL);
-	if (ftsp == NULL)
-		return (-1);
-	while ((cur = fts_read(ftsp)) != NULL) {
-		switch (cur->fts_info) {
-		case FTS_D:
-			if (postorder)
-				continue;
+	如果 (ftsp == NULL)
+		返回 (-1);
+	当 ((cur = fts_read(ftsp)) != NULL) {
+		开关 (cur->fts_info) {
+		情况 FTS_D:
+			如果 (postorder)
+				继续;
 			fnflag = FTW_D;
-			break;
-		case FTS_DNR:
+			中断;
+		情况 FTS_DNR:
 			fnflag = FTW_DNR;
-			break;
-		case FTS_DP:
-			if (!postorder)
-				continue;
+			中断;
+		情况 FTS_DP:
+			如果 (!postorder)
+				继续;
 			fnflag = FTW_DP;
-			break;
-		case FTS_F:
-		case FTS_DEFAULT:
+			中断;
+		情况 FTS_F:
+		情况 FTS_DEFAULT:
 			fnflag = FTW_F;
-			break;
-		case FTS_NS:
-		case FTS_NSOK:
+			中断;
+		情况 FTS_NS:
+		情况 FTS_NSOK:
 			fnflag = FTW_NS;
-			break;
-		case FTS_SL:
+			中断;
+		情况 FTS_SL:
 			fnflag = FTW_SL;
-			break;
-		case FTS_SLNONE:
+			中断;
+		情况 FTS_SLNONE:
 			fnflag = FTW_SLN;
-			break;
-		case FTS_DC:
+			中断;
+		情况 FTS_DC:
 			errno = ELOOP;
 			fallthrough;
-		default:
+		默认:
 			error = -1;
-			goto done;
+			跳转 done;
 		}
 		ftw.base = cur->fts_pathlen - cur->fts_namelen;
 		ftw.level = cur->fts_level;
 		error = fn(cur->fts_path, cur->fts_statp, fnflag, &ftw);
-		if (error != 0)
-			break;
+		如果 (error != 0)
+			中断;
 	}
 done:
 	sverrno = errno;
-	if (fts_close(ftsp) != 0 && error == 0)
+	如果 (fts_close(ftsp) != 0 && error == 0)
 		error = -1;
-	else
+	否则
 		errno = sverrno;
-	return (error);
+	返回 (error);
 }

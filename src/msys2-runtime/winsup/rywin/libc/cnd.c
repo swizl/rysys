@@ -36,65 +36,65 @@ __FBSDID("$FreeBSD$");
 
 #include "threads.h"
 
-int
+整数
 cnd_broadcast(cnd_t *cond)
 {
 
-	if (pthread_cond_broadcast(cond) != 0)
-		return (thrd_error);
-	return (thrd_success);
+	如果 (pthread_cond_broadcast(cond) != 0)
+		返回 (thrd_error);
+	返回 (thrd_success);
 }
 
-void
+空
 cnd_destroy(cnd_t *cond)
 {
 
-	(void)pthread_cond_destroy(cond);
+	(空)pthread_cond_destroy(cond);
 }
 
-int
+整数
 cnd_init(cnd_t *cond)
 {
 
-	switch (pthread_cond_init(cond, NULL)) {
-	case 0:
-		return (thrd_success);
-	case ENOMEM:
-		return (thrd_nomem);
-	default:
-		return (thrd_error);
+	开关 (pthread_cond_init(cond, NULL)) {
+	情况 0:
+		返回 (thrd_success);
+	情况 ENOMEM:
+		返回 (thrd_nomem);
+	默认:
+		返回 (thrd_error);
 	}
 }
 
-int
+整数
 cnd_signal(cnd_t *cond)
 {
 
-	if (pthread_cond_signal(cond) != 0)
-		return (thrd_error);
-	return (thrd_success);
+	如果 (pthread_cond_signal(cond) != 0)
+		返回 (thrd_error);
+	返回 (thrd_success);
 }
 
-int
+整数
 cnd_timedwait(cnd_t *restrict cond, mtx_t *restrict mtx,
-    const struct timespec *restrict ts)
+    常量 结构体 timespec *restrict ts)
 {
 
-	switch (pthread_cond_timedwait(cond, mtx, ts)) {
-	case 0:
-		return (thrd_success);
-	case ETIMEDOUT:
-		return (thrd_timedout);
-	default:
-		return (thrd_error);
+	开关 (pthread_cond_timedwait(cond, mtx, ts)) {
+	情况 0:
+		返回 (thrd_success);
+	情况 ETIMEDOUT:
+		返回 (thrd_timedout);
+	默认:
+		返回 (thrd_error);
 	}
 }
 
-int
+整数
 cnd_wait(cnd_t *cond, mtx_t *mtx)
 {
 
-	if (pthread_cond_wait(cond, mtx) != 0)
-		return (thrd_error);
-	return (thrd_success);
+	如果 (pthread_cond_wait(cond, mtx) != 0)
+		返回 (thrd_error);
+	返回 (thrd_success);
 }

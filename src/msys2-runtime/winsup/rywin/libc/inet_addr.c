@@ -65,8 +65,8 @@
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static const char sccsid[] = "@(#)inet_addr.c	8.1 (Berkeley) 6/17/93";
-static const char rcsid[] = "$Id$";
+静态 常量 字符 sccsid[] = "@(#)inet_addr.c	8.1 (Berkeley) 6/17/93";
+静态 常量 字符 rcsid[] = "$Id$";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 #ifndef __日月__
@@ -98,104 +98,104 @@ __FBSDID("$FreeBSD$");
  * This replaces inet_addr, the return value from which
  * cannot distinguish between failure and a local broadcast address.
  */
-extern int
-cygwin_inet_aton(const char *cp, struct in_addr *addr) {
+外部 整数
+cygwin_inet_aton(常量 字符 *cp, 结构体 in_addr *addr) {
 	u_int32_t val;
-	int base, n;
-	char c;
+	整数 base, n;
+	字符 c;
 	u_int8_t parts[4];
 	u_int8_t *pp = parts;
-	int digit;
+	整数 digit;
 
 	c = *cp;
-	for (;;) {
+	循环 (;;) {
 		/*
 		 * Collect number up to ``.''.
 		 * Values are specified as for C:
 		 * 0x=hex, 0=octal, isdigit=decimal.
 		 */
-		if (!isdigit((unsigned char)c))
-			return (0);
+		如果 (!isdigit((无符号 字符)c))
+			返回 (0);
 		val = 0; base = 10; digit = 0;
-		if (c == '0') {
+		如果 (c == '0') {
 			c = *++cp;
-			if (c == 'x' || c == 'X')
+			如果 (c == 'x' || c == 'X')
 				base = 16, c = *++cp;
-			else {
+			否则 {
 				base = 8;
 				digit = 1 ;
 			}
 		}
-		for (;;) {
-			if (isascii(c) && isdigit((unsigned char)c)) {
-				if (base == 8 && (c == '8' || c == '9'))
-					return (0);
+		循环 (;;) {
+			如果 (isascii(c) && isdigit((无符号 字符)c)) {
+				如果 (base == 8 && (c == '8' || c == '9'))
+					返回 (0);
 				val = (val * base) + (c - '0');
 				c = *++cp;
 				digit = 1;
-			} else if (base == 16 && isascii(c) &&
-				   isxdigit((unsigned char)c)) {
+			} 否则 如果 (base == 16 && isascii(c) &&
+				   isxdigit((无符号 字符)c)) {
 				val = (val << 4) |
-					(c + 10 - (islower((unsigned char)c) ? 'a' : 'A'));
+					(c + 10 - (islower((无符号 字符)c) ? 'a' : 'A'));
 				c = *++cp;
 				digit = 1;
-			} else
-				break;
+			} 否则
+				中断;
 		}
-		if (c == '.') {
+		如果 (c == '.') {
 			/*
 			 * Internet format:
 			 *	a.b.c.d
 			 *	a.b.c	(with c treated as 16 bits)
 			 *	a.b	(with b treated as 24 bits)
 			 */
-			if (pp >= parts + 3 || val > 0xffU)
-				return (0);
+			如果 (pp >= parts + 3 || val > 0xffU)
+				返回 (0);
 			*pp++ = val;
 			c = *++cp;
-		} else
-			break;
+		} 否则
+			中断;
 	}
 	/*
 	 * Check for trailing characters.
 	 */
-	if (c != '\0' && (!isascii(c) || !isspace((unsigned char)c)))
-		return (0);
+	如果 (c != '\0' && (!isascii(c) || !isspace((无符号 字符)c)))
+		返回 (0);
 	/*
 	 * Did we get a valid digit?
 	 */
-	if (!digit)
-		return (0);
+	如果 (!digit)
+		返回 (0);
 	/*
 	 * Concoct the address according to
 	 * the number of parts specified.
 	 */
 	n = pp - parts + 1;
-	switch (n) {
-	case 1:				/* a -- 32 bits */
-		break;
+	开关 (n) {
+	情况 1:				/* a -- 32 bits */
+		中断;
 
-	case 2:				/* a.b -- 8.24 bits */
-		if (val > 0xffffffU)
-			return (0);
+	情况 2:				/* a.b -- 8.24 bits */
+		如果 (val > 0xffffffU)
+			返回 (0);
 		val |= parts[0] << 24;
-		break;
+		中断;
 
-	case 3:				/* a.b.c -- 8.8.16 bits */
-		if (val > 0xffffU)
-			return (0);
+	情况 3:				/* a.b.c -- 8.8.16 bits */
+		如果 (val > 0xffffU)
+			返回 (0);
 		val |= (parts[0] << 24) | (parts[1] << 16);
-		break;
+		中断;
 
-	case 4:				/* a.b.c.d -- 8.8.8.8 bits */
-		if (val > 0xffU)
-			return (0);
+	情况 4:				/* a.b.c.d -- 8.8.8.8 bits */
+		如果 (val > 0xffU)
+			返回 (0);
 		val |= (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8);
-		break;
+		中断;
 	}
-	if (addr != NULL)
+	如果 (addr != NULL)
 		addr->s_addr = htonl(val);
-	return (1);
+	返回 (1);
 }
 
 /*
@@ -203,12 +203,12 @@ cygwin_inet_aton(const char *cp, struct in_addr *addr) {
  * The value returned is in network order.
  */
 in_addr_t		/* XXX should be struct in_addr :( */
-cygwin_inet_addr(const char *cp) {
-	struct in_addr val;
+cygwin_inet_addr(常量 字符 *cp) {
+	结构体 in_addr val;
 
-	if (cygwin_inet_aton(cp, &val))
-		return (val.s_addr);
-	return (INADDR_NONE);
+	如果 (cygwin_inet_aton(cp, &val))
+		返回 (val.s_addr);
+	返回 (INADDR_NONE);
 }
 
 #ifndef __日月__

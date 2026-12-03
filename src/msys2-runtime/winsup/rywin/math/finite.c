@@ -1,19 +1,19 @@
 #include <math.h>
 
-int
-finite (double x)
+整数
+finite (双精度 x)
 {
-  return __builtin_isfinite (x);
+  返回 __builtin_isfinite (x);
 }
 
-int
-finitef (float x)
+整数
+finitef (浮点 x)
 {
-  return __builtin_isfinite (x);
+  返回 __builtin_isfinite (x);
 }
 
-int
-finitel (long double x)
+整数
+finitel (长整型 双精度 x)
 {
-  return __builtin_isfinite (x);
+  返回 __builtin_isfinite (x);
 }

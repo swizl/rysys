@@ -6,19 +6,19 @@
 #include <errno.h>
 #include <math.h>
 
-long double
-fdiml (long double x, long double y)
+长整型 双精度
+fdiml (长整型 双精度 x, 长整型 双精度 y)
 {
-  int cx = fpclassify (x), cy = fpclassify (y);
-  long double r;
+  整数 cx = fpclassify (x), cy = fpclassify (y);
+  长整型 双精度 r;
 
-  if (cx == FP_NAN || cy == FP_NAN
+  如果 (cx == FP_NAN || cy == FP_NAN
       || (y < 0 && cx == FP_INFINITE && cy == FP_INFINITE))
-    return x - y;  /* Take care invalid flag is raised.  */
-  if (x <= y)
-    return 0.0;
+    返回 x - y;  /* Take care invalid flag is raised.  */
+  如果 (x <= y)
+    返回 0.0;
   r = x - y;
-  if (fpclassify (r) == FP_INFINITE)
+  如果 (fpclassify (r) == FP_INFINITE)
     errno = ERANGE;
-  return r;
+  返回 r;
 }

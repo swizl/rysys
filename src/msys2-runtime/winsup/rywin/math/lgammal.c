@@ -6,7 +6,7 @@
 #include "cephes_mconf.h"
 
 #if UNK
-static uLD S[9] = {
+静态 uLD S[9] = {
   { { -1.193945051381510095614E-3L } },
   { {  7.220599478036909672331E-3L } },
   { { -9.622023360406271645744E-3L } },
@@ -19,7 +19,7 @@ static uLD S[9] = {
 };
 #endif
 #if IBMPC
-static const uLD S[] = {
+静态 常量 uLD S[] = {
   { { 0xbaeb,0xd6d3,0x25e5,0x9c7e,0xbff5, 0, 0, 0 } },
   { { 0xfe9a,0xceb4,0xc74e,0xec9a,0x3ff7, 0, 0, 0 } },
   { { 0x9225,0xdfef,0xb0e9,0x9da5,0xbff8, 0, 0, 0 } },
@@ -32,7 +32,7 @@ static const uLD S[] = {
 };
 #endif
 #if MIEEE
-static uLD S[27] = {
+静态 uLD S[27] = {
   { { 0xbff50000,0x9c7e25e5,0xd6d3baeb, 0 } },
   { { 0x3ff70000,0xec9ac74e,0xceb4fe9a, 0 } },
   { { 0xbff80000,0x9da5b0e9,0xdfef9225, 0 } },
@@ -46,7 +46,7 @@ static uLD S[27] = {
 #endif
 
 #if UNK
-static uLD SN[9] = {
+静态 uLD SN[9] = {
   { {  1.133374167243894382010E-3L } },
   { {  7.220837261893170325704E-3L } },
   { {  9.621911155035976733706E-3L } },
@@ -59,7 +59,7 @@ static uLD SN[9] = {
 };
 #endif
 #if IBMPC
-static const uLD SN[] = {
+静态 常量 uLD SN[] = {
   { { 0x5dd1,0x02de,0xb9f7,0x948d,0x3ff5, 0, 0, 0 } },
   { { 0x989b,0xdd68,0xc5f1,0xec9c,0x3ff7, 0, 0, 0 } },
   { { 0x2ca1,0x18f0,0x386f,0x9da5,0x3ff8, 0, 0, 0 } },
@@ -72,7 +72,7 @@ static const uLD SN[] = {
 };
 #endif
 #if MIEEE
-static uLD SN[] = {
+静态 uLD SN[] = {
   { { 0x3ff50000,0x948db9f7,0x02de5dd1, 0 } },
   { { 0x3ff70000,0xec9cc5f1,0xdd68989b, 0 } },
   { { 0x3ff80000,0x9da5386f,0x18f02ca1, 0 } },
@@ -97,7 +97,7 @@ static uLD SN[] = {
  * Relative spread of error peaks 5.67e-21
  */
 #if UNK
-static uLD A[7] = {
+静态 uLD A[7] = {
   { {  4.885026142432270781165E-3L } },
   { { -1.880801938119376907179E-3L } },
   { {  8.412723297322498080632E-4L } },
@@ -108,7 +108,7 @@ static uLD A[7] = {
 };
 #endif
 #if IBMPC
-static const uLD A[] = {
+静态 常量 uLD A[] = {
   { { 0xd984,0xcc08,0x91c2,0xa012,0x3ff7, 0, 0, 0 } },
   { { 0x3d91,0x0304,0x3da1,0xf685,0xbff5, 0, 0, 0 } },
   { { 0x3bdc,0xaad1,0xd492,0xdc88,0x3ff4, 0, 0, 0 } },
@@ -119,7 +119,7 @@ static const uLD A[] = {
 };
 #endif
 #if MIEEE
-static uLD A[] = {
+静态 uLD A[] = {
   { { 0x3ff70000,0xa01291c2,0xcc08d984, 0 } },
   { { 0xbff50000,0xf6853da1,0x03043d91, 0 } },
   { { 0x3ff40000,0xdc88d492,0xaad13bdc, 0 } },
@@ -136,7 +136,7 @@ static uLD A[] = {
  * Relative spread of error peaks 4.78e-20
  */
 #if UNK
-static uLD B[7] = {
+静态 uLD B[7] = {
   { { -2.163690827643812857640E3L } },
   { { -8.723871522843511459790E4L } },
   { { -1.104326814691464261197E6L } },
@@ -145,7 +145,7 @@ static uLD B[7] = {
   { { -2.003937418103815175475E7L } },
   { { -8.875666783650703802159E6L } }
 };
-static uLD C[7] = {
+静态 uLD C[7] = {
   { { -5.139481484435370143617E2L } },
   { { -3.403570840534304670537E4L } },
   { { -6.227441164066219501697E5L } },
@@ -156,7 +156,7 @@ static uLD C[7] = {
 };
 #endif
 #if IBMPC
-static const uLD B[] = {
+静态 常量 uLD B[] = {
   { { 0x9557,0x4995,0x0da1,0x873b,0xc00a, 0, 0, 0 } },
   { { 0xfe44,0x9af8,0x5b8c,0xaa63,0xc00f, 0, 0, 0 } },
   { { 0x5aa8,0x7cf5,0x3684,0x86ce,0xc013, 0, 0, 0 } },
@@ -165,7 +165,7 @@ static const uLD B[] = {
   { { 0x168f,0x2c42,0x6717,0x98e3,0xc017, 0, 0, 0 } },
   { { 0x2051,0x9d55,0x92c8,0x876e,0xc016, 0, 0, 0 } }
 };
-static const uLD C[] = {
+静态 常量 uLD C[] = {
   { { 0xaa77,0xcf2f,0xae76,0x807c,0xc008, 0, 0, 0 } },
   { { 0xb280,0x0d74,0xb55a,0x84f3,0xc00e, 0, 0, 0 } },
   { { 0xa505,0xcd30,0x81dc,0x9809,0xc012, 0, 0, 0 } },
@@ -176,7 +176,7 @@ static const uLD C[] = {
 };
 #endif
 #if MIEEE
-static uLD B[] = {
+静态 uLD B[] = {
   { { 0xc00a0000,0x873b0da1,0x49959557, 0 } },
   { { 0xc00f0000,0xaa635b8c,0x9af8fe44, 0 } },
   { { 0xc0130000,0x86ce3684,0x7cf55aa8, 0 } },
@@ -185,7 +185,7 @@ static uLD B[] = {
   { { 0xc0170000,0x98e36717,0x2c42168f, 0 } },
   { { 0xc0160000,0x876e92c8,0x9d552051, 0 } }
 };
-static uLD C[] = {
+静态 uLD C[] = {
   { { 0xc0080000,0x807cae76,0xcf2faa77, 0 } },
   { { 0xc00e0000,0x84f3b55a,0x0d74b280, 0 } },
   { { 0xc0120000,0x980981dc,0xcd30a505, 0 } },
@@ -197,7 +197,7 @@ static uLD C[] = {
 #endif
 
 /* log( sqrt( 2*pi ) ) */
-static const long double LS2PI  =  0.91893853320467274178L;
+静态 常量 长整型 双精度 LS2PI  =  0.91893853320467274178L;
 #if defined(__arm__) || defined(_ARM_)
 #define MAXLGM 2.035093e36
 #else
@@ -206,137 +206,137 @@ static const long double LS2PI  =  0.91893853320467274178L;
 
 /* Logarithm of gamma function */
 /* Reentrant version */
-long double __lgammal_r(long double x, int* sgngaml);
+长整型 双精度 __lgammal_r(长整型 双精度 x, 整数* sgngaml);
 
-long double __lgammal_r(long double x, int* sgngaml)
+长整型 双精度 __lgammal_r(长整型 双精度 x, 整数* sgngaml)
 {
-	long double p, q, w, z, f, nx;
-	int i;
+	长整型 双精度 p, q, w, z, f, nx;
+	整数 i;
 
 	*sgngaml = 1;
 #ifdef NANS
-	if (isnanl(x))
-		return x;
+	如果 (isnanl(x))
+		返回 x;
 #endif
 #ifdef INFINITIES
-	if (!isfinitel(x))
-		return (INFINITYL);
+	如果 (!isfinitel(x))
+		返回 (INFINITYL);
 #endif
-	if (x < -34.0L)
+	如果 (x < -34.0L)
 	{
 		q = -x;
 		w = __lgammal_r(q, sgngaml); /* note this modifies sgngam! */
 		p = floorl(q);
-		if (p == q)
+		如果 (p == q)
 		{
 lgsing:
 			_SET_ERRNO(EDOM);
 			mtherr( "lgammal", SING );
 #ifdef INFINITIES
-			return (INFINITYL);
+			返回 (INFINITYL);
 #else
-			return (MAXNUML);
+			返回 (MAXNUML);
 #endif
 		}
 		i = p;
-		if ((i & 1) == 0)
+		如果 ((i & 1) == 0)
 			*sgngaml = -1;
-		else
+		否则
 			*sgngaml = 1;
 		z = q - p;
-		if (z > 0.5L)
+		如果 (z > 0.5L)
 		{
 			p += 1.0L;
 			z = p - q;
 		}
 		z = q * sinl(PIL * z);
-		if (z == 0.0L)
-			goto lgsing;
+		如果 (z == 0.0L)
+			跳转 lgsing;
 	/*	z = LOGPI - logl( z ) - w; */
 		z = logl(PIL/z) - w;
-		return (z);
+		返回 (z);
 	}
 
-	if (x < 13.0L)
+	如果 (x < 13.0L)
 	{
 		z = 1.0L;
 		nx = floorl(x +  0.5L);
 		f = x - nx;
-		while (x >= 3.0L)
+		当 (x >= 3.0L)
 		{
 			nx -= 1.0L;
 			x = nx + f;
 			z *= x;
 		}
-		while (x < 2.0L)
+		当 (x < 2.0L)
 		{
-			if (fabsl(x) <= 0.03125)
-				goto lsmall;
+			如果 (fabsl(x) <= 0.03125)
+				跳转 lsmall;
 			z /= nx +  f;
 			nx += 1.0L;
 			x = nx + f;
 		}
-		if (z < 0.0L)
+		如果 (z < 0.0L)
 		{
 			*sgngaml = -1;
 			z = -z;
 		}
-		else
+		否则
 			*sgngaml = 1;
-		if (x == 2.0L)
-			return ( logl(z) );
+		如果 (x == 2.0L)
+			返回 ( logl(z) );
 		x = (nx - 2.0L) + f;
 		p = x * polevll(x, B, 6) / p1evll(x, C, 7);
-		return ( logl(z) + p );
+		返回 ( logl(z) + p );
 	}
 
-	if (x > MAXLGM)
+	如果 (x > MAXLGM)
 	{
 		_SET_ERRNO(ERANGE);
 		mtherr("lgammal", OVERFLOW);
 #ifdef INFINITIES
-		return (*sgngaml * INFINITYL);
+		返回 (*sgngaml * INFINITYL);
 #else
-		return (*sgngaml * MAXNUML);
+		返回 (*sgngaml * MAXNUML);
 #endif
 	}
 
 	q = (x - 0.5L) * logl(x) - x + LS2PI;
-	if (x > 1.0e10L)
-		return(q);
+	如果 (x > 1.0e10L)
+		返回(q);
 	p = 1.0L/(x*x);
 	q += polevll(p, A, 6) / x;
-	return (q);
+	返回 (q);
 
 lsmall:
-	if (x == 0.0L)
-		goto lgsing;
-	if (x < 0.0L)
+	如果 (x == 0.0L)
+		跳转 lgsing;
+	如果 (x < 0.0L)
 	{
 		x = -x;
 		q = z / (x * polevll(x, SN, 8));
 	}
-	else
+	否则
 		q = z / (x * polevll(x, S, 8));
-	if (q < 0.0L)
+	如果 (q < 0.0L)
 	{
 		*sgngaml = -1;
 		q = -q;
 	}
-	else
+	否则
 		*sgngaml = 1;
 	q = logl(q);
-	return (q);
+	返回 (q);
 }
 
 /* This is the C99 version */
-long double lgammal(long double x)
+长整型 双精度 lgammal(长整型 双精度 x)
 {
-	return (__lgammal_r (x, &signgam));
+	返回 (__lgammal_r (x, &signgam));
 }
 
-long double lgammal_r(long double x, int *signp)
+长整型 双精度 lgammal_r(长整型 双精度 x, 整数 *signp)
 {
-	return (__lgammal_r (x, signp));
+	返回 (__lgammal_r (x, signp));
 }
 

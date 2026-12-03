@@ -1,8 +1,8 @@
 #undef exp10l
 #include <math.h>
 
-long double
-exp10l (long double x)
+长整型 双精度
+exp10l (长整型 双精度 x)
 {
-  return powl (10.0L, x);
+  返回 powl (10.0L, x);
 }

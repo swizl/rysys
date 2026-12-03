@@ -19,7 +19,7 @@ Utilities
 
 dprintf
 ***********************************************************************/
-void minires_dprintf(const char * format, ...)
+空 minires_dprintf(常量 字符 * format, ...)
 {
   va_list args;
 
@@ -36,22 +36,22 @@ Put pointers in list[] to the beginning of each space or comma delimited
 word in "in", and put the lengths in sizes[] (counting the final 0).
 Return the number of words found
 ***********************************************************************/
-static int scanline(char * in, char **list, int * sizes, int maxnum)
+静态 整数 scanline(字符 * in, 字符 **list, 整数 * sizes, 整数 maxnum)
 {
-  int i;
-  char * startp;
-  for (i = 0; i < maxnum; i++) {
-    while((*in) && (isspace((unsigned char)*in) || *in == ',')) in++;
-    if (*in == 0)
-      break;
+  整数 i;
+  字符 * startp;
+  循环 (i = 0; i < maxnum; i++) {
+    当((*in) && (isspace((无符号 字符)*in) || *in == ',')) in++;
+    如果 (*in == 0)
+      中断;
     startp = in++;
-    while((*in) && !isspace((unsigned char)*in) && *in != ',') in++;
+    当((*in) && !isspace((无符号 字符)*in) && *in != ',') in++;
     list[i] = startp;
     sizes[i] = in - startp + 1;
-    if (*in)
+    如果 (*in)
       *in++ = 0;
   }
-  return i;
+  返回 i;
 }
 
 /***********************************************************************
@@ -59,23 +59,23 @@ static int scanline(char * in, char **list, int * sizes, int maxnum)
 Read the search string.
 
 ***********************************************************************/
-void minires_get_search(char * string, res_state statp)
+空 minires_get_search(字符 * string, res_state statp)
 {
-  char * words[MAXDNSRCH+1], * ptr;
-  int sizes[MAXDNSRCH+1];
-  int i, j, debug = statp->options & RES_DEBUG;
+  字符 * words[MAXDNSRCH+1], * ptr;
+  整数 sizes[MAXDNSRCH+1];
+  整数 i, j, debug = statp->options & RES_DEBUG;
 
   i = scanline(string, words, sizes, MAXDNSRCH+1);
   ptr = statp->defdname;
-  for (j = 0; j < i; j++) {
-    if (j < MAXDNSRCH
+  循环 (j = 0; j < i; j++) {
+    如果 (j < MAXDNSRCH
 	&& ptr + sizes[j] < &statp->defdname[DIM(statp->defdname)]) {
       statp->dnsrch[j] = strcpy(ptr, words[j]);
       statp->dnsrch[j+1] = NULL;
       ptr += sizes[j];
       DPRINTF(debug, "registry search \"%s\"\n", words[j]);
     }
-    else if (j < MAXDNSRCH + 1)
+    否则 如果 (j < MAXDNSRCH + 1)
       DPRINTF(debug, "no space for \"%s\"\n", words[j]);
   }
 }
@@ -86,29 +86,29 @@ Read options
 
 
 ***********************************************************************/
-static void get_options(res_state statp, int n, char **words)
+静态 空 get_options(res_state statp, 整数 n, 字符 **words)
 {
-  char *ptr;
-  int i, value;
+  字符 *ptr;
+  整数 i, value;
 
-  for (i = 0;  i < n;  ++i) {
-    if (!strcasecmp("debug", words[i])) {
+  循环 (i = 0;  i < n;  ++i) {
+    如果 (!strcasecmp("debug", words[i])) {
       statp->options |= RES_DEBUG;
       DPRINTF(statp->options & RES_DEBUG, "%s: 1\n", words[i]);
-      continue;
+      继续;
     }
-    if (!strcasecmp("inet6", words[i])) {
+    如果 (!strcasecmp("inet6", words[i])) {
       statp->options |= RES_USE_INET6;
       DPRINTF(statp->options & RES_DEBUG, "%s: 1\n", words[i]);
-      continue;
+      继续;
     }
-    if (!strcasecmp("osquery", words[i])) {
+    如果 (!strcasecmp("osquery", words[i])) {
       statp->use_os = 1;
       DPRINTF(statp->options & RES_DEBUG, "%s: 1\n", words[i]);
-      continue;
+      继续;
     }
 
-    if ((ptr = strchr(words[i], ':'))) {
+    如果 ((ptr = strchr(words[i], ':'))) {
       *ptr++ = 0;
       value = atoi(ptr);
       /* Not supported
@@ -117,25 +117,25 @@ static void get_options(res_state statp, int n, char **words)
 	 continue;
 	 }
       */
-      if (!strcasecmp("retry", words[i])
+      如果 (!strcasecmp("retry", words[i])
 	  || !strcasecmp("attempts", words[i])) {
-	if (value < 1)
+	如果 (value < 1)
 	  value = 1;
-	else if (value > RES_MAXRETRY)
+	否则 如果 (value > RES_MAXRETRY)
 	  value = RES_MAXRETRY;
 	statp->retry = value;
 	DPRINTF(statp->options & RES_DEBUG, "%s: %d\n", words[i], value);
-	continue;
+	继续;
       }
-      if (!strcasecmp("retrans", words[i])
+      如果 (!strcasecmp("retrans", words[i])
 	  || !strcasecmp("timeout", words[i])) {
-	if (value < 1)
+	如果 (value < 1)
 	  value = 1;
-	else if (value > RES_MAXRETRANS)
+	否则 如果 (value > RES_MAXRETRANS)
 	  value = RES_MAXRETRANS;
 	statp->retrans = value;
 	DPRINTF(statp->options & RES_DEBUG, "%s: %d\n", words[i], value);
-	continue;
+	继续;
       }
     }
     DPRINTF(statp->options & RES_DEBUG, "unknown option: \"%s\"\n", words[i]);
@@ -153,69 +153,69 @@ We only look for nameserver, domain, search and options
 #else
 #define MAXSIZE MAXDNSRCH + 1 /* Make unused one visible */
 #endif
-static void get_resolv(res_state statp)
+静态 空 get_resolv(res_state statp)
 {
   FILE * fd;
-  char *words[MAXSIZE + 1], line[4096], *ptr;
-  int sizes[DIM(words)];
-  int i, j, ns = 0, have_search, have_address, debug = statp->options & RES_DEBUG;
+  字符 *words[MAXSIZE + 1], line[4096], *ptr;
+  整数 sizes[DIM(words)];
+  整数 i, j, ns = 0, have_search, have_address, debug = statp->options & RES_DEBUG;
 
   fd = fopen(_PATH_RESCONF, "r");
   DPRINTF(debug, _PATH_RESCONF ": %s\n", fd?"OK":strerror(errno));
-  if (fd == NULL)
-    return;
+  如果 (fd == NULL)
+    返回;
 
   statp->use_os = 0; /* Do not use os_query, except if allowed by "options" */
   have_search = (statp->dnsrch[0] != NULL);
   have_address = (statp->nscount != 0);
 
-  while ( fgets(line, sizeof(line), fd) != 0) {
+  当 ( fgets(line, 大小(line), fd) != 0) {
     DPRINTF(debug, _PATH_RESCONF " line: %s", line);
-    if ((i = scanline(line, words, sizes, DIM(words))) > 0) {
-      if (!have_address
+    如果 ((i = scanline(line, words, sizes, DIM(words))) > 0) {
+      如果 (!have_address
 	  && !strncasecmp("nameserver", words[0], sizes[0])) {
-	for ( j = 1; j < i ; j++) {
+	循环 ( j = 1; j < i ; j++) {
 	  in_addr_t address;
 	  address = cygwin_inet_addr(words[j]);
-	  if (address == INADDR_NONE) {
+	  如果 (address == INADDR_NONE) {
 	    DPRINTF(debug, "invalid server \"%s\"\n", words[j]);
 	  }
-	  else if (ns >= MAXNS) {
+	  否则 如果 (ns >= MAXNS) {
 	    DPRINTF(debug, "no space for server \"%s\"\n", words[j]);
 	  }
-	  else {
+	  否则 {
 	    statp->nsaddr_list[ns++].sin_addr.s_addr = address;
 	    statp->nscount++;
 	    DPRINTF(debug, "nameserver \"%s\"\n", words[j]);
 	  }
 	}
       }
-      else if (!have_search
+      否则 如果 (!have_search
 	       && (!strncasecmp("search", words[0], sizes[0])
 		   || !strncasecmp("domain", words[0], sizes[0]))) {
 	ptr = statp->defdname;
-	for (j = 0; j + 1 < i; j++) {
-	  if (j < MAXDNSRCH
+	循环 (j = 0; j + 1 < i; j++) {
+	  如果 (j < MAXDNSRCH
 	      && ptr + sizes[j + 1] < &statp->defdname[DIM(statp->defdname)]) {
 	    statp->dnsrch[j] = strcpy(ptr, words[j+1]);
 	    statp->dnsrch[j+1] = 0;
 	    ptr += sizes[j+1];
 	    DPRINTF(debug, "domain|search \"%s\"\n", statp->dnsrch[j]);
 	  }
-	  else {
+	  否则 {
 	    DPRINTF(debug, "no space for \"%s\"\n", words[j+1]);
 	  }
 	}
       }
       /* Options line */
-      else if (!strncasecmp("options", words[0], sizes[0])) {
+      否则 如果 (!strncasecmp("options", words[0], sizes[0])) {
 	get_options(statp, i - 1, &words[1]);
 	debug = statp->options & RES_DEBUG;
       }
     }
   }
   fclose(fd);
-  return;
+  返回;
 }
 
 /****************************************************************************/
@@ -225,40 +225,40 @@ static void get_resolv(res_state statp)
 
 ****************************************************************************/
 
-static int open_sock(struct sockaddr_in *CliAddr, int debug)
+静态 整数 open_sock(结构体 sockaddr_in *CliAddr, 整数 debug)
 {
-  int fd;
+  整数 fd;
 
   DPRINTF(debug, "opening UDP socket\n");
 
   /* Create a datagram socket */
-  if ((fd = cygwin_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) < 0) {
+  如果 ((fd = cygwin_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)) < 0) {
     DPRINTF(debug, "socket(UDP): %s\n", strerror(errno));
-    return -1;
+    返回 -1;
   }
   /* Set non-blocking */
-  if (fcntl(fd, F_SETFL, O_NONBLOCK) < 0)  {
+  如果 (fcntl(fd, F_SETFL, O_NONBLOCK) < 0)  {
     DPRINTF(debug, "fcntl: %s\n", strerror(errno));
-    return -1;
+    返回 -1;
   }
   /* Set close on exec flag */
-  if (fcntl(fd, F_SETFD, 1) == -1) {
+  如果 (fcntl(fd, F_SETFD, 1) == -1) {
     DPRINTF(debug, "fcntl: %s\n", strerror(errno));
-    return -1;
+    返回 -1;
   }
 
   CliAddr->sin_family = AF_INET;
   CliAddr->sin_addr.s_addr = htonl(INADDR_ANY);
   CliAddr->sin_port = htons(0);
-  bzero(CliAddr->sin_zero, sizeof(CliAddr->sin_zero));
+  bzero(CliAddr->sin_zero, 大小(CliAddr->sin_zero));
   /* Get a port */
-  if (cygwin_bind(fd, (struct sockaddr *) CliAddr, sizeof(*CliAddr)) < 0) {
+  如果 (cygwin_bind(fd, (结构体 sockaddr *) CliAddr, 大小(*CliAddr)) < 0) {
     DPRINTF(debug, "bind: %s\n", strerror(errno));
-    return -1;
+    返回 -1;
   }
 
   DPRINTF(debug, "UDP socket sockfd %d\n", fd);
-  return fd;
+  返回 fd;
 }
 
 /*****************************************************************
@@ -267,10 +267,10 @@ static int open_sock(struct sockaddr_in *CliAddr, int debug)
  Undocumented but public. Accessed through _res
 
  *****************************************************************/
-static struct __res_state res;
-struct __res_state *__res_state(void)
+静态 结构体 __res_state res;
+结构体 __res_state *__res_state(空)
 {
-  return & res;
+  返回 & res;
 }
 
 /*****************************************************************
@@ -278,9 +278,9 @@ struct __res_state *__res_state(void)
  res_init()
 
  *****************************************************************/
-int res_ninit(res_state statp)
+整数 res_ninit(res_state statp)
 {
-  int i;
+  整数 i;
 
   statp->res_h_errno = NETDB_SUCCESS;
    /* Only debug may be set before calling init */
@@ -297,32 +297,32 @@ int res_ninit(res_state statp)
      Mix the upper and lower bits as they are not used equally */
   i = getpid();
   statp->id = (ushort) (getppid() ^ (i << 8) ^ (i >> 8));
-  for (i = 0; i < (int) DIM(statp->dnsrch); i++)  statp->dnsrch[i] = 0;
+  循环 (i = 0; i < (整数) DIM(statp->dnsrch); i++)  statp->dnsrch[i] = 0;
 
   /* resolv.conf (dns servers & search list)*/
   get_resolv(statp);
   /* Get dns servers and search list from an os-specific routine, set os_query */
   get_dns_info(statp);
 
-  if (statp->nscount == 0 && !statp->os_query) {
+  如果 (statp->nscount == 0 && !statp->os_query) {
     errno = ENONET;
     statp->res_h_errno = NETDB_INTERNAL;
     DPRINTF(statp->options & RES_DEBUG, "no dns server found\n");
-    return -1;
+    返回 -1;
   }
-  for (i = 0; i < statp->nscount; i++) {
+  循环 (i = 0; i < statp->nscount; i++) {
     statp->nsaddr_list[i].sin_family = AF_INET;
     statp->nsaddr_list[i].sin_port = htons(NAMESERVER_PORT);
-    bzero(statp->nsaddr_list[i].sin_zero, sizeof(statp->nsaddr_list[i].sin_zero));
+    bzero(statp->nsaddr_list[i].sin_zero, 大小(statp->nsaddr_list[i].sin_zero));
   }
-  return 0;
+  返回 0;
 }
 
-int res_init()
+整数 res_init()
 {
-  int r = res_ninit(& res);
+  整数 r = res_ninit(& res);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 }
 
 /*****************************************************************
@@ -330,10 +330,10 @@ int res_init()
  res_close()
 
  *****************************************************************/
-void res_nclose(res_state statp)
+空 res_nclose(res_state statp)
 {
-  int res;
-  if (statp->sockfd != -1) {
+  整数 res;
+  如果 (statp->sockfd != -1) {
     res = close(statp->sockfd);
     DPRINTF(statp->options & RES_DEBUG, "close sockfd %d: %s\n",
 	    statp->sockfd, (res == 0)?"OK":strerror(errno));
@@ -341,7 +341,7 @@ void res_nclose(res_state statp)
   }
 }
 
-void res_close()
+空 res_close()
 {
   res_nclose(& res);
 }
@@ -351,19 +351,19 @@ void res_close()
  get_tcp_buf()
 
  *****************************************************************/
-static int get_tcp_buf(int fd, unsigned char *buf, int size, int debug)
+静态 整数 get_tcp_buf(整数 fd, 无符号 字符 *buf, 整数 size, 整数 debug)
 {
-  int res;
-  while (size > 0) {
-    if ((res = read(fd, buf, size)) < 0) {
+  整数 res;
+  当 (size > 0) {
+    如果 ((res = read(fd, buf, size)) < 0) {
       DPRINTF(debug, "read(TCP): %s\n", strerror(errno));
-      return -1;
+      返回 -1;
     }
     DPRINTF(debug, "read(TCP) %d out of %d\n", res, size);
     size -= res;
     buf += res;
   }
-  return 0;
+  返回 0;
 }
 
 /*****************************************************************
@@ -371,48 +371,48 @@ static int get_tcp_buf(int fd, unsigned char *buf, int size, int debug)
  get_tcp()
 
  *****************************************************************/
-static int get_tcp(struct sockaddr_in *CliAddr,
-		   const unsigned char * MsgPtr, int MsgLength,
-		   unsigned char * AnsPtr, int AnsLength, int debug)
+静态 整数 get_tcp(结构体 sockaddr_in *CliAddr,
+		   常量 无符号 字符 * MsgPtr, 整数 MsgLength,
+		   无符号 字符 * AnsPtr, 整数 AnsLength, 整数 debug)
 {
-  int fd, res = -1;
-  unsigned short ans_length;
-  union {short len; u_int8_t buf[sizeof(short)];} len_buf;
+  整数 fd, res = -1;
+  无符号 短整型 ans_length;
+  联合体 {短整型 len; u_int8_t buf[大小(短整型)];} len_buf;
 
   DPRINTF(debug, "retrying with TCP\n");
 
   /* Create a tcp socket */
-  if ((fd = cygwin_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
+  如果 ((fd = cygwin_socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)) < 0) {
     DPRINTF(debug, "socket(TCP): %s\n", strerror(errno));
-    return -1;
+    返回 -1;
   }
 
-  if (cygwin_connect(fd, (struct sockaddr *)  CliAddr, sizeof(* CliAddr)) < 0) {
+  如果 (cygwin_connect(fd, (结构体 sockaddr *)  CliAddr, 大小(* CliAddr)) < 0) {
     DPRINTF(debug, "connect(TCP): %s\n", strerror(errno));
-    goto done;
+    跳转 done;
   }
 
   /* Send the length then the message */
   len_buf.len = htons(MsgLength);
-  if (write(fd, len_buf.buf, sizeof(len_buf)) != sizeof(len_buf)
+  如果 (write(fd, len_buf.buf, 大小(len_buf)) != 大小(len_buf)
       || write(fd, MsgPtr, MsgLength) != MsgLength) {
     DPRINTF(debug, "write(TCP): %s\n", strerror(errno));
-    goto done;
+    跳转 done;
   }
 
   /* Read the answer length */
-  if (get_tcp_buf(fd, len_buf.buf, sizeof(len_buf), debug))
-    goto done;
+  如果 (get_tcp_buf(fd, len_buf.buf, 大小(len_buf), debug))
+    跳转 done;
   ans_length = ntohs(len_buf.len);
 
   /* Read the answer */
-  if (get_tcp_buf(fd, AnsPtr, MIN(ans_length, AnsLength), debug))
-    goto done;
+  如果 (get_tcp_buf(fd, AnsPtr, MIN(ans_length, AnsLength), debug))
+    跳转 done;
   res = ans_length;
 
  done:
   close (fd);
-  return res;
+  返回 res;
 }
 
 /*****************************************************************
@@ -422,67 +422,67 @@ static int get_tcp(struct sockaddr_in *CliAddr,
  Handles retransmissions until that id is received.
 
 *****************************************************************/
-int res_nsend( res_state statp, const unsigned char * MsgPtr,
-	       int MsgLength, unsigned char * AnsPtr, int AnsLength)
+整数 res_nsend( res_state statp, 常量 无符号 字符 * MsgPtr,
+	       整数 MsgLength, 无符号 字符 * AnsPtr, 整数 AnsLength)
 {
   /* Current server, shared by all tasks */
-  static volatile unsigned int SServ = 0XFFFFFFFF;
-  int tcp;
-  const int debug = statp->options & RES_DEBUG;
+  静态 易变 无符号 整数 SServ = 0XFFFFFFFF;
+  整数 tcp;
+  常量 整数 debug = statp->options & RES_DEBUG;
 
   fd_set fdset_read;
-  int rslt, addrLen, transNum, wServ;
-  struct sockaddr_in mySockAddr, dnsSockAddr;
-  struct timeval timeOut;
+  整数 rslt, addrLen, transNum, wServ;
+  结构体 sockaddr_in mySockAddr, dnsSockAddr;
+  结构体 timeval timeOut;
 
   statp->res_h_errno = NETDB_SUCCESS;
-  if (((statp->options & RES_INIT) == 0) && (res_ninit(statp) != 0))
-    return -1;
+  如果 (((statp->options & RES_INIT) == 0) && (res_ninit(statp) != 0))
+    返回 -1;
 
   /* If a hook exists to a native implementation, use it */
-  if (statp->os_query) {
-    int len;
-    short int Class, Type;
-    char DomName[MAXDNAME];
-    unsigned char * ptr = (unsigned char *) MsgPtr + HFIXEDSZ;
-    len = dn_expand(MsgPtr, MsgPtr + MsgLength, ptr, DomName, sizeof(DomName));
-    if (len > 0) {
+  如果 (statp->os_query) {
+    整数 len;
+    短整型 整数 Class, Type;
+    字符 DomName[MAXDNAME];
+    无符号 字符 * ptr = (无符号 字符 *) MsgPtr + HFIXEDSZ;
+    len = dn_expand(MsgPtr, MsgPtr + MsgLength, ptr, DomName, 大小(DomName));
+    如果 (len > 0) {
       ptr += len;
       GETSHORT(Type, ptr);
       GETSHORT(Class, ptr);
-      if (AnsLength >= 2)
+      如果 (AnsLength >= 2)
           memcpy(AnsPtr, MsgPtr, 2);
-      return ((os_query_t *) statp->os_query)(statp, DomName, Class, Type, AnsPtr, AnsLength);
+      返回 ((os_query_t *) statp->os_query)(statp, DomName, Class, Type, AnsPtr, AnsLength);
     }
-    else {
+    否则 {
       /* dn_expand sets errno */
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     }
   }
 
   /* Close the socket if it had been opened before a fork.
      Reuse of pid's cannot hurt */
-  if ((statp->sockfd != -1) && ((pid_t) statp->mypid != getpid())) {
+  如果 ((statp->sockfd != -1) && ((pid_t) statp->mypid != getpid())) {
     res_nclose(statp);
   }
 
   /* Open a socket for this process */
-  if (statp->sockfd == -1) {
+  如果 (statp->sockfd == -1) {
     /* Create a non-blocking, close on exec socket and bind it (to any port) */
     statp->sockfd = open_sock(& mySockAddr, debug);
-    if (statp->sockfd  < 0 ) {
+    如果 (statp->sockfd  < 0 ) {
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     }
     statp->mypid = getpid();
-    if (SServ == 0XFFFFFFFF) /* Pseudo random */
+    如果 (SServ == 0XFFFFFFFF) /* Pseudo random */
       SServ =  statp->id % statp->nscount;
   }
 
   transNum = 0;
-  while ( transNum++ < statp->retry) {
-    if ((wServ = SServ + 1) >= statp->nscount)
+  当 ( transNum++ < statp->retry) {
+    如果 ((wServ = SServ + 1) >= statp->nscount)
       wServ = 0;
     SServ = wServ;
 
@@ -499,7 +499,7 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
     */
 
     /* Flush duplicate or late answers */
-    while ((rslt = cygwin_recvfrom( statp->sockfd, AnsPtr, AnsLength, 0, NULL, NULL)) >= 0) {
+    当 ((rslt = cygwin_recvfrom( statp->sockfd, AnsPtr, AnsLength, 0, NULL, NULL)) >= 0) {
       DPRINTF(debug, "Flushed %d bytes\n", rslt);
     }
     DPRINTF(debug && (errno != EWOULDBLOCK),
@@ -507,15 +507,15 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
 
     /* Send the message */
     rslt = cygwin_sendto(statp->sockfd, MsgPtr, MsgLength, 0,
-			 (struct sockaddr *) &statp->nsaddr_list[wServ],
-			 sizeof(struct sockaddr_in));
+			 (结构体 sockaddr *) &statp->nsaddr_list[wServ],
+			 大小(结构体 sockaddr_in));
     DPRINTF(debug, "sendto: server %08X:%hu sockfd %d %s\n",
 	    ntohl(statp->nsaddr_list[wServ].sin_addr.s_addr),
 	    ntohs(statp->nsaddr_list[wServ].sin_port),
 	    statp->sockfd, (rslt == MsgLength)?"OK":strerror(errno));
-    if (rslt != MsgLength) {
+    如果 (rslt != MsgLength) {
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     };
     /*
       Wait for a reply with select()
@@ -525,26 +525,26 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
     timeOut.tv_sec = statp->retrans;
     timeOut.tv_usec = 0;
     rslt = cygwin_select(statp->sockfd + 1, &fdset_read, NULL, NULL, &timeOut);
-    if ( rslt == 0 ) { /* Timeout */
+    如果 ( rslt == 0 ) { /* Timeout */
       DPRINTF(statp->options & RES_DEBUG, "timeout for server %08X:%hu sockfd %d\n",
 	      ntohl(statp->nsaddr_list[wServ].sin_addr.s_addr),
 	      ntohs(statp->nsaddr_list[wServ].sin_port),
 	      statp->sockfd);
-      continue;
+      继续;
     }
-    else if ((rslt != 1) || (FD_ISSET(statp->sockfd, &fdset_read) == 0)) {
+    否则 如果 ((rslt != 1) || (FD_ISSET(statp->sockfd, &fdset_read) == 0)) {
       DPRINTF(debug, "select sockfd %d: %s\n", statp->sockfd, strerror(errno));
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     }
 
-    addrLen = sizeof(dnsSockAddr);
+    addrLen = 大小(dnsSockAddr);
     rslt = cygwin_recvfrom(statp->sockfd, AnsPtr, AnsLength, 0,
-			   (struct sockaddr *) & dnsSockAddr, & addrLen);
-    if (rslt <= 0) {
+			   (结构体 sockaddr *) & dnsSockAddr, & addrLen);
+    如果 (rslt <= 0) {
       DPRINTF(debug, "recvfrom sockfd %d: %s\n", statp->sockfd, strerror(errno));
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     }
     DPRINTF(debug, "recvfrom: %d bytes from %08X:%hu sockfd %d\n", rslt,
             ntohl(dnsSockAddr.sin_addr.s_addr),
@@ -553,10 +553,10 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
     /*
        Prepare to retry with tcp
     */
-    for (tcp = 0; tcp < 2; tcp++) {
+    循环 (tcp = 0; tcp < 2; tcp++) {
       /* Check if this is the expected message from the expected server */
-      if ((memcmp(& dnsSockAddr, & statp->nsaddr_list[wServ],
-		  (char *) & dnsSockAddr.sin_zero[0] - (char *) & dnsSockAddr) == 0)
+      如果 ((memcmp(& dnsSockAddr, & statp->nsaddr_list[wServ],
+		  (字符 *) & dnsSockAddr.sin_zero[0] - (字符 *) & dnsSockAddr) == 0)
 	  && (rslt >= HFIXEDSZ)
 	  && (*MsgPtr == *AnsPtr)     /* Ids match */
 	  && (*(MsgPtr + 1) == *(AnsPtr + 1))
@@ -570,16 +570,16 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
 	      || ((AnsPtr[5] == 1)
 		  && (rslt >= MsgLength)
 		  && (memcmp(MsgPtr + HFIXEDSZ, AnsPtr + HFIXEDSZ, MsgLength - HFIXEDSZ) == 0)))) {
-	if ((AnsPtr[3] & ERR_MASK) == NOERROR) {
-	  if ((AnsPtr[2] & TC) && (tcp == 0) && !(statp->options & RES_IGNTC)) {
+	如果 ((AnsPtr[3] & ERR_MASK) == NOERROR) {
+	  如果 ((AnsPtr[2] & TC) && (tcp == 0) && !(statp->options & RES_IGNTC)) {
 	    /* Truncated. Try TCP */
 	    rslt = get_tcp(&statp->nsaddr_list[wServ], MsgPtr, MsgLength,
 			   AnsPtr, AnsLength, statp->options & RES_DEBUG);
-	    continue /* Tcp loop */;
+	    继续 /* Tcp loop */;
 	  }
-	  else if ((AnsPtr[6] | AnsPtr[7])!= 0)
-	    return rslt;
-	  else
+	  否则 如果 ((AnsPtr[6] | AnsPtr[7])!= 0)
+	    返回 rslt;
+	  否则
 	    statp->res_h_errno = NO_DATA;
 	}
 #if 0
@@ -587,43 +587,43 @@ int res_nsend( res_state statp, const unsigned char * MsgPtr,
  NETDB_SUCCESS   0 /* no problem */
  HOST_NOT_FOUND  1 /* Authoritative Answer Host not found */
  TRY_AGAIN       2 /* Non-Authoritive Host not found, or SERVERFAIL */
-			 Also seen returned by some servers when the name is too long
+			 Also seen returned by some servers when the name is too 长整型
  NO_RECOVERY     3 /* Non recoverable errors, FORMERR, REFUSED, NOTIMP */
  NO_DATA         4 /* Valid name, no data record of requested type */
 #endif
-	else {
-	  switch (AnsPtr[3] & ERR_MASK) {
+	否则 {
+	  开关 (AnsPtr[3] & ERR_MASK) {
 	  /* return HOST_NOT_FOUND even for non-authoritative answers */
-	  case NXDOMAIN:
-	  case FORMERR:
+	  情况 NXDOMAIN:
+	  情况 FORMERR:
 	    statp->res_h_errno = HOST_NOT_FOUND;
-	    break;
-	  case SERVFAIL:
+	    中断;
+	  情况 SERVFAIL:
 	    statp->res_h_errno = TRY_AGAIN;
-	    break;
-	  default:
+	    中断;
+	  默认:
 	    statp->res_h_errno = NO_RECOVERY;
 	  }
 	}
-	return -1;
+	返回 -1;
       }
-      else {
+      否则 {
 	DPRINTF(debug, "unexpected answer\n");
-	break;
+	中断;
       }
     } /* TCP */
   }
   DPRINTF(debug, "too many retries\n");
   statp->res_h_errno = TRY_AGAIN;
-  return -1;
+  返回 -1;
 }
 
-int res_send( const unsigned char * MsgPtr, int MsgLength,
-	      unsigned char * AnsPtr, int AnsLength)
+整数 res_send( 常量 无符号 字符 * MsgPtr, 整数 MsgLength,
+	      无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  int r = res_nsend(& res, MsgPtr, MsgLength, AnsPtr, AnsLength);
+  整数 r = res_nsend(& res, MsgPtr, MsgLength, AnsPtr, AnsLength);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 }
 
 /*****************************************************************
@@ -633,32 +633,32 @@ int res_send( const unsigned char * MsgPtr, int MsgLength,
  Return: packet size
 	-1 name format is incorrect
 *****************************************************************/
-int res_nmkquery (res_state statp,
-		  int op, const char * dnameptr, int qclass, int qtype,
-		  const unsigned char * dataptr __attribute__ ((unused)),
-		  int datalen __attribute__ ((unused)),
-		  const unsigned char * newrr __attribute__ ((unused)),
-		  unsigned char * buf, int buflen)
+整数 res_nmkquery (res_state statp,
+		  整数 op, 常量 字符 * dnameptr, 整数 qclass, 整数 qtype,
+		  常量 无符号 字符 * dataptr 属性 ((unused)),
+		  整数 datalen 属性 ((unused)),
+		  常量 无符号 字符 * newrr 属性 ((unused)),
+		  无符号 字符 * buf, 整数 buflen)
 {
-  int i, len;
-  const char * ptr;
-  unsigned int id4;
+  整数 i, len;
+  常量 字符 * ptr;
+  无符号 整数 id4;
 
-  if (op == QUERY) {
+  如果 (op == QUERY) {
     /* Write the name and verify buffer length */
     len = dn_comp(dnameptr, buf + HFIXEDSZ, buflen - HFIXEDSZ - QFIXEDSZ, NULL, NULL);
-    if (len < 0) {
+    如果 (len < 0) {
       DPRINTF(statp->options & RES_DEBUG,
 	      "\"%s\" invalid or buffer too short\n", dnameptr);
       statp->res_h_errno = NETDB_INTERNAL;
-      return -1;
+      返回 -1;
     }
 
     /* Fill the header */
     PUTSHORT(statp->id, buf);
     PUTSHORT(RD, buf);
     PUTSHORT(1, buf); /* Number of questions */
-    for (i = 0; i < 3; i++)
+    循环 (i = 0; i < 3; i++)
       PUTSHORT(0, buf); /* Number of answers */
 
     /* Write qtype and qclass */
@@ -667,33 +667,33 @@ int res_nmkquery (res_state statp,
     PUTSHORT(qclass, buf);
 
     /* Update id. The current query adds entropy to the next query id */
-    for (id4 = qtype, i = 0, ptr = dnameptr; *ptr; ptr++, i += 3)
+    循环 (id4 = qtype, i = 0, ptr = dnameptr; *ptr; ptr++, i += 3)
       id4 ^= *ptr << (i & 0xF);
     i = 1 + statp->id % 15; /* Between 1 and 16 */
     /* id dependent rotation, also brings MSW to LSW */
     id4 = (id4 << i) ^ (id4 >> (16 - i)) ^ (id4 >> (32 - i));
-    if ((short) id4)
-      statp->id ^= (short) id4;
-    else
+    如果 ((短整型) id4)
+      statp->id ^= (短整型) id4;
+    否则
       statp->id++; /* Force change */
 
-    return len + (HFIXEDSZ + QFIXEDSZ); /* packet size */
+    返回 len + (HFIXEDSZ + QFIXEDSZ); /* packet size */
   }
-  else { /* Not implemented */
+  否则 { /* Not implemented */
     errno = ENOSYS;
     statp->res_h_errno = NETDB_INTERNAL;
-    return -1;
+    返回 -1;
   }
 }
 
-int res_mkquery (int op, const char * dnameptr, int qclass, int qtype,
-		 const unsigned char * dataptr, int datalen,
-		 const unsigned char * newrr, unsigned char * buf, int buflen)
+整数 res_mkquery (整数 op, 常量 字符 * dnameptr, 整数 qclass, 整数 qtype,
+		 常量 无符号 字符 * dataptr, 整数 datalen,
+		 常量 无符号 字符 * newrr, 无符号 字符 * buf, 整数 buflen)
 {
-  int r = res_nmkquery (& res, op, dnameptr, qclass, qtype,
+  整数 r = res_nmkquery (& res, op, dnameptr, qclass, qtype,
 			dataptr, datalen, newrr, buf, buflen);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 
 }
 
@@ -701,78 +701,78 @@ int res_mkquery (int op, const char * dnameptr, int qclass, int qtype,
  * res_query()
  *****************************************************************/
 
-int res_nquery( res_state statp, const char * DomName, int Class, int Type,
-		unsigned char * AnsPtr, int AnsLength)
+整数 res_nquery( res_state statp, 常量 字符 * DomName, 整数 Class, 整数 Type,
+		无符号 字符 * AnsPtr, 整数 AnsLength)
 {
   u_int8_t packet[PACKETSZ];
-  int len;
+  整数 len;
 
   DPRINTF(statp->options & RES_DEBUG, "query \"%s\" type %d\n", DomName, Type);
   statp->res_h_errno = NETDB_SUCCESS;
 
   /* If a hook exists to a native implementation, use it */
-  if (statp->os_query) {
-    if (AnsLength >= 2)
+  如果 (statp->os_query) {
+    如果 (AnsLength >= 2)
         memset(AnsPtr, 0/*Id*/, 2);
-    return ((os_query_t *) statp->os_query)(statp, DomName, Class, Type, AnsPtr, AnsLength);
+    返回 ((os_query_t *) statp->os_query)(statp, DomName, Class, Type, AnsPtr, AnsLength);
   }
 
-  if ((len = res_nmkquery (statp, QUERY, DomName, Class, Type,
+  如果 ((len = res_nmkquery (statp, QUERY, DomName, Class, Type,
 			   0, 0, 0, packet, PACKETSZ)) < 0)
-    return -1;
-  return res_nsend( statp, packet, len, AnsPtr, AnsLength);
+    返回 -1;
+  返回 res_nsend( statp, packet, len, AnsPtr, AnsLength);
 }
 
-int res_query( const char * DomName, int Class, int Type, unsigned char * AnsPtr, int AnsLength)
+整数 res_query( 常量 字符 * DomName, 整数 Class, 整数 Type, 无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  int r = res_nquery(& res, DomName, Class, Type, AnsPtr, AnsLength);
+  整数 r = res_nquery(& res, DomName, Class, Type, AnsPtr, AnsLength);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 }
 
 /*****************************************************************
  * res_querydomain()
  *****************************************************************/
-int res_nquerydomain( res_state statp, const char * Name, const char * DomName,
-		      int Class, int Type, unsigned char * AnsPtr, int AnsLength)
+整数 res_nquerydomain( res_state statp, 常量 字符 * Name, 常量 字符 * DomName,
+		      整数 Class, 整数 Type, 无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  char fqdn[MAXDNAME], *ptr;
+  字符 fqdn[MAXDNAME], *ptr;
   size_t nlen;
 
   DPRINTF(statp->options & RES_DEBUG, "querydomain \"%s\"  \"%s\" type %d\n",
 	  Name, DomName, Type);
 
-  if (!DomName)
-    ptr = (char *) Name;
-  else if ((nlen = strlen(Name)) >= sizeof(fqdn) - 1)
-    goto error;
-  else {
+  如果 (!DomName)
+    ptr = (字符 *) Name;
+  否则 如果 ((nlen = strlen(Name)) >= 大小(fqdn) - 1)
+    跳转 error;
+  否则 {
     strcpy(fqdn, Name);
     ptr = &fqdn[nlen];
-    if (nlen && *(ptr - 1) != '.')
+    如果 (nlen && *(ptr - 1) != '.')
       *ptr++ = '.';
-    fqdn[sizeof(fqdn) - 1] = 0;
-    strncpy(ptr, DomName, sizeof(fqdn) - (ptr - fqdn));
-    if (fqdn[sizeof(fqdn) - 1])
-      goto error;
+    fqdn[大小(fqdn) - 1] = 0;
+    strncpy(ptr, DomName, 大小(fqdn) - (ptr - fqdn));
+    如果 (fqdn[大小(fqdn) - 1])
+      跳转 error;
     ptr = fqdn;
   }
-  return res_nquery(statp, ptr, Class, Type, AnsPtr, AnsLength);
+  返回 res_nquery(statp, ptr, Class, Type, AnsPtr, AnsLength);
 
  error:
   DPRINTF(statp->options & RES_DEBUG, "querydomain: name too long\n");
   errno = EINVAL;
   statp->res_h_errno = NETDB_INTERNAL;;
-  return -1;
+  返回 -1;
 }
 
-int res_querydomain( const char * Name, const char * DomName, int Class,
-		     int Type, unsigned char * AnsPtr, int AnsLength)
+整数 res_querydomain( 常量 字符 * Name, 常量 字符 * DomName, 整数 Class,
+		     整数 Type, 无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  int r = res_nquerydomain(& res, Name, DomName, Class, Type, AnsPtr,
+  整数 r = res_nquerydomain(& res, Name, DomName, Class, Type, AnsPtr,
 			   AnsLength);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 }
 
 /*****************************************************************
@@ -781,106 +781,106 @@ int res_querydomain( const char * Name, const char * DomName, int Class,
 
  *****************************************************************/
 
-int res_nsearch( res_state statp, const char * DomName, int Class, int Type,
-		 unsigned char * AnsPtr, int AnsLength)
+整数 res_nsearch( res_state statp, 常量 字符 * DomName, 整数 Class, 整数 Type,
+		 无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  int len, stat, i;
-  char fullDomName[MAXDNAME], *ptr, *sptr;
+  整数 len, stat, i;
+  字符 fullDomName[MAXDNAME], *ptr, *sptr;
 
   DPRINTF(statp->options & RES_DEBUG, "search \"%s\" type %d\n", DomName, Type);
 
-  if (((statp->options & RES_INIT) == 0) && (res_ninit(statp) != 0))
-    return -1;
+  如果 (((statp->options & RES_INIT) == 0) && (res_ninit(statp) != 0))
+    返回 -1;
 
   stat = res_nquery( statp, DomName, Class, Type, AnsPtr, AnsLength);
 
   /* Check if will skip search */
-  if (statp->res_h_errno != HOST_NOT_FOUND               /* Success or hard failure */
+  如果 (statp->res_h_errno != HOST_NOT_FOUND               /* Success or hard failure */
       || ((ptr = strrchr(DomName, '.')) && (!*(ptr+1)))  /* Final dot */
       || (((statp->options & RES_DNSRCH) == 0)           /* Or no search */
 	  && ((ptr != NULL)                              /*  And some dot */
 	      || ((statp->options & RES_DEFNAMES) == 0)))/*    or no def domain */
       || (!(sptr = statp->dnsrch[0])))
-    return stat;
+    返回 stat;
 
   len = strlen(DomName);
-  if (len >= MAXDNAME - 1) /* Space for next dot */
-    goto error;
+  如果 (len >= MAXDNAME - 1) /* Space for next dot */
+    跳转 error;
   strcpy(fullDomName, DomName);
   fullDomName[len++] = '.';
   fullDomName[MAXDNAME - 1] = 0; /* Overflow indicator */
   i = 0;
-  do {
+  做 {
     strncpy(fullDomName + len, sptr, MAXDNAME - len);
-    if (fullDomName[MAXDNAME - 1])
-      goto error;
+    如果 (fullDomName[MAXDNAME - 1])
+      跳转 error;
     stat = res_nquery(statp, fullDomName, Class, Type, AnsPtr, AnsLength);
-  } while ((sptr = statp->dnsrch[++i]) != NULL
+  } 当 ((sptr = statp->dnsrch[++i]) != NULL
 	   && statp->res_h_errno == HOST_NOT_FOUND
 	   && (statp->options & RES_DNSRCH) != 0);
 
   /* Return last stat */
-  return stat;
+  返回 stat;
 
  error:
   DPRINTF(statp->options & RES_DEBUG, "name too long during search\n");
   errno = EINVAL;
   statp->res_h_errno = NETDB_INTERNAL;
-  return -1;
+  返回 -1;
 }
 
-int res_search( const char * DomName, int Class, int Type,
-		unsigned char * AnsPtr, int AnsLength)
+整数 res_search( 常量 字符 * DomName, 整数 Class, 整数 Type,
+		无符号 字符 * AnsPtr, 整数 AnsLength)
 {
-  int r = res_nsearch(& res, DomName, Class, Type, AnsPtr, AnsLength);
+  整数 r = res_nsearch(& res, DomName, Class, Type, AnsPtr, AnsLength);
   h_errno = res.res_h_errno;
-  return r;
+  返回 r;
 }
 
 /*****************************************************************
  * dn_expand
  *****************************************************************/
 
-int dn_expand(const unsigned char *msg, const unsigned char *eomorig,
-	      const unsigned char *comp_dn, char *exp_dn, int length)
+整数 dn_expand(常量 无符号 字符 *msg, 常量 无符号 字符 *eomorig,
+	      常量 无符号 字符 *comp_dn, 字符 *exp_dn, 整数 length)
 {
-  unsigned int len, complen = 0;
-  const unsigned char *comp_dn_orig = comp_dn;
+  无符号 整数 len, complen = 0;
+  常量 无符号 字符 *comp_dn_orig = comp_dn;
 
-  if (comp_dn >= eomorig)
-    goto expand_fail;
-  if ((len = *comp_dn++) == 0)       /* Weird case */
+  如果 (comp_dn >= eomorig)
+    跳转 expand_fail;
+  如果 ((len = *comp_dn++) == 0)       /* Weird case */
     exp_dn++;
-  else do {
-    if (len <= MAXLABEL) {
-      if ((length -= (len + 1)) >= 0 /* Need space for final . */
+  否则 做 {
+    如果 (len <= MAXLABEL) {
+      如果 ((length -= (len + 1)) >= 0 /* Need space for final . */
 	  && comp_dn + len <= eomorig) {
-	do { *exp_dn++ = *comp_dn++; } while (--len != 0);
+	做 { *exp_dn++ = *comp_dn++; } 当 (--len != 0);
 	*exp_dn++ = '.';
       }
-      else
-	goto expand_fail;
+      否则
+	跳转 expand_fail;
     }
-    else if (len >= (128+64)) {
-      if (!complen)   /* Still in the original field? */
+    否则 如果 (len >= (128+64)) {
+      如果 (!complen)   /* Still in the original field? */
 	complen = (comp_dn - comp_dn_orig) + 1;
       comp_dn = msg + (((len & ~(128+64)) << 8) + *comp_dn);
-      if (comp_dn >= eomorig)
-	goto expand_fail;
+      如果 (comp_dn >= eomorig)
+	跳转 expand_fail;
     }
-    else
-      goto expand_fail;
-  } while ((len = *comp_dn++) != 0);
+    否则
+      跳转 expand_fail;
+  } 当 ((len = *comp_dn++) != 0);
   /* Replace last . with a 0 */
   *(--exp_dn) = 0;
-  if (!complen)
+  如果 (!complen)
     complen = comp_dn - comp_dn_orig;
 /*  fprintf(stderr, "dn_expand %s\n", exp_start); */
-  return complen;
+  返回 complen;
 
 expand_fail:
   errno = EINVAL;
-  return -1;
+  返回 -1;
 }
 
 /*****************************************************************
@@ -893,53 +893,53 @@ expand_fail:
  preserve the letter cases.
 
  *****************************************************************/
-int dn_comp(const char * exp_dn, unsigned char * comp_dn, int length,
-	    unsigned char ** dnptrs, unsigned char ** lastdnptr)
+整数 dn_comp(常量 字符 * exp_dn, 无符号 字符 * comp_dn, 整数 length,
+	    无符号 字符 ** dnptrs, 无符号 字符 ** lastdnptr)
 {
-  unsigned char *cptr = comp_dn, *dptr, *lptr, *rptr;
-  unsigned int i, len;
-  unsigned char * const eptr = comp_dn + length - 1; /* Last valid */
+  无符号 字符 *cptr = comp_dn, *dptr, *lptr, *rptr;
+  无符号 整数 i, len;
+  无符号 字符 * 常量 eptr = comp_dn + length - 1; /* Last valid */
 
   errno = EINVAL;
 
-  if (*exp_dn == '.' && !*(exp_dn + 1))
+  如果 (*exp_dn == '.' && !*(exp_dn + 1))
     exp_dn++;
-  while (1) {
-    if (*exp_dn == '.' || cptr > eptr)
-      return -1;
-    if (*exp_dn == 0) {
+  当 (1) {
+    如果 (*exp_dn == '.' || cptr > eptr)
+      返回 -1;
+    如果 (*exp_dn == 0) {
       *cptr++ = 0;
-      break;
+      中断;
     }
     /* Try to compress */
-    if (dnptrs) {
-      for (i = 1; dnptrs[i]; i++) {
+    如果 (dnptrs) {
+      循环 (i = 1; dnptrs[i]; i++) {
 	dptr = dnptrs[i];
-	if (dptr >= comp_dn) /* Handle name.name */
-	  continue;
-	rptr = (unsigned char *) exp_dn;
+	如果 (dptr >= comp_dn) /* Handle name.name */
+	  继续;
+	rptr = (无符号 字符 *) exp_dn;
 	len = *dptr++;
-	while (1) {
-	  do {
-	    if (*dptr++ != *rptr++)
-	      goto next_dn;
-	  } while (--len);
+	当 (1) {
+	  做 {
+	    如果 (*dptr++ != *rptr++)
+	      跳转 next_dn;
+	  } 当 (--len);
 	  len = *dptr++;
-	  if (len == 0) { /* last label */
-	    if (!*rptr || (*rptr == '.' && !*(rptr + 1))) { /* Full match */
+	  如果 (len == 0) { /* last label */
+	    如果 (!*rptr || (*rptr == '.' && !*(rptr + 1))) { /* Full match */
 	      len = (dnptrs[i] - dnptrs[0]) | 0xC000;
 	      /* Write pointer */
 	      *cptr++ = len >> 8;
-	      if (cptr > eptr)
-		return -1;
+	      如果 (cptr > eptr)
+		返回 -1;
 	      *cptr++ = len;
-	      goto done;
+	      跳转 done;
 	    }
-	    goto next_dn;
+	    跳转 next_dn;
 	  }
-	  if (*rptr++ != '.')
-	    goto next_dn;
-	  if (len >= 128 + 64) {
+	  如果 (*rptr++ != '.')
+	    跳转 next_dn;
+	  如果 (len >= 128 + 64) {
 	    dptr = dnptrs[0] + ((len - 128 - 64) << 8) + *dptr;
 	    len = *dptr++;
 	  }
@@ -947,28 +947,28 @@ int dn_comp(const char * exp_dn, unsigned char * comp_dn, int length,
       next_dn: ;
       }
       /* Record label if asked and if space is available and if not too far off */
-      if (lastdnptr && (lastdnptr != &dnptrs[i]) && (cptr - dnptrs[0]) < 0xC000) {
+      如果 (lastdnptr && (lastdnptr != &dnptrs[i]) && (cptr - dnptrs[0]) < 0xC000) {
 	dnptrs[i] = cptr;
 	dnptrs[i+1] = NULL;
       }
     }
     /* Write label */
     lptr = cptr++; /* Length byte */
-    rptr = (unsigned char *) exp_dn;
-    do {
-      if (cptr <= eptr)
+    rptr = (无符号 字符 *) exp_dn;
+    做 {
+      如果 (cptr <= eptr)
 	*cptr++ = *rptr;
-    } while ((*++rptr != '.') && (*rptr != 0));
-    len = rptr - (unsigned char *) exp_dn;
-    if (len > MAXLABEL)
-      return -1;
+    } 当 ((*++rptr != '.') && (*rptr != 0));
+    len = rptr - (无符号 字符 *) exp_dn;
+    如果 (len > MAXLABEL)
+      返回 -1;
     *lptr = len;
-    exp_dn = (char *) rptr;
-    if (*exp_dn != 0)
+    exp_dn = (字符 *) rptr;
+    如果 (*exp_dn != 0)
       exp_dn++; /* Skip over . */
   }
  done:
-  return cptr - comp_dn;
+  返回 cptr - comp_dn;
 }
 
 /*****************************************************************
@@ -976,23 +976,23 @@ int dn_comp(const char * exp_dn, unsigned char * comp_dn, int length,
 
  Measures the compressed domain name length and returns it.
  *****************************************************************/
-int dn_skipname(const unsigned char *comp_dn, const unsigned char *eom)
+整数 dn_skipname(常量 无符号 字符 *comp_dn, 常量 无符号 字符 *eom)
 {
-  int len;
-  const unsigned char *comp_dn_orig = comp_dn;
+  整数 len;
+  常量 无符号 字符 *comp_dn_orig = comp_dn;
 
-  do {
+  做 {
     len = *comp_dn++;
-    if (len >= (128 + 64)) {
+    如果 (len >= (128 + 64)) {
       comp_dn++;
-      break;
+      中断;
     }
-    if (len > MAXLABEL ||
+    如果 (len > MAXLABEL ||
 	(comp_dn += len) > eom)
-      return -1;
-  } while (len != 0);
+      返回 -1;
+  } 当 (len != 0);
 
-  return comp_dn - comp_dn_orig;
+  返回 comp_dn - comp_dn_orig;
 }
 
 /*****************************************************************
@@ -1001,31 +1001,31 @@ int dn_skipname(const unsigned char *comp_dn, const unsigned char *eom)
  Return length of uncompressed name incl final 0.
  *****************************************************************/
 
-int dn_length1(const unsigned char *msg, const unsigned char *eomorig,
-	       const unsigned char *comp_dn)
+整数 dn_length1(常量 无符号 字符 *msg, 常量 无符号 字符 *eomorig,
+	       常量 无符号 字符 *comp_dn)
 {
-  unsigned int len, length = 0;
+  无符号 整数 len, length = 0;
 
   errno = EINVAL;
-  if (comp_dn >= eomorig)
-    goto expand_fail;
-  else while ((len = *comp_dn++) != 0) {
-    if (len <= MAXLABEL) {
-      if ((comp_dn += len) <= eomorig)
+  如果 (comp_dn >= eomorig)
+    跳转 expand_fail;
+  否则 当 ((len = *comp_dn++) != 0) {
+    如果 (len <= MAXLABEL) {
+      如果 ((comp_dn += len) <= eomorig)
 	length += len + 1;
-      else
-	goto expand_fail;
+      否则
+	跳转 expand_fail;
     }
-    else if (len >= (128+64)) {
+    否则 如果 (len >= (128+64)) {
       comp_dn = msg + (((len & ~(128+64)) << 8) + *comp_dn);
-      if (comp_dn >= eomorig)
-	goto expand_fail;
+      如果 (comp_dn >= eomorig)
+	跳转 expand_fail;
     }
-    else
-      goto expand_fail;
+    否则
+      跳转 expand_fail;
   }
-  return length;
+  返回 length;
 
 expand_fail:
-  return -1;
+  返回 -1;
 }

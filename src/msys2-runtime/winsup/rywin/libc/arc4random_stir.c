@@ -11,12 +11,12 @@ details. */
 /* Exported functions removed from OpenBSD in the meantime.  Keep them,
    but make them non-functional.  They don't return a value anyway. */
 
-void
-arc4random_stir(void)
+空
+arc4random_stir(空)
 {
 }
 
-void
-arc4random_addrandom(u_int8_t *dat, int datlen)
+空
+arc4random_addrandom(u_int8_t *dat, 整数 datlen)
 {
 }

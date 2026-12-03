@@ -28,7 +28,7 @@
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static const char sccsid[] = "@(#)inet_network.c	8.1 (Berkeley) 6/4/93";
+静态 常量 字符 sccsid[] = "@(#)inet_network.c	8.1 (Berkeley) 6/4/93";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 #ifndef __日月__
@@ -56,56 +56,56 @@ __FBSDID("$FreeBSD$");
  * network numbers.
  */
 in_addr_t
-cygwin_inet_network(const char *cp)
+cygwin_inet_network(常量 字符 *cp)
 {
 	in_addr_t val, base, n;
-	char c;
+	字符 c;
 	in_addr_t parts[4], *pp = parts;
-	unsigned int i, digit;
+	无符号 整数 i, digit;
 
 again:
 	val = 0; base = 10; digit = 0;
-	if (*cp == '0')
+	如果 (*cp == '0')
 		digit = 1, base = 8, cp++;
-	if (*cp == 'x' || *cp == 'X')
+	如果 (*cp == 'x' || *cp == 'X')
 		base = 16, cp++;
-	while ((c = *cp) != 0) {
-		if (isdigit((unsigned char)c)) {
-			if (base == 8U && (c == '8' || c == '9'))
-				return (INADDR_NONE);
+	当 ((c = *cp) != 0) {
+		如果 (isdigit((无符号 字符)c)) {
+			如果 (base == 8U && (c == '8' || c == '9'))
+				返回 (INADDR_NONE);
 			val = (val * base) + (c - '0');
 			cp++;
 			digit = 1;
-			continue;
+			继续;
 		}
-		if (base == 16U && isxdigit((unsigned char)c)) {
+		如果 (base == 16U && isxdigit((无符号 字符)c)) {
 			val = (val << 4) +
-			      (c + 10 - (islower((unsigned char)c) ? 'a' : 'A'));
+			      (c + 10 - (islower((无符号 字符)c) ? 'a' : 'A'));
 			cp++;
 			digit = 1;
-			continue;
+			继续;
 		}
-		break;
+		中断;
 	}
-	if (!digit)
-		return (INADDR_NONE);
-	if (*cp == '.') {
-		if (pp >= parts + 4 || val > 0xffU)
-			return (INADDR_NONE);
+	如果 (!digit)
+		返回 (INADDR_NONE);
+	如果 (*cp == '.') {
+		如果 (pp >= parts + 4 || val > 0xffU)
+			返回 (INADDR_NONE);
 		*pp++ = val, cp++;
-		goto again;
+		跳转 again;
 	}
-	if (*cp && !isspace(*cp&0xff))
-		return (INADDR_NONE);
+	如果 (*cp && !isspace(*cp&0xff))
+		返回 (INADDR_NONE);
 	*pp++ = val;
 	n = pp - parts;
-	if (n > 4U)
-		return (INADDR_NONE);
-	for (val = 0, i = 0; i < n; i++) {
+	如果 (n > 4U)
+		返回 (INADDR_NONE);
+	循环 (val = 0, i = 0; i < n; i++) {
 		val <<= 8;
 		val |= parts[i] & 0xff;
 	}
-	return (val);
+	返回 (val);
 }
 
 #ifndef __日月__

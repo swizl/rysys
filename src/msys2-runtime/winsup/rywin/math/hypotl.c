@@ -25,26 +25,26 @@ Direct inquiries to 30 Frost Street, Cambridge, MA 02140
 
 #define PRECL 32
 
-long double
-hypotl (long double x, long double y)
+长整型 双精度
+hypotl (长整型 双精度 x, 长整型 双精度 y)
 {
-  int exx;
-  int eyy;
-  int  scale;
-  long double xx =fabsl(x);
-  long double yy =fabsl(y);
-  if (!isfinite(xx) || !isfinite(yy))
+  整数 exx;
+  整数 eyy;
+  整数  scale;
+  长整型 双精度 xx =fabsl(x);
+  长整型 双精度 yy =fabsl(y);
+  如果 (!isfinite(xx) || !isfinite(yy))
     {
       /* Annex F.9.4.3, hypot returns +infinity if
          either component is an infinity, even when the
          other component is NaN.  */
-      return (isinf(xx) || isinf(yy)) ? INFINITY : NAN;
+      返回 (isinf(xx) || isinf(yy)) ? INFINITY : NAN;
     }
 
-  if (xx == 0.0L)
-     return yy;
-  if (yy == 0.0L)
-     return xx;
+  如果 (xx == 0.0L)
+     返回 yy;
+  如果 (yy == 0.0L)
+     返回 xx;
 
   /* Get exponents */
   exx =  logbl (xx);
@@ -52,10 +52,10 @@ hypotl (long double x, long double y)
 
   /* Check if large differences in scale */
   scale = exx - eyy;
-  if ( scale > PRECL)
-     return xx;
-  if ( scale < -PRECL)
-     return yy;
+  如果 ( scale > PRECL)
+     返回 xx;
+  如果 ( scale < -PRECL)
+     返回 yy;
 
   /* Exponent of approximate geometric mean (x 2) */
   scale = (exx + eyy) >> 1;
@@ -69,14 +69,14 @@ hypotl (long double x, long double y)
   /* Check for overflow and underflow */
   exx = logbl(xx);   
   exx += scale;
-    if (exx > LDBL_MAX_EXP)
+    如果 (exx > LDBL_MAX_EXP)
     {
       errno = ERANGE; 
-      return INFINITY;
+      返回 INFINITY;
     }
-  if (exx < LDBL_MIN_EXP)
-    return 0.0L;
+  如果 (exx < LDBL_MIN_EXP)
+    返回 0.0L;
 
   /* Undo scaling */
-  return (scalbnl (xx, scale));
+  返回 (scalbnl (xx, scale));
 }

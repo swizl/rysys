@@ -7,7 +7,7 @@
 
 #if defined(__arm__) || defined(_ARM_)
 /* This works around a compiler bug */
-long __lrint_internal( double x );
+长整型 __lrint_internal( 双精度 x );
 asm(".def __lrint_internal; .scl 2; .type 32; .endef\n"
     "\t.text\n"
     "\t.align 4\n"
@@ -18,9 +18,9 @@ asm(".def __lrint_internal; .scl 2; .type 32; .endef\n"
     "\tbx lr");
 #endif /* defined(__arm__) || defined(_ARM_) */
 
-long lrint (double x)
+长整型 lrint (双精度 x)
 {
-  long retval = 0L;
+  长整型 retval = 0L;
 #if defined (__x86_64__) && defined (__日月__)
   __asm__ __volatile__ ("fistpll %0"  : "=m" (retval) : "t" (x) : "st");
 #elif defined(_AMD64_) || defined(__x86_64__) || defined(_X86_) || defined(__i386__)
@@ -28,5 +28,5 @@ long lrint (double x)
 #elif defined(__arm__) || defined(_ARM_)
     retval = __lrint_internal(x);
 #endif
-  return retval;
+  返回 retval;
 }

@@ -6,18 +6,18 @@
 #include <math.h>
 #include <errno.h>
 
-long double ldexpl(long double x, int expn)
+长整型 双精度 ldexpl(长整型 双精度 x, 整数 expn)
 {
-  long double res = 0.0L;
-  if (!isfinite (x) || x == 0.0L)
-    return x;
+  长整型 双精度 res = 0.0L;
+  如果 (!isfinite (x) || x == 0.0L)
+    返回 x;
 
   __asm__ __volatile__ ("fscale"
 	    : "=t" (res)
-	    : "0" (x), "u" ((long double) expn));
+	    : "0" (x), "u" ((长整型 双精度) expn));
 
-  if (!isfinite (res) || res == 0.0L)
+  如果 (!isfinite (res) || res == 0.0L)
     errno = ERANGE;
 
-  return res;
+  返回 res;
 }

@@ -13,59 +13,59 @@
 
 #include <math.h>
 
-long double
-nextafterl (long double x, long double y)
+长整型 双精度
+nextafterl (长整型 双精度 x, 长整型 双精度 y)
 {
-  union {
-      long double ld;
-      struct {
+  联合体 {
+      长整型 双精度 ld;
+      结构体 {
         /* packed attribute is unnecessary on x86/x64 for these three variables */
-        unsigned long long mantissa;
-        unsigned short expn;
-        unsigned short pad;
+        无符号 长整型 长整型 mantissa;
+        无符号 短整型 expn;
+        无符号 短整型 pad;
       } parts;
   } u;
 
   /* The normal bit is explicit for long doubles, unlike
      float and double.  */
-  static const unsigned long long normal_bit = 0x8000000000000000ull;
+  静态 常量 无符号 长整型 长整型 normal_bit = 0x8000000000000000ull;
   u.ld = 0.0L;
-  if (isnan (y) || isnan (x))
-    return x + y;
+  如果 (isnan (y) || isnan (x))
+    返回 x + y;
 
-  if (x == y )
+  如果 (x == y )
      /* nextafter (0.0, -O.0) should return -0.0.  */
-     return y;
+     返回 y;
 
   u.ld = x;
-  if (x == 0.0L)
+  如果 (x == 0.0L)
     {
       u.parts.mantissa = 1ull;
-      return y > 0.0L ? u.ld : -u.ld;
+      返回 y > 0.0L ? u.ld : -u.ld;
     }
 
-  if (((x > 0.0L) ^ (y > x)) == 0)
+  如果 (((x > 0.0L) ^ (y > x)) == 0)
     {
       u.parts.mantissa++;
-      if ((u.parts.mantissa & ~normal_bit) == 0ull)
+      如果 ((u.parts.mantissa & ~normal_bit) == 0ull)
 	u.parts.expn++;
     }
-  else
+  否则
     {
-      if ((u.parts.mantissa & ~normal_bit) == 0ull)
+      如果 ((u.parts.mantissa & ~normal_bit) == 0ull)
 	u.parts.expn--;
       u.parts.mantissa--;
     }
 
   /* If we have updated the expn of a normal number,
      or moved from denormal to normal, [re]set the normal bit.  */
-  if (u.parts.expn & 0x7fff)
+  如果 (u.parts.expn & 0x7fff)
     u.parts.mantissa |=  normal_bit;
 
-  return u.ld;
+  返回 u.ld;
 }
 
 /* nexttowardl is the same function with a different name.  */
-long double
-nexttowardl (long double, long double) __attribute__ ((alias("nextafterl")));
+长整型 双精度
+nexttowardl (长整型 双精度, 长整型 双精度) 属性 ((alias("nextafterl")));
 

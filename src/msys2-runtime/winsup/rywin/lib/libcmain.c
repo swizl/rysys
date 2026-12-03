@@ -11,30 +11,30 @@ details. */
 #define SP " \t\n"
 
 /* Allow apps which don't have a main to work, as long as they define WinMain */
-int
+整数
 main ()
 {
   HMODULE x = GetModuleHandle (0);
-  char *s = GetCommandLine ();
+  字符 *s = GetCommandLine ();
   STARTUPINFO si;
-  char *nexts;
+  字符 *nexts;
 
   s += strspn (s, SP);
 
-  if (*s != '"')
+  如果 (*s != '"')
     nexts = strpbrk (s, SP);
-  else
-    while ((nexts = strchr (s + 1, '"')) != NULL && nexts[-1] == '\\')
+  否则
+    当 ((nexts = strchr (s + 1, '"')) != NULL && nexts[-1] == '\\')
       s = nexts;
 
-  if (!nexts)
+  如果 (!nexts)
     nexts = strchr (s, '\0');
-  else if (*++nexts)
+  否则 如果 (*++nexts)
     nexts += strspn (nexts, SP);
 
   GetStartupInfo (&si);
 
-  return WinMain (x, 0, nexts,
+  返回 WinMain (x, 0, nexts,
 		  ((si.dwFlags & STARTF_USESHOWWINDOW) != 0
 		   ? si.wShowWindow
 		   : SW_SHOWNORMAL));

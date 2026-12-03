@@ -7,13 +7,13 @@
 #include <math.h>
 #include <errno.h>
 
-long double
-modfl (long double value, long double* iptr)
+长整型 双精度
+modfl (长整型 双精度 value, 长整型 双精度* iptr)
 {
-  long double int_part = 0.0L;
+  长整型 双精度 int_part = 0.0L;
   /* truncate */
 #if defined(_AMD64_) || defined(__x86_64__)
-  asm volatile ("subq $8, %%rsp\n"
+  asm 易变 ("subq $8, %%rsp\n"
     "fnstcw 4(%%rsp)\n"
     "movzwl 4(%%rsp), %%eax\n"
     "orb $12, %%ah\n"
@@ -23,7 +23,7 @@ modfl (long double value, long double* iptr)
     "fldcw 4(%%rsp)\n"
     "addq $8, %%rsp\n" : "=t" (int_part) : "0" (value) : "eax"); /* round */
 #elif defined(_X86_) || defined(__i386__)
-  asm volatile ("push %%eax\n\tsubl $8, %%esp\n"
+  asm 易变 ("push %%eax\n\tsubl $8, %%esp\n"
     "fnstcw 4(%%esp)\n"
     "movzwl 4(%%esp), %%eax\n"
     "orb $12, %%ah\n"
@@ -35,7 +35,7 @@ modfl (long double value, long double* iptr)
 #else
   int_part = truncl(value);
 #endif
-  if (iptr)
+  如果 (iptr)
     *iptr = int_part;
-  return (isinf (value) ?  0.0L : value - int_part);
+  返回 (isinf (value) ?  0.0L : value - int_part);
 }

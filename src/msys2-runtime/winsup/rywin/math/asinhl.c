@@ -8,18 +8,18 @@
 #include "fastmath.h"
 
  /* asinh(x) = copysign(log(fabs(x) + sqrt(x * x + 1.0)), x) */
-long double asinhl(long double x)
+长整型 双精度 asinhl(长整型 双精度 x)
 {
-  long double z;
-  if (!isfinite (x))
-    return x;
+  长整型 双精度 z;
+  如果 (!isfinite (x))
+    返回 x;
 
   z = fabsl (x);
 
   /* Avoid setting FPU underflow exception flag in x * x. */
 #if 0
-  if ( z < 0x1p-32)
-    return x;
+  如果 ( z < 0x1p-32)
+    返回 x;
 #endif
 
   /* Use log1p to avoid cancellation with small x. Put
@@ -29,5 +29,5 @@ long double asinhl(long double x)
 
   z = __fast_log1pl (z + z * z / (__fast_sqrtl (z * z + 1.0L) + 1.0L));
 
-  return ( x > 0.0 ? z : -z);
+  返回 ( x > 0.0 ? z : -z);
 }

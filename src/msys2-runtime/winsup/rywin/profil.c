@@ -25,23 +25,23 @@
 #define SLEEPTIME (1000 / PROF_HZ)
 
 /* global profinfo for profil() call */
-static struct profinfo prof;
+静态 结构体 profinfo prof;
 
 /* Get the pc for thread THR */
 
-static size_t
+静态 size_t
 get_thrpc (HANDLE thr)
 {
   CONTEXT ctx;
   size_t pc;
-  int res;
+  整数 res;
 
   res = SuspendThread (thr);
-  if (res == -1)
-    return (size_t) - 1;
+  如果 (res == -1)
+    返回 (size_t) - 1;
   ctx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
   pc = (size_t) - 1;
-  if (GetThreadContext (thr, &ctx)) {
+  如果 (GetThreadContext (thr, &ctx)) {
 #ifdef __x86_64__
     pc = ctx.Rip;
 #else
@@ -49,50 +49,50 @@ get_thrpc (HANDLE thr)
 #endif
   }
   ResumeThread (thr);
-  return pc;
+  返回 pc;
 }
 
 /* Display cell of profile buffer */
 #if 0
-static void
-print_prof (struct profinfo *p)
+静态 空
+print_prof (结构体 profinfo *p)
 {
   printf ("profthr %x\ttarget thr %x\n", p->profthr, p->targthr);
   printf ("pc: %x - %x\n", p->lowpc, p->highpc);
   printf ("scale: %x\n", p->scale);
-  return;
+  返回;
 }
 #endif
 
 /* Every time we wake up sample the main thread's pc to hash into the cell
    in the profile buffer ARG.  Then all other pthreads' pc's are sampled.  */
 
-static void
+静态 空
 profthr_byhandle (HANDLE thr)
 {
   size_t pc;
 
   /* Sample the pc of the thread indicated by thr; bail if anything amiss. */
-  if (thr == INVALID_HANDLE_VALUE)
-    return;
+  如果 (thr == INVALID_HANDLE_VALUE)
+    返回;
   pc = get_thrpc (thr);
-  if (pc == -1)
-    return;
+  如果 (pc == -1)
+    返回;
 
   /* Code assumes there's only one profinfo in play: the static prof above. */
-  if (pc >= prof.lowpc && pc < prof.highpc)
+  如果 (pc >= prof.lowpc && pc < prof.highpc)
     {
       size_t idx = PROFIDX (pc, prof.lowpc, prof.scale);
       prof.counter[idx]++;
     }
 }
 
-static void CALLBACK
+静态 空 CALLBACK
 profthr_func (LPVOID arg)
 {
-  struct profinfo *p = (struct profinfo *) arg;
+  结构体 profinfo *p = (结构体 profinfo *) arg;
 
-  for (;;)
+  循环 (;;)
     {
       /* Record profiling sample for main thread. */
       profthr_byhandle (p->targthr);
@@ -104,65 +104,65 @@ profthr_func (LPVOID arg)
       print_prof (p);
 #endif
       /* Check quit condition, WAIT_OBJECT_0 or WAIT_TIMEOUT */
-      if (WaitForSingleObject (p->quitevt, SLEEPTIME) == WAIT_OBJECT_0)
-	return;
+      如果 (WaitForSingleObject (p->quitevt, SLEEPTIME) == WAIT_OBJECT_0)
+	返回;
     }
 }
 
 /* Stop profiling to the profiling buffer pointed to by P. */
 
-static int
-profile_off (struct profinfo *p)
+静态 整数
+profile_off (结构体 profinfo *p)
 {
-  if (p->profthr)
+  如果 (p->profthr)
     {
       SignalObjectAndWait (p->quitevt, p->profthr, INFINITE, FALSE);
       CloseHandle (p->quitevt);
       CloseHandle (p->profthr);
     }
-  if (p->targthr)
+  如果 (p->targthr)
     CloseHandle (p->targthr);
   p->targthr = 0;
-  return 0;
+  返回 0;
 }
 
 /* Create a timer thread and pass it a pointer P to the profiling buffer. */
 
-static int
-profile_on (struct profinfo *p)
+静态 整数
+profile_on (结构体 profinfo *p)
 {
   DWORD thrid;
 
   /* get handle for this thread */
-  if (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
+  如果 (!DuplicateHandle (GetCurrentProcess (), GetCurrentThread (),
 			GetCurrentProcess (), &p->targthr, 0, FALSE,
 			DUPLICATE_SAME_ACCESS))
     {
       p->targthr = 0;
       errno = ESRCH;
-      return -1;
+      返回 -1;
     }
 
   p->quitevt = CreateEvent (NULL, TRUE, FALSE, NULL);
 
-  if (!p->quitevt)
+  如果 (!p->quitevt)
     {
       CloseHandle (p->targthr);
       p->targthr = 0;
       errno = EAGAIN;
-      return -1;
+      返回 -1;
     }
 
   p->profthr = CreateThread (0, 0, (DWORD (*)(LPVOID)) profthr_func,
-                             (void *) p, 0, &thrid);
+                             (空 *) p, 0, &thrid);
 
-  if (!p->profthr)
+  如果 (!p->profthr)
     {
       CloseHandle (p->targthr);
       CloseHandle (p->quitevt);
       p->targthr = 0;
       errno = EAGAIN;
-      return -1;
+      返回 -1;
     }
 
   /* Set profiler thread priority to highest to be sure that it gets the
@@ -171,7 +171,7 @@ profile_on (struct profinfo *p)
 
   SetThreadPriority (p->profthr, THREAD_PRIORITY_TIME_CRITICAL);
 
-  return 0;
+  返回 0;
 }
 
 /*
@@ -184,16 +184,16 @@ profile_on (struct profinfo *p)
  * buffer so that samples aren't double-counted if multiple gmon.out files
  * are aggregated.  We calculate buffer's size from other data in prof.
  */
-static void
-profile_child (void)
+静态 空
+profile_child (空)
 {
   /* Bail if this was a fork after profiling turned off or was never on. */
-  if (!prof.targthr)
-    return;
+  如果 (!prof.targthr)
+    返回;
 
   /* Figure out how big the sample buffer is and zero it out. */
   size_t size = PROFIDX (prof.highpc, prof.lowpc, prof.scale) << 1;
-  memset ((char *) prof.counter, 0, size);
+  memset ((字符 *) prof.counter, 0, size);
 
   /* Replace stale HANDLEs in prof and create profiling thread. */
   profile_on (&prof);
@@ -211,23 +211,23 @@ profile_child (void)
  * a scale of 1 maps each bin to 128k addreses).  Scale may be 1 - 65536,
  * or zero to turn off profiling.
  */
-int
-profile_ctl (struct profinfo * p, char *samples, size_t size,
+整数
+profile_ctl (结构体 profinfo * p, 字符 *samples, size_t size,
 	     size_t offset, uint32_t scale)
 {
   size_t maxbin;
 
-  if (scale > 65536)
+  如果 (scale > 65536)
     {
       errno = EINVAL;
-      return -1;
+      返回 -1;
     }
 
   profile_off (p);
-  if (scale)
+  如果 (scale)
     {
       memset (samples, 0, size);
-      memset (p, 0, sizeof *p);
+      memset (p, 0, 大小 *p);
       maxbin = size >> 1;
       prof.counter = (uint16_t *) samples;
       prof.lowpc = offset;
@@ -237,9 +237,9 @@ profile_ctl (struct profinfo * p, char *samples, size_t size,
       /* Set up callback to restart profiling in child after fork. */
       pthread_atfork (NULL, NULL, profile_child);
 
-      return profile_on (p);
+      返回 profile_on (p);
     }
-  return 0;
+  返回 0;
 }
 
 /* Equivalent to unix profil()
@@ -247,9 +247,9 @@ profile_ctl (struct profinfo * p, char *samples, size_t size,
    offset is subtracted and the result is multiplied by scale.
    The word pointed to by this address is incremented.  Buf is unused. */
 
-int
-profil (char *samples, size_t size, size_t offset, uint32_t scale)
+整数
+profil (字符 *samples, size_t size, size_t offset, uint32_t scale)
 {
-  return profile_ctl (&prof, samples, size, offset, scale);
+  返回 profile_ctl (&prof, samples, size, offset, scale);
 }
 

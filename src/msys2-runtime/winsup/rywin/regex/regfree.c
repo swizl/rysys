@@ -36,7 +36,7 @@
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)regfree.c	8.3 (Berkeley) 3/20/94";
+静态 字符 sccsid[] = "@(#)regfree.c	8.3 (Berkeley) 3/20/94";
 #endif /* LIBC_SCCS and not lint */
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD$");
@@ -56,36 +56,36 @@ __FBSDID("$FreeBSD$");
  - regfree - free everything
  = extern void regfree(regex_t *);
  */
-void
+空
 regfree(regex_t *preg)
 {
-	struct re_guts *g;
-	unsigned int i;
+	结构体 re_guts *g;
+	无符号 整数 i;
 
-	if (preg->re_magic != MAGIC1)	/* oops */
-		return;			/* nice to complain, but hard */
+	如果 (preg->re_magic != MAGIC1)	/* oops */
+		返回;			/* nice to complain, but hard */
 
 	g = preg->re_g;
-	if (g == NULL || g->magic != MAGIC2)	/* oops again */
-		return;
+	如果 (g == NULL || g->magic != MAGIC2)	/* oops again */
+		返回;
 	preg->re_magic = 0;		/* mark it invalid */
 	g->magic = 0;			/* mark it invalid */
 
-	if (g->strip != NULL)
-		free((char *)g->strip);
-	if (g->sets != NULL) {
-		for (i = 0; i < g->ncsets; i++) {
+	如果 (g->strip != NULL)
+		free((字符 *)g->strip);
+	如果 (g->sets != NULL) {
+		循环 (i = 0; i < g->ncsets; i++) {
 			free(g->sets[i].ranges);
 			free(g->sets[i].wides);
 			free(g->sets[i].types);
 		}
-		free((char *)g->sets);
+		free((字符 *)g->sets);
 	}
-	if (g->must != NULL)
+	如果 (g->must != NULL)
 		free(g->must);
-	if (g->charjump != NULL)
+	如果 (g->charjump != NULL)
 		free(&g->charjump[CHAR_MIN]);
-	if (g->matchjump != NULL)
+	如果 (g->matchjump != NULL)
 		free(g->matchjump);
-	free((char *)g);
+	free((字符 *)g);
 }

@@ -5,8 +5,8 @@
  */
 #include <math.h>
 
-long double
-fminl (long double _x, long double _y)
+长整型 双精度
+fminl (长整型 双精度 _x, 长整型 双精度 _y)
 {
-  return ((__builtin_islessequal(_x, _y) || __builtin_isnan (_y)) ? _x : _y );
+  返回 ((__builtin_islessequal(_x, _y) || __builtin_isnan (_y)) ? _x : _y );
 }

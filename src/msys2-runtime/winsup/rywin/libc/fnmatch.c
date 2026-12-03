@@ -36,7 +36,7 @@
  */
 
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)fnmatch.c	8.2 (Berkeley) 4/16/94";
+静态 字符 sccsid[] = "@(#)fnmatch.c	8.2 (Berkeley) 4/16/94";
 #endif /* LIBC_SCCS and not lint */
 #include "winsup.h"
 #include <sys/cdefs.h>
@@ -72,18 +72,18 @@ __FBSDID("$FreeBSD: head/lib/libc/gen/fnmatch.c 288309 2015-09-27 12:52:18Z jill
 #define RANGE_NOMATCH   0
 #define RANGE_ERROR     (-1)
 
-static int rangematch(const wint_t *, wint_t *, int, wint_t **, mbstate_t *);
+静态 整数 rangematch(常量 wint_t *, wint_t *, 整数, wint_t **, mbstate_t *);
 
-int
-fnmatch(const char *in_pattern, const char *in_string, int flags)
+整数
+fnmatch(常量 字符 *in_pattern, 常量 字符 *in_string, 整数 flags)
 {
 	size_t pclen = strlen (in_pattern);
 	size_t sclen = strlen (in_string);
-	wint_t *pattern = (wint_t *) alloca ((pclen + 1) * sizeof (wint_t));
-	wint_t *string = (wint_t *) alloca ((sclen + 1) * sizeof (wint_t));
+	wint_t *pattern = (wint_t *) alloca ((pclen + 1) * 大小 (wint_t));
+	wint_t *string = (wint_t *) alloca ((sclen + 1) * 大小 (wint_t));
 
-	const wint_t *stringstart = string;
-	const wint_t *bt_pattern, *bt_string;
+	常量 wint_t *stringstart = string;
+	常量 wint_t *bt_pattern, *bt_string;
 	mbstate_t patmbs = { 0 };
 	mbstate_t strmbs = { 0 };
 	mbstate_t bt_patmbs, bt_strmbs;
@@ -92,59 +92,59 @@ fnmatch(const char *in_pattern, const char *in_string, int flags)
 	wint_t *pc, *sc;
 
 	pclen = mbsnrtowci (pattern, &in_pattern, (size_t) -1, pclen, &patmbs);
-	if (pclen == (size_t) -1)
-		return (FNM_NOMATCH);
+	如果 (pclen == (size_t) -1)
+		返回 (FNM_NOMATCH);
 	pattern[pclen] = '\0';
 	sclen = mbsnrtowci (string, &in_string, (size_t) -1, sclen, &strmbs);
-	if (sclen == (size_t) -1)
-		return (FNM_NOMATCH);
+	如果 (sclen == (size_t) -1)
+		返回 (FNM_NOMATCH);
 	string[sclen] = '\0';
 
 	bt_pattern = bt_string = NULL;
-	for (;;) {
+	循环 (;;) {
 		pc = pattern++;
 		sc = string;
-		switch (*pc) {
-		case EOS:
-			if ((flags & FNM_LEADING_DIR) && *sc == '/')
-				return (0);
-			if (*sc == EOS)
-				return (0);
-			goto backtrack;
-		case '?':
-			if (*sc == EOS)
-				return (FNM_NOMATCH);
-			if (*sc == '/' && (flags & FNM_PATHNAME))
-				goto backtrack;
-			if (*sc == '.' && (flags & FNM_PERIOD) &&
+		开关 (*pc) {
+		情况 EOS:
+			如果 ((flags & FNM_LEADING_DIR) && *sc == '/')
+				返回 (0);
+			如果 (*sc == EOS)
+				返回 (0);
+			跳转 backtrack;
+		情况 '?':
+			如果 (*sc == EOS)
+				返回 (FNM_NOMATCH);
+			如果 (*sc == '/' && (flags & FNM_PATHNAME))
+				跳转 backtrack;
+			如果 (*sc == '.' && (flags & FNM_PERIOD) &&
 			    (string == stringstart ||
 			    ((flags & FNM_PATHNAME) && *(string - 1) == '/')))
-				goto backtrack;
+				跳转 backtrack;
 			++string;
-			break;
-		case '*':
+			中断;
+		情况 '*':
 			c = pattern;
 			/* Collapse multiple stars. */
-			while (*c == '*')
+			当 (*c == '*')
 				*c = *++pattern;
 
-			if (*sc == '.' && (flags & FNM_PERIOD) &&
+			如果 (*sc == '.' && (flags & FNM_PERIOD) &&
 			    (string == stringstart ||
 			    ((flags & FNM_PATHNAME) && *(string - 1) == '/')))
-				goto backtrack;
+				跳转 backtrack;
 
 			/* Optimize for pattern with * at end or before /. */
-			if (*c == EOS)
-				if (flags & FNM_PATHNAME)
-					return ((flags & FNM_LEADING_DIR) ||
+			如果 (*c == EOS)
+				如果 (flags & FNM_PATHNAME)
+					返回 ((flags & FNM_LEADING_DIR) ||
 					    wcichr(string, '/') == NULL ?
 					    0 : FNM_NOMATCH);
-				else
-					return (0);
-			else if (*c == '/' && flags & FNM_PATHNAME) {
-				if ((string = wcichr(string, '/')) == NULL)
-					return (FNM_NOMATCH);
-				break;
+				否则
+					返回 (0);
+			否则 如果 (*c == '/' && flags & FNM_PATHNAME) {
+				如果 ((string = wcichr(string, '/')) == NULL)
+					返回 (FNM_NOMATCH);
+				中断;
 			}
 
 			/*
@@ -157,44 +157,44 @@ fnmatch(const char *in_pattern, const char *in_string, int flags)
 			bt_patmbs = patmbs;
 			bt_string = string;
 			bt_strmbs = strmbs;
-			break;
-		case '[':
-			if (*sc == EOS)
-				return (FNM_NOMATCH);
-			if (*sc == '/' && (flags & FNM_PATHNAME))
-				goto backtrack;
-			if (*sc == '.' && (flags & FNM_PERIOD) &&
+			中断;
+		情况 '[':
+			如果 (*sc == EOS)
+				返回 (FNM_NOMATCH);
+			如果 (*sc == '/' && (flags & FNM_PATHNAME))
+				跳转 backtrack;
+			如果 (*sc == '.' && (flags & FNM_PERIOD) &&
 			    (string == stringstart ||
 			    ((flags & FNM_PATHNAME) && *(string - 1) == '/')))
-				goto backtrack;
+				跳转 backtrack;
 
-			int ret = rangematch(pattern, sc, flags, &newp,
+			整数 ret = rangematch(pattern, sc, flags, &newp,
 					     &patmbs);
-			switch (ret) {
-			case RANGE_ERROR:
-				goto norm;
-			case RANGE_NOMATCH:
-				goto backtrack;
-			default: /* > 0 ... case RANGE_MATCH */
+			开关 (ret) {
+			情况 RANGE_ERROR:
+				跳转 norm;
+			情况 RANGE_NOMATCH:
+				跳转 backtrack;
+			默认: /* > 0 ... case RANGE_MATCH */
 				pattern = newp;
-				break;
+				中断;
 			}
 			string += ret;
-			break;
-		case '\\':
-			if (!(flags & FNM_NOESCAPE)) {
+			中断;
+		情况 '\\':
+			如果 (!(flags & FNM_NOESCAPE)) {
 				pc = pattern++;
 			}
 			fallthrough;
-		default:
+		默认:
 		norm:
 			++string;
-			if (*pc == *sc)
+			如果 (*pc == *sc)
 				;
-			else if ((flags & FNM_CASEFOLD) &&
+			否则 如果 ((flags & FNM_CASEFOLD) &&
 				 (towlower(*pc) == towlower(*sc)))
 				;
-			else {
+			否则 {
 		backtrack:
 				/*
 				 * If we have a mismatch (other than hitting
@@ -202,20 +202,20 @@ fnmatch(const char *in_pattern, const char *in_string, int flags)
 				 * '*' seen and have it match one additional
 				 * character.
 				 */
-				if (bt_pattern == NULL)
-					return (FNM_NOMATCH);
+				如果 (bt_pattern == NULL)
+					返回 (FNM_NOMATCH);
 				sc = (wint_t *) bt_string;
-				if (*sc == EOS)
-					return (FNM_NOMATCH);
-				if (*sc == '/' && flags & FNM_PATHNAME)
-					return (FNM_NOMATCH);
+				如果 (*sc == EOS)
+					返回 (FNM_NOMATCH);
+				如果 (*sc == '/' && flags & FNM_PATHNAME)
+					返回 (FNM_NOMATCH);
 				++bt_string;
 				pattern = (wint_t *) bt_pattern;
 				patmbs = bt_patmbs;
 				string = (wint_t *) bt_string;
 				strmbs = bt_strmbs;
 			}
-			break;
+			中断;
 		}
 	}
 	/* NOTREACHED */
@@ -224,42 +224,42 @@ fnmatch(const char *in_pattern, const char *in_string, int flags)
 /* Return value is either '\0', ':', '.', '=', or '[' if no class
    expression found.  cptr_p is set to the next character which needs
    checking. */
-static inline wint_t
-check_classes_expr(const wint_t **cptr_p, wint_t *classbuf, size_t classbufsize)
+静态 内联 wint_t
+check_classes_expr(常量 wint_t **cptr_p, wint_t *classbuf, size_t classbufsize)
 {
-	const wint_t *ctype = NULL;
-	const wint_t *cptr = *cptr_p;
+	常量 wint_t *ctype = NULL;
+	常量 wint_t *cptr = *cptr_p;
 
-	if (*cptr == '[' &&
+	如果 (*cptr == '[' &&
 	    (cptr[1] == ':' || cptr[1] == '.' || cptr[1] == '=')) {
 		ctype = ++cptr;
-		while (*++cptr && (*cptr != *ctype || cptr[1] != ']'))
+		当 (*++cptr && (*cptr != *ctype || cptr[1] != ']'))
 			;
-		if (!*cptr)
-			return '\0';
-		if (classbuf) {
-			const wint_t *class_p = ctype + 1;
+		如果 (!*cptr)
+			返回 '\0';
+		如果 (classbuf) {
+			常量 wint_t *class_p = ctype + 1;
 			size_t clen = cptr - class_p;
 
-			if (clen < classbufsize)
+			如果 (clen < classbufsize)
 				*wcipncpy (classbuf, class_p, clen) = '\0';
-			else
+			否则
 				ctype = NULL;
 		}
 		cptr += 2; /* Advance cptr to next char after class expr. */
 	}
 	*cptr_p = cptr;
-	return ctype ? *ctype : '[';
+	返回 ctype ? *ctype : '[';
 }
 
-static int
-rangematch(const wint_t *pattern, wint_t *test, int flags, wint_t **newp,
+静态 整数
+rangematch(常量 wint_t *pattern, wint_t *test, 整数 flags, wint_t **newp,
     mbstate_t *patmbs)
 {
-	int negate, ok;
+	整数 negate, ok;
 	wint_t *c, *c2;
 	//size_t pclen;
-	const wint_t *origpat;
+	常量 wint_t *origpat;
 	size_t tlen = next_unicode_char (test);
 
 	/*
@@ -269,11 +269,11 @@ rangematch(const wint_t *pattern, wint_t *test, int flags, wint_t **newp,
 	 * consistency with the regular expression syntax.
 	 * J.T. Conklin (conklin@ngai.kaleida.com)
 	 */
-	if ( (negate = (*pattern == '!' || *pattern == '^')) )
+	如果 ( (negate = (*pattern == '!' || *pattern == '^')) )
 		++pattern;
 
-	if (flags & FNM_CASEFOLD) {
-		for (int idx = 0; idx < tlen; ++idx)
+	如果 (flags & FNM_CASEFOLD) {
+		循环 (整数 idx = 0; idx < tlen; ++idx)
 			test[idx] = towlower(test[idx]);
 	}
 
@@ -284,84 +284,84 @@ rangematch(const wint_t *pattern, wint_t *test, int flags, wint_t **newp,
 	 */
 	ok = 0;
 	origpat = pattern;
-	for (;;) {
+	循环 (;;) {
 		wint_t wclass[64], wclass2[64];
-		char cclass[64];
+		字符 cclass[64];
 		wint_t ctype;
 		size_t clen = 1, c2len = 1;
 
-		if (*pattern == ']' && pattern > origpat) {
+		如果 (*pattern == ']' && pattern > origpat) {
 			pattern++;
-			break;
-		} else if (*pattern == '\0') {
-			return (RANGE_ERROR);
-		} else if (*pattern == '/' && (flags & FNM_PATHNAME)) {
-			return (RANGE_NOMATCH);
-		} else if (*pattern == '\\' && !(flags & FNM_NOESCAPE))
+			中断;
+		} 否则 如果 (*pattern == '\0') {
+			返回 (RANGE_ERROR);
+		} 否则 如果 (*pattern == '/' && (flags & FNM_PATHNAME)) {
+			返回 (RANGE_NOMATCH);
+		} 否则 如果 (*pattern == '\\' && !(flags & FNM_NOESCAPE))
 			pattern++;
-		switch (ctype = check_classes_expr (&pattern, wclass, 64)) {
-		case ':':
+		开关 (ctype = check_classes_expr (&pattern, wclass, 64)) {
+		情况 ':':
 			/* No worries, char classes are ASCII-only */
 			wcitoascii (cclass, wclass);
-			if (iswctype (*test, wctype (cclass)))
+			如果 (iswctype (*test, wctype (cclass)))
 				ok = 1;
-			continue;
-		case '=':
-			if (wcilen (wclass) == 1 &&
+			继续;
+		情况 '=':
+			如果 (wcilen (wclass) == 1 &&
 			    is_unicode_equiv (*test, *wclass))
 				ok = 1;
-			continue;
-		case '.':
-			if (!is_unicode_coll_elem (wclass))
-				return (RANGE_NOMATCH);
+			继续;
+		情况 '.':
+			如果 (!is_unicode_coll_elem (wclass))
+				返回 (RANGE_NOMATCH);
 			c = wclass;
 			clen = wcilen (wclass);
-			break;
-		default:
+			中断;
+		默认:
 			c = (wint_t *) pattern++;
-			break;
+			中断;
 		}
-		if (flags & FNM_CASEFOLD) {
-			for (int idx = 0; idx < tlen; ++idx)
+		如果 (flags & FNM_CASEFOLD) {
+			循环 (整数 idx = 0; idx < tlen; ++idx)
 				c[idx] = towlower(c[idx]);
 		}
 
-		if (*pattern == '-' && *(pattern + 1) != EOS &&
+		如果 (*pattern == '-' && *(pattern + 1) != EOS &&
 		    *(pattern + 1) != ']') {
-			if (*++pattern == '\\' && !(flags & FNM_NOESCAPE))
-				if (*pattern != EOS)
+			如果 (*++pattern == '\\' && !(flags & FNM_NOESCAPE))
+				如果 (*pattern != EOS)
 					pattern++;
-			const wint_t *orig_pattern = pattern;
-			switch (ctype = check_classes_expr (&pattern, wclass2,
+			常量 wint_t *orig_pattern = pattern;
+			开关 (ctype = check_classes_expr (&pattern, wclass2,
 							    64)) {
-			case '.':
-				if (!is_unicode_coll_elem (wclass2))
-					return (RANGE_NOMATCH);
+			情况 '.':
+				如果 (!is_unicode_coll_elem (wclass2))
+					返回 (RANGE_NOMATCH);
 				c2 = wclass2;
 				c2len = wcilen (wclass2);
-				break;
-			default:
+				中断;
+			默认:
 				pattern = orig_pattern;
 				c2 = (wint_t *) pattern++;
 			}
-			if (*c2 == EOS)
-				return (RANGE_ERROR);
+			如果 (*c2 == EOS)
+				返回 (RANGE_ERROR);
 
-			if (flags & FNM_CASEFOLD) {
-				for (int idx = 0; idx < tlen; ++idx)
+			如果 (flags & FNM_CASEFOLD) {
+				循环 (整数 idx = 0; idx < tlen; ++idx)
 					c2[idx] = towlower(c2[idx]);
 			}
 
-			if ((!__get_current_collate_locale ()->win_locale[0]) ?
+			如果 ((!__get_current_collate_locale ()->win_locale[0]) ?
 			    *c <= *test && *test <= *c2 :
 			       __wscollate_range_cmp(c, test, clen, tlen) <= 0
 			    && __wscollate_range_cmp(test, c2, tlen, c2len) <= 0
 			   )
 				ok = 1;
-		} else if (clen == tlen && wcincmp (c, test, clen) == 0)
+		} 否则 如果 (clen == tlen && wcincmp (c, test, clen) == 0)
 			ok = 1;
 	}
 
 	*newp = (wint_t *) pattern;
-	return (ok == negate ? RANGE_NOMATCH : tlen);
+	返回 (ok == negate ? RANGE_NOMATCH : tlen);
 }

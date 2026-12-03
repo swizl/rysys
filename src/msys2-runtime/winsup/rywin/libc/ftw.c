@@ -22,7 +22,7 @@
 
 #if 0
 #if defined(LIBC_SCCS) && !defined(lint)
-static const char rcsid[] = "$OpenBSD: ftw.c,v 1.4 2004/07/07 16:05:23 millert Exp $";
+静态 常量 字符 rcsid[] = "$OpenBSD: ftw.c,v 1.4 2004/07/07 16:05:23 millert Exp $";
 #endif /* LIBC_SCCS and not lint */
 #endif
 
@@ -40,68 +40,68 @@ __FBSDID("$FreeBSD: /repoman/r/ncvs/src/lib/libc/gen/ftw.c,v 1.4 2004/08/24 13:0
 #include <ftw.h>
 #include <limits.h>
 
-int
-ftw(const char *path, int (*fn)(const char *, const struct stat *, int),
-    int nfds __attribute__ ((unused)))
+整数
+ftw(常量 字符 *path, 整数 (*fn)(常量 字符 *, 常量 结构体 stat *, 整数),
+    整数 nfds 属性 ((unused)))
 {
-	char * const paths[2] = { (char *)path, NULL };
+	字符 * 常量 paths[2] = { (字符 *)path, NULL };
 	FTSENT *cur;
 	FTS *ftsp;
-	int error = 0, fnflag, sverrno;
+	整数 error = 0, fnflag, sverrno;
 
 #if 0
 	/* GLibc allows nfds < 1 and treats it as nfds == 1.  Since nfds is
 	   not used in this OpenBSD version anyway, just ignore it for
 	   Linux compatibility. */
 	/* XXX - nfds is currently unused */
-	if (nfds < 1 || nfds > OPEN_MAX) {
+	如果 (nfds < 1 || nfds > OPEN_MAX) {
 		errno = EINVAL;
-		return (-1);
+		返回 (-1);
 	}
 #endif
 
 	ftsp = fts_open(paths, FTS_LOGICAL | FTS_COMFOLLOW | FTS_NOCHDIR, NULL);
-	if (ftsp == NULL)
-		return (-1);
-	while ((cur = fts_read(ftsp)) != NULL) {
-		switch (cur->fts_info) {
-		case FTS_D:
+	如果 (ftsp == NULL)
+		返回 (-1);
+	当 ((cur = fts_read(ftsp)) != NULL) {
+		开关 (cur->fts_info) {
+		情况 FTS_D:
 			fnflag = FTW_D;
-			break;
-		case FTS_DNR:
+			中断;
+		情况 FTS_DNR:
 			fnflag = FTW_DNR;
-			break;
-		case FTS_DP:
+			中断;
+		情况 FTS_DP:
 			/* we only visit in preorder */
-			continue;
-		case FTS_F:
-		case FTS_DEFAULT:
+			继续;
+		情况 FTS_F:
+		情况 FTS_DEFAULT:
 			fnflag = FTW_F;
-			break;
-		case FTS_NS:
-		case FTS_NSOK:
-		case FTS_SLNONE:
+			中断;
+		情况 FTS_NS:
+		情况 FTS_NSOK:
+		情况 FTS_SLNONE:
 			fnflag = FTW_NS;
-			break;
-		case FTS_SL:
+			中断;
+		情况 FTS_SL:
 			fnflag = FTW_SL;
-			break;
-		case FTS_DC:
+			中断;
+		情况 FTS_DC:
 			errno = ELOOP;
 			fallthrough;
-		default:
+		默认:
 			error = -1;
-			goto done;
+			跳转 done;
 		}
 		error = fn(cur->fts_path, cur->fts_statp, fnflag);
-		if (error != 0)
-			break;
+		如果 (error != 0)
+			中断;
 	}
 done:
 	sverrno = errno;
-	if (fts_close(ftsp) != 0 && error == 0)
+	如果 (fts_close(ftsp) != 0 && error == 0)
 		error = -1;
-	else
+	否则
 		errno = sverrno;
-	return (error);
+	返回 (error);
 }

@@ -13,35 +13,35 @@
 
 #include <math.h>
 
-double
-nexttoward (double x, long double y)
+双精度
+nexttoward (双精度 x, 长整型 双精度 y)
 {
-  union
+  联合体
   {
-    double d;
-    unsigned long long ll;
+    双精度 d;
+    无符号 长整型 长整型 ll;
   } u;
 
-  long double xx = x;
+  长整型 双精度 xx = x;
 
-  if (isnan (y) || isnan (x))
-    return x + y;
+  如果 (isnan (y) || isnan (x))
+    返回 x + y;
 
-  if (xx == y)
+  如果 (xx == y)
      /* nextafter (0.0, -O.0) should return -0.0.  */
-     return y;
+     返回 y;
   u.d = x;
-  if (x == 0.0)
+  如果 (x == 0.0)
     {
       u.ll = 1;
-      return y > 0.0L ? u.d : -u.d;
+      返回 y > 0.0L ? u.d : -u.d;
     }
 
   /* Non-extended encodings are lexicographically ordered,
      with implicit "normal" bit.  */
-  if (((x > 0.0) ^ (y > xx)) == 0)
+  如果 (((x > 0.0) ^ (y > xx)) == 0)
     u.ll++;
-  else
+  否则
     u.ll--;
-  return u.d;
+  返回 u.d;
 }

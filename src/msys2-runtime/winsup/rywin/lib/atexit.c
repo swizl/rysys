@@ -14,14 +14,14 @@ details. */
    the function here to be able to access the correct __dso_handle of the
    caller's DSO. */
 
-int
-atexit (void (*fn) (void))
+整数
+atexit (空 (*fn) (空))
 {
-  extern int __cxa_atexit(void (*)(void*), void*, void*);
-  extern void *__dso_handle;
-  extern void *__ImageBase;
+  外部 整数 __cxa_atexit(空 (*)(空*), 空*, 空*);
+  外部 空 *__dso_handle;
+  外部 空 *__ImageBase;
 
-  void *fixed_dso_handle = &__dso_handle;
+  空 *fixed_dso_handle = &__dso_handle;
   /* Check for being called from inside the executable.  If so, use NULL
      as __dso_handle.  This allows to link executables with GCC versions
      not providing __dso_handle in crtbegin{S}.o.  In this case our own
@@ -29,7 +29,7 @@ atexit (void (*fn) (void))
      __dso_handle always points to &__ImageBase, while the __dso_handle
      for executables provided by crtbegin.o usually points to NULL.
      That's what we remodel here. */
-  if (&__ImageBase == (void **) GetModuleHandleW (NULL))
+  如果 (&__ImageBase == (空 **) GetModuleHandleW (NULL))
     fixed_dso_handle = NULL;
   /* With recent Cygwin versions starting with API version 0.280 we call
      __cxa_atexit (which is actually the cygwin__cxa_atexit wrapper in
@@ -40,8 +40,8 @@ atexit (void (*fn) (void))
      __dso_handle.  So, check for the Cygwin version we're running under.
      Older version prior to 0.280 don't know CW_FIXED_ATEXIT and return -1.
      0.280 and later return 0. */
-  else if (rywin_internal (CW_FIXED_ATEXIT) != 0)
+  否则 如果 (rywin_internal (CW_FIXED_ATEXIT) != 0)
     fixed_dso_handle = __dso_handle;
 
-  return __cxa_atexit ((void (*)(void*))fn, NULL, fixed_dso_handle);
+  返回 __cxa_atexit ((空 (*)(空*))fn, NULL, fixed_dso_handle);
 }

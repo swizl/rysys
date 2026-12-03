@@ -28,7 +28,7 @@
  */
 
 #if !defined(lint) && !defined(_KERNEL) && defined(LIBC_SCCS)
-static char rcsid[] = "$OpenBSD: mcount.c,v 1.6 1997/07/23 21:11:27 kstailey Exp $";
+静态 字符 rcsid[] = "$OpenBSD: mcount.c,v 1.6 1997/07/23 21:11:27 kstailey Exp $";
 #endif
 
 /*
@@ -63,10 +63,10 @@ _MCOUNT_DECL (size_t, size_t);
 
 _MCOUNT_DECL (size_t frompc, size_t selfpc)
 {
-	register u_int16_t *frompcindex;
-	register struct tostruct *top, *prevtop;
-	register struct gmonparam *p;
-	register long toindex;
+	寄存器 u_int16_t *frompcindex;
+	寄存器 结构体 tostruct *top, *prevtop;
+	寄存器 结构体 gmonparam *p;
+	寄存器 长整型 toindex;
 
 	p = &_gmonparam;
 	/*
@@ -74,50 +74,50 @@ _MCOUNT_DECL (size_t frompc, size_t selfpc)
 	 * and that we aren't recursively invoked by this thread
 	 * or entered anew by any other thread.
 	 */
-	if (InterlockedCompareExchange (
+	如果 (InterlockedCompareExchange (
 		    &p->state, GMON_PROF_BUSY, GMON_PROF_ON) != GMON_PROF_ON)
-		return;
+		返回;
 	/*
 	 * check that frompcindex is a reasonable pc value.
 	 * for example:	signal catchers get called from the stack,
 	 *		not from text space.  too bad.
 	 */
 	frompc -= p->lowpc;
-	if (frompc > p->textsize)
-		goto done;
+	如果 (frompc > p->textsize)
+		跳转 done;
 
 #if (HASHFRACTION & (HASHFRACTION - 1)) == 0
-	if (p->hashfraction == HASHFRACTION)
+	如果 (p->hashfraction == HASHFRACTION)
 		frompcindex =
-		    &p->froms[frompc / (HASHFRACTION * sizeof(*p->froms))];
-	else
+		    &p->froms[frompc / (HASHFRACTION * 大小(*p->froms))];
+	否则
 #endif
 		frompcindex =
-		    &p->froms[frompc / (p->hashfraction * sizeof(*p->froms))];
+		    &p->froms[frompc / (p->hashfraction * 大小(*p->froms))];
 	toindex = *frompcindex;
-	if (toindex == 0) {
+	如果 (toindex == 0) {
 		/*
 		 *	first time traversing this arc
 		 */
 		toindex = ++p->tos[0].link;
-		if (toindex >= p->tolimit)
+		如果 (toindex >= p->tolimit)
 			/* halt further profiling */
-			goto overflow;
+			跳转 overflow;
 
 		*frompcindex = toindex;
 		top = &p->tos[toindex];
 		top->selfpc = selfpc;
 		top->count = 1;
 		top->link = 0;
-		goto done;
+		跳转 done;
 	}
 	top = &p->tos[toindex];
-	if (top->selfpc == selfpc) {
+	如果 (top->selfpc == selfpc) {
 		/*
 		 * arc at front of chain; usual case.
 		 */
 		top->count++;
-		goto done;
+		跳转 done;
 	}
 	/*
 	 * have to go looking down chain for it.
@@ -125,8 +125,8 @@ _MCOUNT_DECL (size_t frompc, size_t selfpc)
 	 * prevtop points to previous top.
 	 * we know it is not at the head of the chain.
 	 */
-	for (; /* goto done */; ) {
-		if (top->link == 0) {
+	循环 (; /* goto done */; ) {
+		如果 (top->link == 0) {
 			/*
 			 * top is end of the chain and none of the chain
 			 * had top->selfpc == selfpc.
@@ -134,22 +134,22 @@ _MCOUNT_DECL (size_t frompc, size_t selfpc)
 			 * and link it to the head of the chain.
 			 */
 			toindex = ++p->tos[0].link;
-			if (toindex >= p->tolimit)
-				goto overflow;
+			如果 (toindex >= p->tolimit)
+				跳转 overflow;
 
 			top = &p->tos[toindex];
 			top->selfpc = selfpc;
 			top->count = 1;
 			top->link = *frompcindex;
 			*frompcindex = toindex;
-			goto done;
+			跳转 done;
 		}
 		/*
 		 * otherwise, check the next arc on the chain.
 		 */
 		prevtop = top;
 		top = &p->tos[top->link];
-		if (top->selfpc == selfpc) {
+		如果 (top->selfpc == selfpc) {
 			/*
 			 * there it is.
 			 * increment its count
@@ -160,15 +160,15 @@ _MCOUNT_DECL (size_t frompc, size_t selfpc)
 			prevtop->link = top->link;
 			top->link = *frompcindex;
 			*frompcindex = toindex;
-			goto done;
+			跳转 done;
 		}
 	}
 done:
 	InterlockedExchange (&p->state, GMON_PROF_ON);
-	return;
+	返回;
 overflow:
 	InterlockedExchange (&p->state, GMON_PROF_ERROR);
-	return;
+	返回;
 }
 
 /*

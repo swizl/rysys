@@ -7,32 +7,32 @@
 #include <limits.h>
 #include <errno.h>
 
-long long
-llroundl (long double x)
+长整型 长整型
+llroundl (长整型 双精度 x)
 {
-  long double res;
+  长整型 双精度 res;
 
-  if (x >= 0.0L)
+  如果 (x >= 0.0L)
     {
       res = ceill (x);
-      if (res - x > 0.5L)
+      如果 (res - x > 0.5L)
         res -= 1.0L;
     }
-  else
+  否则
     {
       res = ceill (-x);
-      if (res + x > 0.5L)
+      如果 (res + x > 0.5L)
         res -= 1.0L;
       res = -res;
     }
-  if (!isfinite (res)
-      || res > (double) LLONG_MAX
-      || res < (double) LLONG_MIN)
+  如果 (!isfinite (res)
+      || res > (双精度) LLONG_MAX
+      || res < (双精度) LLONG_MIN)
     {
       errno = ERANGE;
       /* Undefined behaviour, so we could return anything.  */
       /* return res > 0.0 ? LLONG_MAX : LLONG_MIN;  */
     }
-  return (long long) res;
+  返回 (长整型 长整型) res;
 }
 

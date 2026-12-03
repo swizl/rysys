@@ -31,7 +31,7 @@
 
 #if 0
 #if defined(LIBC_SCCS) && !defined(lint)
-static char sccsid[] = "@(#)fts.c	8.6 (Berkeley) 8/14/94";
+静态 字符 sccsid[] = "@(#)fts.c	8.6 (Berkeley) 8/14/94";
 #endif /* LIBC_SCCS and not lint */
 #endif
 
@@ -65,17 +65,17 @@ __FBSDID("$FreeBSD: src/lib/libc/gen/fts.c,v 1.39 2013/02/11 02:00:16 svnexp Exp
 #include "gen-private.h"
 #endif
 
-static FTSENT	*fts_alloc(FTS *, const char *, size_t);
-static FTSENT	*fts_build(FTS *, int);
-static void	 fts_lfree(FTSENT *);
-static void	 fts_load(FTS *, FTSENT *);
-static size_t	 fts_maxarglen(char * const *);
-static void	 fts_padjust(FTS *, FTSENT *);
-static int	 fts_palloc(FTS *, size_t);
-static FTSENT	*fts_sort(FTS *, FTSENT *, size_t);
-static int	 fts_stat(FTS *, FTSENT *, int);
-static int	 fts_safe_changedir(FTS *, FTSENT *, int, const char *);
-static int	 fts_ufslinks(FTS *, const FTSENT *);
+静态 FTSENT	*fts_alloc(FTS *, 常量 字符 *, size_t);
+静态 FTSENT	*fts_build(FTS *, 整数);
+静态 空	 fts_lfree(FTSENT *);
+静态 空	 fts_load(FTS *, FTSENT *);
+静态 size_t	 fts_maxarglen(字符 * 常量 *);
+静态 空	 fts_padjust(FTS *, FTSENT *);
+静态 整数	 fts_palloc(FTS *, size_t);
+静态 FTSENT	*fts_sort(FTS *, FTSENT *, size_t);
+静态 整数	 fts_stat(FTS *, FTSENT *, 整数);
+静态 整数	 fts_safe_changedir(FTS *, FTSENT *, 整数, 常量 字符 *);
+静态 整数	 fts_ufslinks(FTS *, 常量 FTSENT *);
 
 #define	ISDOT(a)	(a[0] == '.' && (!a[1] || (a[1] == '.' && !a[2])))
 
@@ -95,11 +95,11 @@ static int	 fts_ufslinks(FTS *, const FTSENT *);
  * details.  The FTS returned from fts_open points to this structure's
  * ftsp_fts member (and can be cast to an _fts_private as required)
  */
-struct _fts_private {
+结构体 _fts_private {
 	FTS		ftsp_fts;
-	struct statfs	ftsp_statfs;
+	结构体 statfs	ftsp_statfs;
 	dev_t		ftsp_dev;
-	int		ftsp_linksreliable;
+	整数		ftsp_linksreliable;
 };
 
 /*
@@ -112,7 +112,7 @@ struct _fts_private {
  */
 
 #ifndef __日月__
-static const char *ufslike_filesystems[] = {
+静态 常量 字符 *ufslike_filesystems[] = {
 	"ufs",
 	"zfs",
 	"nfs",
@@ -124,31 +124,31 @@ static const char *ufslike_filesystems[] = {
 
 FTS *
 fts_open(argv, options, compar)
-	char * const *argv;
-	int options;
-	int (*compar)(const FTSENT * const *, const FTSENT * const *);
+	字符 * 常量 *argv;
+	整数 options;
+	整数 (*compar)(常量 FTSENT * 常量 *, 常量 FTSENT * 常量 *);
 {
-	struct _fts_private *priv;
+	结构体 _fts_private *priv;
 	FTS *sp;
 	FTSENT *p, *root;
 	FTSENT *parent, *tmp;
 	size_t len, nitems;
 
 	/* Options check. */
-	if (options & ~FTS_OPTIONMASK) {
+	如果 (options & ~FTS_OPTIONMASK) {
 		errno = EINVAL;
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/* fts_open() requires at least one path */
-	if (*argv == NULL) {
+	如果 (*argv == NULL) {
 		errno = EINVAL;
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/* Allocate/initialize the stream. */
-	if ((priv = calloc(1, sizeof(*priv))) == NULL)
-		return (NULL);
+	如果 ((priv = calloc(1, 大小(*priv))) == NULL)
+		返回 (NULL);
 	sp = &priv->ftsp_fts;
 	sp->fts_compar = compar;
 	sp->fts_options = options;
@@ -157,27 +157,27 @@ fts_open(argv, options, compar)
 	tmp = NULL;
 
 	/* Logical walks turn on NOCHDIR; symbolic links are too hard. */
-	if (ISSET(FTS_LOGICAL))
+	如果 (ISSET(FTS_LOGICAL))
 		SET(FTS_NOCHDIR);
 
 	/*
 	 * Start out with 1K of path space, and enough, in any case,
 	 * to hold the user's paths.
 	 */
-	if (fts_palloc(sp, MAX(fts_maxarglen(argv), MAXPATHLEN)))
-		goto mem1;
+	如果 (fts_palloc(sp, MAX(fts_maxarglen(argv), MAXPATHLEN)))
+		跳转 mem1;
 
 	/* Allocate/initialize root's parent. */
-	if ((parent = fts_alloc(sp, "", 0)) == NULL)
-		goto mem2;
+	如果 ((parent = fts_alloc(sp, "", 0)) == NULL)
+		跳转 mem2;
 	parent->fts_level = FTS_ROOTPARENTLEVEL;
 
 	/* Allocate/initialize root(s). */
-	for (root = NULL, nitems = 0; *argv != NULL; ++argv, ++nitems) {
+	循环 (root = NULL, nitems = 0; *argv != NULL; ++argv, ++nitems) {
 		/* Don't allow zero-length paths. */
-		if ((len = strlen(*argv)) == 0) {
+		如果 ((len = strlen(*argv)) == 0) {
 			errno = ENOENT;
-			goto mem3;
+			跳转 mem3;
 		}
 
 		p = fts_alloc(sp, *argv, len);
@@ -187,27 +187,27 @@ fts_open(argv, options, compar)
 		p->fts_info = fts_stat(sp, p, ISSET(FTS_COMFOLLOW));
 
 		/* Command-line "." and ".." are real directories. */
-		if (p->fts_info == FTS_DOT)
+		如果 (p->fts_info == FTS_DOT)
 			p->fts_info = FTS_D;
 
 		/*
 		 * If comparison routine supplied, traverse in sorted
 		 * order; otherwise traverse in the order specified.
 		 */
-		if (compar) {
+		如果 (compar) {
 			p->fts_link = root;
 			root = p;
-		} else {
+		} 否则 {
 			p->fts_link = NULL;
-			if (root == NULL)
+			如果 (root == NULL)
 				tmp = root = p;
-			else {
+			否则 {
 				tmp->fts_link = p;
 				tmp = p;
 			}
 		}
 	}
-	if (compar && nitems > 1)
+	如果 (compar && nitems > 1)
 		root = fts_sort(sp, root, nitems);
 
 	/*
@@ -215,8 +215,8 @@ fts_open(argv, options, compar)
 	 * finished the node before the root(s); set p->fts_info to FTS_INIT
 	 * so that everything about the "current" node is ignored.
 	 */
-	if ((sp->fts_cur = fts_alloc(sp, "", 0)) == NULL)
-		goto mem3;
+	如果 ((sp->fts_cur = fts_alloc(sp, "", 0)) == NULL)
+		跳转 mem3;
 	sp->fts_cur->fts_link = root;
 	sp->fts_cur->fts_info = FTS_INIT;
 
@@ -227,24 +227,24 @@ fts_open(argv, options, compar)
 	 * and ".." are all fairly nasty problems.  Note, if we can't get the
 	 * descriptor we run anyway, just more slowly.
 	 */
-	if (!ISSET(FTS_NOCHDIR) &&
+	如果 (!ISSET(FTS_NOCHDIR) &&
 	    (sp->fts_rfd = _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0)
 		SET(FTS_NOCHDIR);
 
-	return (sp);
+	返回 (sp);
 
 mem3:	fts_lfree(root);
 	free(parent);
 mem2:	free(sp->fts_path);
 mem1:	free(sp);
-	return (NULL);
+	返回 (NULL);
 }
 
-static void
+静态 空
 fts_load(FTS *sp, FTSENT *p)
 {
 	size_t len;
-	char *cp;
+	字符 *cp;
 
 	/*
 	 * Load the stream structure for the next traversal.  Since we don't
@@ -255,7 +255,7 @@ fts_load(FTS *sp, FTSENT *p)
 	 */
 	len = p->fts_pathlen = p->fts_namelen;
 	memmove(sp->fts_path, p->fts_name, len + 1);
-	if ((cp = strrchr(p->fts_name, '/')) && (cp != p->fts_name || cp[1])) {
+	如果 ((cp = strrchr(p->fts_name, '/')) && (cp != p->fts_name || cp[1])) {
 		len = strlen(++cp);
 		memmove(p->fts_name, cp, len + 1);
 		p->fts_namelen = len;
@@ -264,19 +264,19 @@ fts_load(FTS *sp, FTSENT *p)
 	sp->fts_dev = p->fts_dev;
 }
 
-int
+整数
 fts_close(FTS *sp)
 {
 	FTSENT *freep, *p;
-	int saved_errno;
+	整数 saved_errno;
 
 	/*
 	 * This still works if we haven't read anything -- the dummy structure
 	 * points to the root list, so we step through to the end of the root
 	 * list which has a valid parent pointer.
 	 */
-	if (sp->fts_cur) {
-		for (p = sp->fts_cur; p->fts_level >= FTS_ROOTLEVEL;) {
+	如果 (sp->fts_cur) {
+		循环 (p = sp->fts_cur; p->fts_level >= FTS_ROOTLEVEL;) {
 			freep = p;
 			p = p->fts_link != NULL ? p->fts_link : p->fts_parent;
 			free(freep);
@@ -285,29 +285,29 @@ fts_close(FTS *sp)
 	}
 
 	/* Free up child linked list, sort array, path buffer. */
-	if (sp->fts_child)
+	如果 (sp->fts_child)
 		fts_lfree(sp->fts_child);
-	if (sp->fts_array)
+	如果 (sp->fts_array)
 		free(sp->fts_array);
 	free(sp->fts_path);
 
 	/* Return to original directory, save errno if necessary. */
-	if (!ISSET(FTS_NOCHDIR)) {
+	如果 (!ISSET(FTS_NOCHDIR)) {
 		saved_errno = fchdir(sp->fts_rfd) ? errno : 0;
-		(void)_close(sp->fts_rfd);
+		(空)_close(sp->fts_rfd);
 
 		/* Set errno and return. */
-		if (saved_errno != 0) {
+		如果 (saved_errno != 0) {
 			/* Free up the stream pointer. */
 			free(sp);
 			errno = saved_errno;
-			return (-1);
+			返回 (-1);
 		}
 	}
 
 	/* Free up the stream pointer. */
 	free(sp);
-	return (0);
+	返回 (0);
 }
 
 /*
@@ -322,13 +322,13 @@ FTSENT *
 fts_read(FTS *sp)
 {
 	FTSENT *p, *tmp;
-	int instr;
-	char *t;
-	int saved_errno;
+	整数 instr;
+	字符 *t;
+	整数 saved_errno;
 
 	/* If finished or unrecoverable error, return NULL. */
-	if (sp->fts_cur == NULL || ISSET(FTS_STOP))
-		return (NULL);
+	如果 (sp->fts_cur == NULL || ISSET(FTS_STOP))
+		返回 (NULL);
 
 	/* Set current node pointer. */
 	p = sp->fts_cur;
@@ -338,9 +338,9 @@ fts_read(FTS *sp)
 	p->fts_instr = FTS_NOINSTR;
 
 	/* Any type of file may be re-visited; re-stat and re-turn. */
-	if (instr == FTS_AGAIN) {
+	如果 (instr == FTS_AGAIN) {
 		p->fts_info = fts_stat(sp, p, 0);
-		return (p);
+		返回 (p);
 	}
 
 	/*
@@ -349,37 +349,37 @@ fts_read(FTS *sp)
 	 * keep a pointer to current location.  If unable to get that
 	 * pointer, follow fails.
 	 */
-	if (instr == FTS_FOLLOW &&
+	如果 (instr == FTS_FOLLOW &&
 	    (p->fts_info == FTS_SL || p->fts_info == FTS_SLNONE)) {
 		p->fts_info = fts_stat(sp, p, 1);
-		if (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
-			if ((p->fts_symfd = _open(".", O_RDONLY | O_CLOEXEC,
+		如果 (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
+			如果 ((p->fts_symfd = _open(".", O_RDONLY | O_CLOEXEC,
 			    0)) < 0) {
 				p->fts_errno = errno;
 				p->fts_info = FTS_ERR;
-			} else
+			} 否则
 				p->fts_flags |= FTS_SYMFOLLOW;
 		}
-		return (p);
+		返回 (p);
 	}
 
 	/* Directory in pre-order. */
-	if (p->fts_info == FTS_D) {
+	如果 (p->fts_info == FTS_D) {
 		/* If skipped or crossed mount point, do post-order visit. */
-		if (instr == FTS_SKIP ||
+		如果 (instr == FTS_SKIP ||
 		    (ISSET(FTS_XDEV) && p->fts_dev != sp->fts_dev)) {
-			if (p->fts_flags & FTS_SYMFOLLOW)
-				(void)_close(p->fts_symfd);
-			if (sp->fts_child) {
+			如果 (p->fts_flags & FTS_SYMFOLLOW)
+				(空)_close(p->fts_symfd);
+			如果 (sp->fts_child) {
 				fts_lfree(sp->fts_child);
 				sp->fts_child = NULL;
 			}
 			p->fts_info = FTS_DP;
-			return (p);
+			返回 (p);
 		}
 
 		/* Rebuild if only read the names and now traversing. */
-		if (sp->fts_child != NULL && ISSET(FTS_NAMEONLY)) {
+		如果 (sp->fts_child != NULL && ISSET(FTS_NAMEONLY)) {
 			CLR(FTS_NAMEONLY);
 			fts_lfree(sp->fts_child);
 			sp->fts_child = NULL;
@@ -397,41 +397,41 @@ fts_read(FTS *sp)
 		 * If haven't read do so.  If the read fails, fts_build sets
 		 * FTS_STOP or the fts_info field of the node.
 		 */
-		if (sp->fts_child != NULL) {
-			if (fts_safe_changedir(sp, p, -1, p->fts_accpath)) {
+		如果 (sp->fts_child != NULL) {
+			如果 (fts_safe_changedir(sp, p, -1, p->fts_accpath)) {
 				p->fts_errno = errno;
 				p->fts_flags |= FTS_DONTCHDIR;
-				for (p = sp->fts_child; p != NULL;
+				循环 (p = sp->fts_child; p != NULL;
 				    p = p->fts_link)
 					p->fts_accpath =
 					    p->fts_parent->fts_accpath;
 			}
-		} else if ((sp->fts_child = fts_build(sp, BREAD)) == NULL) {
-			if (ISSET(FTS_STOP))
-				return (NULL);
-			return (p);
+		} 否则 如果 ((sp->fts_child = fts_build(sp, BREAD)) == NULL) {
+			如果 (ISSET(FTS_STOP))
+				返回 (NULL);
+			返回 (p);
 		}
 		p = sp->fts_child;
 		sp->fts_child = NULL;
-		goto name;
+		跳转 name;
 	}
 
 	/* Move to the next node on this level. */
 next:	tmp = p;
-	if ((p = p->fts_link) != NULL) {
+	如果 ((p = p->fts_link) != NULL) {
 		free(tmp);
 
 		/*
 		 * If reached the top, return to the original directory (or
 		 * the root of the tree), and load the paths for the next root.
 		 */
-		if (p->fts_level == FTS_ROOTLEVEL) {
-			if (FCHDIR(sp, sp->fts_rfd)) {
+		如果 (p->fts_level == FTS_ROOTLEVEL) {
+			如果 (FCHDIR(sp, sp->fts_rfd)) {
 				SET(FTS_STOP);
-				return (NULL);
+				返回 (NULL);
 			}
 			fts_load(sp, p);
-			return (sp->fts_cur = p);
+			返回 (sp->fts_cur = p);
 		}
 
 		/*
@@ -439,16 +439,16 @@ next:	tmp = p;
 		 * ignore.  If followed, get a file descriptor so we can
 		 * get back if necessary.
 		 */
-		if (p->fts_instr == FTS_SKIP)
-			goto next;
-		if (p->fts_instr == FTS_FOLLOW) {
+		如果 (p->fts_instr == FTS_SKIP)
+			跳转 next;
+		如果 (p->fts_instr == FTS_FOLLOW) {
 			p->fts_info = fts_stat(sp, p, 1);
-			if (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
-				if ((p->fts_symfd =
+			如果 (p->fts_info == FTS_D && !ISSET(FTS_NOCHDIR)) {
+				如果 ((p->fts_symfd =
 				    _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0) {
 					p->fts_errno = errno;
 					p->fts_info = FTS_ERR;
-				} else
+				} 否则
 					p->fts_flags |= FTS_SYMFOLLOW;
 			}
 			p->fts_instr = FTS_NOINSTR;
@@ -457,21 +457,21 @@ next:	tmp = p;
 name:		t = sp->fts_path + NAPPEND(p->fts_parent);
 		*t++ = '/';
 		memmove(t, p->fts_name, p->fts_namelen + 1);
-		return (sp->fts_cur = p);
+		返回 (sp->fts_cur = p);
 	}
 
 	/* Move up to the parent node. */
 	p = tmp->fts_parent;
 	free(tmp);
 
-	if (p->fts_level == FTS_ROOTPARENTLEVEL) {
+	如果 (p->fts_level == FTS_ROOTPARENTLEVEL) {
 		/*
 		 * Done; free everything up and set errno to 0 so the user
 		 * can distinguish between error and EOF.
 		 */
 		free(p);
 		errno = 0;
-		return (sp->fts_cur = NULL);
+		返回 (sp->fts_cur = NULL);
 	}
 
 	/* NUL terminate the pathname. */
@@ -482,27 +482,27 @@ name:		t = sp->fts_path + NAPPEND(p->fts_parent);
 	 * a symlink, go back through the file descriptor.  Otherwise, cd up
 	 * one directory.
 	 */
-	if (p->fts_level == FTS_ROOTLEVEL) {
-		if (FCHDIR(sp, sp->fts_rfd)) {
+	如果 (p->fts_level == FTS_ROOTLEVEL) {
+		如果 (FCHDIR(sp, sp->fts_rfd)) {
 			SET(FTS_STOP);
-			return (NULL);
+			返回 (NULL);
 		}
-	} else if (p->fts_flags & FTS_SYMFOLLOW) {
-		if (FCHDIR(sp, p->fts_symfd)) {
+	} 否则 如果 (p->fts_flags & FTS_SYMFOLLOW) {
+		如果 (FCHDIR(sp, p->fts_symfd)) {
 			saved_errno = errno;
-			(void)_close(p->fts_symfd);
+			(空)_close(p->fts_symfd);
 			errno = saved_errno;
 			SET(FTS_STOP);
-			return (NULL);
+			返回 (NULL);
 		}
-		(void)_close(p->fts_symfd);
-	} else if (!(p->fts_flags & FTS_DONTCHDIR) &&
+		(空)_close(p->fts_symfd);
+	} 否则 如果 (!(p->fts_flags & FTS_DONTCHDIR) &&
 	    fts_safe_changedir(sp, p->fts_parent, -1, "..")) {
 		SET(FTS_STOP);
-		return (NULL);
+		返回 (NULL);
 	}
 	p->fts_info = p->fts_errno ? FTS_ERR : FTS_DP;
-	return (sp->fts_cur = p);
+	返回 (sp->fts_cur = p);
 }
 
 /*
@@ -512,27 +512,27 @@ name:		t = sp->fts_path + NAPPEND(p->fts_parent);
  * reasons.
  */
 /* ARGSUSED */
-int
-fts_set(FTS *sp, FTSENT *p, int instr)
+整数
+fts_set(FTS *sp, FTSENT *p, 整数 instr)
 {
-	if (instr != 0 && instr != FTS_AGAIN && instr != FTS_FOLLOW &&
+	如果 (instr != 0 && instr != FTS_AGAIN && instr != FTS_FOLLOW &&
 	    instr != FTS_NOINSTR && instr != FTS_SKIP) {
 		errno = EINVAL;
-		return (1);
+		返回 (1);
 	}
 	p->fts_instr = instr;
-	return (0);
+	返回 (0);
 }
 
 FTSENT *
-fts_children(FTS *sp, int instr)
+fts_children(FTS *sp, 整数 instr)
 {
 	FTSENT *p;
-	int fd;
+	整数 fd;
 
-	if (instr != 0 && instr != FTS_NAMEONLY) {
+	如果 (instr != 0 && instr != FTS_NAMEONLY) {
 		errno = EINVAL;
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/* Set current node pointer. */
@@ -545,29 +545,29 @@ fts_children(FTS *sp, int instr)
 	errno = 0;
 
 	/* Fatal errors stop here. */
-	if (ISSET(FTS_STOP))
-		return (NULL);
+	如果 (ISSET(FTS_STOP))
+		返回 (NULL);
 
 	/* Return logical hierarchy of user's arguments. */
-	if (p->fts_info == FTS_INIT)
-		return (p->fts_link);
+	如果 (p->fts_info == FTS_INIT)
+		返回 (p->fts_link);
 
 	/*
 	 * If not a directory being visited in pre-order, stop here.  Could
 	 * allow FTS_DNR, assuming the user has fixed the problem, but the
 	 * same effect is available with FTS_AGAIN.
 	 */
-	if (p->fts_info != FTS_D /* && p->fts_info != FTS_DNR */)
-		return (NULL);
+	如果 (p->fts_info != FTS_D /* && p->fts_info != FTS_DNR */)
+		返回 (NULL);
 
 	/* Free up any previous child list. */
-	if (sp->fts_child != NULL)
+	如果 (sp->fts_child != NULL)
 		fts_lfree(sp->fts_child);
 
-	if (instr == FTS_NAMEONLY) {
+	如果 (instr == FTS_NAMEONLY) {
 		SET(FTS_NAMEONLY);
 		instr = BNAMES;
-	} else
+	} 否则
 		instr = BCHILD;
 
 	/*
@@ -577,30 +577,30 @@ fts_children(FTS *sp, int instr)
 	 * directory is, so we can't get back so that the upcoming chdir by
 	 * fts_read will work.
 	 */
-	if (p->fts_level != FTS_ROOTLEVEL || p->fts_accpath[0] == '/' ||
+	如果 (p->fts_level != FTS_ROOTLEVEL || p->fts_accpath[0] == '/' ||
 	    ISSET(FTS_NOCHDIR))
-		return (sp->fts_child = fts_build(sp, instr));
+		返回 (sp->fts_child = fts_build(sp, instr));
 
-	if ((fd = _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0)
-		return (NULL);
+	如果 ((fd = _open(".", O_RDONLY | O_CLOEXEC, 0)) < 0)
+		返回 (NULL);
 	sp->fts_child = fts_build(sp, instr);
-	if (fchdir(fd)) {
-		(void)_close(fd);
-		return (NULL);
+	如果 (fchdir(fd)) {
+		(空)_close(fd);
+		返回 (NULL);
 	}
-	(void)_close(fd);
-	return (sp->fts_child);
+	(空)_close(fd);
+	返回 (sp->fts_child);
 }
 
 #ifndef fts_get_clientptr
 #error "fts_get_clientptr not defined"
 #endif
 
-void *
+空 *
 (fts_get_clientptr)(FTS *sp)
 {
 
-	return (fts_get_clientptr(sp));
+	返回 (fts_get_clientptr(sp));
 }
 
 #ifndef fts_get_stream
@@ -610,11 +610,11 @@ void *
 FTS *
 (fts_get_stream)(FTSENT *p)
 {
-	return (fts_get_stream(p));
+	返回 (fts_get_stream(p));
 }
 
-void
-fts_set_clientptr(FTS *sp, void *clientptr)
+空
+fts_set_clientptr(FTS *sp, 空 *clientptr)
 {
 
 	sp->fts_clientptr = clientptr;
@@ -634,18 +634,18 @@ fts_set_clientptr(FTS *sp, void *clientptr)
  * directories and for any files after the subdirectories in the directory have
  * been found, cutting the stat calls by about 2/3.
  */
-static FTSENT *
-fts_build(FTS *sp, int type)
+静态 FTSENT *
+fts_build(FTS *sp, 整数 type)
 {
-	struct dirent *dp;
+	结构体 dirent *dp;
 	FTSENT *p, *head;
 	FTSENT *cur, *tail;
 	DIR *dirp;
-	void *oldaddr;
-	char *cp;
-	int cderrno, descend, /* oflag, */ saved_errno, nostat, doadjust;
-	long level;
-	long nlinks;	/* has to be signed because -1 is a magic value */
+	空 *oldaddr;
+	字符 *cp;
+	整数 cderrno, descend, /* oflag, */ saved_errno, nostat, doadjust;
+	长整型 level;
+	长整型 nlinks;	/* has to be signed because -1 is a magic value */
 	size_t dnamlen, len, maxlen, nitems;
 
 	/* Set current node pointer. */
@@ -656,19 +656,19 @@ fts_build(FTS *sp, int type)
 	 * If being called from fts_read, set the fts_info field.
 	 */
 #ifdef FTS_WHITEOUT
-	if (ISSET(FTS_WHITEOUT))
+	如果 (ISSET(FTS_WHITEOUT))
 		oflag = DTF_NODUP | DTF_REWIND;
-	else
+	否则
 		oflag = DTF_HIDEW | DTF_NODUP | DTF_REWIND;
 #else
 #define __opendir2(path, flag) opendir(path)
 #endif
-	if ((dirp = __opendir2(cur->fts_accpath, oflag)) == NULL) {
-		if (type == BREAD) {
+	如果 ((dirp = __opendir2(cur->fts_accpath, oflag)) == NULL) {
+		如果 (type == BREAD) {
 			cur->fts_info = FTS_DNR;
 			cur->fts_errno = errno;
 		}
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/*
@@ -676,24 +676,24 @@ fts_build(FTS *sp, int type)
 	 * directory if we're cheating on stat calls, 0 if we're not doing
 	 * any stat calls at all, -1 if we're doing stats on everything.
 	 */
-	if (type == BNAMES) {
+	如果 (type == BNAMES) {
 		nlinks = 0;
 		/* Be quiet about nostat, GCC. */
 		nostat = 0;
-	} else if (ISSET(FTS_NOSTAT) && ISSET(FTS_PHYSICAL)) {
-		if (fts_ufslinks(sp, cur))
+	} 否则 如果 (ISSET(FTS_NOSTAT) && ISSET(FTS_PHYSICAL)) {
+		如果 (fts_ufslinks(sp, cur))
 			nlinks = cur->fts_nlink - (ISSET(FTS_SEEDOT) ? 0 : 2);
-		else
+		否则
 			nlinks = -1;
 		nostat = 1;
-	} else {
+	} 否则 {
 		nlinks = -1;
 		nostat = 0;
 	}
 
 #ifdef notdef
-	(void)printf("nlinks == %d (cur: %d)\n", nlinks, cur->fts_nlink);
-	(void)printf("NOSTAT %d PHYSICAL %d SEEDOT %d\n",
+	(空)printf("nlinks == %d (cur: %d)\n", nlinks, cur->fts_nlink);
+	(空)printf("NOSTAT %d PHYSICAL %d SEEDOT %d\n",
 	    ISSET(FTS_NOSTAT), ISSET(FTS_PHYSICAL), ISSET(FTS_SEEDOT));
 #endif
 	/*
@@ -712,16 +712,16 @@ fts_build(FTS *sp, int type)
 	 * checking FTS_NS on the returned nodes.
 	 */
 	cderrno = 0;
-	if (nlinks || type == BREAD) {
-		if (fts_safe_changedir(sp, cur, _dirfd(dirp), NULL)) {
-			if (nlinks && type == BREAD)
+	如果 (nlinks || type == BREAD) {
+		如果 (fts_safe_changedir(sp, cur, _dirfd(dirp), NULL)) {
+			如果 (nlinks && type == BREAD)
 				cur->fts_errno = errno;
 			cur->fts_flags |= FTS_DONTCHDIR;
 			descend = 0;
 			cderrno = errno;
-		} else
+		} 否则
 			descend = 1;
-	} else
+	} 否则
 		descend = 0;
 
 	/*
@@ -735,10 +735,10 @@ fts_build(FTS *sp, int type)
 	 * each new name into the path.
 	 */
 	len = NAPPEND(cur);
-	if (ISSET(FTS_NOCHDIR)) {
+	如果 (ISSET(FTS_NOCHDIR)) {
 		cp = sp->fts_path + len;
 		*cp++ = '/';
-	} else {
+	} 否则 {
 		/* GCC, you're too verbose. */
 		cp = NULL;
 	}
@@ -749,39 +749,39 @@ fts_build(FTS *sp, int type)
 
 	/* Read the directory, attaching each entry to the `link' pointer. */
 	doadjust = 0;
-	for (head = tail = NULL, nitems = 0; dirp && (dp = readdir(dirp));) {
+	循环 (head = tail = NULL, nitems = 0; dirp && (dp = readdir(dirp));) {
 #ifdef __日月__
 		dnamlen = strlen (dp->d_name);
 #else
 		dnamlen = dp->d_namlen;
 #endif
-		if (!ISSET(FTS_SEEDOT) && ISDOT(dp->d_name))
-			continue;
+		如果 (!ISSET(FTS_SEEDOT) && ISDOT(dp->d_name))
+			继续;
 
-		if ((p = fts_alloc(sp, dp->d_name, dnamlen)) == NULL)
-			goto mem1;
-		if (dnamlen >= maxlen) {	/* include space for NUL */
+		如果 ((p = fts_alloc(sp, dp->d_name, dnamlen)) == NULL)
+			跳转 mem1;
+		如果 (dnamlen >= maxlen) {	/* include space for NUL */
 			oldaddr = sp->fts_path;
-			if (fts_palloc(sp, dnamlen + len + 1)) {
+			如果 (fts_palloc(sp, dnamlen + len + 1)) {
 				/*
 				 * No more memory for path or structures.  Save
 				 * errno, free up the current structure and the
 				 * structures already allocated.
 				 */
 mem1:				saved_errno = errno;
-				if (p)
+				如果 (p)
 					free(p);
 				fts_lfree(head);
-				(void)closedir(dirp);
+				(空)closedir(dirp);
 				cur->fts_info = FTS_ERR;
 				SET(FTS_STOP);
 				errno = saved_errno;
-				return (NULL);
+				返回 (NULL);
 			}
 			/* Did realloc() change the pointer? */
-			if (oldaddr != sp->fts_path) {
+			如果 (oldaddr != sp->fts_path) {
 				doadjust = 1;
-				if (ISSET(FTS_NOCHDIR))
+				如果 (ISSET(FTS_NOCHDIR))
 					cp = sp->fts_path + len;
 			}
 			maxlen = sp->fts_pathlen - len;
@@ -792,18 +792,18 @@ mem1:				saved_errno = errno;
 		p->fts_pathlen = len + dnamlen;
 
 #ifdef FTS_WHITEOUT
-		if (dp->d_type == DT_WHT)
+		如果 (dp->d_type == DT_WHT)
 			p->fts_flags |= FTS_ISW;
 #endif
 
-		if (cderrno) {
-			if (nlinks) {
+		如果 (cderrno) {
+			如果 (nlinks) {
 				p->fts_info = FTS_NS;
 				p->fts_errno = cderrno;
-			} else
+			} 否则
 				p->fts_info = FTS_NSOK;
 			p->fts_accpath = cur->fts_accpath;
-		} else if (nlinks == 0
+		} 否则 如果 (nlinks == 0
 #ifdef DT_DIR
 		    || (nostat &&
 		    dp->d_type != DT_DIR && dp->d_type != DT_UNKNOWN)
@@ -812,47 +812,47 @@ mem1:				saved_errno = errno;
 			p->fts_accpath =
 			    ISSET(FTS_NOCHDIR) ? p->fts_path : p->fts_name;
 			p->fts_info = FTS_NSOK;
-		} else {
+		} 否则 {
 			/* Build a file name for fts_stat to stat. */
-			if (ISSET(FTS_NOCHDIR)) {
+			如果 (ISSET(FTS_NOCHDIR)) {
 				p->fts_accpath = p->fts_path;
 				memmove(cp, p->fts_name, p->fts_namelen + 1);
-			} else
+			} 否则
 				p->fts_accpath = p->fts_name;
 			/* Stat it. */
 			p->fts_info = fts_stat(sp, p, 0);
 
 			/* Decrement link count if applicable. */
-			if (nlinks > 0 && (p->fts_info == FTS_D ||
+			如果 (nlinks > 0 && (p->fts_info == FTS_D ||
 			    p->fts_info == FTS_DC || p->fts_info == FTS_DOT))
 				--nlinks;
 		}
 
 		/* We walk in directory order so "ls -f" doesn't get upset. */
 		p->fts_link = NULL;
-		if (head == NULL)
+		如果 (head == NULL)
 			head = tail = p;
-		else {
+		否则 {
 			tail->fts_link = p;
 			tail = p;
 		}
 		++nitems;
 	}
-	if (dirp)
-		(void)closedir(dirp);
+	如果 (dirp)
+		(空)closedir(dirp);
 
 	/*
 	 * If realloc() changed the address of the path, adjust the
 	 * addresses for the rest of the tree and the dir list.
 	 */
-	if (doadjust)
+	如果 (doadjust)
 		fts_padjust(sp, head);
 
 	/*
 	 * If not changing directories, reset the path back to original
 	 * state.
 	 */
-	if (ISSET(FTS_NOCHDIR))
+	如果 (ISSET(FTS_NOCHDIR))
 		sp->fts_path[cur->fts_pathlen] = '\0';
 
 	/*
@@ -862,48 +862,48 @@ mem1:				saved_errno = errno;
 	 * to an empty directory, we wind up here with no other way back.  If
 	 * can't get back, we're done.
 	 */
-	if (descend && (type == BCHILD || !nitems) &&
+	如果 (descend && (type == BCHILD || !nitems) &&
 	    (cur->fts_level == FTS_ROOTLEVEL ?
 	    FCHDIR(sp, sp->fts_rfd) :
 	    fts_safe_changedir(sp, cur->fts_parent, -1, ".."))) {
 		cur->fts_info = FTS_ERR;
 		SET(FTS_STOP);
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/* If didn't find anything, return NULL. */
-	if (!nitems) {
-		if (type == BREAD)
+	如果 (!nitems) {
+		如果 (type == BREAD)
 			cur->fts_info = FTS_DP;
-		return (NULL);
+		返回 (NULL);
 	}
 
 	/* Sort the entries. */
-	if (sp->fts_compar && nitems > 1)
+	如果 (sp->fts_compar && nitems > 1)
 		head = fts_sort(sp, head, nitems);
-	return (head);
+	返回 (head);
 }
 
-static int
-fts_stat(FTS *sp, FTSENT *p, int follow)
+静态 整数
+fts_stat(FTS *sp, FTSENT *p, 整数 follow)
 {
 	FTSENT *t;
 	dev_t dev;
 	ino_t ino;
-	struct stat *sbp, sb;
-	int saved_errno;
+	结构体 stat *sbp, sb;
+	整数 saved_errno;
 
 	/* If user needs stat info, stat buffer already allocated. */
 	sbp = ISSET(FTS_NOSTAT) ? &sb : p->fts_statp;
 
 #ifdef FTS_WHITEOUT
 	/* Check for whiteout. */
-	if (p->fts_flags & FTS_ISW) {
-		if (sbp != &sb) {
-			memset(sbp, '\0', sizeof(*sbp));
+	如果 (p->fts_flags & FTS_ISW) {
+		如果 (sbp != &sb) {
+			memset(sbp, '\0', 大小(*sbp));
 			sbp->st_mode = S_IFWHT;
 		}
-		return (FTS_W);
+		返回 (FTS_W);
 	}
 #endif
 
@@ -912,23 +912,23 @@ fts_stat(FTS *sp, FTSENT *p, int follow)
 	 * a stat(2).  If that fails, check for a non-existent symlink.  If
 	 * fail, set the errno from the stat call.
 	 */
-	if (ISSET(FTS_LOGICAL) || follow) {
-		if (stat(p->fts_accpath, sbp)) {
+	如果 (ISSET(FTS_LOGICAL) || follow) {
+		如果 (stat(p->fts_accpath, sbp)) {
 			saved_errno = errno;
-			if (!lstat(p->fts_accpath, sbp)) {
+			如果 (!lstat(p->fts_accpath, sbp)) {
 				errno = 0;
-				return (FTS_SLNONE);
+				返回 (FTS_SLNONE);
 			}
 			p->fts_errno = saved_errno;
-			goto err;
+			跳转 err;
 		}
-	} else if (lstat(p->fts_accpath, sbp)) {
+	} 否则 如果 (lstat(p->fts_accpath, sbp)) {
 		p->fts_errno = errno;
-err:		memset(sbp, 0, sizeof(struct stat));
-		return (FTS_NS);
+err:		memset(sbp, 0, 大小(结构体 stat));
+		返回 (FTS_NS);
 	}
 
-	if (S_ISDIR(sbp->st_mode)) {
+	如果 (S_ISDIR(sbp->st_mode)) {
 		/*
 		 * Set the device/inode.  Used to find cycles and check for
 		 * crossing mount points.  Also remember the link count, used
@@ -940,8 +940,8 @@ err:		memset(sbp, 0, sizeof(struct stat));
 		ino = p->fts_ino = sbp->st_ino;
 		p->fts_nlink = sbp->st_nlink;
 
-		if (ISDOT(p->fts_name))
-			return (FTS_DOT);
+		如果 (ISDOT(p->fts_name))
+			返回 (FTS_DOT);
 
 		/*
 		 * Cycle detection is done by brute force when the directory
@@ -949,19 +949,19 @@ err:		memset(sbp, 0, sizeof(struct stat));
 		 * number of symbolic links to directories is high enough,
 		 * something faster might be worthwhile.
 		 */
-		for (t = p->fts_parent;
+		循环 (t = p->fts_parent;
 		    t->fts_level >= FTS_ROOTLEVEL; t = t->fts_parent)
-			if (ino == t->fts_ino && dev == t->fts_dev) {
+			如果 (ino == t->fts_ino && dev == t->fts_dev) {
 				p->fts_cycle = t;
-				return (FTS_DC);
+				返回 (FTS_DC);
 			}
-		return (FTS_D);
+		返回 (FTS_D);
 	}
-	if (S_ISLNK(sbp->st_mode))
-		return (FTS_SL);
-	if (S_ISREG(sbp->st_mode))
-		return (FTS_F);
-	return (FTS_DEFAULT);
+	如果 (S_ISLNK(sbp->st_mode))
+		返回 (FTS_SL);
+	如果 (S_ISREG(sbp->st_mode))
+		返回 (FTS_F);
+	返回 (FTS_DEFAULT);
 }
 
 /*
@@ -970,16 +970,16 @@ err:		memset(sbp, 0, sizeof(struct stat));
  * (Both with appropriate levels of const-poisoning, of course!)
  * Use a trampoline function to deal with the difference.
  */
-static int
-fts_compar(const void *a, const void *b)
+静态 整数
+fts_compar(常量 空 *a, 常量 空 *b)
 {
 	FTS *parent;
 
-	parent = (*(const FTSENT * const *)a)->fts_fts;
-	return (*parent->fts_compar)(a, b);
+	parent = (*(常量 FTSENT * 常量 *)a)->fts_fts;
+	返回 (*parent->fts_compar)(a, b);
 }
 
-static FTSENT *
+静态 FTSENT *
 fts_sort(FTS *sp, FTSENT *head, size_t nitems)
 {
 	FTSENT **ap, *p;
@@ -991,32 +991,32 @@ fts_sort(FTS *sp, FTSENT *head, size_t nitems)
 	 * current order.  Allocate enough space for the current needs plus
 	 * 40 so don't realloc one entry at a time.
 	 */
-	if (nitems > sp->fts_nitems) {
+	如果 (nitems > sp->fts_nitems) {
 		sp->fts_nitems = nitems + 40;
-		if ((sp->fts_array = reallocf(sp->fts_array,
-		    sp->fts_nitems * sizeof(FTSENT *))) == NULL) {
+		如果 ((sp->fts_array = reallocf(sp->fts_array,
+		    sp->fts_nitems * 大小(FTSENT *))) == NULL) {
 			sp->fts_nitems = 0;
-			return (head);
+			返回 (head);
 		}
 	}
-	for (ap = sp->fts_array, p = head; p; p = p->fts_link)
+	循环 (ap = sp->fts_array, p = head; p; p = p->fts_link)
 		*ap++ = p;
-	qsort(sp->fts_array, nitems, sizeof(FTSENT *), fts_compar);
-	for (head = *(ap = sp->fts_array); --nitems; ++ap)
+	qsort(sp->fts_array, nitems, 大小(FTSENT *), fts_compar);
+	循环 (head = *(ap = sp->fts_array); --nitems; ++ap)
 		ap[0]->fts_link = ap[1];
 	ap[0]->fts_link = NULL;
-	return (head);
+	返回 (head);
 }
 
-static FTSENT *
-fts_alloc(FTS *sp, const char *name, size_t namelen)
+静态 FTSENT *
+fts_alloc(FTS *sp, 常量 字符 *name, size_t namelen)
 {
 	FTSENT *p;
 	size_t len;
 
-	struct ftsent_withstat {
+	结构体 ftsent_withstat {
 		FTSENT	ent;
-		struct	stat statbuf;
+		结构体	stat statbuf;
 	};
 
 	/*
@@ -1025,20 +1025,20 @@ fts_alloc(FTS *sp, const char *name, size_t namelen)
 	 * structure, the file name and the stat structure in one chunk, but
 	 * be careful that the stat structure is reasonably aligned.
 	 */
-	if (ISSET(FTS_NOSTAT))
-		len = sizeof(FTSENT) + namelen + 1;
-	else
-		len = sizeof(struct ftsent_withstat) + namelen + 1;
+	如果 (ISSET(FTS_NOSTAT))
+		len = 大小(FTSENT) + namelen + 1;
+	否则
+		len = 大小(结构体 ftsent_withstat) + namelen + 1;
 
-	if ((p = malloc(len)) == NULL)
-		return (NULL);
+	如果 ((p = malloc(len)) == NULL)
+		返回 (NULL);
 
-	if (ISSET(FTS_NOSTAT)) {
-		p->fts_name = (char *)(p + 1);
+	如果 (ISSET(FTS_NOSTAT)) {
+		p->fts_name = (字符 *)(p + 1);
 		p->fts_statp = NULL;
-	} else {
-		p->fts_name = (char *)((struct ftsent_withstat *)p + 1);
-		p->fts_statp = &((struct ftsent_withstat *)p)->statbuf;
+	} 否则 {
+		p->fts_name = (字符 *)((结构体 ftsent_withstat *)p + 1);
+		p->fts_statp = &((结构体 ftsent_withstat *)p)->statbuf;
 	}
 
 	/* Copy the name and guarantee NUL termination. */
@@ -1052,16 +1052,16 @@ fts_alloc(FTS *sp, const char *name, size_t namelen)
 	p->fts_number = 0;
 	p->fts_pointer = NULL;
 	p->fts_fts = sp;
-	return (p);
+	返回 (p);
 }
 
-static void
+静态 空
 fts_lfree(FTSENT *head)
 {
 	FTSENT *p;
 
 	/* Free a linked list of structures. */
-	while ((p = head)) {
+	当 ((p = head)) {
 		head = head->fts_link;
 		free(p);
 	}
@@ -1073,24 +1073,24 @@ fts_lfree(FTSENT *head)
  * though the kernel won't resolve them.  Add the size (not just what's needed)
  * plus 256 bytes so don't realloc the path 2 bytes at a time.
  */
-static int
+静态 整数
 fts_palloc(FTS *sp, size_t more)
 {
 
 	sp->fts_pathlen += more + 256;
 	sp->fts_path = reallocf(sp->fts_path, sp->fts_pathlen);
-	return (sp->fts_path == NULL);
+	返回 (sp->fts_path == NULL);
 }
 
 /*
  * When the path is realloc'd, have to fix all of the pointers in structures
  * already returned.
  */
-static void
+静态 空
 fts_padjust(FTS *sp, FTSENT *head)
 {
 	FTSENT *p;
-	char *addr = sp->fts_path;
+	字符 *addr = sp->fts_path;
 
 #define	ADJUST(p) do {							\
 	if ((p)->fts_accpath != (p)->fts_name) {			\
@@ -1100,25 +1100,25 @@ fts_padjust(FTS *sp, FTSENT *head)
 	(p)->fts_path = addr;						\
 } while (0)
 	/* Adjust the current set of children. */
-	for (p = sp->fts_child; p; p = p->fts_link)
+	循环 (p = sp->fts_child; p; p = p->fts_link)
 		ADJUST(p);
 
 	/* Adjust the rest of the tree, including the current level. */
-	for (p = head; p->fts_level >= FTS_ROOTLEVEL;) {
+	循环 (p = head; p->fts_level >= FTS_ROOTLEVEL;) {
 		ADJUST(p);
 		p = p->fts_link ? p->fts_link : p->fts_parent;
 	}
 }
 
-static size_t
-fts_maxarglen(char * const *argv)
+静态 size_t
+fts_maxarglen(字符 * 常量 *argv)
 {
 	size_t len, max;
 
-	for (max = 0; *argv; ++argv)
-		if ((len = strlen(*argv)) > max)
+	循环 (max = 0; *argv; ++argv)
+		如果 ((len = strlen(*argv)) > max)
 			max = len;
-	return (max + 1);
+	返回 (max + 1);
 }
 
 /*
@@ -1126,56 +1126,56 @@ fts_maxarglen(char * const *argv)
  * tricked by someone changing the world out from underneath us.
  * Assumes p->fts_dev and p->fts_ino are filled in.
  */
-static int
-fts_safe_changedir(FTS *sp, FTSENT *p, int fd, const char *path)
+静态 整数
+fts_safe_changedir(FTS *sp, FTSENT *p, 整数 fd, 常量 字符 *path)
 {
-	int ret, oerrno, newfd;
-	struct stat sb;
+	整数 ret, oerrno, newfd;
+	结构体 stat sb;
 
 	newfd = fd;
-	if (ISSET(FTS_NOCHDIR))
-		return (0);
-	if (fd < 0 && (newfd = _open(path, O_RDONLY | O_DIRECTORY |
+	如果 (ISSET(FTS_NOCHDIR))
+		返回 (0);
+	如果 (fd < 0 && (newfd = _open(path, O_RDONLY | O_DIRECTORY |
 	    O_CLOEXEC, 0)) < 0)
-		return (-1);
-	if (_fstat(newfd, &sb)) {
+		返回 (-1);
+	如果 (_fstat(newfd, &sb)) {
 		ret = -1;
-		goto bail;
+		跳转 bail;
 	}
-	if (p->fts_dev != sb.st_dev || p->fts_ino != sb.st_ino) {
+	如果 (p->fts_dev != sb.st_dev || p->fts_ino != sb.st_ino) {
 		errno = ENOENT;		/* disinformation */
 		ret = -1;
-		goto bail;
+		跳转 bail;
 	}
 	ret = fchdir(newfd);
 bail:
 	oerrno = errno;
-	if (fd < 0)
-		(void)_close(newfd);
+	如果 (fd < 0)
+		(空)_close(newfd);
 	errno = oerrno;
-	return (ret);
+	返回 (ret);
 }
 
 /*
  * Check if the filesystem for "ent" has UFS-style links.
  */
-static int
-fts_ufslinks(FTS *sp, const FTSENT *ent)
+静态 整数
+fts_ufslinks(FTS *sp, 常量 FTSENT *ent)
 {
-	struct _fts_private *priv;
+	结构体 _fts_private *priv;
 #ifndef __日月__
-	const char **cpp;
+	常量 字符 **cpp;
 #endif
 
-	priv = (struct _fts_private *)sp;
+	priv = (结构体 _fts_private *)sp;
 	/*
 	 * If this node's device is different from the previous, grab
 	 * the filesystem information, and decide on the reliability
 	 * of the link information from this filesystem for stat(2)
 	 * avoidance.
 	 */
-	if (priv->ftsp_dev != ent->fts_dev) {
-		if (statfs(ent->fts_path, &priv->ftsp_statfs) != -1) {
+	如果 (priv->ftsp_dev != ent->fts_dev) {
+		如果 (statfs(ent->fts_path, &priv->ftsp_statfs) != -1) {
 			priv->ftsp_dev = ent->fts_dev;
 #ifdef __日月__
 			/* The link count is reliable in Cygwin's directory
@@ -1186,17 +1186,17 @@ fts_ufslinks(FTS *sp, const FTSENT *ent)
 						   ? 0 : 1;
 #else
 			priv->ftsp_linksreliable = 0;
-			for (cpp = ufslike_filesystems; *cpp; cpp++) {
-				if (strcmp(priv->ftsp_statfs.f_fstypename,
+			循环 (cpp = ufslike_filesystems; *cpp; cpp++) {
+				如果 (strcmp(priv->ftsp_statfs.f_fstypename,
 				    *cpp) == 0) {
 					priv->ftsp_linksreliable = 1;
-					break;
+					中断;
 				}
 			}
 #endif
-		} else {
+		} 否则 {
 			priv->ftsp_linksreliable = 0;
 		}
 	}
-	return (priv->ftsp_linksreliable);
+	返回 (priv->ftsp_linksreliable);
 }

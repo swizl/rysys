@@ -35,12 +35,12 @@ __FBSDID("$FreeBSD$");
 
 #include "threads.h"
 
-void
-call_once(once_flag *flag, void (*func)(void))
+空
+call_once(once_flag *flag, 空 (*func)(空))
 {
 
-	(void)pthread_once((pthread_once_t *)flag, func);
+	(空)pthread_once((pthread_once_t *)flag, func);
 }
 
-_Static_assert(sizeof(once_flag) == sizeof(pthread_once_t),
+_Static_assert(大小(once_flag) == 大小(pthread_once_t),
     "once_flag must be of the same size as pthread_once_t");

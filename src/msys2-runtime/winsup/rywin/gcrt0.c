@@ -18,25 +18,25 @@ details. */
 #include <_bsd_types.h>
 #endif
 
-extern uint8_t etext asm ("etext");
-extern uint8_t eprol asm ("__eprol");
-extern void _mcleanup (void);
-extern void monstartup (size_t, size_t);
-void _monstartup (void) __attribute__((__constructor__));
+外部 uint8_t etext asm ("etext");
+外部 uint8_t eprol asm ("__eprol");
+外部 空 _mcleanup (空);
+外部 空 monstartup (size_t, size_t);
+空 _monstartup (空) 属性((__constructor__));
 
 /* startup initialization for -pg support */
 
-void
-_monstartup (void)
+空
+_monstartup (空)
 {
-  static int called;
+  静态 整数 called;
 
   /* Guard against multiple calls that may happen if DLLs are linked
      with profile option set as well. Addede side benefit is that it
      makes profiling backward compatible (GCC used to emit a call to
      _monstartup when compiling main with profiling enabled).  */
-  if (called++)
-    return;
+  如果 (called++)
+    返回;
 
   monstartup ((size_t) &eprol, (size_t) &etext);
   atexit (&_mcleanup);

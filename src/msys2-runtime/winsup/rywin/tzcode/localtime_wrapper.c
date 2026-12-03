@@ -13,7 +13,7 @@ details. */
 #include <stdlib.h>
 #include <sys/_tz_structs.h>
 
-static NO_COPY SRWLOCK tzset_guard = SRWLOCK_INIT;
+静态 NO_COPY SRWLOCK tzset_guard = SRWLOCK_INIT;
 
 // Convert these NetBSD rwlock ops into SRWLocks
 #define rwlock_wrlock(X) AcquireSRWLockExclusive(&tzset_guard)
@@ -35,51 +35,51 @@ static NO_COPY SRWLOCK tzset_guard = SRWLOCK_INIT;
 #define _DIAGASSERT(X)
 
 // Supply this Cygwin-specific function in advance of its use in localtime.c
-static char *
-tzgetwintzi (char *wildabbr, char *outbuf)
+静态 字符 *
+tzgetwintzi (字符 *wildabbr, 字符 *outbuf)
 {
     TIME_ZONE_INFORMATION tzi;
-    char *cp, *dst;
+    字符 *cp, *dst;
     wchar_t *wsrc;
     div_t d;
 
     GetTimeZoneInformation (&tzi);
     dst = cp = outbuf;
-    for (wsrc = tzi.StandardName; *wsrc; wsrc++)
-	if (*wsrc >= L'A' && *wsrc <= L'Z')
+    循环 (wsrc = tzi.StandardName; *wsrc; wsrc++)
+	如果 (*wsrc >= L'A' && *wsrc <= L'Z')
 	    *dst++ = *wsrc;
-    if ((dst - cp) < 3)
+    如果 ((dst - cp) < 3)
       {
 	/* In non-english Windows, converted tz.StandardName
 	   may not contain a valid standard timezone name. */
 	strcpy (cp, wildabbr);
 	cp += strlen (wildabbr);
       }
-    else
+    否则
 	cp = dst;
     d = div (tzi.Bias + tzi.StandardBias, 60);
     __small_sprintf (cp, "%d", d.quot);
-    if (d.rem)
+    如果 (d.rem)
 	__small_sprintf (cp = strchr (cp, 0), ":%d", abs (d.rem));
-    if (tzi.StandardDate.wMonth)
+    如果 (tzi.StandardDate.wMonth)
       {
 	cp = strchr (cp, 0);
 	dst = cp;
-	for (wsrc = tzi.DaylightName; *wsrc; wsrc++)
-	    if (*wsrc >= L'A' && *wsrc <= L'Z')
+	循环 (wsrc = tzi.DaylightName; *wsrc; wsrc++)
+	    如果 (*wsrc >= L'A' && *wsrc <= L'Z')
 		*dst++ = *wsrc;
-	if ((dst - cp) < 3)
+	如果 ((dst - cp) < 3)
 	  {
 	    /* In non-english Windows, converted tz.DaylightName
 	       may not contain a valid daylight timezone name. */
 	    strcpy (cp, wildabbr);
 	    cp += strlen (wildabbr);
 	  }
-	else
+	否则
 	    cp = dst;
 	d = div (tzi.Bias + tzi.DaylightBias, 60);
 	__small_sprintf (cp, "%d", d.quot);
-	if (d.rem)
+	如果 (d.rem)
 	    __small_sprintf (cp = strchr (cp, 0), ":%d", abs (d.rem));
 	cp = strchr (cp, 0);
 	__small_sprintf (cp = strchr (cp, 0), ",M%d.%d.%d/%d",
@@ -87,10 +87,10 @@ tzgetwintzi (char *wildabbr, char *outbuf)
 			 tzi.DaylightDate.wDay,
 			 tzi.DaylightDate.wDayOfWeek,
 			 tzi.DaylightDate.wHour);
-	if (tzi.DaylightDate.wMinute || tzi.DaylightDate.wSecond)
+	如果 (tzi.DaylightDate.wMinute || tzi.DaylightDate.wSecond)
 	    __small_sprintf (cp = strchr (cp, 0), ":%d",
 			     tzi.DaylightDate.wMinute);
-	if (tzi.DaylightDate.wSecond)
+	如果 (tzi.DaylightDate.wSecond)
 	    __small_sprintf (cp = strchr (cp, 0), ":%d",
 			     tzi.DaylightDate.wSecond);
 	cp = strchr (cp, 0);
@@ -99,15 +99,15 @@ tzgetwintzi (char *wildabbr, char *outbuf)
 			 tzi.StandardDate.wDay,
 			 tzi.StandardDate.wDayOfWeek,
 			 tzi.StandardDate.wHour);
-	if (tzi.StandardDate.wMinute || tzi.StandardDate.wSecond)
+	如果 (tzi.StandardDate.wMinute || tzi.StandardDate.wSecond)
 	    __small_sprintf (cp = strchr (cp, 0), ":%d",
 			     tzi.StandardDate.wMinute);
-	if (tzi.StandardDate.wSecond)
+	如果 (tzi.StandardDate.wSecond)
 	    __small_sprintf (cp = strchr (cp, 0), ":%d",
 			     tzi.StandardDate.wSecond);
       }
     /* __small_printf ("TZ deduced as `%s'\n", outbuf); */
-    return outbuf;
+    返回 outbuf;
 }
 
 // Pull these in early to catch any small issues before the real test
@@ -125,29 +125,29 @@ tzgetwintzi (char *wildabbr, char *outbuf)
 
 // Don't forget these Cygwin-specific additions from this point to EOF
 
-long
-__cygwin_gettzoffset (const struct tm *tmp)
+长整型
+__cygwin_gettzoffset (常量 结构体 tm *tmp)
 {
 #ifdef TM_GMTOFF
-    if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
-	return tmp->TM_GMTOFF;
+    如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+	返回 tmp->TM_GMTOFF;
 #endif /* defined TM_GMTOFF */
     __tzinfo_type *tz = __gettzinfo ();
     /* The sign of this is exactly opposite the envvar TZ.  We
        could directly use the global _timezone for tm_isdst==0,
        but have to use __tzrule for daylight savings.  */
-    long offset = -tz->__tzrule[tmp->tm_isdst > 0].offset;
-    return offset;
+    长整型 offset = -tz->__tzrule[tmp->tm_isdst > 0].offset;
+    返回 offset;
 }
 
-const char *
-__cygwin_gettzname (const struct tm *tmp)
+常量 字符 *
+__cygwin_gettzname (常量 结构体 tm *tmp)
 {
 #ifdef TM_ZONE
-    if (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
-	return tmp->TM_ZONE;
+    如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+	返回 tmp->TM_ZONE;
 #endif
-    return _tzname[tmp->tm_isdst > 0];
+    返回 _tzname[tmp->tm_isdst > 0];
 }
 
 EXPORT_ALIAS (tzset_unlocked, _tzset_unlocked)

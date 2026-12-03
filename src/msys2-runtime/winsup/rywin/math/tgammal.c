@@ -15,7 +15,7 @@ Relative error spread =  8.4e-23
 */
 
 #if UNK
-static const uLD P[8] = {
+静态 常量 uLD P[8] = {
   { { 4.212760487471622013093E-5L } },
   { { 4.542931960608009155600E-4L } },
   { { 4.092666828394035500949E-3L } },
@@ -25,7 +25,7 @@ static const uLD P[8] = {
   { { 8.378004301573126728826E-1L } },
   { { 1.000000000000000000009E0L } }
 };
-static const uLD Q[9] = {
+静态 常量 uLD Q[9] = {
   { { -1.397148517476170440917E-5L } },
   { { 2.346584059160635244282E-4L } },
   { { -1.237799246653152231188E-3L } },
@@ -38,7 +38,7 @@ static const uLD Q[9] = {
 };
 #endif
 #if IBMPC
-static const uLD P[8] = {
+静态 常量 uLD P[8] = {
   { { 0x434a,0x3f22,0x2bda,0xb0b2,0x3ff0, 0x0, 0x0, 0x0 } },
   { { 0xf5aa,0xe82f,0x335b,0xee2e,0x3ff3, 0x0, 0x0, 0x0 } },
   { { 0xbe6c,0x3757,0xc717,0x861b,0x3ff7, 0x0, 0x0, 0x0 } },
@@ -48,7 +48,7 @@ static const uLD P[8] = {
   { { 0x29cf,0x19b3,0x16c8,0xd67a,0x3ffe, 0x0, 0x0, 0x0 } },
   { { 0x0000,0x0000,0x0000,0x8000,0x3fff, 0x0, 0x0, 0x0 } }
 };
-static const uLD Q[9] = {
+静态 常量 uLD Q[9] = {
   { { 0x5473,0x2de8,0x1268,0xea67,0xbfee, 0x0, 0x0, 0x0 } },
   { { 0x334b,0xc2f0,0xa2dd,0xf60e,0x3ff2, 0x0, 0x0, 0x0 } },
   { { 0xbeed,0x1853,0xa691,0xa23d,0xbff5, 0x0, 0x0, 0x0 } },
@@ -61,7 +61,7 @@ static const uLD Q[9] = {
 };
 #endif
 #if MIEEE
-static const uLD P[8] = {
+静态 常量 uLD P[8] = {
   { { 0x3ff00000,0xb0b22bda,0x3f22434a, 0 } },
   { { 0x3ff30000,0xee2e335b,0xe82ff5aa, 0 } },
   { { 0x3ff70000,0x861bc717,0x3757be6c, 0 } },
@@ -71,7 +71,7 @@ static const uLD P[8] = {
   { { 0x3ffe0000,0xd67a16c8,0x19b329cf, 0 } },
   { { 0x3fff0000,0x80000000,0x00000000, 0 } }
 };
-static const uLD Q[9] = {
+静态 常量 uLD Q[9] = {
   { { 0xbfee0000,0xea671268,0x2de85473, 0 } },
   { { 0x3ff20000,0xf60ea2dd,0xc2f0334b, 0 } },
   { { 0xbff50000,0xa23da691,0x1853beed, 0 } },
@@ -97,7 +97,7 @@ Peak error =  9.44e-21
 Relative error spread =  8.8e-4
 */
 #if UNK
-static const uLD STIR[9] = {
+静态 常量 uLD STIR[9] = {
   { { 7.147391378143610789273E-4L } },
   { { -2.363848809501759061727E-5L } },
   { { -5.950237554056330156018E-4L } },
@@ -110,7 +110,7 @@ static const uLD STIR[9] = {
 };
 #endif
 #if IBMPC
-static const uLD STIR[9] = {
+静态 常量 uLD STIR[9] = {
   { { 0x6ede,0x69f7,0x54e3,0xbb5d,0x3ff4, 0, 0, 0 } },
   { { 0xc395,0x0295,0x4443,0xc64b,0xbfef, 0, 0, 0 } },
   { { 0xba6f,0x7c59,0x5e47,0x9bfb,0xbff4, 0, 0, 0 } },
@@ -123,7 +123,7 @@ static const uLD STIR[9] = {
 };
 #endif
 #if MIEEE
-static const uLD STIR[9] = {
+静态 常量 uLD STIR[9] = {
   { { 0x3ff40000,0xbb5d54e3,0x69f76ede, 0 } },
   { { 0xbfef0000,0xc64b4443,0x0295c395, 0 } },
   { { 0xbff40000,0x9bfb5e47,0x7c59ba6f, 0 } },
@@ -136,7 +136,7 @@ static const uLD STIR[9] = {
 };
 #endif
 #define MAXSTIR 1024.0L
-static const long double SQTPI = 2.50662827463100050242E0L;
+静态 常量 长整型 双精度 SQTPI = 2.50662827463100050242E0L;
 
 /* 1/gamma(x) = z P(z)
  * z(x) = 1/x
@@ -144,7 +144,7 @@ static const long double SQTPI = 2.50662827463100050242E0L;
  * Peak relative error 4.2e-23
  */
 #if UNK
-static const uLD S[9] = {
+静态 常量 uLD S[9] = {
   { { -1.193945051381510095614E-3L } },
   { { 7.220599478036909672331E-3L } },
   { { -9.622023360406271645744E-3L } },
@@ -157,7 +157,7 @@ static const uLD S[9] = {
 };
 #endif
 #if IBMPC
-static const uLD S[9] = {
+静态 常量 uLD S[9] = {
   { { 0xbaeb,0xd6d3,0x25e5,0x9c7e,0xbff5, 0, 0, 0 } },
   { { 0xfe9a,0xceb4,0xc74e,0xec9a,0x3ff7, 0, 0, 0 } },
   { { 0x9225,0xdfef,0xb0e9,0x9da5,0xbff8, 0, 0, 0 } },
@@ -170,7 +170,7 @@ static const uLD S[9] = {
 };
 #endif
 #if MIEEE
-static const long S[9] = {
+静态 常量 长整型 S[9] = {
   { { 0xbff50000,0x9c7e25e5,0xd6d3baeb, 0 } },
   { { 0x3ff70000,0xec9ac74e,0xceb4fe9a, 0 } },
   { { 0xbff80000,0x9da5b0e9,0xdfef9225, 0 } },
@@ -189,7 +189,7 @@ static const long S[9] = {
  * Relative error spread =  2.5e-24
  */
 #if UNK
-static const uLD SN[9] = {
+静态 常量 uLD SN[9] = {
   { { 1.133374167243894382010E-3L } },
   { { 7.220837261893170325704E-3L } },
   { { 9.621911155035976733706E-3L } },
@@ -202,7 +202,7 @@ static const uLD SN[9] = {
 };
 #endif
 #if IBMPC
-static const uLD SN[9] = {
+静态 常量 uLD SN[9] = {
   { { 0x5dd1,0x02de,0xb9f7,0x948d,0x3ff5, 0, 0, 0 } },
   { { 0x989b,0xdd68,0xc5f1,0xec9c,0x3ff7, 0, 0, 0 } },
   { { 0x2ca1,0x18f0,0x386f,0x9da5,0x3ff8, 0, 0, 0 } },
@@ -215,7 +215,7 @@ static const uLD SN[9] = {
 };
 #endif
 #if MIEEE
-static const uLD SN[9] = {
+静态 常量 uLD SN[9] = {
   { { 0x3ff50000,0x948db9f7,0x02de5dd1, 0 } },
   { { 0x3ff70000,0xec9cc5f1,0xdd68989b, 0 } },
   { { 0x3ff80000,0x9da5386f,0x18f02ca1, 0 } },
@@ -228,17 +228,17 @@ static const uLD SN[9] = {
 };
 #endif
 
-static long double stirf (long double);
+静态 长整型 双精度 stirf (长整型 双精度);
 
 /* Gamma function computed by Stirling's formula.  */
 
-static long double stirf(long double x)
+静态 长整型 双精度 stirf(长整型 双精度 x)
 {
-	long double y, w, v;
+	长整型 双精度 y, w, v;
 
 	w = 1.0L/x;
 	/* For large x, use rational coefficients from the analytical expansion.  */
-	if (x > 1024.0L)
+	如果 (x > 1024.0L)
 		w = (((((6.97281375836585777429E-5L * w
 		      + 7.84039221720066627474E-4L) * w
 		      - 2.29472093621399176955E-4L) * w
@@ -246,151 +246,151 @@ static long double stirf(long double x)
 		      + 3.47222222222222222222E-3L) * w
 		      + 8.33333333333333333333E-2L) * w
 		      + 1.0L;
-	else
+	否则
 		w = 1.0L + w * polevll( w, STIR, 8 );
 	y = expl(x);
-	if (x > MAXSTIR)
+	如果 (x > MAXSTIR)
 	{ /* Avoid overflow in pow() */
 		v = powl(x, 0.5L * x - 0.25L);
 		y = v * (v / y);
 	}
-	else
+	否则
 	{
 		y = powl(x, x - 0.5L) / y;
 	}
 	y = SQTPI * y * w;
-	return (y);
+	返回 (y);
 }
 
-long double __tgammal_r(long double, int *);
+长整型 双精度 __tgammal_r(长整型 双精度, 整数 *);
 
-long double __tgammal_r(long double x, int* sgngaml)
+长整型 双精度 __tgammal_r(长整型 双精度 x, 整数* sgngaml)
 {
-	long double p, q, z;
-	int i;
+	长整型 双精度 p, q, z;
+	整数 i;
 
 	*sgngaml = 1;
 #ifdef NANS
-	if (isnanl(x))
-		return x;
+	如果 (isnanl(x))
+		返回 x;
 #endif
 #ifdef INFINITIES
 #ifdef NANS
-	if (x == INFINITYL)
-		return (x);
-	if (x == -INFINITYL)
-		return (NANL);
+	如果 (x == INFINITYL)
+		返回 (x);
+	如果 (x == -INFINITYL)
+		返回 (NANL);
 #else
-	if (!isfinite(x))
-		return (x);
+	如果 (!isfinite(x))
+		返回 (x);
 #endif
 #endif
-	if (x == 0.0L)
-		return copysignl(HUGE_VALL, x);
+	如果 (x == 0.0L)
+		返回 copysignl(HUGE_VALL, x);
 
 	q = fabsl(x);
 
-	if (q > 13.0L)
+	如果 (q > 13.0L)
 	{
-		if (q > MAXGAML)
-			goto goverf;
-		if (x < 0.0L)
+		如果 (q > MAXGAML)
+			跳转 goverf;
+		如果 (x < 0.0L)
 		{
 			p = floorl(q);
-			if (p == q)
+			如果 (p == q)
 			{
 gsing:
 				_SET_ERRNO(EDOM);
 				mtherr("tgammal", SING);
 #ifdef NANS
-				return (NAN);
+				返回 (NAN);
 #else
-				return (*sgngaml * MAXNUML);
+				返回 (*sgngaml * MAXNUML);
 #endif
 			}
 			i = p;
-			if ((i & 1) == 0)
+			如果 ((i & 1) == 0)
 				*sgngaml = -1;
 			z = q - p;
-			if (z > 0.5L)
+			如果 (z > 0.5L)
 			{
 				p += 1.0L;
 				z = q - p;
 			}
 			z = q * sinl(PIL * z);
 			z = fabsl(z) * stirf(q);
-			if (z <= PIL/MAXNUML)
+			如果 (z <= PIL/MAXNUML)
 			{
 goverf:
 				_SET_ERRNO(ERANGE);
 				mtherr("tgammal", OVERFLOW);
 #ifdef INFINITIES
-				return(*sgngaml * INFINITYL);
+				返回(*sgngaml * INFINITYL);
 #else
-				return(*sgngaml * MAXNUML);
+				返回(*sgngaml * MAXNUML);
 #endif
 			}
 			z = PIL/z;
 		}
-		else
+		否则
 		{
 			z = stirf(x);
 		}
-		return (*sgngaml * z);
+		返回 (*sgngaml * z);
 	}
 
 	z = 1.0L;
-	while (x >= 3.0L)
+	当 (x >= 3.0L)
 	{
 		x -= 1.0L;
 		z *= x;
 	}
 
-	while (x < -0.03125L)
+	当 (x < -0.03125L)
 	{
 		z /= x;
 		x += 1.0L;
 	}
 
-	if (x <= 0.03125L)
-		goto Small;
+	如果 (x <= 0.03125L)
+		跳转 Small;
 
-	while (x < 2.0L)
+	当 (x < 2.0L)
 	{
 		z /= x;
 		x += 1.0L;
 	}
 
-	if (x == 2.0L)
-		return (z);
+	如果 (x == 2.0L)
+		返回 (z);
 
 	x -= 2.0L;
 	p = polevll( x, P, 7 );
 	q = polevll( x, Q, 8 );
-	return (z * p / q);
+	返回 (z * p / q);
 
 Small:
-	if (x == 0.0L)
+	如果 (x == 0.0L)
 	{
-		goto gsing;
+		跳转 gsing;
 	}
-	else
+	否则
 	{
-		if (x < 0.0L)
+		如果 (x < 0.0L)
 		{
 			x = -x;
 			q = z / (x * polevll(x, SN, 8));
 		}
-		else
+		否则
 			q = z / (x * polevll(x, S, 8));
 	}
-	return q;
+	返回 q;
 }
 
 /* This is the C99 version. */
-long double tgammal(long double x)
+长整型 双精度 tgammal(长整型 双精度 x)
 {
-	int local_sgngaml = 0;
-	return (__tgammal_r(x, &local_sgngaml));
+	整数 local_sgngaml = 0;
+	返回 (__tgammal_r(x, &local_sgngaml));
 }
 

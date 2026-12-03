@@ -9,37 +9,37 @@
 #define _SET_ERRNO(x)
 #endif
 
-long double coshl(long double x)
+长整型 双精度 coshl(长整型 双精度 x)
 {
-  long double y;
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN)
+  长整型 双精度 y;
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN)
     {
       errno = EDOM;
-      return x;
+      返回 x;
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
        errno = ERANGE;
-       return INFINITY;
+       返回 INFINITY;
     }
   x = fabsl (x);
-  if (x > (MAXLOGL + LOGE2L))
+  如果 (x > (MAXLOGL + LOGE2L))
     {
       errno = ERANGE;
 #ifdef INFINITIES
-      return (INFINITYL);
+      返回 (INFINITYL);
 #else
-      return (MAXNUML);
+      返回 (MAXNUML);
 #endif
     }
-  if (x >= (MAXLOGL - LOGE2L))
+  如果 (x >= (MAXLOGL - LOGE2L))
     {
       y = expl(0.5L * x);
       y = (0.5L * y) * y;
-      return y;
+      返回 y;
     }
   y = expl(x);
   y = 0.5L * (y + 1.0L / y);
-  return y;
+  返回 y;
 }

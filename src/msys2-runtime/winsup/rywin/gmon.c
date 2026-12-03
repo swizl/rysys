@@ -28,7 +28,7 @@
  */
 
 #if !defined(lint) && defined(LIBC_SCCS)
-static char rcsid[] = "$OpenBSD: gmon.c,v 1.8 1997/07/23 21:11:27 kstailey Exp $";
+静态 字符 rcsid[] = "$OpenBSD: gmon.c,v 1.8 1997/07/23 21:11:27 kstailey Exp $";
 #endif
 
 /*
@@ -59,63 +59,63 @@ static char rcsid[] = "$OpenBSD: gmon.c,v 1.8 1997/07/23 21:11:27 kstailey Exp $
 #include <string.h>
 #define bzero(ptr,size) memset (ptr, 0, size);
 
-struct gmonparam _gmonparam = { GMON_PROF_OFF, NULL, 0, NULL, 0, NULL, 0, 0L,
+结构体 gmonparam _gmonparam = { GMON_PROF_OFF, NULL, 0, NULL, 0, NULL, 0, 0L,
   0, 0, 0, 0};
 
-static int	s_scale;
+静态 整数	s_scale;
 /* see profil(2) where this is describe (incorrectly) */
 #define		SCALE_1_TO_1	0x10000L
 
 #define ERR(s) write(2, s, sizeof(s))
 
-void	moncontrol __P((int));
+空	moncontrol __P((整数));
 
-static void *
-fake_sbrk(int size)
+静态 空 *
+fake_sbrk(整数 size)
 {
-    void *rv = malloc(size);
-    if (rv)
-      return rv;
-    else
-      return (void *) MINUS_ONE_P;
+    空 *rv = malloc(size);
+    如果 (rv)
+      返回 rv;
+    否则
+      返回 (空 *) MINUS_ONE_P;
 }
 
-void monstartup (size_t, size_t);
+空 monstartup (size_t, size_t);
 
-void
+空
 monstartup (size_t lowpc, size_t highpc)
 {
-	register size_t o;
-	char *cp;
-	struct gmonparam *p = &_gmonparam;
+	寄存器 size_t o;
+	字符 *cp;
+	结构体 gmonparam *p = &_gmonparam;
 
 	/*
 	 * round lowpc and highpc to multiples of the density we're using
 	 * so the rest of the scaling (here and in gprof) stays in ints.
 	 */
-	p->lowpc = ROUNDDOWN(lowpc, HISTFRACTION * sizeof(HISTCOUNTER));
-	p->highpc = ROUNDUP(highpc, HISTFRACTION * sizeof(HISTCOUNTER));
+	p->lowpc = ROUNDDOWN(lowpc, HISTFRACTION * 大小(HISTCOUNTER));
+	p->highpc = ROUNDUP(highpc, HISTFRACTION * 大小(HISTCOUNTER));
 	p->textsize = p->highpc - p->lowpc;
 	p->kcountsize = p->textsize / HISTFRACTION;
 	p->hashfraction = HASHFRACTION;
 	p->fromssize = p->textsize / p->hashfraction;
 	p->tolimit = p->textsize * ARCDENSITY / 100;
-	if (p->tolimit < MINARCS)
+	如果 (p->tolimit < MINARCS)
 		p->tolimit = MINARCS;
-	else if (p->tolimit > MAXARCS)
+	否则 如果 (p->tolimit > MAXARCS)
 		p->tolimit = MAXARCS;
-	p->tossize = p->tolimit * sizeof(struct tostruct);
+	p->tossize = p->tolimit * 大小(结构体 tostruct);
 
 	cp = fake_sbrk(p->kcountsize + p->fromssize + p->tossize);
-	if (cp == (char *)MINUS_ONE_P) {
+	如果 (cp == (字符 *)MINUS_ONE_P) {
 		ERR("monstartup: out of memory\n");
-		return;
+		返回;
 	}
 
 	/* zero out cp as value will be added there */
 	bzero(cp, p->kcountsize + p->fromssize + p->tossize);
 
-	p->tos = (struct tostruct *)cp;
+	p->tos = (结构体 tostruct *)cp;
 	cp += p->tossize;
 	p->kcount = (u_int16_t *)cp;
 	cp += p->kcountsize;
@@ -126,48 +126,48 @@ monstartup (size_t lowpc, size_t highpc)
 	p->tos[0].link = 0;
 
 	o = p->highpc - p->lowpc;
-	if (p->kcountsize < o) {
+	如果 (p->kcountsize < o) {
 #ifndef notdef
-		s_scale = ((float)p->kcountsize / o ) * SCALE_1_TO_1;
+		s_scale = ((浮点)p->kcountsize / o ) * SCALE_1_TO_1;
 #else /* avoid floating point */
-		int quot = o / p->kcountsize;
+		整数 quot = o / p->kcountsize;
 
-		if (quot >= 0x10000)
+		如果 (quot >= 0x10000)
 			s_scale = 1;
-		else if (quot >= 0x100)
+		否则 如果 (quot >= 0x100)
 			s_scale = 0x10000 / quot;
-		else if (o >= 0x800000)
+		否则 如果 (o >= 0x800000)
 			s_scale = 0x1000000 / (o / (p->kcountsize >> 8));
-		else
+		否则
 			s_scale = 0x1000000 / ((o << 8) / p->kcountsize);
 #endif
-	} else
+	} 否则
 		s_scale = SCALE_1_TO_1;
 
 	moncontrol(1);
 }
 
-void _mcleanup (void);
-void
-_mcleanup(void)
+空 _mcleanup (空);
+空
+_mcleanup(空)
 {
-	int fd;
-	int hz;
-	int fromindex;
-	int endfrom;
+	整数 fd;
+	整数 hz;
+	整数 fromindex;
+	整数 endfrom;
 	size_t frompc;
-	int toindex;
-	struct rawarc rawarc;
-	struct gmonparam *p = &_gmonparam;
-	struct gmonhdr gmonhdr, *hdr;
-	char *filename = (char *) "gmon.out";
-	char *prefix;
+	整数 toindex;
+	结构体 rawarc rawarc;
+	结构体 gmonparam *p = &_gmonparam;
+	结构体 gmonhdr gmonhdr, *hdr;
+	字符 *filename = (字符 *) "gmon.out";
+	字符 *prefix;
 #ifdef DEBUG
-	int log, len;
-	char dbuf[200];
+	整数 log, len;
+	字符 dbuf[200];
 #endif
 
-	if (p->state == GMON_PROF_ERROR)
+	如果 (p->state == GMON_PROF_ERROR)
 		ERR("_mcleanup: tos overflow\n");
 
 	hz = PROF_HZ;
@@ -183,63 +183,63 @@ _mcleanup(void)
 	   if GMON_OUT_PREFIX is specified but contains no characters, the
 	   file's name is computed as "gmon.out.$pid".  Cygwin-specific.
 	*/
-	if ((prefix = getenv("GMON_OUT_PREFIX")) != NULL) {
-		char *buf;
+	如果 ((prefix = getenv("GMON_OUT_PREFIX")) != NULL) {
+		字符 *buf;
 		/* Covers positive pid_t values. */
 		int32_t divisor = 1000*1000*1000;
 		pid_t pid = getpid();
 		size_t len = strlen(prefix);
 
-		if (len == 0)
+		如果 (len == 0)
 			len = strlen(prefix = filename);
 		buf = alloca(len + 13);// allow for '.', 10-digit pid, NUL, +1
 
 		memcpy(buf, prefix, len);
 		buf[len++] = '.';
 
-		while (divisor > pid)  // skip leading zeroes
+		当 (divisor > pid)  // skip leading zeroes
 			divisor /= 10;
-		do {                   // convert pid to digits and store 'em
+		做 {                   // convert pid to digits and store 'em
 			buf[len++] = (pid / divisor) + '0';
 			pid %= divisor;
-		} while (divisor /= 10);
+		} 当 (divisor /= 10);
 
 		buf[len] = '\0';
 		filename = buf;
 	}
 
 	fd = open(filename, O_CREAT|O_TRUNC|O_WRONLY|O_BINARY, 0666);
-	if (fd < 0) {
+	如果 (fd < 0) {
 		perror(filename);
-		return;
+		返回;
 	}
 #ifdef DEBUG
 	log = open("gmon.log", O_CREAT|O_TRUNC|O_WRONLY, 0664);
-	if (log < 0) {
+	如果 (log < 0) {
 		perror("mcount: gmon.log");
-		return;
+		返回;
 	}
 	len = sprintf(dbuf, "[mcleanup1] kcount 0x%x ssiz %d\n",
 	    p->kcount, p->kcountsize);
 	write(log, dbuf, len);
 #endif
-	hdr = (struct gmonhdr *)&gmonhdr;
-	bzero(hdr, sizeof *hdr);
+	hdr = (结构体 gmonhdr *)&gmonhdr;
+	bzero(hdr, 大小 *hdr);
 	hdr->lpc = p->lowpc;
 	hdr->hpc = p->highpc;
-	hdr->ncnt = p->kcountsize + sizeof(gmonhdr);
+	hdr->ncnt = p->kcountsize + 大小(gmonhdr);
 	hdr->version = GMONVERSION;
 	hdr->profrate = hz;
-	write(fd, (char *)hdr, sizeof *hdr);
+	write(fd, (字符 *)hdr, 大小 *hdr);
 	write(fd, p->kcount, p->kcountsize);
-	endfrom = p->fromssize / sizeof(*p->froms);
-	for (fromindex = 0; fromindex < endfrom; fromindex++) {
-		if (p->froms[fromindex] == 0)
-			continue;
+	endfrom = p->fromssize / 大小(*p->froms);
+	循环 (fromindex = 0; fromindex < endfrom; fromindex++) {
+		如果 (p->froms[fromindex] == 0)
+			继续;
 
 		frompc = p->lowpc;
-		frompc += fromindex * p->hashfraction * sizeof(*p->froms);
-		for (toindex = p->froms[fromindex]; toindex != 0;
+		frompc += fromindex * p->hashfraction * 大小(*p->froms);
+		循环 (toindex = p->froms[fromindex]; toindex != 0;
 		     toindex = p->tos[toindex].link) {
 #ifdef DEBUG
 			len = sprintf(dbuf,
@@ -251,7 +251,7 @@ _mcleanup(void)
 			rawarc.raw_frompc = frompc;
 			rawarc.raw_selfpc = p->tos[toindex].selfpc;
 			rawarc.raw_count = p->tos[toindex].count;
-			write(fd, &rawarc, sizeof rawarc);
+			write(fd, &rawarc, 大小 rawarc);
 		}
 	}
 	close(fd);
@@ -262,19 +262,19 @@ _mcleanup(void)
  *	profiling is what mcount checks to see if
  *	all the data structures are ready.
  */
-void
-moncontrol(int mode)
+空
+moncontrol(整数 mode)
 {
-	struct gmonparam *p = &_gmonparam;
+	结构体 gmonparam *p = &_gmonparam;
 
-	if (mode) {
+	如果 (mode) {
 		/* start */
-		profil((char *)p->kcount, p->kcountsize, p->lowpc,
+		profil((字符 *)p->kcount, p->kcountsize, p->lowpc,
 		    s_scale);
 		p->state = GMON_PROF_ON;
-	} else {
+	} 否则 {
 		/* stop */
-		profil((char *)0, 0, 0, 0);
+		profil((字符 *)0, 0, 0, 0);
 		p->state = GMON_PROF_OFF;
 	}
 }

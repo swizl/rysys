@@ -3,10 +3,10 @@
  * This file is part of the mingw-w64 runtime package.
  * No warranty is given; refer to the file DISCLAIMER.PD within this package.
  */
-long double fmal ( long double _x,  long double _y,  long double _z);
+长整型 双精度 fmal ( 长整型 双精度 _x,  长整型 双精度 _y,  长整型 双精度 _z);
 
-long double
-fmal ( long double _x,  long double _y,  long double _z)
+长整型 双精度
+fmal ( 长整型 双精度 _x,  长整型 双精度 _y,  长整型 双精度 _z)
 {
-  return ((_x * _y) + _z);
+  返回 ((_x * _y) + _z);
 }

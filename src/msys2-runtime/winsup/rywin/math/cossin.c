@@ -4,13 +4,13 @@
  * No warranty is given; refer to the file DISCLAIMER.PD within this package.
  */
 
-void sincos (double __x, double *p_sin, double *p_cos);
-void sincosl (long double __x, long double *p_sin, long double *p_cos);
-void sincosf (float __x, float *p_sin, float *p_cos);
+空 sincos (双精度 __x, 双精度 *p_sin, 双精度 *p_cos);
+空 sincosl (长整型 双精度 __x, 长整型 双精度 *p_sin, 长整型 双精度 *p_cos);
+空 sincosf (浮点 __x, 浮点 *p_sin, 浮点 *p_cos);
 
-void sincos (double __x, double *p_sin, double *p_cos)
+空 sincos (双精度 __x, 双精度 *p_sin, 双精度 *p_cos)
 {
-  long double c, s;
+  长整型 双精度 c, s;
 
   __asm__ __volatile__ ("fsincos\n\t"
     "fnstsw    %%ax\n\t"
@@ -26,13 +26,13 @@ void sincos (double __x, double *p_sin, double *p_cos)
     "fstp      %%st(1)\n\t"
     "fsincos\n\t"
     "1:" : "=t" (c), "=u" (s) : "0" (__x));
-  *p_sin = (double) s;
-  *p_cos = (double) c;
+  *p_sin = (双精度) s;
+  *p_cos = (双精度) c;
 }
 
-void sincosf (float __x, float *p_sin, float *p_cos)
+空 sincosf (浮点 __x, 浮点 *p_sin, 浮点 *p_cos)
 {
-  long double c, s;
+  长整型 双精度 c, s;
 
   __asm__ __volatile__ ("fsincos\n\t"
     "fnstsw    %%ax\n\t"
@@ -48,13 +48,13 @@ void sincosf (float __x, float *p_sin, float *p_cos)
     "fstp      %%st(1)\n\t"
     "fsincos\n\t"
     "1:" : "=t" (c), "=u" (s) : "0" (__x));
-  *p_sin = (float) s;
-  *p_cos = (float) c;
+  *p_sin = (浮点) s;
+  *p_cos = (浮点) c;
 }
 
-void sincosl (long double __x, long double *p_sin, long double *p_cos)
+空 sincosl (长整型 双精度 __x, 长整型 双精度 *p_sin, 长整型 双精度 *p_cos)
 {
-  long double c, s;
+  长整型 双精度 c, s;
 
   __asm__ __volatile__ ("fsincos\n\t"
     "fnstsw    %%ax\n\t"

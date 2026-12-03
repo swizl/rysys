@@ -7,15 +7,15 @@ details. */
 #include "winlean.h"
 #include <sys/cygwin.h>
 
-extern int main (int argc, char **argv);
+外部 整数 main (整数 argc, 字符 **argv);
 
 #ifdef __日月系统__
-void msys_crt0 (int (*main) (int, char **));
+空 msys_crt0 (整数 (*main) (整数, 字符 **));
 #else
-void cygwin_crt0 (int (*main) (int, char **));
+空 cygwin_crt0 (整数 (*main) (整数, 字符 **));
 #endif
 
-void
+空
 mainCRTStartup ()
 {
 #ifdef __日月系统__
@@ -33,4 +33,4 @@ mainCRTStartup ()
   cygwin_premain3 (0, NULL, NULL);
 }
 
-void WinMainCRTStartup(void) __attribute__ ((alias("mainCRTStartup")));
+空 WinMainCRTStartup(空) 属性 ((alias("mainCRTStartup")));

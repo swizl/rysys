@@ -77,7 +77,7 @@ __FBSDID("$FreeBSD$");
 #define UNLOCK		{ if (__isthreaded)					\
 			      _pthread_rwlock_unlock(&rwlock); }
 
-static pthread_rwlock_t		 rwlock = PTHREAD_RWLOCK_INITIALIZER;
+静态 pthread_rwlock_t		 rwlock = PTHREAD_RWLOCK_INITIALIZER;
 #else
 
 #include "../locale/setlocale.h"
@@ -112,50 +112,50 @@ static pthread_rwlock_t		 rwlock = PTHREAD_RWLOCK_INITIALIZER;
 				  errno = e;					\
 				}
 
-static nl_catd load_msgcat(const char *, const char *, const char *);
+静态 nl_catd load_msgcat(常量 字符 *, 常量 字符 *, 常量 字符 *);
 
-struct catentry {
+结构体 catentry {
 	SLIST_ENTRY(catentry)	 list;
-	char			*name;
-	char			*path;
-	int			 caterrno;
+	字符			*name;
+	字符			*path;
+	整数			 caterrno;
 	nl_catd			 catd;
-	char			*lang;
-	int			 refcount;
+	字符			*lang;
+	整数			 refcount;
 };
 
-static SLIST_HEAD(listhead, catentry) cache =
+静态 SLIST_HEAD(listhead, catentry) cache =
     SLIST_HEAD_INITIALIZER(cache);
 
 nl_catd
-catopen(const char *name, int type)
+catopen(常量 字符 *name, 整数 type)
 {
-	struct stat sbuf;
-	struct catentry *np;
-	char *base, *cptr, *cptr1, *nlspath, *pathP, *pcode;
-	char *plang, *pter;
-	int saverr, spcleft;
-	const char *lang, *tmpptr;
-	char path[PATH_MAX];
+	结构体 stat sbuf;
+	结构体 catentry *np;
+	字符 *base, *cptr, *cptr1, *nlspath, *pathP, *pcode;
+	字符 *plang, *pter;
+	整数 saverr, spcleft;
+	常量 字符 *lang, *tmpptr;
+	字符 path[PATH_MAX];
 
 	/* sanity checking */
-	if (name == NULL || *name == '\0')
+	如果 (name == NULL || *name == '\0')
 		NLRETERR(EINVAL);
 
-	if (strchr(name, '/') != NULL)
+	如果 (strchr(name, '/') != NULL)
 		/* have a pathname */
 		lang = NULL;
-	else {
-		if (type == NL_CAT_LOCALE)
+	否则 {
+		如果 (type == NL_CAT_LOCALE)
 #ifdef __日月__
 			lang = __get_current_locale()->categories[LC_MESSAGES];
 #else
 			lang = querylocale(LC_MESSAGES_MASK, __get_locale());
 #endif
-		else
+		否则
 			lang = getenv("LANG");
 
-		if (lang == NULL || *lang == '\0' || strlen(lang) > ENCODING_LEN ||
+		如果 (lang == NULL || *lang == '\0' || strlen(lang) > ENCODING_LEN ||
 		    (lang[0] == '.' &&
 		    (lang[1] == '\0' || (lang[1] == '.' && lang[2] == '\0'))) ||
 		    strchr(lang, '/') != NULL)
@@ -165,88 +165,88 @@ catopen(const char *name, int type)
 	/* Try to get it from the cache first */
 	RLOCK(NLERR);
 	SLIST_FOREACH(np, &cache, list) {
-		if ((strcmp(np->name, name) == 0) &&
+		如果 ((strcmp(np->name, name) == 0) &&
 		    ((lang != NULL && np->lang != NULL &&
 		    strcmp(np->lang, lang) == 0) || (np->lang == lang))) {
-			if (np->caterrno != 0) {
+			如果 (np->caterrno != 0) {
 				/* Found cached failing entry */
 				UNLOCK;
 				NLRETERR(np->caterrno);
-			} else {
+			} 否则 {
 				/* Found cached successful entry */
 				np->refcount++;
 				UNLOCK;
-				return (np->catd);
+				返回 (np->catd);
 			}
 		}
 	}
 	UNLOCK;
 
 	/* is it absolute path ? if yes, load immediately */
-	if (strchr(name, '/') != NULL)
-		return (load_msgcat(name, name, lang));
+	如果 (strchr(name, '/') != NULL)
+		返回 (load_msgcat(name, name, lang));
 
 	/* sanity checking */
-	if ((plang = cptr1 = strdup(lang)) == NULL)
-		return (NLERR);
-	if ((cptr = strchr(cptr1, '@')) != NULL)
+	如果 ((plang = cptr1 = strdup(lang)) == NULL)
+		返回 (NLERR);
+	如果 ((cptr = strchr(cptr1, '@')) != NULL)
 		*cptr = '\0';
-	pter = pcode = (char *)"";
-	if ((cptr = strchr(cptr1, '_')) != NULL) {
+	pter = pcode = (字符 *)"";
+	如果 ((cptr = strchr(cptr1, '_')) != NULL) {
 		*cptr++ = '\0';
 		pter = cptr1 = cptr;
 	}
-	if ((cptr = strchr(cptr1, '.')) != NULL) {
+	如果 ((cptr = strchr(cptr1, '.')) != NULL) {
 		*cptr++ = '\0';
 		pcode = cptr;
 	}
 
-	if ((nlspath = getenv("NLSPATH")) == NULL || issetugid())
-		nlspath = (char *)_DEFAULT_NLS_PATH;
+	如果 ((nlspath = getenv("NLSPATH")) == NULL || issetugid())
+		nlspath = (字符 *)_DEFAULT_NLS_PATH;
 
-	if ((base = cptr = strdup(nlspath)) == NULL) {
+	如果 ((base = cptr = strdup(nlspath)) == NULL) {
 		saverr = errno;
 		free(plang);
 		errno = saverr;
-		return (NLERR);
+		返回 (NLERR);
 	}
 
-	while ((nlspath = strsep(&cptr, ":")) != NULL) {
+	当 ((nlspath = strsep(&cptr, ":")) != NULL) {
 		pathP = path;
-		if (*nlspath) {
-			for (; *nlspath; ++nlspath) {
-				if (*nlspath == '%') {
-					switch (*(nlspath + 1)) {
-					case 'l':
+		如果 (*nlspath) {
+			循环 (; *nlspath; ++nlspath) {
+				如果 (*nlspath == '%') {
+					开关 (*(nlspath + 1)) {
+					情况 'l':
 						tmpptr = plang;
-						break;
-					case 't':
+						中断;
+					情况 't':
 						tmpptr = pter;
-						break;
-					case 'c':
+						中断;
+					情况 'c':
 						tmpptr = pcode;
-						break;
-					case 'L':
+						中断;
+					情况 'L':
 						tmpptr = lang;
-						break;
-					case 'N':
-						tmpptr = (char *)name;
-						break;
-					case '%':
+						中断;
+					情况 'N':
+						tmpptr = (字符 *)name;
+						中断;
+					情况 '%':
 						++nlspath;
 						fallthrough;
-					default:
-						if (pathP - path >=
-						    sizeof(path) - 1)
-							goto too_long;
+					默认:
+						如果 (pathP - path >=
+						    大小(path) - 1)
+							跳转 too_long;
 						*(pathP++) = *nlspath;
-						continue;
+						继续;
 					}
 					++nlspath;
 			put_tmpptr:
-					spcleft = sizeof(path) -
+					spcleft = 大小(path) -
 						  (pathP - path) - 1;
-					if (strlcpy(pathP, tmpptr, spcleft) >=
+					如果 (strlcpy(pathP, tmpptr, spcleft) >=
 					    spcleft) {
 			too_long:
 						free(plang);
@@ -255,22 +255,22 @@ catopen(const char *name, int type)
 						NLRETERR(ENAMETOOLONG);
 					}
 					pathP += strlen(tmpptr);
-				} else {
-					if (pathP - path >= sizeof(path) - 1)
-						goto too_long;
+				} 否则 {
+					如果 (pathP - path >= 大小(path) - 1)
+						跳转 too_long;
 					*(pathP++) = *nlspath;
 				}
 			}
 			*pathP = '\0';
-			if (stat(path, &sbuf) == 0) {
+			如果 (stat(path, &sbuf) == 0) {
 				free(plang);
 				free(base);
-				return (load_msgcat(path, name, lang));
+				返回 (load_msgcat(path, name, lang));
 			}
-		} else {
-			tmpptr = (char *)name;
+		} 否则 {
+			tmpptr = (字符 *)name;
 			--nlspath;
-			goto put_tmpptr;
+			跳转 put_tmpptr;
 		}
 	}
 	free(plang);
@@ -279,63 +279,63 @@ catopen(const char *name, int type)
 	NLRETERR(ENOENT);
 }
 
-char *
-catgets(nl_catd catd, int set_id, int msg_id, const char *s)
+字符 *
+catgets(nl_catd catd, 整数 set_id, 整数 msg_id, 常量 字符 *s)
 {
-	struct _nls_cat_hdr *cat_hdr;
-	struct _nls_msg_hdr *msg_hdr;
-	struct _nls_set_hdr *set_hdr;
-	int i, l, r, u;
+	结构体 _nls_cat_hdr *cat_hdr;
+	结构体 _nls_msg_hdr *msg_hdr;
+	结构体 _nls_set_hdr *set_hdr;
+	整数 i, l, r, u;
 
-	if (catd == NULL || catd == NLERR) {
+	如果 (catd == NULL || catd == NLERR) {
 		errno = EBADF;
 		/* LINTED interface problem */
-		return ((char *)s);
+		返回 ((字符 *)s);
 	}
 
-	cat_hdr = (struct _nls_cat_hdr *)catd->__data;
-	set_hdr = (struct _nls_set_hdr *)(void *)((char *)catd->__data +
-	    sizeof(struct _nls_cat_hdr));
+	cat_hdr = (结构体 _nls_cat_hdr *)catd->__data;
+	set_hdr = (结构体 _nls_set_hdr *)(空 *)((字符 *)catd->__data +
+	    大小(结构体 _nls_cat_hdr));
 
 	/* binary search, see knuth algorithm b */
 	l = 0;
 	u = ntohl((u_int32_t)cat_hdr->__nsets) - 1;
-	while (l <= u) {
+	当 (l <= u) {
 		i = (l + u) / 2;
 		r = set_id - ntohl((u_int32_t)set_hdr[i].__setno);
 
-		if (r == 0) {
-			msg_hdr = (struct _nls_msg_hdr *)
-			    (void *)((char *)catd->__data +
-			    sizeof(struct _nls_cat_hdr) +
+		如果 (r == 0) {
+			msg_hdr = (结构体 _nls_msg_hdr *)
+			    (空 *)((字符 *)catd->__data +
+			    大小(结构体 _nls_cat_hdr) +
 			    ntohl((u_int32_t)cat_hdr->__msg_hdr_offset));
 
 			l = ntohl((u_int32_t)set_hdr[i].__index);
 			u = l + ntohl((u_int32_t)set_hdr[i].__nmsgs) - 1;
-			while (l <= u) {
+			当 (l <= u) {
 				i = (l + u) / 2;
 				r = msg_id -
 				    ntohl((u_int32_t)msg_hdr[i].__msgno);
-				if (r == 0) {
-					return ((char *) catd->__data +
-					    sizeof(struct _nls_cat_hdr) +
+				如果 (r == 0) {
+					返回 ((字符 *) catd->__data +
+					    大小(结构体 _nls_cat_hdr) +
 					    ntohl((u_int32_t)
 					    cat_hdr->__msg_txt_offset) +
 					    ntohl((u_int32_t)
 					    msg_hdr[i].__offset));
-				} else if (r < 0) {
+				} 否则 如果 (r < 0) {
 					u = i - 1;
-				} else {
+				} 否则 {
 					l = i + 1;
 				}
 			}
 
 			/* not found */
-			goto notfound;
+			跳转 notfound;
 
-		} else if (r < 0) {
+		} 否则 如果 (r < 0) {
 			u = i - 1;
-		} else {
+		} 否则 {
 			l = i + 1;
 		}
 	}
@@ -344,14 +344,14 @@ notfound:
 	/* not found */
 	errno = ENOMSG;
 	/* LINTED interface problem */
-	return ((char *)s);
+	返回 ((字符 *)s);
 }
 
-static void
-catfree(struct catentry *np)
+静态 空
+catfree(结构体 catentry *np)
 {
 
-	if (np->catd != NULL && np->catd != NLERR) {
+	如果 (np->catd != NULL && np->catd != NLERR) {
 		munmap(np->catd->__data, (size_t)np->catd->__size);
 		free(np->catd);
 	}
@@ -362,43 +362,43 @@ catfree(struct catentry *np)
 	free(np);
 }
 
-int
+整数
 catclose(nl_catd catd)
 {
-	struct catentry *np;
+	结构体 catentry *np;
 
 	/* sanity checking */
-	if (catd == NULL || catd == NLERR) {
+	如果 (catd == NULL || catd == NLERR) {
 		errno = EBADF;
-		return (-1);
+		返回 (-1);
 	}
 
 	/* Remove from cache if not referenced any more */
 	WLOCK(-1);
 	SLIST_FOREACH(np, &cache, list) {
-		if (catd == np->catd) {
+		如果 (catd == np->catd) {
 			np->refcount--;
-			if (np->refcount == 0)
+			如果 (np->refcount == 0)
 				catfree(np);
-			break;
+			中断;
 		}
 	}
 	UNLOCK;
-	return (0);
+	返回 (0);
 }
 
 /*
  * Internal support functions
  */
 
-static nl_catd
-load_msgcat(const char *path, const char *name, const char *lang)
+静态 nl_catd
+load_msgcat(常量 字符 *path, 常量 字符 *name, 常量 字符 *lang)
 {
-	struct stat st;
+	结构体 stat st;
 	nl_catd	catd;
-	struct catentry *np;
-	void *data;
-	int fd;
+	结构体 catentry *np;
+	空 *data;
+	整数 fd;
 
 	/* path/name will never be NULL here */
 
@@ -408,20 +408,20 @@ load_msgcat(const char *path, const char *name, const char *lang)
 	 */
 	RLOCK(NLERR);
 	SLIST_FOREACH(np, &cache, list) {
-		if ((np->path != NULL) && (strcmp(np->path, path) == 0)) {
+		如果 ((np->path != NULL) && (strcmp(np->path, path) == 0)) {
 			np->refcount++;
 			UNLOCK;
-			return (np->catd);
+			返回 (np->catd);
 		}
 	}
 	UNLOCK;
 
-	if ((fd = _open(path, O_RDONLY | O_CLOEXEC)) == -1) {
+	如果 ((fd = _open(path, O_RDONLY | O_CLOEXEC)) == -1) {
 		SAVEFAIL(name, lang, errno);
 		NLRETERR(errno);
 	}
 
-	if (_fstat(fd, &st) != 0) {
+	如果 (_fstat(fd, &st) != 0) {
 		_close(fd);
 		SAVEFAIL(name, lang, EFTYPE);
 		NLRETERR(EFTYPE);
@@ -432,40 +432,40 @@ load_msgcat(const char *path, const char *name, const char *lang)
 	 * it to the memory.  Probably, this will not be a problem given
 	 * that catalog files are usually small.
 	 */
-	if (st.st_size > SIZE_T_MAX) {
+	如果 (st.st_size > SIZE_T_MAX) {
 		_close(fd);
 		SAVEFAIL(name, lang, EFBIG);
 		NLRETERR(EFBIG);
 	}
 
-	if ((data = mmap(0, (size_t)st.st_size, PROT_READ,
+	如果 ((data = mmap(0, (size_t)st.st_size, PROT_READ,
 	    MAP_FILE|MAP_SHARED, fd, (off_t)0)) == MAP_FAILED) {
-		int saved_errno = errno;
+		整数 saved_errno = errno;
 		_close(fd);
 		SAVEFAIL(name, lang, saved_errno);
 		NLRETERR(saved_errno);
 	}
 	_close(fd);
 
-	if (ntohl((u_int32_t)((struct _nls_cat_hdr *)data)->__magic) !=
+	如果 (ntohl((u_int32_t)((结构体 _nls_cat_hdr *)data)->__magic) !=
 	    _NLS_MAGIC) {
 		munmap(data, (size_t)st.st_size);
 		SAVEFAIL(name, lang, EFTYPE);
 		NLRETERR(EFTYPE);
 	}
 
-	if ((catd = malloc(sizeof (*catd))) == NULL) {
+	如果 ((catd = malloc(大小 (*catd))) == NULL) {
 		munmap(data, (size_t)st.st_size);
 		SAVEFAIL(name, lang, ENOMEM);
 		NLRETERR(ENOMEM);
 	}
 
 	catd->__data = data;
-	catd->__size = (int)st.st_size;
+	catd->__size = (整数)st.st_size;
 
 	/* Caching opened catalog */
 	WLOCK(NLERR);
-	if ((np = malloc(sizeof(struct catentry))) != NULL) {
+	如果 ((np = malloc(大小(结构体 catentry))) != NULL) {
 		np->name = strdup(name);
 		np->path = strdup(path);
 		np->catd = catd;
@@ -475,5 +475,5 @@ load_msgcat(const char *path, const char *name, const char *lang)
 		SLIST_INSERT_HEAD(&cache, np, list);
 	}
 	UNLOCK;
-	return (catd);
+	返回 (catd);
 }

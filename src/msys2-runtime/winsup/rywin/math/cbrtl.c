@@ -5,22 +5,22 @@
  */
 #include <math.h>
 
-static const long double CBRT2  = 1.2599210498948731647672L;
-static const long double CBRT4  = 1.5874010519681994747517L;
-static const long double CBRT2I = 0.79370052598409973737585L;
-static const long double CBRT4I = 0.62996052494743658238361L;
+静态 常量 长整型 双精度 CBRT2  = 1.2599210498948731647672L;
+静态 常量 长整型 双精度 CBRT4  = 1.5874010519681994747517L;
+静态 常量 长整型 双精度 CBRT2I = 0.79370052598409973737585L;
+静态 常量 长整型 双精度 CBRT4I = 0.62996052494743658238361L;
 
-long double cbrtl(long double x)
+长整型 双精度 cbrtl(长整型 双精度 x)
 {
-	int e, rem, sign;
-	long double z;
+	整数 e, rem, sign;
+	长整型 双精度 z;
 
-	if (!isfinite (x) || x == 0.0L)
-		return (x);
+	如果 (!isfinite (x) || x == 0.0L)
+		返回 (x);
 
-	if (x > 0)
+	如果 (x > 0)
 		sign = 1;
-	else
+	否则
 	{
 		sign = -1;
 		x = -x;
@@ -43,25 +43,25 @@ long double cbrtl(long double x)
 	       + 3.7568280825958912391243e-1L;
 
 	/* exponent divided by 3 */
-	if (e >= 0)
+	如果 (e >= 0)
 	{
 		rem = e;
 		e /= 3;
 		rem -= 3*e;
-		if (rem == 1)
+		如果 (rem == 1)
 			x *= CBRT2;
-		else if (rem == 2)
+		否则 如果 (rem == 2)
 			x *= CBRT4;
 	}
-	else
+	否则
 	{ /* argument less than 1 */
 		e = -e;
 		rem = e;
 		e /= 3;
 		rem -= 3*e;
-		if (rem == 1)
+		如果 (rem == 1)
 			x *= CBRT2I;
-		else if (rem == 2)
+		否则 如果 (rem == 2)
 			x *= CBRT4I;
 		e = -e;
 	}
@@ -74,7 +74,7 @@ long double cbrtl(long double x)
 	x -= ( x - (z/(x*x)) )*0.3333333333333333333333L;
 	x -= ( x - (z/(x*x)) )*0.3333333333333333333333L;
 
-	if (sign < 0)
+	如果 (sign < 0)
 		x = -x;
-	return (x);
+	返回 (x);
 }

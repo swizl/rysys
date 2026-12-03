@@ -1,8 +1,8 @@
 #undef pow10l
 #include <math.h>
 
-long double
-pow10l (long double x)
+长整型 双精度
+pow10l (长整型 双精度 x)
 {
-  return powl (10.0L, x);
+  返回 powl (10.0L, x);
 }

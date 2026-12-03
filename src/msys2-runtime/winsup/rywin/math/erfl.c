@@ -106,13 +106,13 @@ Copyright 1984, 1995 by Stephen L. Moshier
 #include <math.h>
 #include "cephes_mconf.h"
 
-long double erfl(long double x);
+长整型 双精度 erfl(长整型 双精度 x);
 
 /* erfc(x) = exp(-x^2) P(1/x)/Q(1/x)
    1/8 <= 1/x <= 1
    Peak relative error 5.8e-21  */
 
-static const uLD P[10] = {
+静态 常量 uLD P[10] = {
   { { 0x4bf0,0x9ad8,0x7a03,0x86c7,0x401d, 0, 0, 0 } },
   { { 0xdf23,0xd843,0x4032,0x8881,0x401e, 0, 0, 0 } },
   { { 0xd025,0xcfd5,0x8494,0x88d3,0x401e, 0, 0, 0 } },
@@ -124,7 +124,7 @@ static const uLD P[10] = {
   { { 0x0144,0x489e,0xbe68,0x9c31,0x4011, 0, 0, 0 } },
   { { 0x333b,0xd9e6,0xd404,0x986f,0xbfee, 0, 0, 0 } }
 };
-static const uLD Q[] = {
+静态 常量 uLD Q[] = {
   { { 0x0e43,0x302d,0x79ed,0x86c7,0x401d, 0, 0, 0 } },
   { { 0xf817,0x9128,0xc0f8,0xd48b,0x401e, 0, 0, 0 } },
   { { 0x8eae,0x8dad,0x6eb4,0x9aa2,0x401f, 0, 0, 0 } },
@@ -141,14 +141,14 @@ static const uLD Q[] = {
    1/128 <= 1/x < 1/8
    Peak relative error 1.9e-21  */
 
-static const uLD R[] = {
+静态 常量 uLD R[] = {
   { { 0x260a,0xab95,0x2fc7,0xe7c4,0x4000, 0, 0, 0 } },
   { { 0x4761,0x613e,0xdf6d,0xe58e,0x4001, 0, 0, 0 } },
   { { 0x0615,0x4b00,0x575f,0xdc7b,0x4000, 0, 0, 0 } },
   { { 0x521d,0x8527,0x3435,0x8dc2,0x3ffe, 0, 0, 0 } },
   { { 0x22cf,0xc711,0x6c5b,0xdcfb,0x3ff9, 0, 0, 0 } }
 };
-static const uLD S[] = {
+静态 常量 uLD S[] = {
   { { 0x5de6,0x17d7,0x54d6,0xaba9,0x4002, 0, 0, 0 } },
   { { 0x55d5,0xd300,0xe71e,0xf564,0x4002, 0, 0, 0 } },
   { { 0xb611,0x8f76,0xf020,0xd255,0x4001, 0, 0, 0 } },
@@ -160,7 +160,7 @@ static const uLD S[] = {
    0 <= x <= 1
    Peak relative error 7.6e-23  */
 
-static const uLD T[] = {
+静态 常量 uLD T[] = {
   { { 0xfd7a,0x3a1a,0x705b,0xe0c4,0x3ffb, 0, 0, 0 } },
   { { 0x3128,0xc337,0x3716,0xace5,0x4001, 0, 0, 0 } },
   { { 0x9517,0x4e93,0x540e,0x8f97,0x4007, 0, 0, 0 } },
@@ -170,7 +170,7 @@ static const uLD T[] = {
   { { 0xc446,0x6bab,0x0b2a,0x86d0,0x4013, 0, 0, 0 } }
 };
 
-static const uLD U[] = {
+静态 常量 uLD U[] = {
   { { 0x3453,0x1f8e,0xf688,0xb507,0x4004, 0, 0, 0 } },
   { { 0x71ac,0xb12f,0x21ca,0xf2e2,0x4008, 0, 0, 0 } },
   { { 0xffe8,0x9cac,0x3b84,0xc2ac,0x400c, 0, 0, 0 } },
@@ -213,9 +213,9 @@ static const uLD U[] = {
 #define M 32768.0L
 #define MINV 3.0517578125e-5L
 
-static long double expx2l (long double x)
+静态 长整型 双精度 expx2l (长整型 双精度 x)
 {
-	long double u, u1, m, f;
+	长整型 双精度 u, u1, m, f;
 
 	x = fabsl (x);
 	/* Represent x as an exact multiple of M plus a residual.
@@ -228,49 +228,49 @@ static long double expx2l (long double x)
 	u = m * m;
 	u1 = 2 * m * f  +  f * f;
 
-	if ((u + u1) > MAXLOGL)
-		return (INFINITYL);
+	如果 ((u + u1) > MAXLOGL)
+		返回 (INFINITYL);
 
 	/* u is exact, u1 is small.  */
 	u = expl(u) * expl(u1);
-	return (u);
+	返回 (u);
 }
 
-long double erfcl(long double a)
+长整型 双精度 erfcl(长整型 双精度 a)
 {
-	long double p, q, x, y, z;
+	长整型 双精度 p, q, x, y, z;
 
-	if (isinf (a))
-		return (signbit(a) ? 2.0 : 0.0);
+	如果 (isinf (a))
+		返回 (signbit(a) ? 2.0 : 0.0);
 
-	if (isnan (a))
-		return (a);
+	如果 (isnan (a))
+		返回 (a);
 
 	x = fabsl (a);
 
-	if (x < 1.0L)
-		return (1.0L - erfl(a));
+	如果 (x < 1.0L)
+		返回 (1.0L - erfl(a));
 
 	z = a * a;
 
-	if (z  > MAXLOGL)
+	如果 (z  > MAXLOGL)
 	{
 under:
 		mtherr("erfcl", UNDERFLOW);
 		errno = ERANGE;
-		return (signbit(a) ? 2.0 : 0.0);
+		返回 (signbit(a) ? 2.0 : 0.0);
 	}
 
 	/* Compute z = expl(a * a).  */
 	z = expx2l(a);
 	y = 1.0L/x;
 
-	if (x < 8.0L)
+	如果 (x < 8.0L)
 	{
 		p = polevll(y, P, 9);
 		q = p1evll(y, Q, 10);
 	}
-	else
+	否则
 	{
 		q = y * y;
 		p = y * polevll(q, R, 4);
@@ -278,29 +278,29 @@ under:
 	}
 	y = p/(q * z);
 
-	if (a < 0.0L)
+	如果 (a < 0.0L)
 		y = 2.0L - y;
 
-	if (y == 0.0L)
-		goto under;
+	如果 (y == 0.0L)
+		跳转 under;
 
-	return (y);
+	返回 (y);
 }
 
-long double erfl(long double x)
+长整型 双精度 erfl(长整型 双精度 x)
 {
-	long double y, z;
+	长整型 双精度 y, z;
 
-	if (x == 0.0L)
-		return (x);
+	如果 (x == 0.0L)
+		返回 (x);
 
-	if (isinf (x))
-		return (signbit(x) ?  -1.0L : 1.0L);
+	如果 (isinf (x))
+		返回 (signbit(x) ?  -1.0L : 1.0L);
 
-	if (fabsl(x) > 1.0L)
-		return (1.0L - erfcl(x));
+	如果 (fabsl(x) > 1.0L)
+		返回 (1.0L - erfcl(x));
 
 	z = x * x;
 	y = x * polevll(z, T, 6) / p1evll(z, U, 6);
-	return (y);
+	返回 (y);
 }

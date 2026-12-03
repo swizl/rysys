@@ -1,18 +1,18 @@
-int
-isnan (double x)
+整数
+isnan (双精度 x)
 {
-  return __builtin_isnan (x);
+  返回 __builtin_isnan (x);
 }
 
-int
-isnanf (float x)
+整数
+isnanf (浮点 x)
 {
-  return __builtin_isnan (x);
+  返回 __builtin_isnan (x);
 }
 
-int
-isnanl (long double x)
+整数
+isnanl (长整型 双精度 x)
 {
-  return __builtin_isnan (x);
+  返回 __builtin_isnan (x);
 }
 
