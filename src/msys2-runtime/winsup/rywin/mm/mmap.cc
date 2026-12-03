@@ -39,112 +39,112 @@ details. */
 #define MAP_ISSET(n)	(page_map[(n)/PGBITS] & (1L << ((n) % PGBITS)))
 
 /* Used for anonymous mappings. */
-static fhandler_dev_zero fh_anonymous;
+静态 fhandler_dev_zero fh_anonymous;
 
 /* Used for thread synchronization while accessing mmap bookkeeping lists. */
-static NO_COPY SRWLOCK mmap_lock = SRWLOCK_INIT;
+静态 NO_COPY SRWLOCK mmap_lock = SRWLOCK_INIT;
 #define LIST_WRITE_LOCK()    (AcquireSRWLockExclusive (&mmap_lock))
 #define LIST_WRITE_UNLOCK()  (ReleaseSRWLockExclusive (&mmap_lock))
 #define LIST_READ_LOCK()    (AcquireSRWLockShared (&mmap_lock))
 #define LIST_READ_UNLOCK()  (ReleaseSRWLockShared (&mmap_lock))
 
 /* Small helpers to avoid having lots of flag bit tests in the code. */
-static inline bool
-priv (int flags)
+静态 内联 布尔类型
+特权 (整数 flags)
 {
-  return (flags & MAP_PRIVATE) == MAP_PRIVATE;
+  返回 (flags & MAP_PRIVATE) == MAP_PRIVATE;
 }
 
-static inline bool
-fixed (int flags)
+静态 内联 布尔类型
+固定 (整数 flags)
 {
-  return (flags & MAP_FIXED) == MAP_FIXED;
+  返回 (flags & MAP_FIXED) == MAP_FIXED;
 }
 
-static inline bool
-anonymous (int flags)
+静态 内联 布尔类型
+匿名 (整数 flags)
 {
-  return (flags & MAP_ANONYMOUS) == MAP_ANONYMOUS;
+  返回 (flags & MAP_ANONYMOUS) == MAP_ANONYMOUS;
 }
 
-static inline bool
-noreserve (int flags)
+静态 内联 布尔类型
+不保留 (整数 flags)
 {
-  return (flags & MAP_NORESERVE) == MAP_NORESERVE;
+  返回 (flags & MAP_NORESERVE) == MAP_NORESERVE;
 }
 
-static inline bool
-autogrow (int flags)
+静态 内联 布尔类型
+自动增长 (整数 flags)
 {
-  return (flags & MAP_AUTOGROW) == MAP_AUTOGROW;
+  返回 (flags & MAP_AUTOGROW) == MAP_AUTOGROW;
 }
 
-static inline bool
-attached (int prot)
+静态 内联 布尔类型
+附加 (整数 prot)
 {
-  return (prot & __PROT_ATTACH) == __PROT_ATTACH;
+  返回 (prot & __PROT_ATTACH) == __PROT_ATTACH;
 }
 
-static inline DWORD
-gen_create_protect (DWORD openflags, int flags)
+静态 内联 DWORD
+生成创建保护 (DWORD openflags, 整数 flags)
 {
   DWORD ret = PAGE_READONLY;
 
-  if (priv (flags))
+  如果 (特权 (flags))
     ret = PAGE_WRITECOPY;
-  else if (openflags & GENERIC_WRITE)
+  否则 如果 (openflags & GENERIC_WRITE)
     ret = PAGE_READWRITE;
 
-  if (openflags & GENERIC_EXECUTE)
+  如果 (openflags & GENERIC_EXECUTE)
     ret <<= 4;
 
-  return ret;
+  返回 ret;
 }
 
 /* Generate Windows protection flags from mmap prot and flag values. */
-static inline DWORD
-gen_protect (int prot, int flags)
+静态 内联 DWORD
+生成保护 (整数 prot, 整数 flags)
 {
   DWORD ret = PAGE_NOACCESS;
 
   /* Attached pages are only reserved, but the protection must be a
      valid value, so we just return PAGE_READWRITE. */
-  if (attached (prot))
-    return PAGE_EXECUTE_READWRITE;
+  如果 (附加 (prot))
+    返回 PAGE_EXECUTE_READWRITE;
 
-  if (prot & PROT_WRITE)
-    ret = (priv (flags) && !anonymous (flags))
+  如果 (prot & PROT_WRITE)
+    ret = (特权 (flags) && !匿名 (flags))
 	  ? PAGE_WRITECOPY : PAGE_READWRITE;
-  else if (prot & PROT_READ)
+  否则 如果 (prot & PROT_READ)
     ret = PAGE_READONLY;
 
-  if (prot & PROT_EXEC)
+  如果 (prot & PROT_EXEC)
     ret <<= 4;
 
-  return ret;
+  返回 ret;
 }
 
-static HANDLE
-CreateMapping (HANDLE fhdl, size_t len, off_t off, DWORD openflags,
-	       int prot, int flags)
+静态 HANDLE
+创建映射 (HANDLE fhdl, size_t len, off_t off, DWORD openflags,
+	       整数 prot, 整数 flags)
 {
   HANDLE h;
   NTSTATUS status;
 
   LARGE_INTEGER sectionsize = { QuadPart: (LONGLONG) len };
-  ULONG protect = gen_create_protect (openflags, flags);
-  ULONG attributes = attached (prot) ? SEC_RESERVE : SEC_COMMIT;
+  ULONG protect = 生成创建保护 (openflags, flags);
+  ULONG attributes = 附加 (prot) ? SEC_RESERVE : SEC_COMMIT;
 
   OBJECT_ATTRIBUTES oa;
   InitializeObjectAttributes (&oa, NULL, OBJ_INHERIT, NULL, NULL);
 
-  if (fhdl == INVALID_HANDLE_VALUE)
+  如果 (fhdl == INVALID_HANDLE_VALUE)
     {
       /* Standard anonymous mapping needs non-zero len. */
       status = NtCreateSection (&h, SECTION_ALL_ACCESS, &oa, &sectionsize,
 				protect, attributes, NULL);
     }
-  else if (autogrow (flags))
+  否则 如果 (自动增长 (flags))
     {
       /* Auto-grow only works if the protection is PAGE_READWRITE.  So,
 	 first we call NtCreateSection with PAGE_READWRITE, then, if the
@@ -153,44 +153,44 @@ CreateMapping (HANDLE fhdl, size_t len, off_t off, DWORD openflags,
       sectionsize.QuadPart += off;
       status = NtCreateSection (&h, SECTION_ALL_ACCESS, &oa, &sectionsize,
 				PAGE_READWRITE, attributes, fhdl);
-      if (NT_SUCCESS (status) && protect != PAGE_READWRITE)
+      如果 (NT_SUCCESS (status) && protect != PAGE_READWRITE)
 	{
 	  NtClose (h);
 	  status = NtCreateSection (&h, SECTION_ALL_ACCESS, &oa, &sectionsize,
 				    protect, attributes, fhdl);
 	}
     }
-  else
+  否则
     {
       /* Zero len creates mapping for whole file */
       sectionsize.QuadPart = 0;
       status = NtCreateSection (&h, SECTION_ALL_ACCESS, &oa, &sectionsize,
 				protect, attributes, fhdl);
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       h = NULL;
       SetLastError (RtlNtStatusToDosError (status));
     }
-  return h;
+  返回 h;
 }
 
-static void *
-MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
-	 int prot, int flags, off_t off, bool from_fixup_after_fork)
+静态 空 *
+映射视图 (HANDLE h, 空 *addr, size_t len, DWORD openflags,
+	 整数 prot, 整数 flags, off_t off, 布尔类型 from_fixup_after_fork)
 {
   NTSTATUS status;
   LARGE_INTEGER offset = { QuadPart:off };
-  DWORD protect = gen_create_protect (openflags, flags);
-  void *base = addr;
+  DWORD protect = 生成创建保护 (openflags, flags);
+  空 *base = addr;
   SIZE_T viewsize = len;
   ULONG alloc_type = MEM_TOP_DOWN;
 
   /* Don't call NtMapViewOfSectionEx during fork.  It requires autoloading
      a function under loader lock (STATUS_DLL_INIT_FAILED). */
-  if (!from_fixup_after_fork && wincap.has_extended_mem_api ())
+  如果 (!from_fixup_after_fork && wincap.has_extended_mem_api ())
     {
-      static const MEM_ADDRESS_REQUIREMENTS mmap_req = {
+      静态 常量 MEM_ADDRESS_REQUIREMENTS mmap_req = {
 	(PVOID) MMAP_STORAGE_LOW,
 	(PVOID) (MMAP_STORAGE_HIGH - 1),
 	0
@@ -200,18 +200,18 @@ MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
       mmap_ext.Type = MemExtendedParameterAddressRequirements;
       mmap_ext.Pointer = (PVOID) &mmap_req;
 
-      alloc_type |= attached (prot) ? MEM_RESERVE : 0;
+      alloc_type |= 附加 (prot) ? MEM_RESERVE : 0;
       status = NtMapViewOfSectionEx (h, NtCurrentProcess (), &base, &offset,
 				     &viewsize, alloc_type, protect,
 				     addr ? NULL : &mmap_ext, addr ? 0 : 1);
-      if (!NT_SUCCESS (status) && addr && !fixed (flags))
+      如果 (!NT_SUCCESS (status) && addr && !固定 (flags))
 	{
 	  base = NULL;
 	  status = NtMapViewOfSectionEx (h, NtCurrentProcess (), &base,
 					 &offset, &viewsize, alloc_type,
 					 protect, &mmap_ext, 1);
 	}
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	{
 	  base = NULL;
 	  SetLastError (RtlNtStatusToDosError (status));
@@ -219,7 +219,7 @@ MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
       debug_printf ("%p (status %p) = NtMapViewOfSectionEx (h:%p, addr:%p, "
 		    "off:%Y, viewsize:%U, alloc_type:%y, protect:%y",
 		    base, status, h, addr, off, viewsize, alloc_type, protect);
-      return base;
+      返回 base;
     }
 
   /* Try mapping using the given address first, even if it's NULL.
@@ -228,17 +228,17 @@ MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
 
      Note: Retrying the mapping might be unnecessary, now that mmap checks
 	   for a valid memory area first. */
-  SIZE_T commitsize = attached (prot) ? 0 : len;
+  SIZE_T commitsize = 附加 (prot) ? 0 : len;
   status = NtMapViewOfSection (h, NtCurrentProcess (), &base, 0, commitsize,
 			       &offset, &viewsize, ViewShare, alloc_type,
 			       protect);
-  if (!NT_SUCCESS (status) && addr && !fixed (flags))
+  如果 (!NT_SUCCESS (status) && addr && !固定 (flags))
     {
       base = NULL;
       status = NtMapViewOfSection (h, NtCurrentProcess (), &base, 0, commitsize,
 				   &offset, &viewsize, ViewShare, 0, protect);
     }
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     {
       base = NULL;
       SetLastError (RtlNtStatusToDosError (status));
@@ -246,7 +246,7 @@ MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
   debug_printf ("%p (status %p) = NtMapViewOfSection (h:%p, addr:%p, len:%lu,"
 		" off:%Y, protect:%y, type:%y)",
 		base, status, h, addr, len, off, protect, 0);
-  return base;
+  返回 base;
 }
 
 /* Class structure used to keep a record of all current mmap areas
@@ -268,27 +268,27 @@ MapView (HANDLE h, void *addr, size_t len, DWORD openflags,
    unset otherwise. */
 
 #pragma pack(push, 4)
-class mmap_record
+类 mmap_record
 {
-  public:
+  公开:
     LIST_ENTRY (mmap_record) mr_next;
 
-  private:
+  私有:
     HANDLE mapping_hdl;
     SIZE_T len;
     caddr_t base_address;
     /* Always 8 bytes */
     off_t offset;
     /* Always 4 bytes */
-    int fd;
+    整数 fd;
     DWORD openflags;
-    int prot;
-    int flags;
+    整数 prot;
+    整数 flags;
     dev_t dev;
     DWORD page_map[0];
 
-  public:
-    mmap_record (int nfd, HANDLE h, DWORD of, int p, int f, off_t o, SIZE_T l,
+  公开:
+    mmap_record (整数 nfd, HANDLE h, DWORD of, 整数 p, 整数 f, off_t o, SIZE_T l,
 		 caddr_t b) :
        mapping_hdl (h),
        len (l),
@@ -300,111 +300,111 @@ class mmap_record
        flags (f)
       {
 	dev = 0;
-	if (fd >= 0 && !cygheap->fdtab.not_open (fd))
+	如果 (fd >= 0 && !cygheap->fdtab.not_open (fd))
 	  dev = cygheap->fdtab[fd]->dev ();
-	else if (fd == -1)
+	否则 如果 (fd == -1)
 	  dev = FH_ZERO;
       }
 
-    int get_fd () const { return fd; }
-    HANDLE get_handle () const { return mapping_hdl; }
-    int get_device () { return dev; }
-    int get_prot () const { return prot; }
-    int get_openflags () const { return openflags; }
-    int get_flags () const { return flags; }
-    bool priv () const { return ::priv (flags); }
-    bool fixed () const { return ::fixed (flags); }
-    bool anonymous () const { return ::anonymous (flags); }
-    bool noreserve () const { return ::noreserve (flags); }
-    bool autogrow () const { return ::autogrow (flags); }
-    bool attached () const { return ::attached (prot); }
-    off_t get_offset () const { return offset; }
-    SIZE_T get_len () const { return len; }
-    caddr_t get_address () const { return base_address; }
+    整数 get_fd () 常量 { 返回 fd; }
+    HANDLE get_handle () 常量 { 返回 mapping_hdl; }
+    整数 get_device () { 返回 dev; }
+    整数 get_prot () 常量 { 返回 prot; }
+    整数 get_openflags () 常量 { 返回 openflags; }
+    整数 get_flags () 常量 { 返回 flags; }
+    布尔类型 特权 () 常量 { 返回 ::特权 (flags); }
+    布尔类型 固定 () 常量 { 返回 ::固定 (flags); }
+    布尔类型 匿名 () 常量 { 返回 ::匿名 (flags); }
+    布尔类型 不保留 () 常量 { 返回 ::不保留 (flags); }
+    布尔类型 自动增长 () 常量 { 返回 ::自动增长 (flags); }
+    布尔类型 附加 () 常量 { 返回 ::附加 (prot); }
+    off_t get_offset () 常量 { 返回 offset; }
+    SIZE_T get_len () 常量 { 返回 len; }
+    caddr_t get_address () 常量 { 返回 base_address; }
 
-    void init_page_map (mmap_record &r);
+    空 init_page_map (mmap_record &r);
 
-    SIZE_T find_unused_pages (SIZE_T pages) const;
-    bool match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len,
-                bool &contains);
-    bool match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len);
-    bool map_pages (SIZE_T len, int new_prot, off_t off);
-    bool map_pages (caddr_t addr, SIZE_T len, int new_prot);
-    bool unmap_pages (caddr_t addr, SIZE_T len);
-    int access (caddr_t address);
+    SIZE_T find_unused_pages (SIZE_T pages) 常量;
+    布尔类型 match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len,
+                布尔类型 &contains);
+    布尔类型 match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len);
+    布尔类型 map_pages (SIZE_T len, 整数 new_prot, off_t off);
+    布尔类型 map_pages (caddr_t addr, SIZE_T len, 整数 new_prot);
+    布尔类型 unmap_pages (caddr_t addr, SIZE_T len);
+    整数 access (caddr_t address);
 
     fhandler_base *alloc_fh ();
-    void free_fh (fhandler_base *fh);
+    空 free_fh (fhandler_base *fh);
 
-    DWORD gen_create_protect () const
-      { return ::gen_create_protect (get_openflags (), get_flags ()); }
-    DWORD gen_protect () const
-      { return ::gen_protect (get_prot (), get_flags ()); }
-    bool compatible_flags (int fl) const;
+    DWORD 生成创建保护 () 常量
+      { 返回 ::生成创建保护 (get_openflags (), get_flags ()); }
+    DWORD 生成保护 () 常量
+      { 返回 ::生成保护 (get_prot (), get_flags ()); }
+    布尔类型 compatible_flags (整数 fl) 常量;
 };
 #pragma pack(pop)
 
-class mmap_list
+类 mmap_list
 {
-  public:
+  公开:
     LIST_ENTRY (mmap_list) ml_next;
     LIST_HEAD (, mmap_record) recs;
 
-  private:
-    int fd;
+  私有:
+    整数 fd;
     ino_t hash;
 
-  public:
-    int get_fd () const { return fd; }
-    ino_t get_hash () const { return hash; }
+  公开:
+    整数 get_fd () 常量 { 返回 fd; }
+    ino_t get_hash () 常量 { 返回 hash; }
 
-    bool anonymous () const { return fd == -1; }
-    void set (int nfd, struct stat *st);
+    布尔类型 匿名 () 常量 { 返回 fd == -1; }
+    空 set (整数 nfd, 结构体 stat *st);
     mmap_record *add_record (mmap_record &r);
-    bool del_record (mmap_record *rec);
-    caddr_t try_map (void *addr, size_t len, int new_prot, int flags,
+    布尔类型 del_record (mmap_record *rec);
+    caddr_t try_map (空 *addr, size_t len, 整数 new_prot, 整数 flags,
 		     off_t off);
 };
 
-class mmap_areas
+类 mmap_areas
 {
-  public:
+  公开:
     LIST_HEAD (, mmap_list) lists;
 
-    mmap_list *get_list_by_fd (int fd, struct stat *st);
-    mmap_list *add_list (int fd, struct stat *st);
-    void del_list (mmap_list *ml);
+    mmap_list *get_list_by_fd (整数 fd, 结构体 stat *st);
+    mmap_list *add_list (整数 fd, 结构体 stat *st);
+    空 del_list (mmap_list *ml);
 };
 
 /* This is the global map structure pointer. */
-static mmap_areas mmapped_areas;
+静态 mmap_areas mmapped_areas;
 
-bool
-mmap_record::compatible_flags (int fl) const
+布尔类型
+mmap_record::compatible_flags (整数 fl) 常量
 {
 #define MAP_COMPATMASK	(MAP_TYPE | MAP_NORESERVE)
-  return (get_flags () & MAP_COMPATMASK) == (fl & MAP_COMPATMASK);
+  返回 (get_flags () & MAP_COMPATMASK) == (fl & MAP_COMPATMASK);
 }
 
 SIZE_T
-mmap_record::find_unused_pages (SIZE_T pages) const
+mmap_record::find_unused_pages (SIZE_T pages) 常量
 {
   SIZE_T mapped_pages = PAGE_CNT (get_len ());
   SIZE_T start;
 
-  if (pages > mapped_pages)
-    return (SIZE_T) -1;
-  for (start = 0; start <= mapped_pages - pages; ++start)
-    if (!MAP_ISSET (start))
+  如果 (pages > mapped_pages)
+    返回 (SIZE_T) -1;
+  循环 (start = 0; start <= mapped_pages - pages; ++start)
+    如果 (!MAP_ISSET (start))
       {
 	SIZE_T cnt;
-	for (cnt = 0; cnt < pages; ++cnt)
-	  if (MAP_ISSET (start + cnt))
-	    break;
-	if (cnt >= pages)
-	  return start;
+	循环 (cnt = 0; cnt < pages; ++cnt)
+	  如果 (MAP_ISSET (start + cnt))
+	    中断;
+	如果 (cnt >= pages)
+	  返回 start;
       }
-  return (SIZE_T) -1;
+  返回 (SIZE_T) -1;
 }
 
 /* Return true if the interval I from addr to addr+len intersects the
@@ -428,39 +428,39 @@ mmap_record::find_unused_pages (SIZE_T pages) const
    for an example in which mprotect and mmap_record::unmap_pages both
    fail when we align the record length to 64K.
 */
-bool
+布尔类型
 mmap_record::match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len,
-		    bool &contains)
+		    布尔类型 &contains)
 {
-  contains = false;
+  contains = 假;
   SIZE_T rec_len = roundup2 (get_len (), wincap.page_size());
   caddr_t low = MAX (addr, get_address ());
   caddr_t high = MIN (addr + len, get_address () + rec_len);
-  if (low < high)
+  如果 (low < high)
     {
       m_addr = low;
       m_len = high - low;
       /* I is contained in J iff their intersection equals I. */
       contains = (addr == m_addr && len == m_len);
-      return true;
+      返回 真;
     }
-  return false;
+  返回 假;
 }
 
-inline bool
+内联 布尔类型
 mmap_record:: match (caddr_t addr, SIZE_T len, caddr_t &m_addr, SIZE_T &m_len)
 {
-  bool contains;
-  return match (addr, len, m_addr, m_len, contains);
+  布尔类型 contains;
+  返回 match (addr, len, m_addr, m_len, contains);
 }
 
-void
+空
 mmap_record::init_page_map (mmap_record &r)
 {
-  *this = r;
-  DWORD start_protect = gen_create_protect ();
-  DWORD real_protect = gen_protect ();
-  if (real_protect != start_protect && !noreserve ()
+  *这个 = r;
+  DWORD start_protect = 生成创建保护 ();
+  DWORD real_protect = 生成保护 ();
+  如果 (real_protect != start_protect && !不保留 ()
       && !VirtualProtect (get_address (), get_len (),
 			  real_protect, &start_protect))
     system_printf ("Warning: VirtualProtect (addr: %p, len: %ly, "
@@ -468,12 +468,12 @@ mmap_record::init_page_map (mmap_record &r)
 		   get_address (), get_len (),
 		   real_protect, start_protect);
   SIZE_T len = PAGE_CNT (get_len ());
-  while (len-- > 0)
+  当 (len-- > 0)
     MAP_SET (len);
 }
 
-bool
-mmap_record::map_pages (SIZE_T len, int new_prot, off_t off)
+布尔类型
+mmap_record::map_pages (SIZE_T len, 整数 new_prot, off_t off)
 {
   /* Used only in a MAP_ANON|MAP_PRIVATE request for len bytes, with
      MAP_FIXED not given.  Moreover, we know when this function is
@@ -484,24 +484,24 @@ mmap_record::map_pages (SIZE_T len, int new_prot, off_t off)
 		new_prot);
   len = PAGE_CNT (len);
 
-  if (!noreserve ()
+  如果 (!不保留 ()
       && !VirtualProtect (get_address ()
 			  + off * wincap.allocation_granularity (),
 			  len * wincap.allocation_granularity (),
-			  ::gen_protect (new_prot, get_flags ()),
+			  ::生成保护 (new_prot, get_flags ()),
 			  &old_prot))
     {
       __seterrno ();
-      return false;
+      返回 假;
     }
 
-  while (len-- > 0)
+  当 (len-- > 0)
     MAP_SET (off + len);
-  return true;
+  返回 真;
 }
 
-bool
-mmap_record::map_pages (caddr_t addr, SIZE_T len, int new_prot)
+布尔类型
+mmap_record::map_pages (caddr_t addr, SIZE_T len, 整数 new_prot)
 {
   debug_printf ("map_pages (addr=%p, len=%lu, new_prot=%y)", addr, len,
 		new_prot);
@@ -514,70 +514,70 @@ mmap_record::map_pages (caddr_t addr, SIZE_T len, int new_prot)
      case we will therefore require that the pages are unmapped, in
      order to keep the behavior the same as it was before new_prot was
      introduced.  FIXME: Is there a better way to handle this? */
-  if (noreserve ())
+  如果 (不保留 ())
     {
-      for (SIZE_T l = 0; l < len; ++l)
-	if (MAP_ISSET (off + l))
+      循环 (SIZE_T l = 0; l < len; ++l)
+	如果 (MAP_ISSET (off + l))
 	  {
 	    set_errno (EINVAL);
-	    return false;
+	    返回 假;
 	  }
     }
-  else if (!VirtualProtect (get_address ()
+  否则 如果 (!VirtualProtect (get_address ()
 			    + off * wincap.allocation_granularity (),
 			    len * wincap.allocation_granularity (),
-			    ::gen_protect (new_prot, get_flags ()),
+			    ::生成保护 (new_prot, get_flags ()),
 			    &old_prot))
     {
       __seterrno ();
-      return false;
+      返回 假;
     }
-  for (; len-- > 0; ++off)
+  循环 (; len-- > 0; ++off)
     MAP_SET (off);
-  return true;
+  返回 真;
 }
 
-bool
+布尔类型
 mmap_record::unmap_pages (caddr_t addr, SIZE_T len)
 {
   DWORD old_prot;
   SIZE_T off = addr - get_address ();
-  if (noreserve ()
+  如果 (不保留 ()
       && !VirtualFree (get_address () + off, len, MEM_DECOMMIT))
     debug_printf ("VirtualFree in unmap_pages () failed, %E");
-  else if (!VirtualProtect (get_address () + off, len, PAGE_NOACCESS,
+  否则 如果 (!VirtualProtect (get_address () + off, len, PAGE_NOACCESS,
 			    &old_prot))
     debug_printf ("VirtualProtect in unmap_pages () failed, %E");
 
   off /= wincap.allocation_granularity ();
   len = PAGE_CNT (len);
-  for (; len-- > 0; ++off)
+  循环 (; len-- > 0; ++off)
     MAP_CLR (off);
   /* Return TRUE if all pages are free'd which may result in unmapping
      the whole chunk. */
-  for (len = MAPSIZE (PAGE_CNT (get_len ())); len > 0; )
-    if (page_map[--len])
-      return false;
-  return true;
+  循环 (len = MAPSIZE (PAGE_CNT (get_len ())); len > 0; )
+    如果 (page_map[--len])
+      返回 假;
+  返回 真;
 }
 
-int
+整数
 mmap_record::access (caddr_t address)
 {
-  if (address < get_address () || address >= get_address () + get_len ())
-    return 0;
+  如果 (address < get_address () || address >= get_address () + get_len ())
+    返回 0;
   SIZE_T off = (address - get_address ()) / wincap.allocation_granularity ();
-  return MAP_ISSET (off);
+  返回 MAP_ISSET (off);
 }
 
 fhandler_base *
 mmap_record::alloc_fh ()
 {
-  if (anonymous ())
+  如果 (匿名 ())
     {
       fh_anonymous.set_handle (INVALID_HANDLE_VALUE);
       fh_anonymous.set_access (GENERIC_READ | GENERIC_WRITE | GENERIC_EXECUTE);
-      return &fh_anonymous;
+      返回 &fh_anonymous;
     }
 
   /* The file descriptor could have been closed or, even
@@ -590,37 +590,37 @@ mmap_record::alloc_fh ()
   fdev.native ("");
   fdev.parse (get_device ());
   fhandler_base *fh = build_fh_dev (fdev);
-  if (fh)
+  如果 (fh)
     fh->set_access (get_openflags ());
-  return fh;
+  返回 fh;
 }
 
-void
+空
 mmap_record::free_fh (fhandler_base *fh)
 {
-  if (!anonymous ())
-    delete fh;
+  如果 (!匿名 ())
+    删除 fh;
 }
 
 mmap_record *
 mmap_list::add_record (mmap_record &r)
 {
   mmap_record *rec = (mmap_record *) ccalloc (HEAP_MMAP,
-		      sizeof (mmap_record)
-		      + MAPSIZE (PAGE_CNT (r.get_len ())) * sizeof (DWORD), 1);
-  if (!rec)
-    return NULL;
+		      大小 (mmap_record)
+		      + MAPSIZE (PAGE_CNT (r.get_len ())) * 大小 (DWORD), 1);
+  如果 (!rec)
+    返回 NULL;
   rec->init_page_map (r);
 
   LIST_INSERT_HEAD (&recs, rec, mr_next);
-  return rec;
+  返回 rec;
 }
 
-void
-mmap_list::set (int nfd, struct stat *st)
+空
+mmap_list::set (整数 nfd, 结构体 stat *st)
 {
   fd = nfd;
-  if (!anonymous ())
+  如果 (!匿名 ())
     {
       /* The fd isn't sufficient since it could already be the fd of another
 	 file.  So we use the inode number as evaluated by fstat to identify
@@ -630,40 +630,40 @@ mmap_list::set (int nfd, struct stat *st)
   LIST_INIT (&recs);
 }
 
-bool
+布尔类型
 mmap_list::del_record (mmap_record *rec)
 {
   LIST_REMOVE (rec, mr_next);
   cfree (rec);
   /* Return true if the list is empty which allows the caller to remove
      this list from the list of lists. */
-  return !LIST_FIRST(&recs);
+  返回 !LIST_FIRST(&recs);
 }
 
 caddr_t
-mmap_list::try_map (void *addr, size_t len, int new_prot, int flags, off_t off)
+mmap_list::try_map (空 *addr, size_t len, 整数 new_prot, 整数 flags, off_t off)
 {
   mmap_record *rec;
 
-  if (off == 0 && !fixed (flags))
+  如果 (off == 0 && !固定 (flags))
     {
       /* If MAP_FIXED isn't given, try to satisfy this mapping request
 	 by recycling unmapped pages in the chunk of an existing
 	 mapping. */
       SIZE_T plen = PAGE_CNT (len);
       LIST_FOREACH (rec, &recs, mr_next)
-	if ((off = rec->find_unused_pages (plen)) != (off_t) -1
+	如果 ((off = rec->find_unused_pages (plen)) != (off_t) -1
 	    && rec->compatible_flags (flags))
-	  break;
-      if (rec)
+	  中断;
+      如果 (rec)
 	{
-	  if (!rec->map_pages (len, new_prot, off))
-	    return (caddr_t) MAP_FAILED;
-	  return (caddr_t) rec->get_address ()
+	  如果 (!rec->map_pages (len, new_prot, off))
+	    返回 (caddr_t) MAP_FAILED;
+	  返回 (caddr_t) rec->get_address ()
 	    + off * wincap.allocation_granularity ();
 	}
     }
-  else if (fixed (flags))
+  否则 如果 (固定 (flags))
     {
       /* If MAP_FIXED is given, test if the requested area is
 	 contained in the chunk of an existing mapping.  If so, and if
@@ -671,58 +671,58 @@ mmap_list::try_map (void *addr, size_t len, int new_prot, int flags, off_t off)
 	 request, try to reset the protection on the requested area. */
       caddr_t u_addr;
       SIZE_T u_len;
-      bool contains;
+      布尔类型 contains;
 
       LIST_FOREACH (rec, &recs, mr_next)
-	if (rec->match ((caddr_t) addr, len, u_addr, u_len, contains))
-	  break;
-      if (rec)
+	如果 (rec->match ((caddr_t) addr, len, u_addr, u_len, contains))
+	  中断;
+      如果 (rec)
 	{
-	  if (!contains || !rec->compatible_flags (flags))
+	  如果 (!contains || !rec->compatible_flags (flags))
 	    {
 	      /* Partial match only, or access mode doesn't match. */
 	      /* FIXME: Handle partial mappings gracefully if adjacent
 		 memory is available. */
 	      set_errno (EINVAL);
-	      return (caddr_t) MAP_FAILED;
+	      返回 (caddr_t) MAP_FAILED;
 	    }
-	  if (!rec->map_pages ((caddr_t) addr, len, new_prot))
-	    return (caddr_t) MAP_FAILED;
-	  return (caddr_t) addr;
+	  如果 (!rec->map_pages ((caddr_t) addr, len, new_prot))
+	    返回 (caddr_t) MAP_FAILED;
+	  返回 (caddr_t) addr;
 	}
     }
-  return NULL;
+  返回 NULL;
 }
 
 mmap_list *
-mmap_areas::get_list_by_fd (int fd, struct stat *st)
+mmap_areas::get_list_by_fd (整数 fd, 结构体 stat *st)
 {
   mmap_list *ml;
   LIST_FOREACH (ml, &lists, ml_next)
     {
-      if (fd == -1 && ml->anonymous ())
-	return ml;
+      如果 (fd == -1 && ml->匿名 ())
+	返回 ml;
       /* The fd isn't sufficient since it could already be the fd of another
 	 file.  So we use the inode number as evaluated by fstat to identify
 	 the file. */
-      if (fd != -1 && st && ml->get_hash () == st->st_ino)
-	return ml;
+      如果 (fd != -1 && st && ml->get_hash () == st->st_ino)
+	返回 ml;
     }
-  return 0;
+  返回 0;
 }
 
 mmap_list *
-mmap_areas::add_list (int fd, struct stat *st)
+mmap_areas::add_list (整数 fd, 结构体 stat *st)
 {
-  mmap_list *ml = (mmap_list *) cmalloc (HEAP_MMAP, sizeof (mmap_list));
-  if (!ml)
-    return NULL;
+  mmap_list *ml = (mmap_list *) cmalloc (HEAP_MMAP, 大小 (mmap_list));
+  如果 (!ml)
+    返回 NULL;
   ml->set (fd, st);
   LIST_INSERT_HEAD (&lists, ml, ml_next);
-  return ml;
+  返回 ml;
 }
 
-void
+空
 mmap_areas::del_list (mmap_list *ml)
 {
   LIST_REMOVE (ml, ml_next);
@@ -749,14 +749,14 @@ mmap_areas::del_list (mmap_list *ml)
    function should retry the Windows system call. */
 
 mmap_region_status
-mmap_is_attached_or_noreserve (void *addr, size_t len)
+mmap_is_attached_or_noreserve (空 *addr, size_t len)
 {
   mmap_region_status ret = MMAP_NONE;
 
   LIST_READ_LOCK ();
   mmap_list *map_list = mmapped_areas.get_list_by_fd (-1, NULL);
 
-  const size_t pagesize = wincap.allocation_granularity ();
+  常量 size_t pagesize = wincap.allocation_granularity ();
   caddr_t start_addr = (caddr_t) rounddown ((uintptr_t) addr, pagesize);
   len += ((caddr_t) addr - start_addr);
   len = roundup2 (len, pagesize);
@@ -766,75 +766,75 @@ mmap_is_attached_or_noreserve (void *addr, size_t len)
   SIZE_T u_len;
   /* nocover is set to true if we discover that our address range
      cannot be covered by noreserve mmap regions. */
-  bool nocover = false;
+  布尔类型 nocover = 假;
   size_t remaining = len;
 
-  if (map_list == NULL)
-    goto out;
+  如果 (map_list == NULL)
+    跳转 out;
 
   LIST_FOREACH (rec, &map_list->recs, mr_next)
     {
-      if (!rec->match (start_addr, len, u_addr, u_len))
-	continue;
-      if (rec->attached ())
+      如果 (!rec->match (start_addr, len, u_addr, u_len))
+	继续;
+      如果 (rec->附加 ())
 	{
 	  ret = MMAP_RAISE_SIGBUS;
-	  break;
+	  中断;
 	}
-      if (nocover || !rec->noreserve ())
+      如果 (nocover || !rec->不保留 ())
 	{
 	/* We need to continue in case we encounter an attached mmap
 	   later in the list. */
-	  nocover = true;
-	  continue;
+	  nocover = 真;
+	  继续;
 	}
 
       /* The interval determined by u_addr and u_len is the part of
 	 our address range contained in the mmap region of rec.  */
-      if (!VirtualAlloc (u_addr, u_len, MEM_COMMIT, rec->gen_protect ()))
+      如果 (!VirtualAlloc (u_addr, u_len, MEM_COMMIT, rec->生成保护 ()))
 	{
 	  ret = MMAP_RAISE_SIGBUS;
-	  break;
+	  中断;
 	}
 
       remaining -= u_len;
-      if (!remaining)
+      如果 (!remaining)
 	{
 	  ret = MMAP_NORESERVE_COMMITED;
-	  break;
+	  中断;
 	}
     }
 out:
   LIST_READ_UNLOCK ();
-  return ret;
+  返回 ret;
 }
 
-static caddr_t
-mmap_worker (mmap_list *map_list, fhandler_base *fh, caddr_t base, size_t len,
-	     int prot, int flags, int fd, off_t off, struct stat *st)
+静态 caddr_t
+映射工作 (mmap_list *map_list, fhandler_base *fh, caddr_t base, size_t len,
+	     整数 prot, 整数 flags, 整数 fd, off_t off, 结构体 stat *st)
 {
   HANDLE h = fh->mmap (&base, len, prot, flags, off);
-  if (h == INVALID_HANDLE_VALUE)
-    return NULL;
-  if (!map_list
+  如果 (h == INVALID_HANDLE_VALUE)
+    返回 NULL;
+  如果 (!map_list
       && !(map_list = mmapped_areas.get_list_by_fd (fd, st))
       && !(map_list = mmapped_areas.add_list (fd, st)))
     {
       fh->munmap (h, base, len);
-      return NULL;
+      返回 NULL;
     }
   mmap_record mmap_rec (fd, h, fh->get_access (), prot, flags, off, len, base);
   mmap_record *rec = map_list->add_record (mmap_rec);
-  if (!rec)
+  如果 (!rec)
     {
       fh->munmap (h, base, len);
-      return NULL;
+      返回 NULL;
     }
-  return base;
+  返回 base;
 }
 
-extern "C" void *
-mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
+外部 "C" 空 *
+mmap (空 *addr, size_t len, 整数 prot, 整数 flags, 整数 fd, off_t off)
 {
   syscall_printf ("addr %p, len %lu, prot %y, flags %y, fd %d, off %Y",
 		  addr, len, prot, flags, fd, off);
@@ -846,23 +846,23 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
   mmap_list *map_list = NULL;
   size_t orig_len = 0;
   caddr_t base = NULL;
-  struct stat st;
+  结构体 stat st;
 
-  const size_t pagesize = wincap.allocation_granularity ();
+  常量 size_t pagesize = wincap.allocation_granularity ();
 
   fh_anonymous.set_handle (INVALID_HANDLE_VALUE);
   fh_anonymous.set_access (GENERIC_READ | GENERIC_WRITE | GENERIC_EXECUTE);
 
   /* EINVAL error conditions. */
-  if (off % pagesize
+  如果 (off % pagesize
       || ((prot & ~(PROT_READ | PROT_WRITE | PROT_EXEC)))
       || ((flags & MAP_TYPE) != MAP_SHARED
 	  && (flags & MAP_TYPE) != MAP_PRIVATE)
-      || (fixed (flags) && ((uintptr_t) addr % pagesize))
+      || (固定 (flags) && ((uintptr_t) addr % pagesize))
       || !len)
     {
       set_errno (EINVAL);
-      goto out;
+      跳转 out;
     }
 
   /* POSIX: When MAP_FIXED is not set, the implementation uses addr in an
@@ -870,9 +870,9 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
      Given that we refuse addr if it's not exactly at a page boundary, we
      can just make sure addr does so indiscriminately.  Just round down
      to the next lower page boundary. */
-  addr = (void *) rounddown ((uintptr_t) addr, pagesize);
+  addr = (空 *) rounddown ((uintptr_t) addr, pagesize);
 
-  if (!anonymous (flags) && fd != -1)
+  如果 (!匿名 (flags) && fd != -1)
     {
       UNICODE_STRING fname;
       IO_STATUS_BLOCK io;
@@ -880,18 +880,18 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 
       /* Ensure that fd is open */
       cygheap_fdget cfd (fd);
-      if (cfd < 0)
-	goto out;
-      if (cfd->get_flags () & O_PATH)
+      如果 (cfd < 0)
+	跳转 out;
+      如果 (cfd->get_flags () & O_PATH)
 	{
 	  set_errno (EBADF);
-	  goto out;
+	  跳转 out;
 	}
 
       fh = cfd;
 
       /* mmap /dev/zero is like MAP_ANONYMOUS. */
-      if (fh->get_device () == FH_ZERO)
+      如果 (fh->get_device () == FH_ZERO)
 	flags |= MAP_ANONYMOUS;
 
       /* The autoconf mmap test maps a file of size 1 byte.  It then tests
@@ -914,7 +914,7 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 
 	 If all these requirements are given, we just return an anonymous map.
 	 The tests are ordered for speed. */
-      if (len == pagesize
+      如果 (len == pagesize
 	  && prot == (PROT_READ | PROT_WRITE)
 	  && flags == MAP_SHARED
 	  && off == 0
@@ -922,13 +922,13 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 				   &fname),
 	      wcscmp (fname.Buffer, L"conftest.txt") == 0)
 	  && NT_SUCCESS (NtQueryInformationFile (fh->get_handle (), &io,
-						 &fsi, sizeof fsi,
+						 &fsi, 大小 fsi,
 						 FileStandardInformation))
 	  && fsi.EndOfFile.QuadPart == 1LL)
 	flags |= MAP_ANONYMOUS;
     }
 
-  if (anonymous (flags) || fd == -1)
+  如果 (匿名 (flags) || fd == -1)
     {
       fh = &fh_anonymous;
       fd = -1;
@@ -938,18 +938,18 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
       len = roundup2 (len, pagesize);
       off = 0;
     }
-  else if (fh->get_device () == FH_FS)
+  否则 如果 (fh->get_device () == FH_FS)
     {
       /* EACCES error conditions according to SUSv3.  File must be opened
 	 for reading, regardless of the requested protection, and file must
 	 be opened for writing when PROT_WRITE together with MAP_SHARED
 	 is requested. */
-      if (!(fh->get_access () & GENERIC_READ)
+      如果 (!(fh->get_access () & GENERIC_READ)
 	  || (!(fh->get_access () & GENERIC_WRITE)
-	      && (prot & PROT_WRITE) && !priv (flags)))
+	      && (prot & PROT_WRITE) && !特权 (flags)))
 	{
 	  set_errno (EACCES);
-	  goto out;
+	  跳转 out;
 	}
 
       /* You can't create mappings with PAGE_EXECUTE protection if
@@ -966,35 +966,35 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 			   &attr, &io, FILE_SHARE_VALID_FLAGS,
 			   FILE_SYNCHRONOUS_IO_NONALERT
 			   | FILE_OPEN_FOR_BACKUP_INTENT);
-      if (NT_SUCCESS (status))
+      如果 (NT_SUCCESS (status))
 	{
-	  fh_disk_file = new (ccalloc (HEAP_FHANDLER, 1, sizeof *fh_disk_file))
+	  fh_disk_file = 新建 (ccalloc (HEAP_FHANDLER, 1, 大小 *fh_disk_file))
 			     fhandler_disk_file;
 	  fh_disk_file->set_name (fh->pc);
 	  fh_disk_file->set_handle (h);
 	  fh_disk_file->set_access (fh->get_access () | GENERIC_EXECUTE);
 	  fh = fh_disk_file;
 	}
-      else if (prot & PROT_EXEC)
+      否则 如果 (prot & PROT_EXEC)
 	{
 	  /* TODO: To be or not to be... I'm opting for refusing this
 	     mmap request rather than faking it, but that might break
 	     some non-portable code. */
 	  set_errno (EACCES);
-	  goto out;
+	  跳转 out;
 	}
 
-      if (fh->fstat_fs (&st))
+      如果 (fh->fstat_fs (&st))
 	{
 	  __seterrno ();
-	  goto out;
+	  跳转 out;
 	}
       off_t fsiz = st.st_size;
 
       /* Don't allow file mappings beginning beyond EOF since Windows can't
 	 handle that POSIX like, unless MAP_AUTOGROW flag is set, which
 	 mimics Windows behaviour. */
-      if (off >= fsiz && !autogrow (flags))
+      如果 (off >= fsiz && !自动增长 (flags))
 	{
 	  /* Instead, it seems suitable to return an anonymous mapping of
 	     the given size instead.  Mapped addresses beyond EOF aren't
@@ -1007,25 +1007,25 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 	  flags |= MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE;
 	  fd = -1;
 	  off = 0;
-	  goto go_ahead;
+	  跳转 go_ahead;
 	}
       fsiz -= off;
       /* We're creating the pages beyond EOF as reserved, anonymous
 	 pages if MAP_AUTOGROW is not set. */
-      if ((off_t) len > fsiz)
+      如果 ((off_t) len > fsiz)
 	{
-	  if (autogrow (flags))
+	  如果 (自动增长 (flags))
 	    {
 	      /* Allow mapping beyond EOF if MAP_AUTOGROW flag is set.
 		 Check if file has been opened for writing, otherwise
 		 MAP_AUTOGROW is invalid. */
-	      if (!(fh->get_access () & GENERIC_WRITE))
+	      如果 (!(fh->get_access () & GENERIC_WRITE))
 		{
 		  set_errno (EINVAL);
-		  goto out;
+		  跳转 out;
 		}
 	    }
-	  else
+	  否则
 	    {
 	      /* Otherwise, don't map beyond EOF, since Windows would change
 		 the file to the new length, in contrast to POSIX. */
@@ -1036,7 +1036,7 @@ mmap (void *addr, size_t len, int prot, int flags, int fd, off_t off)
 
       /* If the requested offset + len is <= file size, drop MAP_AUTOGROW.
 	 This simplifes fhandler::mmap's job. */
-      if (autogrow (flags) && (off + (off_t) len) <= fsiz)
+      如果 (自动增长 (flags) && (off + (off_t) len) <= fsiz)
 	flags &= ~MAP_AUTOGROW;
     }
 
@@ -1045,7 +1045,7 @@ go_ahead:
   /* MAP_NORESERVE is only supported on private anonymous mappings.
      Remove that bit from flags so that later code doesn't have to
      test all bits. */
-  if (noreserve (flags) && (!anonymous (flags) || !priv (flags)))
+  如果 (不保留 (flags) && (!匿名 (flags) || !特权 (flags)))
     flags &= ~MAP_NORESERVE;
 
   LIST_WRITE_LOCK ();
@@ -1053,28 +1053,28 @@ go_ahead:
 
   /* Try to satisfy the request by resetting the protection on part of
      an existing anonymous mapping. */
-  if (map_list && anonymous (flags))
+  如果 (map_list && 匿名 (flags))
     {
       caddr_t tried = map_list->try_map (addr, len, prot, flags, off);
       /* try_map returns NULL if no map matched, otherwise it returns
 	 a valid address, or MAP_FAILED in case of a fatal error. */
-      if (tried)
+      如果 (tried)
 	{
 	  ret = tried;
-	  goto out_with_unlock;
+	  跳转 out_with_unlock;
 	}
     }
 
   orig_len = roundup2 (orig_len, pagesize);
-  if (!wincap.has_extended_mem_api ())
-    addr = mmap_alloc.alloc (addr, orig_len ?: len, fixed (flags));
+  如果 (!wincap.has_extended_mem_api ())
+    addr = mmap_alloc.alloc (addr, orig_len ?: len, 固定 (flags));
 
-  base = mmap_worker (map_list, fh, (caddr_t) addr, len, prot, flags, fd, off,
+  base = 映射工作 (map_list, fh, (caddr_t) addr, len, prot, flags, fd, off,
 		      &st);
-  if (!base)
-    goto out_with_unlock;
+  如果 (!base)
+    跳转 out_with_unlock;
 
-  if (orig_len)
+  如果 (orig_len)
     {
       /* If the requested length is bigger than the file size, the
 	 remainder is created as anonymous mapping, as reserved pages which
@@ -1082,18 +1082,18 @@ go_ahead:
 	 allocation gap in the first 64K block the file ends in, but there's
 	 nothing at all we can do about that. */
       len = roundup2 (len, pagesize);
-      if (orig_len - len)
+      如果 (orig_len - len)
 	{
 	  size_t sigbus_page_len = orig_len - len;
 
-	  if (sigbus_page_len)
+	  如果 (sigbus_page_len)
 	    {
 	      caddr_t at_base = base + len;
 	      prot = PROT_READ | PROT_WRITE | __PROT_ATTACH;
 	      flags = MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED;
-	      at_base = mmap_worker (NULL, &fh_anonymous, at_base,
+	      at_base = 映射工作 (NULL, &fh_anonymous, at_base,
 				     sigbus_page_len, prot, flags, -1, 0, NULL);
-	      if (!at_base)
+	      如果 (!at_base)
 		debug_printf ("Warning: Mapping beyond EOF failed, %E");
 	    }
 	}
@@ -1106,47 +1106,47 @@ out_with_unlock:
 
 out:
 
-  if (fh_disk_file)
+  如果 (fh_disk_file)
     {
       NtClose (fh_disk_file->get_handle ());
-      delete fh;
+      删除 fh;
     }
 
   syscall_printf ("%p = mmap() ", ret);
-  return ret;
+  返回 ret;
 }
 
 /* munmap () removes all mmapped pages between addr and addr+len. */
 
-static inline int
-check_invalid_virtual_addr (const void *s, unsigned sz)
+静态 内联 整数
+检查无效虚拟地址 (常量 空 *s, 无符号 sz)
 {
   MEMORY_BASIC_INFORMATION mbuf;
-  const void *end;
+  常量 空 *end;
 
-  for (end = (char *) s + sz; s < end;
-       s = (char *) mbuf.BaseAddress + mbuf.RegionSize)
-    if (!VirtualQuery (s, &mbuf, sizeof mbuf))
-      return EINVAL;
-  return 0;
+  循环 (end = (字符 *) s + sz; s < end;
+       s = (字符 *) mbuf.BaseAddress + mbuf.RegionSize)
+    如果 (!VirtualQuery (s, &mbuf, 大小 mbuf))
+      返回 EINVAL;
+  返回 0;
 }
 
-extern "C" int
-munmap (void *addr, size_t len)
+外部 "C" 整数
+munmap (空 *addr, size_t len)
 {
   syscall_printf ("munmap (addr %p, len %lu)", addr, len);
 
   /* Error conditions according to SUSv3 */
-  if (!addr || !len || check_invalid_virtual_addr (addr, len))
+  如果 (!addr || !len || 检查无效虚拟地址 (addr, len))
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
-  const size_t pagesize = wincap.allocation_granularity ();
-  if (((uintptr_t) addr % pagesize) || !len)
+  常量 size_t pagesize = wincap.allocation_granularity ();
+  如果 (((uintptr_t) addr % pagesize) || !len)
     {
       set_errno (EINVAL);
-      return -1;
+      返回 -1;
     }
   len = roundup2 (len, pagesize);
 
@@ -1162,9 +1162,9 @@ munmap (void *addr, size_t len)
 
       LIST_FOREACH_SAFE (rec, &map_list->recs, mr_next, next_rec)
 	{
-	  if (!rec->match ((caddr_t) addr, len, u_addr, u_len))
-	    continue;
-	  if (rec->unmap_pages (u_addr, u_len))
+	  如果 (!rec->match ((caddr_t) addr, len, u_addr, u_len))
+	    继续;
+	  如果 (rec->unmap_pages (u_addr, u_len))
 	    {
 	      /* The whole record has been unmapped, so we now actually
 		 unmap it from the system in full length... */
@@ -1175,12 +1175,12 @@ munmap (void *addr, size_t len)
 	      rec->free_fh (fh);
 
 	      /* ...and delete the record. */
-	      if (map_list->del_record (rec))
+	      如果 (map_list->del_record (rec))
 		{
 		  /* Yay, the last record has been removed from the list,
 		     we can remove the list now, too. */
 		  mmapped_areas.del_list (map_list);
-		  break;
+		  中断;
 		}
 	    }
 	}
@@ -1188,28 +1188,28 @@ munmap (void *addr, size_t len)
 
   LIST_WRITE_UNLOCK ();
   syscall_printf ("0 = munmap(): %p", addr);
-  return 0;
+  返回 0;
 }
 
 /* Sync file with memory. Ignore flags for now. */
 
-extern "C" int
-msync (void *addr, size_t len, int flags)
+外部 "C" 整数
+msync (空 *addr, size_t len, 整数 flags)
 {
-  int ret = -1;
+  整数 ret = -1;
   mmap_list *map_list;
 
   syscall_printf ("msync (addr: %p, len %lu, flags %y)", addr, len, flags);
 
   pthread_testcancel ();
 
-  if (((uintptr_t) addr % wincap.allocation_granularity ())
+  如果 (((uintptr_t) addr % wincap.allocation_granularity ())
       || (flags & ~(MS_ASYNC | MS_SYNC | MS_INVALIDATE))
       || ((flags & (MS_ASYNC | MS_SYNC)) == (MS_ASYNC | MS_SYNC)))
     {
       set_errno (EINVAL);
       syscall_printf ("%R = msync()", ret);
-      return ret;
+      返回 ret;
     }
 #if 0 /* If I only knew why I did that... */
   len = roundup2 (len, wincap.allocation_granularity ());
@@ -1223,21 +1223,21 @@ msync (void *addr, size_t len, int flags)
       mmap_record *rec;
       LIST_FOREACH (rec, &map_list->recs, mr_next)
 	{
-	  if (rec->access ((caddr_t) addr))
+	  如果 (rec->access ((caddr_t) addr))
 	    {
 	      /* Check whole area given by len. */
-	      for (SIZE_T i = wincap.allocation_granularity ();
+	      循环 (SIZE_T i = wincap.allocation_granularity ();
 		   i < len;
 		   i += wincap.allocation_granularity ())
-		if (!rec->access ((caddr_t) addr + i))
+		如果 (!rec->access ((caddr_t) addr + i))
 		  {
 		    set_errno (ENOMEM);
-		    goto out;
+		    跳转 out;
 		  }
 	      fhandler_base *fh = rec->alloc_fh ();
 	      ret = fh->msync (rec->get_handle (), (caddr_t) addr, len, flags);
 	      rec->free_fh (fh);
-	      goto out;
+	      跳转 out;
 	    }
 	}
     }
@@ -1248,27 +1248,27 @@ msync (void *addr, size_t len, int flags)
 out:
   LIST_READ_UNLOCK ();
   syscall_printf ("%R = msync()", ret);
-  return ret;
+  返回 ret;
 }
 
 /* Set memory protection */
 
-extern "C" int
-mprotect (void *addr, size_t len, int prot)
+外部 "C" 整数
+mprotect (空 *addr, size_t len, 整数 prot)
 {
-  bool in_mapped = false;
-  bool ret = false;
+  布尔类型 in_mapped = 假;
+  布尔类型 ret = 假;
   DWORD old_prot;
   DWORD new_prot = 0;
 
   syscall_printf ("mprotect (addr: %p, len %lu, prot %y)", addr, len, prot);
 
   /* See comment in mmap for a description. */
-  const size_t pagesize = wincap.allocation_granularity ();
-  if ((uintptr_t) addr % pagesize)
+  常量 size_t pagesize = wincap.allocation_granularity ();
+  如果 ((uintptr_t) addr % pagesize)
     {
       set_errno (EINVAL);
-      goto out;
+      跳转 out;
     }
   len = roundup2 (len, pagesize);
 
@@ -1284,81 +1284,81 @@ mprotect (void *addr, size_t len, int prot)
 
       LIST_FOREACH (rec, &map_list->recs, mr_next)
 	{
-	  if (!rec->match ((caddr_t) addr, len, u_addr, u_len))
-	    continue;
-	  in_mapped = true;
-	  if (rec->attached ())
-	    continue;
-	  new_prot = gen_protect (prot, rec->get_flags ());
-	  if (rec->noreserve ())
+	  如果 (!rec->match ((caddr_t) addr, len, u_addr, u_len))
+	    继续;
+	  in_mapped = 真;
+	  如果 (rec->附加 ())
+	    继续;
+	  new_prot = 生成保护 (prot, rec->get_flags ());
+	  如果 (rec->不保留 ())
 	    {
-	      if (new_prot == PAGE_NOACCESS)
+	      如果 (new_prot == PAGE_NOACCESS)
 		ret = VirtualFree (u_addr, u_len, MEM_DECOMMIT);
-	      else
+	      否则
 		ret = !!VirtualAlloc (u_addr, u_len, MEM_COMMIT, new_prot);
 	    }
-	  else
+	  否则
 	    ret = VirtualProtect (u_addr, u_len, new_prot, &old_prot);
-	  if (!ret)
+	  如果 (!ret)
 	    {
 	      __seterrno ();
-	      break;
+	      中断;
 	    }
 	}
     }
 
   LIST_WRITE_UNLOCK ();
 
-  if (!in_mapped)
+  如果 (!in_mapped)
     {
-      int flags = 0;
+      整数 flags = 0;
       MEMORY_BASIC_INFORMATION mbi;
 
-      ret = VirtualQuery (addr, &mbi, sizeof mbi);
-      if (ret)
+      ret = VirtualQuery (addr, &mbi, 大小 mbi);
+      如果 (ret)
 	{
 	  /* If write protection is requested, check if the page was
 	     originally protected writecopy.  In this case call VirtualProtect
 	     requesting PAGE_WRITECOPY, otherwise the VirtualProtect will fail
 	     on NT version >= 5.0 */
-	  if (prot & PROT_WRITE)
+	  如果 (prot & PROT_WRITE)
 	    {
-	      if (mbi.AllocationProtect == PAGE_WRITECOPY
+	      如果 (mbi.AllocationProtect == PAGE_WRITECOPY
 		  || mbi.AllocationProtect == PAGE_EXECUTE_WRITECOPY)
 		flags = MAP_PRIVATE;
 	    }
-	  new_prot = gen_protect (prot, flags);
-	  if (new_prot != PAGE_NOACCESS && mbi.State == MEM_RESERVE)
+	  new_prot = 生成保护 (prot, flags);
+	  如果 (new_prot != PAGE_NOACCESS && mbi.State == MEM_RESERVE)
 	    ret = VirtualAlloc (addr, len, MEM_COMMIT, new_prot);
-	  else
+	  否则
 	    ret = VirtualProtect (addr, len, new_prot, &old_prot);
 	}
-      if (!ret)
+      如果 (!ret)
 	__seterrno ();
     }
 
 out:
 
   syscall_printf ("%R = mprotect ()", ret ? 0 : -1);
-  return ret ? 0 : -1;
+  返回 ret ? 0 : -1;
 }
 
-extern "C" int
-mlock (const void *addr, size_t len)
+外部 "C" 整数
+mlock (常量 空 *addr, size_t len)
 {
-  int ret = -1;
+  整数 ret = -1;
 
   /* Align address and length values to page size. */
-  const size_t pagesize = wincap.allocation_granularity ();
+  常量 size_t pagesize = wincap.allocation_granularity ();
   PVOID base = (PVOID) rounddown ((uintptr_t) addr, pagesize);
   SIZE_T size = roundup2 (((uintptr_t) addr - (uintptr_t) base) + len,
 			  pagesize);
   NTSTATUS status = 0;
-  do
+  做
     {
       status = NtLockVirtualMemory (NtCurrentProcess (), &base, &size,
 				    MAP_PROCESS);
-      if (status == STATUS_WORKING_SET_QUOTA)
+      如果 (status == STATUS_WORKING_SET_QUOTA)
 	{
 	  /* The working set is too small, try to increase it so that the
 	     requested locking region fits in.  Unfortunately I don't know
@@ -1371,104 +1371,104 @@ mlock (const void *addr, size_t len)
 	     further, or until NtLockVirtualMemory returns successfully (or
 	     with another error).  */
 	  SIZE_T min, max;
-	  if (!GetProcessWorkingSetSize (GetCurrentProcess (), &min, &max))
+	  如果 (!GetProcessWorkingSetSize (GetCurrentProcess (), &min, &max))
 	    {
 	      set_errno (ENOMEM);
-	      break;
+	      中断;
 	    }
-	  if (min < size)
+	  如果 (min < size)
 	    min = size + pagesize;
-	  else if (size < pagesize)
+	  否则 如果 (size < pagesize)
 	    min += size;
-	  else
+	  否则
 	    min += pagesize;
-	  if (max < min)
+	  如果 (max < min)
 	    max = min;
-	  if (!SetProcessWorkingSetSize (GetCurrentProcess (), min, max))
+	  如果 (!SetProcessWorkingSetSize (GetCurrentProcess (), min, max))
 	    {
 	      set_errno (ENOMEM);
-	      break;
+	      中断;
 	    }
 	}
-      else if (!NT_SUCCESS (status))
+      否则 如果 (!NT_SUCCESS (status))
 	__seterrno_from_nt_status (status);
-      else
+      否则
 	ret = 0;
     }
-  while (status == STATUS_WORKING_SET_QUOTA);
+  当 (status == STATUS_WORKING_SET_QUOTA);
 
   syscall_printf ("%R = mlock(%p, %lu)", ret, addr, len);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-munlock (const void *addr, size_t len)
+外部 "C" 整数
+munlock (常量 空 *addr, size_t len)
 {
-  int ret = -1;
+  整数 ret = -1;
 
   /* Align address and length values to page size. */
-  const size_t pagesize = wincap.allocation_granularity ();
+  常量 size_t pagesize = wincap.allocation_granularity ();
   PVOID base = (PVOID) rounddown ((uintptr_t) addr, pagesize);
   SIZE_T size = roundup2 (((uintptr_t) addr - (uintptr_t) base) + len,
 			  pagesize);
   NTSTATUS status = NtUnlockVirtualMemory (NtCurrentProcess (), &base, &size,
 					   MAP_PROCESS);
-  if (!NT_SUCCESS (status))
+  如果 (!NT_SUCCESS (status))
     __seterrno_from_nt_status (status);
-  else
+  否则
     ret = 0;
 
   syscall_printf ("%R = munlock(%p, %lu)", ret, addr, len);
-  return ret;
+  返回 ret;
 }
 
-extern "C" int
-posix_madvise (void *addr, size_t len, int advice)
+外部 "C" 整数
+posix_madvise (空 *addr, size_t len, 整数 advice)
 {
-  int ret = 0;
+  整数 ret = 0;
   /* Check parameters. */
-  if (advice < POSIX_MADV_NORMAL || advice > POSIX_MADV_DONTNEED
+  如果 (advice < POSIX_MADV_NORMAL || advice > POSIX_MADV_DONTNEED
       || !len)
     {
       ret = EINVAL;
-      goto out;
+      跳转 out;
     }
 
   /* Check requested memory area. */
   MEMORY_BASIC_INFORMATION m;
-  char *p, *endp;
+  字符 *p, *endp;
 
-  for (p = (char *) addr, endp = p + len;
+  循环 (p = (字符 *) addr, endp = p + len;
        p < endp;
-       p = (char *) m.BaseAddress + m.RegionSize)
+       p = (字符 *) m.BaseAddress + m.RegionSize)
     {
-      if (!VirtualQuery (p, &m, sizeof m) || m.State == MEM_FREE)
+      如果 (!VirtualQuery (p, &m, 大小 m) || m.State == MEM_FREE)
 	{
 	  ret = ENOMEM;
-	  break;
+	  中断;
 	}
     }
-  if (ret)
-    goto out;
-  switch (advice)
+  如果 (ret)
+    跳转 out;
+  开关 (advice)
     {
-    case POSIX_MADV_WILLNEED:
+    情况 POSIX_MADV_WILLNEED:
       {
 	/* Align address and length values to page size. */
-	const size_t pagesize = wincap.allocation_granularity ();
+	常量 size_t pagesize = wincap.allocation_granularity ();
 	PVOID base = (PVOID) rounddown ((uintptr_t) addr, pagesize);
 	SIZE_T size = roundup2 (((uintptr_t) addr - (uintptr_t) base)
 				+ len, pagesize);
 	WIN32_MEMORY_RANGE_ENTRY me = { base, size };
-	if (!PrefetchVirtualMemory (GetCurrentProcess (), 1, &me, 0)
+	如果 (!PrefetchVirtualMemory (GetCurrentProcess (), 1, &me, 0)
 	    && GetLastError () != ERROR_PROC_NOT_FOUND)
 	  ret = EINVAL;
       }
-      break;
-    case POSIX_MADV_DONTNEED:
+      中断;
+    情况 POSIX_MADV_DONTNEED:
       {
 	/* Align address and length values to page size. */
-	const size_t pagesize = wincap.allocation_granularity ();
+	常量 size_t pagesize = wincap.allocation_granularity ();
 	PVOID base = (PVOID) rounddown ((uintptr_t) addr, pagesize);
 	SIZE_T size = roundup2 (((uintptr_t) addr - (uintptr_t) base)
 				+ len, pagesize);
@@ -1478,44 +1478,44 @@ posix_madvise (void *addr, size_t len, int advice)
 	   any file-backed memory map it returns ERROR_USER_MAPPED_FILE.
 	   Since POSIX_MADV_DONTNEED is advisory only anyway, let them
 	   slip through. */
-	switch (err)
+	开关 (err)
 	  {
-	  case ERROR_PROC_NOT_FOUND:
-	  case ERROR_USER_MAPPED_FILE:
-	  case 0:
-	    break;
-	  case ERROR_INVALID_PARAMETER:
+	  情况 ERROR_PROC_NOT_FOUND:
+	  情况 ERROR_USER_MAPPED_FILE:
+	  情况 0:
+	    中断;
+	  情况 ERROR_INVALID_PARAMETER:
 	    {
 	      ret = EINVAL;
 	      /* Check if the region contains copy-on-write pages.*/
-	      for (p = (char *) addr, endp = p + len;
+	      循环 (p = (字符 *) addr, endp = p + len;
 		   p < endp;
-		   p = (char *) m.BaseAddress + m.RegionSize)
+		   p = (字符 *) m.BaseAddress + m.RegionSize)
 		{
-		  if (VirtualQuery (p, &m, sizeof m)
+		  如果 (VirtualQuery (p, &m, 大小 m)
 		      && m.State == MEM_COMMIT
 		      && m.Protect
 			 & (PAGE_EXECUTE_WRITECOPY | PAGE_WRITECOPY))
 		    {
 		      /* Yes, let this slip. */
 		      ret = 0;
-		      break;
+		      中断;
 		    }
 		}
 	    }
-	    break;
-	  default:
+	    中断;
+	  默认:
 	    ret = geterrno_from_win_error (err);
-	    break;
+	    中断;
 	  }
       }
-      break;
-    default:
-      break;
+      中断;
+    默认:
+      中断;
     }
 out:
   syscall_printf ("%d = posix_madvise(%p, %lu, %d)", ret, addr, len, advice);
-  return ret;
+  返回 ret;
 }
 
 /*
@@ -1531,46 +1531,46 @@ out:
  * additionally.
 */
 HANDLE
-fhandler_base::mmap (caddr_t *addr, size_t len, int prot,
-		     int flags, off_t off)
+fhandler_base::mmap (caddr_t *addr, size_t len, 整数 prot,
+		     整数 flags, off_t off)
 {
   set_errno (ENODEV);
-  return INVALID_HANDLE_VALUE;
+  返回 INVALID_HANDLE_VALUE;
 }
 
-int
+整数
 fhandler_base::munmap (HANDLE h, caddr_t addr, size_t len)
 {
   set_errno (ENODEV);
-  return -1;
+  返回 -1;
 }
 
-int
-fhandler_base::msync (HANDLE h, caddr_t addr, size_t len, int flags)
+整数
+fhandler_base::msync (HANDLE h, caddr_t addr, size_t len, 整数 flags)
 {
   set_errno (ENODEV);
-  return -1;
+  返回 -1;
 }
 
-bool
-fhandler_base::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
+布尔类型
+fhandler_base::fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
 				      off_t offset, SIZE_T size,
-				      void *address)
+				      空 *address)
 {
   set_errno (ENODEV);
-  return -1;
+  返回 -1;
 }
 
 /* Implementation for anonymous maps.  Using fhandler_dev_zero looks
    quite the natural way. */
 HANDLE
-fhandler_dev_zero::mmap (caddr_t *addr, size_t len, int prot,
-			 int flags, off_t off)
+fhandler_dev_zero::mmap (caddr_t *addr, size_t len, 整数 prot,
+			 整数 flags, off_t off)
 {
   HANDLE h;
-  void *base;
+  空 *base;
 
-  if (priv (flags))
+  如果 (特权 (flags))
     {
       /* Private anonymous maps are now implemented using VirtualAlloc.
 	 This has two advantages:
@@ -1582,12 +1582,12 @@ fhandler_dev_zero::mmap (caddr_t *addr, size_t len, int prot,
 	   section maps.  This allows minimum footprint private maps,
 	   when using the (non-POSIX, yay-Linux) MAP_NORESERVE flag.
       */
-      DWORD protect = gen_protect (prot, flags);
+      DWORD protect = 生成保护 (prot, flags);
       DWORD alloc_type = MEM_TOP_DOWN | MEM_RESERVE
-			 | (noreserve (flags) ? 0 : MEM_COMMIT);
-      if (wincap.has_extended_mem_api ())
+			 | (不保留 (flags) ? 0 : MEM_COMMIT);
+      如果 (wincap.has_extended_mem_api ())
 	{
-	  static const MEM_ADDRESS_REQUIREMENTS mmap_req = {
+	  静态 常量 MEM_ADDRESS_REQUIREMENTS mmap_req = {
 	    (PVOID) MMAP_STORAGE_LOW,
 	    (PVOID) (MMAP_STORAGE_HIGH - 1),
 	    0
@@ -1600,93 +1600,93 @@ fhandler_dev_zero::mmap (caddr_t *addr, size_t len, int prot,
 	  base = VirtualAlloc2 (GetCurrentProcess(), *addr, len, alloc_type,
 				protect, *addr ? NULL : &mmap_ext,
 				*addr ? 0 : 1);
-	  if (!base && addr && !fixed (flags))
+	  如果 (!base && addr && !固定 (flags))
 	    base = VirtualAlloc2 (GetCurrentProcess(), NULL, len, alloc_type,
 				  protect, &mmap_ext, 1);
 	}
-      else
+      否则
 	{
 	  base = VirtualAlloc (*addr, len, alloc_type, protect);
-	  if (!base && addr && !fixed (flags))
+	  如果 (!base && addr && !固定 (flags))
 	    base = VirtualAlloc (NULL, len, alloc_type, protect);
 	}
-      if (!base || (fixed (flags) && base != *addr))
+      如果 (!base || (固定 (flags) && base != *addr))
 	{
-	  if (!base)
+	  如果 (!base)
 	    __seterrno ();
-	  else
+	  否则
 	    {
 	      VirtualFree (base, 0, MEM_RELEASE);
 	      set_errno (EINVAL);
 	      debug_printf ("VirtualAlloc: address shift with MAP_FIXED given");
 	    }
-	  return INVALID_HANDLE_VALUE;
+	  返回 INVALID_HANDLE_VALUE;
 	}
       h = (HANDLE) 1; /* Fake handle to indicate success. */
     }
-  else
+  否则
     {
-      h = CreateMapping (get_handle (), len, off, get_access (), prot, flags);
-      if (!h)
+      h = 创建映射 (get_handle (), len, off, get_access (), prot, flags);
+      如果 (!h)
 	{
 	  __seterrno ();
 	  debug_printf ("CreateMapping failed with %E");
-	  return INVALID_HANDLE_VALUE;
+	  返回 INVALID_HANDLE_VALUE;
 	}
 
-      base = MapView (h, *addr, len, get_access(), prot, flags, off, false);
-      if (!base || (fixed (flags) && base != *addr))
+      base = 映射视图 (h, *addr, len, get_access(), prot, flags, off, 假);
+      如果 (!base || (固定 (flags) && base != *addr))
 	{
-	  if (!base)
+	  如果 (!base)
 	    __seterrno ();
-	  else
+	  否则
 	    {
 	      NtUnmapViewOfSection (NtCurrentProcess (), base);
 	      set_errno (EINVAL);
 	      debug_printf ("MapView: address shift with MAP_FIXED given");
 	    }
 	  NtClose (h);
-	  return INVALID_HANDLE_VALUE;
+	  返回 INVALID_HANDLE_VALUE;
 	}
     }
   *addr = (caddr_t) base;
-  return h;
+  返回 h;
 }
 
-int
+整数
 fhandler_dev_zero::munmap (HANDLE h, caddr_t addr, size_t len)
 {
-  if (h == (HANDLE) 1)	/* See fhandler_dev_zero::mmap. */
+  如果 (h == (HANDLE) 1)	/* See fhandler_dev_zero::mmap. */
     VirtualFree (addr, 0, MEM_RELEASE);
-  else
+  否则
     {
       NtUnmapViewOfSection (NtCurrentProcess (), addr);
       NtClose (h);
     }
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_dev_zero::msync (HANDLE h, caddr_t addr, size_t len, int flags)
+整数
+fhandler_dev_zero::msync (HANDLE h, caddr_t addr, size_t len, 整数 flags)
 {
-  return 0;
+  返回 0;
 }
 
-bool
-fhandler_dev_zero::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
+布尔类型
+fhandler_dev_zero::fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
 				      off_t offset, SIZE_T size,
-				      void *address)
+				      空 *address)
 {
   /* Re-create the map */
-  void *base;
-  if (priv (flags))
+  空 *base;
+  如果 (特权 (flags))
     {
-      DWORD alloc_type = MEM_RESERVE | (noreserve (flags) ? 0 : MEM_COMMIT);
+      DWORD alloc_type = MEM_RESERVE | (不保留 (flags) ? 0 : MEM_COMMIT);
       /* Always allocate R/W so that ReadProcessMemory doesn't fail
 	 due to a non-writable target address.  The protection is
 	 set to the correct one anyway in the fixup loop. */
       base = VirtualAlloc (address, size, alloc_type, PAGE_READWRITE);
-      if (!base)
+      如果 (!base)
 	{
 	  /* A forked child may already have an anonymous mapping at this
 	     very address: its global ctors run before handle_fork and may
@@ -1694,7 +1694,7 @@ fhandler_dev_zero::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
 	     part of the map list (the list is overwritten when the parent's
 	     data is copied over), so release it and try again. */
 	  MEMORY_BASIC_INFORMATION m;
-	  if (VirtualQuery (address, &m, sizeof (m))
+	  如果 (VirtualQuery (address, &m, 大小 (m))
 	      && m.State != MEM_FREE
 	      && m.AllocationBase == address
 	      && m.RegionSize >= size
@@ -1702,104 +1702,104 @@ fhandler_dev_zero::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
 	    base = VirtualAlloc (address, size, alloc_type, PAGE_READWRITE);
 	}
     }
-  else
-    base = MapView (h, address, size, get_access (), prot, flags, offset, true);
-  if (base != address)
+  否则
+    base = 映射视图 (h, address, size, get_access (), prot, flags, offset, 真);
+  如果 (base != address)
     {
       MEMORY_BASIC_INFORMATION m;
-      VirtualQuery (address, &m, sizeof (m));
+      VirtualQuery (address, &m, 大小 (m));
       system_printf ("requested %p != %p mem alloc base %p, state %y, "
 		     "size %lu, %E", address, base, m.AllocationBase, m.State,
 		     m.RegionSize);
     }
-  return base == address;
+  返回 base == address;
 }
 
 /* Implementation for disk files and anonymous mappings. */
 HANDLE
-fhandler_disk_file::mmap (caddr_t *addr, size_t len, int prot,
-			  int flags, off_t off)
+fhandler_disk_file::mmap (caddr_t *addr, size_t len, 整数 prot,
+			  整数 flags, off_t off)
 {
-  HANDLE h = CreateMapping (get_handle (), len, off, get_access (),
+  HANDLE h = 创建映射 (get_handle (), len, off, get_access (),
 			    prot, flags);
-  if (!h)
+  如果 (!h)
     {
       __seterrno ();
       debug_printf ("CreateMapping failed with %E");
-      return INVALID_HANDLE_VALUE;
+      返回 INVALID_HANDLE_VALUE;
     }
 
-  void *base = MapView (h, *addr, len, get_access (), prot, flags, off, false);
-  if (!base || (fixed (flags) && base != *addr))
+  空 *base = 映射视图 (h, *addr, len, get_access (), prot, flags, off, 假);
+  如果 (!base || (固定 (flags) && base != *addr))
     {
-      if (!base)
+      如果 (!base)
 	__seterrno ();
-      else
+      否则
 	{
 	  NtUnmapViewOfSection (NtCurrentProcess (), base);
 	  set_errno (EINVAL);
 	  debug_printf ("MapView: address shift with MAP_FIXED given");
 	}
       NtClose (h);
-      return INVALID_HANDLE_VALUE;
+      返回 INVALID_HANDLE_VALUE;
     }
 
   *addr = (caddr_t) base;
-  return h;
+  返回 h;
 }
 
-int
+整数
 fhandler_disk_file::munmap (HANDLE h, caddr_t addr, size_t len)
 {
   NtUnmapViewOfSection (NtCurrentProcess (), addr);
   NtClose (h);
-  return 0;
+  返回 0;
 }
 
-int
-fhandler_disk_file::msync (HANDLE h, caddr_t addr, size_t len, int flags)
+整数
+fhandler_disk_file::msync (HANDLE h, caddr_t addr, size_t len, 整数 flags)
 {
-  const int retry = 100;
+  常量 整数 retry = 100;
   /* The wisdom of google tells us that FlushViewOfFile may fail with
      ERROR_LOCK_VIOLATION if "if the memory system is writing dirty
      pages to disk".  And, we've seen reports of this happening in the
      cygwin list.  So retry 99 times and hope we get lucky.  */
-  for (int i = 0; i < retry; i++)
-    if (FlushViewOfFile (addr, len))
+  循环 (整数 i = 0; i < retry; i++)
+    如果 (FlushViewOfFile (addr, len))
       {
 	/* FlushViewOfFile just triggers the action and returns immediately,
 	   so it's equivalent to MS_ASYNC.  MS_SYNC requires another call to
 	   FlushFileBuffers. */
-	if (flags & MS_SYNC)
+	如果 (flags & MS_SYNC)
 	  FlushFileBuffers (h);
-	return 0;
+	返回 0;
       }
-    else if (GetLastError () != ERROR_LOCK_VIOLATION)
-      break;
-    else if (i < (retry - 1))
+    否则 如果 (GetLastError () != ERROR_LOCK_VIOLATION)
+      中断;
+    否则 如果 (i < (retry - 1))
       yield ();
 
   __seterrno ();
-  return -1;
+  返回 -1;
 }
 
-bool
-fhandler_disk_file::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
+布尔类型
+fhandler_disk_file::fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
 					   off_t offset, SIZE_T size,
-					   void *address)
+					   空 *address)
 {
   /* Re-create the map */
-  void *base = MapView (h, address, size, get_access (), prot, flags,
-			offset, true);
-  if (base != address)
+  空 *base = 映射视图 (h, address, size, get_access (), prot, flags,
+			offset, 真);
+  如果 (base != address)
     {
       MEMORY_BASIC_INFORMATION m;
-      VirtualQuery (address, &m, sizeof (m));
+      VirtualQuery (address, &m, 大小 (m));
       system_printf ("requested %p != %p mem alloc base %p, state %y, "
 		     "size %lu, %E", address, base, m.AllocationBase, m.State,
 		     m.RegionSize);
     }
-  return base == address;
+  返回 base == address;
 }
 
 /* Call to re-create all the file mappings in a forked child. Called from
@@ -1808,7 +1808,7 @@ fhandler_disk_file::fixup_mmap_after_fork (HANDLE h, int prot, int flags,
    none of the mapped areas are in our address space. We need to iterate
    through the map, doing the MapViewOfFile calls.  */
 
-int
+整数
 fixup_mmaps_after_fork (HANDLE parent)
 {
   /* Iterate over maps */
@@ -1825,7 +1825,7 @@ fixup_mmaps_after_fork (HANDLE parent)
 			rec->get_offset ());
 
 	  fhandler_base *fh = rec->alloc_fh ();
-	  bool ret = fh->fixup_mmap_after_fork (rec->get_handle (),
+	  布尔类型 ret = fh->fixup_mmap_after_fork (rec->get_handle (),
 						rec->get_prot (),
 						rec->get_flags () | MAP_FIXED,
 						rec->get_offset (),
@@ -1833,53 +1833,53 @@ fixup_mmaps_after_fork (HANDLE parent)
 						rec->get_address ());
 	  rec->free_fh (fh);
 
-	  if (!ret)
+	  如果 (!ret)
 	    {
-	      if (rec->attached ())
+	      如果 (rec->附加 ())
 		{
 		  system_printf ("Warning: Fixup mapping beyond EOF failed");
-		  continue;
+		  继续;
 		}
-	      return -1;
+	      返回 -1;
 	    }
 
 	  MEMORY_BASIC_INFORMATION mbi;
 	  DWORD old_prot;
 
-	  for (char *address = rec->get_address ();
+	  循环 (字符 *address = rec->get_address ();
 	       address < rec->get_address () + rec->get_len ();
 	       address += mbi.RegionSize)
 	    {
-	      if (!VirtualQueryEx (parent, address, &mbi, sizeof mbi))
+	      如果 (!VirtualQueryEx (parent, address, &mbi, 大小 mbi))
 		{
 		  system_printf ("VirtualQueryEx failed for MAP_PRIVATE "
 				 "address %p, %E", address);
-		  return -1;
+		  返回 -1;
 		}
 	      /* Just skip reserved pages. */
-	      if (mbi.State == MEM_RESERVE)
-		continue;
+	      如果 (mbi.State == MEM_RESERVE)
+		继续;
 	      /* Copy-on-write pages must be copied to the child to circumvent
 		 a strange notion how copy-on-write is supposed to work. */
-	      if (rec->priv ())
+	      如果 (rec->特权 ())
 		{
-		  if (rec->noreserve ()
+		  如果 (rec->不保留 ()
 		      && !VirtualAlloc (address, mbi.RegionSize,
 					MEM_COMMIT, PAGE_READWRITE))
 		    {
 		      system_printf ("VirtualAlloc failed for MAP_PRIVATE "
 				     "address %p, %E", address);
-		      return -1;
+		      返回 -1;
 		    }
-		  if (mbi.Protect == PAGE_NOACCESS
+		  如果 (mbi.Protect == PAGE_NOACCESS
 		      && !VirtualProtectEx (parent, address, mbi.RegionSize,
 					    PAGE_READONLY, &old_prot))
 		    {
 		      system_printf ("VirtualProtectEx failed for MAP_PRIVATE "
 				     "address %p, %E", address);
-		      return -1;
+		      返回 -1;
 		    }
-		  else if ((mbi.AllocationProtect == PAGE_WRITECOPY
+		  否则 如果 ((mbi.AllocationProtect == PAGE_WRITECOPY
 			    || mbi.AllocationProtect == PAGE_EXECUTE_WRITECOPY)
 			   && (mbi.Protect == PAGE_READWRITE
 			       || mbi.Protect == PAGE_EXECUTE_READWRITE))
@@ -1889,29 +1889,29 @@ fixup_mmaps_after_fork (HANDLE parent)
 		       so that the below VirtualProtect doesn't fail. */
 		    mbi.Protect <<= 1;
 
-		  if (!ReadProcessMemory (parent, address, address,
+		  如果 (!ReadProcessMemory (parent, address, address,
 					  mbi.RegionSize, NULL))
 		    {
 		      system_printf ("ReadProcessMemory failed for MAP_PRIVATE "
 				     "address %p, %E", address);
-		      return -1;
+		      返回 -1;
 		    }
-		  if (mbi.Protect == PAGE_NOACCESS
+		  如果 (mbi.Protect == PAGE_NOACCESS
 		      && !VirtualProtectEx (parent, address, mbi.RegionSize,
 					    PAGE_NOACCESS, &old_prot))
 		    {
 		      system_printf ("WARNING: VirtualProtectEx to return to "
 				     "PAGE_NOACCESS state in parent failed for "
 				     "MAP_PRIVATE address %p, %E", address);
-		      return -1;
+		      返回 -1;
 		    }
 		}
 	      /* Set child page protection to parent protection */
-	      if (!VirtualProtect (address, mbi.RegionSize,
+	      如果 (!VirtualProtect (address, mbi.RegionSize,
 				   mbi.Protect, &old_prot))
 		{
 		  MEMORY_BASIC_INFORMATION m;
-		  VirtualQuery (address, &m, sizeof m);
+		  VirtualQuery (address, &m, 大小 m);
 		  system_printf ("VirtualProtect failed for "
 				 "address %p, "
 				 "parentstate: %y, "
@@ -1920,14 +1920,14 @@ fixup_mmaps_after_fork (HANDLE parent)
 				 "prot: %y, %E",
 				 address, mbi.State, m.State,
 				 mbi.Protect, m.Protect);
-		  return -1;
+		  返回 -1;
 		}
 	    }
 	}
     }
 
   debug_printf ("succeeded");
-  return 0;
+  返回 0;
 }
 
 /* Call to clean up the mmap bookkeeping in an exec'ed or spawned child,
@@ -1942,7 +1942,7 @@ fixup_mmaps_after_fork (HANDLE parent)
    nothing to keep here - the address space is new and empty.  Drop the
    lists without freeing anything (those blocks belong to the parent's
    cygheap copy now). */
-void
+空
 fixup_mmaps_after_exec ()
 {
   LIST_WRITE_LOCK ();

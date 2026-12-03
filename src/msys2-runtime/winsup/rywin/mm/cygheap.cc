@@ -27,37 +27,37 @@
 #include <wchar.h>
 #include <sys/param.h>
 
-static mini_cygheap NO_COPY cygheap_dummy =
+静态 mini_cygheap NO_COPY cygheap_dummy =
 {
   {__utf8_mbtowc}
 };
 
 init_cygheap NO_COPY *cygheap = (init_cygheap *) &cygheap_dummy;
-void NO_COPY *cygheap_max;
+空 NO_COPY *cygheap_max;
 
 SRWLOCK NO_COPY init_cygheap::cygheap_protect = SRWLOCK_INIT;
 
-struct cygheap_entry
+结构体 cygheap_entry
 {
-  int type;
-  struct cygheap_entry *next;
-  char data[0];
+  整数 type;
+  结构体 cygheap_entry *next;
+  字符 data[0];
 };
 
-class tls_sentry
+类 tls_sentry
 {
-public:
-  static muto lock;
-  int destroy;
-  void init ();
-  bool acquired () {return lock.acquired ();}
+公开:
+  静态 muto lock;
+  整数 destroy;
+  空 init ();
+  布尔类型 acquired () {返回 lock.acquired ();}
   tls_sentry () {destroy = 0;}
   tls_sentry (DWORD wait) {destroy = lock.acquire (wait);}
-  ~tls_sentry () {if (destroy) lock.release ();}
+  ~tls_sentry () {如果 (destroy) lock.release ();}
 };
 
 muto NO_COPY tls_sentry::lock;
-static NO_COPY uint32_t nthreads;
+静态 NO_COPY uint32_t nthreads;
 
 #define THREADLIST_CHUNK 256
 
@@ -66,9 +66,9 @@ static NO_COPY uint32_t nthreads;
 #define CFMAP_OPTIONS (SEC_RESERVE | PAGE_READWRITE)
 #define MVMAP_OPTIONS (FILE_MAP_WRITE)
 
-extern "C" {
-static void _cfree (void *);
-static void *_csbrk (int);
+外部 "C" {
+静态 空 释放堆块 (空 *);
+静态 空 *扩展堆区 (整数);
 }
 
 #define nextpage(x) ((char *) roundup2 ((uintptr_t) (x), \
@@ -81,13 +81,13 @@ static void *_csbrk (int);
 #endif
 
 /* Called by fork or spawn to reallocate cygwin heap */
-void
-cygheap_fixup_in_child (bool execed)
+空
+cygheap_fixup_in_child (布尔类型 execed)
 {
   SIZE_T commit_size = CYGHEAP_STORAGE_INITIAL - CYGHEAP_STORAGE_LOW;
 
-  if (child_proc_info->cygheap_max > (void *) CYGHEAP_STORAGE_INITIAL)
-    commit_size = allocsize ((char *) child_proc_info->cygheap_max
+  如果 (child_proc_info->cygheap_max > (空 *) CYGHEAP_STORAGE_INITIAL)
+    commit_size = allocsize ((字符 *) child_proc_info->cygheap_max
                    - CYGHEAP_STORAGE_LOW);
   cygheap = (init_cygheap *) VirtualAlloc ((LPVOID) CYGHEAP_STORAGE_LOW,
 					   CYGHEAP_STORAGE_HIGH
@@ -96,41 +96,41 @@ cygheap_fixup_in_child (bool execed)
   cygheap = (init_cygheap *) VirtualAlloc ((LPVOID) CYGHEAP_STORAGE_LOW,
 					   commit_size, MEM_COMMIT,
 					   PAGE_READWRITE);
-  if (dynamically_loaded && execed)
+  如果 (dynamically_loaded && execed)
     spawn_info->moreinfo->myself_pinfo = NULL;
   cygheap_max = child_proc_info->cygheap_max;
-  child_copy (child_proc_info->parent, false, child_proc_info->silentfail (),
+  child_copy (child_proc_info->parent, 假, child_proc_info->silentfail (),
 	      "cygheap", cygheap, cygheap_max, NULL);
   cygheap_init ();
   debug_fixup_after_fork_exec ();
-  if (execed)
+  如果 (execed)
     {
       cygheap->hooks.next = NULL;
       cygheap->user_heap.base = NULL;		/* We can allocate the heap anywhere */
     }
   /* Walk the allocated memory chain looking for orphaned memory from
      previous execs or forks */
-  for (_cmalloc_entry *rvc = cygheap->chain; rvc; rvc = rvc->prev)
+  循环 (_cmalloc_entry *rvc = cygheap->chain; rvc; rvc = rvc->prev)
     {
       cygheap_entry *ce = (cygheap_entry *) rvc->data;
-      if (!rvc->ptr || rvc->b >= NBUCKETS || ce->type <= HEAP_1_START)
-	continue;
-      else if (ce->type > HEAP_2_MAX)
-	_cfree (ce);		/* Marked for freeing in any child */
-      else if (!execed)
-	continue;
-      else if (ce->type > HEAP_1_MAX)
-	_cfree (ce);		/* Marked for freeing in execed child */
-      else
+      如果 (!rvc->ptr || rvc->b >= NBUCKETS || ce->type <= HEAP_1_START)
+	继续;
+      否则 如果 (ce->type > HEAP_2_MAX)
+	释放堆块 (ce);		/* Marked for freeing in any child */
+      否则 如果 (!execed)
+	继续;
+      否则 如果 (ce->type > HEAP_1_MAX)
+	释放堆块 (ce);		/* Marked for freeing in execed child */
+      否则
 	ce->type += HEAP_1_MAX;	/* Mark for freeing after next exec */
     }
 }
 
-void
+空
 init_cygheap::close_ctty ()
 {
   debug_printf ("closing cygheap->ctty %p", cygheap->ctty);
-  if (cygheap->ctty->tc ()->getsid () == pid)
+  如果 (cygheap->ctty->tc ()->getsid () == pid)
     cygheap->ctty->tc ()->setsid (0); /* Release CTTY ownership */
   cygheap->ctty->close_with_arch ();
   cygheap->ctty = NULL;
@@ -158,12 +158,12 @@ init_cygheap::close_ctty ()
    could be another good reason to re-enable object name collisions between
    multiple Cygwin DLLs, which we're just not aware of right now.  Cygcheck
    can be used to change the value in an existing Cygwin DLL binary. */
-void
+空
 init_cygheap::init_installation_root ()
 {
   ptrdiff_t len = 0;
 
-  if (!GetModuleFileNameW (cygwin_hmodule, installation_root_buf, PATH_MAX))
+  如果 (!GetModuleFileNameW (cygwin_hmodule, installation_root_buf, PATH_MAX))
     api_fatal ("Can't initialize Cygwin installation root dir.\n"
 	       "GetModuleFileNameW(%p, %p, %u), %E",
 	       cygwin_hmodule, installation_root_buf, PATH_MAX);
@@ -173,7 +173,7 @@ init_cygheap::init_installation_root ()
   HANDLE h;
   h = CreateFileW (installation_root_buf, GENERIC_READ, FILE_SHARE_VALID_FLAGS,
 		   &sec_none, OPEN_EXISTING, 0, 0);
-  if (h != INVALID_HANDLE_VALUE)
+  如果 (h != INVALID_HANDLE_VALUE)
     {
       GetFinalPathNameByHandleW (h, installation_root_buf, PATH_MAX,
 				 FILE_NAME_NORMALIZED);
@@ -181,32 +181,32 @@ init_cygheap::init_installation_root ()
     }
 
   PWCHAR p = installation_root_buf;
-  if (wcsncasecmp (p, L"\\\\", 2))	/* Normal drive letter path */
+  如果 (wcsncasecmp (p, L"\\\\", 2))	/* Normal drive letter path */
     {
       len = 4;
       memmove (p + 4, p, PATH_MAX - 4);
       p = wcpncpy (p, L"\\\\?\\", 4);
     }
-  else
+  否则
     {
-      bool unc = false;
-      if (wcsncmp (p + 2, L"?\\", 2))	/* No long path prefix, so UNC path. */
+      布尔类型 unc = 假;
+      如果 (wcsncmp (p + 2, L"?\\", 2))	/* No long path prefix, so UNC path. */
 	{
 	  len = 6;
 	  memmove (p + 6, p, PATH_MAX - 6);
 	  p = wcpncpy (p, L"\\??\\UN", 6);
 	  *p = L'C';
-	  unc = true;
+	  unc = 真;
 	}
-      else if (!wcsncmp (p + 4, L"UNC\\", 4)) /* Native NT UNC path. */
-	unc = true;
-      if (unc)
+      否则 如果 (!wcsncmp (p + 4, L"UNC\\", 4)) /* Native NT UNC path. */
+	unc = 真;
+      如果 (unc)
 	{
 	  p = wcschr (p + 2, L'\\');    /* Skip server name */
-	  if (p)
+	  如果 (p)
 	    p = wcschr (p + 1, L'\\');  /* Skip share name */
 	}
-      else /* Long path prefix followed by drive letter path */
+      否则 /* Long path prefix followed by drive letter path */
 	{
 	  len = 4;
 	  p += 4;
@@ -214,7 +214,7 @@ init_cygheap::init_installation_root ()
     }
   installation_root_buf[1] = L'?';
   RtlInitEmptyUnicodeString (&installation_key, installation_key_buf,
-			     sizeof installation_key_buf);
+			     大小 installation_key_buf);
   RtlInt64ToHexUnicodeString (hash_path_name (0, installation_root_buf),
 			      &installation_key, FALSE);
 
@@ -222,15 +222,15 @@ init_cygheap::init_installation_root ()
   PWCHAR w = wcsrchr (installation_root_buf, L'\\');
 #ifdef __日月系统__
   /* Back two folders to get root as we have all stuff in usr subfolder */
-  for (int i=1; i >=0; --i)
+  循环 (整数 i=1; i >=0; --i)
   {
 #endif
-  if (w)
+  如果 (w)
     {
       *w = L'\0';
       w = wcsrchr (installation_root_buf, L'\\');
     }
-  if (!w)
+  如果 (!w)
     api_fatal ("Can't initialize MSYS2 installation root dir.\n"
 	       "Invalid DLL path");
 #ifdef __日月系统__
@@ -242,11 +242,11 @@ init_cygheap::init_installation_root ()
      in build_env.  See there for a description. */
   wcpncpy (installation_dir_buf, installation_root_buf + len, PATH_MAX);
 
-  if (len == 4)		/* Local path */
+  如果 (len == 4)		/* Local path */
     ;
-  else if (len == 6)	/* UNC path */
+  否则 如果 (len == 6)	/* UNC path */
     installation_dir_buf[0] = L'\\';
-  else			/* Long, prefixed path */
+  否则			/* Long, prefixed path */
     installation_dir_buf[1] = L'\\';
 
   /* If w < p, the Cygwin DLL resides in the root dir of a drive or network
@@ -254,20 +254,20 @@ init_cygheap::init_installation_root ()
      becomes invalid.  We avoid that here so that the DLL also works in this
      scenario.  The /usr/bin and /usr/lib default mounts will probably point
      to something non-existing, but that's life. */
-  if (w > p)
+  如果 (w > p)
     *w = L'\0';
 
   RtlInitUnicodeString (&installation_root, installation_root_buf);
   RtlInitUnicodeString (&installation_dir, installation_dir_buf);
 
 #ifndef __日月系统__
-  for (int i = 1; i >= 0; --i)
+  循环 (整数 i = 1; i >= 0; --i)
     {
       reg_key r (i, KEY_WRITE, _WIDE (CYGWIN_INFO_INSTALLATIONS_NAME),
 		 NULL);
-      if (NT_SUCCESS (r.set_string (installation_key_buf,
+      如果 (NT_SUCCESS (r.set_string (installation_key_buf,
 				    installation_root_buf)))
-	break;
+	中断;
     }
 #endif
 }
@@ -278,17 +278,17 @@ init_cygheap::init_installation_root ()
    The idea is to have better matching bucket sizes (not wasting
    space) without trading in performance compared to the old powers
    of 2 method. */
-static const uint32_t bucket_val[NBUCKETS] = {
+静态 常量 uint32_t bucket_val[NBUCKETS] = {
   32, 48, 64, 96, 128, 192, 256, 384,
   512, 768, 1024, 1536, 2048, 3072, 4096, 6144,
   8192, 12288, 16384, 24576, 32768, 49152, 65536, 98304,
   131072, 196608, 262144, 393216, 524288, 786432, 1048576, 1572864
 };
 
-void
+空
 cygheap_init ()
 {
-  if (cygheap == &cygheap_dummy)
+  如果 (cygheap == &cygheap_dummy)
     {
       cygheap = (init_cygheap *) VirtualAlloc ((LPVOID) CYGHEAP_STORAGE_LOW,
 					       CYGHEAP_STORAGE_HIGH
@@ -298,23 +298,23 @@ cygheap_init ()
 					       CYGHEAP_STORAGE_INITIAL
 					       - CYGHEAP_STORAGE_LOW,
 					       MEM_COMMIT, PAGE_READWRITE);
-      cygheap_max = (char *) cygheap + sizeof (*cygheap);
+      cygheap_max = (字符 *) cygheap + 大小 (*cygheap);
       /* Default locale settings. */
       cygheap->locale.mbtowc = __utf8_mbtowc;
       /* Set umask to a sane default. */
       cygheap->umask = 022;
       cygheap->rlim_core = 0;
     }
-  if (!cygheap->fdtab)
+  如果 (!cygheap->fdtab)
     cygheap->fdtab.init ();
-  if (!cygheap->sigs)
+  如果 (!cygheap->sigs)
     sigalloc ();
   cygheap->init_tls_list ();
 }
 
 /* Initial Cygwin heap setup.
    Called by root process of a Cygwin process tree. */
-void
+空
 setup_cygheap ()
 {
   cygheap_init ();
@@ -323,74 +323,74 @@ setup_cygheap ()
   cygheap->pg.init ();
 }
 
-static void *
-_csbrk (int sbs)
+静态 空 *
+扩展堆区 (整数 sbs)
 {
-  void *prebrk = cygheap_max;
-  char *newbase = nextpage (prebrk);
-  cygheap_max = (char *) cygheap_max + sbs;
-  if (!sbs || newbase >= cygheap_max
-      || cygheap_max <= (void *) CYGHEAP_STORAGE_INITIAL)
+  空 *prebrk = cygheap_max;
+  字符 *newbase = nextpage (prebrk);
+  cygheap_max = (字符 *) cygheap_max + sbs;
+  如果 (!sbs || newbase >= cygheap_max
+      || cygheap_max <= (空 *) CYGHEAP_STORAGE_INITIAL)
     /* nothing to do */;
-  else
+  否则
     {
-      if (prebrk <= (void *) CYGHEAP_STORAGE_INITIAL)
-	newbase = (char *) CYGHEAP_STORAGE_INITIAL;
+      如果 (prebrk <= (空 *) CYGHEAP_STORAGE_INITIAL)
+	newbase = (字符 *) CYGHEAP_STORAGE_INITIAL;
 
-      SIZE_T adjsbs = allocsize ((char *) cygheap_max - newbase);
-      if (adjsbs && !VirtualAlloc (newbase, adjsbs, MEM_COMMIT, PAGE_READWRITE))
+      SIZE_T adjsbs = allocsize ((字符 *) cygheap_max - newbase);
+      如果 (adjsbs && !VirtualAlloc (newbase, adjsbs, MEM_COMMIT, PAGE_READWRITE))
 	{
 	  MEMORY_BASIC_INFORMATION m;
-	  if (!VirtualQuery (newbase, &m, sizeof m))
+	  如果 (!VirtualQuery (newbase, &m, 大小 m))
 	    system_printf ("couldn't get memory info, %E");
 	  somekinda_printf ("Couldn't reserve/commit %ld bytes of space for cygwin's heap, %E",
 			    adjsbs);
 	  somekinda_printf ("AllocationBase %p, BaseAddress %p, RegionSize %lx, State %x\n",
 			    m.AllocationBase, m.BaseAddress, m.RegionSize, m.State);
 	  __seterrno ();
-	  cygheap_max = (char *) cygheap_max - sbs;
-	  return NULL;
+	  cygheap_max = (字符 *) cygheap_max - sbs;
+	  返回 NULL;
 	}
     }
 
-  return prebrk;
+  返回 prebrk;
 }
 
 /* Copyright (C) 1997, 2000 DJ Delorie */
 
-static void *_cmalloc (unsigned size);
-static void *_crealloc (void *ptr, unsigned size);
+静态 空 *分配堆块 (无符号 size);
+静态 空 *重分配堆块 (空 *ptr, 无符号 size);
 
-static void *
-_cmalloc (unsigned size)
+静态 空 *
+分配堆块 (无符号 size)
 {
   _cmalloc_entry *rvc;
-  unsigned b = 0;
+  无符号 b = 0;
 
   /* Calculate "bit bucket". */
-  if (size > bucket_val[0])
+  如果 (size > bucket_val[0])
     {
-      const unsigned clz = __builtin_clzl (size - 1);
+      常量 无符号 clz = __builtin_clzl (size - 1);
       b = (59 - clz) << 1;
       b -= !((size - 1) & (1 << (62 - clz)));
     }
-  if (b >= NBUCKETS)
-    return NULL;
+  如果 (b >= NBUCKETS)
+    返回 NULL;
 
   cygheap->lock ();
-  if (cygheap->buckets[b])
+  如果 (cygheap->buckets[b])
     {
       rvc = (_cmalloc_entry *) cygheap->buckets[b];
       cygheap->buckets[b] = rvc->ptr;
       rvc->b = b;
     }
-  else
+  否则
     {
-      rvc = (_cmalloc_entry *) _csbrk (bucket_val[b] + sizeof (_cmalloc_entry));
-      if (!rvc)
+      rvc = (_cmalloc_entry *) 扩展堆区 (bucket_val[b] + 大小 (_cmalloc_entry));
+      如果 (!rvc)
 	{
 	  cygheap->unlock ();
-	  return NULL;
+	  返回 NULL;
 	}
 
       rvc->b = b;
@@ -398,39 +398,39 @@ _cmalloc (unsigned size)
       cygheap->chain = rvc;
     }
   cygheap->unlock ();
-  return rvc->data;
+  返回 rvc->data;
 }
 
-static void
-_cfree (void *ptr)
+静态 空
+释放堆块 (空 *ptr)
 {
   cygheap->lock ();
   _cmalloc_entry *rvc = to_cmalloc (ptr);
-  unsigned b = rvc->b;
+  无符号 b = rvc->b;
   rvc->ptr = cygheap->buckets[b];
-  cygheap->buckets[b] = (char *) rvc;
+  cygheap->buckets[b] = (字符 *) rvc;
   cygheap->unlock ();
 }
 
-static void *
-_crealloc (void *ptr, unsigned size)
+静态 空 *
+重分配堆块 (空 *ptr, 无符号 size)
 {
-  void *newptr;
-  if (ptr == NULL)
-    newptr = _cmalloc (size);
-  else
+  空 *newptr;
+  如果 (ptr == NULL)
+    newptr = 分配堆块 (size);
+  否则
     {
-      unsigned oldsize = bucket_val[to_cmalloc (ptr)->b];
-      if (size <= oldsize)
-	return ptr;
-      newptr = _cmalloc (size);
-      if (newptr)
+      无符号 oldsize = bucket_val[to_cmalloc (ptr)->b];
+      如果 (size <= oldsize)
+	返回 ptr;
+      newptr = 分配堆块 (size);
+      如果 (newptr)
 	{
 	  memcpy (newptr, ptr, oldsize);
-	  _cfree (ptr);
+	  释放堆块 (ptr);
 	}
     }
-  return newptr;
+  返回 newptr;
 }
 
 /* End Copyright (C) 1997 DJ Delorie */
@@ -439,170 +439,170 @@ _crealloc (void *ptr, unsigned size)
 
 #define tocygheap(s) ((cygheap_entry *) (((char *) (s)) - offsetof (cygheap_entry, data)))
 
-inline static void *
-creturn (cygheap_types x, cygheap_entry * c, unsigned len, const char *fn = NULL)
+内联 静态 空 *
+creturn (cygheap_types x, cygheap_entry * c, 无符号 len, 常量 字符 *fn = NULL)
 {
-  if (c)
+  如果 (c)
     /* nothing to do */;
-  else if (fn)
+  否则 如果 (fn)
     api_fatal ("%s would have returned NULL", fn);
-  else
+  否则
     {
       set_errno (ENOMEM);
-      return NULL;
+      返回 NULL;
     }
   c->type = x;
-  char *cend = ((char *) c + sizeof (*c) + len);
-  if (cygheap_max < cend)
+  字符 *cend = ((字符 *) c + 大小 (*c) + len);
+  如果 (cygheap_max < cend)
     cygheap_max = cend;
-  return (void *) c->data;
+  返回 (空 *) c->data;
 }
 
-inline static void *
-cmalloc (cygheap_types x, size_t n, const char *fn)
+内联 静态 空 *
+cmalloc (cygheap_types x, size_t n, 常量 字符 *fn)
 {
   cygheap_entry *c;
-  c = (cygheap_entry *) _cmalloc (sizeof_cygheap (n));
-  return creturn (x, c, n, fn);
+  c = (cygheap_entry *) 分配堆块 (sizeof_cygheap (n));
+  返回 creturn (x, c, n, fn);
 }
 
-extern "C" void *
+外部 "C" 空 *
 cmalloc (cygheap_types x, size_t n)
 {
-  return cmalloc (x, n, NULL);
+  返回 cmalloc (x, n, NULL);
 }
 
-extern "C" void *
+外部 "C" 空 *
 cmalloc_abort (cygheap_types x, size_t n)
 {
-  return cmalloc (x, n, "cmalloc");
+  返回 cmalloc (x, n, "cmalloc");
 }
 
-inline static void *
-crealloc (void *s, size_t n, const char *fn)
+内联 静态 空 *
+crealloc (空 *s, size_t n, 常量 字符 *fn)
 {
-  if (s == NULL)
-    return cmalloc (HEAP_STR, n);	// kludge
+  如果 (s == NULL)
+    返回 cmalloc (HEAP_STR, n);	// kludge
 
   assert (!inheap (s));
   cygheap_entry *c = tocygheap (s);
   cygheap_types t = (cygheap_types) c->type;
-  c = (cygheap_entry *) _crealloc (c, sizeof_cygheap (n));
-  return creturn (t, c, n, fn);
+  c = (cygheap_entry *) 重分配堆块 (c, sizeof_cygheap (n));
+  返回 creturn (t, c, n, fn);
 }
 
-extern "C" void *
-crealloc (void *s, size_t n)
+外部 "C" 空 *
+crealloc (空 *s, size_t n)
 {
-  return crealloc (s, n, NULL);
+  返回 crealloc (s, n, NULL);
 }
 
-extern "C" void *
-crealloc_abort (void *s, size_t n)
+外部 "C" 空 *
+crealloc_abort (空 *s, size_t n)
 {
-  return crealloc (s, n, "crealloc");
+  返回 crealloc (s, n, "crealloc");
 }
 
-extern "C" void
-cfree (void *s)
+外部 "C" 空
+cfree (空 *s)
 {
   assert (!inheap (s));
-  _cfree (tocygheap (s));
+  释放堆块 (tocygheap (s));
 }
 
-extern "C" void
-cfree_and_set (char *&s, char *what)
+外部 "C" 空
+cfree_and_set (字符 *&s, 字符 *what)
 {
-  if (s && s != almost_null)
+  如果 (s && s != almost_null)
     cfree (s);
   s = what;
 }
 
-inline static void *
-ccalloc (cygheap_types x, size_t n, size_t size, const char *fn)
+内联 静态 空 *
+ccalloc (cygheap_types x, size_t n, size_t size, 常量 字符 *fn)
 {
   cygheap_entry *c;
   n *= size;
-  c = (cygheap_entry *) _cmalloc (sizeof_cygheap (n));
-  if (c)
+  c = (cygheap_entry *) 分配堆块 (sizeof_cygheap (n));
+  如果 (c)
     memset (c->data, 0, n);
-  return creturn (x, c, n, fn);
+  返回 creturn (x, c, n, fn);
 }
 
-extern "C" void *
+外部 "C" 空 *
 ccalloc (cygheap_types x, size_t n, size_t size)
 {
-  return ccalloc (x, n, size, NULL);
+  返回 ccalloc (x, n, size, NULL);
 }
 
-extern "C" void *
+外部 "C" 空 *
 ccalloc_abort (cygheap_types x, size_t n, size_t size)
 {
-  return ccalloc (x, n, size, "ccalloc");
+  返回 ccalloc (x, n, size, "ccalloc");
 }
 
-extern "C" PWCHAR
+外部 "C" PWCHAR
 cwcsdup (PCWSTR s)
 {
-  PWCHAR p = (PWCHAR) cmalloc (HEAP_STR, (wcslen (s) + 1) * sizeof (WCHAR));
-  if (!p)
-    return NULL;
+  PWCHAR p = (PWCHAR) cmalloc (HEAP_STR, (wcslen (s) + 1) * 大小 (WCHAR));
+  如果 (!p)
+    返回 NULL;
   wcpcpy (p, s);
-  return p;
+  返回 p;
 }
 
-extern "C" PWCHAR
+外部 "C" PWCHAR
 cwcsdup1 (PCWSTR s)
 {
-  PWCHAR p = (PWCHAR) cmalloc (HEAP_1_STR, (wcslen (s) + 1) * sizeof (WCHAR));
-  if (!p)
-    return NULL;
+  PWCHAR p = (PWCHAR) cmalloc (HEAP_1_STR, (wcslen (s) + 1) * 大小 (WCHAR));
+  如果 (!p)
+    返回 NULL;
   wcpcpy (p, s);
-  return p;
+  返回 p;
 }
 
-extern "C" char *
-cstrdup (const char *s)
+外部 "C" 字符 *
+cstrdup (常量 字符 *s)
 {
-  char *p = (char *) cmalloc (HEAP_STR, strlen (s) + 1);
-  if (!p)
-    return NULL;
+  字符 *p = (字符 *) cmalloc (HEAP_STR, strlen (s) + 1);
+  如果 (!p)
+    返回 NULL;
   strcpy (p, s);
-  return p;
+  返回 p;
 }
 
-extern "C" char *
-cstrdup1 (const char *s)
+外部 "C" 字符 *
+cstrdup1 (常量 字符 *s)
 {
-  char *p = (char *) cmalloc (HEAP_1_STR, strlen (s) + 1);
-  if (!p)
-    return NULL;
+  字符 *p = (字符 *) cmalloc (HEAP_1_STR, strlen (s) + 1);
+  如果 (!p)
+    返回 NULL;
   strcpy (p, s);
-  return p;
+  返回 p;
 }
 
-void
-cygheap_root::set (const char *posix, const char *native, bool caseinsensitive)
+空
+cygheap_root::set (常量 字符 *posix, 常量 字符 *native, 布尔类型 caseinsensitive)
 {
-  if (*posix == '/' && posix[1] == '\0')
+  如果 (*posix == '/' && posix[1] == '\0')
     {
-      if (m)
+      如果 (m)
 	{
 	  cfree (m);
 	  m = NULL;
 	}
-      return;
+      返回;
     }
-  if (!m)
-    m = (struct cygheap_root_mount_info *) ccalloc (HEAP_MOUNT, 1, sizeof (*m));
+  如果 (!m)
+    m = (结构体 cygheap_root_mount_info *) ccalloc (HEAP_MOUNT, 1, 大小 (*m));
   strcpy (m->posix_path, posix);
   m->posix_pathlen = strlen (posix);
-  if (m->posix_pathlen >= 1 && m->posix_path[m->posix_pathlen - 1] == '/')
+  如果 (m->posix_pathlen >= 1 && m->posix_path[m->posix_pathlen - 1] == '/')
     m->posix_path[--m->posix_pathlen] = '\0';
 
   strcpy (m->native_path, native);
   m->native_pathlen = strlen (native);
-  if (m->native_pathlen >= 1 && m->native_path[m->native_pathlen - 1] == '\\')
+  如果 (m->native_pathlen >= 1 && m->native_path[m->native_pathlen - 1] == '\\')
     m->native_path[--m->native_pathlen] = '\0';
   m->caseinsensitive = caseinsensitive;
 }
@@ -611,23 +611,23 @@ cygheap_user::~cygheap_user ()
 {
 }
 
-void
-cygheap_user::set_name (const char *new_name)
+空
+cygheap_user::set_name (常量 字符 *new_name)
 {
-  bool allocated = !!pname;
+  布尔类型 allocated = !!pname;
 
-  if (allocated)
+  如果 (allocated)
     {
       /* Windows user names are case-insensitive.  Here we want the correct
 	 username, though, even if it only differs by case. */
-      if (!strcmp (new_name, pname))
-	return;
+      如果 (!strcmp (new_name, pname))
+	返回;
       cfree (pname);
     }
 
   pname = cstrdup (new_name ? new_name : "");
-  if (!allocated)
-    return;		/* Initializing.  Don't bother with other stuff. */
+  如果 (!allocated)
+    返回;		/* Initializing.  Don't bother with other stuff. */
 
   cfree_and_set (homedrive);
   cfree_and_set (homepath);
@@ -636,34 +636,34 @@ cygheap_user::set_name (const char *new_name)
   cfree_and_set (pwinname);
 }
 
-void
+空
 init_cygheap::init_tls_list ()
 {
-  if (threadlist)
-    memset (cygheap->threadlist, 0, cygheap->sthreads * sizeof (cygheap->threadlist[0]));
-  else
+  如果 (threadlist)
+    memset (cygheap->threadlist, 0, cygheap->sthreads * 大小 (cygheap->threadlist[0]));
+  否则
     {
       sthreads = THREADLIST_CHUNK;
       threadlist = (threadlist_t *)
 		   ccalloc_abort (HEAP_TLS, cygheap->sthreads,
-				  sizeof (cygheap->threadlist[0]));
+				  大小 (cygheap->threadlist[0]));
     }
   tls_sentry::lock.init ("thread_tls_sentry");
 }
 
-void
+空
 init_cygheap::add_tls (_cygtls *t)
 {
   cygheap->user.reimpersonate ();
   tls_sentry here (INFINITE);
-  if (nthreads >= cygheap->sthreads)
+  如果 (nthreads >= cygheap->sthreads)
     {
       threadlist = (threadlist_t *)
 	crealloc_abort (threadlist, (sthreads += THREADLIST_CHUNK)
-			* sizeof (threadlist[0]));
+			* 大小 (threadlist[0]));
 #if 0
       memset (threadlist + nthreads, 0,
-	      THREADLIST_CHUNK * sizeof (threadlist[0]));
+	      THREADLIST_CHUNK * 大小 (threadlist[0]));
 #endif
     }
 
@@ -685,7 +685,7 @@ init_cygheap::add_tls (_cygtls *t)
        _cygtls area isn't needed anymore. */
   threadlist[nthreads].thread = t;
   threadlist[nthreads].mutex = CreateMutexW (&sec_none_nih, FALSE, NULL);
-  if (!threadlist[nthreads].mutex)
+  如果 (!threadlist[nthreads].mutex)
     api_fatal ("Can't create per-thread mutex, %E");
   ++nthreads;
 }
@@ -696,22 +696,22 @@ init_cygheap::remove_tls (_cygtls *t)
   HANDLE mutex = NULL;
 
   tls_sentry here (INFINITE);
-  if (here.acquired ())
+  如果 (here.acquired ())
     {
-      for (uint32_t i = 0; i < nthreads; i++)
-	if (t == threadlist[i].thread)
+      循环 (uint32_t i = 0; i < nthreads; i++)
+	如果 (t == threadlist[i].thread)
 	  {
 	    mutex = threadlist[i].mutex;
 	    WaitForSingleObject (mutex, INFINITE);
-	    if (i < --nthreads)
+	    如果 (i < --nthreads)
 	      threadlist[i] = threadlist[nthreads];
-	    debug_only_printf ("removed %p element %u", this, i);
-	    break;
+	    debug_only_printf ("removed %p element %u", 这个, i);
+	    中断;
 	  }
     }
   /* Leave with locked mutex.  The calling function is responsible for
      unlocking the mutex. */
-  return mutex;
+  返回 mutex;
 }
 
 threadlist_t *
@@ -720,65 +720,65 @@ init_cygheap::find_tls (_cygtls *tls)
   tls_sentry here (INFINITE);
 
   threadlist_t *t = NULL;
-  int ix = -1;
-  while (++ix < (int) nthreads)
+  整数 ix = -1;
+  当 (++ix < (整数) nthreads)
     {
-      if (!threadlist[ix].thread->tid
+      如果 (!threadlist[ix].thread->tid
 	  || !threadlist[ix].thread->initialized)
 	;
-      if (threadlist[ix].thread == tls)
+      如果 (threadlist[ix].thread == tls)
 	{
 	  t = &threadlist[ix];
-	  break;
+	  中断;
 	}
     }
   /* Leave with locked mutex.  The calling function is responsible for
      unlocking the mutex. */
-  if (t)
+  如果 (t)
     WaitForSingleObject (t->mutex, INFINITE);
-  return t;
+  返回 t;
 }
 
 threadlist_t *
-init_cygheap::find_tls (int sig, bool& issig_wait)
+init_cygheap::find_tls (整数 sig, 布尔类型& issig_wait)
 {
   debug_printf ("sig %d\n", sig);
   tls_sentry here (INFINITE);
 
   threadlist_t *t = NULL;
-  issig_wait = false;
+  issig_wait = 假;
 
-  int ix = -1;
+  整数 ix = -1;
   /* Scan thread list looking for valid signal-delivery candidates */
-  while (++ix < (int) nthreads)
+  当 (++ix < (整数) nthreads)
     {
       /* Only pthreads have tid set to non-0. */
       threadlist[ix].thread->lock ();
-      if (!threadlist[ix].thread->tid
+      如果 (!threadlist[ix].thread->tid
 	  || !threadlist[ix].thread->initialized)
 	;
-      else if (sigismember (&(threadlist[ix].thread->sigwait_mask), sig))
+      否则 如果 (sigismember (&(threadlist[ix].thread->sigwait_mask), sig))
 	{
 	  t = &cygheap->threadlist[ix];
-	  issig_wait = true;
-	  break;
+	  issig_wait = 真;
+	  中断;
 	}
-      else if (!t && !sigismember (&(threadlist[ix].thread->sigmask), sig)
+      否则 如果 (!t && !sigismember (&(threadlist[ix].thread->sigmask), sig)
 	       && !sigismember (&(threadlist[ix].thread->deltamask), sig))
 	{
 	  t = &cygheap->threadlist[ix];
-	  break;
+	  中断;
 	}
       threadlist[ix].thread->unlock ();
     }
   /* Leave with locked mutex.  The calling function is responsible for
      unlocking the mutex. */
-  if (t)
+  如果 (t)
     {
       threadlist[ix].thread->unlock ();
       WaitForSingleObject (t->mutex, INFINITE);
     }
-  return t;
+  返回 t;
 }
 
 sigset_t
@@ -788,25 +788,25 @@ init_cygheap::compute_sigblkmask ()
 
   tls_sentry here (INFINITE);
 
-  int ix = -1;
+  整数 ix = -1;
   /* Scan thread list looking for valid signal-receiving threads */
-  while (++ix < (int) nthreads)
+  当 (++ix < (整数) nthreads)
     {
       /* Only pthreads have tid set to non-0. */
-      if (threadlist[ix].thread->tid && threadlist[ix].thread->initialized)
+      如果 (threadlist[ix].thread->tid && threadlist[ix].thread->initialized)
 	ret_mask &= threadlist[ix].thread->sigmask;
     }
-  return ret_mask;
+  返回 ret_mask;
 }
 
 /* Called from profil.c to sample all non-main thread PC values for profiling */
-extern "C" void
-cygheap_profthr_all (void (*profthr_byhandle) (HANDLE))
+外部 "C" 空
+cygheap_profthr_all (空 (*profthr_byhandle) (HANDLE))
 {
-  for (uint32_t ix = 0; ix < nthreads; ix++)
+  循环 (uint32_t ix = 0; ix < nthreads; ix++)
     {
       _cygtls *tls = cygheap->threadlist[ix].thread;
-      if (tls->tid)
+      如果 (tls->tid)
 	profthr_byhandle (tls->tid->win32_obj_id);
     }
 }

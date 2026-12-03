@@ -20,15 +20,15 @@ details. */
 
 #define assert(x)
 
-static ptrdiff_t page_const;
+静态 ptrdiff_t page_const;
 
 /* Minimum size of the base heap. */
 #define MINHEAP_SIZE (4 * 1024 * 1024)
 /* Chunksize of subsequent heap reservations. */
 #define RAISEHEAP_SIZE (1 * 1024 * 1024)
 
-static SIZE_T
-eval_initial_heap_size ()
+静态 SIZE_T
+计算初始堆大小 ()
 {
   PIMAGE_DOS_HEADER dosheader;
   PIMAGE_NT_HEADERS ntheader;
@@ -43,25 +43,25 @@ eval_initial_heap_size ()
      between 4 and 8388608 Megs. */
 
   size = ntheader->OptionalHeader.LoaderFlags;
-  if (size == 0)
+  如果 (size == 0)
     size = 512;
-  else if (size < 4)
+  否则 如果 (size < 4)
     size = 4;
-  else if (size > 8388608)
+  否则 如果 (size > 8388608)
     size = 8388608;
-  return size << 20;
+  返回 size << 20;
 }
 
 /* Initialize the heap at process start up.  */
-void
+空
 user_heap_info::init ()
 {
-  const DWORD alloctype = MEM_RESERVE;
+  常量 DWORD alloctype = MEM_RESERVE;
   /* If we're the forkee, we must allocate the heap at exactly the same place
      as our parent.  If not, we (almost) don't care where it ends up.  */
 
   page_const = wincap.page_size ();
-  if (!base)
+  如果 (!base)
     {
       uintptr_t start_address = USERHEAP_START;
       PVOID largest_found = NULL;
@@ -69,27 +69,27 @@ user_heap_info::init ()
       SIZE_T ret;
       MEMORY_BASIC_INFORMATION mbi;
 
-      chunk = eval_initial_heap_size ();
-      do
+      chunk = 计算初始堆大小 ();
+      做
 	{
 	  base = VirtualAlloc ((LPVOID) start_address, chunk, alloctype,
 			       PAGE_NOACCESS);
-	  if (base)
-	    break;
+	  如果 (base)
+	    中断;
 
 	  /* Ok, so we are at the 1% which didn't work with USERHEAP_START out
 	     of the box.  What we do now is to search for the next free
 	     region which matches our desired heap size.  While doing that,
 	     we keep track of the largest region we found, including the
 	     region starting at USERHEAP_START. */
-	  while ((ret = VirtualQuery ((LPCVOID) start_address, &mbi,
-				      sizeof mbi)) != 0)
+	  当 ((ret = VirtualQuery ((LPCVOID) start_address, &mbi,
+				      大小 mbi)) != 0)
 	    {
-	      if (mbi.State == MEM_FREE)
+	      如果 (mbi.State == MEM_FREE)
 		{
-		  if (mbi.RegionSize >= chunk)
-		    break;
-		  if (mbi.RegionSize > largest_found_size)
+		  如果 (mbi.RegionSize >= chunk)
+		    中断;
+		  如果 (mbi.RegionSize > largest_found_size)
 		    {
 		      largest_found = mbi.BaseAddress;
 		      largest_found_size = mbi.RegionSize;
@@ -101,13 +101,13 @@ user_heap_info::init ()
 	      start_address = roundup2 (start_address + mbi.RegionSize,
 					wincap.allocation_granularity ());
 	    }
-	  if (!ret)
+	  如果 (!ret)
 	    {
 	      /* In theory this should not happen.  But if it happens, we have
 		 collected the information about the largest available region
 		 in the above loop.  So, next we squeeze the heap into that
 		 region, unless it's smaller than the minimum size. */
-	      if (largest_found_size >= MINHEAP_SIZE)
+	      如果 (largest_found_size >= MINHEAP_SIZE)
 		{
 		  chunk = largest_found_size;
 		  base = VirtualAlloc (largest_found, chunk, alloctype,
@@ -115,24 +115,24 @@ user_heap_info::init ()
 		}
 	      /* Last resort (but actually we are probably broken anyway):
 		 Use the minimal heap size and let the system decide. */
-	      if (!base)
+	      如果 (!base)
 		{
 		  chunk = MINHEAP_SIZE;
 		  base = VirtualAlloc (NULL, chunk, alloctype, PAGE_NOACCESS);
 		}
 	    }
 	}
-      while (!base && ret);
-      if (base == NULL)
+      当 (!base && ret);
+      如果 (base == NULL)
 	api_fatal ("unable to allocate heap, heap_chunk_size %ly, %E",
 		   chunk);
       ptr = top = base;
-      max = (char *) base + chunk;
+      max = (字符 *) base + chunk;
     }
-  else
+  否则
     {
       /* total size commited in parent */
-      SIZE_T allocsize = (char *) top - (char *) base;
+      SIZE_T allocsize = (字符 *) top - (字符 *) base;
 
       /* Loop until we've managed to reserve an adequate amount of memory. */
       SIZE_T reserve_size = chunk * ((allocsize + (chunk - 1)) / chunk);
@@ -141,28 +141,28 @@ user_heap_info::init ()
 	 allocated on the heap.  If we don't check that, reserve_size will
 	 be 0 and from there, the below loop will end up overallocating due
 	 to integer overflow. */
-      if (!reserve_size)
+      如果 (!reserve_size)
 	reserve_size = chunk;
 
-      char *p;
-      while (1)
+      字符 *p;
+      当 (1)
 	{
-	  p = (char *) VirtualAlloc (base, reserve_size, alloctype,
+	  p = (字符 *) VirtualAlloc (base, reserve_size, alloctype,
 				     PAGE_READWRITE);
-	  if (p)
-	    break;
-	  if ((reserve_size -= page_const) < allocsize)
-	    break;
+	  如果 (p)
+	    中断;
+	  如果 ((reserve_size -= page_const) < allocsize)
+	    中断;
 	}
-      if (!p && __in_forkee == FORKING && !fork_info->abort (NULL))
+      如果 (!p && __in_forkee == FORKING && !fork_info->abort (NULL))
 	api_fatal ("couldn't allocate heap, %E, base %p, top %p, "
 		   "reserve_size %ld, allocsize %ld, page_const %d",
 		   base, top,
 		   reserve_size, allocsize, page_const);
-      if (p != base)
+      如果 (p != base)
 	api_fatal ("heap allocated at wrong address %p (mapped) "
 		   "!= %p (expected)", p, base);
-      if (allocsize && !VirtualAlloc (base, allocsize,
+      如果 (allocsize && !VirtualAlloc (base, allocsize,
 				      MEM_COMMIT, PAGE_READWRITE))
 	api_fatal ("MEM_COMMIT failed, %E");
     }
@@ -182,65 +182,65 @@ user_heap_info::init ()
 /* Linux defines n to be intptr_t, newlib defines it to be ptrdiff_t.
    It shouldn't matter much, though, since the function is not standarized
    and sizeof(ptrdiff_t) == sizeof(intptr_t) anyway. */
-extern "C" void *
+外部 "C" 空 *
 sbrk (ptrdiff_t n)
 {
-  return cygheap->user_heap.sbrk (n);
+  返回 cygheap->user_heap.sbrk (n);
 }
 
-void *
+空 *
 user_heap_info::sbrk (ptrdiff_t n)
 {
 /* FIXME: This function no longer handles "split heaps". */
 
-  char *newtop, *newbrk;
+  字符 *newtop, *newbrk;
   SIZE_T commitbytes, newbrksize, reservebytes;
 
   /* Before memory_init() runs (global ctors may allocate), there is no heap.
      Return CMFAIL so dlmalloc falls back to mmap instead of treating a NULL
      brk value as a valid allocation. */
-  if (!base)
+  如果 (!base)
     {
       set_errno (ENOMEM);
-      return (void *) -1;
+      返回 (空 *) -1;
     }
-  if (n == 0)
-    return ptr;					/* Just wanted to find current ptr
+  如果 (n == 0)
+    返回 ptr;					/* Just wanted to find current ptr
 						   address */
 
-  newbrk = (char *) ptr + n;			/* Where new cptr will be */
-  newtop = (char *) pround (newbrk);		/* Actual top of allocated memory -
+  newbrk = (字符 *) ptr + n;			/* Where new cptr will be */
+  newtop = (字符 *) pround (newbrk);		/* Actual top of allocated memory -
 						   on page boundary */
 
-  if (newtop == top)
-    goto good;
+  如果 (newtop == top)
+    跳转 good;
 
-  if (n < 0)
+  如果 (n < 0)
     {						/* Freeing memory */
       assert (newtop < top);
-      n = (char *) top - newtop;
+      n = (字符 *) top - newtop;
       /* FIXME: This doesn't work if we cross a virtual memory reservation
 	 border.  If that happens, we have to free the space in multiple
 	 VirtualFree calls, aligned to the former reservation borders. */
-      if (VirtualFree (newtop, n, MEM_DECOMMIT)) /* Give it back to OS */
-	goto good;
-      goto err;					/*  Didn't take */
+      如果 (VirtualFree (newtop, n, MEM_DECOMMIT)) /* Give it back to OS */
+	跳转 good;
+      跳转 err;					/*  Didn't take */
     }
 
   assert (newtop > top);
 
   /* Find the number of bytes to commit, rounded up to the nearest page. */
-  commitbytes = pround (newtop - (char *) top);
+  commitbytes = pround (newtop - (字符 *) top);
 
   /* Need to grab more pages from the OS.  If this fails it may be because
      we have used up previously reserved memory.  Or, we're just plumb out
      of memory.  Only attempt to commit memory that we know we've previously
      reserved.  */
-  if (newtop <= max)
+  如果 (newtop <= max)
     {
-      if (VirtualAlloc (top, commitbytes, MEM_COMMIT, PAGE_READWRITE))
-	goto good;
-      goto err;
+      如果 (VirtualAlloc (top, commitbytes, MEM_COMMIT, PAGE_READWRITE))
+	跳转 good;
+      跳转 err;
     }
 
   /* The remainder of the existing heap is too small to fulfill the memory
@@ -250,12 +250,12 @@ user_heap_info::sbrk (ptrdiff_t n)
 
   /* For subsequent chunks following the base heap, reserve either 1 Megs
      per chunk, or the requested amount if it's bigger than 1 Megs. */
-  reservebytes = commitbytes - ((char *) max - (char *) top);
+  reservebytes = commitbytes - ((字符 *) max - (字符 *) top);
   commitbytes -= reservebytes;
-  if ((newbrksize = RAISEHEAP_SIZE) < reservebytes)
+  如果 ((newbrksize = RAISEHEAP_SIZE) < reservebytes)
     newbrksize = reservebytes;
 
-  if (VirtualAlloc (max, newbrksize, MEM_RESERVE, PAGE_NOACCESS)
+  如果 (VirtualAlloc (max, newbrksize, MEM_RESERVE, PAGE_NOACCESS)
       || VirtualAlloc (max, newbrksize = reservebytes, MEM_RESERVE,
 		       PAGE_NOACCESS))
     {
@@ -264,12 +264,12 @@ user_heap_info::sbrk (ptrdiff_t n)
 	 combined call or we suffer an ERROR_INVALID_ADDRESS.  The same error
 	 is returned when trying to VirtualAlloc 0 bytes, which would occur if
 	 the existing heap was already full. */
-      if ((!commitbytes || VirtualAlloc (top, commitbytes, MEM_COMMIT,
+      如果 ((!commitbytes || VirtualAlloc (top, commitbytes, MEM_COMMIT,
 					 PAGE_READWRITE))
 	  && VirtualAlloc (max, reservebytes, MEM_COMMIT, PAGE_READWRITE))
 	{
-	  max = (char *) max + pround (newbrksize);
-	  goto good;
+	  max = (字符 *) max + pround (newbrksize);
+	  跳转 good;
 	}
       /* If committing the memory failed, we must free the extendend reserved
          region, otherwise any other try to fetch memory (for instance by using
@@ -280,11 +280,11 @@ user_heap_info::sbrk (ptrdiff_t n)
 
 err:
   set_errno (ENOMEM);
-  return (void *) -1;
+  返回 (空 *) -1;
 
 good:
-  void *oldbrk = ptr;
+  空 *oldbrk = ptr;
   ptr = newbrk;
   top = newtop;
-  return oldbrk;
+  返回 oldbrk;
 }

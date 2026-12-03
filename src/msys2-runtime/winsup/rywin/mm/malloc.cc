@@ -674,7 +674,7 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 #endif  /* HAVE_MORECORE */
 #ifndef DEFAULT_GRANULARITY
 #if (MORECORE_CONTIGUOUS || defined(WIN32))
-#define DEFAULT_GRANULARITY (0)  /* 0 means to compute in init_mparams */
+#define DEFAULT_GRANULARITY (0)  /* 0 means to compute in 初始化内存参数 */
 #else   /* MORECORE_CONTIGUOUS */
 #define DEFAULT_GRANULARITY ((size_t)64U * (size_t)1024U)
 #endif  /* MORECORE_CONTIGUOUS */
@@ -764,7 +764,7 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 /* HP-UX (and others?) redefines mallinfo unless _STRUCT_MALLINFO is defined */
 #define _STRUCT_MALLINFO
 #define STRUCT_MALLINFO_DECLARED 1
-struct mallinfo {
+结构体 mallinfo {
   MALLINFO_FIELD_TYPE arena;    /* non-mmapped space allocated from system */
   MALLINFO_FIELD_TYPE ordblks;  /* number of free chunks */
   MALLINFO_FIELD_TYPE smblks;   /* always 0 */
@@ -803,7 +803,7 @@ struct mallinfo {
 #endif
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #ifndef FORCEINLINE
  #define FORCEINLINE inline
 #endif
@@ -855,7 +855,7 @@ extern "C" {
   maximum supported value of n differs across systems, but is in all
   cases less than the maximum representable value of a size_t.
 */
-DLMALLOC_EXPORT void* dlmalloc(size_t);
+DLMALLOC_EXPORT 空* dlmalloc(size_t);
 
 /*
   free(void* p)
@@ -864,14 +864,14 @@ DLMALLOC_EXPORT void* dlmalloc(size_t);
   It has no effect if p is null. If p was not malloced or already
   freed, free(p) will by default cause the current program to abort.
 */
-DLMALLOC_EXPORT void  dlfree(void*);
+DLMALLOC_EXPORT 空  dlfree(空*);
 
 /*
   calloc(size_t n_elements, size_t element_size);
   Returns a pointer to n_elements * element_size bytes, with all locations
   set to zero.
 */
-DLMALLOC_EXPORT void* dlcalloc(size_t, size_t);
+DLMALLOC_EXPORT 空* dlcalloc(size_t, size_t);
 
 /*
   realloc(void* p, size_t n)
@@ -895,7 +895,7 @@ DLMALLOC_EXPORT void* dlcalloc(size_t, size_t);
   The old unix realloc convention of allowing the last-free'd chunk
   to be used as an argument to realloc is not supported.
 */
-DLMALLOC_EXPORT void* dlrealloc(void*, size_t);
+DLMALLOC_EXPORT 空* dlrealloc(空*, size_t);
 
 /*
   realloc_in_place(void* p, size_t n)
@@ -910,7 +910,7 @@ DLMALLOC_EXPORT void* dlrealloc(void*, size_t);
 
   Returns p if successful; otherwise null.
 */
-DLMALLOC_EXPORT void* dlrealloc_in_place(void*, size_t);
+DLMALLOC_EXPORT 空* dlrealloc_in_place(空*, size_t);
 
 /*
   memalign(size_t alignment, size_t n);
@@ -924,7 +924,7 @@ DLMALLOC_EXPORT void* dlrealloc_in_place(void*, size_t);
 
   Overreliance on memalign is a sure way to fragment space.
 */
-DLMALLOC_EXPORT void* dlmemalign(size_t, size_t);
+DLMALLOC_EXPORT 空* dlmemalign(size_t, size_t);
 
 /*
   int posix_memalign(void** pp, size_t alignment, size_t n);
@@ -934,14 +934,14 @@ DLMALLOC_EXPORT void* dlmemalign(size_t, size_t);
   returns EINVAL if the alignment is not a power of two (3) fails and
   returns ENOMEM if memory cannot be allocated.
 */
-DLMALLOC_EXPORT int dlposix_memalign(void**, size_t, size_t);
+DLMALLOC_EXPORT 整数 dlposix_memalign(空**, size_t, size_t);
 
 /*
   valloc(size_t n);
   Equivalent to memalign(pagesize, n), where pagesize is the page
   size of the system. If the pagesize is unknown, 4096 is used.
 */
-DLMALLOC_EXPORT void* dlvalloc(size_t);
+DLMALLOC_EXPORT 空* dlvalloc(size_t);
 
 /*
   mallopt(int parameter_number, int parameter_value)
@@ -965,7 +965,7 @@ DLMALLOC_EXPORT void* dlvalloc(size_t);
   M_GRANULARITY        -2     page size   any power of 2 >= page size
   M_MMAP_THRESHOLD     -3      256*1024   any   (or 0 if no MMAP support)
 */
-DLMALLOC_EXPORT int dlmallopt(int, int);
+DLMALLOC_EXPORT 整数 dlmallopt(整数, 整数);
 
 /*
   malloc_footprint();
@@ -976,7 +976,7 @@ DLMALLOC_EXPORT int dlmallopt(int, int);
   Even if locks are otherwise defined, this function does not use them,
   so results might not be up to date.
 */
-DLMALLOC_EXPORT size_t dlmalloc_footprint(void);
+DLMALLOC_EXPORT size_t dlmalloc_footprint(空);
 
 /*
   malloc_max_footprint();
@@ -989,7 +989,7 @@ DLMALLOC_EXPORT size_t dlmalloc_footprint(void);
   otherwise defined, this function does not use them, so results might
   not be up to date.
 */
-DLMALLOC_EXPORT size_t dlmalloc_max_footprint(void);
+DLMALLOC_EXPORT size_t dlmalloc_max_footprint(空);
 
 /*
   malloc_footprint_limit();
@@ -1045,8 +1045,8 @@ DLMALLOC_EXPORT size_t dlmalloc_set_footprint_limit(size_t bytes);
 
   malloc_inspect_all is compiled only if MALLOC_INSPECT_ALL is defined.
 */
-DLMALLOC_EXPORT void dlmalloc_inspect_all(void(*handler)(void*, void *, size_t, void*),
-                           void* arg);
+DLMALLOC_EXPORT 空 dlmalloc_inspect_all(空(*handler)(空*, 空 *, size_t, 空*),
+                           空* arg);
 
 #endif /* MALLOC_INSPECT_ALL */
 
@@ -1073,7 +1073,7 @@ DLMALLOC_EXPORT void dlmalloc_inspect_all(void(*handler)(void*, void *, size_t, 
   be kept as longs, the reported values may wrap around zero and
   thus be inaccurate.
 */
-DLMALLOC_EXPORT struct mallinfo dlmallinfo(void);
+DLMALLOC_EXPORT 结构体 mallinfo dlmallinfo(空);
 #endif /* NO_MALLINFO */
 
 /*
@@ -1125,7 +1125,7 @@ DLMALLOC_EXPORT struct mallinfo dlmallinfo(void);
     return first;
   }
 */
-DLMALLOC_EXPORT void** dlindependent_calloc(size_t, size_t, void**);
+DLMALLOC_EXPORT 空** dlindependent_calloc(size_t, size_t, 空**);
 
 /*
   independent_comalloc(size_t n_elements, size_t sizes[], void* chunks[]);
@@ -1183,7 +1183,7 @@ DLMALLOC_EXPORT void** dlindependent_calloc(size_t, size_t, void**);
   since it cannot reuse existing noncontiguous small chunks that
   might be available for some of the elements.
 */
-DLMALLOC_EXPORT void** dlindependent_comalloc(size_t, size_t*, void**);
+DLMALLOC_EXPORT 空** dlindependent_comalloc(size_t, size_t*, 空**);
 
 /*
   bulk_free(void* array[], size_t n_elements)
@@ -1194,14 +1194,14 @@ DLMALLOC_EXPORT void** dlindependent_comalloc(size_t, size_t*, void**);
   is returned.  For large arrays of pointers with poor locality, it
   may be worthwhile to sort this array before calling bulk_free.
 */
-DLMALLOC_EXPORT size_t  dlbulk_free(void**, size_t n_elements);
+DLMALLOC_EXPORT size_t  dlbulk_free(空**, size_t n_elements);
 
 /*
   pvalloc(size_t n);
   Equivalent to valloc(minimum-page-that-holds(n)), that is,
   round up n to nearest pagesize.
  */
-DLMALLOC_EXPORT void*  dlpvalloc(size_t);
+DLMALLOC_EXPORT 空*  dlpvalloc(size_t);
 
 /*
   malloc_trim(size_t pad);
@@ -1224,7 +1224,7 @@ DLMALLOC_EXPORT void*  dlpvalloc(size_t);
 
   Malloc_trim returns 1 if it actually released any memory, else 0.
 */
-DLMALLOC_EXPORT int  dlmalloc_trim(size_t);
+DLMALLOC_EXPORT 整数  dlmalloc_trim(size_t);
 
 /*
   malloc_stats();
@@ -1245,7 +1245,7 @@ DLMALLOC_EXPORT int  dlmalloc_trim(size_t);
   malloc_stats prints only the most commonly interesting statistics.
   More information can be obtained by calling mallinfo.
 */
-DLMALLOC_EXPORT void  dlmalloc_stats(void);
+DLMALLOC_EXPORT 空  dlmalloc_stats(空);
 
 /*
   malloc_usable_size(void* p);
@@ -1261,7 +1261,7 @@ DLMALLOC_EXPORT void  dlmalloc_stats(void);
   p = malloc(n);
   assert(malloc_usable_size(p) >= 256);
 */
-size_t dlmalloc_usable_size(void*);
+size_t dlmalloc_usable_size(空*);
 
 #endif /* ONLY_MSPACES */
 
@@ -1271,7 +1271,7 @@ size_t dlmalloc_usable_size(void*);
   mspace is an opaque type representing an independent
   region of space that supports mspace_malloc, etc.
 */
-typedef void* mspace;
+类型定义 空* mspace;
 
 /*
   create_mspace creates and returns a new independent space with the
@@ -1284,7 +1284,7 @@ typedef void* mspace;
   compiling with a different DEFAULT_GRANULARITY or dynamically
   setting with mallopt(M_GRANULARITY, value).
 */
-DLMALLOC_EXPORT mspace create_mspace(size_t capacity, int locked);
+DLMALLOC_EXPORT mspace create_mspace(size_t capacity, 整数 locked);
 
 /*
   destroy_mspace destroys the given space, and attempts to return all
@@ -1303,7 +1303,7 @@ DLMALLOC_EXPORT size_t destroy_mspace(mspace msp);
   Destroying this space will deallocate all additionally allocated
   space (if possible) but not the initial base.
 */
-DLMALLOC_EXPORT mspace create_mspace_with_base(void* base, size_t capacity, int locked);
+DLMALLOC_EXPORT mspace create_mspace_with_base(空* base, size_t capacity, 整数 locked);
 
 /*
   mspace_track_large_chunks controls whether requests for large chunks
@@ -1316,14 +1316,14 @@ DLMALLOC_EXPORT mspace create_mspace_with_base(void* base, size_t capacity, int 
   allocated using this space.  The function returns the previous
   setting.
 */
-DLMALLOC_EXPORT int mspace_track_large_chunks(mspace msp, int enable);
+DLMALLOC_EXPORT 整数 mspace_track_large_chunks(mspace msp, 整数 enable);
 
 
 /*
   mspace_malloc behaves as malloc, but operates within
   the given space.
 */
-DLMALLOC_EXPORT void* mspace_malloc(mspace msp, size_t bytes);
+DLMALLOC_EXPORT 空* mspace_malloc(mspace msp, size_t bytes);
 
 /*
   mspace_free behaves as free, but operates within
@@ -1333,7 +1333,7 @@ DLMALLOC_EXPORT void* mspace_malloc(mspace msp, size_t bytes);
   free may be called instead of mspace_free because freed chunks from
   any space are handled by their originating spaces.
 */
-DLMALLOC_EXPORT void mspace_free(mspace msp, void* mem);
+DLMALLOC_EXPORT 空 mspace_free(mspace msp, 空* mem);
 
 /*
   mspace_realloc behaves as realloc, but operates within
@@ -1344,33 +1344,33 @@ DLMALLOC_EXPORT void mspace_free(mspace msp, void* mem);
   realloced chunks from any space are handled by their originating
   spaces.
 */
-DLMALLOC_EXPORT void* mspace_realloc(mspace msp, void* mem, size_t newsize);
+DLMALLOC_EXPORT 空* mspace_realloc(mspace msp, 空* mem, size_t newsize);
 
 /*
   mspace_calloc behaves as calloc, but operates within
   the given space.
 */
-DLMALLOC_EXPORT void* mspace_calloc(mspace msp, size_t n_elements, size_t elem_size);
+DLMALLOC_EXPORT 空* mspace_calloc(mspace msp, size_t n_elements, size_t elem_size);
 
 /*
   mspace_memalign behaves as memalign, but operates within
   the given space.
 */
-DLMALLOC_EXPORT void* mspace_memalign(mspace msp, size_t alignment, size_t bytes);
+DLMALLOC_EXPORT 空* mspace_memalign(mspace msp, size_t alignment, size_t bytes);
 
 /*
   mspace_independent_calloc behaves as independent_calloc, but
   operates within the given space.
 */
-DLMALLOC_EXPORT void** mspace_independent_calloc(mspace msp, size_t n_elements,
-                                 size_t elem_size, void* chunks[]);
+DLMALLOC_EXPORT 空** mspace_independent_calloc(mspace msp, size_t n_elements,
+                                 size_t elem_size, 空* chunks[]);
 
 /*
   mspace_independent_comalloc behaves as independent_comalloc, but
   operates within the given space.
 */
-DLMALLOC_EXPORT void** mspace_independent_comalloc(mspace msp, size_t n_elements,
-                                   size_t sizes[], void* chunks[]);
+DLMALLOC_EXPORT 空** mspace_independent_comalloc(mspace msp, size_t n_elements,
+                                   size_t sizes[], 空* chunks[]);
 
 /*
   mspace_footprint() returns the number of bytes obtained from the
@@ -1390,30 +1390,30 @@ DLMALLOC_EXPORT size_t mspace_max_footprint(mspace msp);
   mspace_mallinfo behaves as mallinfo, but reports properties of
   the given space.
 */
-DLMALLOC_EXPORT struct mallinfo mspace_mallinfo(mspace msp);
+DLMALLOC_EXPORT 结构体 mallinfo mspace_mallinfo(mspace msp);
 #endif /* NO_MALLINFO */
 
 /*
   malloc_usable_size(void* p) behaves the same as malloc_usable_size;
 */
-DLMALLOC_EXPORT size_t mspace_usable_size(const void* mem);
+DLMALLOC_EXPORT size_t mspace_usable_size(常量 空* mem);
 
 /*
   mspace_malloc_stats behaves as malloc_stats, but reports
   properties of the given space.
 */
-DLMALLOC_EXPORT void mspace_malloc_stats(mspace msp);
+DLMALLOC_EXPORT 空 mspace_malloc_stats(mspace msp);
 
 /*
   mspace_trim behaves as malloc_trim, but
   operates within the given space.
 */
-DLMALLOC_EXPORT int mspace_trim(mspace msp, size_t pad);
+DLMALLOC_EXPORT 整数 mspace_trim(mspace msp, size_t pad);
 
 /*
   An alias for mallopt.
 */
-DLMALLOC_EXPORT int mspace_mallopt(int, int);
+DLMALLOC_EXPORT 整数 mspace_mallopt(整数, 整数);
 
 #endif /* MSPACES */
 
@@ -1488,7 +1488,7 @@ DLMALLOC_EXPORT int mspace_mallopt(int, int);
 #include <unistd.h>     /* for sbrk, sysconf */
 #else /* LACKS_UNISTD_H */
 #if !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-extern void*     sbrk(ptrdiff_t);
+外部 空*     sbrk(ptrdiff_t);
 #endif /* FreeBSD etc */
 #endif /* LACKS_UNISTD_H */
 
@@ -1507,10 +1507,10 @@ extern void*     sbrk(ptrdiff_t);
 #ifndef _M_AMD64
 /* These are already defined on AMD64 builds */
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
-LONG __cdecl _InterlockedCompareExchange(LONG volatile *Dest, LONG Exchange, LONG Comp);
-LONG __cdecl _InterlockedExchange(LONG volatile *Target, LONG Value);
+LONG __cdecl _InterlockedCompareExchange(LONG 易变 *Dest, LONG Exchange, LONG Comp);
+LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
@@ -1534,10 +1534,10 @@ LONG __cdecl _InterlockedExchange(LONG volatile *Target, LONG Value);
 #if defined(_MSC_VER) && _MSC_VER>=1300
 #ifndef BitScanForward /* Try to avoid pulling in WinNT.h */
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
-unsigned char _BitScanForward(unsigned long *index, unsigned long mask);
-unsigned char _BitScanReverse(unsigned long *index, unsigned long mask);
+无符号 字符 _BitScanForward(无符号 长整型 *index, 无符号 长整型 mask);
+无符号 字符 _BitScanReverse(无符号 长整型 *index, 无符号 长整型 mask);
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
@@ -1560,7 +1560,7 @@ unsigned char _BitScanReverse(unsigned long *index, unsigned long mask);
 #    define malloc_getpagesize sysconf(_SC_PAGE_SIZE)
 #  else
 #    if defined(BSD) || defined(DGUX) || defined(HAVE_GETPAGESIZE)
-       extern size_t getpagesize();
+       外部 size_t getpagesize();
 #      define malloc_getpagesize getpagesize()
 #    else
 #      ifdef WIN32 /* use supplied emulation of getpagesize */
@@ -1654,7 +1654,7 @@ unsigned char _BitScanReverse(unsigned long *index, unsigned long mask);
    is unlikely to be needed, but is supplied just in case.
 */
 #define MMAP_FLAGS           (MAP_PRIVATE)
-static int dev_zero_fd = -1; /* Cached file descriptor for /dev/zero. */
+静态 整数 dev_zero_fd = -1; /* Cached file descriptor for /dev/zero. */
 #define MMAP_DEFAULT(s) ((dev_zero_fd < 0) ? \
            (dev_zero_fd = open("/dev/zero", O_RDWR), \
             mmap(0, (s), MMAP_PROT, MMAP_FLAGS, dev_zero_fd, 0)) : \
@@ -1666,38 +1666,38 @@ static int dev_zero_fd = -1; /* Cached file descriptor for /dev/zero. */
 #else /* WIN32 */
 
 /* Win32 MMAP via VirtualAlloc */
-static FORCEINLINE void* win32mmap(size_t size) {
-  void* ptr = VirtualAlloc(0, size, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
-  return (ptr != 0)? ptr: MFAIL;
+静态 FORCEINLINE 空* win32mmap(size_t size) {
+  空* ptr = VirtualAlloc(0, size, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+  返回 (ptr != 0)? ptr: MFAIL;
 }
 
 /* For direct MMAP, use MEM_TOP_DOWN to minimize interference */
-static FORCEINLINE void* win32direct_mmap(size_t size) {
-  void* ptr = VirtualAlloc(0, size, MEM_RESERVE|MEM_COMMIT|MEM_TOP_DOWN,
+静态 FORCEINLINE 空* win32direct_mmap(size_t size) {
+  空* ptr = VirtualAlloc(0, size, MEM_RESERVE|MEM_COMMIT|MEM_TOP_DOWN,
                            PAGE_READWRITE);
-  return (ptr != 0)? ptr: MFAIL;
+  返回 (ptr != 0)? ptr: MFAIL;
 }
 
 /* This function supports releasing coalesed segments */
-static FORCEINLINE int win32munmap(void* ptr, size_t size) {
+静态 FORCEINLINE 整数 视窗解映射(空* ptr, size_t size) {
   MEMORY_BASIC_INFORMATION minfo;
-  char* cptr = (char*)ptr;
-  while (size) {
-    if (VirtualQuery(cptr, &minfo, sizeof(minfo)) == 0)
-      return -1;
-    if (minfo.BaseAddress != cptr || minfo.AllocationBase != cptr ||
+  字符* cptr = (字符*)ptr;
+  当 (size) {
+    如果 (VirtualQuery(cptr, &minfo, 大小(minfo)) == 0)
+      返回 -1;
+    如果 (minfo.BaseAddress != cptr || minfo.AllocationBase != cptr ||
         minfo.State != MEM_COMMIT || minfo.RegionSize > size)
-      return -1;
-    if (VirtualFree(cptr, 0, MEM_RELEASE) == 0)
-      return -1;
+      返回 -1;
+    如果 (VirtualFree(cptr, 0, MEM_RELEASE) == 0)
+      返回 -1;
     cptr += minfo.RegionSize;
     size -= minfo.RegionSize;
   }
-  return 0;
+  返回 0;
 }
 
 #define MMAP_DEFAULT(s)             win32mmap(s)
-#define MUNMAP_DEFAULT(a, s)        win32munmap((a), (s))
+#define MUNMAP_DEFAULT(a, s)        视窗解映射((a), (s))
 #define DIRECT_MMAP_DEFAULT(s)      win32direct_mmap(s)
 #endif /* WIN32 */
 #endif /* HAVE_MMAP */
@@ -1832,29 +1832,29 @@ static FORCEINLINE int win32munmap(void* ptr, size_t size) {
 
 #elif (defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__)))
 /* Custom spin locks for older gcc on x86 */
-static FORCEINLINE int x86_cas_lock(int *sl) {
-  int ret;
-  int val = 1;
-  int cmp = 0;
+静态 FORCEINLINE 整数 x86比较交换加锁(整数 *sl) {
+  整数 ret;
+  整数 val = 1;
+  整数 cmp = 0;
   __asm__ __volatile__  ("lock; cmpxchgl %1, %2"
                          : "=a" (ret)
                          : "r" (val), "m" (*(sl)), "0"(cmp)
                          : "memory", "cc");
-  return ret;
+  返回 ret;
 }
 
-static FORCEINLINE void x86_clear_lock(int* sl) {
+静态 FORCEINLINE 空 x86清除锁(整数* sl) {
   assert(*sl != 0);
-  int prev = 0;
-  int ret;
+  整数 prev = 0;
+  整数 ret;
   __asm__ __volatile__ ("lock; xchgl %0, %1"
                         : "=r" (ret)
                         : "m" (*(sl)), "0"(prev)
                         : "memory");
 }
 
-#define CAS_LOCK(sl)     x86_cas_lock(sl)
-#define CLEAR_LOCK(sl)   x86_clear_lock(sl)
+#define CAS_LOCK(sl)     x86比较交换加锁(sl)
+#define CLEAR_LOCK(sl)   x86清除锁(sl)
 
 #else /* Win32 MSC */
 #define CAS_LOCK(sl)     interlockedexchange(sl, (LONG)1)
@@ -1877,23 +1877,23 @@ static FORCEINLINE void x86_clear_lock(int* sl) {
 
 #if !defined(USE_RECURSIVE_LOCKS) || USE_RECURSIVE_LOCKS == 0
 /* Plain spin locks use single word (embedded in malloc_states) */
-static int spin_acquire_lock(int *sl) {
-  int spins = 0;
-  while (*(volatile int *)sl != 0 || CAS_LOCK(sl)) {
-    if ((++spins & SPINS_PER_YIELD) == 0) {
+静态 整数 自旋获取锁(整数 *sl) {
+  整数 spins = 0;
+  当 (*(易变 整数 *)sl != 0 || CAS_LOCK(sl)) {
+    如果 ((++spins & SPINS_PER_YIELD) == 0) {
       SPIN_LOCK_YIELD;
     }
   }
-  return 0;
+  返回 0;
 }
 
 #define MLOCK_T               int
 #define TRY_LOCK(sl)          !CAS_LOCK(sl)
 #define RELEASE_LOCK(sl)      CLEAR_LOCK(sl)
-#define ACQUIRE_LOCK(sl)      (CAS_LOCK(sl)? spin_acquire_lock(sl) : 0)
+#define ACQUIRE_LOCK(sl)      (CAS_LOCK(sl)? 自旋获取锁(sl) : 0)
 #define INITIAL_LOCK(sl)      (*sl = 0)
 #define DESTROY_LOCK(sl)      (0)
-static MLOCK_T malloc_global_mutex = 0;
+静态 MLOCK_T malloc_global_mutex = 0;
 
 #else /* USE_RECURSIVE_LOCKS */
 /* types for lock owners */
@@ -1912,62 +1912,62 @@ static MLOCK_T malloc_global_mutex = 0;
 #define EQ_OWNER(X,Y)         pthread_equal(X, Y)
 #endif
 
-struct malloc_recursive_lock {
-  int sl;
-  unsigned int c;
+结构体 malloc_recursive_lock {
+  整数 sl;
+  无符号 整数 c;
   THREAD_ID_T threadid;
 };
 
 #define MLOCK_T  struct malloc_recursive_lock
-static MLOCK_T malloc_global_mutex = { 0, 0, (THREAD_ID_T)0};
+静态 MLOCK_T malloc_global_mutex = { 0, 0, (THREAD_ID_T)0};
 
-static FORCEINLINE void recursive_release_lock(MLOCK_T *lk) {
+静态 FORCEINLINE 空 递归释放锁(MLOCK_T *lk) {
   assert(lk->sl != 0);
-  if (--lk->c == 0) {
+  如果 (--lk->c == 0) {
     CLEAR_LOCK(&lk->sl);
   }
 }
 
-static FORCEINLINE int recursive_acquire_lock(MLOCK_T *lk) {
+静态 FORCEINLINE 整数 递归获取锁(MLOCK_T *lk) {
   THREAD_ID_T mythreadid = CURRENT_THREAD;
-  int spins = 0;
-  for (;;) {
-    if (*((volatile int *)(&lk->sl)) == 0) {
-      if (!CAS_LOCK(&lk->sl)) {
+  整数 spins = 0;
+  循环 (;;) {
+    如果 (*((易变 整数 *)(&lk->sl)) == 0) {
+      如果 (!CAS_LOCK(&lk->sl)) {
         lk->threadid = mythreadid;
         lk->c = 1;
-        return 0;
+        返回 0;
       }
     }
-    else if (EQ_OWNER(lk->threadid, mythreadid)) {
+    否则 如果 (EQ_OWNER(lk->threadid, mythreadid)) {
       ++lk->c;
-      return 0;
+      返回 0;
     }
-    if ((++spins & SPINS_PER_YIELD) == 0) {
+    如果 ((++spins & SPINS_PER_YIELD) == 0) {
       SPIN_LOCK_YIELD;
     }
   }
 }
 
-static FORCEINLINE int recursive_try_lock(MLOCK_T *lk) {
+静态 FORCEINLINE 整数 递归尝试锁(MLOCK_T *lk) {
   THREAD_ID_T mythreadid = CURRENT_THREAD;
-  if (*((volatile int *)(&lk->sl)) == 0) {
-    if (!CAS_LOCK(&lk->sl)) {
+  如果 (*((易变 整数 *)(&lk->sl)) == 0) {
+    如果 (!CAS_LOCK(&lk->sl)) {
       lk->threadid = mythreadid;
       lk->c = 1;
-      return 1;
+      返回 1;
     }
   }
-  else if (EQ_OWNER(lk->threadid, mythreadid)) {
+  否则 如果 (EQ_OWNER(lk->threadid, mythreadid)) {
     ++lk->c;
-    return 1;
+    返回 1;
   }
-  return 0;
+  返回 0;
 }
 
-#define RELEASE_LOCK(lk)      recursive_release_lock(lk)
-#define TRY_LOCK(lk)          recursive_try_lock(lk)
-#define ACQUIRE_LOCK(lk)      recursive_acquire_lock(lk)
+#define RELEASE_LOCK(lk)      递归释放锁(lk)
+#define TRY_LOCK(lk)          递归尝试锁(lk)
+#define ACQUIRE_LOCK(lk)      递归获取锁(lk)
 #define INITIAL_LOCK(lk)      ((lk)->threadid = (THREAD_ID_T)0, (lk)->sl = 0, (lk)->c = 0)
 #define DESTROY_LOCK(lk)      (0)
 #endif /* USE_RECURSIVE_LOCKS */
@@ -1981,21 +1981,21 @@ static FORCEINLINE int recursive_try_lock(MLOCK_T *lk) {
 #define DESTROY_LOCK(lk)      (DeleteCriticalSection(lk), 0)
 #define NEED_GLOBAL_LOCK_INIT
 
-static MLOCK_T malloc_global_mutex;
-static volatile LONG malloc_global_mutex_status;
+静态 MLOCK_T malloc_global_mutex;
+静态 易变 LONG malloc_global_mutex_status;
 
 /* Use spin loop to initialize global lock */
-static void init_malloc_global_mutex() {
-  for (;;) {
-    long stat = malloc_global_mutex_status;
-    if (stat > 0)
-      return;
+静态 空 初始化全局互斥锁() {
+  循环 (;;) {
+    长整型 stat = malloc_global_mutex_status;
+    如果 (stat > 0)
+      返回;
     /* transition to < 0 while initializing, then to > 0) */
-    if (stat == 0 &&
+    如果 (stat == 0 &&
         interlockedcompareexchange(&malloc_global_mutex_status, (LONG)-1, (LONG)0) == 0) {
       InitializeCriticalSection(&malloc_global_mutex);
       interlockedexchange(&malloc_global_mutex_status, (LONG)1);
-      return;
+      返回;
     }
     SleepEx(0, FALSE);
   }
@@ -2006,29 +2006,29 @@ static void init_malloc_global_mutex() {
 #define ACQUIRE_LOCK(lk)      pthread_mutex_lock(lk)
 #define RELEASE_LOCK(lk)      pthread_mutex_unlock(lk)
 #define TRY_LOCK(lk)          (!pthread_mutex_trylock(lk))
-#define INITIAL_LOCK(lk)      pthread_init_lock(lk)
+#define INITIAL_LOCK(lk)      初始化线程锁(lk)
 #define DESTROY_LOCK(lk)      pthread_mutex_destroy(lk)
 
 #if defined(USE_RECURSIVE_LOCKS) && USE_RECURSIVE_LOCKS != 0 && defined(linux) && !defined(PTHREAD_MUTEX_RECURSIVE)
 /* Cope with old-style linux recursive lock initialization by adding */
 /* skipped internal declaration from pthread.h */
-extern int pthread_mutexattr_setkind_np __P ((pthread_mutexattr_t *__attr,
-                                              int __kind));
+外部 整数 pthread_mutexattr_setkind_np __P ((pthread_mutexattr_t *__attr,
+                                              整数 __kind));
 #define PTHREAD_MUTEX_RECURSIVE PTHREAD_MUTEX_RECURSIVE_NP
 #define pthread_mutexattr_settype(x,y) pthread_mutexattr_setkind_np(x,y)
 #endif /* USE_RECURSIVE_LOCKS ... */
 
-static MLOCK_T malloc_global_mutex = PTHREAD_MUTEX_INITIALIZER;
+静态 MLOCK_T malloc_global_mutex = PTHREAD_MUTEX_INITIALIZER;
 
-static int pthread_init_lock (MLOCK_T *lk) {
+静态 整数 初始化线程锁 (MLOCK_T *lk) {
   pthread_mutexattr_t attr;
-  if (pthread_mutexattr_init(&attr)) return 1;
+  如果 (pthread_mutexattr_init(&attr)) 返回 1;
 #if defined(USE_RECURSIVE_LOCKS) && USE_RECURSIVE_LOCKS != 0
-  if (pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE)) return 1;
+  如果 (pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE)) 返回 1;
 #endif
-  if (pthread_mutex_init(lk, &attr)) return 1;
-  if (pthread_mutexattr_destroy(&attr)) return 1;
-  return 0;
+  如果 (pthread_mutex_init(lk, &attr)) 返回 1;
+  如果 (pthread_mutexattr_destroy(&attr)) 返回 1;
+  返回 0;
 }
 
 #endif /* ... lock types ... */
@@ -2183,19 +2183,19 @@ static int pthread_init_lock (MLOCK_T *lk) {
 
 */
 
-struct malloc_chunk {
+结构体 malloc_chunk {
   size_t               prev_foot;  /* Size of previous chunk (if free).  */
   size_t               head;       /* Size and inuse bits. */
-  struct malloc_chunk* fd;         /* double links -- used only if free. */
-  struct malloc_chunk* bk;
+  结构体 malloc_chunk* fd;         /* double links -- used only if free. */
+  结构体 malloc_chunk* bk;
 };
 
-typedef struct malloc_chunk  mchunk;
-typedef struct malloc_chunk* mchunkptr;
-typedef struct malloc_chunk* sbinptr;  /* The type of bins of chunks */
-typedef unsigned int bindex_t;         /* Described below */
-typedef unsigned int binmap_t;         /* Described below */
-typedef unsigned int flag_t;           /* The type of various bit flag sets */
+类型定义 结构体 malloc_chunk  mchunk;
+类型定义 结构体 malloc_chunk* mchunkptr;
+类型定义 结构体 malloc_chunk* sbinptr;  /* The type of bins of chunks */
+类型定义 无符号 整数 bindex_t;         /* Described below */
+类型定义 无符号 整数 binmap_t;         /* Described below */
+类型定义 无符号 整数 flag_t;           /* The type of various bit flag sets */
 
 /* ------------------- Chunks sizes and alignments ----------------------- */
 
@@ -2392,21 +2392,21 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   is of course much better.
 */
 
-struct malloc_tree_chunk {
+结构体 malloc_tree_chunk {
   /* The first four fields must be compatible with malloc_chunk */
   size_t                    prev_foot;
   size_t                    head;
-  struct malloc_tree_chunk* fd;
-  struct malloc_tree_chunk* bk;
+  结构体 malloc_tree_chunk* fd;
+  结构体 malloc_tree_chunk* bk;
 
-  struct malloc_tree_chunk* child[2];
-  struct malloc_tree_chunk* parent;
+  结构体 malloc_tree_chunk* child[2];
+  结构体 malloc_tree_chunk* parent;
   bindex_t                  index;
 };
 
-typedef struct malloc_tree_chunk  tchunk;
-typedef struct malloc_tree_chunk* tchunkptr;
-typedef struct malloc_tree_chunk* tbinptr; /* The type of bins of trees */
+类型定义 结构体 malloc_tree_chunk  tchunk;
+类型定义 结构体 malloc_tree_chunk* tchunkptr;
+类型定义 结构体 malloc_tree_chunk* tbinptr; /* The type of bins of trees */
 
 /* A little helper macro for trees */
 #define leftmost_child(t) ((t)->child[0] != 0? (t)->child[0] : (t)->child[1])
@@ -2468,18 +2468,18 @@ typedef struct malloc_tree_chunk* tbinptr; /* The type of bins of trees */
     and deallocated/trimmed using MORECORE with negative arguments.
 */
 
-struct malloc_segment {
-  char*        base;             /* base address */
+结构体 malloc_segment {
+  字符*        base;             /* base address */
   size_t       size;             /* allocated size */
-  struct malloc_segment* next;   /* ptr to next segment */
+  结构体 malloc_segment* next;   /* ptr to next segment */
   flag_t       sflags;           /* mmap and extern flag */
 };
 
 #define is_mmapped_segment(S)  ((S)->sflags & USE_MMAP_BIT)
 #define is_extern_segment(S)   ((S)->sflags & EXTERN_BIT)
 
-typedef struct malloc_segment  msegment;
-typedef struct malloc_segment* msegmentptr;
+类型定义 结构体 malloc_segment  msegment;
+类型定义 结构体 malloc_segment* msegmentptr;
 
 /* ---------------------------- malloc_state ----------------------------- */
 
@@ -2578,12 +2578,12 @@ typedef struct malloc_segment* msegmentptr;
 #define MAX_SMALL_SIZE    (MIN_LARGE_SIZE - SIZE_T_ONE)
 #define MAX_SMALL_REQUEST (MAX_SMALL_SIZE - CHUNK_ALIGN_MASK - CHUNK_OVERHEAD)
 
-struct malloc_state {
+结构体 malloc_state {
   binmap_t   smallmap;
   binmap_t   treemap;
   size_t     dvsize;
   size_t     topsize;
-  char*      least_addr;
+  字符*      least_addr;
   mchunkptr  dv;
   mchunkptr  top;
   size_t     trim_check;
@@ -2599,11 +2599,11 @@ struct malloc_state {
   MLOCK_T    mutex;     /* locate lock among fields that rarely change */
 #endif /* USE_LOCKS */
   msegment   seg;
-  void*      extp;      /* Unused but available for extensions */
+  空*      extp;      /* Unused but available for extensions */
   size_t     exts;
 };
 
-typedef struct malloc_state*    mstate;
+类型定义 结构体 malloc_state*    mstate;
 
 /* ------------- Global malloc_state and malloc_params ------------------- */
 
@@ -2614,7 +2614,7 @@ typedef struct malloc_state*    mstate;
   also serves as an initialization flag.
 */
 
-struct malloc_params {
+结构体 malloc_params {
   size_t magic;
   size_t page_size;
   size_t granularity;
@@ -2623,15 +2623,15 @@ struct malloc_params {
   flag_t default_mflags;
 };
 
-static struct malloc_params mparams;
+静态 结构体 malloc_params mparams;
 
 /* Ensure mparams initialized */
-#define ensure_initialization() (void)(mparams.magic != 0 || init_mparams())
+#define ensure_initialization() (void)(mparams.magic != 0 || 初始化内存参数())
 
 #if !ONLY_MSPACES
 
 /* The global malloc_state used for all non-"mspace" calls */
-static struct malloc_state _gm_;
+静态 结构体 malloc_state _gm_;
 #define gm                 (&_gm_)
 #define is_global(M)       ((M) == &_gm_)
 
@@ -2697,24 +2697,24 @@ static struct malloc_state _gm_;
   ((char*)(A) >= S->base && (char*)(A) < S->base + S->size)
 
 /* Return segment holding given address */
-static msegmentptr segment_holding(mstate m, char* addr) {
+静态 msegmentptr 段持有者(mstate m, 字符* addr) {
   msegmentptr sp = &m->seg;
-  for (;;) {
-    if (addr >= sp->base && addr < sp->base + sp->size)
-      return sp;
-    if ((sp = sp->next) == 0)
-      return 0;
+  循环 (;;) {
+    如果 (addr >= sp->base && addr < sp->base + sp->size)
+      返回 sp;
+    如果 ((sp = sp->next) == 0)
+      返回 0;
   }
 }
 
 /* Return true if segment contains a segment link */
-static int has_segment_link(mstate m, msegmentptr ss) {
+静态 整数 段有链接(mstate m, msegmentptr ss) {
   msegmentptr sp = &m->seg;
-  for (;;) {
-    if ((char*)sp >= ss->base && (char*)sp < ss->base + ss->size)
-      return 1;
-    if ((sp = sp->next) == 0)
-      return 0;
+  循环 (;;) {
+    如果 ((字符*)sp >= ss->base && (字符*)sp < ss->base + ss->size)
+      返回 1;
+    如果 ((sp = sp->next) == 0)
+      返回 0;
   }
 }
 
@@ -2767,12 +2767,12 @@ static int has_segment_link(mstate m, msegmentptr ss) {
 #if PROCEED_ON_ERROR
 
 /* A count of the number of corruption errors causing resets */
-int malloc_corruption_error_count;
+整数 malloc_corruption_error_count;
 
 /* default corruption action */
-static void reset_on_error(mstate m);
+静态 空 错误重置(mstate m);
 
-#define CORRUPTION_ERROR_ACTION(m)  reset_on_error(m)
+#define CORRUPTION_ERROR_ACTION(m)  错误重置(m)
 #define USAGE_ERROR_ACTION(m, p)
 
 #else /* PROCEED_ON_ERROR */
@@ -2800,25 +2800,25 @@ static void reset_on_error(mstate m);
 #define check_top_chunk(M,P)
 
 #else /* DEBUG */
-#define check_free_chunk(M,P)       do_check_free_chunk(M,P)
-#define check_inuse_chunk(M,P)      do_check_inuse_chunk(M,P)
-#define check_top_chunk(M,P)        do_check_top_chunk(M,P)
-#define check_malloced_chunk(M,P,N) do_check_malloced_chunk(M,P,N)
-#define check_mmapped_chunk(M,P)    do_check_mmapped_chunk(M,P)
-#define check_malloc_state(M)       do_check_malloc_state(M)
+#define check_free_chunk(M,P)       检查空闲块(M,P)
+#define check_inuse_chunk(M,P)      检查在用块(M,P)
+#define check_top_chunk(M,P)        检查顶块(M,P)
+#define check_malloced_chunk(M,P,N) 检查已分配块(M,P,N)
+#define check_mmapped_chunk(M,P)    检查映射块(M,P)
+#define check_malloc_state(M)       检查分配状态(M)
 
-static void   do_check_any_chunk(mstate m, mchunkptr p);
-static void   do_check_top_chunk(mstate m, mchunkptr p);
-static void   do_check_mmapped_chunk(mstate m, mchunkptr p);
-static void   do_check_inuse_chunk(mstate m, mchunkptr p);
-static void   do_check_free_chunk(mstate m, mchunkptr p);
-static void   do_check_malloced_chunk(mstate m, void* mem, size_t s);
-static void   do_check_tree(mstate m, tchunkptr t);
-static void   do_check_treebin(mstate m, bindex_t i);
-static void   do_check_smallbin(mstate m, bindex_t i);
-static void   do_check_malloc_state(mstate m);
-static int    bin_find(mstate m, mchunkptr x);
-static size_t traverse_and_check(mstate m);
+静态 空   检查任意块(mstate m, mchunkptr p);
+静态 空   检查顶块(mstate m, mchunkptr p);
+静态 空   检查映射块(mstate m, mchunkptr p);
+静态 空   检查在用块(mstate m, mchunkptr p);
+静态 空   检查空闲块(mstate m, mchunkptr p);
+静态 空   检查已分配块(mstate m, 空* mem, size_t s);
+静态 空   检查树(mstate m, tchunkptr t);
+静态 空   检查树箱(mstate m, bindex_t i);
+静态 空   检查小箱(mstate m, bindex_t i);
+静态 空   检查分配状态(mstate m);
+静态 整数    箱查找(mstate m, mchunkptr x);
+静态 size_t 遍历并检查(mstate m);
 #endif /* DEBUG */
 
 /* ---------------------------- Indexing Bins ---------------------------- */
@@ -3092,20 +3092,20 @@ static size_t traverse_and_check(mstate m);
 /* ---------------------------- setting mparams -------------------------- */
 
 #if LOCK_AT_FORK
-static void pre_fork(void)         { ACQUIRE_LOCK(&(gm)->mutex); }
-static void post_fork_parent(void) { RELEASE_LOCK(&(gm)->mutex); }
-static void post_fork_child(void)  { INITIAL_LOCK(&(gm)->mutex); }
+静态 空 派生准备(空)         { ACQUIRE_LOCK(&(gm)->mutex); }
+静态 空 派生后父进程(空) { RELEASE_LOCK(&(gm)->mutex); }
+静态 空 派生后子进程(空)  { INITIAL_LOCK(&(gm)->mutex); }
 #endif /* LOCK_AT_FORK */
 
 /* Initialize mparams */
-static int init_mparams(void) {
+静态 整数 初始化内存参数(空) {
 #ifdef NEED_GLOBAL_LOCK_INIT
-  if (malloc_global_mutex_status <= 0)
-    init_malloc_global_mutex();
+  如果 (malloc_global_mutex_status <= 0)
+    初始化全局互斥锁();
 #endif
 
   ACQUIRE_MALLOC_GLOBAL_LOCK();
-  if (mparams.magic == 0) {
+  如果 (mparams.magic == 0) {
     size_t magic;
     size_t psize;
     size_t gsize;
@@ -3129,9 +3129,9 @@ static int init_mparams(void) {
        alignment must be at least 8.
        Alignment, min chunk size, and page size must all be powers of 2.
     */
-    if ((sizeof(size_t) != sizeof(char*)) ||
+    如果 ((大小(size_t) != 大小(字符*)) ||
         (MAX_SIZE_T < MIN_CHUNK_SIZE)  ||
-        (sizeof(int) < 4)  ||
+        (大小(整数) < 4)  ||
         (MALLOC_ALIGNMENT < (size_t)8U) ||
         ((MALLOC_ALIGNMENT & (MALLOC_ALIGNMENT-SIZE_T_ONE)) != 0) ||
         ((MCHUNK_SIZE      & (MCHUNK_SIZE-SIZE_T_ONE))      != 0) ||
@@ -3151,23 +3151,23 @@ static int init_mparams(void) {
 #if !ONLY_MSPACES
     /* Set up lock for main malloc area */
     gm->mflags = mparams.default_mflags;
-    (void)INITIAL_LOCK(&gm->mutex);
+    (空)INITIAL_LOCK(&gm->mutex);
 #endif
 #if LOCK_AT_FORK
-    pthread_atfork(&pre_fork, &post_fork_parent, &post_fork_child);
+    pthread_atfork(&派生准备, &派生后父进程, &派生后子进程);
 #endif
 
     {
 #if USE_DEV_RANDOM
-      int fd;
-      unsigned char buf[sizeof(size_t)];
+      整数 fd;
+      无符号 字符 buf[大小(size_t)];
       /* Try to use /dev/urandom, else fall back on using time */
-      if ((fd = open("/dev/urandom", O_RDONLY)) >= 0 &&
-          read(fd, buf, sizeof(buf)) == sizeof(buf)) {
+      如果 ((fd = open("/dev/urandom", O_RDONLY)) >= 0 &&
+          read(fd, buf, 大小(buf)) == 大小(buf)) {
         magic = *((size_t *) buf);
         close(fd);
       }
-      else
+      否则
 #endif /* USE_DEV_RANDOM */
 #ifdef WIN32
       magic = (size_t)(GetTickCount() ^ (size_t)0x55555555U);
@@ -3179,35 +3179,35 @@ static int init_mparams(void) {
       magic |= (size_t)8U;    /* ensure nonzero */
       magic &= ~(size_t)7U;   /* improve chances of fault for bad values */
       /* Until memory modes commonly available, use volatile-write */
-      (*(volatile size_t *)(&(mparams.magic))) = magic;
+      (*(易变 size_t *)(&(mparams.magic))) = magic;
     }
   }
 
   RELEASE_MALLOC_GLOBAL_LOCK();
-  return 1;
+  返回 1;
 }
 
 /* support for mallopt */
-static int change_mparam(int param_number, int value) {
+静态 整数 修改内存参数(整数 param_number, 整数 value) {
   size_t val;
   ensure_initialization();
   val = (value == -1)? MAX_SIZE_T : (size_t)value;
-  switch(param_number) {
-  case M_TRIM_THRESHOLD:
+  开关(param_number) {
+  情况 M_TRIM_THRESHOLD:
     mparams.trim_threshold = val;
-    return 1;
-  case M_GRANULARITY:
-    if (val >= mparams.page_size && ((val & (val-1)) == 0)) {
+    返回 1;
+  情况 M_GRANULARITY:
+    如果 (val >= mparams.page_size && ((val & (val-1)) == 0)) {
       mparams.granularity = val;
-      return 1;
+      返回 1;
     }
-    else
-      return 0;
-  case M_MMAP_THRESHOLD:
+    否则
+      返回 0;
+  情况 M_MMAP_THRESHOLD:
     mparams.mmap_threshold = val;
-    return 1;
-  default:
-    return 0;
+    返回 1;
+  默认:
+    返回 0;
   }
 }
 
@@ -3215,27 +3215,27 @@ static int change_mparam(int param_number, int value) {
 /* ------------------------- Debugging Support --------------------------- */
 
 /* Check properties of any chunk, whether free, inuse, mmapped etc  */
-static void do_check_any_chunk(mstate m, mchunkptr p) {
+静态 空 检查任意块(mstate m, mchunkptr p) {
   assert((is_aligned(chunk2mem(p))) || (p->head == FENCEPOST_HEAD));
   assert(ok_address(m, p));
 }
 
 /* Check properties of top chunk */
-static void do_check_top_chunk(mstate m, mchunkptr p) {
-  msegmentptr sp = segment_holding(m, (char*)p);
+静态 空 检查顶块(mstate m, mchunkptr p) {
+  msegmentptr sp = 段持有者(m, (字符*)p);
   size_t  sz = p->head & ~INUSE_BITS; /* third-lowest bit can be set! */
   assert(sp != 0);
   assert((is_aligned(chunk2mem(p))) || (p->head == FENCEPOST_HEAD));
   assert(ok_address(m, p));
   assert(sz == m->topsize);
   assert(sz > 0);
-  assert(sz == ((sp->base + sp->size) - (char*)p) - TOP_FOOT_SIZE);
+  assert(sz == ((sp->base + sp->size) - (字符*)p) - TOP_FOOT_SIZE);
   assert(pinuse(p));
   assert(!pinuse(chunk_plus_offset(p, sz)));
 }
 
 /* Check properties of (inuse) mmapped chunks */
-static void do_check_mmapped_chunk(mstate m, mchunkptr p) {
+静态 空 检查映射块(mstate m, mchunkptr p) {
   size_t  sz = chunksize(p);
   size_t len = (sz + (p->prev_foot) + MMAP_FOOT_PAD);
   assert(is_mmapped(p));
@@ -3249,26 +3249,26 @@ static void do_check_mmapped_chunk(mstate m, mchunkptr p) {
 }
 
 /* Check properties of inuse chunks */
-static void do_check_inuse_chunk(mstate m, mchunkptr p) {
-  do_check_any_chunk(m, p);
+静态 空 检查在用块(mstate m, mchunkptr p) {
+  检查任意块(m, p);
   assert(is_inuse(p));
   assert(next_pinuse(p));
   /* If not pinuse and not mmapped, previous chunk has OK offset */
   assert(is_mmapped(p) || pinuse(p) || next_chunk(prev_chunk(p)) == p);
-  if (is_mmapped(p))
-    do_check_mmapped_chunk(m, p);
+  如果 (is_mmapped(p))
+    检查映射块(m, p);
 }
 
 /* Check properties of free chunks */
-static void do_check_free_chunk(mstate m, mchunkptr p) {
+静态 空 检查空闲块(mstate m, mchunkptr p) {
   size_t sz = chunksize(p);
   mchunkptr next = chunk_plus_offset(p, sz);
-  do_check_any_chunk(m, p);
+  检查任意块(m, p);
   assert(!is_inuse(p));
   assert(!next_pinuse(p));
   assert (!is_mmapped(p));
-  if (p != m->dv && p != m->top) {
-    if (sz >= MIN_CHUNK_SIZE) {
+  如果 (p != m->dv && p != m->top) {
+    如果 (sz >= MIN_CHUNK_SIZE) {
       assert((sz & CHUNK_ALIGN_MASK) == 0);
       assert(is_aligned(chunk2mem(p)));
       assert(next->prev_foot == sz);
@@ -3277,17 +3277,17 @@ static void do_check_free_chunk(mstate m, mchunkptr p) {
       assert(p->fd->bk == p);
       assert(p->bk->fd == p);
     }
-    else  /* markers are always of size SIZE_T_SIZE */
+    否则  /* markers are always of size SIZE_T_SIZE */
       assert(sz == SIZE_T_SIZE);
   }
 }
 
 /* Check properties of malloced chunks at the point they are malloced */
-static void do_check_malloced_chunk(mstate m, void* mem, size_t s) {
-  if (mem != 0) {
+静态 空 检查已分配块(mstate m, 空* mem, size_t s) {
+  如果 (mem != 0) {
     mchunkptr p = mem2chunk(mem);
     size_t sz = p->head & ~INUSE_BITS;
-    do_check_inuse_chunk(m, p);
+    检查在用块(m, p);
     assert((sz & CHUNK_ALIGN_MASK) == 0);
     assert(sz >= MIN_CHUNK_SIZE);
     assert(sz >= s);
@@ -3297,7 +3297,7 @@ static void do_check_malloced_chunk(mstate m, void* mem, size_t s) {
 }
 
 /* Check a tree and its subtrees.  */
-static void do_check_tree(mstate m, tchunkptr t) {
+静态 空 检查树(mstate m, tchunkptr t) {
   tchunkptr head = 0;
   tchunkptr u = t;
   bindex_t tindex = t->index;
@@ -3309,136 +3309,136 @@ static void do_check_tree(mstate m, tchunkptr t) {
   assert(tsize >= minsize_for_tree_index(idx));
   assert((idx == NTREEBINS-1) || (tsize < minsize_for_tree_index((idx+1))));
 
-  do { /* traverse through chain of same-sized nodes */
-    do_check_any_chunk(m, ((mchunkptr)u));
+  做 { /* traverse through chain of same-sized nodes */
+    检查任意块(m, ((mchunkptr)u));
     assert(u->index == tindex);
     assert(chunksize(u) == tsize);
     assert(!is_inuse(u));
     assert(!next_pinuse(u));
     assert(u->fd->bk == u);
     assert(u->bk->fd == u);
-    if (u->parent == 0) {
+    如果 (u->parent == 0) {
       assert(u->child[0] == 0);
       assert(u->child[1] == 0);
     }
-    else {
+    否则 {
       assert(head == 0); /* only one node on chain has parent */
       head = u;
       assert(u->parent != u);
       assert (u->parent->child[0] == u ||
               u->parent->child[1] == u ||
               *((tbinptr*)(u->parent)) == u);
-      if (u->child[0] != 0) {
+      如果 (u->child[0] != 0) {
         assert(u->child[0]->parent == u);
         assert(u->child[0] != u);
-        do_check_tree(m, u->child[0]);
+        检查树(m, u->child[0]);
       }
-      if (u->child[1] != 0) {
+      如果 (u->child[1] != 0) {
         assert(u->child[1]->parent == u);
         assert(u->child[1] != u);
-        do_check_tree(m, u->child[1]);
+        检查树(m, u->child[1]);
       }
-      if (u->child[0] != 0 && u->child[1] != 0) {
+      如果 (u->child[0] != 0 && u->child[1] != 0) {
         assert(chunksize(u->child[0]) < chunksize(u->child[1]));
       }
     }
     u = u->fd;
-  } while (u != t);
+  } 当 (u != t);
   assert(head != 0);
 }
 
 /*  Check all the chunks in a treebin.  */
-static void do_check_treebin(mstate m, bindex_t i) {
+静态 空 检查树箱(mstate m, bindex_t i) {
   tbinptr* tb = treebin_at(m, i);
   tchunkptr t = *tb;
-  int empty = (m->treemap & (1U << i)) == 0;
-  if (t == 0)
+  整数 empty = (m->treemap & (1U << i)) == 0;
+  如果 (t == 0)
     assert(empty);
-  if (!empty)
-    do_check_tree(m, t);
+  如果 (!empty)
+    检查树(m, t);
 }
 
 /*  Check all the chunks in a smallbin.  */
-static void do_check_smallbin(mstate m, bindex_t i) {
+静态 空 检查小箱(mstate m, bindex_t i) {
   sbinptr b = smallbin_at(m, i);
   mchunkptr p = b->bk;
-  unsigned int empty = (m->smallmap & (1U << i)) == 0;
-  if (p == b)
+  无符号 整数 empty = (m->smallmap & (1U << i)) == 0;
+  如果 (p == b)
     assert(empty);
-  if (!empty) {
-    for (; p != b; p = p->bk) {
+  如果 (!empty) {
+    循环 (; p != b; p = p->bk) {
       size_t size = chunksize(p);
       mchunkptr q;
       /* each chunk claims to be free */
-      do_check_free_chunk(m, p);
+      检查空闲块(m, p);
       /* chunk belongs in bin */
       assert(small_index(size) == i);
       assert(p->bk == b || chunksize(p->bk) == chunksize(p));
       /* chunk is followed by an inuse chunk */
       q = next_chunk(p);
-      if (q->head != FENCEPOST_HEAD)
-        do_check_inuse_chunk(m, q);
+      如果 (q->head != FENCEPOST_HEAD)
+        检查在用块(m, q);
     }
   }
 }
 
 /* Find x in a bin. Used in other check functions. */
-static int bin_find(mstate m, mchunkptr x) {
+静态 整数 箱查找(mstate m, mchunkptr x) {
   size_t size = chunksize(x);
-  if (is_small(size)) {
+  如果 (is_small(size)) {
     bindex_t sidx = small_index(size);
     sbinptr b = smallbin_at(m, sidx);
-    if (smallmap_is_marked(m, sidx)) {
+    如果 (smallmap_is_marked(m, sidx)) {
       mchunkptr p = b;
-      do {
-        if (p == x)
-          return 1;
-      } while ((p = p->fd) != b);
+      做 {
+        如果 (p == x)
+          返回 1;
+      } 当 ((p = p->fd) != b);
     }
   }
-  else {
+  否则 {
     bindex_t tidx;
     compute_tree_index(size, tidx);
-    if (treemap_is_marked(m, tidx)) {
+    如果 (treemap_is_marked(m, tidx)) {
       tchunkptr t = *treebin_at(m, tidx);
       size_t sizebits = size << leftshift_for_tree_index(tidx);
-      while (t != 0 && chunksize(t) != size) {
+      当 (t != 0 && chunksize(t) != size) {
         t = t->child[(sizebits >> (SIZE_T_BITSIZE-SIZE_T_ONE)) & 1];
         sizebits <<= 1;
       }
-      if (t != 0) {
+      如果 (t != 0) {
         tchunkptr u = t;
-        do {
-          if (u == (tchunkptr)x)
-            return 1;
-        } while ((u = u->fd) != t);
+        做 {
+          如果 (u == (tchunkptr)x)
+            返回 1;
+        } 当 ((u = u->fd) != t);
       }
     }
   }
-  return 0;
+  返回 0;
 }
 
 /* Traverse each chunk and check it; return total */
-static size_t traverse_and_check(mstate m) {
+静态 size_t 遍历并检查(mstate m) {
   size_t sum = 0;
-  if (is_initialized(m)) {
+  如果 (is_initialized(m)) {
     msegmentptr s = &m->seg;
     sum += m->topsize + TOP_FOOT_SIZE;
-    while (s != 0) {
+    当 (s != 0) {
       mchunkptr q = align_as_chunk(s->base);
       mchunkptr lastq = 0;
       assert(pinuse(q));
-      while (segment_holds(s, q) &&
+      当 (segment_holds(s, q) &&
              q != m->top && q->head != FENCEPOST_HEAD) {
         sum += chunksize(q);
-        if (is_inuse(q)) {
-          assert(!bin_find(m, q));
-          do_check_inuse_chunk(m, q);
+        如果 (is_inuse(q)) {
+          assert(!箱查找(m, q));
+          检查在用块(m, q);
         }
-        else {
-          assert(q == m->dv || bin_find(m, q));
+        否则 {
+          assert(q == m->dv || 箱查找(m, q));
           assert(lastq == 0 || is_inuse(lastq)); /* Not 2 consecutive free */
-          do_check_free_chunk(m, q);
+          检查空闲块(m, q);
         }
         lastq = q;
         q = next_chunk(q);
@@ -3446,35 +3446,35 @@ static size_t traverse_and_check(mstate m) {
       s = s->next;
     }
   }
-  return sum;
+  返回 sum;
 }
 
 
 /* Check all properties of malloc_state. */
-static void do_check_malloc_state(mstate m) {
+静态 空 检查分配状态(mstate m) {
   bindex_t i;
   size_t total;
   /* check bins */
-  for (i = 0; i < NSMALLBINS; ++i)
-    do_check_smallbin(m, i);
-  for (i = 0; i < NTREEBINS; ++i)
-    do_check_treebin(m, i);
+  循环 (i = 0; i < NSMALLBINS; ++i)
+    检查小箱(m, i);
+  循环 (i = 0; i < NTREEBINS; ++i)
+    检查树箱(m, i);
 
-  if (m->dvsize != 0) { /* check dv chunk */
-    do_check_any_chunk(m, m->dv);
+  如果 (m->dvsize != 0) { /* check dv chunk */
+    检查任意块(m, m->dv);
     assert(m->dvsize == chunksize(m->dv));
     assert(m->dvsize >= MIN_CHUNK_SIZE);
-    assert(bin_find(m, m->dv) == 0);
+    assert(箱查找(m, m->dv) == 0);
   }
 
-  if (m->top != 0) {   /* check top chunk */
-    do_check_top_chunk(m, m->top);
+  如果 (m->top != 0) {   /* check top chunk */
+    检查顶块(m, m->top);
     /*assert(m->topsize == chunksize(m->top)); redundant */
     assert(m->topsize > 0);
-    assert(bin_find(m, m->top) == 0);
+    assert(箱查找(m, m->top) == 0);
   }
 
-  total = traverse_and_check(m);
+  total = 遍历并检查(m);
   assert(total <= m->footprint);
   assert(m->footprint <= m->max_footprint);
 }
@@ -3483,23 +3483,23 @@ static void do_check_malloc_state(mstate m) {
 /* ----------------------------- statistics ------------------------------ */
 
 #if !NO_MALLINFO
-static struct mallinfo internal_mallinfo(mstate m) {
-  struct mallinfo nm = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+静态 结构体 mallinfo 内部内存信息(mstate m) {
+  结构体 mallinfo nm = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
   ensure_initialization();
-  if (!PREACTION(m)) {
+  如果 (!PREACTION(m)) {
     check_malloc_state(m);
-    if (is_initialized(m)) {
+    如果 (is_initialized(m)) {
       size_t nfree = SIZE_T_ONE; /* top always free */
       size_t mfree = m->topsize + TOP_FOOT_SIZE;
       size_t sum = mfree;
       msegmentptr s = &m->seg;
-      while (s != 0) {
+      当 (s != 0) {
         mchunkptr q = align_as_chunk(s->base);
-        while (segment_holds(s, q) &&
+        当 (segment_holds(s, q) &&
                q != m->top && q->head != FENCEPOST_HEAD) {
           size_t sz = chunksize(q);
           sum += sz;
-          if (!is_inuse(q)) {
+          如果 (!is_inuse(q)) {
             mfree += sz;
             ++nfree;
           }
@@ -3519,29 +3519,29 @@ static struct mallinfo internal_mallinfo(mstate m) {
 
     POSTACTION(m);
   }
-  return nm;
+  返回 nm;
 }
 #endif /* !NO_MALLINFO */
 
 #if !NO_MALLOC_STATS
-static void internal_malloc_stats(mstate m) {
+静态 空 内部内存统计(mstate m) {
   ensure_initialization();
-  if (!PREACTION(m)) {
+  如果 (!PREACTION(m)) {
     size_t maxfp = 0;
     size_t fp = 0;
     size_t used = 0;
     check_malloc_state(m);
-    if (is_initialized(m)) {
+    如果 (is_initialized(m)) {
       msegmentptr s = &m->seg;
       maxfp = m->max_footprint;
       fp = m->footprint;
       used = fp - (m->topsize + TOP_FOOT_SIZE);
 
-      while (s != 0) {
+      当 (s != 0) {
         mchunkptr q = align_as_chunk(s->base);
-        while (segment_holds(s, q) &&
+        当 (segment_holds(s, q) &&
                q != m->top && q->head != FENCEPOST_HEAD) {
-          if (!is_inuse(q))
+          如果 (!is_inuse(q))
             used -= chunksize(q);
           q = next_chunk(q);
         }
@@ -3549,9 +3549,9 @@ static void internal_malloc_stats(mstate m) {
       }
     }
     POSTACTION(m); /* drop lock */
-    fprintf(stderr, "max system bytes = %10lu\n", (unsigned long)(maxfp));
-    fprintf(stderr, "system bytes     = %10lu\n", (unsigned long)(fp));
-    fprintf(stderr, "in use bytes     = %10lu\n", (unsigned long)(used));
+    fprintf(stderr, "max system bytes = %10lu\n", (无符号 长整型)(maxfp));
+    fprintf(stderr, "system bytes     = %10lu\n", (无符号 长整型)(fp));
+    fprintf(stderr, "in use bytes     = %10lu\n", (无符号 长整型)(used));
   }
 }
 #endif /* NO_MALLOC_STATS */
@@ -3822,16 +3822,16 @@ static void internal_malloc_stats(mstate m) {
 */
 
 /* Malloc using mmap */
-static void* mmap_alloc(mstate m, size_t nb) {
+静态 空* mmap_alloc(mstate m, size_t nb) {
   size_t mmsize = mmap_align(nb + SIX_SIZE_T_SIZES + CHUNK_ALIGN_MASK);
-  if (m->footprint_limit != 0) {
+  如果 (m->footprint_limit != 0) {
     size_t fp = m->footprint + mmsize;
-    if (fp <= m->footprint || fp > m->footprint_limit)
-      return 0;
+    如果 (fp <= m->footprint || fp > m->footprint_limit)
+      返回 0;
   }
-  if (mmsize > nb) {     /* Check for wrap around 0 */
-    char* mm = (char*)(CALL_DIRECT_MMAP(mmsize));
-    if (mm != CMFAIL) {
+  如果 (mmsize > nb) {     /* Check for wrap around 0 */
+    字符* mm = (字符*)(CALL_DIRECT_MMAP(mmsize));
+    如果 (mm != CMFAIL) {
       size_t offset = align_offset(chunk2mem(mm));
       size_t psize = mmsize - offset - MMAP_FOOT_PAD;
       mchunkptr p = (mchunkptr)(mm + offset);
@@ -3841,35 +3841,35 @@ static void* mmap_alloc(mstate m, size_t nb) {
       chunk_plus_offset(p, psize)->head = FENCEPOST_HEAD;
       chunk_plus_offset(p, psize+SIZE_T_SIZE)->head = 0;
 
-      if (m->least_addr == 0 || mm < m->least_addr)
+      如果 (m->least_addr == 0 || mm < m->least_addr)
         m->least_addr = mm;
-      if ((m->footprint += mmsize) > m->max_footprint)
+      如果 ((m->footprint += mmsize) > m->max_footprint)
         m->max_footprint = m->footprint;
       assert(is_aligned(chunk2mem(p)));
       check_mmapped_chunk(m, p);
-      return chunk2mem(p);
+      返回 chunk2mem(p);
     }
   }
-  return 0;
+  返回 0;
 }
 
 /* Realloc using mmap */
-static mchunkptr mmap_resize(mstate m, mchunkptr oldp, size_t nb, int flags) {
+静态 mchunkptr 映射调整大小(mstate m, mchunkptr oldp, size_t nb, 整数 flags) {
   size_t oldsize = chunksize(oldp);
-  (void)flags; /* placate people compiling -Wunused */
-  if (is_small(nb)) /* Can't shrink mmap regions below small size */
-    return 0;
+  (空)flags; /* placate people compiling -Wunused */
+  如果 (is_small(nb)) /* Can't shrink mmap regions below small size */
+    返回 0;
   /* Keep old chunk if big enough but not too big */
-  if (oldsize >= nb + SIZE_T_SIZE &&
+  如果 (oldsize >= nb + SIZE_T_SIZE &&
       (oldsize - nb) <= (mparams.granularity << 1))
-    return oldp;
-  else {
+    返回 oldp;
+  否则 {
     size_t offset = oldp->prev_foot;
     size_t oldmmsize = oldsize + offset + MMAP_FOOT_PAD;
     size_t newmmsize = mmap_align(nb + SIX_SIZE_T_SIZES + CHUNK_ALIGN_MASK);
-    char* cp = (char*)CALL_MREMAP((char*)oldp - offset,
+    字符* cp = (字符*)CALL_MREMAP((字符*)oldp - offset,
                                   oldmmsize, newmmsize, flags);
-    if (cp != CMFAIL) {
+    如果 (cp != CMFAIL) {
       mchunkptr newp = (mchunkptr)(cp + offset);
       size_t psize = newmmsize - offset - MMAP_FOOT_PAD;
       newp->head = psize;
@@ -3877,25 +3877,25 @@ static mchunkptr mmap_resize(mstate m, mchunkptr oldp, size_t nb, int flags) {
       chunk_plus_offset(newp, psize)->head = FENCEPOST_HEAD;
       chunk_plus_offset(newp, psize+SIZE_T_SIZE)->head = 0;
 
-      if (cp < m->least_addr)
+      如果 (cp < m->least_addr)
         m->least_addr = cp;
-      if ((m->footprint += newmmsize - oldmmsize) > m->max_footprint)
+      如果 ((m->footprint += newmmsize - oldmmsize) > m->max_footprint)
         m->max_footprint = m->footprint;
       check_mmapped_chunk(m, newp);
-      return newp;
+      返回 newp;
     }
   }
-  return 0;
+  返回 0;
 }
 
 
 /* -------------------------- mspace management -------------------------- */
 
 /* Initialize top chunk and its size */
-static void init_top(mstate m, mchunkptr p, size_t psize) {
+静态 空 初始化顶部(mstate m, mchunkptr p, size_t psize) {
   /* Ensure alignment */
   size_t offset = align_offset(chunk2mem(p));
-  p = (mchunkptr)((char*)p + offset);
+  p = (mchunkptr)((字符*)p + offset);
   psize -= offset;
 
   m->top = p;
@@ -3907,10 +3907,10 @@ static void init_top(mstate m, mchunkptr p, size_t psize) {
 }
 
 /* Initialize bins for a new mstate that is otherwise zeroed out */
-static void init_bins(mstate m) {
+静态 空 初始化箱(mstate m) {
   /* Establish circular links for smallbins */
   bindex_t i;
-  for (i = 0; i < NSMALLBINS; ++i) {
+  循环 (i = 0; i < NSMALLBINS; ++i) {
     sbinptr bin = smallbin_at(m,i);
     bin->fd = bin->bk = bin;
   }
@@ -3919,8 +3919,8 @@ static void init_bins(mstate m) {
 #if PROCEED_ON_ERROR
 
 /* default corruption action */
-static void reset_on_error(mstate m) {
-  int i;
+静态 空 错误重置(mstate m) {
+  整数 i;
   ++malloc_corruption_error_count;
   /* Reinitialize fields to forget about all memory */
   m->smallmap = m->treemap = 0;
@@ -3929,40 +3929,40 @@ static void reset_on_error(mstate m) {
   m->seg.size = 0;
   m->seg.next = 0;
   m->top = m->dv = 0;
-  for (i = 0; i < NTREEBINS; ++i)
+  循环 (i = 0; i < NTREEBINS; ++i)
     *treebin_at(m, i) = 0;
-  init_bins(m);
+  初始化箱(m);
 }
 #endif /* PROCEED_ON_ERROR */
 
 /* Allocate chunk and prepend remainder with chunk in successor base. */
-static void* prepend_alloc(mstate m, char* newbase, char* oldbase,
+静态 空* prepend_alloc(mstate m, 字符* newbase, 字符* oldbase,
                            size_t nb) {
   mchunkptr p = align_as_chunk(newbase);
   mchunkptr oldfirst = align_as_chunk(oldbase);
-  size_t psize = (char*)oldfirst - (char*)p;
+  size_t psize = (字符*)oldfirst - (字符*)p;
   mchunkptr q = chunk_plus_offset(p, nb);
   size_t qsize = psize - nb;
   set_size_and_pinuse_of_inuse_chunk(m, p, nb);
 
-  assert((char*)oldfirst > (char*)q);
+  assert((字符*)oldfirst > (字符*)q);
   assert(pinuse(oldfirst));
   assert(qsize >= MIN_CHUNK_SIZE);
 
   /* consolidate remainder with first chunk of old base */
-  if (oldfirst == m->top) {
+  如果 (oldfirst == m->top) {
     size_t tsize = m->topsize += qsize;
     m->top = q;
     q->head = tsize | PINUSE_BIT;
     check_top_chunk(m, q);
   }
-  else if (oldfirst == m->dv) {
+  否则 如果 (oldfirst == m->dv) {
     size_t dsize = m->dvsize += qsize;
     m->dv = q;
     set_size_and_pinuse_of_free_chunk(q, dsize);
   }
-  else {
-    if (!is_inuse(oldfirst)) {
+  否则 {
+    如果 (!is_inuse(oldfirst)) {
       size_t nsize = chunksize(oldfirst);
       unlink_chunk(m, oldfirst, nsize);
       oldfirst = chunk_plus_offset(oldfirst, nsize);
@@ -3974,30 +3974,30 @@ static void* prepend_alloc(mstate m, char* newbase, char* oldbase,
   }
 
   check_malloced_chunk(m, chunk2mem(p), nb);
-  return chunk2mem(p);
+  返回 chunk2mem(p);
 }
 
 /* Add a segment to hold a new noncontiguous region */
-static void add_segment(mstate m, char* tbase, size_t tsize, flag_t mmapped) {
+静态 空 添加段(mstate m, 字符* tbase, size_t tsize, flag_t mmapped) {
   /* Determine locations and sizes of segment, fenceposts, old top */
-  char* old_top = (char*)m->top;
-  msegmentptr oldsp = segment_holding(m, old_top);
-  char* old_end = oldsp->base + oldsp->size;
-  size_t ssize = pad_request(sizeof(struct malloc_segment));
-  char* rawsp = old_end - (ssize + FOUR_SIZE_T_SIZES + CHUNK_ALIGN_MASK);
+  字符* old_top = (字符*)m->top;
+  msegmentptr oldsp = 段持有者(m, old_top);
+  字符* old_end = oldsp->base + oldsp->size;
+  size_t ssize = pad_request(大小(结构体 malloc_segment));
+  字符* rawsp = old_end - (ssize + FOUR_SIZE_T_SIZES + CHUNK_ALIGN_MASK);
   size_t offset = align_offset(chunk2mem(rawsp));
-  char* asp = rawsp + offset;
-  char* csp = (asp < (old_top + MIN_CHUNK_SIZE))? old_top : asp;
+  字符* asp = rawsp + offset;
+  字符* csp = (asp < (old_top + MIN_CHUNK_SIZE))? old_top : asp;
   mchunkptr sp = (mchunkptr)csp;
   msegmentptr ss = (msegmentptr)(chunk2mem(sp));
   mchunkptr tnext = chunk_plus_offset(sp, ssize);
   mchunkptr p = tnext;
 #if DEBUG
-  int nfences = 0;
+  整数 nfences = 0;
 #endif
 
   /* reset top to new space */
-  init_top(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
+  初始化顶部(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
 
   /* Set up segment record */
   assert(is_aligned(ss));
@@ -4009,21 +4009,21 @@ static void add_segment(mstate m, char* tbase, size_t tsize, flag_t mmapped) {
   m->seg.next = ss;
 
   /* Insert trailing fenceposts */
-  for (;;) {
+  循环 (;;) {
     mchunkptr nextp = chunk_plus_offset(p, SIZE_T_SIZE);
     p->head = FENCEPOST_HEAD;
 #if DEBUG
     ++nfences;
 #endif
-    if ((char*)(&(nextp->head)) < old_end)
+    如果 ((字符*)(&(nextp->head)) < old_end)
       p = nextp;
-    else
-      break;
+    否则
+      中断;
   }
   assert(nfences >= 2);
 
   /* Insert the rest of old top into a bin as an ordinary free chunk */
-  if (csp != old_top) {
+  如果 (csp != old_top) {
     mchunkptr q = (mchunkptr)old_top;
     size_t psize = csp - old_top;
     mchunkptr tn = chunk_plus_offset(q, psize);
@@ -4037,8 +4037,8 @@ static void add_segment(mstate m, char* tbase, size_t tsize, flag_t mmapped) {
 /* -------------------------- System allocation -------------------------- */
 
 /* Get memory from system using MORECORE or MMAP */
-static void* sys_alloc(mstate m, size_t nb) {
-  char* tbase = CMFAIL;
+静态 空* sys_alloc(mstate m, size_t nb) {
+  字符* tbase = CMFAIL;
   size_t tsize = 0;
   flag_t mmap_flag = 0;
   size_t asize; /* allocation size */
@@ -4046,19 +4046,19 @@ static void* sys_alloc(mstate m, size_t nb) {
   ensure_initialization();
 
   /* Directly map large chunks, but only if already initialized */
-  if (use_mmap(m) && nb >= mparams.mmap_threshold && m->topsize != 0) {
-    void* mem = mmap_alloc(m, nb);
-    if (mem != 0)
-      return mem;
+  如果 (use_mmap(m) && nb >= mparams.mmap_threshold && m->topsize != 0) {
+    空* mem = mmap_alloc(m, nb);
+    如果 (mem != 0)
+      返回 mem;
   }
 
   asize = granularity_align(nb + SYS_ALLOC_PADDING);
-  if (asize <= nb)
-    return 0; /* wraparound */
-  if (m->footprint_limit != 0) {
+  如果 (asize <= nb)
+    返回 0; /* wraparound */
+  如果 (m->footprint_limit != 0) {
     size_t fp = m->footprint + asize;
-    if (fp <= m->footprint || fp > m->footprint_limit)
-      return 0;
+    如果 (fp <= m->footprint || fp > m->footprint_limit)
+      返回 0;
   }
 
   /*
@@ -4083,87 +4083,87 @@ static void* sys_alloc(mstate m, size_t nb) {
    not on boundary, and round this up to a granularity unit.
   */
 
-  if (MORECORE_CONTIGUOUS && !use_noncontiguous(m)) {
-    char* br = CMFAIL;
+  如果 (MORECORE_CONTIGUOUS && !use_noncontiguous(m)) {
+    字符* br = CMFAIL;
     size_t ssize = asize; /* sbrk call size */
-    msegmentptr ss = (m->top == 0)? 0 : segment_holding(m, (char*)m->top);
+    msegmentptr ss = (m->top == 0)? 0 : 段持有者(m, (字符*)m->top);
     ACQUIRE_MALLOC_GLOBAL_LOCK();
 
-    if (ss == 0) {  /* First time through or recovery */
-      char* base = (char*)CALL_MORECORE(0);
-      if (base != CMFAIL) {
+    如果 (ss == 0) {  /* First time through or recovery */
+      字符* base = (字符*)CALL_MORECORE(0);
+      如果 (base != CMFAIL) {
         size_t fp;
         /* Adjust to end on a page boundary */
-        if (!is_page_aligned(base))
+        如果 (!is_page_aligned(base))
           ssize += (page_align((size_t)base) - (size_t)base);
         fp = m->footprint + ssize; /* recheck limits */
-        if (ssize > nb && ssize < HALF_MAX_SIZE_T &&
+        如果 (ssize > nb && ssize < HALF_MAX_SIZE_T &&
             (m->footprint_limit == 0 ||
              (fp > m->footprint && fp <= m->footprint_limit)) &&
-            (br = (char*)(CALL_MORECORE(ssize))) == base) {
+            (br = (字符*)(CALL_MORECORE(ssize))) == base) {
           tbase = base;
           tsize = ssize;
         }
       }
     }
-    else {
+    否则 {
       /* Subtract out existing available top space from MORECORE request. */
       ssize = granularity_align(nb - m->topsize + SYS_ALLOC_PADDING);
       /* Use mem here only if it did continuously extend old space */
-      if (ssize < HALF_MAX_SIZE_T &&
-          (br = (char*)(CALL_MORECORE(ssize))) == ss->base+ss->size) {
+      如果 (ssize < HALF_MAX_SIZE_T &&
+          (br = (字符*)(CALL_MORECORE(ssize))) == ss->base+ss->size) {
         tbase = br;
         tsize = ssize;
       }
     }
 
-    if (tbase == CMFAIL) {    /* Cope with partial failure */
-      if (br != CMFAIL) {    /* Try to use/extend the space we did get */
-        if (ssize < HALF_MAX_SIZE_T &&
+    如果 (tbase == CMFAIL) {    /* Cope with partial failure */
+      如果 (br != CMFAIL) {    /* Try to use/extend the space we did get */
+        如果 (ssize < HALF_MAX_SIZE_T &&
             ssize < nb + SYS_ALLOC_PADDING) {
           size_t esize = granularity_align(nb + SYS_ALLOC_PADDING - ssize);
-          if (esize < HALF_MAX_SIZE_T) {
-            char* end = (char*)CALL_MORECORE(esize);
-            if (end != CMFAIL)
+          如果 (esize < HALF_MAX_SIZE_T) {
+            字符* end = (字符*)CALL_MORECORE(esize);
+            如果 (end != CMFAIL)
               ssize += esize;
-            else {            /* Can't use; try to release */
-              (void) CALL_MORECORE(-ssize);
+            否则 {            /* Can't use; try to release */
+              (空) CALL_MORECORE(-ssize);
               br = CMFAIL;
             }
           }
         }
       }
-      if (br != CMFAIL) {    /* Use the space we did get */
+      如果 (br != CMFAIL) {    /* Use the space we did get */
         tbase = br;
         tsize = ssize;
       }
-      else
+      否则
         disable_contiguous(m); /* Don't try contiguous path in the future */
     }
 
     RELEASE_MALLOC_GLOBAL_LOCK();
   }
 
-  if (HAVE_MMAP && tbase == CMFAIL) {  /* Try MMAP */
-    char* mp = (char*)(CALL_MMAP(asize));
-    if (mp != CMFAIL) {
+  如果 (HAVE_MMAP && tbase == CMFAIL) {  /* Try MMAP */
+    字符* mp = (字符*)(CALL_MMAP(asize));
+    如果 (mp != CMFAIL) {
       tbase = mp;
       tsize = asize;
       mmap_flag = USE_MMAP_BIT;
     }
   }
 
-  if (HAVE_MORECORE && tbase == CMFAIL) { /* Try noncontiguous MORECORE */
-    if (asize < HALF_MAX_SIZE_T) {
-      char* br = CMFAIL;
-      char* end = CMFAIL;
+  如果 (HAVE_MORECORE && tbase == CMFAIL) { /* Try noncontiguous MORECORE */
+    如果 (asize < HALF_MAX_SIZE_T) {
+      字符* br = CMFAIL;
+      字符* end = CMFAIL;
       ACQUIRE_MALLOC_GLOBAL_LOCK();
-      br = (char*)(CALL_MORECORE(asize));
-      end = (char*)(CALL_MORECORE(0));
+      br = (字符*)(CALL_MORECORE(asize));
+      end = (字符*)(CALL_MORECORE(0));
       RELEASE_MALLOC_GLOBAL_LOCK();
-      if (br != CMFAIL && end != CMFAIL && br < end) {
+      如果 (br != CMFAIL && end != CMFAIL && br < end) {
         size_t ssize = end - br;
-        if (ssize > nb + TOP_FOOT_SIZE) {
+        如果 (ssize > nb + TOP_FOOT_SIZE) {
           tbase = br;
           tsize = ssize;
         }
@@ -4171,65 +4171,65 @@ static void* sys_alloc(mstate m, size_t nb) {
     }
   }
 
-  if (tbase != CMFAIL) {
+  如果 (tbase != CMFAIL) {
 
-    if ((m->footprint += tsize) > m->max_footprint)
+    如果 ((m->footprint += tsize) > m->max_footprint)
       m->max_footprint = m->footprint;
 
-    if (!is_initialized(m)) { /* first-time initialization */
-      if (m->least_addr == 0 || tbase < m->least_addr)
+    如果 (!is_initialized(m)) { /* first-time initialization */
+      如果 (m->least_addr == 0 || tbase < m->least_addr)
         m->least_addr = tbase;
       m->seg.base = tbase;
       m->seg.size = tsize;
       m->seg.sflags = mmap_flag;
       m->magic = mparams.magic;
       m->release_checks = MAX_RELEASE_CHECK_RATE;
-      init_bins(m);
+      初始化箱(m);
 #if !ONLY_MSPACES
-      if (is_global(m))
-        init_top(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
-      else
+      如果 (is_global(m))
+        初始化顶部(m, (mchunkptr)tbase, tsize - TOP_FOOT_SIZE);
+      否则
 #endif
       {
         /* Offset top by embedded malloc_state */
         mchunkptr mn = next_chunk(mem2chunk(m));
-        init_top(m, mn, (size_t)((tbase + tsize) - (char*)mn) -TOP_FOOT_SIZE);
+        初始化顶部(m, mn, (size_t)((tbase + tsize) - (字符*)mn) -TOP_FOOT_SIZE);
       }
     }
 
-    else {
+    否则 {
       /* Try to merge with an existing segment */
       msegmentptr sp = &m->seg;
       /* Only consider most recent segment if traversal suppressed */
-      while (sp != 0 && tbase != sp->base + sp->size)
+      当 (sp != 0 && tbase != sp->base + sp->size)
         sp = (NO_SEGMENT_TRAVERSAL) ? 0 : sp->next;
-      if (sp != 0 &&
+      如果 (sp != 0 &&
           !is_extern_segment(sp) &&
           (sp->sflags & USE_MMAP_BIT) == mmap_flag &&
           segment_holds(sp, m->top)) { /* append */
         sp->size += tsize;
-        init_top(m, m->top, m->topsize + tsize);
+        初始化顶部(m, m->top, m->topsize + tsize);
       }
-      else {
-        if (tbase < m->least_addr)
+      否则 {
+        如果 (tbase < m->least_addr)
           m->least_addr = tbase;
         sp = &m->seg;
-        while (sp != 0 && sp->base != tbase + tsize)
+        当 (sp != 0 && sp->base != tbase + tsize)
           sp = (NO_SEGMENT_TRAVERSAL) ? 0 : sp->next;
-        if (sp != 0 &&
+        如果 (sp != 0 &&
             !is_extern_segment(sp) &&
             (sp->sflags & USE_MMAP_BIT) == mmap_flag) {
-          char* oldbase = sp->base;
+          字符* oldbase = sp->base;
           sp->base = tbase;
           sp->size += tsize;
-          return prepend_alloc(m, tbase, oldbase, nb);
+          返回 prepend_alloc(m, tbase, oldbase, nb);
         }
-        else
-          add_segment(m, tbase, tsize, mmap_flag);
+        否则
+          添加段(m, tbase, tsize, mmap_flag);
       }
     }
 
-    if (nb < m->topsize) { /* Allocate from new or extended top space */
+    如果 (nb < m->topsize) { /* Allocate from new or extended top space */
       size_t rsize = m->topsize -= nb;
       mchunkptr p = m->top;
       mchunkptr r = m->top = chunk_plus_offset(p, nb);
@@ -4237,102 +4237,102 @@ static void* sys_alloc(mstate m, size_t nb) {
       set_size_and_pinuse_of_inuse_chunk(m, p, nb);
       check_top_chunk(m, m->top);
       check_malloced_chunk(m, chunk2mem(p), nb);
-      return chunk2mem(p);
+      返回 chunk2mem(p);
     }
   }
 
   MALLOC_FAILURE_ACTION;
-  return 0;
+  返回 0;
 }
 
 /* -----------------------  system deallocation -------------------------- */
 
 /* Unmap and unlink any mmapped segments that don't contain used chunks */
-static size_t release_unused_segments(mstate m) {
+静态 size_t 释放未用段(mstate m) {
   size_t released = 0;
-  int nsegs = 0;
+  整数 nsegs = 0;
   msegmentptr pred = &m->seg;
   msegmentptr sp = pred->next;
-  while (sp != 0) {
-    char* base = sp->base;
+  当 (sp != 0) {
+    字符* base = sp->base;
     size_t size = sp->size;
     msegmentptr next = sp->next;
     ++nsegs;
-    if (is_mmapped_segment(sp) && !is_extern_segment(sp)) {
+    如果 (is_mmapped_segment(sp) && !is_extern_segment(sp)) {
       mchunkptr p = align_as_chunk(base);
       size_t psize = chunksize(p);
       /* Can unmap if first chunk holds entire segment and not pinned */
-      if (!is_inuse(p) && (char*)p + psize >= base + size - TOP_FOOT_SIZE) {
+      如果 (!is_inuse(p) && (字符*)p + psize >= base + size - TOP_FOOT_SIZE) {
         tchunkptr tp = (tchunkptr)p;
-        assert(segment_holds(sp, (char*)sp));
-        if (p == m->dv) {
+        assert(segment_holds(sp, (字符*)sp));
+        如果 (p == m->dv) {
           m->dv = 0;
           m->dvsize = 0;
         }
-        else {
+        否则 {
           unlink_large_chunk(m, tp);
         }
-        if (CALL_MUNMAP(base, size) == 0) {
+        如果 (CALL_MUNMAP(base, size) == 0) {
           released += size;
           m->footprint -= size;
           /* unlink obsoleted record */
           sp = pred;
           sp->next = next;
         }
-        else { /* back out if cannot unmap */
+        否则 { /* back out if cannot unmap */
           insert_large_chunk(m, tp, psize);
         }
       }
     }
-    if (NO_SEGMENT_TRAVERSAL) /* scan only first segment */
-      break;
+    如果 (NO_SEGMENT_TRAVERSAL) /* scan only first segment */
+      中断;
     pred = sp;
     sp = next;
   }
   /* Reset check counter */
   m->release_checks = (((size_t) nsegs > (size_t) MAX_RELEASE_CHECK_RATE)?
                        (size_t) nsegs : (size_t) MAX_RELEASE_CHECK_RATE);
-  return released;
+  返回 released;
 }
 
-static int sys_trim(mstate m, size_t pad) {
+静态 整数 系统修剪(mstate m, size_t pad) {
   size_t released = 0;
   ensure_initialization();
-  if (pad < MAX_REQUEST && is_initialized(m)) {
+  如果 (pad < MAX_REQUEST && is_initialized(m)) {
     pad += TOP_FOOT_SIZE; /* ensure enough room for segment overhead */
 
-    if (m->topsize > pad) {
+    如果 (m->topsize > pad) {
       /* Shrink top space in granularity-size units, keeping at least one */
       size_t unit = mparams.granularity;
       size_t extra = ((m->topsize - pad + (unit - SIZE_T_ONE)) / unit -
                       SIZE_T_ONE) * unit;
-      msegmentptr sp = segment_holding(m, (char*)m->top);
+      msegmentptr sp = 段持有者(m, (字符*)m->top);
 
-      if (!is_extern_segment(sp)) {
-        if (is_mmapped_segment(sp)) {
-          if (HAVE_MMAP &&
+      如果 (!is_extern_segment(sp)) {
+        如果 (is_mmapped_segment(sp)) {
+          如果 (HAVE_MMAP &&
               sp->size >= extra &&
-              !has_segment_link(m, sp)) { /* can't shrink if pinned */
+              !段有链接(m, sp)) { /* can't shrink if pinned */
             size_t newsize = sp->size - extra;
-            (void)newsize; /* placate people compiling -Wunused-variable */
+            (空)newsize; /* placate people compiling -Wunused-variable */
             /* Prefer mremap, fall back to munmap */
-            if ((CALL_MREMAP(sp->base, sp->size, newsize, 0) != MFAIL) ||
+            如果 ((CALL_MREMAP(sp->base, sp->size, newsize, 0) != MFAIL) ||
                 (CALL_MUNMAP(sp->base + newsize, extra) == 0)) {
               released = extra;
             }
           }
         }
-        else if (HAVE_MORECORE) {
-          if (extra >= HALF_MAX_SIZE_T) /* Avoid wrapping negative */
+        否则 如果 (HAVE_MORECORE) {
+          如果 (extra >= HALF_MAX_SIZE_T) /* Avoid wrapping negative */
             extra = (HALF_MAX_SIZE_T) + SIZE_T_ONE - unit;
           ACQUIRE_MALLOC_GLOBAL_LOCK();
           {
             /* Make sure end of memory is where we last set it. */
-            char* old_br = (char*)(CALL_MORECORE(0));
-            if (old_br == sp->base + sp->size) {
-              char* rel_br = (char*)(CALL_MORECORE(-extra));
-              char* new_br = (char*)(CALL_MORECORE(0));
-              if (rel_br != CMFAIL && new_br < old_br)
+            字符* old_br = (字符*)(CALL_MORECORE(0));
+            如果 (old_br == sp->base + sp->size) {
+              字符* rel_br = (字符*)(CALL_MORECORE(-extra));
+              字符* new_br = (字符*)(CALL_MORECORE(0));
+              如果 (rel_br != CMFAIL && new_br < old_br)
                 released = old_br - new_br;
             }
           }
@@ -4340,93 +4340,93 @@ static int sys_trim(mstate m, size_t pad) {
         }
       }
 
-      if (released != 0) {
+      如果 (released != 0) {
         sp->size -= released;
         m->footprint -= released;
-        init_top(m, m->top, m->topsize - released);
+        初始化顶部(m, m->top, m->topsize - released);
         check_top_chunk(m, m->top);
       }
     }
 
     /* Unmap any unused mmapped segments */
-    if (HAVE_MMAP)
-      released += release_unused_segments(m);
+    如果 (HAVE_MMAP)
+      released += 释放未用段(m);
 
     /* On failure, disable autotrim to avoid repeated failed future calls */
-    if (released == 0 && m->topsize > m->trim_check)
+    如果 (released == 0 && m->topsize > m->trim_check)
       m->trim_check = MAX_SIZE_T;
   }
 
-  return (released != 0)? 1 : 0;
+  返回 (released != 0)? 1 : 0;
 }
 
 /* Consolidate and bin a chunk. Differs from exported versions
    of free mainly in that the chunk need not be marked as inuse.
 */
-static void dispose_chunk(mstate m, mchunkptr p, size_t psize) {
+静态 空 处置块(mstate m, mchunkptr p, size_t psize) {
   mchunkptr next = chunk_plus_offset(p, psize);
-  if (!pinuse(p)) {
+  如果 (!pinuse(p)) {
     mchunkptr prev;
     size_t prevsize = p->prev_foot;
-    if (is_mmapped(p)) {
+    如果 (is_mmapped(p)) {
       psize += prevsize + MMAP_FOOT_PAD;
-      if (CALL_MUNMAP((char*)p - prevsize, psize) == 0)
+      如果 (CALL_MUNMAP((字符*)p - prevsize, psize) == 0)
         m->footprint -= psize;
-      return;
+      返回;
     }
     prev = chunk_minus_offset(p, prevsize);
     psize += prevsize;
     p = prev;
-    if (RTCHECK(ok_address(m, prev))) { /* consolidate backward */
-      if (p != m->dv) {
+    如果 (RTCHECK(ok_address(m, prev))) { /* consolidate backward */
+      如果 (p != m->dv) {
         unlink_chunk(m, p, prevsize);
       }
-      else if ((next->head & INUSE_BITS) == INUSE_BITS) {
+      否则 如果 ((next->head & INUSE_BITS) == INUSE_BITS) {
         m->dvsize = psize;
         set_free_with_pinuse(p, psize, next);
-        return;
+        返回;
       }
     }
-    else {
+    否则 {
       CORRUPTION_ERROR_ACTION(m);
-      return;
+      返回;
     }
   }
-  if (RTCHECK(ok_address(m, next))) {
-    if (!cinuse(next)) {  /* consolidate forward */
-      if (next == m->top) {
+  如果 (RTCHECK(ok_address(m, next))) {
+    如果 (!cinuse(next)) {  /* consolidate forward */
+      如果 (next == m->top) {
         size_t tsize = m->topsize += psize;
         m->top = p;
         p->head = tsize | PINUSE_BIT;
-        if (p == m->dv) {
+        如果 (p == m->dv) {
           m->dv = 0;
           m->dvsize = 0;
         }
-        return;
+        返回;
       }
-      else if (next == m->dv) {
+      否则 如果 (next == m->dv) {
         size_t dsize = m->dvsize += psize;
         m->dv = p;
         set_size_and_pinuse_of_free_chunk(p, dsize);
-        return;
+        返回;
       }
-      else {
+      否则 {
         size_t nsize = chunksize(next);
         psize += nsize;
         unlink_chunk(m, next, nsize);
         set_size_and_pinuse_of_free_chunk(p, psize);
-        if (p == m->dv) {
+        如果 (p == m->dv) {
           m->dvsize = psize;
-          return;
+          返回;
         }
       }
     }
-    else {
+    否则 {
       set_free_with_pinuse(p, psize, next);
     }
     insert_chunk(m, p, psize);
   }
-  else {
+  否则 {
     CORRUPTION_ERROR_ACTION(m);
   }
 }
@@ -4434,38 +4434,38 @@ static void dispose_chunk(mstate m, mchunkptr p, size_t psize) {
 /* ---------------------------- malloc --------------------------- */
 
 /* allocate a large request from the best fitting chunk in a treebin */
-static void* tmalloc_large(mstate m, size_t nb) {
+静态 空* tmalloc_large(mstate m, size_t nb) {
   tchunkptr v = 0;
   size_t rsize = -nb; /* Unsigned negation */
   tchunkptr t;
   bindex_t idx;
   compute_tree_index(nb, idx);
-  if ((t = *treebin_at(m, idx)) != 0) {
+  如果 ((t = *treebin_at(m, idx)) != 0) {
     /* Traverse tree for this bin looking for node with size == nb */
     size_t sizebits = nb << leftshift_for_tree_index(idx);
     tchunkptr rst = 0;  /* The deepest untaken right subtree */
-    for (;;) {
+    循环 (;;) {
       tchunkptr rt;
       size_t trem = chunksize(t) - nb;
-      if (trem < rsize) {
+      如果 (trem < rsize) {
         v = t;
-        if ((rsize = trem) == 0)
-          break;
+        如果 ((rsize = trem) == 0)
+          中断;
       }
       rt = t->child[1];
       t = t->child[(sizebits >> (SIZE_T_BITSIZE-SIZE_T_ONE)) & 1];
-      if (rt != 0 && rt != t)
+      如果 (rt != 0 && rt != t)
         rst = rt;
-      if (t == 0) {
+      如果 (t == 0) {
         t = rst; /* set t to least subtree holding sizes > nb */
-        break;
+        中断;
       }
       sizebits <<= 1;
     }
   }
-  if (t == 0 && v == 0) { /* set t to root of next non-empty treebin */
+  如果 (t == 0 && v == 0) { /* set t to root of next non-empty treebin */
     binmap_t leftbits = left_bits(idx2bit(idx)) & m->treemap;
-    if (leftbits != 0) {
+    如果 (leftbits != 0) {
       bindex_t i;
       binmap_t leastbit = least_bit(leftbits);
       compute_bit2idx(leastbit, i);
@@ -4473,9 +4473,9 @@ static void* tmalloc_large(mstate m, size_t nb) {
     }
   }
 
-  while (t != 0) { /* find smallest of tree or subtree */
+  当 (t != 0) { /* find smallest of tree or subtree */
     size_t trem = chunksize(t) - nb;
-    if (trem < rsize) {
+    如果 (trem < rsize) {
       rsize = trem;
       v = t;
     }
@@ -4483,29 +4483,29 @@ static void* tmalloc_large(mstate m, size_t nb) {
   }
 
   /*  If dv is a better fit, return 0 so malloc will use it */
-  if (v != 0 && rsize < (size_t)(m->dvsize - nb)) {
-    if (RTCHECK(ok_address(m, v))) { /* split */
+  如果 (v != 0 && rsize < (size_t)(m->dvsize - nb)) {
+    如果 (RTCHECK(ok_address(m, v))) { /* split */
       mchunkptr r = chunk_plus_offset(v, nb);
       assert(chunksize(v) == rsize + nb);
-      if (RTCHECK(ok_next(v, r))) {
+      如果 (RTCHECK(ok_next(v, r))) {
         unlink_large_chunk(m, v);
-        if (rsize < MIN_CHUNK_SIZE)
+        如果 (rsize < MIN_CHUNK_SIZE)
           set_inuse_and_pinuse(m, v, (rsize + nb));
-        else {
+        否则 {
           set_size_and_pinuse_of_inuse_chunk(m, v, nb);
           set_size_and_pinuse_of_free_chunk(r, rsize);
           insert_chunk(m, r, rsize);
         }
-        return chunk2mem(v);
+        返回 chunk2mem(v);
       }
     }
     CORRUPTION_ERROR_ACTION(m);
   }
-  return 0;
+  返回 0;
 }
 
 /* allocate a small request from the best fitting chunk in a treebin */
-static void* tmalloc_small(mstate m, size_t nb) {
+静态 空* tmalloc_small(mstate m, size_t nb) {
   tchunkptr t, v;
   size_t rsize;
   bindex_t i;
@@ -4514,37 +4514,37 @@ static void* tmalloc_small(mstate m, size_t nb) {
   v = t = *treebin_at(m, i);
   rsize = chunksize(t) - nb;
 
-  while ((t = leftmost_child(t)) != 0) {
+  当 ((t = leftmost_child(t)) != 0) {
     size_t trem = chunksize(t) - nb;
-    if (trem < rsize) {
+    如果 (trem < rsize) {
       rsize = trem;
       v = t;
     }
   }
 
-  if (RTCHECK(ok_address(m, v))) {
+  如果 (RTCHECK(ok_address(m, v))) {
     mchunkptr r = chunk_plus_offset(v, nb);
     assert(chunksize(v) == rsize + nb);
-    if (RTCHECK(ok_next(v, r))) {
+    如果 (RTCHECK(ok_next(v, r))) {
       unlink_large_chunk(m, v);
-      if (rsize < MIN_CHUNK_SIZE)
+      如果 (rsize < MIN_CHUNK_SIZE)
         set_inuse_and_pinuse(m, v, (rsize + nb));
-      else {
+      否则 {
         set_size_and_pinuse_of_inuse_chunk(m, v, nb);
         set_size_and_pinuse_of_free_chunk(r, rsize);
         replace_dv(m, r, rsize);
       }
-      return chunk2mem(v);
+      返回 chunk2mem(v);
     }
   }
 
   CORRUPTION_ERROR_ACTION(m);
-  return 0;
+  返回 0;
 }
 
 #if !ONLY_MSPACES
 
-void* dlmalloc(size_t bytes) {
+空* dlmalloc(size_t bytes) {
   /*
      Basic algorithm:
      If a small request (< 256 bytes minus per-chunk overhead):
@@ -4572,17 +4572,17 @@ void* dlmalloc(size_t bytes) {
   ensure_initialization(); /* initialize in sys_alloc if not using locks */
 #endif
 
-  if (!PREACTION(gm)) {
-    void* mem;
+  如果 (!PREACTION(gm)) {
+    空* mem;
     size_t nb;
-    if (bytes <= MAX_SMALL_REQUEST) {
+    如果 (bytes <= MAX_SMALL_REQUEST) {
       bindex_t idx;
       binmap_t smallbits;
       nb = (bytes < MIN_REQUEST)? MIN_CHUNK_SIZE : pad_request(bytes);
       idx = small_index(nb);
       smallbits = gm->smallmap >> idx;
 
-      if ((smallbits & 0x3U) != 0) { /* Remainderless fit to a smallbin. */
+      如果 ((smallbits & 0x3U) != 0) { /* Remainderless fit to a smallbin. */
         mchunkptr b, p;
         idx += ~smallbits & 1;       /* Uses next bin if idx empty */
         b = smallbin_at(gm, idx);
@@ -4592,11 +4592,11 @@ void* dlmalloc(size_t bytes) {
         set_inuse_and_pinuse(gm, p, small_index2size(idx));
         mem = chunk2mem(p);
         check_malloced_chunk(gm, mem, nb);
-        goto postaction;
+        跳转 postaction;
       }
 
-      else if (nb > gm->dvsize) {
-        if (smallbits != 0) { /* Use chunk in next nonempty smallbin */
+      否则 如果 (nb > gm->dvsize) {
+        如果 (smallbits != 0) { /* Use chunk in next nonempty smallbin */
           mchunkptr b, p, r;
           size_t rsize;
           bindex_t i;
@@ -4609,9 +4609,9 @@ void* dlmalloc(size_t bytes) {
           unlink_first_small_chunk(gm, b, p, i);
           rsize = small_index2size(i) - nb;
           /* Fit here cannot be remainderless if 4byte sizes */
-          if (SIZE_T_SIZE != 4 && rsize < MIN_CHUNK_SIZE)
+          如果 (SIZE_T_SIZE != 4 && rsize < MIN_CHUNK_SIZE)
             set_inuse_and_pinuse(gm, p, small_index2size(i));
-          else {
+          否则 {
             set_size_and_pinuse_of_inuse_chunk(gm, p, nb);
             r = chunk_plus_offset(p, nb);
             set_size_and_pinuse_of_free_chunk(r, rsize);
@@ -4619,35 +4619,35 @@ void* dlmalloc(size_t bytes) {
           }
           mem = chunk2mem(p);
           check_malloced_chunk(gm, mem, nb);
-          goto postaction;
+          跳转 postaction;
         }
 
-        else if (gm->treemap != 0 && (mem = tmalloc_small(gm, nb)) != 0) {
+        否则 如果 (gm->treemap != 0 && (mem = tmalloc_small(gm, nb)) != 0) {
           check_malloced_chunk(gm, mem, nb);
-          goto postaction;
+          跳转 postaction;
         }
       }
     }
-    else if (bytes >= MAX_REQUEST)
+    否则 如果 (bytes >= MAX_REQUEST)
       nb = MAX_SIZE_T; /* Too big to allocate. Force failure (in sys alloc) */
-    else {
+    否则 {
       nb = pad_request(bytes);
-      if (gm->treemap != 0 && (mem = tmalloc_large(gm, nb)) != 0) {
+      如果 (gm->treemap != 0 && (mem = tmalloc_large(gm, nb)) != 0) {
         check_malloced_chunk(gm, mem, nb);
-        goto postaction;
+        跳转 postaction;
       }
     }
 
-    if (nb <= gm->dvsize) {
+    如果 (nb <= gm->dvsize) {
       size_t rsize = gm->dvsize - nb;
       mchunkptr p = gm->dv;
-      if (rsize >= MIN_CHUNK_SIZE) { /* split dv */
+      如果 (rsize >= MIN_CHUNK_SIZE) { /* split dv */
         mchunkptr r = gm->dv = chunk_plus_offset(p, nb);
         gm->dvsize = rsize;
         set_size_and_pinuse_of_free_chunk(r, rsize);
         set_size_and_pinuse_of_inuse_chunk(gm, p, nb);
       }
-      else { /* exhaust dv */
+      否则 { /* exhaust dv */
         size_t dvs = gm->dvsize;
         gm->dvsize = 0;
         gm->dv = 0;
@@ -4655,10 +4655,10 @@ void* dlmalloc(size_t bytes) {
       }
       mem = chunk2mem(p);
       check_malloced_chunk(gm, mem, nb);
-      goto postaction;
+      跳转 postaction;
     }
 
-    else if (nb < gm->topsize) { /* Split top */
+    否则 如果 (nb < gm->topsize) { /* Split top */
       size_t rsize = gm->topsize -= nb;
       mchunkptr p = gm->top;
       mchunkptr r = gm->top = chunk_plus_offset(p, nb);
@@ -4667,117 +4667,117 @@ void* dlmalloc(size_t bytes) {
       mem = chunk2mem(p);
       check_top_chunk(gm, gm->top);
       check_malloced_chunk(gm, mem, nb);
-      goto postaction;
+      跳转 postaction;
     }
 
     mem = sys_alloc(gm, nb);
 
   postaction:
     POSTACTION(gm);
-    return mem;
+    返回 mem;
   }
 
-  return 0;
+  返回 0;
 }
 
 /* ---------------------------- free --------------------------- */
 
-void dlfree(void* mem) {
+空 dlfree(空* mem) {
   /*
      Consolidate freed chunks with preceeding or succeeding bordering
      free chunks, if they exist, and then place in a bin.  Intermixed
      with special cases for top, dv, mmapped chunks, and usage errors.
   */
 
-  if (mem != 0) {
+  如果 (mem != 0) {
     mchunkptr p  = mem2chunk(mem);
 #if FOOTERS
     mstate fm = get_mstate_for(p);
-    if (!ok_magic(fm)) {
+    如果 (!ok_magic(fm)) {
       USAGE_ERROR_ACTION(fm, p);
-      return;
+      返回;
     }
 #else /* FOOTERS */
 #define fm gm
 #endif /* FOOTERS */
-    if (!PREACTION(fm)) {
+    如果 (!PREACTION(fm)) {
       check_inuse_chunk(fm, p);
-      if (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
+      如果 (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
         size_t psize = chunksize(p);
         mchunkptr next = chunk_plus_offset(p, psize);
-        if (!pinuse(p)) {
+        如果 (!pinuse(p)) {
           size_t prevsize = p->prev_foot;
-          if (is_mmapped(p)) {
+          如果 (is_mmapped(p)) {
             psize += prevsize + MMAP_FOOT_PAD;
-            if (CALL_MUNMAP((char*)p - prevsize, psize) == 0)
+            如果 (CALL_MUNMAP((字符*)p - prevsize, psize) == 0)
               fm->footprint -= psize;
-            goto postaction;
+            跳转 postaction;
           }
-          else {
+          否则 {
             mchunkptr prev = chunk_minus_offset(p, prevsize);
             psize += prevsize;
             p = prev;
-            if (RTCHECK(ok_address(fm, prev))) { /* consolidate backward */
-              if (p != fm->dv) {
+            如果 (RTCHECK(ok_address(fm, prev))) { /* consolidate backward */
+              如果 (p != fm->dv) {
                 unlink_chunk(fm, p, prevsize);
               }
-              else if ((next->head & INUSE_BITS) == INUSE_BITS) {
+              否则 如果 ((next->head & INUSE_BITS) == INUSE_BITS) {
                 fm->dvsize = psize;
                 set_free_with_pinuse(p, psize, next);
-                goto postaction;
+                跳转 postaction;
               }
             }
-            else
-              goto erroraction;
+            否则
+              跳转 erroraction;
           }
         }
 
-        if (RTCHECK(ok_next(p, next) && ok_pinuse(next))) {
-          if (!cinuse(next)) {  /* consolidate forward */
-            if (next == fm->top) {
+        如果 (RTCHECK(ok_next(p, next) && ok_pinuse(next))) {
+          如果 (!cinuse(next)) {  /* consolidate forward */
+            如果 (next == fm->top) {
               size_t tsize = fm->topsize += psize;
               fm->top = p;
               p->head = tsize | PINUSE_BIT;
-              if (p == fm->dv) {
+              如果 (p == fm->dv) {
                 fm->dv = 0;
                 fm->dvsize = 0;
               }
-              if (should_trim(fm, tsize))
-                sys_trim(fm, 0);
-              goto postaction;
+              如果 (should_trim(fm, tsize))
+                系统修剪(fm, 0);
+              跳转 postaction;
             }
-            else if (next == fm->dv) {
+            否则 如果 (next == fm->dv) {
               size_t dsize = fm->dvsize += psize;
               fm->dv = p;
               set_size_and_pinuse_of_free_chunk(p, dsize);
-              goto postaction;
+              跳转 postaction;
             }
-            else {
+            否则 {
               size_t nsize = chunksize(next);
               psize += nsize;
               unlink_chunk(fm, next, nsize);
               set_size_and_pinuse_of_free_chunk(p, psize);
-              if (p == fm->dv) {
+              如果 (p == fm->dv) {
                 fm->dvsize = psize;
-                goto postaction;
+                跳转 postaction;
               }
             }
           }
-          else
+          否则
             set_free_with_pinuse(p, psize, next);
 
-          if (is_small(psize)) {
+          如果 (is_small(psize)) {
             insert_small_chunk(fm, p, psize);
             check_free_chunk(fm, p);
           }
-          else {
+          否则 {
             tchunkptr tp = (tchunkptr)p;
             insert_large_chunk(fm, tp, psize);
             check_free_chunk(fm, p);
-            if (--fm->release_checks == 0)
-              release_unused_segments(fm);
+            如果 (--fm->release_checks == 0)
+              释放未用段(fm);
           }
-          goto postaction;
+          跳转 postaction;
         }
       }
     erroraction:
@@ -4791,19 +4791,19 @@ void dlfree(void* mem) {
 #endif /* FOOTERS */
 }
 
-void* dlcalloc(size_t n_elements, size_t elem_size) {
-  void* mem;
+空* dlcalloc(size_t n_elements, size_t elem_size) {
+  空* mem;
   size_t req = 0;
-  if (n_elements != 0) {
+  如果 (n_elements != 0) {
     req = n_elements * elem_size;
-    if (((n_elements | elem_size) & ~(size_t)0xffff) &&
+    如果 (((n_elements | elem_size) & ~(size_t)0xffff) &&
         (req / n_elements != elem_size))
       req = MAX_SIZE_T; /* force downstream failure on overflow */
   }
   mem = dlmalloc(req);
-  if (mem != 0 && calloc_must_clear(mem2chunk(mem)))
+  如果 (mem != 0 && calloc_must_clear(mem2chunk(mem)))
     memset(mem, 0, req);
-  return mem;
+  返回 mem;
 }
 
 #endif /* !ONLY_MSPACES */
@@ -4811,28 +4811,28 @@ void* dlcalloc(size_t n_elements, size_t elem_size) {
 /* ------------ Internal support for realloc, memalign, etc -------------- */
 
 /* Try to realloc; only in-place unless can_move true */
-static mchunkptr try_realloc_chunk(mstate m, mchunkptr p, size_t nb,
-                                   int can_move) {
+静态 mchunkptr 尝试重分配块(mstate m, mchunkptr p, size_t nb,
+                                   整数 can_move) {
   mchunkptr newp = 0;
   size_t oldsize = chunksize(p);
   mchunkptr next = chunk_plus_offset(p, oldsize);
-  if (RTCHECK(ok_address(m, p) && ok_inuse(p) &&
+  如果 (RTCHECK(ok_address(m, p) && ok_inuse(p) &&
               ok_next(p, next) && ok_pinuse(next))) {
-    if (is_mmapped(p)) {
-      newp = mmap_resize(m, p, nb, can_move);
+    如果 (is_mmapped(p)) {
+      newp = 映射调整大小(m, p, nb, can_move);
     }
-    else if (oldsize >= nb) {             /* already big enough */
+    否则 如果 (oldsize >= nb) {             /* already big enough */
       size_t rsize = oldsize - nb;
-      if (rsize >= MIN_CHUNK_SIZE) {      /* split off remainder */
+      如果 (rsize >= MIN_CHUNK_SIZE) {      /* split off remainder */
         mchunkptr r = chunk_plus_offset(p, nb);
         set_inuse(m, p, nb);
         set_inuse(m, r, rsize);
-        dispose_chunk(m, r, rsize);
+        处置块(m, r, rsize);
       }
       newp = p;
     }
-    else if (next == m->top) {  /* extend into top */
-      if (oldsize + m->topsize > nb) {
+    否则 如果 (next == m->top) {  /* extend into top */
+      如果 (oldsize + m->topsize > nb) {
         size_t newsize = oldsize + m->topsize;
         size_t newtopsize = newsize - nb;
         mchunkptr newtop = chunk_plus_offset(p, nb);
@@ -4843,11 +4843,11 @@ static mchunkptr try_realloc_chunk(mstate m, mchunkptr p, size_t nb,
         newp = p;
       }
     }
-    else if (next == m->dv) { /* extend into dv */
+    否则 如果 (next == m->dv) { /* extend into dv */
       size_t dvs = m->dvsize;
-      if (oldsize + dvs >= nb) {
+      如果 (oldsize + dvs >= nb) {
         size_t dsize = oldsize + dvs - nb;
-        if (dsize >= MIN_CHUNK_SIZE) {
+        如果 (dsize >= MIN_CHUNK_SIZE) {
           mchunkptr r = chunk_plus_offset(p, nb);
           mchunkptr n = chunk_plus_offset(r, dsize);
           set_inuse(m, p, nb);
@@ -4856,7 +4856,7 @@ static mchunkptr try_realloc_chunk(mstate m, mchunkptr p, size_t nb,
           m->dvsize = dsize;
           m->dv = r;
         }
-        else { /* exhaust dv */
+        否则 { /* exhaust dv */
           size_t newsize = oldsize + dvs;
           set_inuse(m, p, newsize);
           m->dvsize = 0;
@@ -4865,54 +4865,54 @@ static mchunkptr try_realloc_chunk(mstate m, mchunkptr p, size_t nb,
         newp = p;
       }
     }
-    else if (!cinuse(next)) { /* extend into next free chunk */
+    否则 如果 (!cinuse(next)) { /* extend into next free chunk */
       size_t nextsize = chunksize(next);
-      if (oldsize + nextsize >= nb) {
+      如果 (oldsize + nextsize >= nb) {
         size_t rsize = oldsize + nextsize - nb;
         unlink_chunk(m, next, nextsize);
-        if (rsize < MIN_CHUNK_SIZE) {
+        如果 (rsize < MIN_CHUNK_SIZE) {
           size_t newsize = oldsize + nextsize;
           set_inuse(m, p, newsize);
         }
-        else {
+        否则 {
           mchunkptr r = chunk_plus_offset(p, nb);
           set_inuse(m, p, nb);
           set_inuse(m, r, rsize);
-          dispose_chunk(m, r, rsize);
+          处置块(m, r, rsize);
         }
         newp = p;
       }
     }
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(m, chunk2mem(p));
   }
-  return newp;
+  返回 newp;
 }
 
-static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
-  void* mem = 0;
-  if (alignment <  MIN_CHUNK_SIZE) /* must be at least a minimum chunk size */
+静态 空* internal_memalign(mstate m, size_t alignment, size_t bytes) {
+  空* mem = 0;
+  如果 (alignment <  MIN_CHUNK_SIZE) /* must be at least a minimum chunk size */
     alignment = MIN_CHUNK_SIZE;
-  if ((alignment & (alignment-SIZE_T_ONE)) != 0) {/* Ensure a power of 2 */
+  如果 ((alignment & (alignment-SIZE_T_ONE)) != 0) {/* Ensure a power of 2 */
     size_t a = MALLOC_ALIGNMENT << 1;
-    while (a < alignment) a <<= 1;
+    当 (a < alignment) a <<= 1;
     alignment = a;
   }
-  if (bytes >= MAX_REQUEST - alignment) {
-    if (m != 0)  { /* Test isn't needed but avoids compiler warning */
+  如果 (bytes >= MAX_REQUEST - alignment) {
+    如果 (m != 0)  { /* Test isn't needed but avoids compiler warning */
       MALLOC_FAILURE_ACTION;
     }
   }
-  else {
+  否则 {
     size_t nb = request2size(bytes);
     size_t req = nb + alignment + MIN_CHUNK_SIZE - CHUNK_OVERHEAD;
     mem = internal_malloc(m, req);
-    if (mem != 0) {
+    如果 (mem != 0) {
       mchunkptr p = mem2chunk(mem);
-      if (PREACTION(m))
-        return 0;
-      if ((((size_t)(mem)) & (alignment - 1)) != 0) { /* misaligned */
+      如果 (PREACTION(m))
+        返回 0;
+      如果 ((((size_t)(mem)) & (alignment - 1)) != 0) { /* misaligned */
         /*
           Find an aligned spot inside chunk.  Since we need to give
           back leading space in a chunk of at least MIN_CHUNK_SIZE, if
@@ -4921,36 +4921,36 @@ static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
           We've allocated enough total room so that this is always
           possible.
         */
-        char* br = (char*)mem2chunk((size_t)(((size_t)((char*)mem + alignment -
+        字符* br = (字符*)mem2chunk((size_t)(((size_t)((字符*)mem + alignment -
                                                        SIZE_T_ONE)) &
                                              -alignment));
-        char* pos = ((size_t)(br - (char*)(p)) >= MIN_CHUNK_SIZE)?
+        字符* pos = ((size_t)(br - (字符*)(p)) >= MIN_CHUNK_SIZE)?
           br : br+alignment;
         mchunkptr newp = (mchunkptr)pos;
-        size_t leadsize = pos - (char*)(p);
+        size_t leadsize = pos - (字符*)(p);
         size_t newsize = chunksize(p) - leadsize;
 
-        if (is_mmapped(p)) { /* For mmapped chunks, just adjust offset */
+        如果 (is_mmapped(p)) { /* For mmapped chunks, just adjust offset */
           newp->prev_foot = p->prev_foot + leadsize;
           newp->head = newsize;
         }
-        else { /* Otherwise, give back leader, use the rest */
+        否则 { /* Otherwise, give back leader, use the rest */
           set_inuse(m, newp, newsize);
           set_inuse(m, p, leadsize);
-          dispose_chunk(m, p, leadsize);
+          处置块(m, p, leadsize);
         }
         p = newp;
       }
 
       /* Give back spare room at the end */
-      if (!is_mmapped(p)) {
+      如果 (!is_mmapped(p)) {
         size_t size = chunksize(p);
-        if (size > nb + MIN_CHUNK_SIZE) {
+        如果 (size > nb + MIN_CHUNK_SIZE) {
           size_t remainder_size = size - nb;
           mchunkptr remainder = chunk_plus_offset(p, nb);
           set_inuse(m, p, nb);
           set_inuse(m, remainder, remainder_size);
-          dispose_chunk(m, remainder, remainder_size);
+          处置块(m, remainder, remainder_size);
         }
       }
 
@@ -4961,7 +4961,7 @@ static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
       POSTACTION(m);
     }
   }
-  return mem;
+  返回 mem;
 }
 
 /*
@@ -4971,19 +4971,19 @@ static void* internal_memalign(mstate m, size_t alignment, size_t bytes) {
     bit 0 set if all elements are same size (using sizes[0])
     bit 1 set if elements should be zeroed
 */
-static void** ialloc(mstate m,
+静态 空** ialloc(mstate m,
                      size_t n_elements,
                      size_t* sizes,
-                     int opts,
-                     void* chunks[]) {
+                     整数 opts,
+                     空* chunks[]) {
 
   size_t    element_size;   /* chunksize of each element, if all same */
   size_t    contents_size;  /* total size of elements */
   size_t    array_size;     /* request size of pointer array */
-  void*     mem;            /* malloced aggregate space */
+  空*     mem;            /* malloced aggregate space */
   mchunkptr p;              /* corresponding chunk */
   size_t    remainder_size; /* remaining bytes while splitting */
-  void**    marray;         /* either "chunks" or malloced ptr array */
+  空**    marray;         /* either "chunks" or malloced ptr array */
   mchunkptr array_chunk;    /* chunk for malloced ptr array */
   flag_t    was_enabled;    /* to disable mmap */
   size_t    size;
@@ -4991,29 +4991,29 @@ static void** ialloc(mstate m,
 
   ensure_initialization();
   /* compute array length, if needed */
-  if (chunks != 0) {
-    if (n_elements == 0)
-      return chunks; /* nothing to do */
+  如果 (chunks != 0) {
+    如果 (n_elements == 0)
+      返回 chunks; /* nothing to do */
     marray = chunks;
     array_size = 0;
   }
-  else {
+  否则 {
     /* if empty req, must still return chunk representing empty array */
-    if (n_elements == 0)
-      return (void**)internal_malloc(m, 0);
+    如果 (n_elements == 0)
+      返回 (空**)internal_malloc(m, 0);
     marray = 0;
-    array_size = request2size(n_elements * (sizeof(void*)));
+    array_size = request2size(n_elements * (大小(空*)));
   }
 
   /* compute total element size */
-  if (opts & 0x1) { /* all-same-size */
+  如果 (opts & 0x1) { /* all-same-size */
     element_size = request2size(*sizes);
     contents_size = n_elements * element_size;
   }
-  else { /* add up all the sizes */
+  否则 { /* add up all the sizes */
     element_size = 0;
     contents_size = 0;
-    for (i = 0; i != n_elements; ++i)
+    循环 (i = 0; i != n_elements; ++i)
       contents_size += request2size(sizes[i]);
   }
 
@@ -5027,67 +5027,67 @@ static void** ialloc(mstate m,
   was_enabled = use_mmap(m);
   disable_mmap(m);
   mem = internal_malloc(m, size - CHUNK_OVERHEAD);
-  if (was_enabled)
+  如果 (was_enabled)
     enable_mmap(m);
-  if (mem == 0)
-    return 0;
+  如果 (mem == 0)
+    返回 0;
 
-  if (PREACTION(m)) return 0;
+  如果 (PREACTION(m)) 返回 0;
   p = mem2chunk(mem);
   remainder_size = chunksize(p);
 
   assert(!is_mmapped(p));
 
-  if (opts & 0x2) {       /* optionally clear the elements */
+  如果 (opts & 0x2) {       /* optionally clear the elements */
     memset((size_t*)mem, 0, remainder_size - SIZE_T_SIZE - array_size);
   }
 
   /* If not provided, allocate the pointer array as final part of chunk */
-  if (marray == 0) {
+  如果 (marray == 0) {
     size_t  array_chunk_size;
     array_chunk = chunk_plus_offset(p, contents_size);
     array_chunk_size = remainder_size - contents_size;
-    marray = (void**) (chunk2mem(array_chunk));
+    marray = (空**) (chunk2mem(array_chunk));
     set_size_and_pinuse_of_inuse_chunk(m, array_chunk, array_chunk_size);
     remainder_size = contents_size;
   }
 
   /* split out elements */
-  for (i = 0; ; ++i) {
+  循环 (i = 0; ; ++i) {
     marray[i] = chunk2mem(p);
-    if (i != n_elements-1) {
-      if (element_size != 0)
+    如果 (i != n_elements-1) {
+      如果 (element_size != 0)
         size = element_size;
-      else
+      否则
         size = request2size(sizes[i]);
       remainder_size -= size;
       set_size_and_pinuse_of_inuse_chunk(m, p, size);
       p = chunk_plus_offset(p, size);
     }
-    else { /* the final element absorbs any overallocation slop */
+    否则 { /* the final element absorbs any overallocation slop */
       set_size_and_pinuse_of_inuse_chunk(m, p, remainder_size);
-      break;
+      中断;
     }
   }
 
 #if DEBUG
-  if (marray != chunks) {
+  如果 (marray != chunks) {
     /* final element must have exactly exhausted chunk */
-    if (element_size != 0) {
+    如果 (element_size != 0) {
       assert(remainder_size == element_size);
     }
-    else {
+    否则 {
       assert(remainder_size == request2size(sizes[i]));
     }
     check_inuse_chunk(m, mem2chunk(marray));
   }
-  for (i = 0; i != n_elements; ++i)
+  循环 (i = 0; i != n_elements; ++i)
     check_inuse_chunk(m, mem2chunk(marray[i]));
 
 #endif /* DEBUG */
 
   POSTACTION(m);
-  return marray;
+  返回 marray;
 }
 
 /* Try to free all pointers in the given array.
@@ -5097,83 +5097,83 @@ static void** ialloc(mstate m,
    chunks before freeing, which will occur often if allocated
    with ialloc or the array is sorted.
 */
-static size_t internal_bulk_free(mstate m, void* array[], size_t nelem) {
+静态 size_t 内部批量释放(mstate m, 空* array[], size_t nelem) {
   size_t unfreed = 0;
-  if (!PREACTION(m)) {
-    void** a;
-    void** fence = &(array[nelem]);
-    for (a = array; a != fence; ++a) {
-      void* mem = *a;
-      if (mem != 0) {
+  如果 (!PREACTION(m)) {
+    空** a;
+    空** fence = &(array[nelem]);
+    循环 (a = array; a != fence; ++a) {
+      空* mem = *a;
+      如果 (mem != 0) {
         mchunkptr p = mem2chunk(mem);
         size_t psize = chunksize(p);
 #if FOOTERS
-        if (get_mstate_for(p) != m) {
+        如果 (get_mstate_for(p) != m) {
           ++unfreed;
-          continue;
+          继续;
         }
 #endif
         check_inuse_chunk(m, p);
         *a = 0;
-        if (RTCHECK(ok_address(m, p) && ok_inuse(p))) {
-          void ** b = a + 1; /* try to merge with next chunk */
+        如果 (RTCHECK(ok_address(m, p) && ok_inuse(p))) {
+          空 ** b = a + 1; /* try to merge with next chunk */
           mchunkptr next = next_chunk(p);
-          if (b != fence && *b == chunk2mem(next)) {
+          如果 (b != fence && *b == chunk2mem(next)) {
             size_t newsize = chunksize(next) + psize;
             set_inuse(m, p, newsize);
             *b = chunk2mem(p);
           }
-          else
-            dispose_chunk(m, p, psize);
+          否则
+            处置块(m, p, psize);
         }
-        else {
+        否则 {
           CORRUPTION_ERROR_ACTION(m);
-          break;
+          中断;
         }
       }
     }
-    if (should_trim(m, m->topsize))
-      sys_trim(m, 0);
+    如果 (should_trim(m, m->topsize))
+      系统修剪(m, 0);
     POSTACTION(m);
   }
-  return unfreed;
+  返回 unfreed;
 }
 
 /* Traversal */
 #if MALLOC_INSPECT_ALL
-static void internal_inspect_all(mstate m,
-                                 void(*handler)(void *start,
-                                                void *end,
+静态 空 内部检查全部(mstate m,
+                                 空(*handler)(空 *start,
+                                                空 *end,
                                                 size_t used_bytes,
-                                                void* callback_arg),
-                                 void* arg) {
-  if (is_initialized(m)) {
+                                                空* callback_arg),
+                                 空* arg) {
+  如果 (is_initialized(m)) {
     mchunkptr top = m->top;
     msegmentptr s;
-    for (s = &m->seg; s != 0; s = s->next) {
+    循环 (s = &m->seg; s != 0; s = s->next) {
       mchunkptr q = align_as_chunk(s->base);
-      while (segment_holds(s, q) && q->head != FENCEPOST_HEAD) {
+      当 (segment_holds(s, q) && q->head != FENCEPOST_HEAD) {
         mchunkptr next = next_chunk(q);
         size_t sz = chunksize(q);
         size_t used;
-        void* start;
-        if (is_inuse(q)) {
+        空* start;
+        如果 (is_inuse(q)) {
           used = sz - CHUNK_OVERHEAD; /* must not be mmapped */
           start = chunk2mem(q);
         }
-        else {
+        否则 {
           used = 0;
-          if (is_small(sz)) {     /* offset by possible bookkeeping */
-            start = (void*)((char*)q + sizeof(struct malloc_chunk));
+          如果 (is_small(sz)) {     /* offset by possible bookkeeping */
+            start = (空*)((字符*)q + 大小(结构体 malloc_chunk));
           }
-          else {
-            start = (void*)((char*)q + sizeof(struct malloc_tree_chunk));
+          否则 {
+            start = (空*)((字符*)q + 大小(结构体 malloc_tree_chunk));
           }
         }
-        if (start < (void*)next)  /* skip if all space is bookkeeping */
+        如果 (start < (空*)next)  /* skip if all space is bookkeeping */
           handler(start, next, used, arg);
-        if (q == top)
-          break;
+        如果 (q == top)
+          中断;
         q = next;
       }
     }
@@ -5185,41 +5185,41 @@ static void internal_inspect_all(mstate m,
 
 #if !ONLY_MSPACES
 
-void* dlrealloc(void* oldmem, size_t bytes) {
-  void* mem = 0;
-  if (oldmem == 0) {
+空* dlrealloc(空* oldmem, size_t bytes) {
+  空* mem = 0;
+  如果 (oldmem == 0) {
     mem = dlmalloc(bytes);
   }
-  else if (bytes >= MAX_REQUEST) {
+  否则 如果 (bytes >= MAX_REQUEST) {
     MALLOC_FAILURE_ACTION;
   }
 #ifdef REALLOC_ZERO_BYTES_FREES
-  else if (bytes == 0) {
+  否则 如果 (bytes == 0) {
     dlfree(oldmem);
   }
 #endif /* REALLOC_ZERO_BYTES_FREES */
-  else {
+  否则 {
     size_t nb = request2size(bytes);
     mchunkptr oldp = mem2chunk(oldmem);
 #if ! FOOTERS
     mstate m = gm;
 #else /* FOOTERS */
     mstate m = get_mstate_for(oldp);
-    if (!ok_magic(m)) {
+    如果 (!ok_magic(m)) {
       USAGE_ERROR_ACTION(m, oldmem);
-      return 0;
+      返回 0;
     }
 #endif /* FOOTERS */
-    if (!PREACTION(m)) {
-      mchunkptr newp = try_realloc_chunk(m, oldp, nb, 1);
+    如果 (!PREACTION(m)) {
+      mchunkptr newp = 尝试重分配块(m, oldp, nb, 1);
       POSTACTION(m);
-      if (newp != 0) {
+      如果 (newp != 0) {
         check_inuse_chunk(m, newp);
         mem = chunk2mem(newp);
       }
-      else {
+      否则 {
         mem = internal_malloc(m, bytes);
-        if (mem != 0) {
+        如果 (mem != 0) {
           size_t oc = chunksize(oldp) - overhead_for(oldp);
           memcpy(mem, oldmem, (oc < bytes)? oc : bytes);
           internal_free(m, oldmem);
@@ -5227,174 +5227,174 @@ void* dlrealloc(void* oldmem, size_t bytes) {
       }
     }
   }
-  return mem;
+  返回 mem;
 }
 
-void* dlrealloc_in_place(void* oldmem, size_t bytes) {
-  void* mem = 0;
-  if (oldmem != 0) {
-    if (bytes >= MAX_REQUEST) {
+空* dlrealloc_in_place(空* oldmem, size_t bytes) {
+  空* mem = 0;
+  如果 (oldmem != 0) {
+    如果 (bytes >= MAX_REQUEST) {
       MALLOC_FAILURE_ACTION;
     }
-    else {
+    否则 {
       size_t nb = request2size(bytes);
       mchunkptr oldp = mem2chunk(oldmem);
 #if ! FOOTERS
       mstate m = gm;
 #else /* FOOTERS */
       mstate m = get_mstate_for(oldp);
-      if (!ok_magic(m)) {
+      如果 (!ok_magic(m)) {
         USAGE_ERROR_ACTION(m, oldmem);
-        return 0;
+        返回 0;
       }
 #endif /* FOOTERS */
-      if (!PREACTION(m)) {
-        mchunkptr newp = try_realloc_chunk(m, oldp, nb, 0);
+      如果 (!PREACTION(m)) {
+        mchunkptr newp = 尝试重分配块(m, oldp, nb, 0);
         POSTACTION(m);
-        if (newp == oldp) {
+        如果 (newp == oldp) {
           check_inuse_chunk(m, newp);
           mem = oldmem;
         }
       }
     }
   }
-  return mem;
+  返回 mem;
 }
 
-void* dlmemalign(size_t alignment, size_t bytes) {
-  if (alignment <= MALLOC_ALIGNMENT) {
-    return dlmalloc(bytes);
+空* dlmemalign(size_t alignment, size_t bytes) {
+  如果 (alignment <= MALLOC_ALIGNMENT) {
+    返回 dlmalloc(bytes);
   }
-  return internal_memalign(gm, alignment, bytes);
+  返回 internal_memalign(gm, alignment, bytes);
 }
 
-int dlposix_memalign(void** pp, size_t alignment, size_t bytes) {
-  void* mem = 0;
-  if (alignment == MALLOC_ALIGNMENT)
+整数 dlposix_memalign(空** pp, size_t alignment, size_t bytes) {
+  空* mem = 0;
+  如果 (alignment == MALLOC_ALIGNMENT)
     mem = dlmalloc(bytes);
-  else {
-    size_t d = alignment / sizeof(void*);
-    size_t r = alignment % sizeof(void*);
-    if (r != 0 || d == 0 || (d & (d-SIZE_T_ONE)) != 0)
-      return EINVAL;
-    else if (bytes <= MAX_REQUEST - alignment) {
-      if (alignment <  MIN_CHUNK_SIZE)
+  否则 {
+    size_t d = alignment / 大小(空*);
+    size_t r = alignment % 大小(空*);
+    如果 (r != 0 || d == 0 || (d & (d-SIZE_T_ONE)) != 0)
+      返回 EINVAL;
+    否则 如果 (bytes <= MAX_REQUEST - alignment) {
+      如果 (alignment <  MIN_CHUNK_SIZE)
         alignment = MIN_CHUNK_SIZE;
       mem = internal_memalign(gm, alignment, bytes);
     }
   }
-  if (mem == 0)
-    return ENOMEM;
-  else {
+  如果 (mem == 0)
+    返回 ENOMEM;
+  否则 {
     *pp = mem;
-    return 0;
+    返回 0;
   }
 }
 
-void* dlvalloc(size_t bytes) {
+空* dlvalloc(size_t bytes) {
   size_t pagesz;
   ensure_initialization();
   pagesz = mparams.page_size;
-  return dlmemalign(pagesz, bytes);
+  返回 dlmemalign(pagesz, bytes);
 }
 
-void* dlpvalloc(size_t bytes) {
+空* dlpvalloc(size_t bytes) {
   size_t pagesz;
   ensure_initialization();
   pagesz = mparams.page_size;
-  if (bytes > MAX_REQUEST) {
+  如果 (bytes > MAX_REQUEST) {
     MALLOC_FAILURE_ACTION;
-    return NULL;
+    返回 NULL;
   }
-  return dlmemalign(pagesz, (bytes + pagesz - SIZE_T_ONE) & ~(pagesz - SIZE_T_ONE));
+  返回 dlmemalign(pagesz, (bytes + pagesz - SIZE_T_ONE) & ~(pagesz - SIZE_T_ONE));
 }
 
-void** dlindependent_calloc(size_t n_elements, size_t elem_size,
-                            void* chunks[]) {
+空** dlindependent_calloc(size_t n_elements, size_t elem_size,
+                            空* chunks[]) {
   size_t sz = elem_size; /* serves as 1-element array */
-  return ialloc(gm, n_elements, &sz, 3, chunks);
+  返回 ialloc(gm, n_elements, &sz, 3, chunks);
 }
 
-void** dlindependent_comalloc(size_t n_elements, size_t sizes[],
-                              void* chunks[]) {
-  return ialloc(gm, n_elements, sizes, 0, chunks);
+空** dlindependent_comalloc(size_t n_elements, size_t sizes[],
+                              空* chunks[]) {
+  返回 ialloc(gm, n_elements, sizes, 0, chunks);
 }
 
-size_t dlbulk_free(void* array[], size_t nelem) {
-  return internal_bulk_free(gm, array, nelem);
+size_t dlbulk_free(空* array[], size_t nelem) {
+  返回 内部批量释放(gm, array, nelem);
 }
 
 #if MALLOC_INSPECT_ALL
-void dlmalloc_inspect_all(void(*handler)(void *start,
-                                         void *end,
+空 dlmalloc_inspect_all(空(*handler)(空 *start,
+                                         空 *end,
                                          size_t used_bytes,
-                                         void* callback_arg),
-                          void* arg) {
+                                         空* callback_arg),
+                          空* arg) {
   ensure_initialization();
-  if (!PREACTION(gm)) {
-    internal_inspect_all(gm, handler, arg);
+  如果 (!PREACTION(gm)) {
+    内部检查全部(gm, handler, arg);
     POSTACTION(gm);
   }
 }
 #endif /* MALLOC_INSPECT_ALL */
 
-int dlmalloc_trim(size_t pad) {
-  int result = 0;
+整数 dlmalloc_trim(size_t pad) {
+  整数 result = 0;
   ensure_initialization();
-  if (!PREACTION(gm)) {
-    result = sys_trim(gm, pad);
+  如果 (!PREACTION(gm)) {
+    result = 系统修剪(gm, pad);
     POSTACTION(gm);
   }
-  return result;
+  返回 result;
 }
 
-size_t dlmalloc_footprint(void) {
-  return gm->footprint;
+size_t dlmalloc_footprint(空) {
+  返回 gm->footprint;
 }
 
-size_t dlmalloc_max_footprint(void) {
-  return gm->max_footprint;
+size_t dlmalloc_max_footprint(空) {
+  返回 gm->max_footprint;
 }
 
-size_t dlmalloc_footprint_limit(void) {
+size_t dlmalloc_footprint_limit(空) {
   size_t maf = gm->footprint_limit;
-  return maf == 0 ? MAX_SIZE_T : maf;
+  返回 maf == 0 ? MAX_SIZE_T : maf;
 }
 
 size_t dlmalloc_set_footprint_limit(size_t bytes) {
   size_t result;  /* invert sense of 0 */
-  if (bytes == 0)
+  如果 (bytes == 0)
     result = granularity_align(1); /* Use minimal size */
-  if (bytes == MAX_SIZE_T)
+  如果 (bytes == MAX_SIZE_T)
     result = 0;                    /* disable */
-  else
+  否则
     result = granularity_align(bytes);
-  return gm->footprint_limit = result;
+  返回 gm->footprint_limit = result;
 }
 
 #if !NO_MALLINFO
-struct mallinfo dlmallinfo(void) {
-  return internal_mallinfo(gm);
+结构体 mallinfo dlmallinfo(空) {
+  返回 内部内存信息(gm);
 }
 #endif /* NO_MALLINFO */
 
 #if !NO_MALLOC_STATS
-void dlmalloc_stats() {
-  internal_malloc_stats(gm);
+空 dlmalloc_stats() {
+  内部内存统计(gm);
 }
 #endif /* NO_MALLOC_STATS */
 
-int dlmallopt(int param_number, int value) {
-  return change_mparam(param_number, value);
+整数 dlmallopt(整数 param_number, 整数 value) {
+  返回 修改内存参数(param_number, value);
 }
 
-size_t dlmalloc_usable_size(void* mem) {
-  if (mem != 0) {
+size_t dlmalloc_usable_size(空* mem) {
+  如果 (mem != 0) {
     mchunkptr p = mem2chunk(mem);
-    if (is_inuse(p))
-      return chunksize(p) - overhead_for(p);
+    如果 (is_inuse(p))
+      返回 chunksize(p) - overhead_for(p);
   }
-  return 0;
+  返回 0;
 }
 
 #endif /* !ONLY_MSPACES */
@@ -5403,13 +5403,13 @@ size_t dlmalloc_usable_size(void* mem) {
 
 #if MSPACES
 
-static mstate init_user_mstate(char* tbase, size_t tsize) {
-  size_t msize = pad_request(sizeof(struct malloc_state));
+静态 mstate 初始化用户内存状态(字符* tbase, size_t tsize) {
+  size_t msize = pad_request(大小(结构体 malloc_state));
   mchunkptr mn;
   mchunkptr msp = align_as_chunk(tbase);
   mstate m = (mstate)(chunk2mem(msp));
   memset(m, 0, msize);
-  (void)INITIAL_LOCK(&m->mutex);
+  (空)INITIAL_LOCK(&m->mutex);
   msp->head = (msize|INUSE_BITS);
   m->seg.base = m->least_addr = tbase;
   m->seg.size = m->footprint = m->max_footprint = tsize;
@@ -5419,84 +5419,84 @@ static mstate init_user_mstate(char* tbase, size_t tsize) {
   m->extp = 0;
   m->exts = 0;
   disable_contiguous(m);
-  init_bins(m);
+  初始化箱(m);
   mn = next_chunk(mem2chunk(m));
-  init_top(m, mn, (size_t)((tbase + tsize) - (char*)mn) - TOP_FOOT_SIZE);
+  初始化顶部(m, mn, (size_t)((tbase + tsize) - (字符*)mn) - TOP_FOOT_SIZE);
   check_top_chunk(m, m->top);
-  return m;
+  返回 m;
 }
 
-mspace create_mspace(size_t capacity, int locked) {
+mspace create_mspace(size_t capacity, 整数 locked) {
   mstate m = 0;
   size_t msize;
   ensure_initialization();
-  msize = pad_request(sizeof(struct malloc_state));
-  if (capacity < (size_t) -(msize + TOP_FOOT_SIZE + mparams.page_size)) {
+  msize = pad_request(大小(结构体 malloc_state));
+  如果 (capacity < (size_t) -(msize + TOP_FOOT_SIZE + mparams.page_size)) {
     size_t rs = ((capacity == 0)? mparams.granularity :
                  (capacity + TOP_FOOT_SIZE + msize));
     size_t tsize = granularity_align(rs);
-    char* tbase = (char*)(CALL_MMAP(tsize));
-    if (tbase != CMFAIL) {
-      m = init_user_mstate(tbase, tsize);
+    字符* tbase = (字符*)(CALL_MMAP(tsize));
+    如果 (tbase != CMFAIL) {
+      m = 初始化用户内存状态(tbase, tsize);
       m->seg.sflags = USE_MMAP_BIT;
       set_lock(m, locked);
     }
   }
-  return (mspace)m;
+  返回 (mspace)m;
 }
 
-mspace create_mspace_with_base(void* base, size_t capacity, int locked) {
+mspace create_mspace_with_base(空* base, size_t capacity, 整数 locked) {
   mstate m = 0;
   size_t msize;
   ensure_initialization();
-  msize = pad_request(sizeof(struct malloc_state));
-  if (capacity > msize + TOP_FOOT_SIZE &&
+  msize = pad_request(大小(结构体 malloc_state));
+  如果 (capacity > msize + TOP_FOOT_SIZE &&
       capacity < (size_t) -(msize + TOP_FOOT_SIZE + mparams.page_size)) {
-    m = init_user_mstate((char*)base, capacity);
+    m = 初始化用户内存状态((字符*)base, capacity);
     m->seg.sflags = EXTERN_BIT;
     set_lock(m, locked);
   }
-  return (mspace)m;
+  返回 (mspace)m;
 }
 
-int mspace_track_large_chunks(mspace msp, int enable) {
-  int ret = 0;
+整数 mspace_track_large_chunks(mspace msp, 整数 enable) {
+  整数 ret = 0;
   mstate ms = (mstate)msp;
-  if (!PREACTION(ms)) {
-    if (!use_mmap(ms)) {
+  如果 (!PREACTION(ms)) {
+    如果 (!use_mmap(ms)) {
       ret = 1;
     }
-    if (!enable) {
+    如果 (!enable) {
       enable_mmap(ms);
-    } else {
+    } 否则 {
       disable_mmap(ms);
     }
     POSTACTION(ms);
   }
-  return ret;
+  返回 ret;
 }
 
 size_t destroy_mspace(mspace msp) {
   size_t freed = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
+  如果 (ok_magic(ms)) {
     msegmentptr sp = &ms->seg;
-    (void)DESTROY_LOCK(&ms->mutex); /* destroy before unmapped */
-    while (sp != 0) {
-      char* base = sp->base;
+    (空)DESTROY_LOCK(&ms->mutex); /* destroy before unmapped */
+    当 (sp != 0) {
+      字符* base = sp->base;
       size_t size = sp->size;
       flag_t flag = sp->sflags;
-      (void)base; /* placate people compiling -Wunused-variable */
+      (空)base; /* placate people compiling -Wunused-variable */
       sp = sp->next;
-      if ((flag & USE_MMAP_BIT) && !(flag & EXTERN_BIT) &&
+      如果 ((flag & USE_MMAP_BIT) && !(flag & EXTERN_BIT) &&
           CALL_MUNMAP(base, size) == 0)
         freed += size;
     }
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return freed;
+  返回 freed;
 }
 
 /*
@@ -5504,23 +5504,23 @@ size_t destroy_mspace(mspace msp) {
   versions. This is not so nice but better than the alternatives.
 */
 
-void* mspace_malloc(mspace msp, size_t bytes) {
+空* mspace_malloc(mspace msp, size_t bytes) {
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
-    return 0;
+    返回 0;
   }
-  if (!PREACTION(ms)) {
-    void* mem;
+  如果 (!PREACTION(ms)) {
+    空* mem;
     size_t nb;
-    if (bytes <= MAX_SMALL_REQUEST) {
+    如果 (bytes <= MAX_SMALL_REQUEST) {
       bindex_t idx;
       binmap_t smallbits;
       nb = (bytes < MIN_REQUEST)? MIN_CHUNK_SIZE : pad_request(bytes);
       idx = small_index(nb);
       smallbits = ms->smallmap >> idx;
 
-      if ((smallbits & 0x3U) != 0) { /* Remainderless fit to a smallbin. */
+      如果 ((smallbits & 0x3U) != 0) { /* Remainderless fit to a smallbin. */
         mchunkptr b, p;
         idx += ~smallbits & 1;       /* Uses next bin if idx empty */
         b = smallbin_at(ms, idx);
@@ -5530,11 +5530,11 @@ void* mspace_malloc(mspace msp, size_t bytes) {
         set_inuse_and_pinuse(ms, p, small_index2size(idx));
         mem = chunk2mem(p);
         check_malloced_chunk(ms, mem, nb);
-        goto postaction;
+        跳转 postaction;
       }
 
-      else if (nb > ms->dvsize) {
-        if (smallbits != 0) { /* Use chunk in next nonempty smallbin */
+      否则 如果 (nb > ms->dvsize) {
+        如果 (smallbits != 0) { /* Use chunk in next nonempty smallbin */
           mchunkptr b, p, r;
           size_t rsize;
           bindex_t i;
@@ -5547,9 +5547,9 @@ void* mspace_malloc(mspace msp, size_t bytes) {
           unlink_first_small_chunk(ms, b, p, i);
           rsize = small_index2size(i) - nb;
           /* Fit here cannot be remainderless if 4byte sizes */
-          if (SIZE_T_SIZE != 4 && rsize < MIN_CHUNK_SIZE)
+          如果 (SIZE_T_SIZE != 4 && rsize < MIN_CHUNK_SIZE)
             set_inuse_and_pinuse(ms, p, small_index2size(i));
-          else {
+          否则 {
             set_size_and_pinuse_of_inuse_chunk(ms, p, nb);
             r = chunk_plus_offset(p, nb);
             set_size_and_pinuse_of_free_chunk(r, rsize);
@@ -5557,35 +5557,35 @@ void* mspace_malloc(mspace msp, size_t bytes) {
           }
           mem = chunk2mem(p);
           check_malloced_chunk(ms, mem, nb);
-          goto postaction;
+          跳转 postaction;
         }
 
-        else if (ms->treemap != 0 && (mem = tmalloc_small(ms, nb)) != 0) {
+        否则 如果 (ms->treemap != 0 && (mem = tmalloc_small(ms, nb)) != 0) {
           check_malloced_chunk(ms, mem, nb);
-          goto postaction;
+          跳转 postaction;
         }
       }
     }
-    else if (bytes >= MAX_REQUEST)
+    否则 如果 (bytes >= MAX_REQUEST)
       nb = MAX_SIZE_T; /* Too big to allocate. Force failure (in sys alloc) */
-    else {
+    否则 {
       nb = pad_request(bytes);
-      if (ms->treemap != 0 && (mem = tmalloc_large(ms, nb)) != 0) {
+      如果 (ms->treemap != 0 && (mem = tmalloc_large(ms, nb)) != 0) {
         check_malloced_chunk(ms, mem, nb);
-        goto postaction;
+        跳转 postaction;
       }
     }
 
-    if (nb <= ms->dvsize) {
+    如果 (nb <= ms->dvsize) {
       size_t rsize = ms->dvsize - nb;
       mchunkptr p = ms->dv;
-      if (rsize >= MIN_CHUNK_SIZE) { /* split dv */
+      如果 (rsize >= MIN_CHUNK_SIZE) { /* split dv */
         mchunkptr r = ms->dv = chunk_plus_offset(p, nb);
         ms->dvsize = rsize;
         set_size_and_pinuse_of_free_chunk(r, rsize);
         set_size_and_pinuse_of_inuse_chunk(ms, p, nb);
       }
-      else { /* exhaust dv */
+      否则 { /* exhaust dv */
         size_t dvs = ms->dvsize;
         ms->dvsize = 0;
         ms->dv = 0;
@@ -5593,10 +5593,10 @@ void* mspace_malloc(mspace msp, size_t bytes) {
       }
       mem = chunk2mem(p);
       check_malloced_chunk(ms, mem, nb);
-      goto postaction;
+      跳转 postaction;
     }
 
-    else if (nb < ms->topsize) { /* Split top */
+    否则 如果 (nb < ms->topsize) { /* Split top */
       size_t rsize = ms->topsize -= nb;
       mchunkptr p = ms->top;
       mchunkptr r = ms->top = chunk_plus_offset(p, nb);
@@ -5605,110 +5605,110 @@ void* mspace_malloc(mspace msp, size_t bytes) {
       mem = chunk2mem(p);
       check_top_chunk(ms, ms->top);
       check_malloced_chunk(ms, mem, nb);
-      goto postaction;
+      跳转 postaction;
     }
 
     mem = sys_alloc(ms, nb);
 
   postaction:
     POSTACTION(ms);
-    return mem;
+    返回 mem;
   }
 
-  return 0;
+  返回 0;
 }
 
-void mspace_free(mspace msp, void* mem) {
-  if (mem != 0) {
+空 mspace_free(mspace msp, 空* mem) {
+  如果 (mem != 0) {
     mchunkptr p  = mem2chunk(mem);
 #if FOOTERS
     mstate fm = get_mstate_for(p);
-    (void)msp; /* placate people compiling -Wunused */
+    (空)msp; /* placate people compiling -Wunused */
 #else /* FOOTERS */
     mstate fm = (mstate)msp;
 #endif /* FOOTERS */
-    if (!ok_magic(fm)) {
+    如果 (!ok_magic(fm)) {
       USAGE_ERROR_ACTION(fm, p);
-      return;
+      返回;
     }
-    if (!PREACTION(fm)) {
+    如果 (!PREACTION(fm)) {
       check_inuse_chunk(fm, p);
-      if (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
+      如果 (RTCHECK(ok_address(fm, p) && ok_inuse(p))) {
         size_t psize = chunksize(p);
         mchunkptr next = chunk_plus_offset(p, psize);
-        if (!pinuse(p)) {
+        如果 (!pinuse(p)) {
           size_t prevsize = p->prev_foot;
-          if (is_mmapped(p)) {
+          如果 (is_mmapped(p)) {
             psize += prevsize + MMAP_FOOT_PAD;
-            if (CALL_MUNMAP((char*)p - prevsize, psize) == 0)
+            如果 (CALL_MUNMAP((字符*)p - prevsize, psize) == 0)
               fm->footprint -= psize;
-            goto postaction;
+            跳转 postaction;
           }
-          else {
+          否则 {
             mchunkptr prev = chunk_minus_offset(p, prevsize);
             psize += prevsize;
             p = prev;
-            if (RTCHECK(ok_address(fm, prev))) { /* consolidate backward */
-              if (p != fm->dv) {
+            如果 (RTCHECK(ok_address(fm, prev))) { /* consolidate backward */
+              如果 (p != fm->dv) {
                 unlink_chunk(fm, p, prevsize);
               }
-              else if ((next->head & INUSE_BITS) == INUSE_BITS) {
+              否则 如果 ((next->head & INUSE_BITS) == INUSE_BITS) {
                 fm->dvsize = psize;
                 set_free_with_pinuse(p, psize, next);
-                goto postaction;
+                跳转 postaction;
               }
             }
-            else
-              goto erroraction;
+            否则
+              跳转 erroraction;
           }
         }
 
-        if (RTCHECK(ok_next(p, next) && ok_pinuse(next))) {
-          if (!cinuse(next)) {  /* consolidate forward */
-            if (next == fm->top) {
+        如果 (RTCHECK(ok_next(p, next) && ok_pinuse(next))) {
+          如果 (!cinuse(next)) {  /* consolidate forward */
+            如果 (next == fm->top) {
               size_t tsize = fm->topsize += psize;
               fm->top = p;
               p->head = tsize | PINUSE_BIT;
-              if (p == fm->dv) {
+              如果 (p == fm->dv) {
                 fm->dv = 0;
                 fm->dvsize = 0;
               }
-              if (should_trim(fm, tsize))
-                sys_trim(fm, 0);
-              goto postaction;
+              如果 (should_trim(fm, tsize))
+                系统修剪(fm, 0);
+              跳转 postaction;
             }
-            else if (next == fm->dv) {
+            否则 如果 (next == fm->dv) {
               size_t dsize = fm->dvsize += psize;
               fm->dv = p;
               set_size_and_pinuse_of_free_chunk(p, dsize);
-              goto postaction;
+              跳转 postaction;
             }
-            else {
+            否则 {
               size_t nsize = chunksize(next);
               psize += nsize;
               unlink_chunk(fm, next, nsize);
               set_size_and_pinuse_of_free_chunk(p, psize);
-              if (p == fm->dv) {
+              如果 (p == fm->dv) {
                 fm->dvsize = psize;
-                goto postaction;
+                跳转 postaction;
               }
             }
           }
-          else
+          否则
             set_free_with_pinuse(p, psize, next);
 
-          if (is_small(psize)) {
+          如果 (is_small(psize)) {
             insert_small_chunk(fm, p, psize);
             check_free_chunk(fm, p);
           }
-          else {
+          否则 {
             tchunkptr tp = (tchunkptr)p;
             insert_large_chunk(fm, tp, psize);
             check_free_chunk(fm, p);
-            if (--fm->release_checks == 0)
-              release_unused_segments(fm);
+            如果 (--fm->release_checks == 0)
+              释放未用段(fm);
           }
-          goto postaction;
+          跳转 postaction;
         }
       }
     erroraction:
@@ -5719,61 +5719,61 @@ void mspace_free(mspace msp, void* mem) {
   }
 }
 
-void* mspace_calloc(mspace msp, size_t n_elements, size_t elem_size) {
-  void* mem;
+空* mspace_calloc(mspace msp, size_t n_elements, size_t elem_size) {
+  空* mem;
   size_t req = 0;
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
-    return 0;
+    返回 0;
   }
-  if (n_elements != 0) {
+  如果 (n_elements != 0) {
     req = n_elements * elem_size;
-    if (((n_elements | elem_size) & ~(size_t)0xffff) &&
+    如果 (((n_elements | elem_size) & ~(size_t)0xffff) &&
         (req / n_elements != elem_size))
       req = MAX_SIZE_T; /* force downstream failure on overflow */
   }
   mem = internal_malloc(ms, req);
-  if (mem != 0 && calloc_must_clear(mem2chunk(mem)))
+  如果 (mem != 0 && calloc_must_clear(mem2chunk(mem)))
     memset(mem, 0, req);
-  return mem;
+  返回 mem;
 }
 
-void* mspace_realloc(mspace msp, void* oldmem, size_t bytes) {
-  void* mem = 0;
-  if (oldmem == 0) {
+空* mspace_realloc(mspace msp, 空* oldmem, size_t bytes) {
+  空* mem = 0;
+  如果 (oldmem == 0) {
     mem = mspace_malloc(msp, bytes);
   }
-  else if (bytes >= MAX_REQUEST) {
+  否则 如果 (bytes >= MAX_REQUEST) {
     MALLOC_FAILURE_ACTION;
   }
 #ifdef REALLOC_ZERO_BYTES_FREES
-  else if (bytes == 0) {
+  否则 如果 (bytes == 0) {
     mspace_free(msp, oldmem);
   }
 #endif /* REALLOC_ZERO_BYTES_FREES */
-  else {
+  否则 {
     size_t nb = request2size(bytes);
     mchunkptr oldp = mem2chunk(oldmem);
 #if ! FOOTERS
     mstate m = (mstate)msp;
 #else /* FOOTERS */
     mstate m = get_mstate_for(oldp);
-    if (!ok_magic(m)) {
+    如果 (!ok_magic(m)) {
       USAGE_ERROR_ACTION(m, oldmem);
-      return 0;
+      返回 0;
     }
 #endif /* FOOTERS */
-    if (!PREACTION(m)) {
-      mchunkptr newp = try_realloc_chunk(m, oldp, nb, 1);
+    如果 (!PREACTION(m)) {
+      mchunkptr newp = 尝试重分配块(m, oldp, nb, 1);
       POSTACTION(m);
-      if (newp != 0) {
+      如果 (newp != 0) {
         check_inuse_chunk(m, newp);
         mem = chunk2mem(newp);
       }
-      else {
+      否则 {
         mem = mspace_malloc(m, bytes);
-        if (mem != 0) {
+        如果 (mem != 0) {
           size_t oc = chunksize(oldp) - overhead_for(oldp);
           memcpy(mem, oldmem, (oc < bytes)? oc : bytes);
           mspace_free(m, oldmem);
@@ -5781,119 +5781,119 @@ void* mspace_realloc(mspace msp, void* oldmem, size_t bytes) {
       }
     }
   }
-  return mem;
+  返回 mem;
 }
 
-void* mspace_realloc_in_place(mspace msp, void* oldmem, size_t bytes) {
-  void* mem = 0;
-  if (oldmem != 0) {
-    if (bytes >= MAX_REQUEST) {
+空* mspace_realloc_in_place(mspace msp, 空* oldmem, size_t bytes) {
+  空* mem = 0;
+  如果 (oldmem != 0) {
+    如果 (bytes >= MAX_REQUEST) {
       MALLOC_FAILURE_ACTION;
     }
-    else {
+    否则 {
       size_t nb = request2size(bytes);
       mchunkptr oldp = mem2chunk(oldmem);
 #if ! FOOTERS
       mstate m = (mstate)msp;
 #else /* FOOTERS */
       mstate m = get_mstate_for(oldp);
-      (void)msp; /* placate people compiling -Wunused */
-      if (!ok_magic(m)) {
+      (空)msp; /* placate people compiling -Wunused */
+      如果 (!ok_magic(m)) {
         USAGE_ERROR_ACTION(m, oldmem);
-        return 0;
+        返回 0;
       }
 #endif /* FOOTERS */
-      if (!PREACTION(m)) {
-        mchunkptr newp = try_realloc_chunk(m, oldp, nb, 0);
+      如果 (!PREACTION(m)) {
+        mchunkptr newp = 尝试重分配块(m, oldp, nb, 0);
         POSTACTION(m);
-        if (newp == oldp) {
+        如果 (newp == oldp) {
           check_inuse_chunk(m, newp);
           mem = oldmem;
         }
       }
     }
   }
-  return mem;
+  返回 mem;
 }
 
-void* mspace_memalign(mspace msp, size_t alignment, size_t bytes) {
+空* mspace_memalign(mspace msp, size_t alignment, size_t bytes) {
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
-    return 0;
+    返回 0;
   }
-  if (alignment <= MALLOC_ALIGNMENT)
-    return mspace_malloc(msp, bytes);
-  return internal_memalign(ms, alignment, bytes);
+  如果 (alignment <= MALLOC_ALIGNMENT)
+    返回 mspace_malloc(msp, bytes);
+  返回 internal_memalign(ms, alignment, bytes);
 }
 
-void** mspace_independent_calloc(mspace msp, size_t n_elements,
-                                 size_t elem_size, void* chunks[]) {
+空** mspace_independent_calloc(mspace msp, size_t n_elements,
+                                 size_t elem_size, 空* chunks[]) {
   size_t sz = elem_size; /* serves as 1-element array */
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
-    return 0;
+    返回 0;
   }
-  return ialloc(ms, n_elements, &sz, 3, chunks);
+  返回 ialloc(ms, n_elements, &sz, 3, chunks);
 }
 
-void** mspace_independent_comalloc(mspace msp, size_t n_elements,
-                                   size_t sizes[], void* chunks[]) {
+空** mspace_independent_comalloc(mspace msp, size_t n_elements,
+                                   size_t sizes[], 空* chunks[]) {
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
-    return 0;
+    返回 0;
   }
-  return ialloc(ms, n_elements, sizes, 0, chunks);
+  返回 ialloc(ms, n_elements, sizes, 0, chunks);
 }
 
-size_t mspace_bulk_free(mspace msp, void* array[], size_t nelem) {
-  return internal_bulk_free((mstate)msp, array, nelem);
+size_t mspace_bulk_free(mspace msp, 空* array[], size_t nelem) {
+  返回 内部批量释放((mstate)msp, array, nelem);
 }
 
 #if MALLOC_INSPECT_ALL
-void mspace_inspect_all(mspace msp,
-                        void(*handler)(void *start,
-                                       void *end,
+空 mspace_inspect_all(mspace msp,
+                        空(*handler)(空 *start,
+                                       空 *end,
                                        size_t used_bytes,
-                                       void* callback_arg),
-                        void* arg) {
+                                       空* callback_arg),
+                        空* arg) {
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
-    if (!PREACTION(ms)) {
-      internal_inspect_all(ms, handler, arg);
+  如果 (ok_magic(ms)) {
+    如果 (!PREACTION(ms)) {
+      内部检查全部(ms, handler, arg);
       POSTACTION(ms);
     }
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
 }
 #endif /* MALLOC_INSPECT_ALL */
 
-int mspace_trim(mspace msp, size_t pad) {
-  int result = 0;
+整数 mspace_trim(mspace msp, size_t pad) {
+  整数 result = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
-    if (!PREACTION(ms)) {
-      result = sys_trim(ms, pad);
+  如果 (ok_magic(ms)) {
+    如果 (!PREACTION(ms)) {
+      result = 系统修剪(ms, pad);
       POSTACTION(ms);
     }
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return result;
+  返回 result;
 }
 
 #if !NO_MALLOC_STATS
-void mspace_malloc_stats(mspace msp) {
+空 mspace_malloc_stats(mspace msp) {
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
-    internal_malloc_stats(ms);
+  如果 (ok_magic(ms)) {
+    内部内存统计(ms);
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
 }
@@ -5902,79 +5902,79 @@ void mspace_malloc_stats(mspace msp) {
 size_t mspace_footprint(mspace msp) {
   size_t result = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
+  如果 (ok_magic(ms)) {
     result = ms->footprint;
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return result;
+  返回 result;
 }
 
 size_t mspace_max_footprint(mspace msp) {
   size_t result = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
+  如果 (ok_magic(ms)) {
     result = ms->max_footprint;
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return result;
+  返回 result;
 }
 
 size_t mspace_footprint_limit(mspace msp) {
   size_t result = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
+  如果 (ok_magic(ms)) {
     size_t maf = ms->footprint_limit;
     result = (maf == 0) ? MAX_SIZE_T : maf;
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return result;
+  返回 result;
 }
 
 size_t mspace_set_footprint_limit(mspace msp, size_t bytes) {
   size_t result = 0;
   mstate ms = (mstate)msp;
-  if (ok_magic(ms)) {
-    if (bytes == 0)
+  如果 (ok_magic(ms)) {
+    如果 (bytes == 0)
       result = granularity_align(1); /* Use minimal size */
-    if (bytes == MAX_SIZE_T)
+    如果 (bytes == MAX_SIZE_T)
       result = 0;                    /* disable */
-    else
+    否则
       result = granularity_align(bytes);
     ms->footprint_limit = result;
   }
-  else {
+  否则 {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return result;
+  返回 result;
 }
 
 #if !NO_MALLINFO
-struct mallinfo mspace_mallinfo(mspace msp) {
+结构体 mallinfo mspace_mallinfo(mspace msp) {
   mstate ms = (mstate)msp;
-  if (!ok_magic(ms)) {
+  如果 (!ok_magic(ms)) {
     USAGE_ERROR_ACTION(ms,ms);
   }
-  return internal_mallinfo(ms);
+  返回 内部内存信息(ms);
 }
 #endif /* NO_MALLINFO */
 
-size_t mspace_usable_size(const void* mem) {
-  if (mem != 0) {
+size_t mspace_usable_size(常量 空* mem) {
+  如果 (mem != 0) {
     mchunkptr p = mem2chunk(mem);
-    if (is_inuse(p))
-      return chunksize(p) - overhead_for(p);
+    如果 (is_inuse(p))
+      返回 chunksize(p) - overhead_for(p);
   }
-  return 0;
+  返回 0;
 }
 
-int mspace_mallopt(int param_number, int value) {
-  return change_mparam(param_number, value);
+整数 mspace_mallopt(整数 param_number, 整数 value) {
+  返回 修改内存参数(param_number, value);
 }
 
 #endif /* MSPACES */

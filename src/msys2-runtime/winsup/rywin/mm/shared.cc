@@ -32,7 +32,7 @@ HANDLE NO_COPY cygwin_user_h;
 /* This function returns a handle to the top-level directory in the global
    NT namespace used to implement global objects including shared memory. */
 
-static HANDLE NO_COPY shared_parent_dir;
+静态 HANDLE NO_COPY shared_parent_dir;
 
 HANDLE
 get_shared_parent_dir ()
@@ -41,7 +41,7 @@ get_shared_parent_dir ()
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
 
-  if (!shared_parent_dir)
+  如果 (!shared_parent_dir)
     {
       WCHAR bnoname[MAX_PATH];
       __small_swprintf (bnoname, L"\\BaseNamedObjects\\%s%s-%S",
@@ -53,13 +53,13 @@ get_shared_parent_dir ()
 				  everyone_sd (CYG_SHARED_DIR_ACCESS));
       status = NtCreateDirectoryObject (&shared_parent_dir,
 					CYG_SHARED_DIR_ACCESS, &attr);
-      if (!NT_SUCCESS (status))
+      如果 (!NT_SUCCESS (status))
 	api_fatal ("NtCreateDirectoryObject(%S): %y", &uname, status);
     }
-  return shared_parent_dir;
+  返回 shared_parent_dir;
 }
 
-static HANDLE NO_COPY session_parent_dir;
+静态 HANDLE NO_COPY session_parent_dir;
 
 HANDLE
 get_session_parent_dir ()
@@ -68,15 +68,15 @@ get_session_parent_dir ()
   OBJECT_ATTRIBUTES attr;
   NTSTATUS status;
 
-  if (!session_parent_dir)
+  如果 (!session_parent_dir)
     {
       PROCESS_SESSION_INFORMATION psi;
       status = NtQueryInformationProcess (NtCurrentProcess (),
 					  ProcessSessionInformation,
-					  &psi, sizeof psi, NULL);
-      if (!NT_SUCCESS (status) || psi.SessionId == 0)
+					  &psi, 大小 psi, NULL);
+      如果 (!NT_SUCCESS (status) || psi.SessionId == 0)
 	session_parent_dir = get_shared_parent_dir ();
-      else
+      否则
 	{
 	  WCHAR bnoname[MAX_PATH];
 	  __small_swprintf (bnoname,
@@ -89,163 +89,163 @@ get_session_parent_dir ()
 				      everyone_sd(CYG_SHARED_DIR_ACCESS));
 	  status = NtCreateDirectoryObject (&session_parent_dir,
 					    CYG_SHARED_DIR_ACCESS, &attr);
-	  if (!NT_SUCCESS (status))
+	  如果 (!NT_SUCCESS (status))
 	    api_fatal ("NtCreateDirectoryObject(%S): %y", &uname, status);
 	}
     }
-  return session_parent_dir;
+  返回 session_parent_dir;
 }
 
-char *
-shared_name (char *ret_buf, const char *str, int num)
+字符 *
+shared_name (字符 *ret_buf, 常量 字符 *str, 整数 num)
 {
   __small_sprintf (ret_buf, "%s.%d", str, num);
-  return ret_buf;
+  返回 ret_buf;
 }
 
 WCHAR *
-shared_name (WCHAR *ret_buf, const WCHAR *str, int num)
+shared_name (WCHAR *ret_buf, 常量 WCHAR *str, 整数 num)
 {
   __small_swprintf (ret_buf, L"%W.%d", str, num);
-  return ret_buf;
+  返回 ret_buf;
 }
 
 #define page_const ((ptrdiff_t) 65535)
 #define pround(n) ((ptrdiff_t)(((n) + page_const) & ~page_const))
 
-static NO_COPY uintptr_t next_address = SHARED_REGIONS_ADDRESS_LOW;
+静态 NO_COPY uintptr_t next_address = SHARED_REGIONS_ADDRESS_LOW;
 
-void *
-open_shared (const WCHAR *name, int n, HANDLE& shared_h, DWORD size,
+空 *
+open_shared (常量 WCHAR *name, 整数 n, HANDLE& shared_h, DWORD size,
 	     shared_locations m, PSECURITY_ATTRIBUTES psa, DWORD access)
 {
-  bool created_dummy;
-  return open_shared (name, n, shared_h, size, m, created_dummy, psa, access);
+  布尔类型 created_dummy;
+  返回 open_shared (name, n, shared_h, size, m, created_dummy, psa, access);
 }
 
-void *
-open_shared (const WCHAR *name, int n, HANDLE& shared_h, DWORD size,
-	     shared_locations m, bool &created, PSECURITY_ATTRIBUTES psa,
+空 *
+open_shared (常量 WCHAR *name, 整数 n, HANDLE& shared_h, DWORD size,
+	     shared_locations m, 布尔类型 &created, PSECURITY_ATTRIBUTES psa,
 	     DWORD access)
 {
   WCHAR map_buf[MAX_PATH];
   WCHAR *mapname = NULL;
-  void *shared;
-  void *addr;
+  空 *shared;
+  空 *addr;
 
-  created = false;
-  if (!shared_h)
+  created = 假;
+  如果 (!shared_h)
     {
-      if (name)
+      如果 (name)
 	mapname = shared_name (map_buf, name, n);
-      if (m == SH_JUSTOPEN)
+      如果 (m == SH_JUSTOPEN)
 	shared_h = OpenFileMappingW (access, FALSE, mapname);
-      else
+      否则
 	{
-	  created = true;
+	  created = 真;
 	  shared_h = CreateFileMappingW (INVALID_HANDLE_VALUE, psa,
 					PAGE_READWRITE, 0, size, mapname);
-	  if (GetLastError () == ERROR_ALREADY_EXISTS)
-	    created = false;
+	  如果 (GetLastError () == ERROR_ALREADY_EXISTS)
+	    created = 假;
 	}
-      if (shared_h)
+      如果 (shared_h)
 	/* ok! */;
-      else if (m != SH_JUSTOPEN)
+      否则 如果 (m != SH_JUSTOPEN)
 	api_fatal ("CreateFileMapping %W, %E.  Terminating.", mapname);
-      else
-	return NULL;
+      否则
+	返回 NULL;
     }
 
   /* Locate shared regions in the area between SHARED_REGIONS_ADDRESS_LOW
      and SHARED_REGIONS_ADDRESS_HIGH, retrying until we have a slot.
      Don't use MapViewOfFile3 (STATUS_DLL_INIT_FAILED during fork). */
-  bool loop = false;
+  布尔类型 loop = 假;
 
-  do
+  做
     {
-      addr = (void *) next_address;
+      addr = (空 *) next_address;
       shared = MapViewOfFileEx (shared_h, access, 0, 0, 0, addr);
       next_address += wincap.allocation_granularity ();
-      if (next_address >= SHARED_REGIONS_ADDRESS_HIGH)
+      如果 (next_address >= SHARED_REGIONS_ADDRESS_HIGH)
 	{
-	  if (!shared && loop)
-	    break;
+	  如果 (!shared && loop)
+	    中断;
 	  next_address = SHARED_REGIONS_ADDRESS_LOW;
-	  loop = true;
+	  loop = 真;
 	}
     }
-  while (!shared);
+  当 (!shared);
 
-  if (!shared)
+  如果 (!shared)
     api_fatal ("MapViewOfFileEx '%W'(%p, size %u, m %d, created %d), %E.  "
 	       "Terminating.", mapname, shared_h, size, m, created);
 
   debug_printf ("name %W, shared %p (wanted %p), h %p, m %d, created %d",
 		mapname, shared, addr, shared_h, m, created);
 
-  return shared;
+  返回 shared;
 }
 
 /* Second half of user shared initialization: Initialize content. */
-void
+空
 user_info::initialize ()
 {
   /* Wait for initialization of the Cygwin per-user shared, if necessary */
   spinlock sversion (version, CURR_USER_MAGIC);
-  if (!sversion)
+  如果 (!sversion)
     {
-      cb = sizeof (*user_shared);
+      cb = 大小 (*user_shared);
       /* Initialize mount table from system fstab prior to calling
          internal_getpwsid.  This allows to convert pw_dir and pw_shell
 	 paths given in DOS notation to valid POSIX paths.  */
-      mountinfo.init (false);
+      mountinfo.init (假);
       cygpsid sid (cygheap->user.sid ());
-      struct passwd *pw = internal_getpwsid (sid);
+      结构体 passwd *pw = internal_getpwsid (sid);
       /* Correct the user name with what's defined in /etc/passwd before
 	 loading the user fstab file. */
-      if (pw)
+      如果 (pw)
 	cygheap->user.set_name (pw->pw_name);
       /* After fetching the user infos, add mount entries from user's fstab. */
-      mountinfo.init (true);
+      mountinfo.init (真);
     }
-  else if (sversion != CURR_USER_MAGIC)
+  否则 如果 (sversion != CURR_USER_MAGIC)
     sversion.multiple_cygwin_problem ("user shared memory version", version,
 				      sversion);
-  else if (user_shared->cb != sizeof (*user_shared))
+  否则 如果 (user_shared->cb != 大小 (*user_shared))
     sversion.multiple_cygwin_problem ("user shared memory size", cb,
-				      sizeof (*user_shared));
+				      大小 (*user_shared));
 }
 
 /* First half of user shared initialization: Create shared mem region. */
-void
-user_info::create (bool reinit)
+空
+user_info::create (布尔类型 reinit)
 {
   WCHAR name[UNLEN + 1] = L""; /* Large enough for SID */
 
-  if (reinit)
+  如果 (reinit)
     {
-      if (!UnmapViewOfFile (user_shared))
+      如果 (!UnmapViewOfFile (user_shared))
 	debug_printf("UnmapViewOfFile %E");
-      if (!ForceCloseHandle (cygwin_user_h))
+      如果 (!ForceCloseHandle (cygwin_user_h))
 	debug_printf("CloseHandle %E");
       cygwin_user_h = NULL;
     }
 
-  if (!cygwin_user_h)
+  如果 (!cygwin_user_h)
     cygheap->user.get_windows_id (name);
 
   user_shared = (user_info *) open_shared (name, USER_VERSION,
-					   cygwin_user_h, sizeof (user_info),
+					   cygwin_user_h, 大小 (user_info),
 					   SH_USER_SHARED, &sec_none);
   debug_printf ("opening user shared for '%W' at %p", name, user_shared);
   ProtectHandleINH (cygwin_user_h);
   debug_printf ("user shared version %x", user_shared->version);
-  if (reinit)
+  如果 (reinit)
     user_shared->initialize ();
   cygheap->shared_regions.user_shared_addr = user_shared;
 }
 
-void
+空
 shared_destroy ()
 {
   ForceCloseHandle (cygwin_shared_h);
@@ -255,7 +255,7 @@ shared_destroy ()
 }
 
 /* Initialize obcaseinsensitive.*/
-void
+空
 shared_info::init_obcaseinsensitive ()
 {
   /* Instead of reading the obcaseinsensitive registry value, test the
@@ -274,28 +274,28 @@ shared_info::init_obcaseinsensitive ()
 		      != STATUS_OBJECT_NAME_NOT_FOUND;
 }
 
-void inline
+空 内联
 shared_info::create ()
 {
   cygwin_shared = (shared_info *) open_shared (L"shared",
 					       CYGWIN_VERSION_SHARED_DATA,
 					       cygwin_shared_h,
-					       sizeof (*cygwin_shared),
+					       大小 (*cygwin_shared),
 					       SH_CYGWIN_SHARED,
 					       &sec_all_nih);
   cygwin_shared->initialize ();
   cygheap->shared_regions.cygwin_shared_addr = cygwin_shared;
 }
 
-void
+空
 shared_info::initialize ()
 {
   spinlock sversion (version, CURR_SHARED_MAGIC);
-  if (!sversion)
+  如果 (!sversion)
     {
       LUID luid;
 
-      cb = sizeof (*this);
+      cb = 大小 (*这个);
       get_session_parent_dir ();	/* Create session dir if first process. */
       init_obcaseinsensitive ();	/* Initialize obcaseinsensitive */
       tty.init ();			/* Initialize tty table  */
@@ -311,20 +311,20 @@ shared_info::initialize ()
       debug_printf ("Installation root: <%W> key: <%S>",
 		    cygheap->installation_root, &cygheap->installation_key);
     }
-  else if (sversion != CURR_SHARED_MAGIC)
+  否则 如果 (sversion != CURR_SHARED_MAGIC)
     sversion.multiple_cygwin_problem ("system shared memory version",
 				      sversion, CURR_SHARED_MAGIC);
-  else if (cb != sizeof (*this))
+  否则 如果 (cb != 大小 (*这个))
     system_printf ("size of shared memory region changed from %lu to %u",
-		   sizeof (*this), cb);
+		   大小 (*这个), cb);
 }
 
-void
+空
 memory_init ()
 {
   shared_info::create ();	/* Initialize global shared memory */
   cygheap->user_heap.init ();	/* Initialize user heap */
-  user_info::create (false);	/* Initialize per-user shared memory */
+  user_info::create (假);	/* Initialize per-user shared memory */
   /* Initialize tty list session stuff.  Doesn't really belong here but
      this needs to be initialized before any tty or console manipulation
      happens and it is a common location.  */
