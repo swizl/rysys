@@ -47,64 +47,64 @@
 #include "sighandler.h"
 
 /* list of targets specified on command line */
-static alpm_list_t *pm_targets;
+静态 alpm_list_t *pm_targets;
 
 /* Used to sort the options in --help */
-static int options_cmp(const void *p1, const void *p2)
+静态 整数 options_cmp(常量 空 *p1, 常量 空 *p2)
 {
-	const char *s1 = p1;
-	const char *s2 = p2;
+	常量 字符 *s1 = p1;
+	常量 字符 *s2 = p2;
 
-	if(s1 == s2) return 0;
-	if(!s1) return -1;
-	if(!s2) return 1;
+	如果(s1 == s2) 返回 0;
+	如果(!s1) 返回 -1;
+	如果(!s2) 返回 1;
 	/* First skip all spaces in both strings */
-	while(isspace((unsigned char)*s1)) {
+	当(isspace((无符号 字符)*s1)) {
 		s1++;
 	}
-	while(isspace((unsigned char)*s2)) {
+	当(isspace((无符号 字符)*s2)) {
 		s2++;
 	}
 	/* If we compare a long option (--abcd) and a short one (-a),
 	 * the short one always wins */
-	if(*s1 == '-' && *s2 == '-') {
+	如果(*s1 == '-' && *s2 == '-') {
 		s1++;
 		s2++;
-		if(*s1 == '-' && *s2 == '-') {
+		如果(*s1 == '-' && *s2 == '-') {
 			/* two long -> strcmp */
 			s1++;
 			s2++;
-		} else if(*s2 == '-') {
+		} 否则 如果(*s2 == '-') {
 			/* s1 short, s2 long */
-			return -1;
-		} else if(*s1 == '-') {
+			返回 -1;
+		} 否则 如果(*s1 == '-') {
 			/* s1 long, s2 short */
-			return 1;
+			返回 1;
 		}
 		/* two short -> strcmp */
 	}
 
-	return strcmp(s1, s2);
+	返回 strcmp(s1, s2);
 }
 
 /** Display usage/syntax for the specified operation.
  * @param op     the operation code requested
  * @param myname basename(argv[0])
  */
-static void usage(int op, const char * const myname)
+静态 空 usage(整数 op, 常量 字符 * 常量 myname)
 {
 #define addlist(s) (list = alpm_list_add(list, s))
 	alpm_list_t *list = NULL, *i;
 	/* prefetch some strings for usage below, which moves a lot of calls
 	 * out of gettext. */
-	char const *const str_opt  = _("options");
-	char const *const str_file = _("file(s)");
-	char const *const str_pkg  = _("package(s)");
-	char const *const str_usg  = _("usage");
-	char const *const str_opr  = _("operation");
+	字符 常量 *常量 str_opt  = _("options");
+	字符 常量 *常量 str_file = _("file(s)");
+	字符 常量 *常量 str_pkg  = _("package(s)");
+	字符 常量 *常量 str_usg  = _("usage");
+	字符 常量 *常量 str_opr  = _("operation");
 
 	/* please limit your strings to 80 characters in width */
-	if(op == PM_OP_MAIN) {
+	如果(op == PM_OP_MAIN) {
 		printf("%s:  %s <%s> [...]\n", str_usg, myname, str_opr);
 		printf(_("operations:\n"));
 		printf("    %s {-h --help}\n", myname);
@@ -118,8 +118,8 @@ static void usage(int op, const char * const myname)
 		printf("    %s {-U --upgrade}  [%s] <%s>\n", myname, str_opt, str_file);
 		printf(_("\nuse '%s {-h --help}' with an operation for available options\n"),
 				myname);
-	} else {
-		if(op == PM_OP_REMOVE) {
+	} 否则 {
+		如果(op == PM_OP_REMOVE) {
 			printf("%s:  %s {-R --remove} [%s] <%s>\n", str_usg, myname, str_opt, str_pkg);
 			printf("%s:\n", str_opt);
 			addlist(_("  -c, --cascade        remove packages and all packages that depend on them\n"));
@@ -127,11 +127,11 @@ static void usage(int op, const char * const myname)
 			addlist(_("  -s, --recursive      remove unnecessary dependencies\n"
 			          "                       (-ss includes explicitly installed dependencies)\n"));
 			addlist(_("  -u, --unneeded       remove unneeded packages\n"));
-		} else if(op == PM_OP_UPGRADE) {
+		} 否则 如果(op == PM_OP_UPGRADE) {
 			printf("%s:  %s {-U --upgrade} [%s] <%s>\n", str_usg, myname, str_opt, str_file);
 			addlist(_("      --needed         do not reinstall up to date packages\n"));
 			printf("%s:\n", str_opt);
-		} else if(op == PM_OP_QUERY) {
+		} 否则 如果(op == PM_OP_QUERY) {
 			printf("%s:  %s {-Q --query} [%s] [%s]\n", str_usg, myname, str_opt, str_pkg);
 			printf("%s:\n", str_opt);
 			addlist(_("  -c, --changelog      view the changelog of a package\n"));
@@ -150,7 +150,7 @@ static void usage(int op, const char * const myname)
 			addlist(_("  -t, --unrequired     list packages not (optionally) required by any\n"
 			          "                       package (-tt to ignore optdepends) [filter]\n"));
 			addlist(_("  -u, --upgrades       list outdated packages [filter]\n"));
-		} else if(op == PM_OP_SYNC) {
+		} 否则 如果(op == PM_OP_SYNC) {
 			printf("%s:  %s {-S --sync} [%s] [%s]\n", str_usg, myname, str_opt, str_pkg);
 			printf("%s:\n", str_opt);
 			addlist(_("  -c, --clean          remove old packages from cache directory (-cc for all)\n"));
@@ -164,17 +164,17 @@ static void usage(int op, const char * const myname)
 			addlist(_("  -y, --refresh        download fresh package databases from the server\n"
 			          "                       (-yy to force a refresh even if up to date)\n"));
 			addlist(_("      --needed         do not reinstall up to date packages\n"));
-		} else if(op == PM_OP_DATABASE) {
+		} 否则 如果(op == PM_OP_DATABASE) {
 			printf("%s:  %s {-D --database} <%s> <%s>\n", str_usg, myname, str_opt, str_pkg);
 			printf("%s:\n", str_opt);
 			addlist(_("      --asdeps         mark packages as non-explicitly installed\n"));
 			addlist(_("      --asexplicit     mark packages as explicitly installed\n"));
 			addlist(_("  -k, --check          test local database for validity (-kk for sync databases)\n"));
 			addlist(_("  -q, --quiet          suppress output of success messages\n"));
-		} else if(op == PM_OP_DEPTEST) {
+		} 否则 如果(op == PM_OP_DEPTEST) {
 			printf("%s:  %s {-T --deptest} [%s] [%s]\n", str_usg, myname, str_opt, str_pkg);
 			printf("%s:\n", str_opt);
-		} else if(op == PM_OP_FILES) {
+		} 否则 如果(op == PM_OP_FILES) {
 			printf("%s:  %s {-F --files} [%s] [%s]\n", str_usg, myname, str_opt, str_file);
 			printf("%s:\n", str_opt);
 			addlist(_("  -l, --list           list the files owned by the queried package\n"));
@@ -185,9 +185,9 @@ static void usage(int op, const char * const myname)
 			addlist(_("      --machinereadable\n"
 			          "                       produce machine-readable output\n"));
 		}
-		switch(op) {
-			case PM_OP_SYNC:
-			case PM_OP_UPGRADE:
+		开关(op) {
+			情况 PM_OP_SYNC:
+			情况 PM_OP_UPGRADE:
 				addlist(_("  -w, --downloadonly   download packages but do not install/upgrade anything\n"));
 				addlist(_("      --overwrite <glob>\n"
 				          "                       overwrite conflicting files (can be used more than once)\n"));
@@ -196,8 +196,8 @@ static void usage(int op, const char * const myname)
 				addlist(_("      --ignore <pkg>   ignore a package upgrade (can be used more than once)\n"));
 				addlist(_("      --ignoregroup <grp>\n"
 				          "                       ignore a group upgrade (can be used more than once)\n"));
-				__attribute__((fallthrough));
-			case PM_OP_REMOVE:
+				属性((fallthrough));
+			情况 PM_OP_REMOVE:
 				addlist(_("  -d, --nodeps         skip dependency version checks (-dd to skip all checks)\n"));
 				addlist(_("      --assume-installed <package=version>\n"
 				          "                       add a virtual package to satisfy dependencies\n"));
@@ -207,7 +207,7 @@ static void usage(int op, const char * const myname)
 				addlist(_("  -p, --print          print the targets instead of performing the operation\n"));
 				addlist(_("      --print-format <string>\n"
 				          "                       specify how the targets should be printed\n"));
-				break;
+				中断;
 		}
 
 		addlist(_("  -b, --dbpath <path>  set an alternate database location\n"));
@@ -228,8 +228,8 @@ static void usage(int op, const char * const myname)
 		          "                       use relaxed timeouts for download\n"));
 	}
 	list = alpm_list_msort(list, alpm_list_count(list), options_cmp);
-	for(i = list; i; i = alpm_list_next(i)) {
-		fputs((const char *)i->data, stdout);
+	循环(i = list; i; i = alpm_list_next(i)) {
+		fputs((常量 字符 *)i->data, stdout);
 	}
 	alpm_list_free(list);
 #undef addlist
@@ -237,7 +237,7 @@ static void usage(int op, const char * const myname)
 
 /** Output pacman version and copyright.
  */
-static void version(void)
+静态 空 version(空)
 {
 	printf("\n");
 	printf(" .--.                  包管理 v%s - libalpm v%s\n", PACKAGE_VERSION, alpm_version());
@@ -253,10 +253,10 @@ static void version(void)
  */
 /* Inspired by the monotone function localize_monotone. */
 #if defined(ENABLE_NLS)
-static void localize(void)
+静态 空 localize(空)
 {
-	static int init = 0;
-	if(!init) {
+	静态 整数 init = 0;
+	如果(!init) {
 		setlocale(LC_ALL, "");
 		bindtextdomain(PACKAGE, LOCALEDIR);
 		textdomain(PACKAGE);
@@ -267,16 +267,16 @@ static void localize(void)
 
 /** Set user agent environment variable.
  */
-static void setuseragent(void)
+静态 空 setuseragent(空)
 {
-	char agent[100];
-	struct utsname un;
-	int len;
+	字符 agent[100];
+	结构体 utsname un;
+	整数 len;
 
 	uname(&un);
 	len = snprintf(agent, 100, "riyue/%s (%s %s) libalpm/%s",
 			PACKAGE_VERSION, un.sysname, un.machine, alpm_version());
-	if(len >= 100) {
+	如果(len >= 100) {
 		pm_printf(ALPM_LOG_WARNING, _("HTTP_USER_AGENT truncated\n"));
 	}
 
@@ -287,13 +287,13 @@ static void setuseragent(void)
  *
  * @param ret the return value
  */
-static void cleanup(int ret)
+静态 空 cleanup(整数 ret)
 {
 	console_cursor_show();
 	remove_soft_interrupt_handler();
-	if(config) {
+	如果(config) {
 		/* free alpm library resources */
-		if(config->handle && alpm_release(config->handle) == -1) {
+		如果(config->handle && alpm_release(config->handle) == -1) {
 			pm_printf(ALPM_LOG_ERROR, "error releasing alpm library\n");
 		}
 
@@ -306,9 +306,9 @@ static void cleanup(int ret)
 	exit(ret);
 }
 
-static void invalid_opt(int used, const char *opt1, const char *opt2)
+静态 空 invalid_opt(整数 used, 常量 字符 *opt1, 常量 字符 *opt2)
 {
-	if(used) {
+	如果(used) {
 		pm_printf(ALPM_LOG_ERROR,
 				_("invalid option: '%s' and '%s' may not be used together\n"),
 				opt1, opt2);
@@ -316,15 +316,15 @@ static void invalid_opt(int used, const char *opt1, const char *opt2)
 	}
 }
 
-static int parsearg_util_addlist(alpm_list_t **list)
+静态 整数 parsearg_util_addlist(alpm_list_t **list)
 {
-	char *i, *save = NULL;
+	字符 *i, *save = NULL;
 
-	for(i = strtok_r(optarg, ",", &save); i; i = strtok_r(NULL, ",", &save)) {
+	循环(i = strtok_r(optarg, ",", &save); i; i = strtok_r(NULL, ",", &save)) {
 		*list = alpm_list_add(*list, strdup(i));
 	}
 
-	return 0;
+	返回 0;
 }
 
 /** Helper function for parsing operation from command-line arguments.
@@ -332,204 +332,204 @@ static int parsearg_util_addlist(alpm_list_t **list)
  * @param dryrun If nonzero, application state is NOT changed
  * @return 0 if opt was handled, 1 if it was not handled
  */
-static int parsearg_op(int opt, int dryrun)
+静态 整数 parsearg_op(整数 opt, 整数 dryrun)
 {
-	switch(opt) {
+	开关(opt) {
 		/* operations */
-		case 'D':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_DATABASE); break;
-		case 'F':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_FILES); break;
-		case 'Q':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_QUERY); break;
-		case 'R':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_REMOVE); break;
-		case 'S':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_SYNC); break;
-		case 'T':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_DEPTEST); break;
-		case 'U':
-			if(dryrun) break;
-			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_UPGRADE); break;
-		case 'V':
-			if(dryrun) break;
-			config->version = 1; break;
-		case 'h':
-			if(dryrun) break;
-			config->help = 1; break;
-		default:
-			return 1;
+		情况 'D':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_DATABASE); 中断;
+		情况 'F':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_FILES); 中断;
+		情况 'Q':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_QUERY); 中断;
+		情况 'R':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_REMOVE); 中断;
+		情况 'S':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_SYNC); 中断;
+		情况 'T':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_DEPTEST); 中断;
+		情况 'U':
+			如果(dryrun) 中断;
+			config->op = (config->op != PM_OP_MAIN ? 0 : PM_OP_UPGRADE); 中断;
+		情况 'V':
+			如果(dryrun) 中断;
+			config->version = 1; 中断;
+		情况 'h':
+			如果(dryrun) 中断;
+			config->help = 1; 中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
 /** Helper functions for parsing command-line arguments.
  * @param opt Keycode returned by getopt_long
  * @return 0 on success, 1 on unkown option, 2 on invalid argument
  */
-static int parsearg_global(int opt)
+静态 整数 parsearg_global(整数 opt)
 {
-	switch(opt) {
-		case OP_ARCH:
+	开关(opt) {
+		情况 OP_ARCH:
 			config_add_architecture(strdup(optarg));
-			break;
-		case OP_ASK:
-			if(optarg) {
-				char *endptr;
-				long ask;
+			中断;
+		情况 OP_ASK:
+			如果(optarg) {
+				字符 *endptr;
+				长整型 ask;
 
 				errno = 0;
 				ask = strtol(optarg, &endptr, 10);
 
-				if(errno == ERANGE || endptr == optarg || *endptr != '\0' || ask > UINT_MAX) {
+				如果(errno == ERANGE || endptr == optarg || *endptr != '\0' || ask > UINT_MAX) {
 					pm_printf(ALPM_LOG_ERROR, "'%s' is not a valid ask level\n",
 							optarg);
-					return 2;
+					返回 2;
 				}
 
 				config->noask = 1;
-				config->ask = (unsigned int)ask;
-			} else {
+				config->ask = (无符号 整数)ask;
+			} 否则 {
 				pm_printf(ALPM_LOG_ERROR, "no value provided for ask level\n");
-				return 2;
+				返回 2;
 			}
-			break;
-		case OP_CACHEDIR:
+			中断;
+		情况 OP_CACHEDIR:
 			config->cachedirs = alpm_list_add(config->cachedirs, strdup(optarg));
-			break;
-		case OP_COLOR:
-			if(strcmp("never", optarg) == 0) {
+			中断;
+		情况 OP_COLOR:
+			如果(strcmp("never", optarg) == 0) {
 				config->color = PM_COLOR_OFF;
-			} else if(strcmp("auto", optarg) == 0) {
+			} 否则 如果(strcmp("auto", optarg) == 0) {
 				config->color = isatty(fileno(stdout)) ? PM_COLOR_ON : PM_COLOR_OFF;
-			} else if(strcmp("always", optarg) == 0) {
+			} 否则 如果(strcmp("always", optarg) == 0) {
 				config->color = PM_COLOR_ON;
-			} else {
+			} 否则 {
 				pm_printf(ALPM_LOG_ERROR, _("invalid argument '%s' for %s\n"),
 						optarg, "--color");
-				return 2;
+				返回 2;
 			}
 			enable_colors(config->color);
-			break;
-		case OP_CONFIG:
+			中断;
+		情况 OP_CONFIG:
 			free(config->configfile);
 			config->configfile = strndup(optarg, PATH_MAX);
-			break;
-		case OP_DEBUG:
+			中断;
+		情况 OP_DEBUG:
 			/* debug levels are made more 'human readable' than using a raw logmask
 			 * here, error and warning are set in config_new, though perhaps a
 			 * --quiet option will remove these later */
-			if(optarg) {
-				char *endptr;
-				long debug;
+			如果(optarg) {
+				字符 *endptr;
+				长整型 debug;
 
 				errno = 0;
 				debug = strtol(optarg, &endptr, 10);
 
-				if(errno == ERANGE || endptr == optarg || *endptr != '\0') {
+				如果(errno == ERANGE || endptr == optarg || *endptr != '\0') {
 					pm_printf(ALPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
 							optarg);
-					return 2;
+					返回 2;
 				}
 
-				switch(debug) {
-					case 2:
+				开关(debug) {
+					情况 2:
 						config->logmask |= ALPM_LOG_FUNCTION;
-						__attribute__((fallthrough));
-					case 1:
+						属性((fallthrough));
+					情况 1:
 						config->logmask |= ALPM_LOG_DEBUG;
-						break;
-					default:
+						中断;
+					默认:
 						pm_printf(ALPM_LOG_ERROR, _("'%s' is not a valid debug level\n"),
 								optarg);
-						return 2;
+						返回 2;
 				}
-			} else {
+			} 否则 {
 				config->logmask |= ALPM_LOG_DEBUG;
 			}
 			/* progress bars get wonky with debug on, shut them off */
 			config->noprogressbar = 1;
-			break;
-		case OP_GPGDIR:
+			中断;
+		情况 OP_GPGDIR:
 			free(config->gpgdir);
 			config->gpgdir = strdup(optarg);
-			break;
-		case OP_HOOKDIR:
+			中断;
+		情况 OP_HOOKDIR:
 			config->hookdirs = alpm_list_add(config->hookdirs, strdup(optarg));
-			break;
-		case OP_LOGFILE:
+			中断;
+		情况 OP_LOGFILE:
 			free(config->logfile);
 			config->logfile = strndup(optarg, PATH_MAX);
-			break;
-		case OP_NOCONFIRM:
+			中断;
+		情况 OP_NOCONFIRM:
 			config->noconfirm = 1;
-			break;
-		case OP_CONFIRM:
+			中断;
+		情况 OP_CONFIRM:
 			config->noconfirm = 0;
-			break;
-		case OP_DBPATH:
-		case 'b':
+			中断;
+		情况 OP_DBPATH:
+		情况 'b':
 			free(config->dbpath);
 			config->dbpath = strdup(optarg);
-			break;
-		case OP_ROOT:
-		case 'r':
+			中断;
+		情况 OP_ROOT:
+		情况 'r':
 			free(config->rootdir);
 			config->rootdir = strdup(optarg);
-			break;
-		case OP_SYSROOT:
+			中断;
+		情况 OP_SYSROOT:
 			free(config->sysroot);
 			config->sysroot = strdup(optarg);
-			break;
-		case OP_DISABLEDLTIMEOUT:
+			中断;
+		情况 OP_DISABLEDLTIMEOUT:
 			config->disable_dl_timeout = 1;
-			break;
-		case OP_VERBOSE:
-		case 'v':
+			中断;
+		情况 OP_VERBOSE:
+		情况 'v':
 			(config->verbose)++;
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static int parsearg_database(int opt)
+静态 整数 parsearg_database(整数 opt)
 {
-	switch(opt) {
-		case OP_ASDEPS:
+	开关(opt) {
+		情况 OP_ASDEPS:
 			config->flags |= ALPM_TRANS_FLAG_ALLDEPS;
-			break;
-		case OP_ASEXPLICIT:
+			中断;
+		情况 OP_ASEXPLICIT:
 			config->flags |= ALPM_TRANS_FLAG_ALLEXPLICIT;
-			break;
-		case OP_CHECK:
-		case 'k':
+			中断;
+		情况 OP_CHECK:
+		情况 'k':
 			(config->op_q_check)++;
-			break;
-		case OP_QUIET:
-		case 'q':
+			中断;
+		情况 OP_QUIET:
+		情况 'q':
 			config->quiet = 1;
-		break;
-		default:
-			return 1;
+		中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_database(void)
+静态 空 checkargs_database(空)
 {
 	invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS
 			&& config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
 			"--asdeps", "--asexplicit");
 
-	if(config->op_q_check) {
+	如果(config->op_q_check) {
 		invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS,
 				"--asdeps", "--check");
 		invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT,
@@ -537,83 +537,83 @@ static void checkargs_database(void)
 	}
 }
 
-static int parsearg_query(int opt)
+静态 整数 parsearg_query(整数 opt)
 {
-	switch(opt) {
-		case OP_CHANGELOG:
-		case 'c':
+	开关(opt) {
+		情况 OP_CHANGELOG:
+		情况 'c':
 			config->op_q_changelog = 1;
-			break;
-		case OP_DEPS:
-		case 'd':
+			中断;
+		情况 OP_DEPS:
+		情况 'd':
 			config->op_q_deps = 1;
-			break;
-		case OP_EXPLICIT:
-		case 'e':
+			中断;
+		情况 OP_EXPLICIT:
+		情况 'e':
 			config->op_q_explicit = 1;
-			break;
-		case OP_GROUPS:
-		case 'g':
+			中断;
+		情况 OP_GROUPS:
+		情况 'g':
 			(config->group)++;
-			break;
-		case OP_INFO:
-		case 'i':
+			中断;
+		情况 OP_INFO:
+		情况 'i':
 			(config->op_q_info)++;
-			break;
-		case OP_CHECK:
-		case 'k':
+			中断;
+		情况 OP_CHECK:
+		情况 'k':
 			(config->op_q_check)++;
-			break;
-		case OP_LIST:
-		case 'l':
+			中断;
+		情况 OP_LIST:
+		情况 'l':
 			config->op_q_list = 1;
-			break;
-		case OP_FOREIGN:
-		case 'm':
+			中断;
+		情况 OP_FOREIGN:
+		情况 'm':
 			config->op_q_locality |= PKG_LOCALITY_FOREIGN;
-			break;
-		case OP_NATIVE:
-		case 'n':
+			中断;
+		情况 OP_NATIVE:
+		情况 'n':
 			config->op_q_locality |= PKG_LOCALITY_NATIVE;
-			break;
-		case OP_OWNS:
-		case 'o':
+			中断;
+		情况 OP_OWNS:
+		情况 'o':
 			config->op_q_owns = 1;
-			break;
-		case OP_FILE:
-		case 'p':
+			中断;
+		情况 OP_FILE:
+		情况 'p':
 			config->op_q_isfile = 1;
-			break;
-		case OP_QUIET:
-		case 'q':
+			中断;
+		情况 OP_QUIET:
+		情况 'q':
 			config->quiet = 1;
-			break;
-		case OP_SEARCH:
-		case 's':
+			中断;
+		情况 OP_SEARCH:
+		情况 's':
 			config->op_q_search = 1;
-			break;
-		case OP_UNREQUIRED:
-		case 't':
+			中断;
+		情况 OP_UNREQUIRED:
+		情况 't':
 			(config->op_q_unrequired)++;
-			break;
-		case OP_UPGRADES:
-		case 'u':
+			中断;
+		情况 OP_UPGRADES:
+		情况 'u':
 			config->op_q_upgrade = 1;
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_query_display_opts(const char *opname) {
+静态 空 checkargs_query_display_opts(常量 字符 *opname) {
 	invalid_opt(config->op_q_changelog, opname, "--changelog");
 	invalid_opt(config->op_q_check, opname, "--check");
 	invalid_opt(config->op_q_info, opname, "--info");
 	invalid_opt(config->op_q_list, opname, "--list");
 }
 
-static void checkargs_query_filter_opts(const char *opname) {
+静态 空 checkargs_query_filter_opts(常量 字符 *opname) {
 	invalid_opt(config->op_q_deps, opname, "--deps");
 	invalid_opt(config->op_q_explicit, opname, "--explicit");
 	invalid_opt(config->op_q_upgrade, opname, "--upgrade");
@@ -622,22 +622,22 @@ static void checkargs_query_filter_opts(const char *opname) {
 	invalid_opt(config->op_q_locality & PKG_LOCALITY_FOREIGN, opname, "--foreign");
 }
 
-static void checkargs_query(void)
+静态 空 checkargs_query(空)
 {
-	if(config->op_q_isfile) {
+	如果(config->op_q_isfile) {
 		invalid_opt(config->group, "--file", "--groups");
 		invalid_opt(config->op_q_search, "--file", "--search");
 		invalid_opt(config->op_q_owns, "--file", "--owns");
-	} else if(config->op_q_search) {
+	} 否则 如果(config->op_q_search) {
 		invalid_opt(config->group, "--search", "--groups");
 		invalid_opt(config->op_q_owns, "--search", "--owns");
 		checkargs_query_display_opts("--search");
 		checkargs_query_filter_opts("--search");
-	} else if(config->op_q_owns) {
+	} 否则 如果(config->op_q_owns) {
 		invalid_opt(config->group, "--owns", "--groups");
 		checkargs_query_display_opts("--owns");
 		checkargs_query_filter_opts("--owns");
-	} else if(config->group) {
+	} 否则 如果(config->group) {
 		checkargs_query_display_opts("--groups");
 	}
 
@@ -648,49 +648,49 @@ static void checkargs_query(void)
 }
 
 /* options common to -S -R -U */
-static int parsearg_trans(int opt)
+静态 整数 parsearg_trans(整数 opt)
 {
-	switch(opt) {
-		case OP_NODEPS:
-		case 'd':
-			if(config->flags & ALPM_TRANS_FLAG_NODEPVERSION) {
+	开关(opt) {
+		情况 OP_NODEPS:
+		情况 'd':
+			如果(config->flags & ALPM_TRANS_FLAG_NODEPVERSION) {
 				config->flags |= ALPM_TRANS_FLAG_NODEPS;
-			} else {
+			} 否则 {
 				config->flags |= ALPM_TRANS_FLAG_NODEPVERSION;
 			}
-			break;
-		case OP_DBONLY:
+			中断;
+		情况 OP_DBONLY:
 			config->flags |= ALPM_TRANS_FLAG_DBONLY;
 			config->flags |= ALPM_TRANS_FLAG_NOSCRIPTLET;
 			config->flags |= ALPM_TRANS_FLAG_NOHOOKS;
-			break;
-		case OP_NOPROGRESSBAR:
+			中断;
+		情况 OP_NOPROGRESSBAR:
 			config->noprogressbar = 1;
-			break;
-		case OP_NOSCRIPTLET:
+			中断;
+		情况 OP_NOSCRIPTLET:
 			config->flags |= ALPM_TRANS_FLAG_NOSCRIPTLET;
-			break;
-		case OP_PRINT:
-		case 'p':
+			中断;
+		情况 OP_PRINT:
+		情况 'p':
 			config->print = 1;
-			break;
-		case OP_PRINTFORMAT:
+			中断;
+		情况 OP_PRINTFORMAT:
 			config->print = 1;
 			free(config->print_format);
 			config->print_format = strdup(optarg);
-			break;
-		case OP_ASSUMEINSTALLED:
+			中断;
+		情况 OP_ASSUMEINSTALLED:
 			parsearg_util_addlist(&(config->assumeinstalled));
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_trans(void)
+静态 空 checkargs_trans(空)
 {
-	if(config->print) {
+	如果(config->print) {
 		invalid_opt(config->flags & ALPM_TRANS_FLAG_DBONLY,
 				"--print", "--dbonly");
 		invalid_opt(config->flags & ALPM_TRANS_FLAG_NOSCRIPTLET,
@@ -698,42 +698,42 @@ static void checkargs_trans(void)
 	}
 }
 
-static int parsearg_remove(int opt)
+静态 整数 parsearg_remove(整数 opt)
 {
-	if(parsearg_trans(opt) == 0) {
-		return 0;
+	如果(parsearg_trans(opt) == 0) {
+		返回 0;
 	}
-	switch(opt) {
-		case OP_CASCADE:
-		case 'c':
+	开关(opt) {
+		情况 OP_CASCADE:
+		情况 'c':
 			config->flags |= ALPM_TRANS_FLAG_CASCADE;
-			break;
-		case OP_NOSAVE:
-		case 'n':
+			中断;
+		情况 OP_NOSAVE:
+		情况 'n':
 			config->flags |= ALPM_TRANS_FLAG_NOSAVE;
-			break;
-		case OP_RECURSIVE:
-		case 's':
-			if(config->flags & ALPM_TRANS_FLAG_RECURSE) {
+			中断;
+		情况 OP_RECURSIVE:
+		情况 's':
+			如果(config->flags & ALPM_TRANS_FLAG_RECURSE) {
 				config->flags |= ALPM_TRANS_FLAG_RECURSEALL;
-			} else {
+			} 否则 {
 				config->flags |= ALPM_TRANS_FLAG_RECURSE;
 			}
-			break;
-		case OP_UNNEEDED:
-		case 'u':
+			中断;
+		情况 OP_UNNEEDED:
+		情况 'u':
 			config->flags |= ALPM_TRANS_FLAG_UNNEEDED;
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_remove(void)
+静态 空 checkargs_remove(空)
 {
 	checkargs_trans();
-	if(config->flags & ALPM_TRANS_FLAG_NOSAVE) {
+	如果(config->flags & ALPM_TRANS_FLAG_NOSAVE) {
 		invalid_opt(config->print, "--nosave", "--print");
 		invalid_opt(config->flags & ALPM_TRANS_FLAG_DBONLY,
 				"--nosave", "--dbonly");
@@ -741,42 +741,42 @@ static void checkargs_remove(void)
 }
 
 /* options common to -S -U */
-static int parsearg_upgrade(int opt)
+静态 整数 parsearg_upgrade(整数 opt)
 {
-	if(parsearg_trans(opt) == 0) {
-		return 0;
+	如果(parsearg_trans(opt) == 0) {
+		返回 0;
 	}
-	switch(opt) {
-		case OP_OVERWRITE_FILES:
+	开关(opt) {
+		情况 OP_OVERWRITE_FILES:
 			parsearg_util_addlist(&(config->overwrite_files));
-			break;
-		case OP_ASDEPS:
+			中断;
+		情况 OP_ASDEPS:
 			config->flags |= ALPM_TRANS_FLAG_ALLDEPS;
-			break;
-		case OP_ASEXPLICIT:
+			中断;
+		情况 OP_ASEXPLICIT:
 			config->flags |= ALPM_TRANS_FLAG_ALLEXPLICIT;
-			break;
-		case OP_NEEDED:
+			中断;
+		情况 OP_NEEDED:
 			config->flags |= ALPM_TRANS_FLAG_NEEDED;
-			break;
-		case OP_IGNORE:
+			中断;
+		情况 OP_IGNORE:
 			parsearg_util_addlist(&(config->ignorepkg));
-			break;
-		case OP_IGNOREGROUP:
+			中断;
+		情况 OP_IGNOREGROUP:
 			parsearg_util_addlist(&(config->ignoregrp));
-			break;
-		case OP_DOWNLOADONLY:
-		case 'w':
+			中断;
+		情况 OP_DOWNLOADONLY:
+		情况 'w':
 			config->op_s_downloadonly = 1;
 			config->flags |= ALPM_TRANS_FLAG_DOWNLOADONLY;
 			config->flags |= ALPM_TRANS_FLAG_NOCONFLICTS;
-			break;
-		default: return 1;
+			中断;
+		默认: 返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_upgrade(void)
+静态 空 checkargs_upgrade(空)
 {
 	checkargs_trans();
 	invalid_opt(config->flags & ALPM_TRANS_FLAG_ALLDEPS
@@ -784,92 +784,92 @@ static void checkargs_upgrade(void)
 			"--asdeps", "--asexplicit");
 }
 
-static int parsearg_files(int opt)
+静态 整数 parsearg_files(整数 opt)
 {
-	if(parsearg_trans(opt) == 0) {
-		return 0;
+	如果(parsearg_trans(opt) == 0) {
+		返回 0;
 	}
-	switch(opt) {
-		case OP_LIST:
-		case 'l':
+	开关(opt) {
+		情况 OP_LIST:
+		情况 'l':
 			config->op_q_list = 1;
-			break;
-		case OP_REFRESH:
-		case 'y':
+			中断;
+		情况 OP_REFRESH:
+		情况 'y':
 			(config->op_s_sync)++;
-			break;
-		case OP_REGEX:
-		case 'x':
+			中断;
+		情况 OP_REGEX:
+		情况 'x':
 			config->op_f_regex = 1;
-			break;
-		case OP_MACHINEREADABLE:
+			中断;
+		情况 OP_MACHINEREADABLE:
 			config->op_f_machinereadable = 1;
-			break;
-		case OP_QUIET:
-		case 'q':
+			中断;
+		情况 OP_QUIET:
+		情况 'q':
 			config->quiet = 1;
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_files(void)
+静态 空 checkargs_files(空)
 {
-	if(config->op_q_search) {
+	如果(config->op_q_search) {
 		invalid_opt(config->op_q_list, "--regex", "--list");
 	}
 }
 
-static int parsearg_sync(int opt)
+静态 整数 parsearg_sync(整数 opt)
 {
-	if(parsearg_upgrade(opt) == 0) {
-		return 0;
+	如果(parsearg_upgrade(opt) == 0) {
+		返回 0;
 	}
-	switch(opt) {
-		case OP_CLEAN:
-		case 'c':
+	开关(opt) {
+		情况 OP_CLEAN:
+		情况 'c':
 			(config->op_s_clean)++;
-			break;
-		case OP_GROUPS:
-		case 'g':
+			中断;
+		情况 OP_GROUPS:
+		情况 'g':
 			(config->group)++;
-			break;
-		case OP_INFO:
-		case 'i':
+			中断;
+		情况 OP_INFO:
+		情况 'i':
 			(config->op_s_info)++;
-			break;
-		case OP_LIST:
-		case 'l':
+			中断;
+		情况 OP_LIST:
+		情况 'l':
 			config->op_q_list = 1;
-			break;
-		case OP_QUIET:
-		case 'q':
+			中断;
+		情况 OP_QUIET:
+		情况 'q':
 			config->quiet = 1;
-			break;
-		case OP_SEARCH:
-		case 's':
+			中断;
+		情况 OP_SEARCH:
+		情况 's':
 			config->op_s_search = 1;
-			break;
-		case OP_SYSUPGRADE:
-		case 'u':
+			中断;
+		情况 OP_SYSUPGRADE:
+		情况 'u':
 			(config->op_s_upgrade)++;
-			break;
-		case OP_REFRESH:
-		case 'y':
+			中断;
+		情况 OP_REFRESH:
+		情况 'y':
 			(config->op_s_sync)++;
-			break;
-		default:
-			return 1;
+			中断;
+		默认:
+			返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void checkargs_sync(void)
+静态 空 checkargs_sync(空)
 {
 	checkargs_upgrade();
-	if(config->op_s_clean) {
+	如果(config->op_s_clean) {
 		invalid_opt(config->group, "--clean", "--groups");
 		invalid_opt(config->op_s_info, "--clean", "--info");
 		invalid_opt(config->op_q_list, "--clean", "--list");
@@ -877,22 +877,22 @@ static void checkargs_sync(void)
 		invalid_opt(config->op_s_search, "--clean", "--search");
 		invalid_opt(config->op_s_upgrade, "--clean", "--sysupgrade");
 		invalid_opt(config->op_s_downloadonly, "--clean", "--downloadonly");
-	} else if(config->op_s_info) {
+	} 否则 如果(config->op_s_info) {
 		invalid_opt(config->group, "--info", "--groups");
 		invalid_opt(config->op_q_list, "--info", "--list");
 		invalid_opt(config->op_s_search, "--info", "--search");
 		invalid_opt(config->op_s_upgrade, "--info", "--sysupgrade");
 		invalid_opt(config->op_s_downloadonly, "--info", "--downloadonly");
-	} else if(config->op_s_search) {
+	} 否则 如果(config->op_s_search) {
 		invalid_opt(config->group, "--search", "--groups");
 		invalid_opt(config->op_q_list, "--search", "--list");
 		invalid_opt(config->op_s_upgrade, "--search", "--sysupgrade");
 		invalid_opt(config->op_s_downloadonly, "--search", "--downloadonly");
-	} else if(config->op_q_list) {
+	} 否则 如果(config->op_q_list) {
 		invalid_opt(config->group, "--list", "--groups");
 		invalid_opt(config->op_s_upgrade, "--list", "--sysupgrade");
 		invalid_opt(config->op_s_downloadonly, "--list", "--downloadonly");
-	} else if(config->group) {
+	} 否则 如果(config->group) {
 		invalid_opt(config->op_s_upgrade, "--groups", "--sysupgrade");
 		invalid_opt(config->op_s_downloadonly, "--groups", "--downloadonly");
 	}
@@ -903,13 +903,13 @@ static void checkargs_sync(void)
  * @param argv argv
  * @return 0 on success, 1 on error
  */
-static int parseargs(int argc, char *argv[])
+静态 整数 parseargs(整数 argc, 字符 *argv[])
 {
-	int opt;
-	int option_index = 0;
-	int result;
-	const char *optstring = "DFQRSTUVb:cdefghiklmnopqr:stuvwxy";
-	static const struct option opts[] =
+	整数 opt;
+	整数 option_index = 0;
+	整数 result;
+	常量 字符 *optstring = "DFQRSTUVb:cdefghiklmnopqr:stuvwxy";
+	静态 常量 结构体 option opts[] =
 	{
 		{"database",   no_argument,       0, 'D'},
 		{"files",      no_argument,       0, 'F'},
@@ -980,129 +980,129 @@ static int parseargs(int argc, char *argv[])
 	};
 
 	/* parse operation */
-	while((opt = getopt_long(argc, argv, optstring, opts, &option_index)) != -1) {
-		if(opt == 0) {
-			continue;
-		} else if(opt == '?') {
+	当((opt = getopt_long(argc, argv, optstring, opts, &option_index)) != -1) {
+		如果(opt == 0) {
+			继续;
+		} 否则 如果(opt == '?') {
 			/* unknown option, getopt printed an error */
-			return 1;
+			返回 1;
 		}
 		parsearg_op(opt, 0);
 	}
 
-	if(config->op == 0) {
+	如果(config->op == 0) {
 		pm_printf(ALPM_LOG_ERROR, _("only one operation may be used at a time\n"));
-		return 1;
+		返回 1;
 	}
-	if(config->help) {
+	如果(config->help) {
 		usage(config->op, mbasename(argv[0]));
 		cleanup(0);
 	}
-	if(config->version) {
+	如果(config->version) {
 		version();
 		cleanup(0);
 	}
 
 	/* parse all other options */
 	optind = 1;
-	while((opt = getopt_long(argc, argv, optstring, opts, &option_index)) != -1) {
-		if(opt == 0) {
-			continue;
-		} else if(opt == '?') {
+	当((opt = getopt_long(argc, argv, optstring, opts, &option_index)) != -1) {
+		如果(opt == 0) {
+			继续;
+		} 否则 如果(opt == '?') {
 			/* this should have failed during first pass already */
-			return 1;
-		} else if(parsearg_op(opt, 1) == 0) {
+			返回 1;
+		} 否则 如果(parsearg_op(opt, 1) == 0) {
 			/* opt is an operation */
-			continue;
+			继续;
 		}
 
-		switch(config->op) {
-			case PM_OP_DATABASE:
+		开关(config->op) {
+			情况 PM_OP_DATABASE:
 				result = parsearg_database(opt);
-				break;
-			case PM_OP_QUERY:
+				中断;
+			情况 PM_OP_QUERY:
 				result = parsearg_query(opt);
-				break;
-			case PM_OP_REMOVE:
+				中断;
+			情况 PM_OP_REMOVE:
 				result = parsearg_remove(opt);
-				break;
-			case PM_OP_SYNC:
+				中断;
+			情况 PM_OP_SYNC:
 				result = parsearg_sync(opt);
-				break;
-			case PM_OP_UPGRADE:
+				中断;
+			情况 PM_OP_UPGRADE:
 				result = parsearg_upgrade(opt);
-				break;
-			case PM_OP_FILES:
+				中断;
+			情况 PM_OP_FILES:
 				result = parsearg_files(opt);
-				break;
-			case PM_OP_DEPTEST:
-			default:
+				中断;
+			情况 PM_OP_DEPTEST:
+			默认:
 				result = 1;
-				break;
+				中断;
 		}
-		if(result == 0) {
-			continue;
+		如果(result == 0) {
+			继续;
 		}
 
 		/* fall back to global options */
 		result = parsearg_global(opt);
-		if(result != 0) {
-			if(result == 1) {
+		如果(result != 0) {
+			如果(result == 1) {
 			/* global option parsing failed, abort */
-				if(opt < OP_LONG_FLAG_MIN) {
+				如果(opt < OP_LONG_FLAG_MIN) {
 					pm_printf(ALPM_LOG_ERROR, _("invalid option '-%c'\n"), opt);
-				} else {
+				} 否则 {
 					pm_printf(ALPM_LOG_ERROR, _("invalid option '--%s'\n"),
 							opts[option_index].name);
 				}
 			}
-			return 1;
+			返回 1;
 		}
 	}
 
-	while(optind < argc) {
+	当(optind < argc) {
 		/* add the target to our target array */
 		pm_targets = alpm_list_add(pm_targets, strdup(argv[optind]));
 		optind++;
 	}
 
-	switch(config->op) {
-		case PM_OP_DATABASE:
+	开关(config->op) {
+		情况 PM_OP_DATABASE:
 			checkargs_database();
-			break;
-		case PM_OP_DEPTEST:
+			中断;
+		情况 PM_OP_DEPTEST:
 			/* no conflicting options */
-			break;
-		case PM_OP_SYNC:
+			中断;
+		情况 PM_OP_SYNC:
 			checkargs_sync();
-			break;
-		case PM_OP_QUERY:
+			中断;
+		情况 PM_OP_QUERY:
 			checkargs_query();
-			break;
-		case PM_OP_REMOVE:
+			中断;
+		情况 PM_OP_REMOVE:
 			checkargs_remove();
-			break;
-		case PM_OP_UPGRADE:
+			中断;
+		情况 PM_OP_UPGRADE:
 			checkargs_upgrade();
-			break;
-		case PM_OP_FILES:
+			中断;
+		情况 PM_OP_FILES:
 			checkargs_files();
-			break;
-		default:
-			break;
+			中断;
+		默认:
+			中断;
 	}
 
-	return 0;
+	返回 0;
 }
 
 /** Print command line to logfile.
  * @param argc
  * @param argv
  */
-static void cl_to_log(int argc, char *argv[])
+静态 空 cl_to_log(整数 argc, 字符 *argv[])
 {
-	char *cl_text = arg_to_string(argc, argv);
-	if(cl_text) {
+	字符 *cl_text = arg_to_string(argc, argv);
+	如果(cl_text) {
 		alpm_logaction(config->handle, PACMAN_CALLER_PREFIX,
 				"Running '%s'\n", cl_text);
 		free(cl_text);
@@ -1114,9 +1114,9 @@ static void cl_to_log(int argc, char *argv[])
  * @param argv
  * @return A return code indicating success, failure, etc.
  */
-int main(int argc, char *argv[])
+整数 main(整数 argc, 字符 *argv[])
 {
-	int ret = 0;
+	整数 ret = 0;
 	uid_t myuid = getuid();
 
 	console_cursor_hide();
@@ -1131,17 +1131,17 @@ int main(int argc, char *argv[])
 	setuseragent();
 
 	/* init config data */
-	if(!(config = config_new())) {
+	如果(!(config = config_new())) {
 		/* config_new prints the appropriate error message */
 		cleanup(1);
 	}
 
 	install_soft_interrupt_handler();
 
-	if(!isatty(fileno(stdout))) {
+	如果(!isatty(fileno(stdout))) {
 		/* disable progressbar if the output is redirected */
 		config->noprogressbar = 1;
-	} else {
+	} 否则 {
 		/* install signal handler to update output width */
 		install_winch_handler();
 	}
@@ -1157,21 +1157,21 @@ int main(int argc, char *argv[])
 
 	/* parse the command line */
 	ret = parseargs(argc, argv);
-	if(ret != 0) {
+	如果(ret != 0) {
 		cleanup(ret);
 	}
 
 	/* check if we have sufficient permission for the requested operation */
-	if(myuid > 0 && needs_root()) {
+	如果(myuid > 0 && needs_root()) {
 		pm_printf(ALPM_LOG_ERROR, _("you cannot perform this operation unless you are root.\n"));
 		cleanup(EXIT_FAILURE);
 	}
 
 	/* we support reading targets from stdin if a cmdline parameter is '-' */
-	if(alpm_list_find_str(pm_targets, "-")) {
-		if(!isatty(fileno(stdin))) {
-			int target_found = 0;
-			char *vdata, *line = NULL;
+	如果(alpm_list_find_str(pm_targets, "-")) {
+		如果(!isatty(fileno(stdin))) {
+			整数 target_found = 0;
+			字符 *vdata, *line = NULL;
 			size_t line_size = 0;
 			ssize_t nread;
 
@@ -1179,38 +1179,38 @@ int main(int argc, char *argv[])
 			pm_targets = alpm_list_remove_str(pm_targets, "-", &vdata);
 			free(vdata);
 
-			while((nread = getline(&line, &line_size, stdin)) != -1) {
-				if(line[nread - 1] == '\n') {
+			当((nread = getline(&line, &line_size, stdin)) != -1) {
+				如果(line[nread - 1] == '\n') {
 					/* remove trailing newline */
 					line[nread - 1] = '\0';
 				}
-				if(line[0] == '\0') {
+				如果(line[0] == '\0') {
 					/* skip empty lines */
-					continue;
+					继续;
 				}
-				if(!alpm_list_append_strdup(&pm_targets, line)) {
-					break;
+				如果(!alpm_list_append_strdup(&pm_targets, line)) {
+					中断;
 				}
 				target_found = 1;
 			}
 			free(line);
 
-			if(ferror(stdin)) {
+			如果(ferror(stdin)) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("failed to read arguments from stdin: (%s)\n"), strerror(errno));
 				cleanup(EXIT_FAILURE);
 			}
 
-			if(!freopen(ctermid(NULL), "r", stdin)) {
+			如果(!freopen(ctermid(NULL), "r", stdin)) {
 				pm_printf(ALPM_LOG_ERROR, _("failed to reopen stdin for reading: (%s)\n"),
 						strerror(errno));
 			}
 
-			if(!target_found) {
+			如果(!target_found) {
 				pm_printf(ALPM_LOG_ERROR, _("argument '-' specified with empty stdin\n"));
 				cleanup(1);
 			}
-		} else {
+		} 否则 {
 			/* do not read stdin from terminal */
 			pm_printf(ALPM_LOG_ERROR, _("argument '-' specified without input on stdin\n"));
 			cleanup(1);
@@ -1221,17 +1221,17 @@ int main(int argc, char *argv[])
 
 	/* parse the config file */
 	ret = parseconfig(config->configfile);
-	if(ret != 0) {
+	如果(ret != 0) {
 		cleanup(ret);
 	}
 
 	/* noask is meant to be non-interactive */
-	if(config->noask) {
+	如果(config->noask) {
 		config->noconfirm = 1;
 	}
 
 	/* set up the print operations */
-	if(config->print && !config->op_s_clean) {
+	如果(config->print && !config->op_s_clean) {
 		config->noconfirm = 1;
 		config->flags |= ALPM_TRANS_FLAG_NOCONFLICTS;
 		config->flags |= ALPM_TRANS_FLAG_NOLOCK;
@@ -1239,19 +1239,19 @@ int main(int argc, char *argv[])
 		config->logmask &= ~ALPM_LOG_WARNING;
 	}
 
-	if(config->verbose > 0) {
+	如果(config->verbose > 0) {
 		alpm_list_t *j;
 		printf("Root      : %s\n", alpm_option_get_root(config->handle));
 		printf("Conf File : %s\n", config->configfile);
 		printf("DB Path   : %s\n", alpm_option_get_dbpath(config->handle));
 		printf("Cache Dirs: ");
-		for(j = alpm_option_get_cachedirs(config->handle); j; j = alpm_list_next(j)) {
-			printf("%s  ", (const char *)j->data);
+		循环(j = alpm_option_get_cachedirs(config->handle); j; j = alpm_list_next(j)) {
+			printf("%s  ", (常量 字符 *)j->data);
 		}
 		printf("\n");
 		printf("Hook Dirs : ");
-		for(j = alpm_option_get_hookdirs(config->handle); j; j = alpm_list_next(j)) {
-			printf("%s  ", (const char *)j->data);
+		循环(j = alpm_option_get_hookdirs(config->handle); j; j = alpm_list_next(j)) {
+			printf("%s  ", (常量 字符 *)j->data);
 		}
 		printf("\n");
 		printf("Lock File : %s\n", alpm_option_get_lockfile(config->handle));
@@ -1261,39 +1261,39 @@ int main(int argc, char *argv[])
 	}
 
 	/* Log command line */
-	if(needs_root()) {
+	如果(needs_root()) {
 		cl_to_log(argc, argv);
 	}
 
 	/* start the requested operation */
-	switch(config->op) {
-		case PM_OP_DATABASE:
+	开关(config->op) {
+		情况 PM_OP_DATABASE:
 			ret = pacman_database(pm_targets);
-			break;
-		case PM_OP_REMOVE:
+			中断;
+		情况 PM_OP_REMOVE:
 			ret = pacman_remove(pm_targets);
-			break;
-		case PM_OP_UPGRADE:
+			中断;
+		情况 PM_OP_UPGRADE:
 			ret = pacman_upgrade(pm_targets);
-			break;
-		case PM_OP_QUERY:
+			中断;
+		情况 PM_OP_QUERY:
 			ret = pacman_query(pm_targets);
-			break;
-		case PM_OP_SYNC:
+			中断;
+		情况 PM_OP_SYNC:
 			ret = pacman_sync(pm_targets);
-			break;
-		case PM_OP_DEPTEST:
+			中断;
+		情况 PM_OP_DEPTEST:
 			ret = pacman_deptest(pm_targets);
-			break;
-		case PM_OP_FILES:
+			中断;
+		情况 PM_OP_FILES:
 			ret = pacman_files(pm_targets);
-			break;
-		default:
+			中断;
+		默认:
 			pm_printf(ALPM_LOG_ERROR, _("no operation specified (use -h for help)\n"));
 			ret = EXIT_FAILURE;
 	}
 
 	cleanup(ret);
 	/* not reached */
-	return EXIT_SUCCESS;
+	返回 EXIT_SUCCESS;
 }

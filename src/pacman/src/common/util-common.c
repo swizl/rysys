@@ -31,24 +31,24 @@
  * @return a NULL terminated string with the hexadecimal representation of
  * bytes or NULL on error. This string must be freed.
  */
-char *hex_representation(const unsigned char *bytes, size_t size)
+字符 *hex_representation(常量 无符号 字符 *bytes, size_t size)
 {
-	static const char *hex_digits = "0123456789abcdef";
-	char *str = malloc(2 * size + 1);
+	静态 常量 字符 *hex_digits = "0123456789abcdef";
+	字符 *str = malloc(2 * size + 1);
 	size_t i;
 
-	if(!str) {
-		return NULL;
+	如果(!str) {
+		返回 NULL;
 	}
 
-	for(i = 0; i < size; i++) {
+	循环(i = 0; i < size; i++) {
 		str[2 * i] = hex_digits[bytes[i] >> 4];
 		str[2 * i + 1] = hex_digits[bytes[i] & 0x0f];
 	}
 
 	str[2 * size] = '\0';
 
-	return str;
+	返回 str;
 }
 
 /** Parse the basename of a program from a path.
@@ -56,13 +56,13 @@ char *hex_representation(const unsigned char *bytes, size_t size)
 *
 * @return everything following the final '/'
 */
-const char *mbasename(const char *path)
+常量 字符 *mbasename(常量 字符 *path)
 {
-	const char *last = strrchr(path, '/');
-	if(last) {
-		return last + 1;
+	常量 字符 *last = strrchr(path, '/');
+	如果(last) {
+		返回 last + 1;
 	}
-	return path;
+	返回 path;
 }
 
 /** Parse the dirname of a program from a path.
@@ -71,34 +71,34 @@ const char *mbasename(const char *path)
 *
 * @return everything preceding the final '/'
 */
-char *mdirname(const char *path)
+字符 *mdirname(常量 字符 *path)
 {
-	char *ret, *last;
+	字符 *ret, *last;
 
 	/* null or empty path */
-	if(path == NULL || *path == '\0') {
-		return strdup(".");
+	如果(path == NULL || *path == '\0') {
+		返回 strdup(".");
 	}
 
-	if((ret = strdup(path)) == NULL) {
-		return NULL;
+	如果((ret = strdup(path)) == NULL) {
+		返回 NULL;
 	}
 
 	last = strrchr(ret, '/');
 
-	if(last != NULL) {
+	如果(last != NULL) {
 		/* we found a '/', so terminate our string */
-		if(last == ret) {
+		如果(last == ret) {
 			/* return "/" for root */
 			last++;
 		}
 		*last = '\0';
-		return ret;
+		返回 ret;
 	}
 
 	/* no slash found */
 	free(ret);
-	return strdup(".");
+	返回 strdup(".");
 }
 
 /** lstat wrapper that treats /path/dirsymlink/ the same as /path/dirsymlink.
@@ -108,26 +108,26 @@ char *mdirname(const char *path)
  * @param buf structure to fill with stat information
  * @return the return code from lstat
  */
-int llstat(char *path, struct stat *buf)
+整数 llstat(字符 *path, 结构体 stat *buf)
 {
-	int ret;
-	char *c = NULL;
+	整数 ret;
+	字符 *c = NULL;
 	size_t len = strlen(path);
 
-	while(len > 1 && path[len - 1] == '/') {
+	当(len > 1 && path[len - 1] == '/') {
 		--len;
 		c = path + len;
 	}
 
-	if(c) {
+	如果(c) {
 		*c = '\0';
 		ret = lstat(path, buf);
 		*c = '/';
-	} else {
+	} 否则 {
 		ret = lstat(path, buf);
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /** Wrapper around fgets() which properly handles EINTR
@@ -136,56 +136,56 @@ int llstat(char *path, struct stat *buf)
  * @param stream stream to read from
  * @return value returned by fgets()
  */
-char *safe_fgets(char *s, int size, FILE *stream)
+字符 *safe_fgets(字符 *s, 整数 size, FILE *stream)
 {
-	char *ret;
-	int errno_save = errno, ferror_save = ferror(stream);
-	while((ret = fgets(s, size, stream)) == NULL && !feof(stream)) {
-		if(errno == EINTR) {
+	字符 *ret;
+	整数 errno_save = errno, ferror_save = ferror(stream);
+	当((ret = fgets(s, size, stream)) == NULL && !feof(stream)) {
+		如果(errno == EINTR) {
 			/* clear any errors we set and try again */
 			errno = errno_save;
-			if(!ferror_save) {
+			如果(!ferror_save) {
 				clearerr(stream);
 			}
-		} else {
-			break;
+		} 否则 {
+			中断;
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
 /* Trim whitespace and newlines from a string
  */
-size_t strtrim(char *str)
+size_t strtrim(字符 *str)
 {
-	char *end, *pch = str;
+	字符 *end, *pch = str;
 
-	if(str == NULL || *str == '\0') {
+	如果(str == NULL || *str == '\0') {
 		/* string is empty, so we're done. */
-		return 0;
+		返回 0;
 	}
 
-	while(isspace((unsigned char)*pch)) {
+	当(isspace((无符号 字符)*pch)) {
 		pch++;
 	}
-	if(pch != str) {
+	如果(pch != str) {
 		size_t len = strlen(pch);
 		/* check if there wasn't anything but whitespace in the string. */
-		if(len == 0) {
+		如果(len == 0) {
 			*str = '\0';
-			return 0;
+			返回 0;
 		}
 		memmove(str, pch, len + 1);
 		pch = str;
 	}
 
 	end = (str + strlen(str) - 1);
-	while(isspace((unsigned char)*end)) {
+	当(isspace((无符号 字符)*end)) {
 		end--;
 	}
 	*++end = '\0';
 
-	return end - pch;
+	返回 end - pch;
 }
 
 #ifndef HAVE_STRNLEN
@@ -195,11 +195,11 @@ size_t strtrim(char *str)
  * @param max maximum number of characters to search for the string end
  * @return length of s or max, whichever is smaller
  */
-static size_t strnlen(const char *s, size_t max)
+静态 size_t strnlen(常量 字符 *s, size_t max)
 {
-	register const char *p;
-	for(p = s; *p && max--; ++p);
-	return (p - s);
+	寄存器 常量 字符 *p;
+	循环(p = s; *p && max--; ++p);
+	返回 (p - s);
 }
 #endif
 
@@ -210,98 +210,98 @@ static size_t strnlen(const char *s, size_t max)
  * @param n maximum number of characters to copy
  * @return pointer to the new string on success, NULL on error
  */
-char *strndup(const char *s, size_t n)
+字符 *strndup(常量 字符 *s, size_t n)
 {
 	size_t len = strnlen(s, n);
-	char *new = (char *) malloc(len + 1);
+	字符 *new = (字符 *) malloc(len + 1);
 
-	if(new == NULL) {
-		return NULL;
+	如果(new == NULL) {
+		返回 NULL;
 	}
 
 	new[len] = '\0';
-	return (char *)memcpy(new, s, len);
+	返回 (字符 *)memcpy(new, s, len);
 }
 #endif
 
-void wordsplit_free(char **ws)
+空 wordsplit_free(字符 **ws)
 {
-	if(ws) {
-		char **c;
-		for(c = ws; *c; c++) {
+	如果(ws) {
+		字符 **c;
+		循环(c = ws; *c; c++) {
 			free(*c);
 		}
 		free(ws);
 	}
 }
 
-char **wordsplit(const char *str)
+字符 **wordsplit(常量 字符 *str)
 {
-	const char *c = str, *end;
-	char **out = NULL, **outsave;
+	常量 字符 *c = str, *end;
+	字符 **out = NULL, **outsave;
 	size_t count = 0;
 
-	if(str == NULL) {
+	如果(str == NULL) {
 		errno = EINVAL;
-		return NULL;
+		返回 NULL;
 	}
 
-	for(c = str; isspace((unsigned char)*c); c++);
-	while(*c) {
+	循环(c = str; isspace((无符号 字符)*c); c++);
+	当(*c) {
 		size_t wordlen = 0;
 
 		/* extend our array */
 		outsave = out;
-		if((out = realloc(out, (count + 1) * sizeof(char*))) == NULL) {
+		如果((out = realloc(out, (count + 1) * 大小(字符*))) == NULL) {
 			out = outsave;
-			goto error;
+			跳转 error;
 		}
 
 		/* calculate word length and check for unbalanced quotes */
-		for(end = c; *end && !isspace((unsigned char)*end); end++) {
-			if(*end == '\'' || *end == '"') {
-				char quote = *end;
-				while(*(++end) && *end != quote) {
-					if(*end == '\\' && *(end + 1) == quote) {
+		循环(end = c; *end && !isspace((无符号 字符)*end); end++) {
+			如果(*end == '\'' || *end == '"') {
+				字符 quote = *end;
+				当(*(++end) && *end != quote) {
+					如果(*end == '\\' && *(end + 1) == quote) {
 						end++;
 					}
 					wordlen++;
 				}
-				if(*end != quote) {
+				如果(*end != quote) {
 					errno = EINVAL;
-					goto error;
+					跳转 error;
 				}
-			} else {
-				if(*end == '\\' && (end[1] == '\'' || end[1] == '"')) {
+			} 否则 {
+				如果(*end == '\\' && (end[1] == '\'' || end[1] == '"')) {
 					end++; /* skip the '\\' */
 				}
 				wordlen++;
 			}
 		}
 
-		if(wordlen == (size_t) (end - c)) {
+		如果(wordlen == (size_t) (end - c)) {
 			/* no internal quotes or escapes, copy it the easy way */
-			if((out[count++] = strndup(c, wordlen)) == NULL) {
-				goto error;
+			如果((out[count++] = strndup(c, wordlen)) == NULL) {
+				跳转 error;
 			}
-		} else {
+		} 否则 {
 			/* manually copy to remove quotes and escapes */
-			char *dest = out[count++] = malloc(wordlen + 1);
-			if(dest == NULL) { goto error; }
-			while(c < end) {
-				if(*c == '\'' || *c == '"') {
-					char quote = *c;
+			字符 *dest = out[count++] = malloc(wordlen + 1);
+			如果(dest == NULL) { 跳转 error; }
+			当(c < end) {
+				如果(*c == '\'' || *c == '"') {
+					字符 quote = *c;
 					/* we know there must be a matching end quote,
 					 * no need to check for '\0' */
-					for(c++; *c != quote; c++) {
-						if(*c == '\\' && *(c + 1) == quote) {
+					循环(c++; *c != quote; c++) {
+						如果(*c == '\\' && *(c + 1) == quote) {
 							c++;
 						}
 						*(dest++) = *c;
 					}
 					c++;
-				} else {
-					if(*c == '\\' && (c[1] == '\'' || c[1] == '"')) {
+				} 否则 {
+					如果(*c == '\\' && (c[1] == '\'' || c[1] == '"')) {
 						c++; /* skip the '\\' */
 					}
 					*(dest++) = *(c++);
@@ -310,28 +310,28 @@ char **wordsplit(const char *str)
 			*dest = '\0';
 		}
 
-		if(*end == '\0') {
-			break;
-		} else {
-			for(c = end + 1; isspace((unsigned char)*c); c++);
+		如果(*end == '\0') {
+			中断;
+		} 否则 {
+			循环(c = end + 1; isspace((无符号 字符)*c); c++);
 		}
 	}
 
 	outsave = out;
-	if((out = realloc(out, (count + 1) * sizeof(char*))) == NULL) {
+	如果((out = realloc(out, (count + 1) * 大小(字符*))) == NULL) {
 		out = outsave;
-		goto error;
+		跳转 error;
 	}
 
 	out[count++] = NULL;
 
-	return out;
+	返回 out;
 
 error:
 	/* can't use wordsplit_free here because NULL has not been appended */
-	while(count) {
+	当(count) {
 		free(out[--count]);
 	}
 	free(out);
-	return NULL;
+	返回 NULL;
 }

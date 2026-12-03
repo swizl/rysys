@@ -29,7 +29,7 @@
  */
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /**
@@ -48,13 +48,13 @@ extern "C" {
  */
 
 /** A doubly linked list */
-typedef struct _alpm_list_t {
+类型定义 结构体 _alpm_list_t {
 	/** data held by the list node */
-	void *data;
+	空 *data;
 	/** pointer to the previous node */
-	struct _alpm_list_t *prev;
+	结构体 _alpm_list_t *prev;
 	/** pointer to the next node */
-	struct _alpm_list_t *next;
+	结构体 _alpm_list_t *next;
 } alpm_list_t;
 
 /** Frees a list and its contents */
@@ -63,10 +63,10 @@ typedef struct _alpm_list_t {
 /** item deallocation callback.
  * @param item the item to free
  */
-typedef void (*alpm_list_fn_free)(void * item);
+类型定义 空 (*alpm_list_fn_free)(空 * item);
 
 /** item comparison callback */
-typedef int (*alpm_list_fn_cmp)(const void *, const void *);
+类型定义 整数 (*alpm_list_fn_cmp)(常量 空 *, 常量 空 *);
 
 /* allocation */
 
@@ -74,14 +74,14 @@ typedef int (*alpm_list_fn_cmp)(const void *, const void *);
  *
  * @param list the list to free
  */
-void alpm_list_free(alpm_list_t *list);
+空 alpm_list_free(alpm_list_t *list);
 
 /** Free the internal data of a list structure but not the list itself.
  *
  * @param list the list to free
  * @param fn a free function for the internal data
  */
-void alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn);
+空 alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn);
 
 /* item mutators */
 
@@ -92,7 +92,7 @@ void alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn);
  *
  * @return the resultant list
  */
-alpm_list_t *alpm_list_add(alpm_list_t *list, void *data);
+alpm_list_t *alpm_list_add(alpm_list_t *list, 空 *data);
 
 /**
  * @brief Add a new item to the end of the list.
@@ -102,7 +102,7 @@ alpm_list_t *alpm_list_add(alpm_list_t *list, void *data);
  *
  * @return the newly added item
  */
-alpm_list_t *alpm_list_append(alpm_list_t **list, void *data);
+alpm_list_t *alpm_list_append(alpm_list_t **list, 空 *data);
 
 /**
  * @brief Duplicate and append a string to a list.
@@ -112,7 +112,7 @@ alpm_list_t *alpm_list_append(alpm_list_t **list, void *data);
  *
  * @return the newly added item
  */
-alpm_list_t *alpm_list_append_strdup(alpm_list_t **list, const char *data);
+alpm_list_t *alpm_list_append_strdup(alpm_list_t **list, 常量 字符 *data);
 
 /**
  * @brief Add items to a list in sorted order.
@@ -123,7 +123,7 @@ alpm_list_t *alpm_list_append_strdup(alpm_list_t **list, const char *data);
  *
  * @return the resultant list
  */
-alpm_list_t *alpm_list_add_sorted(alpm_list_t *list, void *data, alpm_list_fn_cmp fn);
+alpm_list_t *alpm_list_add_sorted(alpm_list_t *list, 空 *data, alpm_list_fn_cmp fn);
 
 /**
  * @brief Join two lists.
@@ -181,7 +181,7 @@ alpm_list_t *alpm_list_remove_item(alpm_list_t *haystack, alpm_list_t *item);
  *
  * @return the resultant list
  */
-alpm_list_t *alpm_list_remove(alpm_list_t *haystack, const void *needle, alpm_list_fn_cmp fn, void **data);
+alpm_list_t *alpm_list_remove(alpm_list_t *haystack, 常量 空 *needle, alpm_list_fn_cmp fn, 空 **data);
 
 /**
  * @brief Remove a string from a list.
@@ -192,7 +192,7 @@ alpm_list_t *alpm_list_remove(alpm_list_t *haystack, const void *needle, alpm_li
  *
  * @return the resultant list
  */
-alpm_list_t *alpm_list_remove_str(alpm_list_t *haystack, const char *needle, char **data);
+alpm_list_t *alpm_list_remove_str(alpm_list_t *haystack, 常量 字符 *needle, 字符 **data);
 
 /**
  * @brief Create a new list without any duplicates.
@@ -203,7 +203,7 @@ alpm_list_t *alpm_list_remove_str(alpm_list_t *haystack, const char *needle, cha
  *
  * @return a new list containing non-duplicate items
  */
-alpm_list_t *alpm_list_remove_dupes(const alpm_list_t *list);
+alpm_list_t *alpm_list_remove_dupes(常量 alpm_list_t *list);
 
 /**
  * @brief Copy a string list, including data.
@@ -212,7 +212,7 @@ alpm_list_t *alpm_list_remove_dupes(const alpm_list_t *list);
  *
  * @return a copy of the original list
  */
-alpm_list_t *alpm_list_strdup(const alpm_list_t *list);
+alpm_list_t *alpm_list_strdup(常量 alpm_list_t *list);
 
 /**
  * @brief Copy a list, without copying data.
@@ -221,7 +221,7 @@ alpm_list_t *alpm_list_strdup(const alpm_list_t *list);
  *
  * @return a copy of the original list
  */
-alpm_list_t *alpm_list_copy(const alpm_list_t *list);
+alpm_list_t *alpm_list_copy(常量 alpm_list_t *list);
 
 /**
  * @brief Copy a list and copy the data.
@@ -233,7 +233,7 @@ alpm_list_t *alpm_list_copy(const alpm_list_t *list);
  *
  * @return a copy of the original list, data copied as well
  */
-alpm_list_t *alpm_list_copy_data(const alpm_list_t *list, size_t size);
+alpm_list_t *alpm_list_copy_data(常量 alpm_list_t *list, size_t size);
 
 /**
  * @brief Create a new list in reverse order.
@@ -255,7 +255,7 @@ alpm_list_t *alpm_list_reverse(alpm_list_t *list);
  *
  * @return an alpm_list_t node for index `n`
  */
-alpm_list_t *alpm_list_nth(const alpm_list_t *list, size_t n);
+alpm_list_t *alpm_list_nth(常量 alpm_list_t *list, size_t n);
 
 /**
  * @brief Get the next element of a list.
@@ -264,7 +264,7 @@ alpm_list_t *alpm_list_nth(const alpm_list_t *list, size_t n);
  *
  * @return the next element, or NULL when no more elements exist
  */
-alpm_list_t *alpm_list_next(const alpm_list_t *list);
+alpm_list_t *alpm_list_next(常量 alpm_list_t *list);
 
 /**
  * @brief Get the previous element of a list.
@@ -273,7 +273,7 @@ alpm_list_t *alpm_list_next(const alpm_list_t *list);
  *
  * @return the previous element, or NULL when no previous element exist
  */
-alpm_list_t *alpm_list_previous(const alpm_list_t *list);
+alpm_list_t *alpm_list_previous(常量 alpm_list_t *list);
 
 /**
  * @brief Get the last item in the list.
@@ -282,7 +282,7 @@ alpm_list_t *alpm_list_previous(const alpm_list_t *list);
  *
  * @return the last element in the list
  */
-alpm_list_t *alpm_list_last(const alpm_list_t *list);
+alpm_list_t *alpm_list_last(常量 alpm_list_t *list);
 
 /* misc */
 
@@ -293,7 +293,7 @@ alpm_list_t *alpm_list_last(const alpm_list_t *list);
  *
  * @return the number of list items
  */
-size_t alpm_list_count(const alpm_list_t *list);
+size_t alpm_list_count(常量 alpm_list_t *list);
 
 /**
  * @brief Find an item in a list.
@@ -304,7 +304,7 @@ size_t alpm_list_count(const alpm_list_t *list);
  *
  * @return `needle` if found, NULL otherwise
  */
-void *alpm_list_find(const alpm_list_t *haystack, const void *needle, alpm_list_fn_cmp fn);
+空 *alpm_list_find(常量 alpm_list_t *haystack, 常量 空 *needle, alpm_list_fn_cmp fn);
 
 /**
  * @brief Find an item in a list.
@@ -316,7 +316,7 @@ void *alpm_list_find(const alpm_list_t *haystack, const void *needle, alpm_list_
  *
  * @return `needle` if found, NULL otherwise
  */
-void *alpm_list_find_ptr(const alpm_list_t *haystack, const void *needle);
+空 *alpm_list_find_ptr(常量 alpm_list_t *haystack, 常量 空 *needle);
 
 /**
  * @brief Find a string in a list.
@@ -326,7 +326,7 @@ void *alpm_list_find_ptr(const alpm_list_t *haystack, const void *needle);
  *
  * @return `needle` if found, NULL otherwise
  */
-char *alpm_list_find_str(const alpm_list_t *haystack, const char *needle);
+字符 *alpm_list_find_str(常量 alpm_list_t *haystack, 常量 字符 *needle);
 
 
 /**
@@ -341,8 +341,8 @@ char *alpm_list_find_str(const alpm_list_t *haystack, const char *needle);
  *
  * @return 1 if the lists are equal, 0 if not equal, -1 on error.
  */
-int alpm_list_cmp_unsorted(const alpm_list_t *left,
-		const alpm_list_t *right, alpm_list_fn_cmp fn);
+整数 alpm_list_cmp_unsorted(常量 alpm_list_t *left,
+		常量 alpm_list_t *right, alpm_list_fn_cmp fn);
 
 /**
  * @brief Find the differences between list `left` and list `right`
@@ -358,7 +358,7 @@ int alpm_list_cmp_unsorted(const alpm_list_t *left,
  * @param onlyright pointer to the second result list
  *
  */
-void alpm_list_diff_sorted(const alpm_list_t *left, const alpm_list_t *right,
+空 alpm_list_diff_sorted(常量 alpm_list_t *left, 常量 alpm_list_t *right,
 		alpm_list_fn_cmp fn, alpm_list_t **onlyleft, alpm_list_t **onlyright);
 
 /**
@@ -371,7 +371,7 @@ void alpm_list_diff_sorted(const alpm_list_t *left, const alpm_list_t *right,
  * @return a list containing all items in `lhs` not present in `rhs`
  */
 
-alpm_list_t *alpm_list_diff(const alpm_list_t *lhs, const alpm_list_t *rhs, alpm_list_fn_cmp fn);
+alpm_list_t *alpm_list_diff(常量 alpm_list_t *lhs, 常量 alpm_list_t *rhs, alpm_list_fn_cmp fn);
 
 /**
  * @brief Copy a list and data into a standard C array of fixed length.
@@ -384,7 +384,7 @@ alpm_list_t *alpm_list_diff(const alpm_list_t *lhs, const alpm_list_t *rhs, alpm
  *
  * @return an array version of the original list, data copied as well
  */
-void *alpm_list_to_array(const alpm_list_t *list, size_t n, size_t size);
+空 *alpm_list_to_array(常量 alpm_list_t *list, size_t n, size_t size);
 
 /* End of alpm_list */
 /** @} */

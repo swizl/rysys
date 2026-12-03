@@ -21,17 +21,17 @@
 #include "util.h"
 #include "log.h"
 
-alpm_graph_t *_alpm_graph_new(void)
+alpm_graph_t *_alpm_graph_new(空)
 {
 	alpm_graph_t *graph = NULL;
 
-	CALLOC(graph, 1, sizeof(alpm_graph_t), return NULL);
-	return graph;
+	CALLOC(graph, 1, 大小(alpm_graph_t), 返回 NULL);
+	返回 graph;
 }
 
-void _alpm_graph_free(void *data)
+空 _alpm_graph_free(空 *data)
 {
-	ASSERT(data != NULL, return);
+	ASSERT(data != NULL, 返回);
 	alpm_graph_t *graph = data;
 	alpm_list_free(graph->children);
 	free(graph);

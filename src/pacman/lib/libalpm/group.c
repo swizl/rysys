@@ -28,20 +28,20 @@
 #include "log.h"
 #include "alpm.h"
 
-alpm_group_t *_alpm_group_new(const char *name)
+alpm_group_t *_alpm_group_new(常量 字符 *name)
 {
 	alpm_group_t *grp;
 
-	CALLOC(grp, 1, sizeof(alpm_group_t), return NULL);
-	STRDUP(grp->name, name, free(grp); return NULL);
+	CALLOC(grp, 1, 大小(alpm_group_t), 返回 NULL);
+	STRDUP(grp->name, name, free(grp); 返回 NULL);
 
-	return grp;
+	返回 grp;
 }
 
-void _alpm_group_free(alpm_group_t *grp)
+空 _alpm_group_free(alpm_group_t *grp)
 {
-	if(grp == NULL) {
-		return;
+	如果(grp == NULL) {
+		返回;
 	}
 
 	FREE(grp->name);

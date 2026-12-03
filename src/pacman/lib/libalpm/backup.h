@@ -23,9 +23,9 @@
 #include "alpm_list.h"
 #include "alpm.h"
 
-int _alpm_split_backup(const char *string, alpm_backup_t **backup);
-alpm_backup_t *_alpm_needbackup(const char *file, alpm_pkg_t *pkg);
-void _alpm_backup_free(alpm_backup_t *backup);
-alpm_backup_t *_alpm_backup_dup(const alpm_backup_t *backup);
+整数 _alpm_split_backup(常量 字符 *string, alpm_backup_t **backup);
+alpm_backup_t *_alpm_needbackup(常量 字符 *file, alpm_pkg_t *pkg);
+空 _alpm_backup_free(alpm_backup_t *backup);
+alpm_backup_t *_alpm_backup_dup(常量 alpm_backup_t *backup);
 
 #endif /* ALPM_BACKUP_H */

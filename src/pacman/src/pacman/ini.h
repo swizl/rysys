@@ -20,9 +20,9 @@
 #ifndef PM_INI_H
 #define PM_INI_H
 
-typedef int (ini_parser_fn)(const char *file, int line, const char *section,
-		char *key, char *value, void *data);
+类型定义 整数 (ini_parser_fn)(常量 字符 *file, 整数 line, 常量 字符 *section,
+		字符 *key, 字符 *value, 空 *data);
 
-int parse_ini(const char *file, ini_parser_fn cb, void *data);
+整数 parse_ini(常量 字符 *file, ini_parser_fn cb, 空 *data);
 
 #endif /* PM_INI_H */

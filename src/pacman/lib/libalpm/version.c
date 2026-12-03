@@ -36,42 +36,42 @@
  * @retval *vp		pointer to version
  * @retval *rp		pointer to release
  */
-static void parseEVR(char *evr, const char **ep, const char **vp,
-		const char **rp)
+静态 空 parseEVR(字符 *evr, 常量 字符 **ep, 常量 字符 **vp,
+		常量 字符 **rp)
 {
-	const char *epoch;
-	const char *version;
-	const char *release;
-	char *s, *se;
+	常量 字符 *epoch;
+	常量 字符 *version;
+	常量 字符 *release;
+	字符 *s, *se;
 
 	s = evr;
 	/* s points to epoch terminator */
-	while (*s && isdigit((unsigned char)*s)) s++;
+	当 (*s && isdigit((无符号 字符)*s)) s++;
 	/* se points to version terminator */
 	se = strrchr(s, '-');
 
-	if(*s == ':') {
+	如果(*s == ':') {
 		epoch = evr;
 		*s++ = '\0';
 		version = s;
-		if(*epoch == '\0') {
+		如果(*epoch == '\0') {
 			epoch = "0";
 		}
-	} else {
+	} 否则 {
 		/* different from RPM- always assume 0 epoch */
 		epoch = "0";
 		version = evr;
 	}
-	if(se) {
+	如果(se) {
 		*se++ = '\0';
 		release = se;
-	} else {
+	} 否则 {
 		release = NULL;
 	}
 
-	if(ep) *ep = epoch;
-	if(vp) *vp = version;
-	if(rp) *rp = release;
+	如果(ep) *ep = epoch;
+	如果(vp) *vp = version;
+	如果(rp) *rp = release;
 }
 
 /**
@@ -80,18 +80,18 @@ static void parseEVR(char *evr, const char **ep, const char **vp,
  *        0: a and b are the same version
  *       -1: b is newer than a
  */
-static int rpmvercmp(const char *a, const char *b)
+静态 整数 rpmvercmp(常量 字符 *a, 常量 字符 *b)
 {
-	char oldch1, oldch2;
-	char *str1, *str2;
-	char *ptr1, *ptr2;
-	char *one, *two;
-	int rc;
-	int isnum;
-	int ret = 0;
+	字符 oldch1, oldch2;
+	字符 *str1, *str2;
+	字符 *ptr1, *ptr2;
+	字符 *one, *two;
+	整数 rc;
+	整数 isnum;
+	整数 ret = 0;
 
 	/* easy comparison to see if versions are identical */
-	if(strcmp(a, b) == 0) return 0;
+	如果(strcmp(a, b) == 0) 返回 0;
 
 	str1 = strdup(a);
 	str2 = strdup(b);
@@ -100,17 +100,17 @@ static int rpmvercmp(const char *a, const char *b)
 	two = ptr2 = str2;
 
 	/* loop through each version segment of str1 and str2 and compare them */
-	while (*one && *two) {
-		while (*one && !isalnum((int)*one)) one++;
-		while (*two && !isalnum((int)*two)) two++;
+	当 (*one && *two) {
+		当 (*one && !isalnum((整数)*one)) one++;
+		当 (*two && !isalnum((整数)*two)) two++;
 
 		/* If we ran to the end of either, we are finished with the loop */
-		if (!(*one && *two)) break;
+		如果 (!(*one && *two)) 中断;
 
 		/* If the separator lengths were different, we are also finished */
-		if ((one - ptr1) != (two - ptr2)) {
+		如果 ((one - ptr1) != (two - ptr2)) {
 			ret = (one - ptr1) < (two - ptr2) ? -1 : 1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 
 		ptr1 = one;
@@ -119,13 +119,13 @@ static int rpmvercmp(const char *a, const char *b)
 		/* grab first completely alpha or completely numeric segment */
 		/* leave one and two pointing to the start of the alpha or numeric */
 		/* segment and walk ptr1 and ptr2 to end of segment */
-		if (isdigit((int)*ptr1)) {
-			while (*ptr1 && isdigit((int)*ptr1)) ptr1++;
-			while (*ptr2 && isdigit((int)*ptr2)) ptr2++;
+		如果 (isdigit((整数)*ptr1)) {
+			当 (*ptr1 && isdigit((整数)*ptr1)) ptr1++;
+			当 (*ptr2 && isdigit((整数)*ptr2)) ptr2++;
 			isnum = 1;
-		} else {
-			while (*ptr1 && isalpha((int)*ptr1)) ptr1++;
-			while (*ptr2 && isalpha((int)*ptr2)) ptr2++;
+		} 否则 {
+			当 (*ptr1 && isalpha((整数)*ptr1)) ptr1++;
+			当 (*ptr2 && isalpha((整数)*ptr2)) ptr2++;
 			isnum = 0;
 		}
 
@@ -138,37 +138,37 @@ static int rpmvercmp(const char *a, const char *b)
 
 		/* this cannot happen, as we previously tested to make sure that */
 		/* the first string has a non-null segment */
-		if (one == ptr1) {
+		如果 (one == ptr1) {
 			ret = -1;	/* arbitrary */
-			goto cleanup;
+			跳转 cleanup;
 		}
 
 		/* take care of the case where the two version segments are */
 		/* different types: one numeric, the other alpha (i.e. empty) */
 		/* numeric segments are always newer than alpha segments */
 		/* XXX See patch #60884 (and details) from bugzilla #50977. */
-		if (two == ptr2) {
+		如果 (two == ptr2) {
 			ret = isnum ? 1 : -1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 
-		if (isnum) {
+		如果 (isnum) {
 			/* this used to be done by converting the digit segments */
 			/* to ints using atoi() - it's changed because long  */
 			/* digit segments can overflow an int - this should fix that. */
 
 			/* throw away any leading zeros - it's a number, right? */
-			while (*one == '0') one++;
-			while (*two == '0') two++;
+			当 (*one == '0') one++;
+			当 (*two == '0') two++;
 
 			/* whichever number has more digits wins */
-			if (strlen(one) > strlen(two)) {
+			如果 (strlen(one) > strlen(two)) {
 				ret = 1;
-				goto cleanup;
+				跳转 cleanup;
 			}
-			if (strlen(two) > strlen(one)) {
+			如果 (strlen(two) > strlen(one)) {
 				ret = -1;
-				goto cleanup;
+				跳转 cleanup;
 			}
 		}
 
@@ -177,9 +177,9 @@ static int rpmvercmp(const char *a, const char *b)
 		/* if they are equal because there might be more segments to */
 		/* compare */
 		rc = strcmp(one, two);
-		if (rc) {
+		如果 (rc) {
 			ret = rc < 1 ? -1 : 1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 
 		/* restore character that was replaced by null above */
@@ -192,9 +192,9 @@ static int rpmvercmp(const char *a, const char *b)
 	/* this catches the case where all numeric and alpha segments have */
 	/* compared identically but the segment separating characters were */
 	/* different */
-	if ((!*one) && (!*two)) {
+	如果 ((!*one) && (!*two)) {
 		ret = 0;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* the final showdown. we never want a remaining alpha string to
@@ -203,37 +203,37 @@ static int rpmvercmp(const char *a, const char *b)
 	 * - if one is an alpha, two is newer.
 	 * - otherwise one is newer.
 	 * */
-	if ( (!*one && !isalpha((int)*two))
-			|| isalpha((int)*one) ) {
+	如果 ( (!*one && !isalpha((整数)*two))
+			|| isalpha((整数)*one) ) {
 		ret = -1;
-	} else {
+	} 否则 {
 		ret = 1;
 	}
 
 cleanup:
 	free(str1);
 	free(str2);
-	return ret;
+	返回 ret;
 }
 
-int SYMEXPORT alpm_pkg_vercmp(const char *a, const char *b)
+整数 SYMEXPORT alpm_pkg_vercmp(常量 字符 *a, 常量 字符 *b)
 {
-	char *full1, *full2;
-	const char *epoch1, *ver1, *rel1;
-	const char *epoch2, *ver2, *rel2;
-	int ret;
+	字符 *full1, *full2;
+	常量 字符 *epoch1, *ver1, *rel1;
+	常量 字符 *epoch2, *ver2, *rel2;
+	整数 ret;
 
 	/* ensure our strings are not null */
-	if(!a && !b) {
-		return 0;
-	} else if(!a) {
-		return -1;
-	} else if(!b) {
-		return 1;
+	如果(!a && !b) {
+		返回 0;
+	} 否则 如果(!a) {
+		返回 -1;
+	} 否则 如果(!b) {
+		返回 1;
 	}
 	/* another quick shortcut- if full version specs are equal */
-	if(strcmp(a, b) == 0) {
-		return 0;
+	如果(strcmp(a, b) == 0) {
+		返回 0;
 	}
 
 	/* Parse both versions into [epoch:]version[-release] triplets. We probably
@@ -247,14 +247,14 @@ int SYMEXPORT alpm_pkg_vercmp(const char *a, const char *b)
 	parseEVR(full2, &epoch2, &ver2, &rel2);
 
 	ret = rpmvercmp(epoch1, epoch2);
-	if(ret == 0) {
+	如果(ret == 0) {
 		ret = rpmvercmp(ver1, ver2);
-		if(ret == 0 && rel1 && rel2) {
+		如果(ret == 0 && rel1 && rel2) {
 			ret = rpmvercmp(rel1, rel2);
 		}
 	}
 
 	free(full1);
 	free(full2);
-	return ret;
+	返回 ret;
 }

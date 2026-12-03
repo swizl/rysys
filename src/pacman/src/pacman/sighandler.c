@@ -29,18 +29,18 @@
 
 /** Write function that correctly handles EINTR.
  */
-static ssize_t xwrite(int fd, const void *buf, size_t count)
+静态 ssize_t xwrite(整数 fd, 常量 空 *buf, size_t count)
 {
 	ssize_t ret;
-	do {
+	做 {
 		ret = write(fd, buf, count);
-	} while(ret == -1 && errno == EINTR);
-	return ret;
+	} 当(ret == -1 && errno == EINTR);
+	返回 ret;
 }
 
-static void _reset_handler(int signum)
+静态 空 _reset_handler(整数 signum)
 {
-	struct sigaction new_action;
+	结构体 sigaction new_action;
 	sigemptyset(&new_action.sa_mask);
 	new_action.sa_handler = SIG_DFL;
 	new_action.sa_flags = 0;
@@ -51,22 +51,22 @@ static void _reset_handler(int signum)
  * in a consistent state.
  * @param signum the thrown signal
  */
-static void soft_interrupt_handler(int signum)
+静态 空 soft_interrupt_handler(整数 signum)
 {
 	console_cursor_move_end();
 
-	if(signum == SIGINT) {
-		const char msg[] = "\nInterrupt signal received\n";
+	如果(signum == SIGINT) {
+		常量 字符 msg[] = "\nInterrupt signal received\n";
 		xwrite(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
-	} else {
-		const char msg[] = "\nHangup signal received\n";
+	} 否则 {
+		常量 字符 msg[] = "\nHangup signal received\n";
 		xwrite(STDERR_FILENO, msg, ARRAYSIZE(msg) - 1);
 	}
 	xwrite(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
-		sizeof(CURSOR_SHOW_ANSICODE) - 1);
-	if(alpm_trans_interrupt(config->handle) == 0) {
+		大小(CURSOR_SHOW_ANSICODE) - 1);
+	如果(alpm_trans_interrupt(config->handle) == 0) {
 		/* a transaction is being interrupted, don't exit pacman yet. */
-		return;
+		返回;
 	}
 	alpm_unlock(config->handle);
 	/* output a newline to be sure we clear any line we may be on */
@@ -74,9 +74,9 @@ static void soft_interrupt_handler(int signum)
 	_Exit(128 + signum);
 }
 
-void install_soft_interrupt_handler(void)
+空 install_soft_interrupt_handler(空)
 {
-	struct sigaction new_action;
+	结构体 sigaction new_action;
 	new_action.sa_handler = soft_interrupt_handler;
 	new_action.sa_flags = SA_RESTART;
 	sigemptyset(&new_action.sa_mask);
@@ -87,21 +87,21 @@ void install_soft_interrupt_handler(void)
 	sigaction(SIGHUP, &new_action, NULL);
 }
 
-void remove_soft_interrupt_handler(void)
+空 remove_soft_interrupt_handler(空)
 {
 	_reset_handler(SIGINT);
 	_reset_handler(SIGHUP);
 }
 
-static void segv_handler(int signum)
+静态 空 segv_handler(整数 signum)
 {
 	sigset_t segvset;
-	const char msg[] = "\nerror: segmentation fault\n"
+	常量 字符 msg[] = "\nerror: segmentation fault\n"
 		"Please submit a full bug report with --debug if appropriate.\n";
 	console_cursor_move_end();
-	xwrite(STDERR_FILENO, msg, sizeof(msg) - 1);
+	xwrite(STDERR_FILENO, msg, 大小(msg) - 1);
 	xwrite(STDOUT_FILENO, CURSOR_SHOW_ANSICODE,
-		sizeof(CURSOR_SHOW_ANSICODE) - 1);
+		大小(CURSOR_SHOW_ANSICODE) - 1);
 
 	/* restore the default handler */
 	_reset_handler(signum);
@@ -116,24 +116,24 @@ static void segv_handler(int signum)
 	_Exit(signum);
 }
 
-void install_segv_handler(void)
+空 install_segv_handler(空)
 {
-	struct sigaction new_action;
+	结构体 sigaction new_action;
 	new_action.sa_handler = segv_handler;
 	sigfillset(&new_action.sa_mask);
 	new_action.sa_flags = SA_RESTART;
 	sigaction(SIGSEGV, &new_action, NULL);
 }
 
-static void winch_handler(int signum)
+静态 空 winch_handler(整数 signum)
 {
-	(void)signum; /* suppress unused variable warnings */
+	(空)signum; /* suppress unused variable warnings */
 	columns_cache_reset();
 }
 
-void install_winch_handler(void)
+空 install_winch_handler(空)
 {
-	struct sigaction new_action;
+	结构体 sigaction new_action;
 	new_action.sa_handler = winch_handler;
 	sigemptyset(&new_action.sa_mask);
 	new_action.sa_flags = SA_RESTART;

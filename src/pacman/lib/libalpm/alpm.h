@@ -31,7 +31,7 @@
 #define ALPM_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #include <stdint.h>    /* int64_t */
@@ -78,7 +78,7 @@ extern "C" {
  * This struct represents an instance of libalpm.
  * @ingroup libalpm_handle
  */
-typedef struct _alpm_handle_t alpm_handle_t;
+类型定义 结构体 _alpm_handle_t alpm_handle_t;
 
 /** A database.
  *
@@ -98,7 +98,7 @@ typedef struct _alpm_handle_t alpm_handle_t;
  * Databases are automatically unregistered when the \link alpm_handle_t \endlink is released.
  * @ingroup libalpm_databases
  */
-typedef struct _alpm_db_t alpm_db_t;
+类型定义 结构体 _alpm_db_t alpm_db_t;
 
 
 /** A package.
@@ -111,19 +111,19 @@ typedef struct _alpm_db_t alpm_db_t;
  * to be added or removed from the system.
  * @ingroup libalpm_packages
  */
-typedef struct _alpm_pkg_t alpm_pkg_t;
+类型定义 结构体 _alpm_pkg_t alpm_pkg_t;
 
 /** The extended data type used to store non-standard package data fields
  * @ingroup libalpm_packages
  */
-typedef struct _alpm_pkg_xdata_t {
-	char *name;
-	char *value;
+类型定义 结构体 _alpm_pkg_xdata_t {
+	字符 *name;
+	字符 *value;
 } alpm_pkg_xdata_t;
 
 /** The time type used by libalpm. Represents a unix time stamp
  * @ingroup libalpm_misc */
-typedef int64_t alpm_time_t;
+类型定义 int64_t alpm_time_t;
 
 /** @addtogroup libalpm_files Files
  * @brief Functions for package files
@@ -131,9 +131,9 @@ typedef int64_t alpm_time_t;
  */
 
 /** File in a package */
-typedef struct _alpm_file_t {
+类型定义 结构体 _alpm_file_t {
        /** Name of the file */
-       char *name;
+       字符 *name;
        /** Size of the file */
        off_t size;
        /** The file's permissions */
@@ -141,7 +141,7 @@ typedef struct _alpm_file_t {
 } alpm_file_t;
 
 /** Package filelist container */
-typedef struct _alpm_filelist_t {
+类型定义 结构体 _alpm_filelist_t {
        /** Amount of files in the array */
        size_t count;
        /** An array of files */
@@ -149,11 +149,11 @@ typedef struct _alpm_filelist_t {
 } alpm_filelist_t;
 
 /** Local package or package file backup entry */
-typedef struct _alpm_backup_t {
+类型定义 结构体 _alpm_backup_t {
        /** Name of the file (without .pacsave extension) */
-       char *name;
+       字符 *name;
        /** Hash of the filename (used internally) */
-       char *hash;
+       字符 *hash;
 } alpm_backup_t;
 
 /** Determines whether a package filelist contains a given path.
@@ -164,7 +164,7 @@ typedef struct _alpm_backup_t {
  * @param path the path to search for in the package
  * @return a pointer to the matching file or NULL if not found
  */
-alpm_file_t *alpm_filelist_contains(const alpm_filelist_t *filelist, const char *path);
+alpm_file_t *alpm_filelist_contains(常量 alpm_filelist_t *filelist, 常量 字符 *path);
 
 /* End of libalpm_files */
 /** @} */
@@ -176,9 +176,9 @@ alpm_file_t *alpm_filelist_contains(const alpm_filelist_t *filelist, const char 
  */
 
 /** Package group */
-typedef struct _alpm_group_t {
+类型定义 结构体 _alpm_group_t {
 	/** group name */
-	char *name;
+	字符 *name;
 	/** list of alpm_pkg_t packages */
 	alpm_list_t *packages;
 } alpm_group_t;
@@ -190,7 +190,7 @@ typedef struct _alpm_group_t {
  * @param name the name of the group
  * @return the list of alpm_pkg_t * (caller is responsible for alpm_list_free)
  */
-alpm_list_t *alpm_find_group_pkgs(alpm_list_t *dbs, const char *name);
+alpm_list_t *alpm_find_group_pkgs(alpm_list_t *dbs, 常量 字符 *name);
 
 /* End of libalpm_groups */
 /** @} */
@@ -202,7 +202,7 @@ alpm_list_t *alpm_find_group_pkgs(alpm_list_t *dbs, const char *name);
  */
 
 /** libalpm's error type */
-typedef enum _alpm_errno_t {
+类型定义 枚举 _alpm_errno_t {
 	/** No error */
 	ALPM_ERR_OK = 0,
 	/** Failed to allocate memory */
@@ -334,7 +334,7 @@ alpm_errno_t alpm_errno(alpm_handle_t *handle);
  * @param err the error code to get the string for
  * @return the string relating to the given error code
  */
-const char *alpm_strerror(alpm_errno_t err);
+常量 字符 *alpm_strerror(alpm_errno_t err);
 
 /* End of libalpm_errors */
 /** @} */
@@ -353,7 +353,7 @@ const char *alpm_strerror(alpm_errno_t err);
  * @param err an optional variable to hold any error return codes
  * @return a context handle on success, NULL on error, err will be set if provided
  */
-alpm_handle_t *alpm_initialize(const char *root, const char *dbpath,
+alpm_handle_t *alpm_initialize(常量 字符 *root, 常量 字符 *dbpath,
 		alpm_errno_t *err);
 
 /** Release the library.
@@ -364,7 +364,7 @@ alpm_handle_t *alpm_initialize(const char *root, const char *dbpath,
  * @param handle the context handle
  * @return 0 on success, -1 on error
  */
-int alpm_release(alpm_handle_t *handle);
+整数 alpm_release(alpm_handle_t *handle);
 
 /* End of libalpm_handle */
 /** @} */
@@ -376,7 +376,7 @@ int alpm_release(alpm_handle_t *handle);
  */
 
 /** PGP signature verification options */
-typedef enum _alpm_siglevel_t {
+类型定义 枚举 _alpm_siglevel_t {
 	/** Packages require a signature */
 	ALPM_SIG_PACKAGE = (1 << 0),
 	/** Packages do not require a signature,
@@ -402,7 +402,7 @@ typedef enum _alpm_siglevel_t {
 } alpm_siglevel_t;
 
 /** PGP signature verification status return codes */
-typedef enum _alpm_sigstatus_t {
+类型定义 枚举 _alpm_sigstatus_t {
 	/** Signature is valid */
 	ALPM_SIGSTATUS_VALID,
 	/** The key has expired */
@@ -419,7 +419,7 @@ typedef enum _alpm_sigstatus_t {
 
 
 /** The trust level of a PGP key */
-typedef enum _alpm_sigvalidity_t {
+类型定义 枚举 _alpm_sigvalidity_t {
 	/** The signature is fully trusted */
 	ALPM_SIGVALIDITY_FULL,
 	/** The signature is marginally trusted */
@@ -431,25 +431,25 @@ typedef enum _alpm_sigvalidity_t {
 } alpm_sigvalidity_t;
 
 /** A PGP key */
-typedef struct _alpm_pgpkey_t {
+类型定义 结构体 _alpm_pgpkey_t {
 	/** The actual key data */
-	void *data;
+	空 *data;
 	/** The key's fingerprint */
-	char *fingerprint;
+	字符 *fingerprint;
 	/** UID of the key */
-	char *uid;
+	字符 *uid;
 	/** Name of the key's owner */
-	char *name;
+	字符 *name;
 	/** Email of the key's owner */
-	char *email;
+	字符 *email;
 	/** When the key was created */
 	alpm_time_t created;
 	/** When the key expires */
 	alpm_time_t expires;
 	/** The length of the key */
-	unsigned int length;
+	无符号 整数 length;
 	/** has the key been revoked */
-	unsigned int revoked;
+	无符号 整数 revoked;
 	/** A character representing the  encryption algorithm used by the public key
 	 *
 	 * ? = unknown
@@ -457,14 +457,14 @@ typedef struct _alpm_pgpkey_t {
 	 * D = DSA
 	 * E = EDDSA
 	 */
-	char pubkey_algo;
+	字符 pubkey_algo;
 } alpm_pgpkey_t;
 
 /**
  * Signature result. Contains the key, status, and validity of a given
  * signature.
  */
-typedef struct _alpm_sigresult_t {
+类型定义 结构体 _alpm_sigresult_t {
 	/** The key of the signature */
 	alpm_pgpkey_t key;
 	/** The status of the signature */
@@ -477,7 +477,7 @@ typedef struct _alpm_sigresult_t {
  * Signature list. Contains the number of signatures found and a pointer to an
  * array of results. The array is of size count.
  */
-typedef struct _alpm_siglist_t {
+类型定义 结构体 _alpm_siglist_t {
 	/** The amount of results in the array */
 	size_t count;
 	/** An array of sigresults */
@@ -490,7 +490,7 @@ typedef struct _alpm_siglist_t {
  * @param siglist a pointer to storage for signature results
  * @return 0 if valid, -1 if an error occurred or signature is invalid
  */
-int alpm_pkg_check_pgp_signature(alpm_pkg_t *pkg, alpm_siglist_t *siglist);
+整数 alpm_pkg_check_pgp_signature(alpm_pkg_t *pkg, alpm_siglist_t *siglist);
 
 /**
  * Check the PGP signature for the given database.
@@ -498,7 +498,7 @@ int alpm_pkg_check_pgp_signature(alpm_pkg_t *pkg, alpm_siglist_t *siglist);
  * @param siglist a pointer to storage for signature results
  * @return 0 if valid, -1 if an error occurred or signature is invalid
  */
-int alpm_db_check_pgp_signature(alpm_db_t *db, alpm_siglist_t *siglist);
+整数 alpm_db_check_pgp_signature(alpm_db_t *db, alpm_siglist_t *siglist);
 
 /**
  * Clean up and free a signature result list.
@@ -507,7 +507,7 @@ int alpm_db_check_pgp_signature(alpm_db_t *db, alpm_siglist_t *siglist);
  * @param siglist a pointer to storage for signature results
  * @return 0 on success, -1 on error
  */
-int alpm_siglist_cleanup(alpm_siglist_t *siglist);
+整数 alpm_siglist_cleanup(alpm_siglist_t *siglist);
 
 /**
  * Decode a loaded signature in base64 form.
@@ -516,8 +516,8 @@ int alpm_siglist_cleanup(alpm_siglist_t *siglist);
  * @param data_len the length of the returned data
  * @return 0 on success, -1 on failure to properly decode
  */
-int alpm_decode_signature(const char *base64_data,
-		unsigned char **data, size_t *data_len);
+整数 alpm_decode_signature(常量 字符 *base64_data,
+		无符号 字符 **data, size_t *data_len);
 
 /**
  * Extract the Issuer Key ID from a signature
@@ -529,8 +529,8 @@ int alpm_decode_signature(const char *base64_data,
  * @param keys a pointer to storage for key IDs
  * @return 0 on success, -1 on error
  */
-int alpm_extract_keyid(alpm_handle_t *handle, const char *identifier,
-		const unsigned char *sig, const size_t len, alpm_list_t **keys);
+整数 alpm_extract_keyid(alpm_handle_t *handle, 常量 字符 *identifier,
+		常量 无符号 字符 *sig, 常量 size_t len, alpm_list_t **keys);
 
 /* End of libalpm_sig */
 /** @} */
@@ -543,7 +543,7 @@ int alpm_extract_keyid(alpm_handle_t *handle, const char *identifier,
  */
 
 /** Types of version constraints in dependency specs. */
-typedef enum _alpm_depmod_t {
+类型定义 枚举 _alpm_depmod_t {
         /** No version constraint */
         ALPM_DEP_MOD_ANY = 1,
         /** Test version equality (package=x.y.z) */
@@ -563,7 +563,7 @@ typedef enum _alpm_depmod_t {
  * Whether the conflict results from a file existing on the filesystem, or with
  * another target in the transaction.
  */
-typedef enum _alpm_fileconflicttype_t {
+类型定义 枚举 _alpm_fileconflicttype_t {
 	/** The conflict results with a another target in the transaction */
 	ALPM_FILECONFLICT_TARGET = 1,
 	/** The conflict results from a file existing on the filesystem */
@@ -574,32 +574,32 @@ typedef enum _alpm_fileconflicttype_t {
  *
  * This type is used throughout libalpm, not just for dependencies
  * but also conflicts and providers. */
-typedef struct _alpm_depend_t {
+类型定义 结构体 _alpm_depend_t {
 	/**  Name of the provider to satisfy this dependency */
-	char *name;
+	字符 *name;
 	/**  Version of the provider to match against (optional) */
-	char *version;
+	字符 *version;
 	/** A description of why this dependency is needed (optional) */
-	char *desc;
+	字符 *desc;
 	/** A hash of name (used internally to speed up conflict checks) */
-	unsigned long name_hash;
+	无符号 长整型 name_hash;
 	/** How the version should match against the provider */
 	alpm_depmod_t mod;
 } alpm_depend_t;
 
 /** Missing dependency. */
-typedef struct _alpm_depmissing_t {
+类型定义 结构体 _alpm_depmissing_t {
 	/** Name of the package that has the dependency */
-	char *target;
+	字符 *target;
 	/** The dependency that was wanted */
 	alpm_depend_t *depend;
 	/** If the depmissing was caused by a conflict, the name of the package
 	 * that would be installed, causing the satisfying package to be removed */
-	char *causingpkg;
+	字符 *causingpkg;
 } alpm_depmissing_t;
 
 /** A conflict that has occurred between two packages. */
-typedef struct _alpm_conflict_t {
+类型定义 结构体 _alpm_conflict_t {
 	/** The first package */
 	alpm_pkg_t *package1;
 	/** The second package */
@@ -613,15 +613,15 @@ typedef struct _alpm_conflict_t {
  * A conflict that has happened due to a two packages containing the same file,
  * or a package contains a file that is already on the filesystem and not owned
  * by that package. */
-typedef struct _alpm_fileconflict_t {
+类型定义 结构体 _alpm_fileconflict_t {
 	/** The name of the package that caused the conflict */
-	char *target;
+	字符 *target;
 	/** The type of conflict */
 	alpm_fileconflicttype_t type;
 	/** The name of the file that the package conflicts with */
-	char *file;
+	字符 *file;
 	/** The name of the package that also owns the file if there is one*/
-	char *ctarget;
+	字符 *ctarget;
 } alpm_fileconflict_t;
 
 /** Checks dependencies and returns missing ones in a list.
@@ -634,7 +634,7 @@ typedef struct _alpm_fileconflict_t {
  * @return an alpm_list_t* of alpm_depmissing_t pointers.
  */
 alpm_list_t *alpm_checkdeps(alpm_handle_t *handle, alpm_list_t *pkglist,
-		alpm_list_t *remove, alpm_list_t *upgrade, int reversedeps);
+		alpm_list_t *remove, alpm_list_t *upgrade, 整数 reversedeps);
 
 /** Find a package satisfying a specified dependency.
  * The dependency can include versions with depmod operators.
@@ -642,7 +642,7 @@ alpm_list_t *alpm_checkdeps(alpm_handle_t *handle, alpm_list_t *pkglist,
  * @param depstring package or provision name, versioned or not
  * @return a alpm_pkg_t* satisfying depstring
  */
-alpm_pkg_t *alpm_find_satisfier(alpm_list_t *pkgs, const char *depstring);
+alpm_pkg_t *alpm_find_satisfier(alpm_list_t *pkgs, 常量 字符 *depstring);
 
 /** Find a package satisfying a specified dependency.
  * First look for a literal, going through each db one by one. Then look for
@@ -657,7 +657,7 @@ alpm_pkg_t *alpm_find_satisfier(alpm_list_t *pkgs, const char *depstring);
  * @return a alpm_pkg_t* satisfying depstring
  */
 alpm_pkg_t *alpm_find_dbs_satisfier(alpm_handle_t *handle,
-		alpm_list_t *dbs, const char *depstring);
+		alpm_list_t *dbs, 常量 字符 *depstring);
 
 /** Check the package conflicts in a database
  *
@@ -672,35 +672,35 @@ alpm_list_t *alpm_checkconflicts(alpm_handle_t *handle, alpm_list_t *pkglist);
  * @param dep a dependency info structure
  * @return a formatted string, e.g. "glibc>=2.12"
  */
-char *alpm_dep_compute_string(const alpm_depend_t *dep);
+字符 *alpm_dep_compute_string(常量 alpm_depend_t *dep);
 
 /** Return a newly allocated dependency information parsed from a string
  *\link alpm_dep_free should be used to free the dependency \endlink
  * @param depstring a formatted string, e.g. "glibc=2.12"
  * @return a dependency info structure
  */
-alpm_depend_t *alpm_dep_from_string(const char *depstring);
+alpm_depend_t *alpm_dep_from_string(常量 字符 *depstring);
 
 /** Free a dependency info structure
  * @param dep struct to free
  */
-void alpm_dep_free(alpm_depend_t *dep);
+空 alpm_dep_free(alpm_depend_t *dep);
 
 /** Free a fileconflict and its members.
  * @param conflict the fileconflict to free
  */
-void alpm_fileconflict_free(alpm_fileconflict_t *conflict);
+空 alpm_fileconflict_free(alpm_fileconflict_t *conflict);
 
 /** Free a depmissing and its members
  * @param miss the depmissing to free
  * */
-void alpm_depmissing_free(alpm_depmissing_t *miss);
+空 alpm_depmissing_free(alpm_depmissing_t *miss);
 
 /**
  * Free a conflict and its members.
  * @param conflict the conflict to free
  */
-void alpm_conflict_free(alpm_conflict_t *conflict);
+空 alpm_conflict_free(alpm_conflict_t *conflict);
 
 
 /* End of libalpm_depends */
@@ -715,7 +715,7 @@ void alpm_conflict_free(alpm_conflict_t *conflict);
 /**
  * Type of events.
  */
-typedef enum _alpm_event_type_t {
+类型定义 枚举 _alpm_event_type_t {
 	/** Dependencies will be computed for a package. */
 	ALPM_EVENT_CHECKDEPS_START = 1,
 	/** Dependencies were computed for a package. */
@@ -799,13 +799,13 @@ typedef enum _alpm_event_type_t {
 } alpm_event_type_t;
 
 /** An event that may represent any event. */
-typedef struct _alpm_event_any_t {
+类型定义 结构体 _alpm_event_any_t {
 	/** Type of event */
 	alpm_event_type_t type;
 } alpm_event_any_t;
 
 /** An enum over the kind of package operations. */
-typedef enum _alpm_package_operation_t {
+类型定义 枚举 _alpm_package_operation_t {
 	/** Package (to be) installed. (No oldpkg) */
 	ALPM_PACKAGE_INSTALL = 1,
 	/** Package (to be) upgraded */
@@ -819,7 +819,7 @@ typedef enum _alpm_package_operation_t {
 } alpm_package_operation_t;
 
 /** A package operation event occurred. */
-typedef struct _alpm_event_package_operation_t {
+类型定义 结构体 _alpm_event_package_operation_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Type of operation */
@@ -831,7 +831,7 @@ typedef struct _alpm_event_package_operation_t {
 } alpm_event_package_operation_t;
 
 /** An optional dependency was removed. */
-typedef struct _alpm_event_optdep_removal_t {
+类型定义 结构体 _alpm_event_optdep_removal_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Package with the optdep */
@@ -841,11 +841,11 @@ typedef struct _alpm_event_optdep_removal_t {
 } alpm_event_optdep_removal_t;
 
 /** A scriptlet was ran. */
-typedef struct _alpm_event_scriptlet_info_t {
+类型定义 结构体 _alpm_event_scriptlet_info_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Line of scriptlet output */
-	const char *line;
+	常量 字符 *line;
 } alpm_event_scriptlet_info_t;
 
 
@@ -853,47 +853,47 @@ typedef struct _alpm_event_scriptlet_info_t {
  *
  * The database is registered but has not been downloaded
  */
-typedef struct _alpm_event_database_missing_t {
+类型定义 结构体 _alpm_event_database_missing_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Name of the database */
-	const char *dbname;
+	常量 字符 *dbname;
 } alpm_event_database_missing_t;
 
 /** A package was downloaded. */
-typedef struct _alpm_event_pkgdownload_t {
+类型定义 结构体 _alpm_event_pkgdownload_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Name of the file */
-	const char *file;
+	常量 字符 *file;
 } alpm_event_pkgdownload_t;
 
 /** A pacnew file was created. */
-typedef struct _alpm_event_pacnew_created_t {
+类型定义 结构体 _alpm_event_pacnew_created_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Whether the creation was result of a NoUpgrade or not */
-	int from_noupgrade;
+	整数 from_noupgrade;
 	/** Old package */
 	alpm_pkg_t *oldpkg;
 	/** New Package */
 	alpm_pkg_t *newpkg;
 	/** Filename of the file without the .pacnew suffix */
-	const char *file;
+	常量 字符 *file;
 } alpm_event_pacnew_created_t;
 
 /** A pacsave file was created. */
-typedef struct _alpm_event_pacsave_created_t {
+类型定义 结构体 _alpm_event_pacsave_created_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Old package */
 	alpm_pkg_t *oldpkg;
 	/** Filename of the file without the .pacsave suffix */
-	const char *file;
+	常量 字符 *file;
 } alpm_event_pacsave_created_t;
 
 /** Kind of hook. */
-typedef enum _alpm_hook_when_t {
+类型定义 枚举 _alpm_hook_when_t {
 	/* Pre transaction hook */
 	ALPM_HOOK_PRE_TRANSACTION = 1,
 	/* Post transaction hook */
@@ -901,7 +901,7 @@ typedef enum _alpm_hook_when_t {
 } alpm_hook_when_t;
 
 /** pre/post transaction hooks are to be ran. */
-typedef struct _alpm_event_hook_t {
+类型定义 结构体 _alpm_event_hook_t {
 	/** Type of event*/
 	alpm_event_type_t type;
 	/** Type of hook */
@@ -909,13 +909,13 @@ typedef struct _alpm_event_hook_t {
 } alpm_event_hook_t;
 
 /** A pre/post transaction hook was ran. */
-typedef struct _alpm_event_hook_run_t {
+类型定义 结构体 _alpm_event_hook_run_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Name of hook */
-	const char *name;
+	常量 字符 *name;
 	/** Description of hook to be outputted */
-	const char *desc;
+	常量 字符 *desc;
 	/** position of hook being run */
 	size_t position;
 	/** total hooks being run */
@@ -923,7 +923,7 @@ typedef struct _alpm_event_hook_run_t {
 } alpm_event_hook_run_t;
 
 /** Packages downloading about to start. */
-typedef struct _alpm_event_pkg_retrieve_t {
+类型定义 结构体 _alpm_event_pkg_retrieve_t {
 	/** Type of event */
 	alpm_event_type_t type;
 	/** Number of packages to download */
@@ -937,7 +937,7 @@ typedef struct _alpm_event_pkg_retrieve_t {
  * which type of event was triggered (via type). It is then possible to
  * typecast the pointer to the right structure, or use the union field, in order
  * to access event-specific data. */
-typedef union _alpm_event_t {
+类型定义 联合体 _alpm_event_t {
 	/** Type of event it's always safe to access this. */
 	alpm_event_type_t type;
 	/** The any event type. It's always safe to access this. */
@@ -969,7 +969,7 @@ typedef union _alpm_event_t {
  * Called when an event occurs
  * @param ctx user-provided context
  * @param event the event that occurred */
-typedef void (*alpm_cb_event)(void *ctx, alpm_event_t *event);
+类型定义 空 (*alpm_cb_event)(空 *ctx, alpm_event_t *event);
 
 /**
  * Type of question.
@@ -977,7 +977,7 @@ typedef void (*alpm_cb_event)(void *ctx, alpm_event_t *event);
  * so a frontend can use a bitmask map to supply preselected answers to the
  * different types of questions.
  */
-typedef enum _alpm_question_type_t {
+类型定义 枚举 _alpm_question_type_t {
 	/** Should target in ignorepkg be installed anyway? */
 	ALPM_QUESTION_INSTALL_IGNOREPKG = (1 << 0),
 	/** Should a package be replaced? */
@@ -995,29 +995,29 @@ typedef enum _alpm_question_type_t {
 } alpm_question_type_t;
 
 /** A question that can represent any other question. */
-typedef struct _alpm_question_any_t {
+类型定义 结构体 _alpm_question_any_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer */
-	int answer;
+	整数 answer;
 } alpm_question_any_t;
 
 /** Should target in ignorepkg be installed anyway? */
-typedef struct _alpm_question_install_ignorepkg_t {
+类型定义 结构体 _alpm_question_install_ignorepkg_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to install pkg anyway */
-	int install;
+	整数 install;
 	/** The ignored package that we are deciding whether to install */
 	alpm_pkg_t *pkg;
 } alpm_question_install_ignorepkg_t;
 
 /** Should a package be replaced? */
-typedef struct _alpm_question_replace_t {
+类型定义 结构体 _alpm_question_replace_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to replace oldpkg with newpkg */
-	int replace;
+	整数 replace;
 	/** Package to be replaced */
 	alpm_pkg_t *oldpkg;
 	/** Package to replace with.*/
@@ -1027,43 +1027,43 @@ typedef struct _alpm_question_replace_t {
 } alpm_question_replace_t;
 
 /** Should a conflicting package be removed? */
-typedef struct _alpm_question_conflict_t {
+类型定义 结构体 _alpm_question_conflict_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to remove conflict->package2 */
-	int remove;
+	整数 remove;
 	/** Conflict info */
 	alpm_conflict_t *conflict;
 } alpm_question_conflict_t;
 
 /** Should a corrupted package be deleted? */
-typedef struct _alpm_question_corrupted_t {
+类型定义 结构体 _alpm_question_corrupted_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to remove filepath */
-	int remove;
+	整数 remove;
 	/** File to remove */
-	const char *filepath;
+	常量 字符 *filepath;
 	/** Error code indicating the reason for package invalidity */
 	alpm_errno_t reason;
 } alpm_question_corrupted_t;
 
 /** Should unresolvable targets be removed from the transaction? */
-typedef struct _alpm_question_remove_pkgs_t {
+类型定义 结构体 _alpm_question_remove_pkgs_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to skip packages */
-	int skip;
+	整数 skip;
 	/** List of alpm_pkg_t* with unresolved dependencies */
 	alpm_list_t *packages;
 } alpm_question_remove_pkgs_t;
 
 /** Provider selection */
-typedef struct _alpm_question_select_provider_t {
+类型定义 结构体 _alpm_question_select_provider_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: which provider to use (index from providers) */
-	int use_index;
+	整数 use_index;
 	/** List of alpm_pkg_t* as possible providers */
 	alpm_list_t *providers;
 	/** What providers provide for */
@@ -1071,15 +1071,15 @@ typedef struct _alpm_question_select_provider_t {
 } alpm_question_select_provider_t;
 
 /** Should a key be imported? */
-typedef struct _alpm_question_import_key_t {
+类型定义 结构体 _alpm_question_import_key_t {
 	/** Type of question */
 	alpm_question_type_t type;
 	/** Answer: whether or not to import key */
-	int import;
+	整数 import;
 	/** UID of the key to import */
-	const char *uid;
+	常量 字符 *uid;
 	/** Fingerprint the key to import */
-	const char *fingerprint;
+	常量 字符 *fingerprint;
 } alpm_question_import_key_t;
 
 /**
@@ -1088,7 +1088,7 @@ typedef struct _alpm_question_import_key_t {
  * which type of question was triggered (via type). It is then possible to
  * typecast the pointer to the right structure, or use the union field, in order
  * to access question-specific data. */
-typedef union _alpm_question_t {
+类型定义 联合体 _alpm_question_t {
 	/** The type of question. It's always safe to access this. */
 	alpm_question_type_t type;
 	/** A question that can represent any question.
@@ -1116,10 +1116,10 @@ typedef union _alpm_question_t {
  * @param ctx user-provided context
  * @param question the question being asked.
  */
-typedef void (*alpm_cb_question)(void *ctx, alpm_question_t *question);
+类型定义 空 (*alpm_cb_question)(空 *ctx, alpm_question_t *question);
 
 /** An enum over different kinds of progress alerts. */
-typedef enum _alpm_progress_t {
+类型定义 枚举 _alpm_progress_t {
 	/** Package install */
 	ALPM_PROGRESS_ADD_START,
 	/** Package upgrade */
@@ -1155,8 +1155,8 @@ typedef enum _alpm_progress_t {
  * @param current the current amount of items completed
  */
 /** Progress callback */
-typedef void (*alpm_cb_progress)(void *ctx, alpm_progress_t progress, const char *pkg,
-		int percent, size_t howmany, size_t current);
+类型定义 空 (*alpm_cb_progress)(空 *ctx, alpm_progress_t progress, 常量 字符 *pkg,
+		整数 percent, size_t howmany, size_t current);
 
 /*
  * Downloading
@@ -1165,7 +1165,7 @@ typedef void (*alpm_cb_progress)(void *ctx, alpm_progress_t progress, const char
 /** File download events.
  * These events are reported by ALPM via download callback.
  */
-typedef enum _alpm_download_event_type_t {
+类型定义 枚举 _alpm_download_event_type_t {
 	/** A download was started */
 	ALPM_DOWNLOAD_INIT,
 	/** A download made progress */
@@ -1177,13 +1177,13 @@ typedef enum _alpm_download_event_type_t {
 } alpm_download_event_type_t;
 
 /** Context struct for when a download starts. */
-typedef struct _alpm_download_event_init_t {
+类型定义 结构体 _alpm_download_event_init_t {
 	/** whether this file is optional and thus the errors could be ignored */
-	int optional;
+	整数 optional;
 } alpm_download_event_init_t;
 
 /** Context struct for when a download progresses. */
-typedef struct _alpm_download_event_progress_t {
+类型定义 结构体 _alpm_download_event_progress_t {
 	/** Amount of data downloaded */
 	off_t downloaded;
 	/** Total amount need to be downloaded */
@@ -1191,13 +1191,13 @@ typedef struct _alpm_download_event_progress_t {
 } alpm_download_event_progress_t;
 
 /** Context struct for when a download retries. */
-typedef struct _alpm_download_event_retry_t {
+类型定义 结构体 _alpm_download_event_retry_t {
 	/** If the download will resume or start over */
-	int resume;
+	整数 resume;
 } alpm_download_event_retry_t;
 
 /** Context struct for when a download completes. */
-typedef struct _alpm_download_event_completed_t {
+类型定义 结构体 _alpm_download_event_completed_t {
 	/** Total bytes in file */
 	off_t total;
 	/** download result code:
@@ -1205,7 +1205,7 @@ typedef struct _alpm_download_event_completed_t {
 	 *    1 - the file is up-to-date
 	 *   -1 - error
 	 */
-	int result;
+	整数 result;
 } alpm_download_event_completed_t;
 
 /** Type of download progress callbacks.
@@ -1214,8 +1214,8 @@ typedef struct _alpm_download_event_completed_t {
  * @param event the event type
  * @param data the event data of type alpm_download_event_*_t
  */
-typedef void (*alpm_cb_download)(void *ctx, const char *filename,
-		alpm_download_event_type_t event, void *data);
+类型定义 空 (*alpm_cb_download)(空 *ctx, 常量 字符 *filename,
+		alpm_download_event_type_t event, 空 *data);
 
 
 /** A callback for downloading files
@@ -1226,8 +1226,8 @@ typedef void (*alpm_cb_download)(void *ctx, const char *filename,
  * @return 0 on success, 1 if the file exists and is identical, -1 on
  * error.
  */
-typedef int (*alpm_cb_fetch)(void *ctx, const char *url, const char *localpath,
-		int force);
+类型定义 整数 (*alpm_cb_fetch)(空 *ctx, 常量 字符 *url, 常量 字符 *localpath,
+		整数 force);
 
 /* End of libalpm_cb */
 /** @} */
@@ -1264,8 +1264,8 @@ alpm_list_t *alpm_get_syncdbs(alpm_handle_t *handle);
  * database; note that this must be a '.sig' file type verification
  * @return an alpm_db_t* on success (the value), NULL on error
  */
-alpm_db_t *alpm_register_syncdb(alpm_handle_t *handle, const char *treename,
-		int level);
+alpm_db_t *alpm_register_syncdb(alpm_handle_t *handle, 常量 字符 *treename,
+		整数 level);
 
 /** Unregister all package databases.
  * Databases can not be unregistered while there is an active transaction.
@@ -1273,7 +1273,7 @@ alpm_db_t *alpm_register_syncdb(alpm_handle_t *handle, const char *treename,
  * @param handle the context handle
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_unregister_all_syncdbs(alpm_handle_t *handle);
+整数 alpm_unregister_all_syncdbs(alpm_handle_t *handle);
 
 /** Unregister a package database.
  * Databases can not be unregistered when there is an active transaction.
@@ -1281,7 +1281,7 @@ int alpm_unregister_all_syncdbs(alpm_handle_t *handle);
  * @param db pointer to the package database to unregister
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_unregister(alpm_db_t *db);
+整数 alpm_db_unregister(alpm_db_t *db);
 
 /** Get the handle of a package database.
  * @param db pointer to the package database
@@ -1293,7 +1293,7 @@ alpm_handle_t *alpm_db_get_handle(alpm_db_t *db);
  * @param db pointer to the package database
  * @return the name of the package database, NULL on error
  */
-const char *alpm_db_get_name(const alpm_db_t *db);
+常量 字符 *alpm_db_get_name(常量 alpm_db_t *db);
 
 /** Get the signature verification level for a database.
  * Will return the default verification level if this database is set up
@@ -1301,7 +1301,7 @@ const char *alpm_db_get_name(const alpm_db_t *db);
  * @param db pointer to the package database
  * @return the signature verification level
  */
-int alpm_db_get_siglevel(alpm_db_t *db);
+整数 alpm_db_get_siglevel(alpm_db_t *db);
 
 /** Check the validity of a database.
  * This is most useful for sync databases and verifying signature status.
@@ -1309,7 +1309,7 @@ int alpm_db_get_siglevel(alpm_db_t *db);
  * @param db pointer to the package database
  * @return 0 if valid, -1 if invalid (pm_errno is set accordingly)
  */
-int alpm_db_get_valid(alpm_db_t *db);
+整数 alpm_db_get_valid(alpm_db_t *db);
 
 /** @name Server accessors
  * @{
@@ -1319,21 +1319,21 @@ int alpm_db_get_valid(alpm_db_t *db);
  * @param db pointer to the database to get the servers from
  * @return a char* list of servers
  */
-alpm_list_t *alpm_db_get_servers(const alpm_db_t *db);
+alpm_list_t *alpm_db_get_servers(常量 alpm_db_t *db);
 
 /** Sets the list of servers for the database to use.
  * @param db the database to set the servers. The list will be duped and
  * the original will still need to be freed by the caller.
  * @param servers a char* list of servers.
  */
-int alpm_db_set_servers(alpm_db_t *db, alpm_list_t *servers);
+整数 alpm_db_set_servers(alpm_db_t *db, alpm_list_t *servers);
 
 /** Add a download server to a database.
  * @param db database pointer
  * @param url url of the server
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_add_server(alpm_db_t *db, const char *url);
+整数 alpm_db_add_server(alpm_db_t *db, 常量 字符 *url);
 
 /** Remove a download server from a database.
  * @param db database pointer
@@ -1341,27 +1341,27 @@ int alpm_db_add_server(alpm_db_t *db, const char *url);
  * @return 0 on success, 1 on server not present,
  * -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_remove_server(alpm_db_t *db, const char *url);
+整数 alpm_db_remove_server(alpm_db_t *db, 常量 字符 *url);
 
 /** Get the list of cache servers assigned to this db.
  * @param db pointer to the database to get the servers from
  * @return a char* list of servers
  */
-alpm_list_t *alpm_db_get_cache_servers(const alpm_db_t *db);
+alpm_list_t *alpm_db_get_cache_servers(常量 alpm_db_t *db);
 
 /** Sets the list of cache servers for the database to use.
  * @param db the database to set the servers. The list will be duped and
  * the original will still need to be freed by the caller.
  * @param servers a char* list of servers.
  */
-int alpm_db_set_cache_servers(alpm_db_t *db, alpm_list_t *servers);
+整数 alpm_db_set_cache_servers(alpm_db_t *db, alpm_list_t *servers);
 
 /** Add a download cache server to a database.
  * @param db database pointer
  * @param url url of the server
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_add_cache_server(alpm_db_t *db, const char *url);
+整数 alpm_db_add_cache_server(alpm_db_t *db, 常量 字符 *url);
 
 /** Remove a download cache server from a database.
  * @param db database pointer
@@ -1369,7 +1369,7 @@ int alpm_db_add_cache_server(alpm_db_t *db, const char *url);
  * @return 0 on success, 1 on server not present,
  * -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_remove_cache_server(alpm_db_t *db, const char *url);
+整数 alpm_db_remove_cache_server(alpm_db_t *db, 常量 字符 *url);
 
 /* End of server accessors */
 /** @} */
@@ -1402,7 +1402,7 @@ int alpm_db_remove_cache_server(alpm_db_t *db, const char *url);
  * @return 0 on success, -1 on error (pm_errno is set accordingly),
  * 1 if all databases are up to to date
  */
-int alpm_db_update(alpm_handle_t *handle, alpm_list_t *dbs, int force);
+整数 alpm_db_update(alpm_handle_t *handle, alpm_list_t *dbs, 整数 force);
 
 /** Get a package entry from a package database.
  * Looking up a package is O(1) and will be significantly faster than
@@ -1411,7 +1411,7 @@ int alpm_db_update(alpm_handle_t *handle, alpm_list_t *dbs, int force);
  * @param name of the package
  * @return the package entry on success, NULL on error
  */
-alpm_pkg_t *alpm_db_get_pkg(alpm_db_t *db, const char *name);
+alpm_pkg_t *alpm_db_get_pkg(alpm_db_t *db, 常量 字符 *name);
 
 /** Get the package cache of a package database.
  * This is a list of all packages the db contains.
@@ -1427,7 +1427,7 @@ alpm_list_t *alpm_db_get_pkgcache(alpm_db_t *db);
  * @param name of the group
  * @return the groups entry on success, NULL on error
  */
-alpm_group_t *alpm_db_get_group(alpm_db_t *db, const char *name);
+alpm_group_t *alpm_db_get_group(alpm_db_t *db, 常量 字符 *name);
 
 /** Get the group cache of a package database.
  * @param db pointer to the package database to get the group from
@@ -1442,11 +1442,11 @@ alpm_list_t *alpm_db_get_groupcache(alpm_db_t *db);
  * regular expressions - must point to an empty (NULL) alpm_list_t *.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_db_search(alpm_db_t *db, const alpm_list_t *needles,
+整数 alpm_db_search(alpm_db_t *db, 常量 alpm_list_t *needles,
 		alpm_list_t **ret);
 
 /** The usage level of a database. */
-typedef enum _alpm_db_usage_t {
+类型定义 枚举 _alpm_db_usage_t {
        /** Enable refreshes for this database */
        ALPM_DB_USAGE_SYNC = 1,
        /** Enable search for this database */
@@ -1468,14 +1468,14 @@ typedef enum _alpm_db_usage_t {
  * @param usage a bitmask of alpm_db_usage_t values
  * @return 0 on success, or -1 on error
  */
-int alpm_db_set_usage(alpm_db_t *db, int usage);
+整数 alpm_db_set_usage(alpm_db_t *db, 整数 usage);
 
 /** Gets the usage of a database.
  * @param db pointer to the package database to get the status of
  * @param usage pointer to an alpm_db_usage_t to store db's status
  * @return 0 on success, or -1 on error
  */
-int alpm_db_get_usage(alpm_db_t *db, int *usage);
+整数 alpm_db_get_usage(alpm_db_t *db, 整数 *usage);
 
 /* End of usage accessors */
 /** @} */
@@ -1491,7 +1491,7 @@ int alpm_db_get_usage(alpm_db_t *db, int *usage);
  */
 
 /** Logging Levels */
-typedef enum _alpm_loglevel_t {
+类型定义 枚举 _alpm_loglevel_t {
        /** Error */
        ALPM_LOG_ERROR    = 1,
        /** Warning */
@@ -1513,7 +1513,7 @@ typedef enum _alpm_loglevel_t {
  * @param fmt the printf like format string
  * @param args printf like arguments
  */
-typedef void (*alpm_cb_log)(void *ctx, alpm_loglevel_t level, const char *fmt, va_list args);
+类型定义 空 (*alpm_cb_log)(空 *ctx, alpm_loglevel_t level, 常量 字符 *fmt, va_list args);
 
 /** A printf-like function for logging.
  * @param handle the context handle
@@ -1521,8 +1521,8 @@ typedef void (*alpm_cb_log)(void *ctx, alpm_loglevel_t level, const char *fmt, v
  * @param fmt output format
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_logaction(alpm_handle_t *handle, const char *prefix,
-		const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+整数 alpm_logaction(alpm_handle_t *handle, 常量 字符 *prefix,
+		常量 字符 *fmt, ...) 属性((format(printf, 3, 4)));
 
 /* End of libalpm_log */
 /** @} */
@@ -1547,7 +1547,7 @@ alpm_cb_log alpm_option_get_logcb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set log callback context
  */
-void *alpm_option_get_logcb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_logcb_ctx(alpm_handle_t *handle);
 
 /** Sets the callback used for logging.
  * @param handle the context handle
@@ -1555,7 +1555,7 @@ void *alpm_option_get_logcb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_logcb(alpm_handle_t *handle, alpm_cb_log cb, void *ctx);
+整数 alpm_option_set_logcb(alpm_handle_t *handle, alpm_cb_log cb, 空 *ctx);
 
 /** Returns the callback used to report download progress.
  * @param handle the context handle
@@ -1567,7 +1567,7 @@ alpm_cb_download alpm_option_get_dlcb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set download callback context
  */
-void *alpm_option_get_dlcb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_dlcb_ctx(alpm_handle_t *handle);
 
 /** Sets the callback used to report download progress.
  * @param handle the context handle
@@ -1575,7 +1575,7 @@ void *alpm_option_get_dlcb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_dlcb(alpm_handle_t *handle, alpm_cb_download cb, void *ctx);
+整数 alpm_option_set_dlcb(alpm_handle_t *handle, alpm_cb_download cb, 空 *ctx);
 
 /** Returns the downloading callback.
  * @param handle the context handle
@@ -1587,7 +1587,7 @@ alpm_cb_fetch alpm_option_get_fetchcb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set fetch callback context
  */
-void *alpm_option_get_fetchcb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_fetchcb_ctx(alpm_handle_t *handle);
 
 /** Sets the downloading callback.
  * @param handle the context handle
@@ -1595,7 +1595,7 @@ void *alpm_option_get_fetchcb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_fetchcb(alpm_handle_t *handle, alpm_cb_fetch cb, void *ctx);
+整数 alpm_option_set_fetchcb(alpm_handle_t *handle, alpm_cb_fetch cb, 空 *ctx);
 
 /** Returns the callback used for events.
  * @param handle the context handle
@@ -1607,7 +1607,7 @@ alpm_cb_event alpm_option_get_eventcb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set event callback context
  */
-void *alpm_option_get_eventcb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_eventcb_ctx(alpm_handle_t *handle);
 
 /** Sets the callback used for events.
  * @param handle the context handle
@@ -1615,7 +1615,7 @@ void *alpm_option_get_eventcb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_eventcb(alpm_handle_t *handle, alpm_cb_event cb, void *ctx);
+整数 alpm_option_set_eventcb(alpm_handle_t *handle, alpm_cb_event cb, 空 *ctx);
 
 /** Returns the callback used for questions.
  * @param handle the context handle
@@ -1627,7 +1627,7 @@ alpm_cb_question alpm_option_get_questioncb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set question callback context
  */
-void *alpm_option_get_questioncb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_questioncb_ctx(alpm_handle_t *handle);
 
 /** Sets the callback used for questions.
  * @param handle the context handle
@@ -1635,7 +1635,7 @@ void *alpm_option_get_questioncb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_questioncb(alpm_handle_t *handle, alpm_cb_question cb, void *ctx);
+整数 alpm_option_set_questioncb(alpm_handle_t *handle, alpm_cb_question cb, 空 *ctx);
 
 /**Returns the callback used for operation progress.
  * @param handle the context handle
@@ -1647,7 +1647,7 @@ alpm_cb_progress alpm_option_get_progresscb(alpm_handle_t *handle);
  * @param handle the context handle
  * @return the currently set progress callback context
  */
-void *alpm_option_get_progresscb_ctx(alpm_handle_t *handle);
+空 *alpm_option_get_progresscb_ctx(alpm_handle_t *handle);
 
 /** Sets the callback used for operation progress.
  * @param handle the context handle
@@ -1655,7 +1655,7 @@ void *alpm_option_get_progresscb_ctx(alpm_handle_t *handle);
  * @param ctx user-provided context to pass to cb
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_progresscb(alpm_handle_t *handle, alpm_cb_progress cb, void *ctx);
+整数 alpm_option_set_progresscb(alpm_handle_t *handle, alpm_cb_progress cb, 空 *ctx);
 /* End of callback accessors */
 /** @} */
 
@@ -1671,7 +1671,7 @@ int alpm_option_set_progresscb(alpm_handle_t *handle, alpm_cb_progress cb, void 
 /** Returns the root path. Read-only.
  * @param handle the context handle
  */
-const char *alpm_option_get_root(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_root(alpm_handle_t *handle);
 /* End of root accessors */
 /** @} */
 
@@ -1686,7 +1686,7 @@ const char *alpm_option_get_root(alpm_handle_t *handle);
 /** Returns the path to the database directory. Read-only.
  * @param handle the context handle
  */
-const char *alpm_option_get_dbpath(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_dbpath(alpm_handle_t *handle);
 /* End of dbpath accessors */
 /** @} */
 
@@ -1705,7 +1705,7 @@ const char *alpm_option_get_dbpath(alpm_handle_t *handle);
  * matter if the lockfile actually exists on disk.
  * @param handle the context handle
  */
-const char *alpm_option_get_lockfile(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_lockfile(alpm_handle_t *handle);
 /* End of lockfile accessors */
 /** @} */
 
@@ -1727,21 +1727,21 @@ alpm_list_t *alpm_option_get_cachedirs(alpm_handle_t *handle);
  * the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_cachedirs(alpm_handle_t *handle, alpm_list_t *cachedirs);
+整数 alpm_option_set_cachedirs(alpm_handle_t *handle, alpm_list_t *cachedirs);
 
 /** Append a cachedir to the configured cachedirs.
  * @param handle the context handle
  * @param cachedir the cachedir to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_cachedir(alpm_handle_t *handle, const char *cachedir);
+整数 alpm_option_add_cachedir(alpm_handle_t *handle, 常量 字符 *cachedir);
 
 /** Remove a cachedir from the configured cachedirs.
  * @param handle the context handle
  * @param cachedir the cachedir to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_cachedir(alpm_handle_t *handle, const char *cachedir);
+整数 alpm_option_remove_cachedir(alpm_handle_t *handle, 常量 字符 *cachedir);
 /* End of cachedir accessors */
 /** @} */
 
@@ -1765,21 +1765,21 @@ alpm_list_t *alpm_option_get_hookdirs(alpm_handle_t *handle);
  * the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_hookdirs(alpm_handle_t *handle, alpm_list_t *hookdirs);
+整数 alpm_option_set_hookdirs(alpm_handle_t *handle, alpm_list_t *hookdirs);
 
 /** Append a hookdir to the configured hookdirs.
  * @param handle the context handle
  * @param hookdir the hookdir to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_hookdir(alpm_handle_t *handle, const char *hookdir);
+整数 alpm_option_add_hookdir(alpm_handle_t *handle, 常量 字符 *hookdir);
 
 /** Remove a hookdir from the configured hookdirs.
  * @param handle the context handle
  * @param hookdir the hookdir to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_hookdir(alpm_handle_t *handle, const char *hookdir);
+整数 alpm_option_remove_hookdir(alpm_handle_t *handle, 常量 字符 *hookdir);
 /* End of hookdir accessors */
 /** @} */
 
@@ -1806,14 +1806,14 @@ alpm_list_t *alpm_option_get_overwrite_files(alpm_handle_t *handle);
  * the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_overwrite_files(alpm_handle_t *handle, alpm_list_t *globs);
+整数 alpm_option_set_overwrite_files(alpm_handle_t *handle, alpm_list_t *globs);
 
 /** Append an overwritable file to the configured overwritable files.
  * @param handle the context handle
  * @param glob the file glob to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_overwrite_file(alpm_handle_t *handle, const char *glob);
+整数 alpm_option_add_overwrite_file(alpm_handle_t *handle, 常量 字符 *glob);
 
 /** Remove a file glob from the configured overwritable files globs.
  * @note The overwritable file list contains a list of globs. The glob to
@@ -1822,7 +1822,7 @@ int alpm_option_add_overwrite_file(alpm_handle_t *handle, const char *glob);
  * @param glob the file glob to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_overwrite_file(alpm_handle_t *handle, const char *glob);
+整数 alpm_option_remove_overwrite_file(alpm_handle_t *handle, 常量 字符 *glob);
 /* End of overwrite accessors */
 /** @} */
 
@@ -1837,14 +1837,14 @@ int alpm_option_remove_overwrite_file(alpm_handle_t *handle, const char *glob);
  * @param handle the context handle
  * @return the path to the logfile
  */
-const char *alpm_option_get_logfile(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_logfile(alpm_handle_t *handle);
 
 /** Sets the logfile path.
  * @param handle the context handle
  * @param logfile path to the new location of the logfile
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_logfile(alpm_handle_t *handle, const char *logfile);
+整数 alpm_option_set_logfile(alpm_handle_t *handle, 常量 字符 *logfile);
 /* End of logfile accessors */
 /** @} */
 
@@ -1859,13 +1859,13 @@ int alpm_option_set_logfile(alpm_handle_t *handle, const char *logfile);
  * @param handle the context handle
  * @return the path to libalpms's GnuPG home directory
  */
-const char *alpm_option_get_gpgdir(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_gpgdir(alpm_handle_t *handle);
 
 /** Sets the path to libalpm's GnuPG home directory.
  * @param handle the context handle
  * @param gpgdir the gpgdir to set
  */
-int alpm_option_set_gpgdir(alpm_handle_t *handle, const char *gpgdir);
+整数 alpm_option_set_gpgdir(alpm_handle_t *handle, 常量 字符 *gpgdir);
 /* End of gpgdir accessors */
 /** @} */
 
@@ -1881,13 +1881,13 @@ int alpm_option_set_gpgdir(alpm_handle_t *handle, const char *gpgdir);
  * @param handle the context handle
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_get_usesyslog(alpm_handle_t *handle);
+整数 alpm_option_get_usesyslog(alpm_handle_t *handle);
 
 /** Sets whether to use syslog (0 is FALSE, TRUE otherwise).
  * @param handle the context handle
  * @param usesyslog whether to use the syslog (0 is FALSE, TRUE otherwise)
  */
-int alpm_option_set_usesyslog(alpm_handle_t *handle, int usesyslog);
+整数 alpm_option_set_usesyslog(alpm_handle_t *handle, 整数 usesyslog);
 /* End of usesyslog accessors */
 /** @} */
 
@@ -1909,7 +1909,7 @@ alpm_list_t *alpm_option_get_noupgrades(alpm_handle_t *handle);
  * @param path the path to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_noupgrade(alpm_handle_t *handle, const char *path);
+整数 alpm_option_add_noupgrade(alpm_handle_t *handle, 常量 字符 *path);
 
 /** Sets the list of no-upgrade files
  * @param handle the context handle
@@ -1917,14 +1917,14 @@ int alpm_option_add_noupgrade(alpm_handle_t *handle, const char *path);
  * The list will be duped and the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_noupgrades(alpm_handle_t *handle, alpm_list_t *noupgrade);
+整数 alpm_option_set_noupgrades(alpm_handle_t *handle, alpm_list_t *noupgrade);
 
 /** Remove an entry from the no-upgrade list
  * @param handle the context handle
  * @param path the path to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_noupgrade(alpm_handle_t *handle, const char *path);
+整数 alpm_option_remove_noupgrade(alpm_handle_t *handle, 常量 字符 *path);
 
 /** Test if a path matches any of the globs in the no-upgrade list
  * @param handle the context handle
@@ -1932,7 +1932,7 @@ int alpm_option_remove_noupgrade(alpm_handle_t *handle, const char *path);
  * @return 0 is the path matches a glob, negative if there is no match and
  * positive is the  match was inverted
  */
-int alpm_option_match_noupgrade(alpm_handle_t *handle, const char *path);
+整数 alpm_option_match_noupgrade(alpm_handle_t *handle, 常量 字符 *path);
 /* End of noupgrade accessors */
 /** @} */
 
@@ -1955,7 +1955,7 @@ alpm_list_t *alpm_option_get_noextracts(alpm_handle_t *handle);
  * @param path the path to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_noextract(alpm_handle_t *handle, const char *path);
+整数 alpm_option_add_noextract(alpm_handle_t *handle, 常量 字符 *path);
 
 /** Sets the list of no-extract files
  * @param handle the context handle
@@ -1963,14 +1963,14 @@ int alpm_option_add_noextract(alpm_handle_t *handle, const char *path);
  * The list will be duped and the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_noextracts(alpm_handle_t *handle, alpm_list_t *noextract);
+整数 alpm_option_set_noextracts(alpm_handle_t *handle, alpm_list_t *noextract);
 
 /** Remove an entry from the no-extract list
  * @param handle the context handle
  * @param path the path to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_noextract(alpm_handle_t *handle, const char *path);
+整数 alpm_option_remove_noextract(alpm_handle_t *handle, 常量 字符 *path);
 
 /** Test if a path matches any of the globs in the no-extract list
  * @param handle the context handle
@@ -1978,7 +1978,7 @@ int alpm_option_remove_noextract(alpm_handle_t *handle, const char *path);
  * @return 0 is the path matches a glob, negative if there is no match and
  * positive is the  match was inverted
  */
-int alpm_option_match_noextract(alpm_handle_t *handle, const char *path);
+整数 alpm_option_match_noextract(alpm_handle_t *handle, 常量 字符 *path);
 /* End of noextract accessors */
 /** @} */
 
@@ -2003,7 +2003,7 @@ alpm_list_t *alpm_option_get_ignorepkgs(alpm_handle_t *handle);
  * @param pkg the package to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_ignorepkg(alpm_handle_t *handle, const char *pkg);
+整数 alpm_option_add_ignorepkg(alpm_handle_t *handle, 常量 字符 *pkg);
 
 /** Sets the list of packages to ignore
  * @param handle the context handle
@@ -2011,14 +2011,14 @@ int alpm_option_add_ignorepkg(alpm_handle_t *handle, const char *pkg);
  * The list will be duped and the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_ignorepkgs(alpm_handle_t *handle, alpm_list_t *ignorepkgs);
+整数 alpm_option_set_ignorepkgs(alpm_handle_t *handle, alpm_list_t *ignorepkgs);
 
 /** Remove an entry from the ignorepkg list
  * @param handle the context handle
  * @param pkg the package to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_ignorepkg(alpm_handle_t *handle, const char *pkg);
+整数 alpm_option_remove_ignorepkg(alpm_handle_t *handle, 常量 字符 *pkg);
 /* End of ignorepkg accessors */
 /** @} */
 
@@ -2042,7 +2042,7 @@ alpm_list_t *alpm_option_get_ignoregroups(alpm_handle_t *handle);
  * @param grp the group to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_ignoregroup(alpm_handle_t *handle, const char *grp);
+整数 alpm_option_add_ignoregroup(alpm_handle_t *handle, 常量 字符 *grp);
 
 /** Sets the list of groups to ignore
  * @param handle the context handle
@@ -2050,14 +2050,14 @@ int alpm_option_add_ignoregroup(alpm_handle_t *handle, const char *grp);
  * The list will be duped and the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_ignoregroups(alpm_handle_t *handle, alpm_list_t *ignoregrps);
+整数 alpm_option_set_ignoregroups(alpm_handle_t *handle, alpm_list_t *ignoregrps);
 
 /** Remove an entry from the ignoregroup list
  * @param handle the context handle
  * @param grp the group to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_ignoregroup(alpm_handle_t *handle, const char *grp);
+整数 alpm_option_remove_ignoregroup(alpm_handle_t *handle, 常量 字符 *grp);
 /* End of ignoregroup accessors */
 /** @} */
 
@@ -2082,7 +2082,7 @@ alpm_list_t *alpm_option_get_assumeinstalled(alpm_handle_t *handle);
  * @param dep the dependency to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_add_assumeinstalled(alpm_handle_t *handle, const alpm_depend_t *dep);
+整数 alpm_option_add_assumeinstalled(alpm_handle_t *handle, 常量 alpm_depend_t *dep);
 
 /** Sets the list of dependencies that are assumed to be met
  * @param handle the context handle
@@ -2090,14 +2090,14 @@ int alpm_option_add_assumeinstalled(alpm_handle_t *handle, const alpm_depend_t *
  * The list will be duped and the original will still need to be freed by the caller.
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_assumeinstalled(alpm_handle_t *handle, alpm_list_t *deps);
+整数 alpm_option_set_assumeinstalled(alpm_handle_t *handle, alpm_list_t *deps);
 
 /** Remove an entry from the assume installed list
  * @param handle the context handle
  * @param dep the dep to remove
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_remove_assumeinstalled(alpm_handle_t *handle, const alpm_depend_t *dep);
+整数 alpm_option_remove_assumeinstalled(alpm_handle_t *handle, 常量 alpm_depend_t *dep);
 /* End of assunmeinstalled accessors */
 /** @} */
 
@@ -2119,19 +2119,19 @@ alpm_list_t *alpm_option_get_architectures(alpm_handle_t *handle);
  * @param handle the context handle
  * @param arch the architecture to set
  */
-int alpm_option_add_architecture(alpm_handle_t *handle, const char *arch);
+整数 alpm_option_add_architecture(alpm_handle_t *handle, 常量 字符 *arch);
 
 /** Sets the allowed package architecture.
  * @param handle the context handle
  * @param arches the architecture to set
  */
-int alpm_option_set_architectures(alpm_handle_t *handle, alpm_list_t *arches);
+整数 alpm_option_set_architectures(alpm_handle_t *handle, alpm_list_t *arches);
 
 /** Removes an allowed package architecture.
  * @param handle the context handle
  * @param arch the architecture to remove
  */
-int alpm_option_remove_architecture(alpm_handle_t *handle, const char *arch);
+整数 alpm_option_remove_architecture(alpm_handle_t *handle, 常量 字符 *arch);
 
 /* End of arch accessors */
 /** @} */
@@ -2148,13 +2148,13 @@ int alpm_option_remove_architecture(alpm_handle_t *handle, const char *arch);
  * @param handle the context handle
  * @return 0 if disabled, 1 if enabled
  */
-int alpm_option_get_checkspace(alpm_handle_t *handle);
+整数 alpm_option_get_checkspace(alpm_handle_t *handle);
 
 /** Enable/disable checking free space before installing packages.
  * @param handle the context handle
  * @param checkspace 0 for disabled, 1 for enabled
  */
-int alpm_option_set_checkspace(alpm_handle_t *handle, int checkspace);
+整数 alpm_option_set_checkspace(alpm_handle_t *handle, 整数 checkspace);
 /* End of checkspace accessors */
 /** @} */
 
@@ -2177,14 +2177,14 @@ int alpm_option_set_checkspace(alpm_handle_t *handle, int checkspace);
  * @param handle the context handle
  * @return the configured database extension
  */
-const char *alpm_option_get_dbext(alpm_handle_t *handle);
+常量 字符 *alpm_option_get_dbext(alpm_handle_t *handle);
 
 /** Sets the database extension.
  * @param handle the context handle
  * @param dbext the database extension to use
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_dbext(alpm_handle_t *handle, const char *dbext);
+整数 alpm_option_set_dbext(alpm_handle_t *handle, 常量 字符 *dbext);
 /* End of dbext accessors */
 /** @} */
 
@@ -2197,40 +2197,40 @@ int alpm_option_set_dbext(alpm_handle_t *handle, const char *dbext);
  * @param handle the context handle
  * @return a \link alpm_siglevel_t \endlink bitfield of the siglevel
  */
-int alpm_option_get_default_siglevel(alpm_handle_t *handle);
+整数 alpm_option_get_default_siglevel(alpm_handle_t *handle);
 
 /** Set the default siglevel.
  * @param handle the context handle
  * @param level a \link alpm_siglevel_t \endlink bitfield of the level to set
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_default_siglevel(alpm_handle_t *handle, int level);
+整数 alpm_option_set_default_siglevel(alpm_handle_t *handle, 整数 level);
 
 /** Get the configured local file siglevel.
  * @param handle the context handle
  * @return a \link alpm_siglevel_t \endlink bitfield of the siglevel
  */
-int alpm_option_get_local_file_siglevel(alpm_handle_t *handle);
+整数 alpm_option_get_local_file_siglevel(alpm_handle_t *handle);
 
 /** Set the local file siglevel.
  * @param handle the context handle
  * @param level a \link alpm_siglevel_t \endlink bitfield of the level to set
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_local_file_siglevel(alpm_handle_t *handle, int level);
+整数 alpm_option_set_local_file_siglevel(alpm_handle_t *handle, 整数 level);
 
 /** Get the configured remote file siglevel.
  * @param handle the context handle
  * @return a \link alpm_siglevel_t \endlink bitfield of the siglevel
  */
-int alpm_option_get_remote_file_siglevel(alpm_handle_t *handle);
+整数 alpm_option_get_remote_file_siglevel(alpm_handle_t *handle);
 
 /** Set the remote file siglevel.
  * @param handle the context handle
  * @param level a \link alpm_siglevel_t \endlink bitfield of the level to set
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_remote_file_siglevel(alpm_handle_t *handle, int level);
+整数 alpm_option_set_remote_file_siglevel(alpm_handle_t *handle, 整数 level);
 /* End of signature accessors */
 /** @} */
 
@@ -2247,7 +2247,7 @@ int alpm_option_set_remote_file_siglevel(alpm_handle_t *handle, int level);
  * @param disable_dl_timeout 0 for enabled, 1 for disabled
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_option_set_disable_dl_timeout(alpm_handle_t *handle, unsigned short disable_dl_timeout);
+整数 alpm_option_set_disable_dl_timeout(alpm_handle_t *handle, 无符号 短整型 disable_dl_timeout);
 /* End of disable_dl_timeout accessors */
 /** @} */
 
@@ -2267,14 +2267,14 @@ int alpm_option_set_disable_dl_timeout(alpm_handle_t *handle, unsigned short dis
  * @param handle the context handle
  * @return the number of parallel streams to download database and package files
  */
-int alpm_option_get_parallel_downloads(alpm_handle_t *handle);
+整数 alpm_option_get_parallel_downloads(alpm_handle_t *handle);
 
 /** Sets number of parallel streams to download database and package files.
  * @param handle the context handle
  * @param num_streams number of parallel download streams
  * @return 0 on success, -1 on error
  */
-int alpm_option_set_parallel_downloads(alpm_handle_t *handle, unsigned int num_streams);
+整数 alpm_option_set_parallel_downloads(alpm_handle_t *handle, 无符号 整数 num_streams);
 /* End of parallel_downloads accessors */
 /** @} */
 
@@ -2289,7 +2289,7 @@ int alpm_option_set_parallel_downloads(alpm_handle_t *handle, unsigned int num_s
  */
 
 /** Package install reasons. */
-typedef enum _alpm_pkgreason_t {
+类型定义 枚举 _alpm_pkgreason_t {
 	/** Explicitly requested by the user. */
 	ALPM_PKG_REASON_EXPLICIT = 0,
 	/** Installed as a dependency for another package. */
@@ -2299,7 +2299,7 @@ typedef enum _alpm_pkgreason_t {
 } alpm_pkgreason_t;
 
 /** Location a package object was loaded from. */
-typedef enum _alpm_pkgfrom_t {
+类型定义 枚举 _alpm_pkgfrom_t {
 	/** Loaded from a file via \link alpm_pkg_load \endlink */
 	ALPM_PKG_FROM_FILE = 1,
 	/** From the local database */
@@ -2310,7 +2310,7 @@ typedef enum _alpm_pkgfrom_t {
 
 
 /** Method used to validate a package. */
-typedef enum _alpm_pkgvalidation_t {
+类型定义 枚举 _alpm_pkgvalidation_t {
 	/** The package's validation type is unknown */
 	ALPM_PKG_VALIDATION_UNKNOWN = 0,
 	/** The package does not have any validation */
@@ -2337,8 +2337,8 @@ typedef enum _alpm_pkgvalidation_t {
  * @param pkg address of the package pointer
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_pkg_load(alpm_handle_t *handle, const char *filename, int full,
-		int level, alpm_pkg_t **pkg);
+整数 alpm_pkg_load(alpm_handle_t *handle, 常量 字符 *filename, 整数 full,
+		整数 level, alpm_pkg_t **pkg);
 
 /** Fetch a list of remote packages.
  * @param handle the context handle
@@ -2349,7 +2349,7 @@ int alpm_pkg_load(alpm_handle_t *handle, const char *filename, int full,
  *    (*fetched === NULL) and the callee fills the list with data.
  * @return 0 on success or -1 on failure
  */
-int alpm_fetch_pkgurl(alpm_handle_t *handle, const alpm_list_t *urls,
+整数 alpm_fetch_pkgurl(alpm_handle_t *handle, 常量 alpm_list_t *urls,
 	  alpm_list_t **fetched);
 
 /** Find a package in a list by name.
@@ -2357,7 +2357,7 @@ int alpm_fetch_pkgurl(alpm_handle_t *handle, const alpm_list_t *urls,
  * @param needle the package name
  * @return a pointer to the package if found or NULL
  */
-alpm_pkg_t *alpm_pkg_find(alpm_list_t *haystack, const char *needle);
+alpm_pkg_t *alpm_pkg_find(alpm_list_t *haystack, 常量 字符 *needle);
 
 /** Free a package.
  * Only packages loaded with \link alpm_pkg_load \endlink can be freed.
@@ -2365,13 +2365,13 @@ alpm_pkg_t *alpm_pkg_find(alpm_list_t *haystack, const char *needle);
  * @param pkg package pointer to free
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_pkg_free(alpm_pkg_t *pkg);
+整数 alpm_pkg_free(alpm_pkg_t *pkg);
 
 /** Check the integrity (with md5) of a package from the sync cache.
  * @param pkg package pointer
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_pkg_checkmd5sum(alpm_pkg_t *pkg);
+整数 alpm_pkg_checkmd5sum(alpm_pkg_t *pkg);
 
 /** Compare two version strings and determine which one is 'newer'.
  * Returns a value comparable to the way strcmp works. Returns 1
@@ -2387,7 +2387,7 @@ int alpm_pkg_checkmd5sum(alpm_pkg_t *pkg);
  * -1 as expected. This is mainly for supporting versioned dependencies
  * that do not include the pkgrel.
  */
-int alpm_pkg_vercmp(const char *a, const char *b);
+整数 alpm_pkg_vercmp(常量 字符 *a, 常量 字符 *b);
 
 /** Computes the list of packages requiring a given package.
  * The return value of this function is a newly allocated
@@ -2412,7 +2412,7 @@ alpm_list_t *alpm_pkg_compute_optionalfor(alpm_pkg_t *pkg);
  * @param pkg the package to test
  * @return 1 if the package should be ignored, 0 otherwise
  */
-int alpm_pkg_should_ignore(alpm_handle_t *handle, alpm_pkg_t *pkg);
+整数 alpm_pkg_should_ignore(alpm_handle_t *handle, alpm_pkg_t *pkg);
 
 /** @name Package Property Accessors
  * Any pointer returned by these functions points to internal structures
@@ -2434,19 +2434,19 @@ alpm_handle_t *alpm_pkg_get_handle(alpm_pkg_t *pkg);
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_filename(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_filename(alpm_pkg_t *pkg);
 
 /** Returns the package base name.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_base(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_base(alpm_pkg_t *pkg);
 
 /** Returns the package name.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_name(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_name(alpm_pkg_t *pkg);
 
 /** Returns the package version as a string.
  * This includes all available epoch, version, and pkgrel components. Use
@@ -2454,7 +2454,7 @@ const char *alpm_pkg_get_name(alpm_pkg_t *pkg);
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_version(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_version(alpm_pkg_t *pkg);
 
 /** Returns the origin of the package.
  * @return an alpm_pkgfrom_t constant, -1 on error
@@ -2465,13 +2465,13 @@ alpm_pkgfrom_t alpm_pkg_get_origin(alpm_pkg_t *pkg);
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_desc(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_desc(alpm_pkg_t *pkg);
 
 /** Returns the package URL.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_url(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_url(alpm_pkg_t *pkg);
 
 /** Returns the build timestamp of the package.
  * @param pkg a pointer to package
@@ -2489,27 +2489,27 @@ alpm_time_t alpm_pkg_get_installdate(alpm_pkg_t *pkg);
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_packager(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_packager(alpm_pkg_t *pkg);
 
 /** Returns the package's MD5 checksum as a string.
  * The returned string is a sequence of 32 lowercase hexadecimal digits.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_md5sum(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_md5sum(alpm_pkg_t *pkg);
 
 /** Returns the package's SHA256 checksum as a string.
  * The returned string is a sequence of 64 lowercase hexadecimal digits.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_sha256sum(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_sha256sum(alpm_pkg_t *pkg);
 
 /** Returns the architecture for which the package was built.
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_arch(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_arch(alpm_pkg_t *pkg);
 
 /** Returns the size of the package. This is only available for sync database
  * packages and package files, not those loaded from the local database.
@@ -2611,7 +2611,7 @@ alpm_db_t *alpm_pkg_get_db(alpm_pkg_t *pkg);
  * @param pkg a pointer to package
  * @return a reference to an internal string
  */
-const char *alpm_pkg_get_base64_sig(alpm_pkg_t *pkg);
+常量 字符 *alpm_pkg_get_base64_sig(alpm_pkg_t *pkg);
 
 /** Extracts package signature either from embedded package signature
  * or if it is absent then reads data from detached signature file.
@@ -2622,13 +2622,13 @@ const char *alpm_pkg_get_base64_sig(alpm_pkg_t *pkg);
  * @param sig_len output parameter for the signature data length.
  * @return 0 on success, negative number on error.
  */
-int alpm_pkg_get_sig(alpm_pkg_t *pkg, unsigned char **sig, size_t *sig_len);
+整数 alpm_pkg_get_sig(alpm_pkg_t *pkg, 无符号 字符 **sig, size_t *sig_len);
 
 /** Returns the method used to validate a package during install.
  * @param pkg a pointer to package
  * @return an enum member giving the validation method
  */
-int alpm_pkg_get_validation(alpm_pkg_t *pkg);
+整数 alpm_pkg_get_validation(alpm_pkg_t *pkg);
 
 /** Gets the extended data field of a package.
  * @param pkg a pointer to package
@@ -2639,7 +2639,7 @@ alpm_list_t *alpm_pkg_get_xdata(alpm_pkg_t *pkg);
 /** Returns whether the package has an install scriptlet.
  * @return 0 if FALSE, TRUE otherwise
  */
-int alpm_pkg_has_scriptlet(alpm_pkg_t *pkg);
+整数 alpm_pkg_has_scriptlet(alpm_pkg_t *pkg);
 
 /** Returns the size of the files that will be downloaded to install a
  * package.
@@ -2655,7 +2655,7 @@ off_t alpm_pkg_download_size(alpm_pkg_t *newpkg);
  * @param reason the new install reason
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason);
+整数 alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason);
 
 
 /* End of libalpm_pkg_t accessors */
@@ -2673,7 +2673,7 @@ int alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason);
  * @param pkg the package to read the changelog of (either file or db)
  * @return a 'file stream' to the package changelog
  */
-void *alpm_pkg_changelog_open(alpm_pkg_t *pkg);
+空 *alpm_pkg_changelog_open(alpm_pkg_t *pkg);
 
 /** Read data from an open changelog 'file stream'.
  * Similar to fread in functionality, this function takes a buffer and
@@ -2685,15 +2685,15 @@ void *alpm_pkg_changelog_open(alpm_pkg_t *pkg);
  * @return the number of characters read, or 0 if there is no more data or an
  * error occurred.
  */
-size_t alpm_pkg_changelog_read(void *ptr, size_t size,
-		const alpm_pkg_t *pkg, void *fp);
+size_t alpm_pkg_changelog_read(空 *ptr, size_t size,
+		常量 alpm_pkg_t *pkg, 空 *fp);
 
 /** Close a package changelog for reading.
  * @param pkg the package to close the changelog of (either file or db)
  * @param fp the 'file stream' to the package changelog to close
  * @return 0 on success, -1 on error
  */
-int alpm_pkg_changelog_close(const alpm_pkg_t *pkg, void *fp);
+整数 alpm_pkg_changelog_close(常量 alpm_pkg_t *pkg, 空 *fp);
 
 /* End of changelog accessors */
 /** @} */
@@ -2708,7 +2708,7 @@ int alpm_pkg_changelog_close(const alpm_pkg_t *pkg, void *fp);
  * @param pkg the local package to read the mtree of
  * @return an archive structure for the package mtree file
  */
-struct archive *alpm_pkg_mtree_open(alpm_pkg_t *pkg);
+结构体 archive *alpm_pkg_mtree_open(alpm_pkg_t *pkg);
 
 /** Read next entry from a package mtree file.
  * @param pkg the package that the mtree file is being read from
@@ -2716,14 +2716,14 @@ struct archive *alpm_pkg_mtree_open(alpm_pkg_t *pkg);
  * @param entry an archive_entry to store the entry header information
  * @return 0 on success, 1 if end of archive is reached, -1 otherwise.
  */
-int alpm_pkg_mtree_next(const alpm_pkg_t *pkg, struct archive *archive,
-		struct archive_entry **entry);
+整数 alpm_pkg_mtree_next(常量 alpm_pkg_t *pkg, 结构体 archive *archive,
+		结构体 archive_entry **entry);
 
 /** Close a package mtree file.
  * @param pkg the local package to close the mtree of
  * @param archive the archive to close
  */
-int alpm_pkg_mtree_close(const alpm_pkg_t *pkg, struct archive *archive);
+整数 alpm_pkg_mtree_close(常量 alpm_pkg_t *pkg, 结构体 archive *archive);
 
 /* End of mtree accessors */
 /** @} */
@@ -2751,7 +2751,7 @@ int alpm_pkg_mtree_close(const alpm_pkg_t *pkg, struct archive *archive);
  */
 
 /** Transaction flags */
-typedef enum _alpm_transflag_t {
+类型定义 枚举 _alpm_transflag_t {
 	/** Ignore dependency checks. */
 	ALPM_TRANS_FLAG_NODEPS = 1,
 	/* (1 << 1) flag can go here */
@@ -2792,7 +2792,7 @@ typedef enum _alpm_transflag_t {
  * @param handle the context handle
  * @return the bitfield of transaction flags
  */
-int alpm_trans_get_flags(alpm_handle_t *handle);
+整数 alpm_trans_get_flags(alpm_handle_t *handle);
 
 /** Returns a list of packages added by the transaction.
  * @param handle the context handle
@@ -2811,7 +2811,7 @@ alpm_list_t *alpm_trans_get_remove(alpm_handle_t *handle);
  * @param flags flags of the transaction (like nodeps, etc; see alpm_transflag_t)
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_trans_init(alpm_handle_t *handle, int flags);
+整数 alpm_trans_init(alpm_handle_t *handle, 整数 flags);
 
 /** Prepare a transaction.
  * @param handle the context handle
@@ -2819,7 +2819,7 @@ int alpm_trans_init(alpm_handle_t *handle, int flags);
  * of alpm_depmissing_t objects is dumped (conflicting packages)
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data);
+整数 alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data);
 
 /** Commit a transaction.
  * @param handle the context handle
@@ -2827,19 +2827,19 @@ int alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data);
  * of an error can be dumped (i.e. list of conflicting files)
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data);
+整数 alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data);
 
 /** Interrupt a transaction.
  * @param handle the context handle
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_trans_interrupt(alpm_handle_t *handle);
+整数 alpm_trans_interrupt(alpm_handle_t *handle);
 
 /** Release a transaction.
  * @param handle the context handle
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_trans_release(alpm_handle_t *handle);
+整数 alpm_trans_release(alpm_handle_t *handle);
 
 /** @name Add/Remove packages
  * These functions remove/add packages to the transactions
@@ -2851,7 +2851,7 @@ int alpm_trans_release(alpm_handle_t *handle);
  * @param enable_downgrade allow downgrading of packages if the remote version is lower
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_sync_sysupgrade(alpm_handle_t *handle, int enable_downgrade);
+整数 alpm_sync_sysupgrade(alpm_handle_t *handle, 整数 enable_downgrade);
 
 /** Add a package to the transaction.
  * If the package was loaded by alpm_pkg_load(), it will be freed upon
@@ -2860,14 +2860,14 @@ int alpm_sync_sysupgrade(alpm_handle_t *handle, int enable_downgrade);
  * @param pkg the package to add
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg);
+整数 alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg);
 
 /** Add a package removal to the transaction.
  * @param handle the context handle
  * @param pkg the package to uninstall
  * @return 0 on success, -1 on error (pm_errno is set accordingly)
  */
-int alpm_remove_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg);
+整数 alpm_remove_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg);
 
 /* End of add/remove packages */
 /** @} */
@@ -2895,13 +2895,13 @@ alpm_pkg_t *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *dbs_sync);
  * @param filename name of the file
  * @return the checksum on success, NULL on error
  */
-char *alpm_compute_md5sum(const char *filename);
+字符 *alpm_compute_md5sum(常量 字符 *filename);
 
 /** Get the sha256 sum of file.
  * @param filename name of the file
  * @return the checksum on success, NULL on error
  */
-char *alpm_compute_sha256sum(const char *filename);
+字符 *alpm_compute_sha256sum(常量 字符 *filename);
 
 /** Remove the database lock file
  * @param handle the context handle
@@ -2909,10 +2909,10 @@ char *alpm_compute_sha256sum(const char *filename);
  *
  * @note Safe to call from inside signal handlers.
  */
-int alpm_unlock(alpm_handle_t *handle);
+整数 alpm_unlock(alpm_handle_t *handle);
 
 /** Enum of possible compile time features */
-enum alpm_caps {
+枚举 alpm_caps {
         /** localization */
         ALPM_CAPABILITY_NLS = (1 << 0),
         /** Ability to download */
@@ -2924,12 +2924,12 @@ enum alpm_caps {
 /** Get the version of library.
  * @return the library version, e.g. "6.0.4"
  * */
-const char *alpm_version(void);
+常量 字符 *alpm_version(空);
 
 /** Get the capabilities of the library.
  * @return a bitmask of the capabilities
  * */
-int alpm_capabilities(void);
+整数 alpm_capabilities(空);
 
 /* End of libalpm_misc */
 /** @} */

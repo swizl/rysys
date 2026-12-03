@@ -22,7 +22,7 @@
 
 #include "alpm.h"
 
-alpm_group_t *_alpm_group_new(const char *name);
-void _alpm_group_free(alpm_group_t *grp);
+alpm_group_t *_alpm_group_new(常量 字符 *name);
+空 _alpm_group_free(alpm_group_t *grp);
 
 #endif /* ALPM_GROUP_H */

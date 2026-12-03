@@ -31,7 +31,7 @@
 #include "signing.h"
 
 /* Database entries */
-typedef enum _alpm_dbinfrq_t {
+类型定义 枚举 _alpm_dbinfrq_t {
 	INFRQ_BASE = (1 << 0),
 	INFRQ_DESC = (1 << 1),
 	INFRQ_FILES = (1 << 2),
@@ -44,7 +44,7 @@ typedef enum _alpm_dbinfrq_t {
 } alpm_dbinfrq_t;
 
 /** Database status. Bitflags. */
-enum _alpm_dbstatus_t {
+枚举 _alpm_dbstatus_t {
 	DB_STATUS_VALID = (1 << 0),
 	DB_STATUS_INVALID = (1 << 1),
 	DB_STATUS_EXISTS = (1 << 2),
@@ -55,62 +55,62 @@ enum _alpm_dbstatus_t {
 	DB_STATUS_GRPCACHE = (1 << 12)
 };
 
-struct db_operations {
-	int (*validate) (alpm_db_t *);
-	int (*populate) (alpm_db_t *);
-	void (*unregister) (alpm_db_t *);
+结构体 db_operations {
+	整数 (*validate) (alpm_db_t *);
+	整数 (*populate) (alpm_db_t *);
+	空 (*unregister) (alpm_db_t *);
 };
 
 /* Database */
-struct _alpm_db_t {
+结构体 _alpm_db_t {
 	alpm_handle_t *handle;
-	char *treename;
+	字符 *treename;
 	/* do not access directly, use _alpm_db_path(db) for lazy access */
-	char *_path;
+	字符 *_path;
 	alpm_pkghash_t *pkgcache;
 	alpm_list_t *grpcache;
 	alpm_list_t *cache_servers;
 	alpm_list_t *servers;
-	const struct db_operations *ops;
+	常量 结构体 db_operations *ops;
 
 	/* bitfields for validity, local, loaded caches, etc. */
 	/* From _alpm_dbstatus_t */
-	int status;
+	整数 status;
 	/* alpm_siglevel_t */
-	int siglevel;
+	整数 siglevel;
 	/* alpm_db_usage_t */
-	int usage;
+	整数 usage;
 };
 
 
 /* db.c, database general calls */
-alpm_db_t *_alpm_db_new(const char *treename, int is_local);
-void _alpm_db_free(alpm_db_t *db);
-const char *_alpm_db_path(alpm_db_t *db);
-int _alpm_db_cmp(const void *d1, const void *d2);
-int _alpm_db_search(alpm_db_t *db, const alpm_list_t *needles,
+alpm_db_t *_alpm_db_new(常量 字符 *treename, 整数 is_local);
+空 _alpm_db_free(alpm_db_t *db);
+常量 字符 *_alpm_db_path(alpm_db_t *db);
+整数 _alpm_db_cmp(常量 空 *d1, 常量 空 *d2);
+整数 _alpm_db_search(alpm_db_t *db, 常量 alpm_list_t *needles,
 		alpm_list_t **ret);
 alpm_db_t *_alpm_db_register_local(alpm_handle_t *handle);
-alpm_db_t *_alpm_db_register_sync(alpm_handle_t *handle, const char *treename,
-		int level);
-void _alpm_db_unregister(alpm_db_t *db);
+alpm_db_t *_alpm_db_register_sync(alpm_handle_t *handle, 常量 字符 *treename,
+		整数 level);
+空 _alpm_db_unregister(alpm_db_t *db);
 
 /* be_*.c, backend specific calls */
-int _alpm_local_db_prepare(alpm_db_t *db, alpm_pkg_t *info);
-int _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, int inforeq);
-int _alpm_local_db_remove(alpm_db_t *db, alpm_pkg_t *info);
-char *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info, const char *filename);
+整数 _alpm_local_db_prepare(alpm_db_t *db, alpm_pkg_t *info);
+整数 _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, 整数 inforeq);
+整数 _alpm_local_db_remove(alpm_db_t *db, alpm_pkg_t *info);
+字符 *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info, 常量 字符 *filename);
 
 /* cache bullshit */
 /* packages */
-void _alpm_db_free_pkgcache(alpm_db_t *db);
-int _alpm_db_add_pkgincache(alpm_db_t *db, alpm_pkg_t *pkg);
-int _alpm_db_remove_pkgfromcache(alpm_db_t *db, alpm_pkg_t *pkg);
+空 _alpm_db_free_pkgcache(alpm_db_t *db);
+整数 _alpm_db_add_pkgincache(alpm_db_t *db, alpm_pkg_t *pkg);
+整数 _alpm_db_remove_pkgfromcache(alpm_db_t *db, alpm_pkg_t *pkg);
 alpm_pkghash_t *_alpm_db_get_pkgcache_hash(alpm_db_t *db);
 alpm_list_t *_alpm_db_get_pkgcache(alpm_db_t *db);
-alpm_pkg_t *_alpm_db_get_pkgfromcache(alpm_db_t *db, const char *target);
+alpm_pkg_t *_alpm_db_get_pkgfromcache(alpm_db_t *db, 常量 字符 *target);
 /* groups */
 alpm_list_t *_alpm_db_get_groupcache(alpm_db_t *db);
-alpm_group_t *_alpm_db_get_groupfromcache(alpm_db_t *db, const char *target);
+alpm_group_t *_alpm_db_get_groupfromcache(alpm_db_t *db, 常量 字符 *target);
 
 #endif /* ALPM_DB_H */

@@ -47,15 +47,15 @@
 #include "remove.h"
 #include "handle.h"
 
-int SYMEXPORT alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg)
+整数 SYMEXPORT alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg)
 {
-	const char *pkgname, *pkgver;
+	常量 字符 *pkgname, *pkgver;
 	alpm_trans_t *trans;
 	alpm_pkg_t *local;
 	alpm_pkg_t *dup;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(pkg != NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 	ASSERT(pkg->origin != ALPM_PKG_FROM_LOCALDB,
 			RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
@@ -70,31 +70,31 @@ int SYMEXPORT alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg)
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "adding package '%s'\n", pkgname);
 
-	if((dup = alpm_pkg_find(trans->add, pkgname))) {
-		if(dup == pkg) {
+	如果((dup = alpm_pkg_find(trans->add, pkgname))) {
+		如果(dup == pkg) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "skipping duplicate target: %s\n", pkgname);
-			return 0;
+			返回 0;
 		}
 		/* error for separate packages with the same name */
 		RET_ERR(handle, ALPM_ERR_TRANS_DUP_TARGET, -1);
 	}
 
-	if((local = _alpm_db_get_pkgfromcache(handle->db_local, pkgname))) {
-		const char *localpkgname = local->name;
-		const char *localpkgver = local->version;
-		int cmp = _alpm_pkg_compare_versions(pkg, local);
+	如果((local = _alpm_db_get_pkgfromcache(handle->db_local, pkgname))) {
+		常量 字符 *localpkgname = local->name;
+		常量 字符 *localpkgver = local->version;
+		整数 cmp = _alpm_pkg_compare_versions(pkg, local);
 
-		if(cmp == 0) {
-			if(trans->flags & ALPM_TRANS_FLAG_NEEDED) {
+		如果(cmp == 0) {
+			如果(trans->flags & ALPM_TRANS_FLAG_NEEDED) {
 				/* with the NEEDED flag, packages up to date are not reinstalled */
 				_alpm_log(handle, ALPM_LOG_WARNING, _("%s-%s is up to date -- skipping\n"),
 						localpkgname, localpkgver);
-				return 0;
-			} else if(!(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY)) {
+				返回 0;
+			} 否则 如果(!(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY)) {
 				_alpm_log(handle, ALPM_LOG_WARNING, _("%s-%s is up to date -- reinstalling\n"),
 						localpkgname, localpkgver);
 			}
-		} else if(cmp < 0 && !(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY)) {
+		} 否则 如果(cmp < 0 && !(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY)) {
 			/* local version is newer */
 			_alpm_log(handle, ALPM_LOG_WARNING, _("downgrading package %s (%s => %s)\n"),
 					localpkgname, localpkgver, pkgver);
@@ -107,15 +107,15 @@ int SYMEXPORT alpm_add_pkg(alpm_handle_t *handle, alpm_pkg_t *pkg)
 						pkgname, pkgver);
 	trans->add = alpm_list_add(trans->add, pkg);
 
-	return 0;
+	返回 0;
 }
 
-static int perform_extraction(alpm_handle_t *handle, struct archive *archive,
-		struct archive_entry *entry, const char *filename)
+静态 整数 perform_extraction(alpm_handle_t *handle, 结构体 archive *archive,
+		结构体 archive_entry *entry, 常量 字符 *filename)
 {
-	int ret;
-	struct archive *archive_writer;
-	const int archive_flags = ARCHIVE_EXTRACT_OWNER |
+	整数 ret;
+	结构体 archive *archive_writer;
+	常量 整数 archive_flags = ARCHIVE_EXTRACT_OWNER |
 	                          ARCHIVE_EXTRACT_PERM |
 	                          ARCHIVE_EXTRACT_TIME |
 	                          ARCHIVE_EXTRACT_UNLINK |
@@ -125,11 +125,11 @@ static int perform_extraction(alpm_handle_t *handle, struct archive *archive,
 	archive_entry_set_pathname(entry, filename);
 
 	archive_writer = archive_write_disk_new();
-	if (archive_writer == NULL) {
+	如果 (archive_writer == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("cannot allocate disk archive object"));
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"error: cannot allocate disk archive object");
-		return 1;
+		返回 1;
 	}
 
 	archive_write_disk_set_options(archive_writer, archive_flags);
@@ -138,95 +138,95 @@ static int perform_extraction(alpm_handle_t *handle, struct archive *archive,
 
 	archive_write_free(archive_writer);
 
-	if(ret == ARCHIVE_WARN && archive_errno(archive) != ENOSPC) {
+	如果(ret == ARCHIVE_WARN && archive_errno(archive) != ENOSPC) {
 		/* operation succeeded but a "non-critical" error was encountered */
 		_alpm_log(handle, ALPM_LOG_WARNING, _("warning given when extracting %s (%s)\n"),
 				filename, archive_error_string(archive));
-	} else if(ret != ARCHIVE_OK) {
+	} 否则 如果(ret != ARCHIVE_OK) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not extract %s (%s)\n"),
 				filename, archive_error_string(archive));
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"error: could not extract %s (%s)\n",
 				filename, archive_error_string(archive));
-		return 1;
+		返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static int try_rename(alpm_handle_t *handle, const char *src, const char *dest)
+静态 整数 try_rename(alpm_handle_t *handle, 常量 字符 *src, 常量 字符 *dest)
 {
-	if(rename(src, dest)) {
+	如果(rename(src, dest)) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
 				src, dest, strerror(errno));
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"error: could not rename %s to %s (%s)\n", src, dest, strerror(errno));
-		return 1;
+		返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-static int extract_db_file(alpm_handle_t *handle, struct archive *archive,
-		struct archive_entry *entry, alpm_pkg_t *newpkg, const char *entryname)
+静态 整数 extract_db_file(alpm_handle_t *handle, 结构体 archive *archive,
+		结构体 archive_entry *entry, alpm_pkg_t *newpkg, 常量 字符 *entryname)
 {
-	char filename[PATH_MAX]; /* the actual file we're extracting */
-	const char *dbfile = NULL;
-	if(strcmp(entryname, ".INSTALL") == 0) {
+	字符 filename[PATH_MAX]; /* the actual file we're extracting */
+	常量 字符 *dbfile = NULL;
+	如果(strcmp(entryname, ".INSTALL") == 0) {
 		dbfile = "install";
-	} else if(strcmp(entryname, ".CHANGELOG") == 0) {
+	} 否则 如果(strcmp(entryname, ".CHANGELOG") == 0) {
 		dbfile = "changelog";
-	} else if(strcmp(entryname, ".MTREE") == 0) {
+	} 否则 如果(strcmp(entryname, ".MTREE") == 0) {
 		dbfile = "mtree";
-	} else if(*entryname == '.') {
+	} 否则 如果(*entryname == '.') {
 		/* reserve all files starting with '.' for future possibilities */
 		_alpm_log(handle, ALPM_LOG_DEBUG, "skipping extraction of '%s'\n", entryname);
 		archive_read_data_skip(archive);
-		return 0;
+		返回 0;
 	}
 	archive_entry_set_perm(entry, 0644);
 	snprintf(filename, PATH_MAX, "%s%s-%s/%s",
 			_alpm_db_path(handle->db_local), newpkg->name, newpkg->version, dbfile);
-	return perform_extraction(handle, archive, entry, filename);
+	返回 perform_extraction(handle, archive, entry, filename);
 }
 
-static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
-		struct archive_entry *entry, alpm_pkg_t *newpkg, alpm_pkg_t *oldpkg)
+静态 整数 extract_single_file(alpm_handle_t *handle, 结构体 archive *archive,
+		结构体 archive_entry *entry, alpm_pkg_t *newpkg, alpm_pkg_t *oldpkg)
 {
-	const char *entryname = archive_entry_pathname(entry);
+	常量 字符 *entryname = archive_entry_pathname(entry);
 	mode_t entrymode = archive_entry_mode(entry);
 	alpm_backup_t *backup = _alpm_needbackup(entryname, newpkg);
-	char filename[PATH_MAX]; /* the actual file we're extracting */
-	int needbackup = 0, notouch = 0;
-	const char *hash_orig = NULL;
-	int isnewfile = 0, errors = 0;
-	struct stat lsbuf;
+	字符 filename[PATH_MAX]; /* the actual file we're extracting */
+	整数 needbackup = 0, notouch = 0;
+	常量 字符 *hash_orig = NULL;
+	整数 isnewfile = 0, errors = 0;
+	结构体 stat lsbuf;
 	size_t filename_len;
 
-	if(*entryname == '.') {
-		return extract_db_file(handle, archive, entry, newpkg, entryname);
+	如果(*entryname == '.') {
+		返回 extract_db_file(handle, archive, entry, newpkg, entryname);
 	}
 
-	if (!alpm_filelist_contains(&newpkg->files, entryname)) {
+	如果 (!alpm_filelist_contains(&newpkg->files, entryname)) {
 		_alpm_log(handle, ALPM_LOG_WARNING,
 				_("file not found in file list for package %s. skipping extraction of %s\n"),
 				newpkg->name, entryname);
-		return 0;
+		返回 0;
 	}
 
 	/* build the new entryname relative to handle->root */
 	filename_len = snprintf(filename, PATH_MAX, "%s%s", handle->root, entryname);
-	if(filename_len >= PATH_MAX) {
+	如果(filename_len >= PATH_MAX) {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("unable to extract %s%s: path too long"), handle->root, entryname);
-		return 1;
+		返回 1;
 	}
 
 	/* if a file is in NoExtract then we never extract it */
-	if(_alpm_fnmatch_patterns(handle->noextract, entryname) == 0) {
+	如果(_alpm_fnmatch_patterns(handle->noextract, entryname) == 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "%s is in NoExtract,"
 				" skipping extraction of %s\n",
 				entryname, filename);
 		archive_read_data_skip(archive);
-		return 0;
+		返回 0;
 	}
 
 	/* Check for file existence. This is one of the more crucial parts
@@ -246,16 +246,16 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 	 */
 
 	isnewfile = llstat(filename, &lsbuf) != 0;
-	if(isnewfile) {
+	如果(isnewfile) {
 		/* cases 1,2: file doesn't exist, skip all backup checks */
-	} else if(S_ISDIR(lsbuf.st_mode) && S_ISDIR(entrymode)) {
+	} 否则 如果(S_ISDIR(lsbuf.st_mode) && S_ISDIR(entrymode)) {
 #if 0
 		uid_t entryuid = archive_entry_uid(entry);
 		gid_t entrygid = archive_entry_gid(entry);
 #endif
 
 		/* case 6: existing dir, ignore it */
-		if(lsbuf.st_mode != entrymode) {
+		如果(lsbuf.st_mode != entrymode) {
 			/* if filesystem perms are different than pkg perms, warn user */
 			mode_t mask = 07777;
 			_alpm_log(handle, ALPM_LOG_WARNING, _("directory permissions differ on %s\n"
@@ -272,7 +272,7 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 		   Currently many packages have to create users in post_install and chown the
 		   directories. These all resulted in "false-positive" warnings. */
 
-		if((entryuid != lsbuf.st_uid) || (entrygid != lsbuf.st_gid)) {
+		如果((entryuid != lsbuf.st_uid) || (entrygid != lsbuf.st_gid)) {
 			_alpm_log(handle, ALPM_LOG_WARNING, _("directory ownership differs on %s\n"
 					"filesystem: %u:%u  package: %u:%u\n"), filename,
 					lsbuf.st_uid, lsbuf.st_gid, entryuid, entrygid);
@@ -286,56 +286,56 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 		_alpm_log(handle, ALPM_LOG_DEBUG, "extract: skipping dir extraction of %s\n",
 				filename);
 		archive_read_data_skip(archive);
-		return 0;
-	} else if(S_ISDIR(lsbuf.st_mode)) {
+		返回 0;
+	} 否则 如果(S_ISDIR(lsbuf.st_mode)) {
 		/* case 5: trying to overwrite dir with file, don't allow it */
 		_alpm_log(handle, ALPM_LOG_ERROR, _("extract: not overwriting dir with file %s\n"),
 				filename);
 		archive_read_data_skip(archive);
-		return 1;
-	} else if(S_ISDIR(entrymode)) {
+		返回 1;
+	} 否则 如果(S_ISDIR(entrymode)) {
 		/* case 4: trying to overwrite file with dir */
 		_alpm_log(handle, ALPM_LOG_DEBUG, "extract: overwriting file with dir %s\n",
 				filename);
-	} else {
+	} 否则 {
 		/* case 3: trying to overwrite file with file */
 		/* if file is in NoUpgrade, don't touch it */
-		if(_alpm_fnmatch_patterns(handle->noupgrade, entryname) == 0) {
+		如果(_alpm_fnmatch_patterns(handle->noupgrade, entryname) == 0) {
 			notouch = 1;
-		} else {
+		} 否则 {
 			alpm_backup_t *oldbackup;
-			if(oldpkg && (oldbackup = _alpm_needbackup(entryname, oldpkg))) {
+			如果(oldpkg && (oldbackup = _alpm_needbackup(entryname, oldpkg))) {
 				hash_orig = oldbackup->hash;
 				needbackup = 1;
-			} else if(backup) {
+			} 否则 如果(backup) {
 				/* allow adding backup files retroactively */
 				needbackup = 1;
 			}
 		}
 	}
 
-	if(notouch || needbackup) {
-		if(filename_len + strlen(".pacnew") >= PATH_MAX) {
+	如果(notouch || needbackup) {
+		如果(filename_len + strlen(".pacnew") >= PATH_MAX) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("unable to extract %s.pacnew: path too long"), filename);
-			return 1;
+			返回 1;
 		}
 		strcpy(filename + filename_len, ".pacnew");
 		isnewfile = (llstat(filename, &lsbuf) != 0 && errno == ENOENT);
 	}
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "extracting %s\n", filename);
-	if(perform_extraction(handle, archive, entry, filename)) {
+	如果(perform_extraction(handle, archive, entry, filename)) {
 		errors++;
-		return errors;
+		返回 errors;
 	}
 
-	if(backup) {
+	如果(backup) {
 		FREE(backup->hash);
 		backup->hash = alpm_compute_md5sum(filename);
 	}
 
-	if(notouch) {
+	如果(notouch) {
 		alpm_event_pacnew_created_t event = {
 			.type = ALPM_EVENT_PACNEW_CREATED,
 			.from_noupgrade = 1,
@@ -348,9 +348,9 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 		EVENT(handle, &event);
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"warning: %s installed as %s.pacnew\n", filename, filename);
-	} else if(needbackup) {
-		char *hash_local = NULL, *hash_pkg = NULL;
-		char origfile[PATH_MAX] = "";
+	} 否则 如果(needbackup) {
+		字符 *hash_local = NULL, *hash_pkg = NULL;
+		字符 origfile[PATH_MAX] = "";
 
 		strncat(origfile, filename, filename_len);
 
@@ -362,31 +362,31 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 		_alpm_log(handle, ALPM_LOG_DEBUG, "new:      %s\n", hash_pkg);
 		_alpm_log(handle, ALPM_LOG_DEBUG, "original: %s\n", hash_orig);
 
-		if(hash_local && hash_pkg && strcmp(hash_local, hash_pkg) == 0) {
+		如果(hash_local && hash_pkg && strcmp(hash_local, hash_pkg) == 0) {
 			/* local and new files are the same, updating anyway to get
 			 * correct timestamps */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "action: installing new file: %s\n",
 					origfile);
-			if(try_rename(handle, filename, origfile)) {
+			如果(try_rename(handle, filename, origfile)) {
 				errors++;
 			}
-		} else if(hash_orig && hash_pkg && strcmp(hash_orig, hash_pkg) == 0) {
+		} 否则 如果(hash_orig && hash_pkg && strcmp(hash_orig, hash_pkg) == 0) {
 			/* original and new files are the same, leave the local version alone,
 			 * including any user changes */
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"action: leaving existing file in place\n");
-			if(isnewfile) {
+			如果(isnewfile) {
 				unlink(filename);
 			}
-		} else if(hash_orig && hash_local && strcmp(hash_orig, hash_local) == 0) {
+		} 否则 如果(hash_orig && hash_local && strcmp(hash_orig, hash_local) == 0) {
 			/* installed file has NOT been changed by user,
 			 * update to the new version */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "action: installing new file: %s\n",
 					origfile);
-			if(try_rename(handle, filename, origfile)) {
+			如果(try_rename(handle, filename, origfile)) {
 				errors++;
 			}
-		} else {
+		} 否则 {
 			/* none of the three files matched another,  leave the unpacked
 			 * file alongside the local file */
 			alpm_event_pacnew_created_t event = {
@@ -405,44 +405,44 @@ static int extract_single_file(alpm_handle_t *handle, struct archive *archive,
 		}
 
 		free(hash_local);
-		if(!backup) {
+		如果(!backup) {
 			free(hash_pkg);
 		}
 	}
-	return errors;
+	返回 errors;
 }
 
-static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
+静态 整数 commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 		size_t pkg_current, size_t pkg_count)
 {
-	int ret = 0, errors = 0;
-	int is_upgrade = 0;
+	整数 ret = 0, errors = 0;
+	整数 is_upgrade = 0;
 	alpm_pkg_t *oldpkg = NULL;
 	alpm_db_t *db = handle->db_local;
 	alpm_trans_t *trans = handle->trans;
 	alpm_progress_t progress = ALPM_PROGRESS_ADD_START;
 	alpm_event_package_operation_t event;
-	const char *log_msg = "adding";
-	const char *pkgfile;
-	struct archive *archive;
-	struct archive_entry *entry;
-	int fd, cwdfd;
-	struct stat buf;
+	常量 字符 *log_msg = "adding";
+	常量 字符 *pkgfile;
+	结构体 archive *archive;
+	结构体 archive_entry *entry;
+	整数 fd, cwdfd;
+	结构体 stat buf;
 
-	ASSERT(trans != NULL, return -1);
+	ASSERT(trans != NULL, 返回 -1);
 
 	/* see if this is an upgrade. if so, remove the old package first */
-	if(_alpm_db_get_pkgfromcache(db, newpkg->name) && (oldpkg = newpkg->oldpkg)) {
-		int cmp = _alpm_pkg_compare_versions(newpkg, oldpkg);
-		if(cmp < 0) {
+	如果(_alpm_db_get_pkgfromcache(db, newpkg->name) && (oldpkg = newpkg->oldpkg)) {
+		整数 cmp = _alpm_pkg_compare_versions(newpkg, oldpkg);
+		如果(cmp < 0) {
 			log_msg = "downgrading";
 			progress = ALPM_PROGRESS_DOWNGRADE_START;
 			event.operation = ALPM_PACKAGE_DOWNGRADE;
-		} else if(cmp == 0) {
+		} 否则 如果(cmp == 0) {
 			log_msg = "reinstalling";
 			progress = ALPM_PROGRESS_REINSTALL_START;
 			event.operation = ALPM_PACKAGE_REINSTALL;
-		} else {
+		} 否则 {
 			log_msg = "upgrading";
 			progress = ALPM_PROGRESS_UPGRADE_START;
 			event.operation = ALPM_PACKAGE_UPGRADE;
@@ -451,7 +451,7 @@ static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 
 		/* copy over the install reason */
 		newpkg->reason = alpm_pkg_get_reason(oldpkg);
-	} else {
+	} 否则 {
 		event.operation = ALPM_PACKAGE_INSTALL;
 	}
 
@@ -465,92 +465,92 @@ static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 	_alpm_log(handle, ALPM_LOG_DEBUG, "%s package %s-%s\n",
 			log_msg, newpkg->name, newpkg->version);
 		/* pre_install/pre_upgrade scriptlet */
-	if(alpm_pkg_has_scriptlet(newpkg) &&
+	如果(alpm_pkg_has_scriptlet(newpkg) &&
 			!(trans->flags & ALPM_TRANS_FLAG_NOSCRIPTLET)) {
-		const char *scriptlet_name = is_upgrade ? "pre_upgrade" : "pre_install";
+		常量 字符 *scriptlet_name = is_upgrade ? "pre_upgrade" : "pre_install";
 
 		_alpm_runscriptlet(handle, pkgfile, scriptlet_name,
 				newpkg->version, oldpkg ? oldpkg->version : NULL, 1);
 	}
 
 	/* we override any pre-set reason if we have alldeps or allexplicit set */
-	if(trans->flags & ALPM_TRANS_FLAG_ALLDEPS) {
+	如果(trans->flags & ALPM_TRANS_FLAG_ALLDEPS) {
 		newpkg->reason = ALPM_PKG_REASON_DEPEND;
-	} else if(trans->flags & ALPM_TRANS_FLAG_ALLEXPLICIT) {
+	} 否则 如果(trans->flags & ALPM_TRANS_FLAG_ALLEXPLICIT) {
 		newpkg->reason = ALPM_PKG_REASON_EXPLICIT;
 	}
 
-	if(oldpkg) {
+	如果(oldpkg) {
 		/* set up fake remove transaction */
-		if(_alpm_remove_single_package(handle, oldpkg, newpkg, 0, 0) == -1) {
+		如果(_alpm_remove_single_package(handle, oldpkg, newpkg, 0, 0) == -1) {
 			handle->pm_errno = ALPM_ERR_TRANS_ABORT;
-			return -1;
+			返回 -1;
 		}
 	}
 
 	/* prepare directory for database entries so permissions are correct after
 	   changelog/install script installation */
-	if(_alpm_local_db_prepare(db, newpkg)) {
+	如果(_alpm_local_db_prepare(db, newpkg)) {
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"error: could not create database entry %s-%s\n",
 				newpkg->name, newpkg->version);
 		handle->pm_errno = ALPM_ERR_DB_WRITE;
-		return -1;
+		返回 -1;
 	}
 
 	fd = _alpm_open_archive(db->handle, pkgfile, &buf,
 			&archive, ALPM_ERR_PKG_OPEN);
-	if(fd < 0) {
-		return -1;
+	如果(fd < 0) {
+		返回 -1;
 	}
 
 	/* save the cwd so we can restore it later */
 	OPEN(cwdfd, ".", O_RDONLY | O_CLOEXEC);
-	if(cwdfd < 0) {
+	如果(cwdfd < 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not get current working directory\n"));
 	}
 
 	/* libarchive requires this for extracting hard links */
-	if(chdir(handle->root) != 0) {
+	如果(chdir(handle->root) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not change directory to %s (%s)\n"),
 				handle->root, strerror(errno));
 		_alpm_archive_read_free(archive);
-		if(cwdfd >= 0) {
+		如果(cwdfd >= 0) {
 			close(cwdfd);
 		}
 		close(fd);
-		return -1;
+		返回 -1;
 	}
 
-	if(trans->flags & ALPM_TRANS_FLAG_DBONLY) {
+	如果(trans->flags & ALPM_TRANS_FLAG_DBONLY) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "extracting db files\n");
-		while(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
-			const char *entryname = archive_entry_pathname(entry);
-			if(entryname[0] == '.') {
+		当(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
+			常量 字符 *entryname = archive_entry_pathname(entry);
+			如果(entryname[0] == '.') {
 				errors += extract_db_file(handle, archive, entry, newpkg, entryname);
-			} else {
+			} 否则 {
 				archive_read_data_skip(archive);
 			}
 		}
-	} else {
+	} 否则 {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "extracting files\n");
 
 		/* call PROGRESS once with 0 percent, as we sort-of skip that here */
 		PROGRESS(handle, progress, newpkg->name, 0, pkg_count, pkg_current);
 
-		while(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
-			int percent;
+		当(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
+			整数 percent;
 
-			if(newpkg->size != 0) {
+			如果(newpkg->size != 0) {
 				/* Using compressed size for calculations here, as newpkg->isize is not
 				 * exact when it comes to comparing to the ACTUAL uncompressed size
 				 * (missing metadata sizes) */
 				int64_t pos = _alpm_archive_compressed_ftell(archive);
 				percent = (pos * 100) / newpkg->size;
-				if(percent >= 100) {
+				如果(percent >= 100) {
 					percent = 100;
 				}
-			} else {
+			} 否则 {
 				percent = 0;
 			}
 
@@ -565,23 +565,23 @@ static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 	close(fd);
 
 	/* restore the old cwd if we have it */
-	if(cwdfd >= 0) {
-		if(fchdir(cwdfd) != 0) {
+	如果(cwdfd >= 0) {
+		如果(fchdir(cwdfd) != 0) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("could not restore working directory (%s)\n"), strerror(errno));
 		}
 		close(cwdfd);
 	}
 
-	if(errors) {
+	如果(errors) {
 		ret = -1;
-		if(is_upgrade) {
+		如果(is_upgrade) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("problem occurred while upgrading %s\n"),
 					newpkg->name);
 			alpm_logaction(handle, ALPM_CALLER_PREFIX,
 					"error: problem occurred while upgrading %s\n",
 					newpkg->name);
-		} else {
+		} 否则 {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("problem occurred while installing %s\n"),
 					newpkg->name);
 			alpm_logaction(handle, ALPM_CALLER_PREFIX,
@@ -596,50 +596,50 @@ static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 	_alpm_log(handle, ALPM_LOG_DEBUG, "updating database\n");
 	_alpm_log(handle, ALPM_LOG_DEBUG, "adding database entry '%s'\n", newpkg->name);
 
-	if(_alpm_local_db_write(db, newpkg, INFRQ_ALL)) {
+	如果(_alpm_local_db_write(db, newpkg, INFRQ_ALL)) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not update database entry %s-%s\n"),
 				newpkg->name, newpkg->version);
 		alpm_logaction(handle, ALPM_CALLER_PREFIX,
 				"error: could not update database entry %s-%s\n",
 				newpkg->name, newpkg->version);
 		handle->pm_errno = ALPM_ERR_DB_WRITE;
-		return -1;
+		返回 -1;
 	}
 
-	if(_alpm_db_add_pkgincache(db, newpkg) == -1) {
+	如果(_alpm_db_add_pkgincache(db, newpkg) == -1) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not add entry '%s' in cache\n"),
 				newpkg->name);
 	}
 
 	PROGRESS(handle, progress, newpkg->name, 100, pkg_count, pkg_current);
 
-	switch(event.operation) {
-		case ALPM_PACKAGE_INSTALL:
+	开关(event.operation) {
+		情况 ALPM_PACKAGE_INSTALL:
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "installed %s (%s)\n",
 					newpkg->name, newpkg->version);
-			break;
-		case ALPM_PACKAGE_DOWNGRADE:
+			中断;
+		情况 ALPM_PACKAGE_DOWNGRADE:
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "downgraded %s (%s -> %s)\n",
 					newpkg->name, oldpkg->version, newpkg->version);
-			break;
-		case ALPM_PACKAGE_REINSTALL:
+			中断;
+		情况 ALPM_PACKAGE_REINSTALL:
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "reinstalled %s (%s)\n",
 					newpkg->name, newpkg->version);
-			break;
-		case ALPM_PACKAGE_UPGRADE:
+			中断;
+		情况 ALPM_PACKAGE_UPGRADE:
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "upgraded %s (%s -> %s)\n",
 					newpkg->name, oldpkg->version, newpkg->version);
-			break;
-		default:
+			中断;
+		默认:
 			/* we should never reach here */
-			break;
+			中断;
 	}
 
 	/* run the post-install script if it exists */
-	if(alpm_pkg_has_scriptlet(newpkg)
+	如果(alpm_pkg_has_scriptlet(newpkg)
 			&& !(trans->flags & ALPM_TRANS_FLAG_NOSCRIPTLET)) {
-		char *scriptlet = _alpm_local_db_pkgpath(db, newpkg, "install");
-		const char *scriptlet_name = is_upgrade ? "post_upgrade" : "post_install";
+		字符 *scriptlet = _alpm_local_db_pkgpath(db, newpkg, "install");
+		常量 字符 *scriptlet_name = is_upgrade ? "post_upgrade" : "post_install";
 
 		_alpm_runscriptlet(handle, scriptlet, scriptlet_name,
 				newpkg->version, oldpkg ? oldpkg->version : NULL, 0);
@@ -649,32 +649,32 @@ static int commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 	event.type = ALPM_EVENT_PACKAGE_OPERATION_DONE;
 	EVENT(handle, &event);
 
-	return ret;
+	返回 ret;
 }
 
-int _alpm_upgrade_packages(alpm_handle_t *handle)
+整数 _alpm_upgrade_packages(alpm_handle_t *handle)
 {
 	size_t pkg_count, pkg_current;
-	int skip_ldconfig = 0, ret = 0;
+	整数 skip_ldconfig = 0, ret = 0;
 	alpm_list_t *targ;
 	alpm_trans_t *trans = handle->trans;
 
-	if(trans->add == NULL) {
-		return 0;
+	如果(trans->add == NULL) {
+		返回 0;
 	}
 
 	pkg_count = alpm_list_count(trans->add);
 	pkg_current = 1;
 
 	/* loop through our package list adding/upgrading one at a time */
-	for(targ = trans->add; targ; targ = targ->next) {
+	循环(targ = trans->add; targ; targ = targ->next) {
 		alpm_pkg_t *newpkg = targ->data;
 
-		if(handle->trans->state == STATE_INTERRUPTED) {
-			return ret;
+		如果(handle->trans->state == STATE_INTERRUPTED) {
+			返回 ret;
 		}
 
-		if(commit_single_pkg(handle, newpkg, pkg_current, pkg_count)) {
+		如果(commit_single_pkg(handle, newpkg, pkg_current, pkg_count)) {
 			/* something screwed up on the commit, abort the trans */
 			trans->state = STATE_INTERRUPTED;
 			handle->pm_errno = ALPM_ERR_TRANS_ABORT;
@@ -686,10 +686,10 @@ int _alpm_upgrade_packages(alpm_handle_t *handle)
 		pkg_current++;
 	}
 
-	if(!skip_ldconfig) {
+	如果(!skip_ldconfig) {
 		/* run ldconfig if it exists */
 		_alpm_ldconfig(handle);
 	}
 
-	return ret;
+	返回 ret;
 }

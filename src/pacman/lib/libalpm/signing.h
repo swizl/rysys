@@ -21,17 +21,17 @@
 
 #include "alpm.h"
 
-char *_alpm_sigpath(alpm_handle_t *handle, const char *path);
-int _alpm_gpgme_checksig(alpm_handle_t *handle, const char *path,
-		const char *base64_sig, alpm_siglist_t *result);
+字符 *_alpm_sigpath(alpm_handle_t *handle, 常量 字符 *path);
+整数 _alpm_gpgme_checksig(alpm_handle_t *handle, 常量 字符 *path,
+		常量 字符 *base64_sig, alpm_siglist_t *result);
 
-int _alpm_check_pgp_helper(alpm_handle_t *handle, const char *path,
-		const char *base64_sig, int optional, int marginal, int unknown,
+整数 _alpm_check_pgp_helper(alpm_handle_t *handle, 常量 字符 *path,
+		常量 字符 *base64_sig, 整数 optional, 整数 marginal, 整数 unknown,
 		alpm_siglist_t **sigdata);
-int _alpm_process_siglist(alpm_handle_t *handle, const char *identifier,
-		alpm_siglist_t *siglist, int optional, int marginal, int unknown);
+整数 _alpm_process_siglist(alpm_handle_t *handle, 常量 字符 *identifier,
+		alpm_siglist_t *siglist, 整数 optional, 整数 marginal, 整数 unknown);
 
-int _alpm_key_in_keychain(alpm_handle_t *handle, const char *fpr);
-int _alpm_key_import(alpm_handle_t *handle, const char *uid, const char *fpr);
+整数 _alpm_key_in_keychain(alpm_handle_t *handle, 常量 字符 *fpr);
+整数 _alpm_key_import(alpm_handle_t *handle, 常量 字符 *uid, 常量 字符 *fpr);
 
 #endif /* ALPM_SIGNING_H */

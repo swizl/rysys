@@ -37,7 +37,7 @@
 #include "base64.h"
 
 #if 0
-static const unsigned char base64_enc_map[64] =
+静态 常量 无符号 字符 base64_enc_map[64] =
 {
     'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
     'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
@@ -49,7 +49,7 @@ static const unsigned char base64_enc_map[64] =
 };
 #endif
 
-static const unsigned char base64_dec_map[128] =
+静态 常量 无符号 字符 base64_dec_map[128] =
 {
     127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
     127, 127, 127, 127, 127, 127, 127, 127, 127, 127,
@@ -70,34 +70,34 @@ static const unsigned char base64_dec_map[128] =
 /*
  * Encode a buffer into base64 format
  */
-int base64_encode( unsigned char *dst, size_t *dlen,
-                   const unsigned char *src, size_t slen )
+整数 base64_encode( 无符号 字符 *dst, size_t *dlen,
+                   常量 无符号 字符 *src, size_t slen )
 {
     size_t i, n;
-    int C1, C2, C3;
-    unsigned char *p;
+    整数 C1, C2, C3;
+    无符号 字符 *p;
 
-    if( slen == 0 )
-        return( 0 );
+    如果( slen == 0 )
+        返回( 0 );
 
     n = (slen << 3) / 6;
 
-    switch( (slen << 3) - (n * 6) )
+    开关( (slen << 3) - (n * 6) )
     {
-        case  2: n += 3; break;
-        case  4: n += 2; break;
-        default: break;
+        情况  2: n += 3; 中断;
+        情况  4: n += 2; 中断;
+        默认: 中断;
     }
 
-    if( *dlen < n + 1 )
+    如果( *dlen < n + 1 )
     {
         *dlen = n + 1;
-        return( POLARSSL_ERR_BASE64_BUFFER_TOO_SMALL );
+        返回( POLARSSL_ERR_BASE64_BUFFER_TOO_SMALL );
     }
 
     n = (slen / 3) * 3;
 
-    for( i = 0, p = dst; i < n; i += 3 )
+    循环( i = 0, p = dst; i < n; i += 3 )
     {
         C1 = *src++;
         C2 = *src++;
@@ -109,7 +109,7 @@ int base64_encode( unsigned char *dst, size_t *dlen,
         *p++ = base64_enc_map[C3 & 0x3F];
     }
 
-    if( i < slen )
+    如果( i < slen )
     {
         C1 = *src++;
         C2 = ((i + 1) < slen) ? *src++ : 0;
@@ -117,9 +117,9 @@ int base64_encode( unsigned char *dst, size_t *dlen,
         *p++ = base64_enc_map[(C1 >> 2) & 0x3F];
         *p++ = base64_enc_map[(((C1 & 3) << 4) + (C2 >> 4)) & 0x3F];
 
-        if( (i + 1) < slen )
+        如果( (i + 1) < slen )
              *p++ = base64_enc_map[((C2 & 15) << 2) & 0x3F];
-        else *p++ = '=';
+        否则 *p++ = '=';
 
         *p++ = '=';
     }
@@ -127,70 +127,70 @@ int base64_encode( unsigned char *dst, size_t *dlen,
     *dlen = p - dst;
     *p = 0;
 
-    return( 0 );
+    返回( 0 );
 }
 #endif
 
 /*
  * Decode a base64-formatted buffer
  */
-int base64_decode( unsigned char *dst, size_t *dlen,
-                   const unsigned char *src, size_t slen )
+整数 base64_decode( 无符号 字符 *dst, size_t *dlen,
+                   常量 无符号 字符 *src, size_t slen )
 {
     size_t i, n;
     uint32_t j, x;
-    unsigned char *p;
+    无符号 字符 *p;
 
-    for( i = j = n = 0; i < slen; i++ )
+    循环( i = j = n = 0; i < slen; i++ )
     {
-        if( ( slen - i ) >= 2 &&
+        如果( ( slen - i ) >= 2 &&
             src[i] == '\r' && src[i + 1] == '\n' )
-            continue;
+            继续;
 
-        if( src[i] == '\n' )
-            continue;
+        如果( src[i] == '\n' )
+            继续;
 
-        if( src[i] == '=' && ++j > 2 )
-            return( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
+        如果( src[i] == '=' && ++j > 2 )
+            返回( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
 
-        if( src[i] > 127 || base64_dec_map[src[i]] == 127 )
-            return( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
+        如果( src[i] > 127 || base64_dec_map[src[i]] == 127 )
+            返回( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
 
-        if( base64_dec_map[src[i]] < 64 && j != 0 )
-            return( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
+        如果( base64_dec_map[src[i]] < 64 && j != 0 )
+            返回( POLARSSL_ERR_BASE64_INVALID_CHARACTER );
 
         n++;
     }
 
-    if( n == 0 )
-        return( 0 );
+    如果( n == 0 )
+        返回( 0 );
 
     n = ((n * 6) + 7) >> 3;
 
-    if( *dlen < n )
+    如果( *dlen < n )
     {
         *dlen = n;
-        return( POLARSSL_ERR_BASE64_BUFFER_TOO_SMALL );
+        返回( POLARSSL_ERR_BASE64_BUFFER_TOO_SMALL );
     }
 
-   for( j = 3, n = x = 0, p = dst; i > 0; i--, src++ )
+   循环( j = 3, n = x = 0, p = dst; i > 0; i--, src++ )
    {
-        if( *src == '\r' || *src == '\n' )
-            continue;
+        如果( *src == '\r' || *src == '\n' )
+            继续;
 
         j -= ( base64_dec_map[*src] == 64 );
         x  = (x << 6) | ( base64_dec_map[*src] & 0x3F );
 
-        if( ++n == 4 )
+        如果( ++n == 4 )
         {
             n = 0;
-            if( j > 0 ) *p++ = (unsigned char)( x >> 16 );
-            if( j > 1 ) *p++ = (unsigned char)( x >>  8 );
-            if( j > 2 ) *p++ = (unsigned char)( x       );
+            如果( j > 0 ) *p++ = (无符号 字符)( x >> 16 );
+            如果( j > 1 ) *p++ = (无符号 字符)( x >>  8 );
+            如果( j > 2 ) *p++ = (无符号 字符)( x       );
         }
     }
 
     *dlen = p - dst;
 
-    return( 0 );
+    返回( 0 );
 }

@@ -30,44 +30,44 @@
 #include "util.h"
 #include "alpm.h"
 
-static int _alpm_log_leader(FILE *f, const char *prefix)
+静态 整数 _alpm_log_leader(FILE *f, 常量 字符 *prefix)
 {
 	time_t t = time(NULL);
-	struct tm *tm = localtime(&t);
-	int length = 32;
-	char timestamp[length];
+	结构体 tm *tm = localtime(&t);
+	整数 length = 32;
+	字符 timestamp[length];
 
 	/* Use ISO-8601 date format */
 	strftime(timestamp,length,"%FT%T%z", tm);
-	return fprintf(f, "[%s] [%s] ", timestamp, prefix);
+	返回 fprintf(f, "[%s] [%s] ", timestamp, prefix);
 }
 
-int SYMEXPORT alpm_logaction(alpm_handle_t *handle, const char *prefix,
-		const char *fmt, ...)
+整数 SYMEXPORT alpm_logaction(alpm_handle_t *handle, 常量 字符 *prefix,
+		常量 字符 *fmt, ...)
 {
-	int ret = 0;
+	整数 ret = 0;
 	va_list args;
 
-	ASSERT(handle != NULL, return -1);
+	ASSERT(handle != NULL, 返回 -1);
 
-	if(!(prefix && *prefix)) {
+	如果(!(prefix && *prefix)) {
 		prefix = "UNKNOWN";
 	}
 
 	/* check if the logstream is open already, opening it if needed */
-	if(handle->logstream == NULL && handle->logfile != NULL) {
-		int fd;
-		do {
+	如果(handle->logstream == NULL && handle->logfile != NULL) {
+		整数 fd;
+		做 {
 			fd = open(handle->logfile, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC,
 					0644);
-		} while(fd == -1 && errno == EINTR);
+		} 当(fd == -1 && errno == EINTR);
 		/* if we couldn't open it, we have an issue */
-		if(fd < 0 || (handle->logstream = fdopen(fd, "a")) == NULL) {
-			if(errno == EACCES) {
+		如果(fd < 0 || (handle->logstream = fdopen(fd, "a")) == NULL) {
+			如果(errno == EACCES) {
 				handle->pm_errno = ALPM_ERR_BADPERMS;
-			} else if(errno == ENOENT) {
+			} 否则 如果(errno == ENOENT) {
 				handle->pm_errno = ALPM_ERR_NOT_A_DIR;
-			} else {
+			} 否则 {
 				handle->pm_errno = ALPM_ERR_SYSTEM;
 			}
 			ret = -1;
@@ -76,7 +76,7 @@ int SYMEXPORT alpm_logaction(alpm_handle_t *handle, const char *prefix,
 
 	va_start(args, fmt);
 
-	if(handle->usesyslog) {
+	如果(handle->usesyslog) {
 		/* we can't use a va_list more than once, so we need to copy it
 		 * so we can use the original when calling vfprintf below. */
 		va_list args_syslog;
@@ -85,8 +85,8 @@ int SYMEXPORT alpm_logaction(alpm_handle_t *handle, const char *prefix,
 		va_end(args_syslog);
 	}
 
-	if(handle->logstream) {
-		if(_alpm_log_leader(handle->logstream, prefix) < 0
+	如果(handle->logstream) {
+		如果(_alpm_log_leader(handle->logstream, prefix) < 0
 				|| vfprintf(handle->logstream, fmt, args) < 0) {
 			ret = -1;
 			handle->pm_errno = ALPM_ERR_SYSTEM;
@@ -95,15 +95,15 @@ int SYMEXPORT alpm_logaction(alpm_handle_t *handle, const char *prefix,
 	}
 
 	va_end(args);
-	return ret;
+	返回 ret;
 }
 
-void _alpm_log(alpm_handle_t *handle, alpm_loglevel_t flag, const char *fmt, ...)
+空 _alpm_log(alpm_handle_t *handle, alpm_loglevel_t flag, 常量 字符 *fmt, ...)
 {
 	va_list args;
 
-	if(handle == NULL || handle->logcb == NULL) {
-		return;
+	如果(handle == NULL || handle->logcb == NULL) {
+		返回;
 	}
 
 	va_start(args, fmt);

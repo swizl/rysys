@@ -51,7 +51,7 @@ do { \
 	} \
 } while(0)
 
-struct _alpm_handle_t {
+结构体 _alpm_handle_t {
 	/* internal usage */
 	alpm_db_t *db_local;    /* local db pointer */
 	alpm_list_t *dbs_sync;  /* List of (alpm_db_t *) */
@@ -64,8 +64,8 @@ struct _alpm_handle_t {
 	alpm_list_t *server_errors;
 #endif
 
-	unsigned short disable_dl_timeout;
-	unsigned int parallel_downloads; /* number of download streams */
+	无符号 短整型 disable_dl_timeout;
+	无符号 整数 parallel_downloads; /* number of download streams */
 
 #ifdef HAVE_LIBGPGME
 	alpm_list_t *known_keys;  /* keys verified to be in our keychain */
@@ -73,24 +73,24 @@ struct _alpm_handle_t {
 
 	/* callback functions */
 	alpm_cb_log logcb;          /* Log callback function */
-	void *logcb_ctx;
+	空 *logcb_ctx;
 	alpm_cb_download dlcb;      /* Download callback function */
-	void *dlcb_ctx;
+	空 *dlcb_ctx;
 	alpm_cb_fetch fetchcb;      /* Download file callback function */
-	void *fetchcb_ctx;
+	空 *fetchcb_ctx;
 	alpm_cb_event eventcb;
-	void *eventcb_ctx;
+	空 *eventcb_ctx;
 	alpm_cb_question questioncb;
-	void *questioncb_ctx;
+	空 *questioncb_ctx;
 	alpm_cb_progress progresscb;
-	void *progresscb_ctx;
+	空 *progresscb_ctx;
 
 	/* filesystem paths */
-	char *root;              /* Root path, default '/' */
-	char *dbpath;            /* Base path to pacman's DBs */
-	char *logfile;           /* Name of the log file */
-	char *lockfile;          /* Name of the lock file */
-	char *gpgdir;            /* Directory where GnuPG files are stored */
+	字符 *root;              /* Root path, default '/' */
+	字符 *dbpath;            /* Base path to pacman's DBs */
+	字符 *logfile;           /* Name of the log file */
+	字符 *lockfile;          /* Name of the lock file */
+	字符 *gpgdir;            /* Directory where GnuPG files are stored */
 	alpm_list_t *cachedirs;  /* Paths to pacman cache directories */
 	alpm_list_t *hookdirs;   /* Paths to hook directories */
 	alpm_list_t *overwrite_files; /* Paths that may be overwritten */
@@ -104,29 +104,29 @@ struct _alpm_handle_t {
 
 	/* options */
 	alpm_list_t *architectures; /* Architectures of packages we should allow */
-	int usesyslog;           /* Use syslog instead of logfile? */ /* TODO move to frontend */
-	int checkspace;          /* Check disk space before installing */
-	char *dbext;             /* Sync DB extension */
-	int siglevel;            /* Default signature verification level */
-	int localfilesiglevel;   /* Signature verification level for local file
+	整数 usesyslog;           /* Use syslog instead of logfile? */ /* TODO move to frontend */
+	整数 checkspace;          /* Check disk space before installing */
+	字符 *dbext;             /* Sync DB extension */
+	整数 siglevel;            /* Default signature verification level */
+	整数 localfilesiglevel;   /* Signature verification level for local file
 	                                       upgrade operations */
-	int remotefilesiglevel;  /* Signature verification level for remote file
+	整数 remotefilesiglevel;  /* Signature verification level for remote file
 	                                       upgrade operations */
 
 	/* error code */
 	alpm_errno_t pm_errno;
 
 	/* lock file descriptor */
-	int lockfd;
+	整数 lockfd;
 };
 
-alpm_handle_t *_alpm_handle_new(void);
-void _alpm_handle_free(alpm_handle_t *handle);
+alpm_handle_t *_alpm_handle_new(空);
+空 _alpm_handle_free(alpm_handle_t *handle);
 
-int _alpm_handle_lock(alpm_handle_t *handle);
-int _alpm_handle_unlock(alpm_handle_t *handle);
+整数 _alpm_handle_lock(alpm_handle_t *handle);
+整数 _alpm_handle_unlock(alpm_handle_t *handle);
 
-alpm_errno_t _alpm_set_directory_option(const char *value,
-		char **storage, int must_exist);
+alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
+		字符 **storage, 整数 must_exist);
 
 #endif /* ALPM_HANDLE_H */

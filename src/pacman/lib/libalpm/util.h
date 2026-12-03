@@ -49,7 +49,7 @@
 #define _(s) (char *)s
 #endif
 
-void _alpm_alloc_fail(size_t size);
+空 _alpm_alloc_fail(size_t size);
 
 #define MALLOC(p, s, action) do { p = malloc(s); if(p == NULL) { _alpm_alloc_fail(s); action; } } while(0)
 #define CALLOC(p, l, s, action) do { p = calloc(l, s); if(p == NULL) { _alpm_alloc_fail(l * s); action; } } while(0)
@@ -99,64 +99,64 @@ void _alpm_alloc_fail(size_t size);
 /**
  * Used as a buffer/state holder for _alpm_archive_fgets().
  */
-struct archive_read_buffer {
-	char *line;
-	char *line_offset;
+结构体 archive_read_buffer {
+	字符 *line;
+	字符 *line_offset;
 	size_t line_size;
 	size_t max_line_size;
 	size_t real_line_size;
 
-	char *block;
-	char *block_offset;
+	字符 *block;
+	字符 *block_offset;
 	size_t block_size;
 
-	int ret;
+	整数 ret;
 };
 
-int _alpm_makepath(const char *path);
-int _alpm_makepath_mode(const char *path, mode_t mode);
-int _alpm_copyfile(const char *src, const char *dest);
-size_t _alpm_strip_newline(char *str, size_t len);
+整数 _alpm_makepath(常量 字符 *path);
+整数 _alpm_makepath_mode(常量 字符 *path, mode_t mode);
+整数 _alpm_copyfile(常量 字符 *src, 常量 字符 *dest);
+size_t _alpm_strip_newline(字符 *str, size_t len);
 
-int _alpm_open_archive(alpm_handle_t *handle, const char *path,
-		struct stat *buf, struct archive **archive, alpm_errno_t error);
-int _alpm_unpack_single(alpm_handle_t *handle, const char *archive,
-		const char *prefix, const char *filename);
-int _alpm_unpack(alpm_handle_t *handle, const char *archive, const char *prefix,
-		alpm_list_t *list, int breakfirst);
+整数 _alpm_open_archive(alpm_handle_t *handle, 常量 字符 *path,
+		结构体 stat *buf, 结构体 archive **archive, alpm_errno_t error);
+整数 _alpm_unpack_single(alpm_handle_t *handle, 常量 字符 *archive,
+		常量 字符 *prefix, 常量 字符 *filename);
+整数 _alpm_unpack(alpm_handle_t *handle, 常量 字符 *archive, 常量 字符 *prefix,
+		alpm_list_t *list, 整数 breakfirst);
 
-ssize_t _alpm_files_in_directory(alpm_handle_t *handle, const char *path, int full_count);
+ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path, 整数 full_count);
 
-typedef ssize_t (*_alpm_cb_io)(void *buf, ssize_t len, void *ctx);
+类型定义 ssize_t (*_alpm_cb_io)(空 *buf, ssize_t len, 空 *ctx);
 
-int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
-		_alpm_cb_io in_cb, void *in_ctx);
-int _alpm_ldconfig(alpm_handle_t *handle);
-int _alpm_str_cmp(const void *s1, const void *s2);
-char *_alpm_filecache_find(alpm_handle_t *handle, const char *filename);
+整数 _alpm_run_chroot(alpm_handle_t *handle, 常量 字符 *cmd, 字符 *常量 argv[],
+		_alpm_cb_io in_cb, 空 *in_ctx);
+整数 _alpm_ldconfig(alpm_handle_t *handle);
+整数 _alpm_str_cmp(常量 空 *s1, 常量 空 *s2);
+字符 *_alpm_filecache_find(alpm_handle_t *handle, 常量 字符 *filename);
 /* Checks whether a file exists in cache */
-int _alpm_filecache_exists(alpm_handle_t *handle, const char *filename);
-const char *_alpm_filecache_setup(alpm_handle_t *handle);
+整数 _alpm_filecache_exists(alpm_handle_t *handle, 常量 字符 *filename);
+常量 字符 *_alpm_filecache_setup(alpm_handle_t *handle);
 /* Unlike many uses of alpm_pkgvalidation_t, _alpm_test_checksum expects
  * an enum value rather than a bitfield. */
-int _alpm_test_checksum(const char *filepath, const char *expected, alpm_pkgvalidation_t type);
-int _alpm_archive_fgets(struct archive *a, struct archive_read_buffer *b);
-int _alpm_splitname(const char *target, char **name, char **version,
-		unsigned long *name_hash);
-unsigned long _alpm_hash_sdbm(const char *str);
-off_t _alpm_strtoofft(const char *line);
-alpm_time_t _alpm_parsedate(const char *line);
-int _alpm_raw_cmp(const char *first, const char *second);
-int _alpm_raw_ncmp(const char *first, const char *second, size_t max);
-int _alpm_access(alpm_handle_t *handle, const char *dir, const char *file, int amode);
-int _alpm_fnmatch_patterns(alpm_list_t *patterns, const char *string);
-int _alpm_fnmatch(const void *pattern, const void *string);
-void *_alpm_realloc(void **data, size_t *current, const size_t required);
-void *_alpm_greedy_grow(void **data, size_t *current, const size_t required);
-alpm_errno_t _alpm_read_file(const char *filepath, unsigned char **data, size_t *data_len);
+整数 _alpm_test_checksum(常量 字符 *filepath, 常量 字符 *expected, alpm_pkgvalidation_t type);
+整数 _alpm_archive_fgets(结构体 archive *a, 结构体 archive_read_buffer *b);
+整数 _alpm_splitname(常量 字符 *target, 字符 **name, 字符 **version,
+		无符号 长整型 *name_hash);
+无符号 长整型 _alpm_hash_sdbm(常量 字符 *str);
+off_t _alpm_strtoofft(常量 字符 *line);
+alpm_time_t _alpm_parsedate(常量 字符 *line);
+整数 _alpm_raw_cmp(常量 字符 *first, 常量 字符 *second);
+整数 _alpm_raw_ncmp(常量 字符 *first, 常量 字符 *second, size_t max);
+整数 _alpm_access(alpm_handle_t *handle, 常量 字符 *dir, 常量 字符 *file, 整数 amode);
+整数 _alpm_fnmatch_patterns(alpm_list_t *patterns, 常量 字符 *string);
+整数 _alpm_fnmatch(常量 空 *pattern, 常量 空 *string);
+空 *_alpm_realloc(空 **data, size_t *current, 常量 size_t required);
+空 *_alpm_greedy_grow(空 **data, size_t *current, 常量 size_t required);
+alpm_errno_t _alpm_read_file(常量 字符 *filepath, 无符号 字符 **data, size_t *data_len);
 
 #ifndef HAVE_STRSEP
-char *strsep(char **, const char *);
+字符 *strsep(字符 **, 常量 字符 *);
 #endif
 
 /* check exported library symbols with: nm -C -D <lib> */

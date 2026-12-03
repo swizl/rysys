@@ -23,47 +23,47 @@
 #include "alpm_list.h"
 #include "alpm.h"
 
-struct dload_payload {
+结构体 dload_payload {
 	alpm_handle_t *handle;
-	const char *tempfile_openmode;
-	char *remote_name;
-	char *tempfile_name;
-	char *destfile_name;
-	char *content_disp_name;
+	常量 字符 *tempfile_openmode;
+	字符 *remote_name;
+	字符 *tempfile_name;
+	字符 *destfile_name;
+	字符 *content_disp_name;
 	/* client has to provide either
 	 *  1) fileurl - full URL to the file
 	 *  2) pair of (servers, filepath), in this case ALPM iterates over the
 	 *     server list and tries to download "$server/$filepath"
 	 */
-	char *fileurl;
-	char *filepath; /* download URL path */
+	字符 *fileurl;
+	字符 *filepath; /* download URL path */
 	alpm_list_t *cache_servers;
 	alpm_list_t *servers;
-	long respcode;
+	长整型 respcode;
 	off_t initial_size;
 	off_t max_size;
 	off_t prevprogress;
-	int force;
-	int allow_resume;
-	int random_partfile;
-	int errors_ok;
-	int unlink_on_fail;
-	int trust_remote_name;
-	int download_signature; /* specifies if an accompanion *.sig file need to be downloaded*/
-	int signature_optional; /* *.sig file is optional */
+	整数 force;
+	整数 allow_resume;
+	整数 random_partfile;
+	整数 errors_ok;
+	整数 unlink_on_fail;
+	整数 trust_remote_name;
+	整数 download_signature; /* specifies if an accompanion *.sig file need to be downloaded*/
+	整数 signature_optional; /* *.sig file is optional */
 #ifdef HAVE_LIBCURL
 	CURL *curl;
-	char error_buffer[CURL_ERROR_SIZE];
+	字符 error_buffer[CURL_ERROR_SIZE];
 	FILE *localf; /* temp download file */
-	int signature; /* specifies if this payload is for a signature file */
-	int request_errors_ok; /* per-request errors-ok */
+	整数 signature; /* specifies if this payload is for a signature file */
+	整数 request_errors_ok; /* per-request errors-ok */
 #endif
 };
 
-void _alpm_dload_payload_reset(struct dload_payload *payload);
+空 _alpm_dload_payload_reset(结构体 dload_payload *payload);
 
-int _alpm_download(alpm_handle_t *handle,
+整数 _alpm_download(alpm_handle_t *handle,
 		alpm_list_t *payloads /* struct dload_payload */,
-		const char *localpath);
+		常量 字符 *localpath);
 
 #endif /* ALPM_DLOAD_H */

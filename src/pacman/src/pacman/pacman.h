@@ -25,19 +25,19 @@
 #define PACMAN_CALLER_PREFIX "PACMAN"
 
 /* database.c */
-int pacman_database(alpm_list_t *targets);
+整数 pacman_database(alpm_list_t *targets);
 /* deptest.c */
-int pacman_deptest(alpm_list_t *targets);
+整数 pacman_deptest(alpm_list_t *targets);
 /* files.c */
-int pacman_files(alpm_list_t *files);
+整数 pacman_files(alpm_list_t *files);
 /* query.c */
-int pacman_query(alpm_list_t *targets);
+整数 pacman_query(alpm_list_t *targets);
 /* remove.c */
-int pacman_remove(alpm_list_t *targets);
+整数 pacman_remove(alpm_list_t *targets);
 /* sync.c */
-int pacman_sync(alpm_list_t *targets);
-int sync_prepare_execute(void);
+整数 pacman_sync(alpm_list_t *targets);
+整数 sync_prepare_execute(空);
 /* upgrade.c */
-int pacman_upgrade(alpm_list_t *targets);
+整数 pacman_upgrade(alpm_list_t *targets);
 
 #endif /* PM_PACMAN_H */

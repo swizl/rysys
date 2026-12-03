@@ -41,7 +41,7 @@
  * information displayed by pacman. Titles are stored in the `titles` array and
  * referenced by the following indices.
  */
-enum {
+枚举 {
 	T_ARCHITECTURE = 0,
 	T_BACKUP_FILES,
 	T_BUILD_DATE,
@@ -80,22 +80,22 @@ enum {
  */
 #define TITLE_MAXLEN 50
 
-static char titles[_T_MAX][TITLE_MAXLEN * sizeof(wchar_t)];
+静态 字符 titles[_T_MAX][TITLE_MAXLEN * 大小(wchar_t)];
 
 /** Build the `titles` array of localized titles and pad them with spaces so
  * that they align with the longest title. Storage for strings is stack
  * allocated and naively truncated to TITLE_MAXLEN characters.
  */
-static void make_aligned_titles(void)
+静态 空 make_aligned_titles(空)
 {
-	unsigned int i;
+	无符号 整数 i;
 	size_t maxlen = 0;
-	int maxcol = 0;
-	static const wchar_t title_suffix[] = L" :";
+	整数 maxcol = 0;
+	静态 常量 wchar_t title_suffix[] = L" :";
 	wchar_t wbuf[ARRAYSIZE(titles)][TITLE_MAXLEN + ARRAYSIZE(title_suffix)] = {{ 0 }};
 	size_t wlen[ARRAYSIZE(wbuf)];
-	int wcol[ARRAYSIZE(wbuf)];
-	char *buf[ARRAYSIZE(wbuf)];
+	整数 wcol[ARRAYSIZE(wbuf)];
+	字符 *buf[ARRAYSIZE(wbuf)];
 	buf[T_ARCHITECTURE] = _("Architecture");
 	buf[T_BACKUP_FILES] = _("Backup Files");
 	buf[T_BUILD_DATE] = _("Build Date");
@@ -125,33 +125,33 @@ static void make_aligned_titles(void)
 	buf[T_VALIDATED_BY] = _("Validated By");
 	buf[T_VERSION] = _("Version");
 
-	for(i = 0; i < ARRAYSIZE(wbuf); i++) {
+	循环(i = 0; i < ARRAYSIZE(wbuf); i++) {
 		wlen[i] = mbstowcs(wbuf[i], buf[i], strlen(buf[i]) + 1);
 		wcol[i] = wcswidth(wbuf[i], wlen[i]);
-		if(wcol[i] > maxcol) {
+		如果(wcol[i] > maxcol) {
 			maxcol = wcol[i];
 		}
-		if(wlen[i] > maxlen) {
+		如果(wlen[i] > maxlen) {
 			maxlen = wlen[i];
 		}
 	}
 
-	for(i = 0; i < ARRAYSIZE(wbuf); i++) {
+	循环(i = 0; i < ARRAYSIZE(wbuf); i++) {
 		size_t padlen = maxcol - wcol[i];
 		wmemset(wbuf[i] + wlen[i], L' ', padlen);
 		wmemcpy(wbuf[i] + wlen[i] + padlen, title_suffix, ARRAYSIZE(title_suffix));
-		wcstombs(titles[i], wbuf[i], sizeof(wbuf[i]));
+		wcstombs(titles[i], wbuf[i], 大小(wbuf[i]));
 	}
 }
 
 /** Turn a depends list into a text list.
  * @param deps a list with items of type alpm_depend_t
  */
-static void deplist_display(const char *title,
-		alpm_list_t *deps, unsigned short cols)
+静态 空 deplist_display(常量 字符 *title,
+		alpm_list_t *deps, 无符号 短整型 cols)
 {
 	alpm_list_t *i, *text = NULL;
-	for(i = deps; i; i = alpm_list_next(i)) {
+	循环(i = deps; i; i = alpm_list_next(i)) {
 		alpm_depend_t *dep = i->data;
 		text = alpm_list_add(text, alpm_dep_compute_string(dep));
 	}
@@ -162,16 +162,16 @@ static void deplist_display(const char *title,
 /** Turn a optdepends list into a text list.
  * @param optdeps a list with items of type alpm_depend_t
  */
-static void optdeplist_display(alpm_pkg_t *pkg, unsigned short cols)
+静态 空 optdeplist_display(alpm_pkg_t *pkg, 无符号 短整型 cols)
 {
 	alpm_list_t *i, *text = NULL;
 	alpm_db_t *localdb = alpm_get_localdb(config->handle);
-	for(i = alpm_pkg_get_optdepends(pkg); i; i = alpm_list_next(i)) {
+	循环(i = alpm_pkg_get_optdepends(pkg); i; i = alpm_list_next(i)) {
 		alpm_depend_t *optdep = i->data;
-		char *depstring = alpm_dep_compute_string(optdep);
-		if(alpm_pkg_get_origin(pkg) == ALPM_PKG_FROM_LOCALDB) {
-			if(alpm_find_satisfier(alpm_db_get_pkgcache(localdb), depstring)) {
-				const char *installed = _(" [installed]");
+		字符 *depstring = alpm_dep_compute_string(optdep);
+		如果(alpm_pkg_get_origin(pkg) == ALPM_PKG_FROM_LOCALDB) {
+			如果(alpm_find_satisfier(alpm_db_get_pkgcache(localdb), depstring)) {
+				常量 字符 *installed = _(" [installed]");
 				depstring = realloc(depstring, strlen(depstring) + strlen(installed) + 1);
 				strcpy(depstring + strlen(depstring), installed);
 			}
@@ -189,19 +189,19 @@ static void optdeplist_display(alpm_pkg_t *pkg, unsigned short cols)
  * @param pkg package to display information for
  * @param extra should we show extra information
  */
-void dump_pkg_full(alpm_pkg_t *pkg, int extra)
+空 dump_pkg_full(alpm_pkg_t *pkg, 整数 extra)
 {
-	unsigned short cols;
+	无符号 短整型 cols;
 	time_t bdate, idate;
 	alpm_pkgfrom_t from;
-	double size;
-	char bdatestr[50] = "", idatestr[50] = "";
-	const char *label, *reason;
+	双精度 size;
+	字符 bdatestr[50] = "", idatestr[50] = "";
+	常量 字符 *label, *reason;
 	alpm_list_t *validation = NULL, *requiredby = NULL, *optionalfor = NULL;
 
 	/* make aligned titles once only */
-	static int need_alignment = 1;
-	if(need_alignment) {
+	静态 整数 need_alignment = 1;
+	如果(need_alignment) {
 		need_alignment = 0;
 		make_aligned_titles();
 	}
@@ -210,46 +210,46 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 
 	/* set variables here, do all output below */
 	bdate = (time_t)alpm_pkg_get_builddate(pkg);
-	if(bdate != -1) {
+	如果(bdate != -1) {
 		strftime(bdatestr, 50, "%c", localtime(&bdate));
 	}
 	idate = (time_t)alpm_pkg_get_installdate(pkg);
-	if(idate != -1) {
+	如果(idate != -1) {
 		strftime(idatestr, 50, "%c", localtime(&idate));
 	}
 
-	switch(alpm_pkg_get_reason(pkg)) {
-		case ALPM_PKG_REASON_EXPLICIT:
+	开关(alpm_pkg_get_reason(pkg)) {
+		情况 ALPM_PKG_REASON_EXPLICIT:
 			reason = _("Explicitly installed");
-			break;
-		case ALPM_PKG_REASON_DEPEND:
+			中断;
+		情况 ALPM_PKG_REASON_DEPEND:
 			reason = _("Installed as a dependency for another package");
-			break;
-		default:
+			中断;
+		默认:
 			reason = _("Unknown");
-			break;
+			中断;
 	}
 
-	int v = alpm_pkg_get_validation(pkg);
-	if(v) {
-		if(v & ALPM_PKG_VALIDATION_NONE) {
+	整数 v = alpm_pkg_get_validation(pkg);
+	如果(v) {
+		如果(v & ALPM_PKG_VALIDATION_NONE) {
 			validation = alpm_list_add(validation, _("None"));
-		} else {
-			if(v & ALPM_PKG_VALIDATION_MD5SUM) {
+		} 否则 {
+			如果(v & ALPM_PKG_VALIDATION_MD5SUM) {
 				validation = alpm_list_add(validation, _("MD5 Sum"));
 			}
-			if(v & ALPM_PKG_VALIDATION_SHA256SUM) {
+			如果(v & ALPM_PKG_VALIDATION_SHA256SUM) {
 				validation = alpm_list_add(validation, _("SHA-256 Sum"));
 			}
-			if(v & ALPM_PKG_VALIDATION_SIGNATURE) {
+			如果(v & ALPM_PKG_VALIDATION_SIGNATURE) {
 				validation = alpm_list_add(validation, _("Signature"));
 			}
 		}
-	} else {
+	} 否则 {
 		validation = alpm_list_add(validation, _("Unknown"));
 	}
 
-	if(extra || from == ALPM_PKG_FROM_LOCALDB) {
+	如果(extra || from == ALPM_PKG_FROM_LOCALDB) {
 		/* compute this here so we don't get a pause in the middle of output */
 		requiredby = alpm_pkg_compute_requiredby(pkg);
 		optionalfor = alpm_pkg_compute_optionalfor(pkg);
@@ -258,7 +258,7 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 	cols = getcols();
 
 	/* actual output */
-	if(from == ALPM_PKG_FROM_SYNCDB) {
+	如果(from == ALPM_PKG_FROM_SYNCDB) {
 		string_display(titles[T_REPOSITORY],
 				alpm_db_get_name(alpm_pkg_get_db(pkg)), cols);
 	}
@@ -273,7 +273,7 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 	deplist_display(titles[T_DEPENDS_ON], alpm_pkg_get_depends(pkg), cols);
 	optdeplist_display(pkg, cols);
 
-	if(extra || from == ALPM_PKG_FROM_LOCALDB) {
+	如果(extra || from == ALPM_PKG_FROM_LOCALDB) {
 		list_display(titles[T_REQUIRED_BY], requiredby, cols);
 		list_display(titles[T_OPTIONAL_FOR], optionalfor, cols);
 	}
@@ -281,13 +281,13 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 	deplist_display(titles[T_REPLACES], alpm_pkg_get_replaces(pkg), cols);
 
 	size = humanize_size(alpm_pkg_get_size(pkg), '\0', 2, &label);
-	if(from == ALPM_PKG_FROM_SYNCDB) {
+	如果(from == ALPM_PKG_FROM_SYNCDB) {
 		printf("%s%s%s %.2f %s\n", config->colstr.title, titles[T_DOWNLOAD_SIZE],
 			config->colstr.nocolor, size, label);
-	} else if(from == ALPM_PKG_FROM_FILE) {
+	} 否则 如果(from == ALPM_PKG_FROM_FILE) {
 		printf("%s%s%s %.2f %s\n", config->colstr.title, titles[T_COMPRESSED_SIZE],
 			config->colstr.nocolor, size, label);
-	} else {
+	} 否则 {
 		/* autodetect size for "Installed Size" */
 		label = "\0";
 	}
@@ -298,26 +298,26 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 
 	string_display(titles[T_PACKAGER], alpm_pkg_get_packager(pkg), cols);
 	string_display(titles[T_BUILD_DATE], bdatestr, cols);
-	if(from == ALPM_PKG_FROM_LOCALDB) {
+	如果(from == ALPM_PKG_FROM_LOCALDB) {
 		string_display(titles[T_INSTALL_DATE], idatestr, cols);
 		string_display(titles[T_INSTALL_REASON], reason, cols);
 	}
-	if(from == ALPM_PKG_FROM_FILE || from == ALPM_PKG_FROM_LOCALDB) {
+	如果(from == ALPM_PKG_FROM_FILE || from == ALPM_PKG_FROM_LOCALDB) {
 		string_display(titles[T_INSTALL_SCRIPT],
 				alpm_pkg_has_scriptlet(pkg) ? _("Yes") : _("No"), cols);
 	}
 
-	if(from == ALPM_PKG_FROM_SYNCDB && extra) {
-		const char *base64_sig = alpm_pkg_get_base64_sig(pkg);
+	如果(from == ALPM_PKG_FROM_SYNCDB && extra) {
+		常量 字符 *base64_sig = alpm_pkg_get_base64_sig(pkg);
 		alpm_list_t *keys = NULL;
-		if(base64_sig) {
-			unsigned char *decoded_sigdata = NULL;
+		如果(base64_sig) {
+			无符号 字符 *decoded_sigdata = NULL;
 			size_t data_len;
 			alpm_decode_signature(base64_sig, &decoded_sigdata, &data_len);
 			alpm_extract_keyid(config->handle, alpm_pkg_get_name(pkg),
 					decoded_sigdata, data_len, &keys);
 			free(decoded_sigdata);
-		} else {
+		} 否则 {
 			keys = alpm_list_add(keys, _("None"));
 		}
 
@@ -325,37 +325,37 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 		string_display(titles[T_SHA_256_SUM], alpm_pkg_get_sha256sum(pkg), cols);
 		list_display(titles[T_SIGNATURES], keys, cols);
 
-		if(base64_sig) {
+		如果(base64_sig) {
 			FREELIST(keys);
 		}
-	} else {
+	} 否则 {
 		list_display(titles[T_VALIDATED_BY], validation, cols);
 	}
 
-	if(from == ALPM_PKG_FROM_FILE) {
+	如果(from == ALPM_PKG_FROM_FILE) {
 		alpm_siglist_t siglist;
-		int err = alpm_pkg_check_pgp_signature(pkg, &siglist);
-		if(err && alpm_errno(config->handle) == ALPM_ERR_SIG_MISSING) {
+		整数 err = alpm_pkg_check_pgp_signature(pkg, &siglist);
+		如果(err && alpm_errno(config->handle) == ALPM_ERR_SIG_MISSING) {
 			string_display(titles[T_SIGNATURES], _("None"), cols);
-		} else if(err) {
+		} 否则 如果(err) {
 			string_display(titles[T_SIGNATURES],
 					alpm_strerror(alpm_errno(config->handle)), cols);
-		} else {
+		} 否则 {
 			signature_display(titles[T_SIGNATURES], &siglist, cols);
 		}
 		alpm_siglist_cleanup(&siglist);
 	}
 
 	/* Print additional package info if info flag passed more than once */
-	if(from == ALPM_PKG_FROM_LOCALDB && extra) {
+	如果(from == ALPM_PKG_FROM_LOCALDB && extra) {
 		dump_pkg_backups(pkg, cols);
 	}
 
-	if(extra) {
+	如果(extra) {
 		alpm_list_t *text = NULL, *pdata = alpm_pkg_get_xdata(pkg);
-		while(pdata) {
+		当(pdata) {
 			alpm_pkg_xdata_t *pd = pdata->data;
-			char *formatted = NULL;
+			字符 *formatted = NULL;
 			pm_asprintf(&formatted, "%s=%s", pd->name, pd->value);
 			text = alpm_list_add(text, formatted);
 			pdata = pdata->next;
@@ -372,66 +372,66 @@ void dump_pkg_full(alpm_pkg_t *pkg, int extra)
 	alpm_list_free(validation);
 }
 
-static const char *get_backup_file_status(const char *root,
-		const alpm_backup_t *backup)
+静态 常量 字符 *get_backup_file_status(常量 字符 *root,
+		常量 alpm_backup_t *backup)
 {
-	char path[PATH_MAX];
-	const char *ret;
+	字符 path[PATH_MAX];
+	常量 字符 *ret;
 
 	snprintf(path, PATH_MAX, "%s%s", root, backup->name);
 
 	/* if we find the file, calculate checksums, otherwise it is missing */
-	if(access(path, R_OK) == 0) {
-		char *md5sum = alpm_compute_md5sum(path);
+	如果(access(path, R_OK) == 0) {
+		字符 *md5sum = alpm_compute_md5sum(path);
 
-		if(md5sum == NULL) {
+		如果(md5sum == NULL) {
 			pm_printf(ALPM_LOG_ERROR,
 					_("could not calculate checksums for %s\n"), path);
-			return NULL;
+			返回 NULL;
 		}
 
 		/* if checksums don't match, file has been modified */
-		if(strcmp(md5sum, backup->hash) != 0) {
+		如果(strcmp(md5sum, backup->hash) != 0) {
 			ret = "[modified]";
-		} else {
+		} 否则 {
 			ret = "[unmodified]";
 		}
 		free(md5sum);
-	} else {
-		switch(errno) {
-			case EACCES:
+	} 否则 {
+		开关(errno) {
+			情况 EACCES:
 				ret = "[unreadable]";
-				break;
-			case ENOENT:
+				中断;
+			情况 ENOENT:
 				ret = "[missing]";
-				break;
-			default:
+				中断;
+			默认:
 				ret = "[unknown]";
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
 /* Display list of backup files and their modification states
  */
-void dump_pkg_backups(alpm_pkg_t *pkg, unsigned short cols)
+空 dump_pkg_backups(alpm_pkg_t *pkg, 无符号 短整型 cols)
 {
 	alpm_list_t *i, *text = NULL;
-	const char *root = alpm_option_get_root(config->handle);
+	常量 字符 *root = alpm_option_get_root(config->handle);
 	/* package has backup files, so print them */
-	for(i = alpm_pkg_get_backup(pkg); i; i = alpm_list_next(i)) {
-		const alpm_backup_t *backup = i->data;
-		const char *value;
-		char *line;
+	循环(i = alpm_pkg_get_backup(pkg); i; i = alpm_list_next(i)) {
+		常量 alpm_backup_t *backup = i->data;
+		常量 字符 *value;
+		字符 *line;
 		size_t needed;
-		if(!backup->hash) {
-			continue;
+		如果(!backup->hash) {
+			继续;
 		}
 		value = get_backup_file_status(root, backup);
 		needed = strlen(root) + strlen(backup->name) + 1 + strlen(value) + 1;
 		line = malloc(needed);
-		if(!line) {
-			goto cleanup;
+		如果(!line) {
+			跳转 cleanup;
 		}
 		sprintf(line, "%s%s %s", root, backup->name, value);
 		text = alpm_list_add(text, line);
@@ -445,9 +445,9 @@ cleanup:
 
 /* List all files contained in a package
  */
-void dump_pkg_files(alpm_pkg_t *pkg, int quiet)
+空 dump_pkg_files(alpm_pkg_t *pkg, 整数 quiet)
 {
-	const char *pkgname, *root;
+	常量 字符 *pkgname, *root;
 	alpm_filelist_t *pkgfiles;
 	size_t i;
 
@@ -455,12 +455,12 @@ void dump_pkg_files(alpm_pkg_t *pkg, int quiet)
 	pkgfiles = alpm_pkg_get_files(pkg);
 	root = alpm_option_get_root(config->handle);
 
-	for(i = 0; i < pkgfiles->count; i++) {
-		const alpm_file_t *file = pkgfiles->files + i;
+	循环(i = 0; i < pkgfiles->count; i++) {
+		常量 alpm_file_t *file = pkgfiles->files + i;
 		/* Regular: '<pkgname> <root><filepath>\n'
 		 * Quiet  : '<root><filepath>\n'
 		 */
-		if(!quiet) {
+		如果(!quiet) {
 			printf("%s%s%s ", config->colstr.title, pkgname, config->colstr.nocolor);
 		}
 		printf("%s%s\n", root, file->name);
@@ -471,20 +471,20 @@ void dump_pkg_files(alpm_pkg_t *pkg, int quiet)
 
 /* Display the changelog of a package
  */
-void dump_pkg_changelog(alpm_pkg_t *pkg)
+空 dump_pkg_changelog(alpm_pkg_t *pkg)
 {
-	void *fp = NULL;
+	空 *fp = NULL;
 
-	if((fp = alpm_pkg_changelog_open(pkg)) == NULL) {
+	如果((fp = alpm_pkg_changelog_open(pkg)) == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("no changelog available for '%s'.\n"),
 				alpm_pkg_get_name(pkg));
-		return;
-	} else {
+		返回;
+	} 否则 {
 		fprintf(stdout, _("Changelog for %s:\n"), alpm_pkg_get_name(pkg));
 		/* allocate a buffer to get the changelog back in chunks */
-		char buf[CLBUF_SIZE];
+		字符 buf[CLBUF_SIZE];
 		size_t ret = 0;
-		while((ret = alpm_pkg_changelog_read(buf, CLBUF_SIZE, pkg, fp))) {
+		当((ret = alpm_pkg_changelog_read(buf, CLBUF_SIZE, pkg, fp))) {
 			fwrite(buf, 1, ret, stdout);
 		}
 		alpm_pkg_changelog_close(pkg, fp);
@@ -492,34 +492,34 @@ void dump_pkg_changelog(alpm_pkg_t *pkg)
 	}
 }
 
-void print_installed(alpm_db_t *db_local, alpm_pkg_t *pkg)
+空 print_installed(alpm_db_t *db_local, alpm_pkg_t *pkg)
 {
-	const char *pkgname = alpm_pkg_get_name(pkg);
-	const char *pkgver = alpm_pkg_get_version(pkg);
+	常量 字符 *pkgname = alpm_pkg_get_name(pkg);
+	常量 字符 *pkgver = alpm_pkg_get_version(pkg);
 	alpm_pkg_t *lpkg = alpm_db_get_pkg(db_local, pkgname);
-	if(lpkg) {
-		const char *lpkgver = alpm_pkg_get_version(lpkg);
-		const colstr_t *colstr = &config->colstr;
-		if(strcmp(lpkgver, pkgver) == 0) {
+	如果(lpkg) {
+		常量 字符 *lpkgver = alpm_pkg_get_version(lpkg);
+		常量 colstr_t *colstr = &config->colstr;
+		如果(strcmp(lpkgver, pkgver) == 0) {
 			printf(" %s[%s]%s", colstr->meta, _("installed"), colstr->nocolor);
-		} else {
+		} 否则 {
 			printf(" %s[%s: %s]%s", colstr->meta, _("installed"),
 					lpkgver, colstr->nocolor);
 		}
 	}
 }
 
-void print_groups(alpm_pkg_t *pkg)
+空 print_groups(alpm_pkg_t *pkg)
 {
 	alpm_list_t *grp;
-	if((grp = alpm_pkg_get_groups(pkg)) != NULL) {
-		const colstr_t *colstr = &config->colstr;
+	如果((grp = alpm_pkg_get_groups(pkg)) != NULL) {
+		常量 colstr_t *colstr = &config->colstr;
 		alpm_list_t *k;
 		printf(" %s(", colstr->groups);
-		for(k = grp; k; k = alpm_list_next(k)) {
-			const char *group = k->data;
+		循环(k = grp; k; k = alpm_list_next(k)) {
+			常量 字符 *group = k->data;
 			fputs(group, stdout);
-			if(alpm_list_next(k)) {
+			如果(alpm_list_next(k)) {
 				/* only print a spacer if there are more groups */
 				putchar(' ');
 			}
@@ -535,45 +535,45 @@ void print_groups(alpm_pkg_t *pkg)
  * @param show_status show if the package is also in the local db
  * @return -1 on error, 0 if there were matches, 1 if there were not
  */
-int dump_pkg_search(alpm_db_t *db, alpm_list_t *targets, int show_status)
+整数 dump_pkg_search(alpm_db_t *db, alpm_list_t *targets, 整数 show_status)
 {
-	int freelist = 0;
+	整数 freelist = 0;
 	alpm_db_t *db_local;
 	alpm_list_t *i, *searchlist = NULL;
-	unsigned short cols;
-	const colstr_t *colstr = &config->colstr;
+	无符号 短整型 cols;
+	常量 colstr_t *colstr = &config->colstr;
 
-	if(show_status) {
+	如果(show_status) {
 		db_local = alpm_get_localdb(config->handle);
 	}
 
 	/* if we have a targets list, search for packages matching it */
-	if(targets) {
-		if(alpm_db_search(db, targets, &searchlist) != 0) {
-			return -1;
+	如果(targets) {
+		如果(alpm_db_search(db, targets, &searchlist) != 0) {
+			返回 -1;
 		}
 		freelist = 1;
-	} else {
+	} 否则 {
 		searchlist = alpm_db_get_pkgcache(db);
 		freelist = 0;
 	}
-	if(searchlist == NULL) {
-		return 1;
+	如果(searchlist == NULL) {
+		返回 1;
 	}
 
 	cols = getcols();
-	for(i = searchlist; i; i = alpm_list_next(i)) {
+	循环(i = searchlist; i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
 
-		if(config->quiet) {
+		如果(config->quiet) {
 			fputs(alpm_pkg_get_name(pkg), stdout);
-		} else {
+		} 否则 {
 			printf("%s%s/%s%s %s%s%s", colstr->repo, alpm_db_get_name(db),
 					colstr->title, alpm_pkg_get_name(pkg),
 					colstr->version, alpm_pkg_get_version(pkg), colstr->nocolor);
 
 			print_groups(pkg);
-			if(show_status) {
+			如果(show_status) {
 				print_installed(db_local, pkg);
 			}
 
@@ -585,9 +585,9 @@ int dump_pkg_search(alpm_db_t *db, alpm_list_t *targets, int show_status)
 	}
 
 	/* we only want to free if the list was a search list */
-	if(freelist) {
+	如果(freelist) {
 		alpm_list_free(searchlist);
 	}
 
-	return 0;
+	返回 0;
 }

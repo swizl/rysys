@@ -32,42 +32,42 @@
 #include "log.h"
 #include "util.h"
 
-alpm_handle_t SYMEXPORT *alpm_initialize(const char *root, const char *dbpath,
+alpm_handle_t SYMEXPORT *alpm_initialize(常量 字符 *root, 常量 字符 *dbpath,
 		alpm_errno_t *err)
 {
 	alpm_errno_t myerr;
-	const char *lf = "db.lck";
-	char *hookdir;
+	常量 字符 *lf = "db.lck";
+	字符 *hookdir;
 	size_t lockfilelen;
 	alpm_handle_t *myhandle = _alpm_handle_new();
 
-	if(myhandle == NULL) {
-		goto nomem;
+	如果(myhandle == NULL) {
+		跳转 nomem;
 	}
-	if((myerr = _alpm_set_directory_option(root, &(myhandle->root), 1))) {
-		goto cleanup;
+	如果((myerr = _alpm_set_directory_option(root, &(myhandle->root), 1))) {
+		跳转 cleanup;
 	}
-	if((myerr = _alpm_set_directory_option(dbpath, &(myhandle->dbpath), 1))) {
-		goto cleanup;
+	如果((myerr = _alpm_set_directory_option(dbpath, &(myhandle->dbpath), 1))) {
+		跳转 cleanup;
 	}
 
 	/* to concatenate myhandle->root (ends with a slash) with SYSHOOKDIR (starts
 	 * with a slash) correctly, we skip SYSHOOKDIR[0]; the regular +1 therefore
 	 * disappears from the allocation */
-	MALLOC(hookdir, strlen(myhandle->root) + strlen(SYSHOOKDIR), goto nomem);
+	MALLOC(hookdir, strlen(myhandle->root) + strlen(SYSHOOKDIR), 跳转 nomem);
 	sprintf(hookdir, "%s%s", myhandle->root, &SYSHOOKDIR[1]);
 	myhandle->hookdirs = alpm_list_add(NULL, hookdir);
 
 	/* set default database extension */
-	STRDUP(myhandle->dbext, ".db", goto nomem);
+	STRDUP(myhandle->dbext, ".db", 跳转 nomem);
 
 	lockfilelen = strlen(myhandle->dbpath) + strlen(lf) + 1;
-	MALLOC(myhandle->lockfile, lockfilelen, goto nomem);
+	MALLOC(myhandle->lockfile, lockfilelen, 跳转 nomem);
 	snprintf(myhandle->lockfile, lockfilelen, "%s%s", myhandle->dbpath, lf);
 
-	if(_alpm_db_register_local(myhandle) == NULL) {
+	如果(_alpm_db_register_local(myhandle) == NULL) {
 		myerr = myhandle->pm_errno;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 #ifdef HAVE_LIBCURL
@@ -81,38 +81,38 @@ alpm_handle_t SYMEXPORT *alpm_initialize(const char *root, const char *dbpath,
 	bindtextdomain("libalpm", LOCALEDIR);
 #endif
 
-	return myhandle;
+	返回 myhandle;
 
 nomem:
 	myerr = ALPM_ERR_MEMORY;
 cleanup:
 	_alpm_handle_free(myhandle);
-	if(err) {
+	如果(err) {
 		*err = myerr;
 	}
-	return NULL;
+	返回 NULL;
 }
 
 /* check current state and free all resources including storage locks */
-int SYMEXPORT alpm_release(alpm_handle_t *myhandle)
+整数 SYMEXPORT alpm_release(alpm_handle_t *myhandle)
 {
-	CHECK_HANDLE(myhandle, return -1);
+	CHECK_HANDLE(myhandle, 返回 -1);
 	ASSERT(myhandle->trans == NULL, RET_ERR(myhandle, ALPM_ERR_TRANS_NOT_NULL, -1));
 
 	_alpm_handle_unlock(myhandle);
 	_alpm_handle_free(myhandle);
 
-	return 0;
+	返回 0;
 }
 
-const char SYMEXPORT *alpm_version(void)
+常量 字符 SYMEXPORT *alpm_version(空)
 {
-	return LIB_VERSION;
+	返回 LIB_VERSION;
 }
 
-int SYMEXPORT alpm_capabilities(void)
+整数 SYMEXPORT alpm_capabilities(空)
 {
-	return 0
+	返回 0
 #ifdef ENABLE_NLS
 		| ALPM_CAPABILITY_NLS
 #endif

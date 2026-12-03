@@ -54,76 +54,76 @@
 /* RFC1123 states applications should support this length */
 #define HOSTNAME_SIZE 256
 
-static int curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
-	struct dload_payload *payload, const char *localpath);
-static int curl_gethost(const char *url, char *buffer, size_t buf_len);
+静态 整数 curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
+	结构体 dload_payload *payload, 常量 字符 *localpath);
+静态 整数 curl_gethost(常量 字符 *url, 字符 *buffer, size_t buf_len);
 
 /* number of "soft" errors required to blacklist a server, set to 0 to disable
  * server blacklisting */
-const int server_error_limit = 3;
+常量 整数 server_error_limit = 3;
 
-struct server_error_count {
-	char server[HOSTNAME_SIZE];
-	int errors;
+结构体 server_error_count {
+	字符 server[HOSTNAME_SIZE];
+	整数 errors;
 };
 
-static struct server_error_count *find_server_errors(alpm_handle_t *handle, const char *server)
+静态 结构体 server_error_count *find_server_errors(alpm_handle_t *handle, 常量 字符 *server)
 {
 	alpm_list_t *i;
-	struct server_error_count *h;
-	char hostname[HOSTNAME_SIZE];
+	结构体 server_error_count *h;
+	字符 hostname[HOSTNAME_SIZE];
 	/* key off the hostname because a host may serve multiple repos under
 	 * different url's and errors are likely to be host-wide */
-	if(curl_gethost(server, hostname, sizeof(hostname)) != 0) {
-		return NULL;
+	如果(curl_gethost(server, hostname, 大小(hostname)) != 0) {
+		返回 NULL;
 	}
-	for(i = handle->server_errors; i; i = i->next) {
+	循环(i = handle->server_errors; i; i = i->next) {
 		h = i->data;
-		if(strcmp(hostname, h->server) == 0) {
-			return h;
+		如果(strcmp(hostname, h->server) == 0) {
+			返回 h;
 		}
 	}
-	if((h = calloc(sizeof(struct server_error_count), 1))
+	如果((h = calloc(大小(结构体 server_error_count), 1))
 			&& alpm_list_append(&handle->server_errors, h)) {
 		strcpy(h->server, hostname);
 		h->errors = 0;
-		return h;
-	} else {
+		返回 h;
+	} 否则 {
 		free(h);
-		return NULL;
+		返回 NULL;
 	}
 }
 
 /* skip for hard errors or too many soft errors */
-static int should_skip_server(alpm_handle_t *handle, const char *server)
+静态 整数 should_skip_server(alpm_handle_t *handle, 常量 字符 *server)
 {
-	struct server_error_count *h;
-	if(server_error_limit && (h = find_server_errors(handle, server)) ) {
-		return h->errors < 0 || h->errors >= server_error_limit;
+	结构体 server_error_count *h;
+	如果(server_error_limit && (h = find_server_errors(handle, server)) ) {
+		返回 h->errors < 0 || h->errors >= server_error_limit;
 	}
-	return 0;
+	返回 0;
 }
 
 /* only skip for hard errors */
-static int should_skip_cache_server(alpm_handle_t *handle, const char *server)
+静态 整数 should_skip_cache_server(alpm_handle_t *handle, 常量 字符 *server)
 {
-	struct server_error_count *h;
-	if(server_error_limit && (h = find_server_errors(handle, server)) ) {
-		return h->errors < 0;
+	结构体 server_error_count *h;
+	如果(server_error_limit && (h = find_server_errors(handle, server)) ) {
+		返回 h->errors < 0;
 	}
-	return 0;
+	返回 0;
 }
 
 /* block normal servers after too many errors */
-static void server_soft_error(alpm_handle_t *handle, const char *server)
+静态 空 server_soft_error(alpm_handle_t *handle, 常量 字符 *server)
 {
-	struct server_error_count *h;
-	if(server_error_limit
+	结构体 server_error_count *h;
+	如果(server_error_limit
 			&& (h = find_server_errors(handle, server))
 			&& !should_skip_server(handle, server) ) {
 		h->errors++;
 
-		if(should_skip_server(handle, server)) {
+		如果(should_skip_server(handle, server)) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("too many errors from %s, skipping for the remainder of this transaction\n"),
 					h->server);
@@ -132,11 +132,11 @@ static void server_soft_error(alpm_handle_t *handle, const char *server)
 }
 
 /* immediate block for both servers and cache servers */
-static void server_hard_error(alpm_handle_t *handle, const char *server)
+静态 空 server_hard_error(alpm_handle_t *handle, 常量 字符 *server)
 {
-	struct server_error_count *h;
-	if(server_error_limit && (h = find_server_errors(handle, server))) {
-		if(h->errors != -1) {
+	结构体 server_error_count *h;
+	如果(server_error_limit && (h = find_server_errors(handle, server))) {
+		如果(h->errors != -1) {
 			/* always set even if already skipped for soft errors
 			 * to disable cache servers too */
 			h->errors = -1;
@@ -148,99 +148,99 @@ static void server_hard_error(alpm_handle_t *handle, const char *server)
 	}
 }
 
-static const char *payload_next_server(struct dload_payload *payload)
+静态 常量 字符 *payload_next_server(结构体 dload_payload *payload)
 {
-	while(payload->cache_servers
+	当(payload->cache_servers
 			&& should_skip_cache_server(payload->handle, payload->cache_servers->data)) {
 		payload->cache_servers = payload->cache_servers->next;
 	}
-	if(payload->cache_servers) {
-		const char *server = payload->cache_servers->data;
+	如果(payload->cache_servers) {
+		常量 字符 *server = payload->cache_servers->data;
 		payload->cache_servers = payload->cache_servers->next;
 		payload->request_errors_ok = 1;
-		return server;
+		返回 server;
 	}
-	while(payload->servers
+	当(payload->servers
 			&& should_skip_server(payload->handle, payload->servers->data)) {
 		payload->servers = payload->servers->next;
 	}
-	if(payload->servers) {
-		const char *server = payload->servers->data;
+	如果(payload->servers) {
+		常量 字符 *server = payload->servers->data;
 		payload->servers = payload->servers->next;
 		payload->request_errors_ok = payload->errors_ok;
-		return server;
+		返回 server;
 	}
-	return NULL;
+	返回 NULL;
 }
 
-static const char *get_filename(const char *url)
+静态 常量 字符 *get_filename(常量 字符 *url)
 {
-	char *filename = strrchr(url, '/');
-	if(filename != NULL) {
-		return filename + 1;
+	字符 *filename = strrchr(url, '/');
+	如果(filename != NULL) {
+		返回 filename + 1;
 	}
 
 	/* no slash found, it's a filename */
-	return url;
+	返回 url;
 }
 
-static char *get_fullpath(const char *path, const char *filename,
-		const char *suffix)
+静态 字符 *get_fullpath(常量 字符 *path, 常量 字符 *filename,
+		常量 字符 *suffix)
 {
-	char *filepath;
+	字符 *filepath;
 	/* len = localpath len + filename len + suffix len + null */
 	size_t len = strlen(path) + strlen(filename) + strlen(suffix) + 1;
-	MALLOC(filepath, len, return NULL);
+	MALLOC(filepath, len, 返回 NULL);
 	snprintf(filepath, len, "%s%s%s", path, filename, suffix);
 
-	return filepath;
+	返回 filepath;
 }
 
-enum {
+枚举 {
 	ABORT_OVER_MAXFILESIZE = 1,
 };
 
-static int dload_interrupted;
+静态 整数 dload_interrupted;
 
-static int dload_progress_cb(void *file, curl_off_t dltotal, curl_off_t dlnow,
+静态 整数 dload_progress_cb(空 *file, curl_off_t dltotal, curl_off_t dlnow,
 		curl_off_t UNUSED ultotal, curl_off_t UNUSED ulnow)
 {
-	struct dload_payload *payload = (struct dload_payload *)file;
+	结构体 dload_payload *payload = (结构体 dload_payload *)file;
 	off_t current_size, total_size;
 	alpm_download_event_progress_t cb_data = {0};
 
 	/* avoid displaying progress bar for redirects with a body */
-	if(payload->respcode >= 300) {
-		return 0;
+	如果(payload->respcode >= 300) {
+		返回 0;
 	}
 
 	/* SIGINT sent, abort by alerting curl */
-	if(dload_interrupted) {
-		return 1;
+	如果(dload_interrupted) {
+		返回 1;
 	}
 
-	if(dlnow < 0 || dltotal <= 0 || dlnow > dltotal) {
+	如果(dlnow < 0 || dltotal <= 0 || dlnow > dltotal) {
 		/* bogus values : stop here */
-		return 0;
+		返回 0;
 	}
 
 	current_size = payload->initial_size + dlnow;
 
 	/* is our filesize still under any set limit? */
-	if(payload->max_size && current_size > payload->max_size) {
+	如果(payload->max_size && current_size > payload->max_size) {
 		dload_interrupted = ABORT_OVER_MAXFILESIZE;
-		return 1;
+		返回 1;
 	}
 
 	/* none of what follows matters if the front end has no callback */
-	if(payload->handle->dlcb == NULL) {
-		return 0;
+	如果(payload->handle->dlcb == NULL) {
+		返回 0;
 	}
 
 	total_size = payload->initial_size + dltotal;
 
-	if(payload->prevprogress == total_size) {
-		return 0;
+	如果(payload->prevprogress == total_size) {
+		返回 0;
 	}
 
 	/* do NOT include initial_size since it wasn't part of the package's
@@ -251,21 +251,21 @@ static int dload_progress_cb(void *file, curl_off_t dltotal, curl_off_t dlnow,
 			payload->remote_name, ALPM_DOWNLOAD_PROGRESS, &cb_data);
 	payload->prevprogress = current_size;
 
-	return 0;
+	返回 0;
 }
 
-static int curl_gethost(const char *url, char *buffer, size_t buf_len)
+静态 整数 curl_gethost(常量 字符 *url, 字符 *buffer, size_t buf_len)
 {
 	size_t hostlen;
-	char *p, *q;
+	字符 *p, *q;
 
-	if(strncmp(url, "file://", 7) == 0) {
+	如果(strncmp(url, "file://", 7) == 0) {
 		p = _("disk");
 		hostlen = strlen(p);
-	} else {
+	} 否则 {
 		p = strstr(url, "//");
-		if(!p) {
-			return 1;
+		如果(!p) {
+			返回 1;
 		}
 		p += 2; /* jump over the found // */
 		hostlen = strcspn(p, "/");
@@ -273,58 +273,58 @@ static int curl_gethost(const char *url, char *buffer, size_t buf_len)
 		/* there might be a user:pass@ on the URL. hide it. avoid using memrchr()
 		 * for portability concerns. */
 		q = p + hostlen;
-		while(--q > p) {
-			if(*q == '@') {
-				break;
+		当(--q > p) {
+			如果(*q == '@') {
+				中断;
 			}
 		}
-		if(*q == '@' && p != q) {
+		如果(*q == '@' && p != q) {
 			hostlen -= q - p + 1;
 			p = q + 1;
 		}
 	}
 
-	if(hostlen > buf_len - 1) {
+	如果(hostlen > buf_len - 1) {
 		/* buffer overflow imminent */
-		return 1;
+		返回 1;
 	}
 	memcpy(buffer, p, hostlen);
 	buffer[hostlen] = '\0';
 
-	return 0;
+	返回 0;
 }
 
-static int utimes_long(const char *path, long seconds)
+静态 整数 utimes_long(常量 字符 *path, 长整型 seconds)
 {
-	if(seconds != -1) {
-		struct timeval tv[2] = {
+	如果(seconds != -1) {
+		结构体 timeval tv[2] = {
 			{ .tv_sec = seconds, },
 			{ .tv_sec = seconds, },
 		};
-		return utimes(path, tv);
+		返回 utimes(path, tv);
 	}
-	return 0;
+	返回 0;
 }
 
 /* prefix to avoid possible future clash with getumask(3) */
-static mode_t _getumask(void)
+静态 mode_t _getumask(空)
 {
 	mode_t mask = umask(0);
 	umask(mask);
-	return mask;
+	返回 mask;
 }
 
-static size_t dload_parseheader_cb(void *ptr, size_t size, size_t nmemb, void *user)
+静态 size_t dload_parseheader_cb(空 *ptr, size_t size, size_t nmemb, 空 *user)
 {
 	size_t realsize = size * nmemb;
-	const char *fptr, *endptr = NULL;
-	const char * const cd_header = "Content-Disposition:";
-	const char * const fn_key = "filename=";
-	struct dload_payload *payload = (struct dload_payload *)user;
-	long respcode;
+	常量 字符 *fptr, *endptr = NULL;
+	常量 字符 * 常量 cd_header = "Content-Disposition:";
+	常量 字符 * 常量 fn_key = "filename=";
+	结构体 dload_payload *payload = (结构体 dload_payload *)user;
+	长整型 respcode;
 
-	if(_alpm_raw_ncmp(cd_header, ptr, strlen(cd_header)) == 0) {
-		if((fptr = strstr(ptr, fn_key))) {
+	如果(_alpm_raw_ncmp(cd_header, ptr, strlen(cd_header)) == 0) {
+		如果((fptr = strstr(ptr, fn_key))) {
 			fptr += strlen(fn_key);
 
 			/* find the end of the field, which is either a semi-colon, or the end of
@@ -333,13 +333,13 @@ static size_t dload_parseheader_cb(void *ptr, size_t size, size_t nmemb, void *u
 			endptr = fptr + strcspn(fptr, ";\r\n") - 1;
 
 			/* remove quotes */
-			if(*fptr == '"' && *endptr == '"') {
+			如果(*fptr == '"' && *endptr == '"') {
 				fptr++;
 				endptr--;
 			}
 
 			/* avoid information leakage with badly formed headers */
-			if(endptr > fptr) {
+			如果(endptr > fptr) {
 				STRNDUP(payload->content_disp_name, fptr, endptr - fptr + 1,
 						RET_ERR(payload->handle, ALPM_ERR_MEMORY, realsize));
 			}
@@ -347,18 +347,18 @@ static size_t dload_parseheader_cb(void *ptr, size_t size, size_t nmemb, void *u
 	}
 
 	curl_easy_getinfo(payload->curl, CURLINFO_RESPONSE_CODE, &respcode);
-	if(payload->respcode != respcode) {
+	如果(payload->respcode != respcode) {
 		payload->respcode = respcode;
 	}
 
-	return realsize;
+	返回 realsize;
 }
 
-static void curl_set_handle_opts(CURL *curl, struct dload_payload *payload)
+静态 空 curl_set_handle_opts(CURL *curl, 结构体 dload_payload *payload)
 {
 	alpm_handle_t *handle = payload->handle;
-	const char *useragent = getenv("HTTP_USER_AGENT");
-	struct stat st;
+	常量 字符 *useragent = getenv("HTTP_USER_AGENT");
+	结构体 stat st;
 
 	/* the curl_easy handle is initialized with the alpm handle, so we only need
 	 * to reset the handle's parameters for each time it's used. */
@@ -371,43 +371,43 @@ static void curl_set_handle_opts(CURL *curl, struct dload_payload *payload)
 	curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 	curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, dload_progress_cb);
-	curl_easy_setopt(curl, CURLOPT_XFERINFODATA, (void *)payload);
-	if(!handle->disable_dl_timeout) {
+	curl_easy_setopt(curl, CURLOPT_XFERINFODATA, (空 *)payload);
+	如果(!handle->disable_dl_timeout) {
 		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
 		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
 	}
 	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, dload_parseheader_cb);
-	curl_easy_setopt(curl, CURLOPT_HEADERDATA, (void *)payload);
+	curl_easy_setopt(curl, CURLOPT_HEADERDATA, (空 *)payload);
 	curl_easy_setopt(curl, CURLOPT_NETRC, CURL_NETRC_OPTIONAL);
 	curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, 1L);
 	curl_easy_setopt(curl, CURLOPT_TCP_KEEPIDLE, 60L);
 	curl_easy_setopt(curl, CURLOPT_TCP_KEEPINTVL, 60L);
 	curl_easy_setopt(curl, CURLOPT_HTTPAUTH, CURLAUTH_ANY);
-	curl_easy_setopt(curl, CURLOPT_PRIVATE, (void *)payload);
+	curl_easy_setopt(curl, CURLOPT_PRIVATE, (空 *)payload);
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "%s: url is %s\n",
 		payload->remote_name, payload->fileurl);
 
-	if(payload->max_size) {
+	如果(payload->max_size) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "%s: maxsize %jd\n",
 				payload->remote_name, (intmax_t)payload->max_size);
 		curl_easy_setopt(curl, CURLOPT_MAXFILESIZE_LARGE,
 				(curl_off_t)payload->max_size);
 	}
 
-	if(useragent != NULL) {
+	如果(useragent != NULL) {
 		curl_easy_setopt(curl, CURLOPT_USERAGENT, useragent);
 	}
 
-	if(!payload->force && payload->destfile_name &&
+	如果(!payload->force && payload->destfile_name &&
 			stat(payload->destfile_name, &st) == 0) {
 		/* start from scratch, but only download if our local is out of date. */
 		curl_easy_setopt(curl, CURLOPT_TIMECONDITION, CURL_TIMECOND_IFMODSINCE);
-		curl_easy_setopt(curl, CURLOPT_TIMEVALUE, (long)st.st_mtime);
+		curl_easy_setopt(curl, CURLOPT_TIMEVALUE, (长整型)st.st_mtime);
 		_alpm_log(handle, ALPM_LOG_DEBUG,
 				"%s: using time condition %ld\n",
-				payload->remote_name, (long)st.st_mtime);
-	} else if(stat(payload->tempfile_name, &st) == 0 && payload->allow_resume) {
+				payload->remote_name, (长整型)st.st_mtime);
+	} 否则 如果(stat(payload->tempfile_name, &st) == 0 && payload->allow_resume) {
 		/* a previous partial download exists, resume from end of file. */
 		payload->tempfile_openmode = "ab";
 		curl_easy_setopt(curl, CURLOPT_RESUME_FROM_LARGE, (curl_off_t)st.st_size);
@@ -418,18 +418,18 @@ static void curl_set_handle_opts(CURL *curl, struct dload_payload *payload)
 	}
 }
 
-static FILE *create_tempfile(struct dload_payload *payload, const char *localpath)
+静态 FILE *create_tempfile(结构体 dload_payload *payload, 常量 字符 *localpath)
 {
-	int fd;
+	整数 fd;
 	FILE *fp;
-	char *randpath;
+	字符 *randpath;
 	size_t len;
 
 	/* create a random filename, which is opened with O_EXCL */
 	len = strlen(localpath) + 14 + 1;
 	MALLOC(randpath, len, RET_ERR(payload->handle, ALPM_ERR_MEMORY, NULL));
 	snprintf(randpath, len, "%salpmtmp.XXXXXX", localpath);
-	if((fd = mkstemp(randpath)) == -1 ||
+	如果((fd = mkstemp(randpath)) == -1 ||
 			fchmod(fd, ~(_getumask()) & 0666) ||
 			!(fp = fdopen(fd, payload->tempfile_openmode))) {
 		unlink(randpath);
@@ -437,7 +437,7 @@ static FILE *create_tempfile(struct dload_payload *payload, const char *localpat
 		_alpm_log(payload->handle, ALPM_LOG_ERROR,
 				_("failed to create temporary file for download\n"));
 		free(randpath);
-		return NULL;
+		返回 NULL;
 	}
 	/* fp now points to our alpmtmp.XXXXXX */
 	free(payload->tempfile_name);
@@ -446,21 +446,21 @@ static FILE *create_tempfile(struct dload_payload *payload, const char *localpat
 	STRDUP(payload->remote_name, strrchr(randpath, '/') + 1,
 			fclose(fp); RET_ERR(payload->handle, ALPM_ERR_MEMORY, NULL));
 
-	return fp;
+	返回 fp;
 }
 
 /* Return 0 if retry was successful, -1 otherwise */
-static int curl_retry_next_server(CURLM *curlm, CURL *curl, struct dload_payload *payload)
+静态 整数 curl_retry_next_server(CURLM *curlm, CURL *curl, 结构体 dload_payload *payload)
 {
-	const char *server = NULL;
+	常量 字符 *server = NULL;
 	size_t len;
-	struct stat st;
+	结构体 stat st;
 	alpm_handle_t *handle = payload->handle;
 
-	if((server = payload_next_server(payload)) == NULL) {
+	如果((server = payload_next_server(payload)) == NULL) {
 		_alpm_log(payload->handle, ALPM_LOG_DEBUG,
 				"%s: no more servers to retry\n", payload->remote_name);
-		return -1;
+		返回 -1;
 	}
 
 	/* regenerate a new fileurl */
@@ -474,7 +474,7 @@ static int curl_retry_next_server(CURLM *curlm, CURL *curl, struct dload_payload
 
 	fflush(payload->localf);
 
-	if(payload->allow_resume && stat(payload->tempfile_name, &st) == 0) {
+	如果(payload->allow_resume && stat(payload->tempfile_name, &st) == 0) {
 		/* a previous partial download exists, resume from end of file. */
 		payload->tempfile_openmode = "ab";
 		curl_easy_setopt(curl, CURLOPT_RESUME_FROM_LARGE, (curl_off_t)st.st_size);
@@ -482,15 +482,15 @@ static int curl_retry_next_server(CURLM *curlm, CURL *curl, struct dload_payload
 				"%s: tempfile found, attempting continuation from %jd bytes\n",
 				payload->remote_name, (intmax_t)st.st_size);
 		payload->initial_size = st.st_size;
-	} else {
+	} 否则 {
 		/* we keep the file for a new retry but remove its data if any */
-		if(ftruncate(fileno(payload->localf), 0)) {
+		如果(ftruncate(fileno(payload->localf), 0)) {
 			RET_ERR(handle, ALPM_ERR_SYSTEM, -1);
 		}
 		fseek(payload->localf, 0, SEEK_SET);
 	}
 
-	if(handle->dlcb) {
+	如果(handle->dlcb) {
 		alpm_download_event_retry_t cb_data;
 		cb_data.resume = payload->allow_resume;
 		handle->dlcb(handle->dlcb_ctx, payload->remote_name, ALPM_DOWNLOAD_RETRY, &cb_data);
@@ -502,7 +502,7 @@ static int curl_retry_next_server(CURLM *curlm, CURL *curl, struct dload_payload
 	curl_multi_remove_handle(curlm, curl);
 	curl_multi_add_handle(curlm, curl);
 
-	return 0;
+	返回 0;
 }
 
 /* Returns 2 if download retry happened
@@ -511,40 +511,40 @@ static int curl_retry_next_server(CURLM *curlm, CURL *curl, struct dload_payload
  * Returns -1 if an error happened for a required file
  * Returns -2 if an error happened for an optional file
  */
-static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CURLMsg *msg,
-		const char *localpath, int *active_downloads_num)
+静态 整数 curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CURLMsg *msg,
+		常量 字符 *localpath, 整数 *active_downloads_num)
 {
-	struct dload_payload *payload = NULL;
+	结构体 dload_payload *payload = NULL;
 	CURL *curl = msg->easy_handle;
 	CURLcode curlerr;
-	char *effective_url;
-	long timecond;
+	字符 *effective_url;
+	长整型 timecond;
 	curl_off_t remote_size;
 	curl_off_t bytes_dl = 0;
-	long remote_time = -1;
-	struct stat st;
-	char hostname[HOSTNAME_SIZE];
-	int ret = -1;
+	长整型 remote_time = -1;
+	结构体 stat st;
+	字符 hostname[HOSTNAME_SIZE];
+	整数 ret = -1;
 
 	curlerr = curl_easy_getinfo(curl, CURLINFO_PRIVATE, &payload);
 	ASSERT(curlerr == CURLE_OK, RET_ERR(handle, ALPM_ERR_LIBCURL, -1));
 
-	curl_gethost(payload->fileurl, hostname, sizeof(hostname));
+	curl_gethost(payload->fileurl, hostname, 大小(hostname));
 	curlerr = msg->data.result;
 	_alpm_log(handle, ALPM_LOG_DEBUG, "%s: %s returned result %d from transfer\n",
 			payload->remote_name, "curl", curlerr);
 
 	/* was it a success? */
-	switch(curlerr) {
-		case CURLE_OK:
+	开关(curlerr) {
+		情况 CURLE_OK:
 			/* get http/ftp response code */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "%s: response code %ld\n",
 					payload->remote_name, payload->respcode);
-			if(payload->respcode >= 400) {
-				if(!payload->request_errors_ok) {
+			如果(payload->respcode >= 400) {
+				如果(!payload->request_errors_ok) {
 					handle->pm_errno = ALPM_ERR_RETRIEVE;
 					/* non-translated message is same as libcurl */
-					snprintf(payload->error_buffer, sizeof(payload->error_buffer),
+					snprintf(payload->error_buffer, 大小(payload->error_buffer),
 							"The requested URL returned error: %ld", payload->respcode);
 					_alpm_log(handle, ALPM_LOG_ERROR,
 							_("failed retrieving file '%s' from %s : %s\n"),
@@ -553,26 +553,26 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 				}
 
 				fflush(payload->localf);
-				if(fstat(fileno(payload->localf), &st) == 0 && st.st_size != payload->initial_size) {
+				如果(fstat(fileno(payload->localf), &st) == 0 && st.st_size != payload->initial_size) {
 					/* an html error page was written to the file, reset it */
-					if(ftruncate(fileno(payload->localf), payload->initial_size)) {
+					如果(ftruncate(fileno(payload->localf), payload->initial_size)) {
 						RET_ERR(handle, ALPM_ERR_SYSTEM, -1);
 					}
 					fseek(payload->localf, payload->initial_size, SEEK_SET);
 				}
 
-				if(curl_retry_next_server(curlm, curl, payload) == 0) {
+				如果(curl_retry_next_server(curlm, curl, payload) == 0) {
 					(*active_downloads_num)++;
-					return 2;
-				} else {
+					返回 2;
+				} 否则 {
 					payload->unlink_on_fail = 1;
-					goto cleanup;
+					跳转 cleanup;
 				}
 			}
-			break;
-		case CURLE_ABORTED_BY_CALLBACK:
+			中断;
+		情况 CURLE_ABORTED_BY_CALLBACK:
 			/* handle the interrupt accordingly */
-			if(dload_interrupted == ABORT_OVER_MAXFILESIZE) {
+			如果(dload_interrupted == ABORT_OVER_MAXFILESIZE) {
 				curlerr = CURLE_FILESIZE_EXCEEDED;
 				payload->unlink_on_fail = 1;
 				handle->pm_errno = ALPM_ERR_LIBCURL;
@@ -581,41 +581,41 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 						payload->remote_name, hostname);
 				server_soft_error(handle, payload->fileurl);
 			}
-			goto cleanup;
-		case CURLE_COULDNT_RESOLVE_HOST:
+			跳转 cleanup;
+		情况 CURLE_COULDNT_RESOLVE_HOST:
 			handle->pm_errno = ALPM_ERR_SERVER_BAD_URL;
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("failed retrieving file '%s' from %s : %s\n"),
 					payload->remote_name, hostname, payload->error_buffer);
 			server_hard_error(handle, payload->fileurl);
-			if(curl_retry_next_server(curlm, curl, payload) == 0) {
+			如果(curl_retry_next_server(curlm, curl, payload) == 0) {
 				(*active_downloads_num)++;
-				return 2;
-			} else {
+				返回 2;
+			} 否则 {
 				payload->unlink_on_fail = 1;
-				goto cleanup;
+				跳转 cleanup;
 			}
-		default:
-			if(!payload->request_errors_ok) {
+		默认:
+			如果(!payload->request_errors_ok) {
 				handle->pm_errno = ALPM_ERR_LIBCURL;
 				_alpm_log(handle, ALPM_LOG_ERROR,
 						_("failed retrieving file '%s' from %s : %s\n"),
 						payload->remote_name, hostname, payload->error_buffer);
 				server_soft_error(handle, payload->fileurl);
-			} else {
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_DEBUG,
 						"failed retrieving file '%s' from %s : %s\n",
 						payload->remote_name, hostname, payload->error_buffer);
 			}
-			if(curl_retry_next_server(curlm, curl, payload) == 0) {
+			如果(curl_retry_next_server(curlm, curl, payload) == 0) {
 				(*active_downloads_num)++;
-				return 2;
-			} else {
+				返回 2;
+			} 否则 {
 				/* delete zero length downloads */
-				if(fstat(fileno(payload->localf), &st) == 0 && st.st_size == 0) {
+				如果(fstat(fileno(payload->localf), &st) == 0 && st.st_size == 0) {
 					payload->unlink_on_fail = 1;
 				}
-				goto cleanup;
+				跳转 cleanup;
 			}
 	}
 
@@ -626,23 +626,23 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 	curl_easy_getinfo(curl, CURLINFO_CONDITION_UNMET, &timecond);
 	curl_easy_getinfo(curl, CURLINFO_EFFECTIVE_URL, &effective_url);
 
-	if(payload->trust_remote_name) {
-		if(payload->content_disp_name) {
+	如果(payload->trust_remote_name) {
+		如果(payload->content_disp_name) {
 			/* content-disposition header has a better name for our file */
 			free(payload->destfile_name);
 			payload->destfile_name = get_fullpath(localpath,
 				get_filename(payload->content_disp_name), "");
-		} else {
-			const char *effective_filename = strrchr(effective_url, '/');
+		} 否则 {
+			常量 字符 *effective_filename = strrchr(effective_url, '/');
 
-			if(effective_filename && strlen(effective_filename) > 2) {
+			如果(effective_filename && strlen(effective_filename) > 2) {
 				effective_filename++;
 
 				/* if destfile was never set, we wrote to a tempfile. even if destfile is
 				 * set, we may have followed some redirects and the effective url may
 				 * have a better suggestion as to what to name our file. in either case,
 				 * refactor destfile to this newly derived name. */
-				if(!payload->destfile_name || strcmp(effective_filename,
+				如果(!payload->destfile_name || strcmp(effective_filename,
 							strrchr(payload->destfile_name, '/') + 1) != 0) {
 					free(payload->destfile_name);
 					payload->destfile_name = get_fullpath(localpath, effective_filename, "");
@@ -652,48 +652,48 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 	}
 
 	/* Let's check if client requested downloading accompanion *.sig file */
-	if(!payload->signature && payload->download_signature && curlerr == CURLE_OK && payload->respcode < 400) {
-		struct dload_payload *sig = NULL;
-		char *url = payload->fileurl;
-		char *_effective_filename;
-		const char *effective_filename;
-		char *query;
-		const char *dbext = alpm_option_get_dbext(handle);
-		const char* realname = payload->destfile_name ? payload->destfile_name : payload->tempfile_name;
-		int len;
+	如果(!payload->signature && payload->download_signature && curlerr == CURLE_OK && payload->respcode < 400) {
+		结构体 dload_payload *sig = NULL;
+		字符 *url = payload->fileurl;
+		字符 *_effective_filename;
+		常量 字符 *effective_filename;
+		字符 *query;
+		常量 字符 *dbext = alpm_option_get_dbext(handle);
+		常量 字符* realname = payload->destfile_name ? payload->destfile_name : payload->tempfile_name;
+		整数 len;
 
 		STRDUP(_effective_filename, effective_url, GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 		effective_filename = get_filename(_effective_filename);
 		query = strrchr(effective_filename, '?');
 
-		if(query) {
+		如果(query) {
 			query[0] = '\0';
 		}
 
 		/* Only use the effective url for sig downloads if the effective_url contains .dbext or .pkg */
-		if(strstr(effective_filename, dbext) || strstr(effective_filename, ".pkg")) {
+		如果(strstr(effective_filename, dbext) || strstr(effective_filename, ".pkg")) {
 			url = effective_url;
 		}
 
 		free(_effective_filename);
 
 		len = strlen(url) + 5;
-		CALLOC(sig, 1, sizeof(*sig), GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
+		CALLOC(sig, 1, 大小(*sig), GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 		MALLOC(sig->fileurl, len, FREE(sig); GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 		snprintf(sig->fileurl, len, "%s.sig", url);
 
-		if(payload->trust_remote_name) {
+		如果(payload->trust_remote_name) {
 			/* In this case server might provide a new name for the main payload.
 			 * Choose *.sig filename based on this new name.
 			 */
-			const char *final_file = get_filename(realname);
-			int remote_name_len = strlen(final_file) + 5;
+			常量 字符 *final_file = get_filename(realname);
+			整数 remote_name_len = strlen(final_file) + 5;
 			MALLOC(sig->remote_name, remote_name_len, FREE(sig->fileurl); FREE(sig); GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 			snprintf(sig->remote_name, remote_name_len, "%s.sig", final_file);
 		}
 
 		/* force the filename to be realname + ".sig" */
-		int destfile_name_len = strlen(realname) + 5;
+		整数 destfile_name_len = strlen(realname) + 5;
 		MALLOC(sig->destfile_name, destfile_name_len, FREE(sig->remote_name);
 				FREE(sig->fileurl); FREE(sig); GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 		snprintf(sig->destfile_name, destfile_name_len, "%s.sig", realname);
@@ -712,18 +712,18 @@ static int curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CUR
 
 	/* time condition was met and we didn't download anything. we need to
 	 * clean up the 0 byte .part file that's left behind. */
-	if(timecond == 1 && bytes_dl == 0) {
+	如果(timecond == 1 && bytes_dl == 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "%s: file met time condition\n",
 			payload->remote_name);
 		ret = 1;
 		unlink(payload->tempfile_name);
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* remote_size isn't necessarily the full size of the file, just what the
 	 * server reported as remaining to download. compare it to what curl reported
 	 * as actually being transferred during curl_easy_perform() */
-	if(remote_size != -1 && bytes_dl != -1 &&
+	如果(remote_size != -1 && bytes_dl != -1 &&
 			bytes_dl != remote_size) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("%s appears to be truncated: %jd/%jd bytes\n"),
 				payload->remote_name, (intmax_t)bytes_dl, (intmax_t)remote_size);
@@ -737,16 +737,16 @@ cleanup:
 	 * of scope, but could still be touched on connection teardown. This really
 	 * only applies to FTP transfers. */
 	curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1L);
-	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, (char *)NULL);
+	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, (字符 *)NULL);
 
-	if(payload->localf != NULL) {
+	如果(payload->localf != NULL) {
 		fclose(payload->localf);
 		utimes_long(payload->tempfile_name, remote_time);
 	}
 
-	if(ret == 0) {
-		if(payload->destfile_name) {
-			if(rename(payload->tempfile_name, payload->destfile_name)) {
+	如果(ret == 0) {
+		如果(payload->destfile_name) {
+			如果(rename(payload->tempfile_name, payload->destfile_name)) {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
 						payload->tempfile_name, payload->destfile_name, strerror(errno));
 				ret = -1;
@@ -754,12 +754,12 @@ cleanup:
 		}
 	}
 
-	if((ret == -1 || dload_interrupted) && payload->unlink_on_fail &&
+	如果((ret == -1 || dload_interrupted) && payload->unlink_on_fail &&
 			payload->tempfile_name) {
 		unlink(payload->tempfile_name);
 	}
 
-	if(handle->dlcb) {
+	如果(handle->dlcb) {
 		alpm_download_event_completed_t cb_data = {0};
 		cb_data.total = bytes_dl;
 		cb_data.result = ret;
@@ -772,39 +772,39 @@ cleanup:
 
 	FREE(payload->fileurl);
 
-	if(ret == -1 && payload->errors_ok) {
+	如果(ret == -1 && payload->errors_ok) {
 		ret = -2;
 	}
 
-	if(payload->signature) {
+	如果(payload->signature) {
 		/* free signature payload memory that was allocated earlier in dload.c */
 		_alpm_dload_payload_reset(payload);
 		FREE(payload);
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /* Returns 0 in case if a new download transaction has been successfully started
  * Returns -1 if am error happened while starting a new download
  */
-static int curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
-		struct dload_payload *payload, const char *localpath)
+静态 整数 curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
+		结构体 dload_payload *payload, 常量 字符 *localpath)
 {
 	size_t len;
 	CURL *curl = NULL;
-	char hostname[HOSTNAME_SIZE];
-	int ret = -1;
+	字符 hostname[HOSTNAME_SIZE];
+	整数 ret = -1;
 
 	curl = curl_easy_init();
 	payload->curl = curl;
 
-	if(payload->fileurl) {
+	如果(payload->fileurl) {
 		ASSERT(!payload->servers, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, cleanup));
 		ASSERT(!payload->filepath, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, cleanup));
 		payload->request_errors_ok = payload->errors_ok;
-	} else {
-		const char *server = payload_next_server(payload);
+	} 否则 {
+		常量 字符 *server = payload_next_server(payload);
 
 		ASSERT(server, GOTO_ERR(handle, ALPM_ERR_SERVER_NONE, cleanup));
 		ASSERT(payload->filepath, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, cleanup));
@@ -815,46 +815,46 @@ static int curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
 	}
 
 	payload->tempfile_openmode = "wb";
-	if(!payload->remote_name) {
+	如果(!payload->remote_name) {
 		STRDUP(payload->remote_name, get_filename(payload->fileurl),
 			GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 	}
-	if(curl_gethost(payload->fileurl, hostname, sizeof(hostname)) != 0) {
+	如果(curl_gethost(payload->fileurl, hostname, 大小(hostname)) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("url '%s' is invalid\n"), payload->fileurl);
 		GOTO_ERR(handle, ALPM_ERR_SERVER_BAD_URL, cleanup);
 	}
 
-	if(!payload->random_partfile && payload->remote_name && strlen(payload->remote_name) > 0) {
-		if(!payload->destfile_name) {
+	如果(!payload->random_partfile && payload->remote_name && strlen(payload->remote_name) > 0) {
+		如果(!payload->destfile_name) {
 			payload->destfile_name = get_fullpath(localpath, payload->remote_name, "");
 		}
 		payload->tempfile_name = get_fullpath(localpath, payload->remote_name, ".part");
-		if(!payload->destfile_name || !payload->tempfile_name) {
-			goto cleanup;
+		如果(!payload->destfile_name || !payload->tempfile_name) {
+			跳转 cleanup;
 		}
-	} else {
+	} 否则 {
 		/* We want a random filename or the URL does not contain a filename, so download to a
 		 * temporary location. We can not support resuming this kind of download; any partial
 		 * transfers will be destroyed */
 		payload->unlink_on_fail = 1;
 
 		payload->localf = create_tempfile(payload, localpath);
-		if(payload->localf == NULL) {
-			goto cleanup;
+		如果(payload->localf == NULL) {
+			跳转 cleanup;
 		}
 	}
 
 	curl_set_handle_opts(curl, payload);
 
-	if(payload->max_size == payload->initial_size && payload->max_size != 0) {
+	如果(payload->max_size == payload->initial_size && payload->max_size != 0) {
 		/* .part file is complete */
 		ret = 0;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(payload->localf == NULL) {
+	如果(payload->localf == NULL) {
 		payload->localf = fopen(payload->tempfile_name, payload->tempfile_openmode);
-		if(payload->localf == NULL) {
+		如果(payload->localf == NULL) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("could not open file %s: %s\n"),
 					payload->tempfile_name, strerror(errno));
@@ -871,58 +871,58 @@ static int curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, payload->localf);
 	curl_multi_add_handle(curlm, curl);
 
-	if(handle->dlcb) {
+	如果(handle->dlcb) {
 		alpm_download_event_init_t cb_data = {.optional = payload->errors_ok};
 		handle->dlcb(handle->dlcb_ctx, payload->remote_name, ALPM_DOWNLOAD_INIT, &cb_data);
 	}
 
-	return 0;
+	返回 0;
 
 cleanup:
 	curl_easy_cleanup(curl);
-	return ret;
+	返回 ret;
 }
 
 /*
  * Use to sort payloads by max size in decending order (largest -> smallest)
  */
-static int compare_dload_payload_sizes(const void *left_ptr, const void *right_ptr)
+静态 整数 compare_dload_payload_sizes(常量 空 *left_ptr, 常量 空 *right_ptr)
 {
-	struct dload_payload *left, *right;
+	结构体 dload_payload *left, *right;
 
-	left = (struct dload_payload *) left_ptr;
-	right = (struct dload_payload *) right_ptr;
+	left = (结构体 dload_payload *) left_ptr;
+	right = (结构体 dload_payload *) right_ptr;
 
-	return right->max_size - left->max_size;
+	返回 right->max_size - left->max_size;
 }
 
 /* Returns -1 if an error happened for a required file
  * Returns 0 if a payload was actually downloaded
  * Returns 1 if no files were downloaded and all errors were non-fatal
  */
-static int curl_download_internal(alpm_handle_t *handle,
+静态 整数 curl_download_internal(alpm_handle_t *handle,
 		alpm_list_t *payloads /* struct dload_payload */,
-		const char *localpath)
+		常量 字符 *localpath)
 {
-	int active_downloads_num = 0;
-	int err = 0;
-	int max_streams = handle->parallel_downloads;
-	int updated = 0; /* was a file actually updated */
+	整数 active_downloads_num = 0;
+	整数 err = 0;
+	整数 max_streams = handle->parallel_downloads;
+	整数 updated = 0; /* was a file actually updated */
 	CURLM *curlm = handle->curlm;
 	size_t payloads_size = alpm_list_count(payloads);
 
 	/* Sort payloads by package size */
 	payloads = alpm_list_msort(payloads, payloads_size, &compare_dload_payload_sizes);
 
-	while(active_downloads_num > 0 || payloads) {
+	当(active_downloads_num > 0 || payloads) {
 		CURLMcode mc;
 
-		for(; active_downloads_num < max_streams && payloads; active_downloads_num++) {
-			struct dload_payload *payload = payloads->data;
+		循环(; active_downloads_num < max_streams && payloads; active_downloads_num++) {
+			结构体 dload_payload *payload = payloads->data;
 
-			if(curl_add_payload(handle, curlm, payload, localpath) == 0) {
+			如果(curl_add_payload(handle, curlm, payload, localpath) == 0) {
 				payloads = payloads->next;
-			} else {
+			} 否则 {
 				/* The payload failed to start. Do not start any new downloads.
 				 * Wait until all active downloads complete.
 				 */
@@ -933,52 +933,52 @@ static int curl_download_internal(alpm_handle_t *handle,
 		}
 
 		mc = curl_multi_perform(curlm, &active_downloads_num);
-		if(mc == CURLM_OK) {
+		如果(mc == CURLM_OK) {
 			mc = curl_multi_wait(curlm, NULL, 0, 1000, NULL);
 		}
 
-		if(mc != CURLM_OK) {
+		如果(mc != CURLM_OK) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("curl returned error %d from transfer\n"), mc);
 			payloads = NULL;
 			err = -1;
 		}
 
-		while(true) {
-			int msgs_left = 0;
+		当(true) {
+			整数 msgs_left = 0;
 			CURLMsg *msg = curl_multi_info_read(curlm, &msgs_left);
-			if(!msg) {
-				break;
+			如果(!msg) {
+				中断;
 			}
-			if(msg->msg == CURLMSG_DONE) {
-				int ret = curl_check_finished_download(handle, curlm, msg,
+			如果(msg->msg == CURLMSG_DONE) {
+				整数 ret = curl_check_finished_download(handle, curlm, msg,
 						localpath, &active_downloads_num);
-				if(ret == -1) {
+				如果(ret == -1) {
 					/* if current payload failed to download then stop adding new payloads but wait for the
 					 * current ones
 					 */
 					payloads = NULL;
 					err = -1;
-				} else if(ret == 0) {
+				} 否则 如果(ret == 0) {
 					updated = 1;
 				}
-			} else {
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("curl transfer error: %d\n"), msg->msg);
 			}
 		}
 	}
 
-	int ret = err ? -1 : updated ? 0 : 1;
+	整数 ret = err ? -1 : updated ? 0 : 1;
 	_alpm_log(handle, ALPM_LOG_DEBUG, "curl_download_internal return code is %d\n", ret);
-	return ret;
+	返回 ret;
 }
 
 #endif
 
-static int payload_download_fetchcb(struct dload_payload *payload,
-		const char *server, const char *localpath)
+静态 整数 payload_download_fetchcb(结构体 dload_payload *payload,
+		常量 字符 *server, 常量 字符 *localpath)
 {
-	int ret;
-	char *fileurl;
+	整数 ret;
+	字符 *fileurl;
 	alpm_handle_t *handle = payload->handle;
 
 	size_t len = strlen(server) + strlen(payload->filepath) + 2;
@@ -988,38 +988,38 @@ static int payload_download_fetchcb(struct dload_payload *payload,
 	ret = handle->fetchcb(handle->fetchcb_ctx, fileurl, localpath, payload->force);
 	free(fileurl);
 
-	return ret;
+	返回 ret;
 }
 
 /* Returns -1 if an error happened for a required file
  * Returns 0 if a payload was actually downloaded
  * Returns 1 if no files were downloaded and all errors were non-fatal
  */
-int _alpm_download(alpm_handle_t *handle,
+整数 _alpm_download(alpm_handle_t *handle,
 		alpm_list_t *payloads /* struct dload_payload */,
-		const char *localpath)
+		常量 字符 *localpath)
 {
-	if(handle->fetchcb == NULL) {
+	如果(handle->fetchcb == NULL) {
 #ifdef HAVE_LIBCURL
-		return curl_download_internal(handle, payloads, localpath);
+		返回 curl_download_internal(handle, payloads, localpath);
 #else
 		RET_ERR(handle, ALPM_ERR_EXTERNAL_DOWNLOAD, -1);
 #endif
-	} else {
+	} 否则 {
 		alpm_list_t *p;
-		int updated = 0;
-		for(p = payloads; p; p = p->next) {
-			struct dload_payload *payload = p->data;
+		整数 updated = 0;
+		循环(p = payloads; p; p = p->next) {
+			结构体 dload_payload *payload = p->data;
 			alpm_list_t *s;
-			int ret = -1;
+			整数 ret = -1;
 
-			if(payload->fileurl) {
+			如果(payload->fileurl) {
 				ret = handle->fetchcb(handle->fetchcb_ctx, payload->fileurl, localpath, payload->force);
-				if (ret != -1 && payload->download_signature) {
+				如果 (ret != -1 && payload->download_signature) {
 					/* Download signature if requested */
-					char *sig_fileurl;
+					字符 *sig_fileurl;
 					size_t sig_len = strlen(payload->fileurl) + 5;
-					int retsig = -1;
+					整数 retsig = -1;
 
 					MALLOC(sig_fileurl, sig_len, RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 					snprintf(sig_fileurl, sig_len, "%s.sig", payload->fileurl);
@@ -1027,97 +1027,97 @@ int _alpm_download(alpm_handle_t *handle,
 					retsig = handle->fetchcb(handle->fetchcb_ctx, sig_fileurl, localpath, payload->force);
 					free(sig_fileurl);
 
-					if(!payload->signature_optional) {
+					如果(!payload->signature_optional) {
 						ret = retsig;
 					}
 				}
-			} else {
-				for(s = payload->cache_servers; s && ret == -1; s = s->next) {
+			} 否则 {
+				循环(s = payload->cache_servers; s && ret == -1; s = s->next) {
 					ret = payload_download_fetchcb(payload, s->data, localpath);
 				}
-				for(s = payload->servers; s && ret == -1; s = s->next) {
+				循环(s = payload->servers; s && ret == -1; s = s->next) {
 					ret = payload_download_fetchcb(payload, s->data, localpath);
 				}
 
-				if (ret != -1 && payload->download_signature) {
+				如果 (ret != -1 && payload->download_signature) {
 					/* Download signature if requested */
-					char *sig_fileurl;
+					字符 *sig_fileurl;
 					size_t sig_len = strlen(s->data) + strlen(payload->filepath) + 6;
-					int retsig = -1;
+					整数 retsig = -1;
 
 					MALLOC(sig_fileurl, sig_len, RET_ERR(handle, ALPM_ERR_MEMORY, -1));
-					snprintf(sig_fileurl, sig_len, "%s/%s.sig", (const char *)(s->data), payload->filepath);
+					snprintf(sig_fileurl, sig_len, "%s/%s.sig", (常量 字符 *)(s->data), payload->filepath);
 
 					retsig = handle->fetchcb(handle->fetchcb_ctx, sig_fileurl, localpath, payload->force);
 					free(sig_fileurl);
 
-					if(!payload->signature_optional) {
+					如果(!payload->signature_optional) {
 						ret = retsig;
 					}
 				}
 			}
 
-			if(ret == -1 && !payload->errors_ok) {
+			如果(ret == -1 && !payload->errors_ok) {
 				RET_ERR(handle, ALPM_ERR_EXTERNAL_DOWNLOAD, -1);
-			} else if(ret == 0) {
+			} 否则 如果(ret == 0) {
 				updated = 1;
 			}
 		}
-		return updated ? 0 : 1;
+		返回 updated ? 0 : 1;
 	}
 }
 
-static char *filecache_find_url(alpm_handle_t *handle, const char *url)
+静态 字符 *filecache_find_url(alpm_handle_t *handle, 常量 字符 *url)
 {
-	const char *filebase = strrchr(url, '/');
+	常量 字符 *filebase = strrchr(url, '/');
 
-	if(filebase == NULL) {
-		return NULL;
+	如果(filebase == NULL) {
+		返回 NULL;
 	}
 
 	filebase++;
-	if(*filebase == '\0') {
-		return NULL;
+	如果(*filebase == '\0') {
+		返回 NULL;
 	}
 
-	return _alpm_filecache_find(handle, filebase);
+	返回 _alpm_filecache_find(handle, filebase);
 }
 
-int SYMEXPORT alpm_fetch_pkgurl(alpm_handle_t *handle, const alpm_list_t *urls,
+整数 SYMEXPORT alpm_fetch_pkgurl(alpm_handle_t *handle, 常量 alpm_list_t *urls,
 	  alpm_list_t **fetched)
 {
-	const char *cachedir;
+	常量 字符 *cachedir;
 	alpm_list_t *payloads = NULL;
-	const alpm_list_t *i;
+	常量 alpm_list_t *i;
 	alpm_event_t event = {0};
 
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(*fetched == NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 
 	/* find a valid cache dir to download to */
 	cachedir = _alpm_filecache_setup(handle);
 
-	for(i = urls; i; i = i->next) {
-		char *url = i->data;
+	循环(i = urls; i; i = i->next) {
+		字符 *url = i->data;
 
 		/* attempt to find the file in our pkgcache */
-		char *filepath = filecache_find_url(handle, url);
-		if(filepath) {
+		字符 *filepath = filecache_find_url(handle, url);
+		如果(filepath) {
 			/* the file is locally cached so add it to the output right away */
 			alpm_list_append(fetched, filepath);
-		} else {
-			struct dload_payload *payload = NULL;
-			char *c;
+		} 否则 {
+			结构体 dload_payload *payload = NULL;
+			字符 *c;
 
 			ASSERT(url, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, err));
-			CALLOC(payload, 1, sizeof(*payload), GOTO_ERR(handle, ALPM_ERR_MEMORY, err));
+			CALLOC(payload, 1, 大小(*payload), GOTO_ERR(handle, ALPM_ERR_MEMORY, err));
 			STRDUP(payload->fileurl, url, FREE(payload); GOTO_ERR(handle, ALPM_ERR_MEMORY, err));
 
 			c = strrchr(url, '/');
-			if(c != NULL && strstr(c, ".pkg")) {
+			如果(c != NULL && strstr(c, ".pkg")) {
 				/* we probably have a usable package filename to download to */
 				payload->allow_resume = 1;
-			} else {
+			} 否则 {
 				payload->random_partfile = 1;
 			}
 
@@ -1129,34 +1129,34 @@ int SYMEXPORT alpm_fetch_pkgurl(alpm_handle_t *handle, const alpm_list_t *urls,
 		}
 	}
 
-	if(payloads) {
+	如果(payloads) {
 		event.type = ALPM_EVENT_PKG_RETRIEVE_START;
 		event.pkg_retrieve.num = alpm_list_count(payloads);
 		EVENT(handle, &event);
-		if(_alpm_download(handle, payloads, cachedir) == -1) {
+		如果(_alpm_download(handle, payloads, cachedir) == -1) {
 			_alpm_log(handle, ALPM_LOG_WARNING, _("failed to retrieve some files\n"));
 			event.type = ALPM_EVENT_PKG_RETRIEVE_FAILED;
 			EVENT(handle, &event);
 
 			GOTO_ERR(handle, ALPM_ERR_RETRIEVE, err);
-		} else {
+		} 否则 {
 			event.type = ALPM_EVENT_PKG_RETRIEVE_DONE;
 			EVENT(handle, &event);
 		}
 
-		for(i = payloads; i; i = i->next) {
-			struct dload_payload *payload = i->data;
-			char *filepath;
+		循环(i = payloads; i; i = i->next) {
+			结构体 dload_payload *payload = i->data;
+			字符 *filepath;
 
-			if(payload->destfile_name) {
-				const char *filename = mbasename(payload->destfile_name);
+			如果(payload->destfile_name) {
+				常量 字符 *filename = mbasename(payload->destfile_name);
 				filepath = _alpm_filecache_find(handle, filename);
-			} else {
+			} 否则 {
 				STRDUP(filepath, payload->tempfile_name, GOTO_ERR(handle, ALPM_ERR_MEMORY, err));
 			}
-			if(filepath) {
+			如果(filepath) {
 				alpm_list_append(fetched, filepath);
-			} else {
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_WARNING, _("download completed successfully but no file in the cache\n"));
 				GOTO_ERR(handle, ALPM_ERR_RETRIEVE, err);
 			}
@@ -1166,19 +1166,19 @@ int SYMEXPORT alpm_fetch_pkgurl(alpm_handle_t *handle, const alpm_list_t *urls,
 		FREELIST(payloads);
 	}
 
-	return 0;
+	返回 0;
 
 err:
 	alpm_list_free_inner(payloads, (alpm_list_fn_free)_alpm_dload_payload_reset);
 	FREELIST(payloads);
 	FREELIST(*fetched);
 
-	return -1;
+	返回 -1;
 }
 
-void _alpm_dload_payload_reset(struct dload_payload *payload)
+空 _alpm_dload_payload_reset(结构体 dload_payload *payload)
 {
-	ASSERT(payload, return);
+	ASSERT(payload, 返回);
 
 	FREE(payload->remote_name);
 	FREE(payload->tempfile_name);
@@ -1186,5 +1186,5 @@ void _alpm_dload_payload_reset(struct dload_payload *payload)
 	FREE(payload->content_disp_name);
 	FREE(payload->fileurl);
 	FREE(payload->filepath);
-	*payload = (struct dload_payload){0};
+	*payload = (结构体 dload_payload){0};
 }

@@ -22,20 +22,20 @@
 #include "conf.h"
 #include "util.h"
 
-const char *myname = "包管理配置", *myver = "1.0.0";
+常量 字符 *myname = "包管理配置", *myver = "1.0.0";
 
 alpm_list_t *directives = NULL;
-char sep = '\n', *repo_name = NULL;
-const char *config_file = NULL;
-int repo_list = 0, verbose = 0;
+字符 sep = '\n', *repo_name = NULL;
+常量 字符 *config_file = NULL;
+整数 repo_list = 0, verbose = 0;
 
-static void cleanup(void)
+静态 空 cleanup(空)
 {
 	alpm_list_free(directives);
 	config_free(config);
 }
 
-static void usage(int ret)
+静态 空 usage(整数 ret)
 {
 	FILE *stream = (ret ? stderr : stdout);
 	fputs(_("包管理配置 - 查询日月配置文件\n"), stream);
@@ -54,13 +54,13 @@ static void usage(int ret)
 	exit(ret);
 }
 
-static void parse_opts(int argc, char **argv)
+静态 空 parse_opts(整数 argc, 字符 **argv)
 {
-	int c;
+	整数 c;
 	config_file = CONFFILE;
 
-	const char *short_opts = "c:hlR:S:r:Vv";
-	struct option long_opts[] = {
+	常量 字符 *short_opts = "c:hlR:S:r:Vv";
+	结构体 option long_opts[] = {
 		{ "config"    , required_argument , NULL , 'c' },
 		{ "rootdir"   , required_argument , NULL , 'R' },
 		{ "sysroot"   , required_argument , NULL , 'S' },
@@ -72,177 +72,177 @@ static void parse_opts(int argc, char **argv)
 		{ 0, 0, 0, 0 },
 	};
 
-	while((c = getopt_long(argc, argv, short_opts, long_opts, NULL)) != -1) {
-		switch(c) {
-			case 'c':
+	当((c = getopt_long(argc, argv, short_opts, long_opts, NULL)) != -1) {
+		开关(c) {
+			情况 'c':
 				config_file = optarg;
-				break;
-			case 'R':
+				中断;
+			情况 'R':
 				free(config->rootdir);
-				if ((config->rootdir = strdup(optarg)) == NULL) {
+				如果 ((config->rootdir = strdup(optarg)) == NULL) {
 					fprintf(stderr, _("error setting rootdir '%s': out of memory\n"), optarg);
 					cleanup();
 					exit(1);
 				}
-				break;
-			case 'S':
+				中断;
+			情况 'S':
 				free(config->sysroot);
-				if((config->sysroot = strdup(optarg)) == NULL) {
+				如果((config->sysroot = strdup(optarg)) == NULL) {
 					fprintf(stderr, _("error setting sysroot '%s': out of memory\n"), optarg);
 					cleanup();
 					exit(1);
 				}
-				break;
-			case 'l':
+				中断;
+			情况 'l':
 				repo_list = 1;
-				break;
-			case 'r':
+				中断;
+			情况 'r':
 				repo_name = optarg;
-				break;
-			case 'v':
+				中断;
+			情况 'v':
 				verbose = 1;
-				break;
-			case 'h':
+				中断;
+			情况 'h':
 				usage(0);
-				break;
-			case 'V':
+				中断;
+			情况 'V':
 				printf("%s v%s\n", myname, myver);
 				cleanup();
 				exit(0);
-				break;
-			case '?':
-			default:
+				中断;
+			情况 '?':
+			默认:
 				usage(1);
-				break;
+				中断;
 		}
 	}
 
-	if(parseconfigfile(config_file) != 0 || setdefaults(config) != 0) {
+	如果(parseconfigfile(config_file) != 0 || setdefaults(config) != 0) {
 		fprintf(stderr, _("error parsing '%s'\n"), config_file);
 		cleanup();
 		exit(1);
 	}
 }
 
-static void list_repos(void)
+静态 空 list_repos(空)
 {
 	alpm_list_t *r;
-	for(r = config->repos; r; r = r->next) {
+	循环(r = config->repos; r; r = r->next) {
 		config_repo_t *repo = r->data;
-		if(!repo_name || strcmp(repo->name, repo_name) == 0) {
+		如果(!repo_name || strcmp(repo->name, repo_name) == 0) {
 			printf("%s%c", repo->name, sep);
 		}
 	}
 }
 
-static void show_bool(const char *directive, short unsigned int val)
+静态 空 show_bool(常量 字符 *directive, 短整型 无符号 整数 val)
 {
-	if(val) {
+	如果(val) {
 		printf("%s%c", directive, sep);
 	}
 }
 
-static void show_str(const char *directive, const char *val)
+静态 空 show_str(常量 字符 *directive, 常量 字符 *val)
 {
-	if(!val) {
-		return;
+	如果(!val) {
+		返回;
 	}
-	if(verbose) {
+	如果(verbose) {
 		printf("%s = ", directive);
 	}
 	printf("%s%c", val, sep);
 }
 
-static void show_int(const char *directive, unsigned int val)
+静态 空 show_int(常量 字符 *directive, 无符号 整数 val)
 {
-	if (verbose) {
+	如果 (verbose) {
 		printf("%s = ", directive);
 	}
 	printf("%u%c", val, sep);
 }
 
-static void show_list_str(const char *directive, alpm_list_t *list)
+静态 空 show_list_str(常量 字符 *directive, alpm_list_t *list)
 {
 	alpm_list_t *i;
-	for(i = list; i; i = i->next) {
+	循环(i = list; i; i = i->next) {
 		show_str(directive, i->data);
 	}
 }
 
-static void show_cleanmethod(const char *directive, unsigned int method)
+静态 空 show_cleanmethod(常量 字符 *directive, 无符号 整数 method)
 {
-	if(method & PM_CLEAN_KEEPINST) {
+	如果(method & PM_CLEAN_KEEPINST) {
 		show_str(directive, "KeepInstalled");
 	}
-	if(method & PM_CLEAN_KEEPCUR) {
+	如果(method & PM_CLEAN_KEEPCUR) {
 		show_str(directive, "KeepCurrent");
 	}
 }
 
-static void show_siglevel(const char *directive, alpm_siglevel_t level, int pkgonly)
+静态 空 show_siglevel(常量 字符 *directive, alpm_siglevel_t level, 整数 pkgonly)
 {
-	if(level == ALPM_SIG_USE_DEFAULT) {
-		return;
+	如果(level == ALPM_SIG_USE_DEFAULT) {
+		返回;
 	}
 
-	if(level & ALPM_SIG_PACKAGE) {
-		if(level & ALPM_SIG_PACKAGE_OPTIONAL) {
+	如果(level & ALPM_SIG_PACKAGE) {
+		如果(level & ALPM_SIG_PACKAGE_OPTIONAL) {
 			show_str(directive, "PackageOptional");
-		} else {
+		} 否则 {
 			show_str(directive, "PackageRequired");
 		}
 
-		if(level & ALPM_SIG_PACKAGE_UNKNOWN_OK) {
+		如果(level & ALPM_SIG_PACKAGE_UNKNOWN_OK) {
 			show_str(directive, "PackageTrustAll");
-		} else {
+		} 否则 {
 			show_str(directive, "PackageTrustedOnly");
 		}
-	} else {
+	} 否则 {
 		show_str(directive, "PackageNever");
 	}
 
-	if(pkgonly) {
-		return;
+	如果(pkgonly) {
+		返回;
 	}
 
-	if(level & ALPM_SIG_DATABASE) {
-		if(level & ALPM_SIG_DATABASE_OPTIONAL) {
+	如果(level & ALPM_SIG_DATABASE) {
+		如果(level & ALPM_SIG_DATABASE_OPTIONAL) {
 			show_str(directive, "DatabaseOptional");
-		} else {
+		} 否则 {
 			show_str(directive, "DatabaseRequired");
 		}
 
-		if(level & ALPM_SIG_DATABASE_UNKNOWN_OK) {
+		如果(level & ALPM_SIG_DATABASE_UNKNOWN_OK) {
 			show_str(directive, "DatabaseTrustAll");
-		} else {
+		} 否则 {
 			show_str(directive, "DatabaseTrustedOnly");
 		}
-	} else {
+	} 否则 {
 		show_str(directive, "DatabaseNever");
 	}
 }
 
-static void show_usage(const char *directive, int usage)
+静态 空 show_usage(常量 字符 *directive, 整数 usage)
 {
-	if(usage == ALPM_DB_USAGE_ALL) {
+	如果(usage == ALPM_DB_USAGE_ALL) {
 		show_str(directive, "All");
-	} else {
-		if(usage & ALPM_DB_USAGE_SYNC) {
+	} 否则 {
+		如果(usage & ALPM_DB_USAGE_SYNC) {
 			show_str(directive, "Sync");
 		}
-		if(usage & ALPM_DB_USAGE_SEARCH) {
+		如果(usage & ALPM_DB_USAGE_SEARCH) {
 			show_str(directive, "Search");
 		}
-		if(usage & ALPM_DB_USAGE_INSTALL) {
+		如果(usage & ALPM_DB_USAGE_INSTALL) {
 			show_str(directive, "Install");
 		}
-		if(usage & ALPM_DB_USAGE_UPGRADE) {
+		如果(usage & ALPM_DB_USAGE_UPGRADE) {
 			show_str(directive, "Upgrade");
 		}
 	}
 }
 
-static void dump_repo(config_repo_t *repo)
+静态 空 dump_repo(config_repo_t *repo)
 {
 	show_usage("Usage", repo->usage);
 	show_siglevel("SigLevel", repo->siglevel, 0);
@@ -250,7 +250,7 @@ static void dump_repo(config_repo_t *repo)
 	show_list_str("Server", repo->servers);
 }
 
-static void dump_config(void)
+静态 空 dump_config(空)
 {
 	alpm_list_t *i;
 
@@ -288,150 +288,150 @@ static void dump_config(void)
 	show_siglevel("LocalFileSigLevel", config->localfilesiglevel, 1);
 	show_siglevel("RemoteFileSigLevel", config->remotefilesiglevel, 1);
 
-	for(i = config->repos; i; i = i->next) {
+	循环(i = config->repos; i; i = i->next) {
 		config_repo_t *repo = i->data;
 		printf("[%s]%c", repo->name, sep);
 		dump_repo(repo);
 	}
 }
 
-static int list_repo_directives(void)
+静态 整数 list_repo_directives(空)
 {
-	int ret = 0;
+	整数 ret = 0;
 	alpm_list_t *i;
 	config_repo_t *repo = NULL;
 
-	for(i = config->repos; i; i = i->next) {
-		if(strcmp(repo_name, ((config_repo_t*) i->data)->name) == 0) {
+	循环(i = config->repos; i; i = i->next) {
+		如果(strcmp(repo_name, ((config_repo_t*) i->data)->name) == 0) {
 			repo = i->data;
-			break;
+			中断;
 		}
 	}
 
-	if(!repo) {
+	如果(!repo) {
 		fprintf(stderr, _("error: repo '%s' not configured\n"), repo_name);
-		return 1;
+		返回 1;
 	}
 
-	if(!directives) {
+	如果(!directives) {
 		dump_repo(repo);
-		return 0;
+		返回 0;
 	}
 
-	for(i = directives; i; i = i->next) {
-		if(strcasecmp(i->data, "Server") == 0) {
+	循环(i = directives; i; i = i->next) {
+		如果(strcasecmp(i->data, "Server") == 0) {
 			show_list_str("Server", repo->servers);
-		} else if(strcasecmp(i->data, "CacheServer") == 0) {
+		} 否则 如果(strcasecmp(i->data, "CacheServer") == 0) {
 			show_list_str("CacheServer", repo->cache_servers);
-		} else if(strcasecmp(i->data, "SigLevel") == 0) {
+		} 否则 如果(strcasecmp(i->data, "SigLevel") == 0) {
 			show_siglevel("SigLevel", repo->siglevel, 0);
-		} else if(strcasecmp(i->data, "Usage") == 0) {
+		} 否则 如果(strcasecmp(i->data, "Usage") == 0) {
 			show_usage("Usage", repo->usage);
-		} else if(strcasecmp(i->data, "Include") == 0) {
+		} 否则 如果(strcasecmp(i->data, "Include") == 0) {
 			fprintf(stderr,_("warning: '%s' directives cannot be queried\n"), "Include");
 			ret = 1;
-		} else {
-			fprintf(stderr, _("warning: unknown directive '%s'\n"), (char*) i->data);
+		} 否则 {
+			fprintf(stderr, _("warning: unknown directive '%s'\n"), (字符*) i->data);
 			ret = 1;
 		}
 	}
 
-	return ret;
+	返回 ret;
 }
 
-static int list_directives(void)
+静态 整数 list_directives(空)
 {
-	int ret = 0;
+	整数 ret = 0;
 	alpm_list_t *i;
 
-	if(!directives) {
+	如果(!directives) {
 		dump_config();
-		return 0;
+		返回 0;
 	}
 
-	for(i = directives; i; i = i->next) {
-		if(strcasecmp(i->data, "RootDir") == 0) {
+	循环(i = directives; i; i = i->next) {
+		如果(strcasecmp(i->data, "RootDir") == 0) {
 			show_str("RootDir", config->rootdir);
-		} else if(strcasecmp(i->data, "DBPath") == 0) {
+		} 否则 如果(strcasecmp(i->data, "DBPath") == 0) {
 			show_str("DBPath", config->dbpath);
-		} else if(strcasecmp(i->data, "CacheDir") == 0) {
+		} 否则 如果(strcasecmp(i->data, "CacheDir") == 0) {
 			show_list_str("CacheDir", config->cachedirs);
-		} else if(strcasecmp(i->data, "HookDir") == 0) {
+		} 否则 如果(strcasecmp(i->data, "HookDir") == 0) {
 			show_list_str("HookDir", config->hookdirs);
-		} else if(strcasecmp(i->data, "GPGDir") == 0) {
+		} 否则 如果(strcasecmp(i->data, "GPGDir") == 0) {
 			show_str("GPGDir", config->gpgdir);
-		} else if(strcasecmp(i->data, "LogFile") == 0) {
+		} 否则 如果(strcasecmp(i->data, "LogFile") == 0) {
 			show_str("LogFile", config->logfile);
 
-		} else if(strcasecmp(i->data, "HoldPkg") == 0) {
+		} 否则 如果(strcasecmp(i->data, "HoldPkg") == 0) {
 			show_list_str("HoldPkg", config->holdpkg);
-		} else if(strcasecmp(i->data, "IgnorePkg") == 0) {
+		} 否则 如果(strcasecmp(i->data, "IgnorePkg") == 0) {
 			show_list_str("IgnorePkg", config->ignorepkg);
-		} else if(strcasecmp(i->data, "IgnoreGroup") == 0) {
+		} 否则 如果(strcasecmp(i->data, "IgnoreGroup") == 0) {
 			show_list_str("IgnoreGroup", config->ignoregrp);
-		} else if(strcasecmp(i->data, "NoUpgrade") == 0) {
+		} 否则 如果(strcasecmp(i->data, "NoUpgrade") == 0) {
 			show_list_str("NoUpgrade", config->noupgrade);
-		} else if(strcasecmp(i->data, "NoExtract") == 0) {
+		} 否则 如果(strcasecmp(i->data, "NoExtract") == 0) {
 			show_list_str("NoExtract", config->noextract);
 
 
-		} else if(strcasecmp(i->data, "Architecture") == 0) {
+		} 否则 如果(strcasecmp(i->data, "Architecture") == 0) {
 			show_list_str("Architecture", config->architectures);
-		} else if(strcasecmp(i->data, "XferCommand") == 0) {
+		} 否则 如果(strcasecmp(i->data, "XferCommand") == 0) {
 			show_str("XferCommand", config->xfercommand);
 
-		} else if(strcasecmp(i->data, "UseSyslog") == 0) {
+		} 否则 如果(strcasecmp(i->data, "UseSyslog") == 0) {
 			show_bool("UseSyslog", config->usesyslog);
-		} else if(strcasecmp(i->data, "Color") == 0) {
+		} 否则 如果(strcasecmp(i->data, "Color") == 0) {
 			show_bool("Color", config->color);
-		} else if(strcasecmp(i->data, "CheckSpace") == 0) {
+		} 否则 如果(strcasecmp(i->data, "CheckSpace") == 0) {
 			show_bool("CheckSpace", config->checkspace);
-		} else if(strcasecmp(i->data, "VerbosePkgLists") == 0) {
+		} 否则 如果(strcasecmp(i->data, "VerbosePkgLists") == 0) {
 			show_bool("VerbosePkgLists", config->verbosepkglists);
-		} else if(strcasecmp(i->data, "DisableDownloadTimeout") == 0) {
+		} 否则 如果(strcasecmp(i->data, "DisableDownloadTimeout") == 0) {
 			show_bool("DisableDownloadTimeout", config->disable_dl_timeout);
-		} else if(strcasecmp(i->data, "ILoveCandy") == 0) {
+		} 否则 如果(strcasecmp(i->data, "ILoveCandy") == 0) {
 			show_bool("ILoveCandy", config->chomp);
-		} else if(strcasecmp(i->data, "NoProgressBar") == 0) {
+		} 否则 如果(strcasecmp(i->data, "NoProgressBar") == 0) {
 			show_bool("NoProgressBar", config->noprogressbar);
 
-		} else if(strcasecmp(i->data, "ParallelDownloads") == 0) {
+		} 否则 如果(strcasecmp(i->data, "ParallelDownloads") == 0) {
 			show_int("ParallelDownloads", config->parallel_downloads);
 
-		} else if(strcasecmp(i->data, "CleanMethod") == 0) {
+		} 否则 如果(strcasecmp(i->data, "CleanMethod") == 0) {
 			show_cleanmethod("CleanMethod", config->cleanmethod);
 
-		} else if(strcasecmp(i->data, "SigLevel") == 0) {
+		} 否则 如果(strcasecmp(i->data, "SigLevel") == 0) {
 			show_siglevel("SigLevel", config->siglevel, 0);
-		} else if(strcasecmp(i->data, "LocalFileSigLevel") == 0) {
+		} 否则 如果(strcasecmp(i->data, "LocalFileSigLevel") == 0) {
 			show_siglevel("LocalFileSigLevel", config->localfilesiglevel, 1);
-		} else if(strcasecmp(i->data, "RemoteFileSigLevel") == 0) {
+		} 否则 如果(strcasecmp(i->data, "RemoteFileSigLevel") == 0) {
 			show_siglevel("RemoteFileSigLevel", config->remotefilesiglevel, 1);
 
-		} else if(strcasecmp(i->data, "Include") == 0) {
+		} 否则 如果(strcasecmp(i->data, "Include") == 0) {
 			fprintf(stderr, _("warning: '%s' directives cannot be queried\n"), "Include");
 			ret = 1;
-		} else {
-			fprintf(stderr, _("warning: unknown directive '%s'\n"), (char*) i->data);
+		} 否则 {
+			fprintf(stderr, _("warning: unknown directive '%s'\n"), (字符*) i->data);
 			ret = 1;
 		}
 	}
 
-	return ret;
+	返回 ret;
 }
 
-int main(int argc, char **argv)
+整数 main(整数 argc, 字符 **argv)
 {
-	int ret = 0;
+	整数 ret = 0;
 
-	if(!(config = config_new())) {
+	如果(!(config = config_new())) {
 		/* config_new prints the appropriate error message */
-		return 1;
+		返回 1;
 	}
 	parse_opts(argc, argv);
-	if(!config) {
+	如果(!config) {
 		ret = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 		/* i18n init */
@@ -439,31 +439,31 @@ int main(int argc, char **argv)
 	bindtextdomain(PACKAGE, LOCALEDIR);
 #endif
 
-	for(; optind < argc; optind++) {
+	循环(; optind < argc; optind++) {
 		directives = alpm_list_add(directives, argv[optind]);
 	}
 
-	if(alpm_list_count(directives) != 1) {
+	如果(alpm_list_count(directives) != 1) {
 		verbose = 1;
 	}
 
-	if(repo_list) {
-		if(directives) {
+	如果(repo_list) {
+		如果(directives) {
 			fprintf(stderr, _("error: directives may not be specified with %s\n"), "--repo-list");
 			ret = 1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 		list_repos();
-	} else if(repo_name) {
+	} 否则 如果(repo_name) {
 		ret = list_repo_directives();
-	} else {
+	} 否则 {
 		ret = list_directives();
 	}
 
 cleanup:
 	cleanup();
 
-	return ret;
+	返回 ret;
 }
 
 /* vim: set ts=2 sw=2 noet: */

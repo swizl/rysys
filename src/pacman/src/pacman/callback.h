@@ -26,24 +26,24 @@
 #include <alpm.h>
 
 /* callback to handle messages/notifications from libalpm */
-void cb_event(void *ctx, alpm_event_t *event);
+空 cb_event(空 *ctx, alpm_event_t *event);
 
 /* callback to handle questions from libalpm (yes/no) */
-void cb_question(void *ctx, alpm_question_t *question);
+空 cb_question(空 *ctx, alpm_question_t *question);
 
 /* callback to handle display of progress */
-void cb_progress(void *ctx, alpm_progress_t event, const char *pkgname,
-		int percent, size_t howmany, size_t remain);
+空 cb_progress(空 *ctx, alpm_progress_t event, 常量 字符 *pkgname,
+		整数 percent, size_t howmany, size_t remain);
 
 /* callback to handle display of download progress */
-void cb_download(void *ctx, const char *filename, alpm_download_event_type_t event,
-		void *data);
+空 cb_download(空 *ctx, 常量 字符 *filename, alpm_download_event_type_t event,
+		空 *data);
 
 /* callback to handle messages/notifications from pacman library */
-__attribute__((format(printf, 3, 0)))
-void cb_log(void *ctx, alpm_loglevel_t level, const char *fmt, va_list args);
+属性((format(printf, 3, 0)))
+空 cb_log(空 *ctx, alpm_loglevel_t level, 常量 字符 *fmt, va_list args);
 
 /* specify if multibar UI should move completed bars to the top of the screen */
-void multibar_move_completed_up(bool value);
+空 multibar_move_completed_up(bool value);
 
 #endif /* PM_CALLBACK_H */

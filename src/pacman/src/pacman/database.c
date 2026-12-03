@@ -38,46 +38,46 @@
  *
  * @return 0 on success, 1 on failure
  */
-static int change_install_reason(alpm_list_t *targets)
+静态 整数 change_install_reason(alpm_list_t *targets)
 {
 	alpm_list_t *i;
 	alpm_db_t *db_local;
-	int ret = 0;
+	整数 ret = 0;
 
 	alpm_pkgreason_t reason;
 
-	if(targets == NULL) {
+	如果(targets == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
-		return 1;
+		返回 1;
 	}
 
-	if(config->flags & ALPM_TRANS_FLAG_ALLDEPS) { /* --asdeps */
+	如果(config->flags & ALPM_TRANS_FLAG_ALLDEPS) { /* --asdeps */
 		reason = ALPM_PKG_REASON_DEPEND;
-	} else if(config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT) { /* --asexplicit */
+	} 否则 如果(config->flags & ALPM_TRANS_FLAG_ALLEXPLICIT) { /* --asexplicit */
 		reason = ALPM_PKG_REASON_EXPLICIT;
-	} else {
+	} 否则 {
 		pm_printf(ALPM_LOG_ERROR, _("no install reason specified (use -h for help)\n"));
-		return 1;
+		返回 1;
 	}
 
 	/* Lock database */
-	if(trans_init(0, 0) == -1) {
-		return 1;
+	如果(trans_init(0, 0) == -1) {
+		返回 1;
 	}
 
 	db_local = alpm_get_localdb(config->handle);
-	for(i = targets; i; i = alpm_list_next(i)) {
-		char *pkgname = i->data;
+	循环(i = targets; i; i = alpm_list_next(i)) {
+		字符 *pkgname = i->data;
 		alpm_pkg_t *pkg = alpm_db_get_pkg(db_local, pkgname);
-		if(!pkg || alpm_pkg_set_reason(pkg, reason)) {
+		如果(!pkg || alpm_pkg_set_reason(pkg, reason)) {
 			pm_printf(ALPM_LOG_ERROR, _("could not set install reason for package %s (%s)\n"),
 							pkgname, alpm_strerror(alpm_errno(config->handle)));
 			ret = 1;
-		} else {
-			if(!config->quiet) {
-				if(reason == ALPM_PKG_REASON_DEPEND) {
+		} 否则 {
+			如果(!config->quiet) {
+				如果(reason == ALPM_PKG_REASON_DEPEND) {
 					printf(_("%s: install reason has been set to 'installed as dependency'\n"), pkgname);
-				} else {
+				} 否则 {
 					printf(_("%s: install reason has been set to 'explicitly installed'\n"), pkgname);
 				}
 			}
@@ -85,21 +85,21 @@ static int change_install_reason(alpm_list_t *targets)
 	}
 
 	/* Unlock database */
-	if(trans_release() == -1) {
-		return 1;
+	如果(trans_release() == -1) {
+		返回 1;
 	}
-	return ret;
+	返回 ret;
 }
 
-static int check_db_missing_deps(alpm_list_t *pkglist)
+静态 整数 check_db_missing_deps(alpm_list_t *pkglist)
 {
 	alpm_list_t *data, *i;
-	int ret = 0;
+	整数 ret = 0;
 	/* check dependencies */
 	data = alpm_checkdeps(config->handle, NULL, NULL, pkglist, 0);
-	for(i = data; i; i = alpm_list_next(i)) {
+	循环(i = data; i; i = alpm_list_next(i)) {
 		alpm_depmissing_t *miss = i->data;
-		char *depstring = alpm_dep_compute_string(miss->depend);
+		字符 *depstring = alpm_dep_compute_string(miss->depend);
 		pm_printf(ALPM_LOG_ERROR, "missing '%s' dependency for '%s'\n",
 				depstring, miss->target);
 		free(depstring);
@@ -107,54 +107,54 @@ static int check_db_missing_deps(alpm_list_t *pkglist)
 	}
 	alpm_list_free_inner(data, (alpm_list_fn_free)alpm_depmissing_free);
 	alpm_list_free(data);
-	return ret;
+	返回 ret;
 }
 
-static int check_db_local_files(void)
+静态 整数 check_db_local_files(空)
 {
-	struct dirent *ent;
-	const char *dbpath;
-	char path[PATH_MAX];
-	int ret = 0;
+	结构体 dirent *ent;
+	常量 字符 *dbpath;
+	字符 path[PATH_MAX];
+	整数 ret = 0;
 	DIR *dbdir;
 
 	dbpath = alpm_option_get_dbpath(config->handle);
 	snprintf(path, PATH_MAX, "%slocal", dbpath);
-	if(!(dbdir = opendir(path))) {
+	如果(!(dbdir = opendir(path))) {
 		pm_printf(ALPM_LOG_ERROR, "could not open local database directory %s: %s\n",
 				path, strerror(errno));
-		return 1;
+		返回 1;
 	}
 
-	while((ent = readdir(dbdir)) != NULL) {
-		if(strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0
+	当((ent = readdir(dbdir)) != NULL) {
+		如果(strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0
 				|| strcmp(ent->d_name, "ALPM_DB_VERSION") == 0) {
-			continue;
+			继续;
 		}
 		/* check for expected db files in local database */
 		snprintf(path, PATH_MAX, "%slocal/%s/desc", dbpath, ent->d_name);
-		if(access(path, F_OK)) {
+		如果(access(path, F_OK)) {
 			pm_printf(ALPM_LOG_ERROR, "'%s': description file is missing\n", ent->d_name);
 			ret = 1;
 		}
 		snprintf(path, PATH_MAX, "%slocal/%s/files", dbpath, ent->d_name);
-		if(access(path, F_OK)) {
+		如果(access(path, F_OK)) {
 			pm_printf(ALPM_LOG_ERROR, "'%s': file list is missing\n", ent->d_name);
 			ret = 1;
 		}
 	}
 	closedir(dbdir);
 
-	return ret;
+	返回 ret;
 }
 
-static int check_db_local_package_conflicts(alpm_list_t *pkglist)
+静态 整数 check_db_local_package_conflicts(alpm_list_t *pkglist)
 {
 	alpm_list_t *data, *i;
-	int ret = 0;
+	整数 ret = 0;
 	/* check conflicts */
 	data = alpm_checkconflicts(config->handle, pkglist);
-	for(i = data; i; i = i->next) {
+	循环(i = data; i; i = i->next) {
 		alpm_conflict_t *conflict = i->data;
 		pm_printf(ALPM_LOG_ERROR, "'%s' conflicts with '%s'\n",
 				alpm_pkg_get_name(conflict->package1), alpm_pkg_get_name(conflict->package2));
@@ -162,49 +162,49 @@ static int check_db_local_package_conflicts(alpm_list_t *pkglist)
 	}
 	alpm_list_free_inner(data, (alpm_list_fn_free)alpm_conflict_free);
 	alpm_list_free(data);
-	return ret;
+	返回 ret;
 }
 
-struct fileitem {
+结构体 fileitem {
 	alpm_file_t *file;
 	alpm_pkg_t *pkg;
 };
 
-static int fileitem_cmp(const void *p1, const void *p2)
+静态 整数 fileitem_cmp(常量 空 *p1, 常量 空 *p2)
 {
-	const struct fileitem * fi1 = p1;
-	const struct fileitem * fi2 = p2;
-	return strcmp(fi1->file->name, fi2->file->name);
+	常量 结构体 fileitem * fi1 = p1;
+	常量 结构体 fileitem * fi2 = p2;
+	返回 strcmp(fi1->file->name, fi2->file->name);
 }
 
-static int check_db_local_filelist_conflicts(alpm_list_t *pkglist)
+静态 整数 check_db_local_filelist_conflicts(alpm_list_t *pkglist)
 {
 	alpm_list_t *i;
-	int ret = 0;
+	整数 ret = 0;
 	size_t list_size = 4096;
 	size_t offset = 0, j;
-	struct fileitem *all_files;
-	struct fileitem *prev_fileitem = NULL;
+	结构体 fileitem *all_files;
+	结构体 fileitem *prev_fileitem = NULL;
 
-	all_files = malloc(list_size * sizeof(struct fileitem));
+	all_files = malloc(list_size * 大小(结构体 fileitem));
 
-	for(i = pkglist; i; i = i->next) {
+	循环(i = pkglist; i; i = i->next) {
 		alpm_pkg_t *pkg = i->data;
 		alpm_filelist_t *filelist = alpm_pkg_get_files(pkg);
-		for(j = 0; j < filelist->count; j++) {
+		循环(j = 0; j < filelist->count; j++) {
 			alpm_file_t *file = filelist->files + j;
 			/* only add files, not directories, to our big list */
-			if(file->name[strlen(file->name) - 1] == '/') {
-				continue;
+			如果(file->name[strlen(file->name) - 1] == '/') {
+				继续;
 			}
 
 			/* do we need to reallocate and grow our array? */
-			if(offset >= list_size) {
-				struct fileitem *new_files;
-				new_files = realloc(all_files, list_size * 2 * sizeof(struct fileitem));
-				if(!new_files) {
+			如果(offset >= list_size) {
+				结构体 fileitem *new_files;
+				new_files = realloc(all_files, list_size * 2 * 大小(结构体 fileitem));
+				如果(!new_files) {
 					free(all_files);
-					return 1;
+					返回 1;
 				}
 				all_files = new_files;
 				list_size *= 2;
@@ -218,12 +218,12 @@ static int check_db_local_filelist_conflicts(alpm_list_t *pkglist)
 	}
 
 	/* now sort the list so we can find duplicates */
-	qsort(all_files, offset, sizeof(struct fileitem), fileitem_cmp);
+	qsort(all_files, offset, 大小(结构体 fileitem), fileitem_cmp);
 
 	/* do a 'uniq' style check on the list */
-	for(j = 0; j < offset; j++) {
-		struct fileitem *fileitem = all_files + j;
-		if(prev_fileitem && fileitem_cmp(prev_fileitem, fileitem) == 0) {
+	循环(j = 0; j < offset; j++) {
+		结构体 fileitem *fileitem = all_files + j;
+		如果(prev_fileitem && fileitem_cmp(prev_fileitem, fileitem) == 0) {
 			pm_printf(ALPM_LOG_ERROR, "file owned by '%s' and '%s': '%s'\n",
 					alpm_pkg_get_name(prev_fileitem->pkg),
 					alpm_pkg_get_name(fileitem->pkg),
@@ -234,7 +234,7 @@ static int check_db_local_filelist_conflicts(alpm_list_t *pkglist)
 	}
 
 	free(all_files);
-	return ret;
+	返回 ret;
 }
 
 /**
@@ -242,14 +242,14 @@ static int check_db_local_filelist_conflicts(alpm_list_t *pkglist)
  *
  * @return 0 on success, >=1 on failure
  */
-static int check_db_local(void) {
-	int ret = 0;
+静态 整数 check_db_local(空) {
+	整数 ret = 0;
 	alpm_db_t *db = NULL;
 	alpm_list_t *pkglist;
 
 	ret = check_db_local_files();
-	if(ret) {
-		return ret;
+	如果(ret) {
+		返回 ret;
 	}
 
 	db = alpm_get_localdb(config->handle);
@@ -258,7 +258,7 @@ static int check_db_local(void) {
 	ret += check_db_local_package_conflicts(pkglist);
 	ret += check_db_local_filelist_conflicts(pkglist);
 
-	return ret;
+	返回 ret;
 }
 
 /**
@@ -266,40 +266,40 @@ static int check_db_local(void) {
  *
  * @return 0 on success, >=1 on failure
  */
-static int check_db_sync(void) {
-	int ret = 0;
+静态 整数 check_db_sync(空) {
+	整数 ret = 0;
 	alpm_list_t *i, *dblist, *pkglist, *syncpkglist = NULL;
 
 	dblist = alpm_get_syncdbs(config->handle);
-	for(i = dblist; i; i = alpm_list_next(i)) {
+	循环(i = dblist; i; i = alpm_list_next(i)) {
 		pkglist = alpm_db_get_pkgcache(i->data);
 		syncpkglist = alpm_list_join(syncpkglist, alpm_list_copy(pkglist));
 	}
 	ret = check_db_missing_deps(syncpkglist);
 
 	alpm_list_free(syncpkglist);
-	return ret;
+	返回 ret;
 }
 
-int pacman_database(alpm_list_t *targets)
+整数 pacman_database(alpm_list_t *targets)
 {
-	int ret = 0;
+	整数 ret = 0;
 
-	if(config->op_q_check) {
-		if(config->op_q_check == 1) {
+	如果(config->op_q_check) {
+		如果(config->op_q_check == 1) {
 			ret = check_db_local();
-		} else {
+		} 否则 {
 			ret = check_db_sync();
 		}
 
-		if(ret == 0 && !config->quiet) {
+		如果(ret == 0 && !config->quiet) {
 			printf(_("No database errors have been found!\n"));
 		}
 	}
 
-	if(config->flags & (ALPM_TRANS_FLAG_ALLDEPS | ALPM_TRANS_FLAG_ALLEXPLICIT)) {
+	如果(config->flags & (ALPM_TRANS_FLAG_ALLDEPS | ALPM_TRANS_FLAG_ALLEXPLICIT)) {
 		ret = change_install_reason(targets);
 	}
 
-	return ret;
+	返回 ret;
 }

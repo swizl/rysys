@@ -41,58 +41,58 @@
 #define _n(str1, str2, ct) (char *)(ct == 1 ? str1 : str2)
 #endif
 
-typedef struct _pm_target_t {
+类型定义 结构体 _pm_target_t {
 	alpm_pkg_t *remove;
 	alpm_pkg_t *install;
-	int is_explicit;
+	整数 is_explicit;
 } pm_target_t;
 
-void trans_init_error(void);
+空 trans_init_error(空);
 /* flags is a bitfield of alpm_transflag_t flags */
-int trans_init(int flags, int check_valid);
-int trans_release(void);
-int needs_root(void);
-int check_syncdbs(size_t need_repos, int check_valid);
-int sync_syncdbs(int level, alpm_list_t *syncs);
-unsigned short getcols(void);
-void columns_cache_reset(void);
-int rmrf(const char *path);
-void indentprint(const char *str, unsigned short indent, unsigned short cols);
-char *strreplace(const char *str, const char *needle, const char *replace);
-void string_display(const char *title, const char *string, unsigned short cols);
-double humanize_size(off_t bytes, const char target_unit, int precision,
-		const char **label);
-void list_display(const char *title, const alpm_list_t *list,
-		unsigned short maxcols);
-void list_display_linebreak(const char *title, const alpm_list_t *list,
-		unsigned short maxcols);
-void signature_display(const char *title, alpm_siglist_t *siglist,
-		unsigned short maxcols);
-void display_targets(void);
-int str_cmp(const void *s1, const void *s2);
-void display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg);
-void display_optdepends(alpm_pkg_t *pkg);
-void print_packages(const alpm_list_t *packages);
-void select_display(const alpm_list_t *pkglist);
-int select_question(int count);
-int multiselect_question(char *array, int count);
-int colon_printf(const char *format, ...) __attribute__((format(printf, 1, 2)));
-int yesno(const char *format, ...) __attribute__((format(printf, 1, 2)));
-int noyes(const char *format, ...) __attribute__((format(printf, 1, 2)));
-char *arg_to_string(int argc, char *argv[]);
-char *safe_fgets_stdin(char *s, int size);
-void console_cursor_hide(void);
-void console_cursor_show(void);
-void console_cursor_move_up(unsigned int lines);
-void console_cursor_move_down(unsigned int lines);
-void console_cursor_move_end(void);
+整数 trans_init(整数 flags, 整数 check_valid);
+整数 trans_release(空);
+整数 needs_root(空);
+整数 check_syncdbs(size_t need_repos, 整数 check_valid);
+整数 sync_syncdbs(整数 level, alpm_list_t *syncs);
+无符号 短整型 getcols(空);
+空 columns_cache_reset(空);
+整数 rmrf(常量 字符 *path);
+空 indentprint(常量 字符 *str, 无符号 短整型 indent, 无符号 短整型 cols);
+字符 *strreplace(常量 字符 *str, 常量 字符 *needle, 常量 字符 *replace);
+空 string_display(常量 字符 *title, 常量 字符 *string, 无符号 短整型 cols);
+双精度 humanize_size(off_t bytes, 常量 字符 target_unit, 整数 precision,
+		常量 字符 **label);
+空 list_display(常量 字符 *title, 常量 alpm_list_t *list,
+		无符号 短整型 maxcols);
+空 list_display_linebreak(常量 字符 *title, 常量 alpm_list_t *list,
+		无符号 短整型 maxcols);
+空 signature_display(常量 字符 *title, alpm_siglist_t *siglist,
+		无符号 短整型 maxcols);
+空 display_targets(空);
+整数 str_cmp(常量 空 *s1, 常量 空 *s2);
+空 display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg);
+空 display_optdepends(alpm_pkg_t *pkg);
+空 print_packages(常量 alpm_list_t *packages);
+空 select_display(常量 alpm_list_t *pkglist);
+整数 select_question(整数 count);
+整数 multiselect_question(字符 *array, 整数 count);
+整数 colon_printf(常量 字符 *format, ...) 属性((format(printf, 1, 2)));
+整数 yesno(常量 字符 *format, ...) 属性((format(printf, 1, 2)));
+整数 noyes(常量 字符 *format, ...) 属性((format(printf, 1, 2)));
+字符 *arg_to_string(整数 argc, 字符 *argv[]);
+字符 *safe_fgets_stdin(字符 *s, 整数 size);
+空 console_cursor_hide(空);
+空 console_cursor_show(空);
+空 console_cursor_move_up(无符号 整数 lines);
+空 console_cursor_move_down(无符号 整数 lines);
+空 console_cursor_move_end(空);
 /* Erases line from the current cursor position till the end of the line */
-void console_erase_line(void);
+空 console_erase_line(空);
 
-int pm_printf(alpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,2,3)));
-int pm_asprintf(char **string, const char *format, ...) __attribute__((format(printf,2,3)));
-int pm_vfprintf(FILE *stream, alpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
-int pm_sprintf(char **string, alpm_loglevel_t level, const char *format, ...) __attribute__((format(printf,3,4)));
-int pm_vasprintf(char **string, alpm_loglevel_t level, const char *format, va_list args) __attribute__((format(printf,3,0)));
+整数 pm_printf(alpm_loglevel_t level, 常量 字符 *format, ...) 属性((format(printf,2,3)));
+整数 pm_asprintf(字符 **string, 常量 字符 *format, ...) 属性((format(printf,2,3)));
+整数 pm_vfprintf(FILE *stream, alpm_loglevel_t level, 常量 字符 *format, va_list args) 属性((format(printf,3,0)));
+整数 pm_sprintf(字符 **string, alpm_loglevel_t level, 常量 字符 *format, ...) 属性((format(printf,3,4)));
+整数 pm_vasprintf(字符 **string, alpm_loglevel_t level, 常量 字符 *format, va_list args) 属性((format(printf,3,0)));
 
 #endif /* PM_UTIL_H */

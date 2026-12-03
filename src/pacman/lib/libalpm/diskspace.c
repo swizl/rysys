@@ -50,72 +50,72 @@
 #include "trans.h"
 #include "handle.h"
 
-static int mount_point_cmp(const void *p1, const void *p2)
+静态 整数 mount_point_cmp(常量 空 *p1, 常量 空 *p2)
 {
-	const alpm_mountpoint_t *mp1 = p1;
-	const alpm_mountpoint_t *mp2 = p2;
+	常量 alpm_mountpoint_t *mp1 = p1;
+	常量 alpm_mountpoint_t *mp2 = p2;
 	/* the negation will sort all mountpoints before their parent */
-	return -strcmp(mp1->mount_dir, mp2->mount_dir);
+	返回 -strcmp(mp1->mount_dir, mp2->mount_dir);
 }
 
-static void mount_point_list_free(alpm_list_t *mount_points)
+静态 空 mount_point_list_free(alpm_list_t *mount_points)
 {
 	alpm_list_t *i;
 
-	for(i = mount_points; i; i = i->next) {
+	循环(i = mount_points; i; i = i->next) {
 		alpm_mountpoint_t *data = i->data;
 		FREE(data->mount_dir);
 	}
 	FREELIST(mount_points);
 }
 
-static int mount_point_load_fsinfo(alpm_handle_t *handle, alpm_mountpoint_t *mountpoint)
+静态 整数 mount_point_load_fsinfo(alpm_handle_t *handle, alpm_mountpoint_t *mountpoint)
 {
 #if defined(HAVE_GETMNTENT)
 	/* grab the filesystem usage */
-	if(statvfs(mountpoint->mount_dir, &(mountpoint->fsp)) != 0) {
+	如果(statvfs(mountpoint->mount_dir, &(mountpoint->fsp)) != 0) {
 		_alpm_log(handle, ALPM_LOG_WARNING,
 				_("could not get filesystem information for %s: %s\n"),
 				mountpoint->mount_dir, strerror(errno));
 		mountpoint->fsinfo_loaded = MOUNT_FSINFO_FAIL;
-		return -1;
+		返回 -1;
 	}
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "loading fsinfo for %s\n", mountpoint->mount_dir);
 	mountpoint->read_only = mountpoint->fsp.f_flag & ST_RDONLY;
 	mountpoint->fsinfo_loaded = MOUNT_FSINFO_LOADED;
 #else
-	(void)handle;
-	(void)mountpoint;
+	(空)handle;
+	(空)mountpoint;
 #endif
 
-	return 0;
+	返回 0;
 }
 
-static alpm_list_t *mount_point_list(alpm_handle_t *handle)
+静态 alpm_list_t *mount_point_list(alpm_handle_t *handle)
 {
 	alpm_list_t *mount_points = NULL, *ptr;
 	alpm_mountpoint_t *mp;
 
 #if defined(HAVE_GETMNTENT) && defined(HAVE_MNTENT_H)
 	/* Linux */
-	struct mntent *mnt;
+	结构体 mntent *mnt;
 	FILE *fp;
 
 	fp = setmntent(MOUNTED, "r");
 
-	if(fp == NULL) {
+	如果(fp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not open file: %s: %s\n"),
 				MOUNTED, strerror(errno));
-		return NULL;
+		返回 NULL;
 	}
 
-	while((mnt = getmntent(fp))) {
-		if(mnt->mnt_dir == NULL) {
-			continue;
+	当((mnt = getmntent(fp))) {
+		如果(mnt->mnt_dir == NULL) {
+			继续;
 		}
 
-		CALLOC(mp, 1, sizeof(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
+		CALLOC(mp, 1, 大小(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		STRDUP(mp->mount_dir, mnt->mnt_dir, free(mp); RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		mp->mount_dir_len = strlen(mp->mount_dir);
 
@@ -125,31 +125,31 @@ static alpm_list_t *mount_point_list(alpm_handle_t *handle)
 	endmntent(fp);
 #elif defined(HAVE_GETMNTENT) && defined(HAVE_MNTTAB_H)
 	/* Solaris, Illumos */
-	struct mnttab mnt;
+	结构体 mnttab mnt;
 	FILE *fp;
-	int ret;
+	整数 ret;
 
 	fp = fopen("/etc/mnttab", "r");
 
-	if(fp == NULL) {
+	如果(fp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"),
 				"/etc/mnttab", strerror(errno));
-		return NULL;
+		返回 NULL;
 	}
 
-	while((ret = getmntent(fp, &mnt)) == 0) {
-		if(mnt->mnt_mountp == NULL) {
-			continue;
+	当((ret = getmntent(fp, &mnt)) == 0) {
+		如果(mnt->mnt_mountp == NULL) {
+			继续;
 		}
 
-		CALLOC(mp, 1, sizeof(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
+		CALLOC(mp, 1, 大小(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		STRDUP(mp->mount_dir, mnt->mnt_mountp,  free(mp); RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		mp->mount_dir_len = strlen(mp->mount_dir);
 
 		mount_points = alpm_list_add(mount_points, mp);
 	}
 	/* -1 == EOF */
-	if(ret != -1) {
+	如果(ret != -1) {
 		_alpm_log(handle, ALPM_LOG_WARNING,
 				_("could not get filesystem information\n"));
 	}
@@ -157,26 +157,26 @@ static alpm_list_t *mount_point_list(alpm_handle_t *handle)
 	fclose(fp);
 #elif defined(HAVE_GETMNTINFO)
 	/* FreeBSD (statfs), NetBSD (statvfs), OpenBSD (statfs), OS X (statfs) */
-	int entries;
+	整数 entries;
 	FSSTATSTYPE *fsp;
 
 	entries = getmntinfo(&fsp, MNT_NOWAIT);
 
-	if(entries < 0) {
+	如果(entries < 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("could not get filesystem information\n"));
-		return NULL;
+		返回 NULL;
 	}
 
-	for(; entries-- > 0; fsp++) {
-		if(fsp->f_mntonname == NULL) {
-			continue;
+	循环(; entries-- > 0; fsp++) {
+		如果(fsp->f_mntonname == NULL) {
+			继续;
 		}
 
-		CALLOC(mp, 1, sizeof(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
+		CALLOC(mp, 1, 大小(alpm_mountpoint_t), RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		STRDUP(mp->mount_dir, fsp->f_mntonname, free(mp); RET_ERR(handle, ALPM_ERR_MEMORY, NULL));
 		mp->mount_dir_len = strlen(mp->mount_dir);
-		memcpy(&(mp->fsp), fsp, sizeof(FSSTATSTYPE));
+		memcpy(&(mp->fsp), fsp, 大小(FSSTATSTYPE));
 #if defined(HAVE_GETMNTINFO_STATVFS) && defined(HAVE_STRUCT_STATVFS_F_FLAG)
 		mp->read_only = fsp->f_flag & ST_RDONLY;
 #elif defined(HAVE_GETMNTINFO_STATFS) && defined(HAVE_STRUCT_STATFS_F_FLAGS)
@@ -192,92 +192,92 @@ static alpm_list_t *mount_point_list(alpm_handle_t *handle)
 
 	mount_points = alpm_list_msort(mount_points, alpm_list_count(mount_points),
 			mount_point_cmp);
-	for(ptr = mount_points; ptr != NULL; ptr = ptr->next) {
+	循环(ptr = mount_points; ptr != NULL; ptr = ptr->next) {
 		mp = ptr->data;
 		_alpm_log(handle, ALPM_LOG_DEBUG, "discovered mountpoint: %s\n", mp->mount_dir);
 	}
-	return mount_points;
+	返回 mount_points;
 }
 
-static alpm_mountpoint_t *match_mount_point(const alpm_list_t *mount_points,
-		const char *real_path)
+静态 alpm_mountpoint_t *match_mount_point(常量 alpm_list_t *mount_points,
+		常量 字符 *real_path)
 {
-	const alpm_list_t *mp;
+	常量 alpm_list_t *mp;
 
-	for(mp = mount_points; mp != NULL; mp = mp->next) {
+	循环(mp = mount_points; mp != NULL; mp = mp->next) {
 		alpm_mountpoint_t *data = mp->data;
 
 		/* first, check if the prefix matches */
-		if(strncmp(data->mount_dir, real_path, data->mount_dir_len) == 0) {
+		如果(strncmp(data->mount_dir, real_path, data->mount_dir_len) == 0) {
 			/* now, the hard work- a file like '/etc/myconfig' shouldn't map to a
 			 * mountpoint '/e', but only '/etc'. If the mountpoint ends in a trailing
 			 * slash, we know we didn't have a mismatch, otherwise we have to do some
 			 * more sanity checks. */
-			if(data->mount_dir[data->mount_dir_len - 1] == '/') {
-				return data;
-			} else if(strlen(real_path) >= data->mount_dir_len) {
-				const char next = real_path[data->mount_dir_len];
-				if(next == '/' || next == '\0') {
-					return data;
+			如果(data->mount_dir[data->mount_dir_len - 1] == '/') {
+				返回 data;
+			} 否则 如果(strlen(real_path) >= data->mount_dir_len) {
+				常量 字符 next = real_path[data->mount_dir_len];
+				如果(next == '/' || next == '\0') {
+					返回 data;
 				}
 			}
 		}
 	}
 
 	/* should not get here... */
-	return NULL;
+	返回 NULL;
 }
 
-static int calculate_removed_size(alpm_handle_t *handle,
-		const alpm_list_t *mount_points, alpm_pkg_t *pkg)
+静态 整数 calculate_removed_size(alpm_handle_t *handle,
+		常量 alpm_list_t *mount_points, alpm_pkg_t *pkg)
 {
 	size_t i;
 	alpm_filelist_t *filelist = alpm_pkg_get_files(pkg);
 
-	if(!filelist->count) {
-		return 0;
+	如果(!filelist->count) {
+		返回 0;
 	}
 
-	for(i = 0; i < filelist->count; i++) {
-		const alpm_file_t *file = filelist->files + i;
+	循环(i = 0; i < filelist->count; i++) {
+		常量 alpm_file_t *file = filelist->files + i;
 		alpm_mountpoint_t *mp;
-		struct stat st;
-		char path[PATH_MAX];
+		结构体 stat st;
+		字符 path[PATH_MAX];
 		blkcnt_t remove_size;
-		const char *filename = file->name;
+		常量 字符 *filename = file->name;
 
 		snprintf(path, PATH_MAX, "%s%s", handle->root, filename);
 
-		if(llstat(path, &st) == -1) {
-			if(alpm_option_match_noextract(handle, filename)) {
+		如果(llstat(path, &st) == -1) {
+			如果(alpm_option_match_noextract(handle, filename)) {
 				_alpm_log(handle, ALPM_LOG_WARNING,
 						_("could not get file information for %s\n"), filename);
 			}
-			continue;
+			继续;
 		}
 
 		/* skip directories and symlinks to be consistent with libarchive that
 		 * reports them to be zero size */
-		if(S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode)) {
-			continue;
+		如果(S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode)) {
+			继续;
 		}
 
 		mp = match_mount_point(mount_points, path);
-		if(mp == NULL) {
+		如果(mp == NULL) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("could not determine mount point for file %s\n"), filename);
-			continue;
+			继续;
 		}
 
 		/* don't check a mount that we know we can't stat */
-		if(mp && mp->fsinfo_loaded == MOUNT_FSINFO_FAIL) {
-			continue;
+		如果(mp && mp->fsinfo_loaded == MOUNT_FSINFO_FAIL) {
+			继续;
 		}
 
 		/* lazy load filesystem info */
-		if(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-			if(mount_point_load_fsinfo(handle, mp) < 0) {
-				continue;
+		如果(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
+			如果(mount_point_load_fsinfo(handle, mp) < 0) {
+				继续;
 			}
 		}
 
@@ -287,56 +287,56 @@ static int calculate_removed_size(alpm_handle_t *handle,
 		mp->used |= USED_REMOVE;
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int calculate_installed_size(alpm_handle_t *handle,
-		const alpm_list_t *mount_points, alpm_pkg_t *pkg)
+静态 整数 calculate_installed_size(alpm_handle_t *handle,
+		常量 alpm_list_t *mount_points, alpm_pkg_t *pkg)
 {
 	size_t i;
 	alpm_filelist_t *filelist = alpm_pkg_get_files(pkg);
 
-	if(!filelist->count) {
-		return 0;
+	如果(!filelist->count) {
+		返回 0;
 	}
 
-	for(i = 0; i < filelist->count; i++) {
-		const alpm_file_t *file = filelist->files + i;
+	循环(i = 0; i < filelist->count; i++) {
+		常量 alpm_file_t *file = filelist->files + i;
 		alpm_mountpoint_t *mp;
-		char path[PATH_MAX];
+		字符 path[PATH_MAX];
 		blkcnt_t install_size;
-		const char *filename = file->name;
+		常量 字符 *filename = file->name;
 
 		/* libarchive reports these as zero size anyways */
 		/* NOTE: if we do start accounting for directory size, a dir matching a
 		 * mountpoint needs to be attributed to the parent, not the mountpoint. */
-		if(S_ISDIR(file->mode) || S_ISLNK(file->mode)) {
-			continue;
+		如果(S_ISDIR(file->mode) || S_ISLNK(file->mode)) {
+			继续;
 		}
 
 		/* approximate space requirements for db entries */
-		if(filename[0] == '.') {
+		如果(filename[0] == '.') {
 			filename = handle->dbpath;
 		}
 
 		snprintf(path, PATH_MAX, "%s%s", handle->root, filename);
 
 		mp = match_mount_point(mount_points, path);
-		if(mp == NULL) {
+		如果(mp == NULL) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("could not determine mount point for file %s\n"), filename);
-			continue;
+			继续;
 		}
 
 		/* don't check a mount that we know we can't stat */
-		if(mp && mp->fsinfo_loaded == MOUNT_FSINFO_FAIL) {
-			continue;
+		如果(mp && mp->fsinfo_loaded == MOUNT_FSINFO_FAIL) {
+			继续;
 		}
 
 		/* lazy load filesystem info */
-		if(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-			if(mount_point_load_fsinfo(handle, mp) < 0) {
-				continue;
+		如果(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
+			如果(mount_point_load_fsinfo(handle, mp) < 0) {
+				继续;
 			}
 		}
 
@@ -346,10 +346,10 @@ static int calculate_installed_size(alpm_handle_t *handle,
 		mp->used |= USED_INSTALL;
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int check_mountpoint(alpm_handle_t *handle, alpm_mountpoint_t *mp)
+静态 整数 check_mountpoint(alpm_handle_t *handle, alpm_mountpoint_t *mp)
 {
 	/* cushion is roughly min(5% capacity, 20MiB) */
 	fsblkcnt_t fivepc = (mp->fsp.f_blocks / 20) + 1;
@@ -361,49 +361,49 @@ static int check_mountpoint(alpm_handle_t *handle, alpm_mountpoint_t *mp)
 			"partition %s, needed %jd, cushion %ju, free %ju\n",
 			mp->mount_dir, (intmax_t)mp->max_blocks_needed,
 			(uintmax_t)cushion, (uintmax_t)mp->fsp.f_bavail);
-	if(needed >= 0 && (fsblkcnt_t)needed > mp->fsp.f_bavail) {
+	如果(needed >= 0 && (fsblkcnt_t)needed > mp->fsp.f_bavail) {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("Partition %s too full: %jd blocks needed, %ju blocks free\n"),
 				mp->mount_dir, (intmax_t)needed, (uintmax_t)mp->fsp.f_bavail);
-		return 1;
+		返回 1;
 	}
-	return 0;
+	返回 0;
 }
 
-int _alpm_check_downloadspace(alpm_handle_t *handle, const char *cachedir,
-		size_t num_files, const off_t *file_sizes)
+整数 _alpm_check_downloadspace(alpm_handle_t *handle, 常量 字符 *cachedir,
+		size_t num_files, 常量 off_t *file_sizes)
 {
 	alpm_list_t *mount_points;
 	alpm_mountpoint_t *cachedir_mp;
-	char resolved_cachedir[PATH_MAX];
+	字符 resolved_cachedir[PATH_MAX];
 	size_t j;
-	int error = 0;
+	整数 error = 0;
 
 	/* resolve the cachedir path to ensure we check the right mountpoint. We
 	 * handle failures silently, and continue to use the possibly unresolved
 	 * path. */
-	if(realpath(cachedir, resolved_cachedir) != NULL) {
+	如果(realpath(cachedir, resolved_cachedir) != NULL) {
 		cachedir = resolved_cachedir;
 	}
 
 	mount_points = mount_point_list(handle);
-	if(mount_points == NULL) {
+	如果(mount_points == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine filesystem mount points\n"));
-		return -1;
+		返回 -1;
 	}
 
 	cachedir_mp = match_mount_point(mount_points, cachedir);
-	if(cachedir_mp == NULL) {
+	如果(cachedir_mp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine cachedir mount point %s\n"),
 				cachedir);
 		error = 1;
-		goto finish;
+		跳转 finish;
 	}
 
-	if(cachedir_mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-		if(mount_point_load_fsinfo(handle, cachedir_mp)) {
+	如果(cachedir_mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
+		如果(mount_point_load_fsinfo(handle, cachedir_mp)) {
 			error = 1;
-			goto finish;
+			跳转 finish;
 		}
 	}
 
@@ -411,54 +411,54 @@ int _alpm_check_downloadspace(alpm_handle_t *handle, const char *cachedir,
 	 * _alpm_filecache_setup will never give us a non-writable directory */
 
 	/* round up the size of each file to the nearest block and accumulate */
-	for(j = 0; j < num_files; j++) {
+	循环(j = 0; j < num_files; j++) {
 		cachedir_mp->max_blocks_needed += (file_sizes[j] + cachedir_mp->fsp.f_bsize + 1) /
 			cachedir_mp->fsp.f_bsize;
 	}
 
-	if(check_mountpoint(handle, cachedir_mp)) {
+	如果(check_mountpoint(handle, cachedir_mp)) {
 		error = 1;
 	}
 
 finish:
 	mount_point_list_free(mount_points);
 
-	if(error) {
+	如果(error) {
 		RET_ERR(handle, ALPM_ERR_DISK_SPACE, -1);
 	}
 
-	return 0;
+	返回 0;
 }
 
-int _alpm_check_diskspace(alpm_handle_t *handle)
+整数 _alpm_check_diskspace(alpm_handle_t *handle)
 {
 	alpm_list_t *mount_points, *i;
 	alpm_mountpoint_t *root_mp;
 	size_t replaces = 0, current = 0, numtargs;
-	int error = 0;
+	整数 error = 0;
 	alpm_list_t *targ;
 	alpm_trans_t *trans = handle->trans;
 
 	numtargs = alpm_list_count(trans->add);
 	mount_points = mount_point_list(handle);
-	if(mount_points == NULL) {
+	如果(mount_points == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine filesystem mount points\n"));
-		return -1;
+		返回 -1;
 	}
 	root_mp = match_mount_point(mount_points, handle->root);
-	if(root_mp == NULL) {
+	如果(root_mp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine root mount point %s\n"),
 				handle->root);
 		error = 1;
-		goto finish;
+		跳转 finish;
 	}
 
 	replaces = alpm_list_count(trans->remove);
-	if(replaces) {
+	如果(replaces) {
 		numtargs += replaces;
-		for(targ = trans->remove; targ; targ = targ->next, current++) {
+		循环(targ = trans->remove; targ; targ = targ->next, current++) {
 			alpm_pkg_t *local_pkg;
-			int percent = (current * 100) / numtargs;
+			整数 percent = (current * 100) / numtargs;
 			PROGRESS(handle, ALPM_PROGRESS_DISKSPACE_START, "", percent,
 					numtargs, current);
 
@@ -467,23 +467,23 @@ int _alpm_check_diskspace(alpm_handle_t *handle)
 		}
 	}
 
-	for(targ = trans->add; targ; targ = targ->next, current++) {
+	循环(targ = trans->add; targ; targ = targ->next, current++) {
 		alpm_pkg_t *pkg, *local_pkg;
-		int percent = (current * 100) / numtargs;
+		整数 percent = (current * 100) / numtargs;
 		PROGRESS(handle, ALPM_PROGRESS_DISKSPACE_START, "", percent,
 				numtargs, current);
 
 		pkg = targ->data;
 		/* is this package already installed? */
 		local_pkg = _alpm_db_get_pkgfromcache(handle->db_local, pkg->name);
-		if(local_pkg) {
+		如果(local_pkg) {
 			calculate_removed_size(handle, mount_points, local_pkg);
 		}
 		calculate_installed_size(handle, mount_points, pkg);
 
-		for(i = mount_points; i; i = i->next) {
+		循环(i = mount_points; i; i = i->next) {
 			alpm_mountpoint_t *data = i->data;
-			if(data->blocks_needed > data->max_blocks_needed) {
+			如果(data->blocks_needed > data->max_blocks_needed) {
 				data->max_blocks_needed = data->blocks_needed;
 			}
 		}
@@ -492,13 +492,13 @@ int _alpm_check_diskspace(alpm_handle_t *handle)
 	PROGRESS(handle, ALPM_PROGRESS_DISKSPACE_START, "", 100,
 			numtargs, current);
 
-	for(i = mount_points; i; i = i->next) {
+	循环(i = mount_points; i; i = i->next) {
 		alpm_mountpoint_t *data = i->data;
-		if(data->used && data->read_only) {
+		如果(data->used && data->read_only) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("Partition %s is mounted read only\n"),
 					data->mount_dir);
 			error = 1;
-		} else if(data->used & USED_INSTALL && check_mountpoint(handle, data)) {
+		} 否则 如果(data->used & USED_INSTALL && check_mountpoint(handle, data)) {
 			error = 1;
 		}
 	}
@@ -506,9 +506,9 @@ int _alpm_check_diskspace(alpm_handle_t *handle)
 finish:
 	mount_point_list_free(mount_points);
 
-	if(error) {
+	如果(error) {
 		RET_ERR(handle, ALPM_ERR_DISK_SPACE, -1);
 	}
 
-	return 0;
+	返回 0;
 }

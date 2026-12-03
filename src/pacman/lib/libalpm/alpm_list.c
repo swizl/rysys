@@ -33,24 +33,24 @@
 
 /* Allocation */
 
-void SYMEXPORT alpm_list_free(alpm_list_t *list)
+空 SYMEXPORT alpm_list_free(alpm_list_t *list)
 {
 	alpm_list_t *it = list;
 
-	while(it) {
+	当(it) {
 		alpm_list_t *tmp = it->next;
 		free(it);
 		it = tmp;
 	}
 }
 
-void SYMEXPORT alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn)
+空 SYMEXPORT alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn)
 {
 	alpm_list_t *it = list;
 
-	if(fn) {
-		while(it) {
-			if(it->data) {
+	如果(fn) {
+		当(it) {
+			如果(it->data) {
 				fn(it->data);
 			}
 			it = it->next;
@@ -61,88 +61,88 @@ void SYMEXPORT alpm_list_free_inner(alpm_list_t *list, alpm_list_fn_free fn)
 
 /* Mutators */
 
-alpm_list_t SYMEXPORT *alpm_list_add(alpm_list_t *list, void *data)
+alpm_list_t SYMEXPORT *alpm_list_add(alpm_list_t *list, 空 *data)
 {
 	alpm_list_append(&list, data);
-	return list;
+	返回 list;
 }
 
-alpm_list_t SYMEXPORT *alpm_list_append(alpm_list_t **list, void *data)
+alpm_list_t SYMEXPORT *alpm_list_append(alpm_list_t **list, 空 *data)
 {
 	alpm_list_t *ptr;
 
-	ptr = malloc(sizeof(alpm_list_t));
-	if(ptr == NULL) {
-		return NULL;
+	ptr = malloc(大小(alpm_list_t));
+	如果(ptr == NULL) {
+		返回 NULL;
 	}
 
 	ptr->data = data;
 	ptr->next = NULL;
 
 	/* Special case: the input list is empty */
-	if(*list == NULL) {
+	如果(*list == NULL) {
 		*list = ptr;
 		ptr->prev = ptr;
-	} else {
+	} 否则 {
 		alpm_list_t *lp = alpm_list_last(*list);
 		lp->next = ptr;
 		ptr->prev = lp;
 		(*list)->prev = ptr;
 	}
 
-	return ptr;
+	返回 ptr;
 }
 
-alpm_list_t SYMEXPORT *alpm_list_append_strdup(alpm_list_t **list, const char *data)
+alpm_list_t SYMEXPORT *alpm_list_append_strdup(alpm_list_t **list, 常量 字符 *data)
 {
 	alpm_list_t *ret;
-	char *dup;
-	if((dup = strdup(data)) && (ret = alpm_list_append(list, dup))) {
-		return ret;
-	} else {
+	字符 *dup;
+	如果((dup = strdup(data)) && (ret = alpm_list_append(list, dup))) {
+		返回 ret;
+	} 否则 {
 		free(dup);
-		return NULL;
+		返回 NULL;
 	}
 }
 
-alpm_list_t SYMEXPORT *alpm_list_add_sorted(alpm_list_t *list, void *data, alpm_list_fn_cmp fn)
+alpm_list_t SYMEXPORT *alpm_list_add_sorted(alpm_list_t *list, 空 *data, alpm_list_fn_cmp fn)
 {
-	if(!fn || !list) {
-		return alpm_list_add(list, data);
-	} else {
+	如果(!fn || !list) {
+		返回 alpm_list_add(list, data);
+	} 否则 {
 		alpm_list_t *add = NULL, *prev = NULL, *next = list;
 
-		add = malloc(sizeof(alpm_list_t));
-		if(add == NULL) {
-			return list;
+		add = malloc(大小(alpm_list_t));
+		如果(add == NULL) {
+			返回 list;
 		}
 		add->data = data;
 
 		/* Find insertion point. */
-		while(next) {
-			if(fn(add->data, next->data) <= 0) break;
+		当(next) {
+			如果(fn(add->data, next->data) <= 0) 中断;
 			prev = next;
 			next = next->next;
 		}
 
 		/* Insert the add node to the list */
-		if(prev == NULL) { /* special case: we insert add as the first element */
+		如果(prev == NULL) { /* special case: we insert add as the first element */
 			add->prev = list->prev; /* list != NULL */
 			add->next = list;
 			list->prev = add;
-			return add;
-		} else if(next == NULL) { /* another special case: add last element */
+			返回 add;
+		} 否则 如果(next == NULL) { /* another special case: add last element */
 			add->prev = prev;
 			add->next = NULL;
 			prev->next = add;
 			list->prev = add;
-			return list;
-		} else {
+			返回 list;
+		} 否则 {
 			add->prev = prev;
 			add->next = next;
 			next->prev = add;
 			prev->next = add;
-			return list;
+			返回 list;
 		}
 	}
 }
@@ -151,11 +151,11 @@ alpm_list_t SYMEXPORT *alpm_list_join(alpm_list_t *first, alpm_list_t *second)
 {
 	alpm_list_t *tmp;
 
-	if(first == NULL) {
-		return second;
+	如果(first == NULL) {
+		返回 second;
 	}
-	if(second == NULL) {
-		return first;
+	如果(second == NULL) {
+		返回 first;
 	}
 	/* tmp is the last element of the first list */
 	tmp = first->prev;
@@ -166,7 +166,7 @@ alpm_list_t SYMEXPORT *alpm_list_join(alpm_list_t *first, alpm_list_t *second)
 	/* set the back reference to the tail */
 	second->prev = tmp;
 
-	return first;
+	返回 first;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_mmerge(alpm_list_t *left, alpm_list_t *right,
@@ -174,22 +174,22 @@ alpm_list_t SYMEXPORT *alpm_list_mmerge(alpm_list_t *left, alpm_list_t *right,
 {
 	alpm_list_t *newlist, *lp, *tail_ptr, *left_tail_ptr, *right_tail_ptr;
 
-	if(left == NULL) {
-		return right;
+	如果(left == NULL) {
+		返回 right;
 	}
-	if(right == NULL) {
-		return left;
+	如果(right == NULL) {
+		返回 left;
 	}
 
 	/* Save tail node pointers for future use */
 	left_tail_ptr = left->prev;
 	right_tail_ptr = right->prev;
 
-	if(fn(left->data, right->data) <= 0) {
+	如果(fn(left->data, right->data) <= 0) {
 		newlist = left;
 		left = left->next;
 	}
-	else {
+	否则 {
 		newlist = right;
 		right = right->next;
 	}
@@ -197,13 +197,13 @@ alpm_list_t SYMEXPORT *alpm_list_mmerge(alpm_list_t *left, alpm_list_t *right,
 	newlist->next = NULL;
 	lp = newlist;
 
-	while((left != NULL) && (right != NULL)) {
-		if(fn(left->data, right->data) <= 0) {
+	当((left != NULL) && (right != NULL)) {
+		如果(fn(left->data, right->data) <= 0) {
 			lp->next = left;
 			left->prev = lp;
 			left = left->next;
 		}
-		else {
+		否则 {
 			lp->next = right;
 			right->prev = lp;
 			right = right->next;
@@ -211,34 +211,34 @@ alpm_list_t SYMEXPORT *alpm_list_mmerge(alpm_list_t *left, alpm_list_t *right,
 		lp = lp->next;
 		lp->next = NULL;
 	}
-	if(left != NULL) {
+	如果(left != NULL) {
 		lp->next = left;
 		left->prev = lp;
 		tail_ptr = left_tail_ptr;
 	}
-	else if(right != NULL) {
+	否则 如果(right != NULL) {
 		lp->next = right;
 		right->prev = lp;
 		tail_ptr = right_tail_ptr;
 	}
-	else {
+	否则 {
 		tail_ptr = lp;
 	}
 
 	newlist->prev = tail_ptr;
 
-	return newlist;
+	返回 newlist;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_msort(alpm_list_t *list, size_t n,
 		alpm_list_fn_cmp fn)
 {
-	if(n > 1) {
+	如果(n > 1) {
 		size_t half = n / 2;
 		size_t i = half - 1;
 		alpm_list_t *left = list, *lastleft = list, *right;
 
-		while(i--) {
+		当(i--) {
 			lastleft = lastleft->next;
 		}
 		right = lastleft->next;
@@ -252,161 +252,161 @@ alpm_list_t SYMEXPORT *alpm_list_msort(alpm_list_t *list, size_t n,
 		right = alpm_list_msort(right, n - half, fn);
 		list = alpm_list_mmerge(left, right, fn);
 	}
-	return list;
+	返回 list;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_remove_item(alpm_list_t *haystack,
 		alpm_list_t *item)
 {
-	if(haystack == NULL || item == NULL) {
-		return haystack;
+	如果(haystack == NULL || item == NULL) {
+		返回 haystack;
 	}
 
-	if(item == haystack) {
+	如果(item == haystack) {
 		/* Special case: removing the head node which has a back reference to
 		 * the tail node */
 		haystack = item->next;
-		if(haystack) {
+		如果(haystack) {
 			haystack->prev = item->prev;
 		}
 		item->prev = NULL;
-	} else if(item == haystack->prev) {
+	} 否则 如果(item == haystack->prev) {
 		/* Special case: removing the tail node, so we need to fix the back
 		 * reference on the head node. We also know tail != head. */
-		if(item->prev) {
+		如果(item->prev) {
 			/* i->next should always be null */
 			item->prev->next = item->next;
 			haystack->prev = item->prev;
 			item->prev = NULL;
 		}
-	} else {
+	} 否则 {
 		/* Normal case, non-head and non-tail node */
-		if(item->next) {
+		如果(item->next) {
 			item->next->prev = item->prev;
 		}
-		if(item->prev) {
+		如果(item->prev) {
 			item->prev->next = item->next;
 		}
 	}
 
-	return haystack;
+	返回 haystack;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_remove(alpm_list_t *haystack,
-		const void *needle, alpm_list_fn_cmp fn, void **data)
+		常量 空 *needle, alpm_list_fn_cmp fn, 空 **data)
 {
 	alpm_list_t *i = haystack;
 
-	if(data) {
+	如果(data) {
 		*data = NULL;
 	}
 
-	if(needle == NULL) {
-		return haystack;
+	如果(needle == NULL) {
+		返回 haystack;
 	}
 
-	while(i) {
-		if(i->data == NULL) {
+	当(i) {
+		如果(i->data == NULL) {
 			i = i->next;
-			continue;
+			继续;
 		}
-		if(fn(i->data, needle) == 0) {
+		如果(fn(i->data, needle) == 0) {
 			haystack = alpm_list_remove_item(haystack, i);
 
-			if(data) {
+			如果(data) {
 				*data = i->data;
 			}
 			free(i);
-			break;
-		} else {
+			中断;
+		} 否则 {
 			i = i->next;
 		}
 	}
 
-	return haystack;
+	返回 haystack;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_remove_str(alpm_list_t *haystack,
-		const char *needle, char **data)
+		常量 字符 *needle, 字符 **data)
 {
-	return alpm_list_remove(haystack, (const void *)needle,
-			(alpm_list_fn_cmp)strcmp, (void **)data);
+	返回 alpm_list_remove(haystack, (常量 空 *)needle,
+			(alpm_list_fn_cmp)strcmp, (空 **)data);
 }
 
-alpm_list_t SYMEXPORT *alpm_list_remove_dupes(const alpm_list_t *list)
+alpm_list_t SYMEXPORT *alpm_list_remove_dupes(常量 alpm_list_t *list)
 {
-	const alpm_list_t *lp = list;
+	常量 alpm_list_t *lp = list;
 	alpm_list_t *newlist = NULL;
-	while(lp) {
-		if(!alpm_list_find_ptr(newlist, lp->data)) {
-			if(alpm_list_append(&newlist, lp->data) == NULL) {
+	当(lp) {
+		如果(!alpm_list_find_ptr(newlist, lp->data)) {
+			如果(alpm_list_append(&newlist, lp->data) == NULL) {
 				alpm_list_free(newlist);
-				return NULL;
+				返回 NULL;
 			}
 		}
 		lp = lp->next;
 	}
-	return newlist;
+	返回 newlist;
 }
 
-alpm_list_t SYMEXPORT *alpm_list_strdup(const alpm_list_t *list)
+alpm_list_t SYMEXPORT *alpm_list_strdup(常量 alpm_list_t *list)
 {
-	const alpm_list_t *lp = list;
+	常量 alpm_list_t *lp = list;
 	alpm_list_t *newlist = NULL;
-	while(lp) {
-		if(alpm_list_append_strdup(&newlist, lp->data) == NULL) {
+	当(lp) {
+		如果(alpm_list_append_strdup(&newlist, lp->data) == NULL) {
 			FREELIST(newlist);
-			return NULL;
+			返回 NULL;
 		}
 		lp = lp->next;
 	}
-	return newlist;
+	返回 newlist;
 }
 
-alpm_list_t SYMEXPORT *alpm_list_copy(const alpm_list_t *list)
+alpm_list_t SYMEXPORT *alpm_list_copy(常量 alpm_list_t *list)
 {
-	const alpm_list_t *lp = list;
+	常量 alpm_list_t *lp = list;
 	alpm_list_t *newlist = NULL;
-	while(lp) {
-		if(alpm_list_append(&newlist, lp->data) == NULL) {
+	当(lp) {
+		如果(alpm_list_append(&newlist, lp->data) == NULL) {
 			alpm_list_free(newlist);
-			return NULL;
+			返回 NULL;
 		}
 		lp = lp->next;
 	}
-	return newlist;
+	返回 newlist;
 }
 
-alpm_list_t SYMEXPORT *alpm_list_copy_data(const alpm_list_t *list,
+alpm_list_t SYMEXPORT *alpm_list_copy_data(常量 alpm_list_t *list,
 		size_t size)
 {
-	const alpm_list_t *lp = list;
+	常量 alpm_list_t *lp = list;
 	alpm_list_t *newlist = NULL;
-	while(lp) {
-		void *newdata = malloc(size);
-		if(newdata) {
+	当(lp) {
+		空 *newdata = malloc(size);
+		如果(newdata) {
 			memcpy(newdata, lp->data, size);
-			if(alpm_list_append(&newlist, newdata) == NULL) {
+			如果(alpm_list_append(&newlist, newdata) == NULL) {
 				free(newdata);
 				FREELIST(newlist);
-				return NULL;
+				返回 NULL;
 			}
 			lp = lp->next;
-		} else {
+		} 否则 {
 			FREELIST(newlist);
-			return NULL;
+			返回 NULL;
 		}
 	}
-	return newlist;
+	返回 newlist;
 }
 
 alpm_list_t SYMEXPORT *alpm_list_reverse(alpm_list_t *list)
 {
-	const alpm_list_t *lp;
+	常量 alpm_list_t *lp;
 	alpm_list_t *newlist = NULL, *backup;
 
-	if(list == NULL) {
-		return NULL;
+	如果(list == NULL) {
+		返回 NULL;
 	}
 
 	lp = alpm_list_last(list);
@@ -414,195 +414,195 @@ alpm_list_t SYMEXPORT *alpm_list_reverse(alpm_list_t *list)
 	backup = list->prev;
 	list->prev = NULL;
 
-	while(lp) {
-		if(alpm_list_append(&newlist, lp->data) == NULL) {
+	当(lp) {
+		如果(alpm_list_append(&newlist, lp->data) == NULL) {
 			alpm_list_free(newlist);
 			list->prev = backup;
-			return NULL;
+			返回 NULL;
 		}
 		lp = lp->prev;
 	}
 	list->prev = backup; /* restore tail pointer */
-	return newlist;
+	返回 newlist;
 }
 
 /* Accessors */
 
-alpm_list_t SYMEXPORT *alpm_list_nth(const alpm_list_t *list, size_t n)
+alpm_list_t SYMEXPORT *alpm_list_nth(常量 alpm_list_t *list, size_t n)
 {
-	const alpm_list_t *i = list;
-	while(n--) {
+	常量 alpm_list_t *i = list;
+	当(n--) {
 		i = i->next;
 	}
-	return (alpm_list_t *)i;
+	返回 (alpm_list_t *)i;
 }
 
-inline alpm_list_t SYMEXPORT *alpm_list_next(const alpm_list_t *node)
+内联 alpm_list_t SYMEXPORT *alpm_list_next(常量 alpm_list_t *node)
 {
-	if(node) {
-		return node->next;
-	} else {
-		return NULL;
+	如果(node) {
+		返回 node->next;
+	} 否则 {
+		返回 NULL;
 	}
 }
 
-inline alpm_list_t SYMEXPORT *alpm_list_previous(const alpm_list_t *list)
+内联 alpm_list_t SYMEXPORT *alpm_list_previous(常量 alpm_list_t *list)
 {
-	if(list && list->prev->next) {
-		return list->prev;
-	} else {
-		return NULL;
+	如果(list && list->prev->next) {
+		返回 list->prev;
+	} 否则 {
+		返回 NULL;
 	}
 }
 
-alpm_list_t SYMEXPORT *alpm_list_last(const alpm_list_t *list)
+alpm_list_t SYMEXPORT *alpm_list_last(常量 alpm_list_t *list)
 {
-	if(list) {
-		return list->prev;
-	} else {
-		return NULL;
+	如果(list) {
+		返回 list->prev;
+	} 否则 {
+		返回 NULL;
 	}
 }
 
 /* Misc */
 
-size_t SYMEXPORT alpm_list_count(const alpm_list_t *list)
+size_t SYMEXPORT alpm_list_count(常量 alpm_list_t *list)
 {
 	size_t i = 0;
-	const alpm_list_t *lp = list;
-	while(lp) {
+	常量 alpm_list_t *lp = list;
+	当(lp) {
 		++i;
 		lp = lp->next;
 	}
-	return i;
+	返回 i;
 }
 
-void SYMEXPORT *alpm_list_find(const alpm_list_t *haystack, const void *needle,
+空 SYMEXPORT *alpm_list_find(常量 alpm_list_t *haystack, 常量 空 *needle,
 		alpm_list_fn_cmp fn)
 {
-	const alpm_list_t *lp = haystack;
-	while(lp) {
-		if(lp->data && fn(lp->data, needle) == 0) {
-			return lp->data;
+	常量 alpm_list_t *lp = haystack;
+	当(lp) {
+		如果(lp->data && fn(lp->data, needle) == 0) {
+			返回 lp->data;
 		}
 		lp = lp->next;
 	}
-	return NULL;
+	返回 NULL;
 }
 
 /* trivial helper function for alpm_list_find_ptr */
-static int ptr_cmp(const void *p, const void *q)
+静态 整数 ptr_cmp(常量 空 *p, 常量 空 *q)
 {
-	return (p != q);
+	返回 (p != q);
 }
 
-void SYMEXPORT *alpm_list_find_ptr(const alpm_list_t *haystack,
-		const void *needle)
+空 SYMEXPORT *alpm_list_find_ptr(常量 alpm_list_t *haystack,
+		常量 空 *needle)
 {
-	return alpm_list_find(haystack, needle, ptr_cmp);
+	返回 alpm_list_find(haystack, needle, ptr_cmp);
 }
 
-char SYMEXPORT *alpm_list_find_str(const alpm_list_t *haystack,
-		const char *needle)
+字符 SYMEXPORT *alpm_list_find_str(常量 alpm_list_t *haystack,
+		常量 字符 *needle)
 {
-	return (char *)alpm_list_find(haystack, (const void *)needle,
+	返回 (字符 *)alpm_list_find(haystack, (常量 空 *)needle,
 			(alpm_list_fn_cmp)strcmp);
 }
 
-int SYMEXPORT alpm_list_cmp_unsorted(const alpm_list_t *left,
-		const alpm_list_t *right, alpm_list_fn_cmp fn)
+整数 SYMEXPORT alpm_list_cmp_unsorted(常量 alpm_list_t *left,
+		常量 alpm_list_t *right, alpm_list_fn_cmp fn)
 {
-	const alpm_list_t *l = left;
-	const alpm_list_t *r = right;
-	int *matched;
+	常量 alpm_list_t *l = left;
+	常量 alpm_list_t *r = right;
+	整数 *matched;
 
 	/* short circuiting length comparison */
-	while(l && r) {
+	当(l && r) {
 		l = l->next;
 		r = r->next;
 	}
-	if(l || r) {
-		return 0;
+	如果(l || r) {
+		返回 0;
 	}
 
 	/* faster comparison for if the lists happen to be in the same order */
-	while(left && fn(left->data, right->data) == 0) {
+	当(left && fn(left->data, right->data) == 0) {
 		left = left->next;
 		right = right->next;
 	}
-	if(!left) {
-		return 1;
+	如果(!left) {
+		返回 1;
 	}
 
-	matched = calloc(alpm_list_count(right), sizeof(int));
-	if(matched == NULL) {
-		return -1;
+	matched = calloc(alpm_list_count(right), 大小(整数));
+	如果(matched == NULL) {
+		返回 -1;
 	}
 
-	for(l = left; l; l = l->next) {
-		int found = 0;
-		int n = 0;
+	循环(l = left; l; l = l->next) {
+		整数 found = 0;
+		整数 n = 0;
 
-		for(r = right; r; r = r->next, n++) {
+		循环(r = right; r; r = r->next, n++) {
 			/* make sure we don't match the same value twice */
-			if(matched[n]) {
-				continue;
+			如果(matched[n]) {
+				继续;
 			}
-			if(fn(l->data, r->data) == 0) {
+			如果(fn(l->data, r->data) == 0) {
 				found = 1;
 				matched[n] = 1;
-				break;
+				中断;
 			}
 
 		}
 
-		if(!found) {
+		如果(!found) {
 			free(matched);
-			return 0;
+			返回 0;
 		}
 	}
 
 	free(matched);
-	return 1;
+	返回 1;
 }
 
-void SYMEXPORT alpm_list_diff_sorted(const alpm_list_t *left,
-		const alpm_list_t *right, alpm_list_fn_cmp fn,
+空 SYMEXPORT alpm_list_diff_sorted(常量 alpm_list_t *left,
+		常量 alpm_list_t *right, alpm_list_fn_cmp fn,
 		alpm_list_t **onlyleft, alpm_list_t **onlyright)
 {
-	const alpm_list_t *l = left;
-	const alpm_list_t *r = right;
+	常量 alpm_list_t *l = left;
+	常量 alpm_list_t *r = right;
 
-	if(!onlyleft && !onlyright) {
-		return;
+	如果(!onlyleft && !onlyright) {
+		返回;
 	}
 
-	while(l != NULL && r != NULL) {
-		int cmp = fn(l->data, r->data);
-		if(cmp < 0) {
-			if(onlyleft) {
+	当(l != NULL && r != NULL) {
+		整数 cmp = fn(l->data, r->data);
+		如果(cmp < 0) {
+			如果(onlyleft) {
 				*onlyleft = alpm_list_add(*onlyleft, l->data);
 			}
 			l = l->next;
 		}
-		else if(cmp > 0) {
-			if(onlyright) {
+		否则 如果(cmp > 0) {
+			如果(onlyright) {
 				*onlyright = alpm_list_add(*onlyright, r->data);
 			}
 			r = r->next;
-		} else {
+		} 否则 {
 			l = l->next;
 			r = r->next;
 		}
 	}
-	while(l != NULL) {
-		if(onlyleft) {
+	当(l != NULL) {
+		如果(onlyleft) {
 			*onlyleft = alpm_list_add(*onlyleft, l->data);
 		}
 		l = l->next;
 	}
-	while(r != NULL) {
-		if(onlyright) {
+	当(r != NULL) {
+		如果(onlyright) {
 			*onlyright = alpm_list_add(*onlyright, r->data);
 		}
 		r = r->next;
@@ -610,8 +610,8 @@ void SYMEXPORT alpm_list_diff_sorted(const alpm_list_t *left,
 }
 
 
-alpm_list_t SYMEXPORT *alpm_list_diff(const alpm_list_t *lhs,
-		const alpm_list_t *rhs, alpm_list_fn_cmp fn)
+alpm_list_t SYMEXPORT *alpm_list_diff(常量 alpm_list_t *lhs,
+		常量 alpm_list_t *rhs, alpm_list_fn_cmp fn)
 {
 	alpm_list_t *left, *right;
 	alpm_list_t *ret = NULL;
@@ -625,26 +625,26 @@ alpm_list_t SYMEXPORT *alpm_list_diff(const alpm_list_t *lhs,
 
 	alpm_list_free(left);
 	alpm_list_free(right);
-	return ret;
+	返回 ret;
 }
 
-void SYMEXPORT *alpm_list_to_array(const alpm_list_t *list, size_t n,
+空 SYMEXPORT *alpm_list_to_array(常量 alpm_list_t *list, size_t n,
 		size_t size)
 {
 	size_t i;
-	const alpm_list_t *item;
-	char *array;
+	常量 alpm_list_t *item;
+	字符 *array;
 
-	if(n == 0) {
-		return NULL;
+	如果(n == 0) {
+		返回 NULL;
 	}
 
 	array = malloc(n * size);
-	if(array == NULL) {
-		return NULL;
+	如果(array == NULL) {
+		返回 NULL;
 	}
-	for(i = 0, item = list; i < n && item; i++, item = item->next) {
+	循环(i = 0, item = list; i < n && item; i++, item = item->next) {
 		memcpy(array + i * size, item->data, size);
 	}
-	return array;
+	返回 array;
 }

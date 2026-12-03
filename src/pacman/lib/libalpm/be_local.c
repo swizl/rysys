@@ -47,7 +47,7 @@
 /* local database format version */
 size_t ALPM_LOCAL_DB_VERSION = 9;
 
-static int local_db_read(alpm_pkg_t *info, int inforeq);
+静态 整数 local_db_read(alpm_pkg_t *info, 整数 inforeq);
 
 #define LAZY_LOAD(info) \
 	do { \
@@ -63,142 +63,142 @@ static int local_db_read(alpm_pkg_t *info, int inforeq);
  * initialized.
  */
 
-static const char *_cache_get_base(alpm_pkg_t *pkg)
+静态 常量 字符 *_cache_get_base(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->base;
+	返回 pkg->base;
 }
 
-static const char *_cache_get_desc(alpm_pkg_t *pkg)
+静态 常量 字符 *_cache_get_desc(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->desc;
+	返回 pkg->desc;
 }
 
-static const char *_cache_get_url(alpm_pkg_t *pkg)
+静态 常量 字符 *_cache_get_url(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->url;
+	返回 pkg->url;
 }
 
-static alpm_time_t _cache_get_builddate(alpm_pkg_t *pkg)
+静态 alpm_time_t _cache_get_builddate(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->builddate;
+	返回 pkg->builddate;
 }
 
-static alpm_time_t _cache_get_installdate(alpm_pkg_t *pkg)
+静态 alpm_time_t _cache_get_installdate(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->installdate;
+	返回 pkg->installdate;
 }
 
-static const char *_cache_get_packager(alpm_pkg_t *pkg)
+静态 常量 字符 *_cache_get_packager(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->packager;
+	返回 pkg->packager;
 }
 
-static const char *_cache_get_arch(alpm_pkg_t *pkg)
+静态 常量 字符 *_cache_get_arch(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->arch;
+	返回 pkg->arch;
 }
 
-static off_t _cache_get_isize(alpm_pkg_t *pkg)
+静态 off_t _cache_get_isize(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->isize;
+	返回 pkg->isize;
 }
 
-static alpm_pkgreason_t _cache_get_reason(alpm_pkg_t *pkg)
+静态 alpm_pkgreason_t _cache_get_reason(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->reason;
+	返回 pkg->reason;
 }
 
-static int _cache_get_validation(alpm_pkg_t *pkg)
+静态 整数 _cache_get_validation(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->validation;
+	返回 pkg->validation;
 }
 
-static alpm_list_t *_cache_get_licenses(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_licenses(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->licenses;
+	返回 pkg->licenses;
 }
 
-static alpm_list_t *_cache_get_groups(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_groups(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->groups;
+	返回 pkg->groups;
 }
 
-static int _cache_has_scriptlet(alpm_pkg_t *pkg)
+静态 整数 _cache_has_scriptlet(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_SCRIPTLET);
-	return pkg->scriptlet;
+	返回 pkg->scriptlet;
 }
 
-static alpm_list_t *_cache_get_depends(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_depends(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->depends;
+	返回 pkg->depends;
 }
 
-static alpm_list_t *_cache_get_optdepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_optdepends(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->optdepends;
+	返回 pkg->optdepends;
 }
 
-static alpm_list_t *_cache_get_makedepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_makedepends(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->makedepends;
+	返回 pkg->makedepends;
 }
 
-static alpm_list_t *_cache_get_checkdepends(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_checkdepends(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->checkdepends;
+	返回 pkg->checkdepends;
 }
 
-static alpm_list_t *_cache_get_conflicts(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_conflicts(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->conflicts;
+	返回 pkg->conflicts;
 }
 
-static alpm_list_t *_cache_get_provides(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_provides(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->provides;
+	返回 pkg->provides;
 }
 
-static alpm_list_t *_cache_get_replaces(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_replaces(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->replaces;
+	返回 pkg->replaces;
 }
 
-static alpm_filelist_t *_cache_get_files(alpm_pkg_t *pkg)
+静态 alpm_filelist_t *_cache_get_files(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_FILES);
-	return &(pkg->files);
+	返回 &(pkg->files);
 }
 
-static alpm_list_t *_cache_get_backup(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_backup(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_FILES);
-	return pkg->backup;
+	返回 pkg->backup;
 }
 
-static alpm_list_t *_cache_get_xdata(alpm_pkg_t *pkg)
+静态 alpm_list_t *_cache_get_xdata(alpm_pkg_t *pkg)
 {
 	LAZY_LOAD(INFRQ_DESC);
-	return pkg->xdata;
+	返回 pkg->xdata;
 }
 
 /**
@@ -207,13 +207,13 @@ static alpm_list_t *_cache_get_xdata(alpm_pkg_t *pkg)
  * @param pkg the package (from db) to read the changelog
  * @return a 'file stream' to the package changelog
  */
-static void *_cache_changelog_open(alpm_pkg_t *pkg)
+静态 空 *_cache_changelog_open(alpm_pkg_t *pkg)
 {
 	alpm_db_t *db = alpm_pkg_get_db(pkg);
-	char *clfile = _alpm_local_db_pkgpath(db, pkg, "changelog");
+	字符 *clfile = _alpm_local_db_pkgpath(db, pkg, "changelog");
 	FILE *f = fopen(clfile, "r");
 	free(clfile);
-	return f;
+	返回 f;
 }
 
 /**
@@ -225,10 +225,10 @@ static void *_cache_changelog_open(alpm_pkg_t *pkg)
  * @param fp a 'file stream' to the package changelog
  * @return the number of characters read, or 0 if there is no more data
  */
-static size_t _cache_changelog_read(void *ptr, size_t size,
-		const alpm_pkg_t UNUSED *pkg, void *fp)
+静态 size_t _cache_changelog_read(空 *ptr, size_t size,
+		常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
-	return fread(ptr, 1, size, (FILE *)fp);
+	返回 fread(ptr, 1, size, (FILE *)fp);
 }
 
 /**
@@ -238,9 +238,9 @@ static size_t _cache_changelog_read(void *ptr, size_t size,
  * @param fp a 'file stream' to the package changelog
  * @return whether closing the package changelog stream was successful
  */
-static int _cache_changelog_close(const alpm_pkg_t UNUSED *pkg, void *fp)
+静态 整数 _cache_changelog_close(常量 alpm_pkg_t UNUSED *pkg, 空 *fp)
 {
-	return fclose((FILE *)fp);
+	返回 fclose((FILE *)fp);
 }
 
 /**
@@ -248,26 +248,26 @@ static int _cache_changelog_close(const alpm_pkg_t UNUSED *pkg, void *fp)
  * @param pkg the local package to read the changelog of
  * @return a archive structure for the package mtree file
  */
-static struct archive *_cache_mtree_open(alpm_pkg_t *pkg)
+静态 结构体 archive *_cache_mtree_open(alpm_pkg_t *pkg)
 {
-	struct archive *mtree;
+	结构体 archive *mtree;
 
 	alpm_db_t *db = alpm_pkg_get_db(pkg);
-	char *mtfile = _alpm_local_db_pkgpath(db, pkg, "mtree");
+	字符 *mtfile = _alpm_local_db_pkgpath(db, pkg, "mtree");
 
-	if(access(mtfile, F_OK) != 0) {
+	如果(access(mtfile, F_OK) != 0) {
 		/* there is no mtree file for this package */
-		goto error;
+		跳转 error;
 	}
 
-	if((mtree = archive_read_new()) == NULL) {
+	如果((mtree = archive_read_new()) == NULL) {
 		GOTO_ERR(pkg->handle, ALPM_ERR_LIBARCHIVE, error);
 	}
 
 	_alpm_archive_read_support_filter_all(mtree);
 	archive_read_support_format_mtree(mtree);
 
-	if(_alpm_archive_read_open_file(mtree, mtfile, ALPM_BUFFER_SIZE)) {
+	如果(_alpm_archive_read_open_file(mtree, mtfile, ALPM_BUFFER_SIZE)) {
 		_alpm_log(pkg->handle, ALPM_LOG_ERROR, _("error while reading file %s: %s\n"),
 					mtfile, archive_error_string(mtree));
 		_alpm_archive_read_free(mtree);
@@ -275,11 +275,11 @@ static struct archive *_cache_mtree_open(alpm_pkg_t *pkg)
 	}
 
 	free(mtfile);
-	return mtree;
+	返回 mtree;
 
 error:
 	free(mtfile);
-	return NULL;
+	返回 NULL;
 }
 
 /**
@@ -289,24 +289,24 @@ error:
  * @param entry an archive_entry to store the entry header information
  * @return 0 on success, 1 if end of archive is reached, -1 otherwise.
  */
-static int _cache_mtree_next(const alpm_pkg_t UNUSED *pkg,
-		struct archive *mtree, struct archive_entry **entry)
+静态 整数 _cache_mtree_next(常量 alpm_pkg_t UNUSED *pkg,
+		结构体 archive *mtree, 结构体 archive_entry **entry)
 {
-	int ret;
+	整数 ret;
 	ret = archive_read_next_header(mtree, entry);
 
-	switch(ret) {
-		case ARCHIVE_OK:
-			return 0;
-			break;
-		case ARCHIVE_EOF:
-			return 1;
-			break;
-		default:
-			break;
+	开关(ret) {
+		情况 ARCHIVE_OK:
+			返回 0;
+			中断;
+		情况 ARCHIVE_EOF:
+			返回 1;
+			中断;
+		默认:
+			中断;
 	}
 
-	return -1;
+	返回 -1;
 }
 
 /**
@@ -315,15 +315,15 @@ static int _cache_mtree_next(const alpm_pkg_t UNUSED *pkg,
  * @param mtree the archive structure use for reading from the mtree file
  * @return whether closing the package changelog stream was successful
  */
-static int _cache_mtree_close(const alpm_pkg_t UNUSED *pkg,
-		struct archive *mtree)
+静态 整数 _cache_mtree_close(常量 alpm_pkg_t UNUSED *pkg,
+		结构体 archive *mtree)
 {
-	return _alpm_archive_read_free(mtree);
+	返回 _alpm_archive_read_free(mtree);
 }
 
-static int _cache_force_load(alpm_pkg_t *pkg)
+静态 整数 _cache_force_load(alpm_pkg_t *pkg)
 {
-	return local_db_read(pkg, INFRQ_ALL);
+	返回 local_db_read(pkg, INFRQ_ALL);
 }
 
 
@@ -331,7 +331,7 @@ static int _cache_force_load(alpm_pkg_t *pkg)
  * lazy accessor methods that handle any backend loading and caching
  * logic.
  */
-static const struct pkg_operations local_pkg_ops = {
+静态 常量 结构体 pkg_operations local_pkg_ops = {
 	.get_base = _cache_get_base,
 	.get_desc = _cache_get_desc,
 	.get_url = _cache_get_url,
@@ -367,119 +367,119 @@ static const struct pkg_operations local_pkg_ops = {
 	.force_load = _cache_force_load,
 };
 
-static int checkdbdir(alpm_db_t *db)
+静态 整数 checkdbdir(alpm_db_t *db)
 {
-	struct stat buf;
-	const char *path = _alpm_db_path(db);
+	结构体 stat buf;
+	常量 字符 *path = _alpm_db_path(db);
 
-	if(stat(path, &buf) != 0) {
+	如果(stat(path, &buf) != 0) {
 		_alpm_log(db->handle, ALPM_LOG_DEBUG, "database dir '%s' does not exist, creating it\n",
 				path);
-		if(_alpm_makepath(path) != 0) {
+		如果(_alpm_makepath(path) != 0) {
 			RET_ERR(db->handle, ALPM_ERR_SYSTEM, -1);
 		}
-	} else if(!S_ISDIR(buf.st_mode)) {
+	} 否则 如果(!S_ISDIR(buf.st_mode)) {
 		_alpm_log(db->handle, ALPM_LOG_WARNING, _("removing invalid database: %s\n"), path);
-		if(unlink(path) != 0 || _alpm_makepath(path) != 0) {
+		如果(unlink(path) != 0 || _alpm_makepath(path) != 0) {
 			RET_ERR(db->handle, ALPM_ERR_SYSTEM, -1);
 		}
 	}
-	return 0;
+	返回 0;
 }
 
-static int is_dir(const char *path, struct dirent *entry)
+静态 整数 is_dir(常量 字符 *path, 结构体 dirent *entry)
 {
 #ifdef HAVE_STRUCT_DIRENT_D_TYPE
-	if(entry->d_type != DT_UNKNOWN) {
-		return (entry->d_type == DT_DIR);
+	如果(entry->d_type != DT_UNKNOWN) {
+		返回 (entry->d_type == DT_DIR);
 	}
 #endif
 	{
-		char buffer[PATH_MAX];
-		struct stat sbuf;
+		字符 buffer[PATH_MAX];
+		结构体 stat sbuf;
 
 		snprintf(buffer, PATH_MAX, "%s/%s", path, entry->d_name);
 
-		if(!stat(buffer, &sbuf)) {
-			return S_ISDIR(sbuf.st_mode);
+		如果(!stat(buffer, &sbuf)) {
+			返回 S_ISDIR(sbuf.st_mode);
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int local_db_add_version(alpm_db_t UNUSED *db, const char *dbpath)
+静态 整数 local_db_add_version(alpm_db_t UNUSED *db, 常量 字符 *dbpath)
 {
-	char dbverpath[PATH_MAX];
+	字符 dbverpath[PATH_MAX];
 	FILE *dbverfile;
 
 	snprintf(dbverpath, PATH_MAX, "%sALPM_DB_VERSION", dbpath);
 
 	dbverfile = fopen(dbverpath, "w");
 
-	if(dbverfile == NULL) {
-		return 1;
+	如果(dbverfile == NULL) {
+		返回 1;
 	}
 
 	fprintf(dbverfile, "%zu\n", ALPM_LOCAL_DB_VERSION);
 	fclose(dbverfile);
 
-	return 0;
+	返回 0;
 }
 
-static int local_db_create(alpm_db_t *db, const char *dbpath)
+静态 整数 local_db_create(alpm_db_t *db, 常量 字符 *dbpath)
 {
-	if(mkdir(dbpath, 0755) != 0) {
+	如果(mkdir(dbpath, 0755) != 0) {
 		_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not create directory %s: %s\n"),
 				dbpath, strerror(errno));
 		RET_ERR(db->handle, ALPM_ERR_DB_CREATE, -1);
 	}
-	if(local_db_add_version(db, dbpath) != 0) {
-		return 1;
+	如果(local_db_add_version(db, dbpath) != 0) {
+		返回 1;
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int local_db_validate(alpm_db_t *db)
+静态 整数 local_db_validate(alpm_db_t *db)
 {
-	struct dirent *ent = NULL;
-	const char *dbpath;
+	结构体 dirent *ent = NULL;
+	常量 字符 *dbpath;
 	DIR *dbdir;
-	char dbverpath[PATH_MAX];
+	字符 dbverpath[PATH_MAX];
 	FILE *dbverfile;
-	int t;
+	整数 t;
 	size_t version;
 
-	if(db->status & DB_STATUS_VALID) {
-		return 0;
+	如果(db->status & DB_STATUS_VALID) {
+		返回 0;
 	}
-	if(db->status & DB_STATUS_INVALID) {
-		return -1;
+	如果(db->status & DB_STATUS_INVALID) {
+		返回 -1;
 	}
 
 	dbpath = _alpm_db_path(db);
-	if(dbpath == NULL) {
+	如果(dbpath == NULL) {
 		RET_ERR(db->handle, ALPM_ERR_DB_OPEN, -1);
 	}
 
 	dbdir = opendir(dbpath);
-	if(dbdir == NULL) {
-		if(errno == ENOENT) {
+	如果(dbdir == NULL) {
+		如果(errno == ENOENT) {
 			/* local database dir doesn't exist yet - create it */
-			if(local_db_create(db, dbpath) == 0) {
+			如果(local_db_create(db, dbpath) == 0) {
 				db->status |= DB_STATUS_VALID;
 				db->status &= ~DB_STATUS_INVALID;
 				db->status |= DB_STATUS_EXISTS;
 				db->status &= ~DB_STATUS_MISSING;
-				return 0;
-			} else {
+				返回 0;
+			} 否则 {
 				db->status &= ~DB_STATUS_EXISTS;
 				db->status |= DB_STATUS_MISSING;
 				/* pm_errno is set by local_db_create */
-				return -1;
+				返回 -1;
 			}
-		} else {
+		} 否则 {
 			RET_ERR(db->handle, ALPM_ERR_DB_OPEN, -1);
 		}
 	}
@@ -488,134 +488,134 @@ static int local_db_validate(alpm_db_t *db)
 
 	snprintf(dbverpath, PATH_MAX, "%sALPM_DB_VERSION", dbpath);
 
-	if((dbverfile = fopen(dbverpath, "r")) == NULL) {
+	如果((dbverfile = fopen(dbverpath, "r")) == NULL) {
 		/* create dbverfile if local database is empty - otherwise version error */
-		while((ent = readdir(dbdir)) != NULL) {
-			const char *name = ent->d_name;
-			if(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
-				continue;
-			} else {
-				goto version_error;
+		当((ent = readdir(dbdir)) != NULL) {
+			常量 字符 *name = ent->d_name;
+			如果(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+				继续;
+			} 否则 {
+				跳转 version_error;
 			}
 		}
 
-		if(local_db_add_version(db, dbpath) != 0) {
-			goto version_error;
+		如果(local_db_add_version(db, dbpath) != 0) {
+			跳转 version_error;
 		}
-		goto version_latest;
+		跳转 version_latest;
 	}
 
 	t = fscanf(dbverfile, "%zu", &version);
 	fclose(dbverfile);
 
-	if(t != 1) {
-		goto version_error;
+	如果(t != 1) {
+		跳转 version_error;
 	}
 
-	if(version != ALPM_LOCAL_DB_VERSION) {
-		goto version_error;
+	如果(version != ALPM_LOCAL_DB_VERSION) {
+		跳转 version_error;
 	}
 
 version_latest:
 	closedir(dbdir);
 	db->status |= DB_STATUS_VALID;
 	db->status &= ~DB_STATUS_INVALID;
-	return 0;
+	返回 0;
 
 version_error:
 	closedir(dbdir);
 	db->status &= ~DB_STATUS_VALID;
 	db->status |= DB_STATUS_INVALID;
 	db->handle->pm_errno = ALPM_ERR_DB_VERSION;
-	return -1;
+	返回 -1;
 }
 
-static int local_db_populate(alpm_db_t *db)
+静态 整数 local_db_populate(alpm_db_t *db)
 {
 	size_t est_count;
 	size_t count = 0;
-	struct stat buf;
-	struct dirent *ent = NULL;
-	const char *dbpath;
+	结构体 stat buf;
+	结构体 dirent *ent = NULL;
+	常量 字符 *dbpath;
 	DIR *dbdir;
 
-	if(db->status & DB_STATUS_INVALID) {
+	如果(db->status & DB_STATUS_INVALID) {
 		RET_ERR(db->handle, ALPM_ERR_DB_INVALID, -1);
 	}
-	if(db->status & DB_STATUS_MISSING) {
+	如果(db->status & DB_STATUS_MISSING) {
 		RET_ERR(db->handle, ALPM_ERR_DB_NOT_FOUND, -1);
 	}
 
 	dbpath = _alpm_db_path(db);
-	if(dbpath == NULL) {
+	如果(dbpath == NULL) {
 		/* pm_errno set in _alpm_db_path() */
-		return -1;
+		返回 -1;
 	}
 
 	dbdir = opendir(dbpath);
-	if(dbdir == NULL) {
+	如果(dbdir == NULL) {
 		RET_ERR(db->handle, ALPM_ERR_DB_OPEN, -1);
 	}
-	if(fstat(dirfd(dbdir), &buf) != 0) {
+	如果(fstat(dirfd(dbdir), &buf) != 0) {
 		RET_ERR(db->handle, ALPM_ERR_DB_OPEN, -1);
 	}
 	db->status |= DB_STATUS_EXISTS;
 	db->status &= ~DB_STATUS_MISSING;
-	if(buf.st_nlink >= 2) {
+	如果(buf.st_nlink >= 2) {
 		est_count = buf.st_nlink;
-	} else {
+	} 否则 {
 		/* Some filesystems don't subscribe to the two-implicit links school of
 		 * thought, e.g. BTRFS, HFS+. See
 		 * http://kerneltrap.org/mailarchive/linux-btrfs/2010/1/23/6723483/thread
 		 */
 		est_count = 0;
-		while(readdir(dbdir) != NULL) {
+		当(readdir(dbdir) != NULL) {
 			est_count++;
 		}
 		rewinddir(dbdir);
 	}
-	if(est_count >= 2) {
+	如果(est_count >= 2) {
 		/* subtract the '.' and '..' pointers to get # of children */
 		est_count -= 2;
 	}
 
 	db->pkgcache = _alpm_pkghash_create(est_count);
-	if(db->pkgcache == NULL){
+	如果(db->pkgcache == NULL){
 		closedir(dbdir);
 		RET_ERR(db->handle, ALPM_ERR_MEMORY, -1);
 	}
 
-	while((ent = readdir(dbdir)) != NULL) {
-		const char *name = ent->d_name;
+	当((ent = readdir(dbdir)) != NULL) {
+		常量 字符 *name = ent->d_name;
 
 		alpm_pkg_t *pkg;
 
-		if(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
-			continue;
+		如果(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+			继续;
 		}
-		if(!is_dir(dbpath, ent)) {
-			continue;
+		如果(!is_dir(dbpath, ent)) {
+			继续;
 		}
 
 		pkg = _alpm_pkg_new();
-		if(pkg == NULL) {
+		如果(pkg == NULL) {
 			closedir(dbdir);
 			RET_ERR(db->handle, ALPM_ERR_MEMORY, -1);
 		}
 		/* split the db entry name */
-		if(_alpm_splitname(name, &(pkg->name), &(pkg->version),
+		如果(_alpm_splitname(name, &(pkg->name), &(pkg->version),
 					&(pkg->name_hash)) != 0) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("invalid name for database entry '%s'\n"),
 					name);
 			_alpm_pkg_free(pkg);
-			continue;
+			继续;
 		}
 
 		/* duplicated database entries are not allowed */
-		if(_alpm_pkghash_find(db->pkgcache, pkg->name)) {
+		如果(_alpm_pkghash_find(db->pkgcache, pkg->name)) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("duplicated database entry '%s'\n"), pkg->name);
 			_alpm_pkg_free(pkg);
-			continue;
+			继续;
 		}
 
 		pkg->origin = ALPM_PKG_FROM_LOCALDB;
@@ -624,10 +624,10 @@ static int local_db_populate(alpm_db_t *db)
 		pkg->handle = db->handle;
 
 		/* explicitly read with only 'BASE' data, accessors will handle the rest */
-		if(local_db_read(pkg, INFRQ_BASE) == -1) {
+		如果(local_db_read(pkg, INFRQ_BASE) == -1) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("corrupted database entry '%s'\n"), name);
 			_alpm_pkg_free(pkg);
-			continue;
+			继续;
 		}
 
 		/* treat local metadata errors as warning-only,
@@ -637,7 +637,7 @@ static int local_db_populate(alpm_db_t *db)
 		/* add to the collection */
 		_alpm_log(db->handle, ALPM_LOG_FUNCTION, "adding '%s' to package cache for db '%s'\n",
 				pkg->name, db->treename);
-		if(_alpm_pkghash_add(&db->pkgcache, pkg) == NULL) {
+		如果(_alpm_pkghash_add(&db->pkgcache, pkg) == NULL) {
 			_alpm_pkg_free(pkg);
 			RET_ERR(db->handle, ALPM_ERR_MEMORY, -1);
 		}
@@ -645,33 +645,33 @@ static int local_db_populate(alpm_db_t *db)
 	}
 
 	closedir(dbdir);
-	if(count > 0) {
+	如果(count > 0) {
 		db->pkgcache->list = alpm_list_msort(db->pkgcache->list, count, _alpm_pkg_cmp);
 	}
 	_alpm_log(db->handle, ALPM_LOG_DEBUG, "added %zu packages to package cache for db '%s'\n",
 			count, db->treename);
 
-	return 0;
+	返回 0;
 }
 
-static alpm_pkgreason_t _read_pkgreason(alpm_handle_t *handle, const char *pkgname, const char *line) {
-	if(strcmp(line, "0") == 0) {
-		return ALPM_PKG_REASON_EXPLICIT;
-	} else if(strcmp(line, "1") == 0) {
-		return ALPM_PKG_REASON_DEPEND;
-	} else {
+静态 alpm_pkgreason_t _read_pkgreason(alpm_handle_t *handle, 常量 字符 *pkgname, 常量 字符 *line) {
+	如果(strcmp(line, "0") == 0) {
+		返回 ALPM_PKG_REASON_EXPLICIT;
+	} 否则 如果(strcmp(line, "1") == 0) {
+		返回 ALPM_PKG_REASON_DEPEND;
+	} 否则 {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("unknown install reason for package %s: %s\n"), pkgname, line);
-		return ALPM_PKG_REASON_UNKNOWN;
+		返回 ALPM_PKG_REASON_UNKNOWN;
 	}
 }
 
 /* Note: the return value must be freed by the caller */
-char *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info,
-		const char *filename)
+字符 *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info,
+		常量 字符 *filename)
 {
 	size_t len;
-	char *pkgpath;
-	const char *dbpath;
+	字符 *pkgpath;
+	常量 字符 *dbpath;
 
 	dbpath = _alpm_db_path(db);
 	len = strlen(dbpath) + strlen(info->name) + strlen(info->version) + 3;
@@ -679,7 +679,7 @@ char *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info,
 	MALLOC(pkgpath, len, RET_ERR(db->handle, ALPM_ERR_MEMORY, NULL));
 	sprintf(pkgpath, "%s%s-%s/%s", dbpath, info->name, info->version,
 			filename ? filename : "");
-	return pkgpath;
+	返回 pkgpath;
 }
 
 #define READ_NEXT() do { \
@@ -710,10 +710,10 @@ char *_alpm_local_db_pkgpath(alpm_db_t *db, alpm_pkg_t *info,
 	f = alpm_list_add(f, alpm_dep_from_string(line)); \
 } while(1) /* note the while(1) and not (0) */
 
-static int local_db_read(alpm_pkg_t *info, int inforeq)
+静态 整数 local_db_read(alpm_pkg_t *info, 整数 inforeq)
 {
 	FILE *fp = NULL;
-	char line[1024] = {0};
+	字符 line[1024] = {0};
 	alpm_db_t *db = info->origin_data.db;
 
 	/* bitmask logic here:
@@ -721,15 +721,15 @@ static int local_db_read(alpm_pkg_t *info, int inforeq)
 	 * inforeq:   00010100
 	 * & result:  00000100
 	 * == to inforeq? nope, we need to load more info. */
-	if((info->infolevel & inforeq) == inforeq) {
+	如果((info->infolevel & inforeq) == inforeq) {
 		/* already loaded all of this info, do nothing */
-		return 0;
+		返回 0;
 	}
 
-	if(info->infolevel & INFRQ_ERROR) {
+	如果(info->infolevel & INFRQ_ERROR) {
 		/* We've encountered an error loading this package before. Don't attempt
 		 * repeated reloads, just give up. */
-		return -1;
+		返回 -1;
 	}
 
 	_alpm_log(db->handle, ALPM_LOG_FUNCTION,
@@ -737,107 +737,107 @@ static int local_db_read(alpm_pkg_t *info, int inforeq)
 			info->name, inforeq);
 
 	/* DESC */
-	if(inforeq & INFRQ_DESC && !(info->infolevel & INFRQ_DESC)) {
-		char *path = _alpm_local_db_pkgpath(db, info, "desc");
-		if(!path || (fp = fopen(path, "r")) == NULL) {
+	如果(inforeq & INFRQ_DESC && !(info->infolevel & INFRQ_DESC)) {
+		字符 *path = _alpm_local_db_pkgpath(db, info, "desc");
+		如果(!path || (fp = fopen(path, "r")) == NULL) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"), path, strerror(errno));
 			free(path);
-			goto error;
+			跳转 error;
 		}
 		free(path);
-		while(!feof(fp)) {
-			if(safe_fgets(line, sizeof(line), fp) == NULL && !feof(fp)) {
-				goto error;
+		当(!feof(fp)) {
+			如果(safe_fgets(line, 大小(line), fp) == NULL && !feof(fp)) {
+				跳转 error;
 			}
-			if(_alpm_strip_newline(line, 0) == 0) {
+			如果(_alpm_strip_newline(line, 0) == 0) {
 				/* length of stripped line was zero */
-				continue;
+				继续;
 			}
-			if(strcmp(line, "%NAME%") == 0) {
+			如果(strcmp(line, "%NAME%") == 0) {
 				READ_NEXT();
-				if(strcmp(line, info->name) != 0) {
+				如果(strcmp(line, info->name) != 0) {
 					_alpm_log(db->handle, ALPM_LOG_ERROR, _("%s database is inconsistent: name "
 								"mismatch on package %s\n"), db->treename, info->name);
 				}
-			} else if(strcmp(line, "%VERSION%") == 0) {
+			} 否则 如果(strcmp(line, "%VERSION%") == 0) {
 				READ_NEXT();
-				if(strcmp(line, info->version) != 0) {
+				如果(strcmp(line, info->version) != 0) {
 					_alpm_log(db->handle, ALPM_LOG_ERROR, _("%s database is inconsistent: version "
 								"mismatch on package %s\n"), db->treename, info->name);
 				}
-			} else if(strcmp(line, "%BASE%") == 0) {
+			} 否则 如果(strcmp(line, "%BASE%") == 0) {
 				READ_AND_STORE(info->base);
-			} else if(strcmp(line, "%DESC%") == 0) {
+			} 否则 如果(strcmp(line, "%DESC%") == 0) {
 				READ_AND_STORE(info->desc);
-			} else if(strcmp(line, "%GROUPS%") == 0) {
+			} 否则 如果(strcmp(line, "%GROUPS%") == 0) {
 				READ_AND_STORE_ALL(info->groups);
-			} else if(strcmp(line, "%URL%") == 0) {
+			} 否则 如果(strcmp(line, "%URL%") == 0) {
 				READ_AND_STORE(info->url);
-			} else if(strcmp(line, "%LICENSE%") == 0) {
+			} 否则 如果(strcmp(line, "%LICENSE%") == 0) {
 				READ_AND_STORE_ALL(info->licenses);
-			} else if(strcmp(line, "%ARCH%") == 0) {
+			} 否则 如果(strcmp(line, "%ARCH%") == 0) {
 				READ_AND_STORE(info->arch);
-			} else if(strcmp(line, "%BUILDDATE%") == 0) {
+			} 否则 如果(strcmp(line, "%BUILDDATE%") == 0) {
 				READ_NEXT();
 				info->builddate = _alpm_parsedate(line);
-			} else if(strcmp(line, "%INSTALLDATE%") == 0) {
+			} 否则 如果(strcmp(line, "%INSTALLDATE%") == 0) {
 				READ_NEXT();
 				info->installdate = _alpm_parsedate(line);
-			} else if(strcmp(line, "%PACKAGER%") == 0) {
+			} 否则 如果(strcmp(line, "%PACKAGER%") == 0) {
 				READ_AND_STORE(info->packager);
-			} else if(strcmp(line, "%REASON%") == 0) {
+			} 否则 如果(strcmp(line, "%REASON%") == 0) {
 				READ_NEXT();
 				info->reason = _read_pkgreason(db->handle, info->name, line);
-			} else if(strcmp(line, "%VALIDATION%") == 0) {
+			} 否则 如果(strcmp(line, "%VALIDATION%") == 0) {
 				alpm_list_t *i, *v = NULL;
 				READ_AND_STORE_ALL(v);
-				for(i = v; i; i = alpm_list_next(i))
+				循环(i = v; i; i = alpm_list_next(i))
 				{
-					if(strcmp(i->data, "none") == 0) {
+					如果(strcmp(i->data, "none") == 0) {
 						info->validation |= ALPM_PKG_VALIDATION_NONE;
-					} else if(strcmp(i->data, "md5") == 0) {
+					} 否则 如果(strcmp(i->data, "md5") == 0) {
 						info->validation |= ALPM_PKG_VALIDATION_MD5SUM;
-					} else if(strcmp(i->data, "sha256") == 0) {
+					} 否则 如果(strcmp(i->data, "sha256") == 0) {
 						info->validation |= ALPM_PKG_VALIDATION_SHA256SUM;
-					} else if(strcmp(i->data, "pgp") == 0) {
+					} 否则 如果(strcmp(i->data, "pgp") == 0) {
 						info->validation |= ALPM_PKG_VALIDATION_SIGNATURE;
-					} else {
+					} 否则 {
 						_alpm_log(db->handle, ALPM_LOG_WARNING,
 								_("unknown validation type for package %s: %s\n"),
-								info->name, (const char *)i->data);
+								info->name, (常量 字符 *)i->data);
 					}
 				}
 				FREELIST(v);
-			} else if(strcmp(line, "%SIZE%") == 0) {
+			} 否则 如果(strcmp(line, "%SIZE%") == 0) {
 				READ_NEXT();
 				info->isize = _alpm_strtoofft(line);
-			} else if(strcmp(line, "%REPLACES%") == 0) {
+			} 否则 如果(strcmp(line, "%REPLACES%") == 0) {
 				READ_AND_SPLITDEP(info->replaces);
-			} else if(strcmp(line, "%DEPENDS%") == 0) {
+			} 否则 如果(strcmp(line, "%DEPENDS%") == 0) {
 				READ_AND_SPLITDEP(info->depends);
-			} else if(strcmp(line, "%OPTDEPENDS%") == 0) {
+			} 否则 如果(strcmp(line, "%OPTDEPENDS%") == 0) {
 				READ_AND_SPLITDEP(info->optdepends);
-			} else if(strcmp(line, "%MAKEDEPENDS%") == 0) {
+			} 否则 如果(strcmp(line, "%MAKEDEPENDS%") == 0) {
 				READ_AND_SPLITDEP(info->makedepends);
-			} else if(strcmp(line, "%CHECKDEPENDS%") == 0) {
+			} 否则 如果(strcmp(line, "%CHECKDEPENDS%") == 0) {
 				READ_AND_SPLITDEP(info->checkdepends);
-			} else if(strcmp(line, "%CONFLICTS%") == 0) {
+			} 否则 如果(strcmp(line, "%CONFLICTS%") == 0) {
 				READ_AND_SPLITDEP(info->conflicts);
-			} else if(strcmp(line, "%PROVIDES%") == 0) {
+			} 否则 如果(strcmp(line, "%PROVIDES%") == 0) {
 				READ_AND_SPLITDEP(info->provides);
-			} else if(strcmp(line, "%XDATA%") == 0) {
+			} 否则 如果(strcmp(line, "%XDATA%") == 0) {
 				alpm_list_t *i, *lines = NULL;
 				READ_AND_STORE_ALL(lines);
-				for(i = lines; i; i = i->next) {
+				循环(i = lines; i; i = i->next) {
 					alpm_pkg_xdata_t *pd = _alpm_pkg_parse_xdata(i->data);
-					if(pd == NULL || !alpm_list_append(&info->xdata, pd)) {
+					如果(pd == NULL || !alpm_list_append(&info->xdata, pd)) {
 						_alpm_pkg_xdata_free(pd);
 						FREELIST(lines);
-						goto error;
+						跳转 error;
 					}
 				}
 				FREELIST(lines);
-			} else {
+			} 否则 {
 				_alpm_log(db->handle, ALPM_LOG_WARNING, _("%s: unknown key '%s' in sync database\n"), info->name, line);
 				alpm_list_t *lines = NULL;
 				READ_AND_STORE_ALL(lines);
@@ -850,56 +850,56 @@ static int local_db_read(alpm_pkg_t *info, int inforeq)
 	}
 
 	/* FILES */
-	if(inforeq & INFRQ_FILES && !(info->infolevel & INFRQ_FILES)) {
-		char *path = _alpm_local_db_pkgpath(db, info, "files");
-		if(!path || (fp = fopen(path, "r")) == NULL) {
+	如果(inforeq & INFRQ_FILES && !(info->infolevel & INFRQ_FILES)) {
+		字符 *path = _alpm_local_db_pkgpath(db, info, "files");
+		如果(!path || (fp = fopen(path, "r")) == NULL) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"), path, strerror(errno));
 			free(path);
-			goto error;
+			跳转 error;
 		}
 		free(path);
-		while(safe_fgets(line, sizeof(line), fp)) {
+		当(safe_fgets(line, 大小(line), fp)) {
 			_alpm_strip_newline(line, 0);
-			if(strcmp(line, "%FILES%") == 0) {
+			如果(strcmp(line, "%FILES%") == 0) {
 				size_t files_count = 0, files_size = 0, len;
 				alpm_file_t *files = NULL;
 
-				while(safe_fgets(line, sizeof(line), fp) &&
+				当(safe_fgets(line, 大小(line), fp) &&
 						(len = _alpm_strip_newline(line, 0))) {
-					if(!_alpm_greedy_grow((void **)&files, &files_size,
-								(files_count ? (files_count + 1) * sizeof(alpm_file_t) : 8 * sizeof(alpm_file_t)))) {
-						goto nomem;
+					如果(!_alpm_greedy_grow((空 **)&files, &files_size,
+								(files_count ? (files_count + 1) * 大小(alpm_file_t) : 8 * 大小(alpm_file_t)))) {
+						跳转 nomem;
 					}
 					/* since we know the length of the file string already,
 					 * we can do malloc + memcpy rather than strdup */
 					len += 1;
-					MALLOC(files[files_count].name, len, goto nomem);
+					MALLOC(files[files_count].name, len, 跳转 nomem);
 					memcpy(files[files_count].name, line, len);
 					files_count++;
 				}
 				/* attempt to hand back any memory we don't need */
-				if(files_count > 0) {
-					REALLOC(files, sizeof(alpm_file_t) * files_count, (void)0);
-				} else {
+				如果(files_count > 0) {
+					REALLOC(files, 大小(alpm_file_t) * files_count, (空)0);
+				} 否则 {
 					FREE(files);
 				}
 				info->files.count = files_count;
 				info->files.files = files;
 				_alpm_filelist_sort(&info->files);
-				continue;
+				继续;
 nomem:
-				while(files_count > 0) {
+				当(files_count > 0) {
 					FREE(files[--files_count].name);
 				}
 				FREE(files);
-				goto error;
-			} else if(strcmp(line, "%BACKUP%") == 0) {
-				while(safe_fgets(line, sizeof(line), fp) && _alpm_strip_newline(line, 0)) {
+				跳转 error;
+			} 否则 如果(strcmp(line, "%BACKUP%") == 0) {
+				当(safe_fgets(line, 大小(line), fp) && _alpm_strip_newline(line, 0)) {
 					alpm_backup_t *backup;
-					CALLOC(backup, 1, sizeof(alpm_backup_t), goto error);
-					if(_alpm_split_backup(line, &backup)) {
+					CALLOC(backup, 1, 大小(alpm_backup_t), 跳转 error);
+					如果(_alpm_split_backup(line, &backup)) {
 						FREE(backup);
-						goto error;
+						跳转 error;
 					}
 					info->backup = alpm_list_add(info->backup, backup);
 				}
@@ -911,39 +911,39 @@ nomem:
 	}
 
 	/* INSTALL */
-	if(inforeq & INFRQ_SCRIPTLET && !(info->infolevel & INFRQ_SCRIPTLET)) {
-		char *path = _alpm_local_db_pkgpath(db, info, "install");
-		if(access(path, F_OK) == 0) {
+	如果(inforeq & INFRQ_SCRIPTLET && !(info->infolevel & INFRQ_SCRIPTLET)) {
+		字符 *path = _alpm_local_db_pkgpath(db, info, "install");
+		如果(access(path, F_OK) == 0) {
 			info->scriptlet = 1;
 		}
 		free(path);
 		info->infolevel |= INFRQ_SCRIPTLET;
 	}
 
-	return 0;
+	返回 0;
 
 error:
 	info->infolevel |= INFRQ_ERROR;
-	if(fp) {
+	如果(fp) {
 		fclose(fp);
 	}
-	return -1;
+	返回 -1;
 }
 
-int _alpm_local_db_prepare(alpm_db_t *db, alpm_pkg_t *info)
+整数 _alpm_local_db_prepare(alpm_db_t *db, alpm_pkg_t *info)
 {
 	mode_t oldmask;
-	int retval = 0;
-	char *pkgpath;
+	整数 retval = 0;
+	字符 *pkgpath;
 
-	if(checkdbdir(db) != 0) {
-		return -1;
+	如果(checkdbdir(db) != 0) {
+		返回 -1;
 	}
 
 	oldmask = umask(0000);
 	pkgpath = _alpm_local_db_pkgpath(db, info, NULL);
 
-	if((retval = mkdir(pkgpath, 0755)) != 0) {
+	如果((retval = mkdir(pkgpath, 0755)) != 0) {
 		_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not create directory %s: %s\n"),
 				pkgpath, strerror(errno));
 	}
@@ -951,19 +951,19 @@ int _alpm_local_db_prepare(alpm_db_t *db, alpm_pkg_t *info)
 	free(pkgpath);
 	umask(oldmask);
 
-	return retval;
+	返回 retval;
 }
 
-static void write_deps(FILE *fp, const char *header, alpm_list_t *deplist)
+静态 空 write_deps(FILE *fp, 常量 字符 *header, alpm_list_t *deplist)
 {
 	alpm_list_t *lp;
-	if(!deplist) {
-		return;
+	如果(!deplist) {
+		返回;
 	}
 	fputs(header, fp);
 	fputc('\n', fp);
-	for(lp = deplist; lp; lp = lp->next) {
-		char *depstring = alpm_dep_compute_string(lp->data);
+	循环(lp = deplist; lp; lp = lp->next) {
+		字符 *depstring = alpm_dep_compute_string(lp->data);
 		fputs(depstring, fp);
 		fputc('\n', fp);
 		free(depstring);
@@ -971,102 +971,102 @@ static void write_deps(FILE *fp, const char *header, alpm_list_t *deplist)
 	fputc('\n', fp);
 }
 
-int _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, int inforeq)
+整数 _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, 整数 inforeq)
 {
 	FILE *fp = NULL;
 	mode_t oldmask;
 	alpm_list_t *lp;
-	int retval = 0;
+	整数 retval = 0;
 
-	if(db == NULL || info == NULL || !(db->status & DB_STATUS_LOCAL)) {
-		return -1;
+	如果(db == NULL || info == NULL || !(db->status & DB_STATUS_LOCAL)) {
+		返回 -1;
 	}
 
 	/* make sure we have a sane umask */
 	oldmask = umask(0022);
 
 	/* DESC */
-	if(inforeq & INFRQ_DESC) {
-		char *path;
+	如果(inforeq & INFRQ_DESC) {
+		字符 *path;
 		_alpm_log(db->handle, ALPM_LOG_DEBUG,
 				"writing %s-%s DESC information back to db\n",
 				info->name, info->version);
 		path = _alpm_local_db_pkgpath(db, info, "desc");
-		if(!path || (fp = fopen(path, "w")) == NULL) {
+		如果(!path || (fp = fopen(path, "w")) == NULL) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"),
 					path, strerror(errno));
 			retval = -1;
 			free(path);
-			goto cleanup;
+			跳转 cleanup;
 		}
 		free(path);
 		fprintf(fp, "%%NAME%%\n%s\n\n"
 						"%%VERSION%%\n%s\n\n", info->name, info->version);
-		if(info->base) {
+		如果(info->base) {
 			fprintf(fp, "%%BASE%%\n"
 							"%s\n\n", info->base);
 		}
-		if(info->desc) {
+		如果(info->desc) {
 			fprintf(fp, "%%DESC%%\n"
 							"%s\n\n", info->desc);
 		}
-		if(info->url) {
+		如果(info->url) {
 			fprintf(fp, "%%URL%%\n"
 							"%s\n\n", info->url);
 		}
-		if(info->arch) {
+		如果(info->arch) {
 			fprintf(fp, "%%ARCH%%\n"
 							"%s\n\n", info->arch);
 		}
-		if(info->builddate) {
+		如果(info->builddate) {
 			fprintf(fp, "%%BUILDDATE%%\n"
 							"%jd\n\n", (intmax_t)info->builddate);
 		}
-		if(info->installdate) {
+		如果(info->installdate) {
 			fprintf(fp, "%%INSTALLDATE%%\n"
 							"%jd\n\n", (intmax_t)info->installdate);
 		}
-		if(info->packager) {
+		如果(info->packager) {
 			fprintf(fp, "%%PACKAGER%%\n"
 							"%s\n\n", info->packager);
 		}
-		if(info->isize) {
+		如果(info->isize) {
 			/* only write installed size, csize is irrelevant once installed */
 			fprintf(fp, "%%SIZE%%\n"
 							"%jd\n\n", (intmax_t)info->isize);
 		}
-		if(info->reason) {
+		如果(info->reason) {
 			fprintf(fp, "%%REASON%%\n"
 							"%u\n\n", info->reason);
 		}
-		if(info->groups) {
+		如果(info->groups) {
 			fputs("%GROUPS%\n", fp);
-			for(lp = info->groups; lp; lp = lp->next) {
+			循环(lp = info->groups; lp; lp = lp->next) {
 				fputs(lp->data, fp);
 				fputc('\n', fp);
 			}
 			fputc('\n', fp);
 		}
-		if(info->licenses) {
+		如果(info->licenses) {
 			fputs("%LICENSE%\n", fp);
-			for(lp = info->licenses; lp; lp = lp->next) {
+			循环(lp = info->licenses; lp; lp = lp->next) {
 				fputs(lp->data, fp);
 				fputc('\n', fp);
 			}
 			fputc('\n', fp);
 		}
-		if(info->validation) {
+		如果(info->validation) {
 			fputs("%VALIDATION%\n", fp);
-			if(info->validation & ALPM_PKG_VALIDATION_NONE) {
+			如果(info->validation & ALPM_PKG_VALIDATION_NONE) {
 				fputs("none\n", fp);
 			}
-			if(info->validation & ALPM_PKG_VALIDATION_MD5SUM) {
+			如果(info->validation & ALPM_PKG_VALIDATION_MD5SUM) {
 				fputs("md5\n", fp);
 			}
-			if(info->validation & ALPM_PKG_VALIDATION_SHA256SUM) {
+			如果(info->validation & ALPM_PKG_VALIDATION_SHA256SUM) {
 				fputs("sha256\n", fp);
 			}
-			if(info->validation & ALPM_PKG_VALIDATION_SIGNATURE) {
+			如果(info->validation & ALPM_PKG_VALIDATION_SIGNATURE) {
 				fputs("pgp\n", fp);
 			}
 			fputc('\n', fp);
@@ -1078,9 +1078,9 @@ int _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, int inforeq)
 		write_deps(fp, "%CONFLICTS%", info->conflicts);
 		write_deps(fp, "%PROVIDES%", info->provides);
 
-		if(info->xdata) {
+		如果(info->xdata) {
 			fputs("%XDATA%\n", fp);
-			for(lp = info->xdata; lp; lp = lp->next) {
+			循环(lp = info->xdata; lp; lp = lp->next) {
 				alpm_pkg_xdata_t *pd = lp->data;
 				fprintf(fp, "%s=%s\n", pd->name, pd->value);
 			}
@@ -1092,34 +1092,34 @@ int _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, int inforeq)
 	}
 
 	/* FILES */
-	if(inforeq & INFRQ_FILES) {
-		char *path;
+	如果(inforeq & INFRQ_FILES) {
+		字符 *path;
 		_alpm_log(db->handle, ALPM_LOG_DEBUG,
 				"writing %s-%s FILES information back to db\n",
 				info->name, info->version);
 		path = _alpm_local_db_pkgpath(db, info, "files");
-		if(!path || (fp = fopen(path, "w")) == NULL) {
+		如果(!path || (fp = fopen(path, "w")) == NULL) {
 			_alpm_log(db->handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"),
 					path, strerror(errno));
 			retval = -1;
 			free(path);
-			goto cleanup;
+			跳转 cleanup;
 		}
 		free(path);
-		if(info->files.count) {
+		如果(info->files.count) {
 			size_t i;
 			fputs("%FILES%\n", fp);
-			for(i = 0; i < info->files.count; i++) {
-				const alpm_file_t *file = info->files.files + i;
+			循环(i = 0; i < info->files.count; i++) {
+				常量 alpm_file_t *file = info->files.files + i;
 				fputs(file->name, fp);
 				fputc('\n', fp);
 			}
 			fputc('\n', fp);
 		}
-		if(info->backup) {
+		如果(info->backup) {
 			fputs("%BACKUP%\n", fp);
-			for(lp = info->backup; lp; lp = lp->next) {
-				const alpm_backup_t *backup = lp->data;
+			循环(lp = info->backup; lp; lp = lp->next) {
+				常量 alpm_backup_t *backup = lp->data;
 				fprintf(fp, "%s\t%s\n", backup->name, backup->hash);
 			}
 			fputc('\n', fp);
@@ -1133,39 +1133,39 @@ int _alpm_local_db_write(alpm_db_t *db, alpm_pkg_t *info, int inforeq)
 
 cleanup:
 	umask(oldmask);
-	return retval;
+	返回 retval;
 }
 
-int _alpm_local_db_remove(alpm_db_t *db, alpm_pkg_t *info)
+整数 _alpm_local_db_remove(alpm_db_t *db, alpm_pkg_t *info)
 {
-	int ret = 0;
+	整数 ret = 0;
 	DIR *dirp;
-	struct dirent *dp;
-	char *pkgpath;
+	结构体 dirent *dp;
+	字符 *pkgpath;
 	size_t pkgpath_len;
 
 	pkgpath = _alpm_local_db_pkgpath(db, info, NULL);
-	if(!pkgpath) {
-		return -1;
+	如果(!pkgpath) {
+		返回 -1;
 	}
 	pkgpath_len = strlen(pkgpath);
 
 	dirp = opendir(pkgpath);
-	if(!dirp) {
+	如果(!dirp) {
 		free(pkgpath);
-		return -1;
+		返回 -1;
 	}
 	/* go through the local DB entry, removing the files within, which we know
 	 * are not nested directories of any kind. */
-	for(dp = readdir(dirp); dp != NULL; dp = readdir(dirp)) {
-		if(strcmp(dp->d_name, "..") != 0 && strcmp(dp->d_name, ".") != 0) {
-			char name[PATH_MAX];
-			if(pkgpath_len + strlen(dp->d_name) + 2 > PATH_MAX) {
+	循环(dp = readdir(dirp); dp != NULL; dp = readdir(dirp)) {
+		如果(strcmp(dp->d_name, "..") != 0 && strcmp(dp->d_name, ".") != 0) {
+			字符 name[PATH_MAX];
+			如果(pkgpath_len + strlen(dp->d_name) + 2 > PATH_MAX) {
 				/* file path is too long to remove, hmm. */
 				ret = -1;
-			} else {
+			} 否则 {
 				sprintf(name, "%s/%s", pkgpath, dp->d_name);
-				if(unlink(name)) {
+				如果(unlink(name)) {
 					ret = -1;
 				}
 			}
@@ -1174,16 +1174,16 @@ int _alpm_local_db_remove(alpm_db_t *db, alpm_pkg_t *info)
 	closedir(dirp);
 
 	/* after removing all enclosed files, we can remove the directory itself. */
-	if(rmdir(pkgpath)) {
+	如果(rmdir(pkgpath)) {
 		ret = -1;
 	}
 	free(pkgpath);
-	return ret;
+	返回 ret;
 }
 
-int SYMEXPORT alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason)
+整数 SYMEXPORT alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason)
 {
-	ASSERT(pkg != NULL, return -1);
+	ASSERT(pkg != NULL, 返回 -1);
 	ASSERT(pkg->origin == ALPM_PKG_FROM_LOCALDB,
 			RET_ERR(pkg->handle, ALPM_ERR_WRONG_ARGS, -1));
 	ASSERT(pkg->origin_data.db == pkg->handle->db_local,
@@ -1191,21 +1191,21 @@ int SYMEXPORT alpm_pkg_set_reason(alpm_pkg_t *pkg, alpm_pkgreason_t reason)
 
 	_alpm_log(pkg->handle, ALPM_LOG_DEBUG,
 			"setting install reason %u for %s\n", reason, pkg->name);
-	if(alpm_pkg_get_reason(pkg) == reason) {
+	如果(alpm_pkg_get_reason(pkg) == reason) {
 		/* we are done */
-		return 0;
+		返回 0;
 	}
 	/* set reason (in pkgcache) */
 	pkg->reason = reason;
 	/* write DESC */
-	if(_alpm_local_db_write(pkg->handle->db_local, pkg, INFRQ_DESC)) {
+	如果(_alpm_local_db_write(pkg->handle->db_local, pkg, INFRQ_DESC)) {
 		RET_ERR(pkg->handle, ALPM_ERR_DB_WRITE, -1);
 	}
 
-	return 0;
+	返回 0;
 }
 
-static const struct db_operations local_db_ops = {
+静态 常量 结构体 db_operations local_db_ops = {
 	.validate         = local_db_validate,
 	.populate         = local_db_populate,
 	.unregister       = _alpm_db_unregister,
@@ -1218,20 +1218,20 @@ alpm_db_t *_alpm_db_register_local(alpm_handle_t *handle)
 	_alpm_log(handle, ALPM_LOG_DEBUG, "registering local database\n");
 
 	db = _alpm_db_new("local", 1);
-	if(db == NULL) {
+	如果(db == NULL) {
 		handle->pm_errno = ALPM_ERR_DB_CREATE;
-		return NULL;
+		返回 NULL;
 	}
 	db->ops = &local_db_ops;
 	db->handle = handle;
 	db->usage = ALPM_DB_USAGE_ALL;
 
-	if(local_db_validate(db)) {
+	如果(local_db_validate(db)) {
 		/* pm_errno set in local_db_validate() */
 		_alpm_db_free(db);
-		return NULL;
+		返回 NULL;
 	}
 
 	handle->db_local = db;
-	return db;
+	返回 db;
 }

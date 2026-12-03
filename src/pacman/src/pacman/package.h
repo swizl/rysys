@@ -22,14 +22,14 @@
 
 #include <alpm.h>
 
-void dump_pkg_full(alpm_pkg_t *pkg, int extra);
+空 dump_pkg_full(alpm_pkg_t *pkg, 整数 extra);
 
-void dump_pkg_backups(alpm_pkg_t *pkg, unsigned short cols);
-void dump_pkg_files(alpm_pkg_t *pkg, int quiet);
-void dump_pkg_changelog(alpm_pkg_t *pkg);
+空 dump_pkg_backups(alpm_pkg_t *pkg, 无符号 短整型 cols);
+空 dump_pkg_files(alpm_pkg_t *pkg, 整数 quiet);
+空 dump_pkg_changelog(alpm_pkg_t *pkg);
 
-void print_installed(alpm_db_t *db_local, alpm_pkg_t *pkg);
-void print_groups(alpm_pkg_t *pkg);
-int dump_pkg_search(alpm_db_t *db, alpm_list_t *targets, int show_status);
+空 print_installed(alpm_db_t *db_local, alpm_pkg_t *pkg);
+空 print_groups(alpm_pkg_t *pkg);
+整数 dump_pkg_search(alpm_db_t *db, alpm_list_t *targets, 整数 show_status);
 
 #endif /* PM_PACKAGE_H */

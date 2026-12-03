@@ -48,9 +48,9 @@
 #include "diskspace.h"
 #include "signing.h"
 
-struct keyinfo_t {
-       char* uid;
-       char* keyid;
+结构体 keyinfo_t {
+       字符* uid;
+       字符* keyid;
 };
 
 alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *dbs_sync)
@@ -58,70 +58,70 @@ alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *db
 	alpm_list_t *i;
 	alpm_pkg_t *spkg = NULL;
 
-	ASSERT(pkg != NULL, return NULL);
+	ASSERT(pkg != NULL, 返回 NULL);
 	pkg->handle->pm_errno = ALPM_ERR_OK;
 
-	for(i = dbs_sync; !spkg && i; i = i->next) {
+	循环(i = dbs_sync; !spkg && i; i = i->next) {
 		alpm_db_t *db = i->data;
 		spkg = _alpm_db_get_pkgfromcache(db, pkg->name);
 	}
 
-	if(spkg == NULL) {
+	如果(spkg == NULL) {
 		_alpm_log(pkg->handle, ALPM_LOG_DEBUG, "'%s' not found in sync db => no upgrade\n",
 				pkg->name);
-		return NULL;
+		返回 NULL;
 	}
 
 	/* compare versions and see if spkg is an upgrade */
-	if(_alpm_pkg_compare_versions(spkg, pkg) > 0) {
+	如果(_alpm_pkg_compare_versions(spkg, pkg) > 0) {
 		_alpm_log(pkg->handle, ALPM_LOG_DEBUG, "new version of '%s' found (%s => %s)\n",
 					pkg->name, pkg->version, spkg->version);
-		return spkg;
+		返回 spkg;
 	}
 	/* spkg is not an upgrade */
-	return NULL;
+	返回 NULL;
 }
 
-static int check_literal(alpm_handle_t *handle, alpm_pkg_t *lpkg,
-		alpm_pkg_t *spkg, int enable_downgrade)
+静态 整数 check_literal(alpm_handle_t *handle, alpm_pkg_t *lpkg,
+		alpm_pkg_t *spkg, 整数 enable_downgrade)
 {
 	/* 1. literal was found in sdb */
-	int cmp = _alpm_pkg_compare_versions(spkg, lpkg);
-	if(cmp > 0) {
+	整数 cmp = _alpm_pkg_compare_versions(spkg, lpkg);
+	如果(cmp > 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "new version of '%s' found (%s => %s)\n",
 				lpkg->name, lpkg->version, spkg->version);
 		/* check IgnorePkg/IgnoreGroup */
-		if(alpm_pkg_should_ignore(handle, spkg)
+		如果(alpm_pkg_should_ignore(handle, spkg)
 				|| alpm_pkg_should_ignore(handle, lpkg)) {
 			_alpm_log(handle, ALPM_LOG_WARNING, _("%s: ignoring package upgrade (%s => %s)\n"),
 					lpkg->name, lpkg->version, spkg->version);
-		} else {
+		} 否则 {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "adding package %s-%s to the transaction targets\n",
 					spkg->name, spkg->version);
-			return 1;
+			返回 1;
 		}
-	} else if(cmp < 0) {
-		if(enable_downgrade) {
+	} 否则 如果(cmp < 0) {
+		如果(enable_downgrade) {
 			/* check IgnorePkg/IgnoreGroup */
-			if(alpm_pkg_should_ignore(handle, spkg)
+			如果(alpm_pkg_should_ignore(handle, spkg)
 					|| alpm_pkg_should_ignore(handle, lpkg)) {
 				_alpm_log(handle, ALPM_LOG_WARNING, _("%s: ignoring package downgrade (%s => %s)\n"),
 						lpkg->name, lpkg->version, spkg->version);
-			} else {
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_WARNING, _("%s: downgrading from version %s to version %s\n"),
 						lpkg->name, lpkg->version, spkg->version);
-				return 1;
+				返回 1;
 			}
-		} else {
+		} 否则 {
 			alpm_db_t *sdb = alpm_pkg_get_db(spkg);
 			_alpm_log(handle, ALPM_LOG_WARNING, _("%s: local (%s) is newer than %s (%s)\n"),
 					lpkg->name, lpkg->version, sdb->treename, spkg->version);
 		}
 	}
-	return 0;
+	返回 0;
 }
 
-static alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
+静态 alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 		alpm_db_t *sdb)
 {
 	/* 2. search for replacers in sdb */
@@ -130,19 +130,19 @@ static alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 	_alpm_log(handle, ALPM_LOG_DEBUG,
 			"searching for replacements for %s in %s\n",
 			lpkg->name, sdb->treename);
-	for(k = _alpm_db_get_pkgcache(sdb); k; k = k->next) {
-		int found = 0;
+	循环(k = _alpm_db_get_pkgcache(sdb); k; k = k->next) {
+		整数 found = 0;
 		alpm_pkg_t *spkg = k->data;
 		alpm_list_t *l;
-		for(l = alpm_pkg_get_replaces(spkg); l; l = l->next) {
+		循环(l = alpm_pkg_get_replaces(spkg); l; l = l->next) {
 			alpm_depend_t *replace = l->data;
 			/* we only want to consider literal matches at this point. */
-			if(_alpm_depcmp_literal(lpkg, replace)) {
+			如果(_alpm_depcmp_literal(lpkg, replace)) {
 				found = 1;
-				break;
+				中断;
 			}
 		}
-		if(found) {
+		如果(found) {
 			alpm_question_replace_t question = {
 				.type = ALPM_QUESTION_REPLACE_PKG,
 				.replace = 0,
@@ -152,37 +152,37 @@ static alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 			};
 			alpm_pkg_t *tpkg;
 			/* check IgnorePkg/IgnoreGroup */
-			if(alpm_pkg_should_ignore(handle, spkg)
+			如果(alpm_pkg_should_ignore(handle, spkg)
 					|| alpm_pkg_should_ignore(handle, lpkg)) {
 				_alpm_log(handle, ALPM_LOG_WARNING,
 						_("ignoring package replacement (%s-%s => %s-%s)\n"),
 						lpkg->name, lpkg->version, spkg->name, spkg->version);
-				continue;
+				继续;
 			}
 
 			QUESTION(handle, &question);
-			if(!question.replace) {
-				continue;
+			如果(!question.replace) {
+				继续;
 			}
 
 			/* If spkg is already in the target list, we append lpkg to spkg's
 			 * removes list */
 			tpkg = alpm_pkg_find(handle->trans->add, spkg->name);
-			if(tpkg) {
+			如果(tpkg) {
 				/* sanity check, multiple repos can contain spkg->name */
-				if(tpkg->origin_data.db != sdb) {
+				如果(tpkg->origin_data.db != sdb) {
 					_alpm_log(handle, ALPM_LOG_WARNING, _("cannot replace %s by %s\n"),
 							lpkg->name, spkg->name);
-					continue;
+					继续;
 				}
 				_alpm_log(handle, ALPM_LOG_DEBUG, "appending %s to the removes list of %s\n",
 						lpkg->name, tpkg->name);
 				tpkg->removes = alpm_list_add(tpkg->removes, lpkg);
 				/* check the to-be-replaced package's reason field */
-				if(alpm_pkg_get_reason(lpkg) == ALPM_PKG_REASON_EXPLICIT) {
+				如果(alpm_pkg_get_reason(lpkg) == ALPM_PKG_REASON_EXPLICIT) {
 					tpkg->reason = ALPM_PKG_REASON_EXPLICIT;
 				}
-			} else {
+			} 否则 {
 				/* add spkg to the target list */
 				/* copy over reason */
 				spkg->reason = alpm_pkg_get_reason(lpkg);
@@ -194,95 +194,95 @@ static alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 			}
 		}
 	}
-	return replacers;
+	返回 replacers;
 }
 
-int SYMEXPORT alpm_sync_sysupgrade(alpm_handle_t *handle, int enable_downgrade)
+整数 SYMEXPORT alpm_sync_sysupgrade(alpm_handle_t *handle, 整数 enable_downgrade)
 {
 	alpm_list_t *i, *j;
 	alpm_trans_t *trans;
 
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	trans = handle->trans;
 	ASSERT(trans != NULL, RET_ERR(handle, ALPM_ERR_TRANS_NULL, -1));
 	ASSERT(trans->state == STATE_INITIALIZED, RET_ERR(handle, ALPM_ERR_TRANS_NOT_INITIALIZED, -1));
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "checking for package upgrades\n");
-	for(i = _alpm_db_get_pkgcache(handle->db_local); i; i = i->next) {
+	循环(i = _alpm_db_get_pkgcache(handle->db_local); i; i = i->next) {
 		alpm_pkg_t *lpkg = i->data;
 
-		if(alpm_pkg_find(trans->remove, lpkg->name)) {
+		如果(alpm_pkg_find(trans->remove, lpkg->name)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "%s is marked for removal -- skipping\n", lpkg->name);
-			continue;
+			继续;
 		}
 
-		if(alpm_pkg_find(trans->add, lpkg->name)) {
+		如果(alpm_pkg_find(trans->add, lpkg->name)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "%s is already in the target list -- skipping\n", lpkg->name);
-			continue;
+			继续;
 		}
 
 		/* Search for replacers then literal (if no replacer) in each sync database. */
-		for(j = handle->dbs_sync; j; j = j->next) {
+		循环(j = handle->dbs_sync; j; j = j->next) {
 			alpm_db_t *sdb = j->data;
 			alpm_list_t *replacers;
 
-			if(!(sdb->usage & ALPM_DB_USAGE_UPGRADE)) {
-				continue;
+			如果(!(sdb->usage & ALPM_DB_USAGE_UPGRADE)) {
+				继续;
 			}
 
 			/* Check sdb */
 			replacers = check_replacers(handle, lpkg, sdb);
-			if(replacers) {
+			如果(replacers) {
 				trans->add = alpm_list_join(trans->add, replacers);
 				/* jump to next local package */
-				break;
-			} else {
+				中断;
+			} 否则 {
 				alpm_pkg_t *spkg = _alpm_db_get_pkgfromcache(sdb, lpkg->name);
-				if(spkg) {
-					if(check_literal(handle, lpkg, spkg, enable_downgrade)) {
+				如果(spkg) {
+					如果(check_literal(handle, lpkg, spkg, enable_downgrade)) {
 						trans->add = alpm_list_add(trans->add, spkg);
 					}
 					/* jump to next local package */
-					break;
+					中断;
 				}
 			}
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
 alpm_list_t SYMEXPORT *alpm_find_group_pkgs(alpm_list_t *dbs,
-		const char *name)
+		常量 字符 *name)
 {
 	alpm_list_t *i, *j, *pkgs = NULL, *ignorelist = NULL;
 
-	for(i = dbs; i; i = i->next) {
+	循环(i = dbs; i; i = i->next) {
 		alpm_db_t *db = i->data;
 		alpm_group_t *grp = alpm_db_get_group(db, name);
 
-		if(!grp) {
-			continue;
+		如果(!grp) {
+			继续;
 		}
 
-		for(j = grp->packages; j; j = j->next) {
+		循环(j = grp->packages; j; j = j->next) {
 			alpm_pkg_t *pkg = j->data;
 			alpm_trans_t *trans = db->handle->trans;
 
-			if(alpm_pkg_find(ignorelist, pkg->name)) {
-				continue;
+			如果(alpm_pkg_find(ignorelist, pkg->name)) {
+				继续;
 			}
-			if(trans != NULL && trans->flags & ALPM_TRANS_FLAG_NEEDED) {
+			如果(trans != NULL && trans->flags & ALPM_TRANS_FLAG_NEEDED) {
 				alpm_pkg_t *local = _alpm_db_get_pkgfromcache(db->handle->db_local, pkg->name);
-				if(local && _alpm_pkg_compare_versions(pkg, local) == 0) {
+				如果(local && _alpm_pkg_compare_versions(pkg, local) == 0) {
 					/* with the NEEDED flag, packages up to date are not reinstalled */
 					_alpm_log(db->handle, ALPM_LOG_WARNING, _("%s-%s is up to date -- skipping\n"),
 							local->name, local->version);
 					ignorelist = alpm_list_add(ignorelist, pkg);
-					continue;
+					继续;
 				}
 			}
-			if(alpm_pkg_should_ignore(db->handle, pkg)) {
+			如果(alpm_pkg_should_ignore(db->handle, pkg)) {
 				alpm_question_install_ignorepkg_t question = {
 					.type = ALPM_QUESTION_INSTALL_IGNOREPKG,
 					.install = 0,
@@ -290,35 +290,35 @@ alpm_list_t SYMEXPORT *alpm_find_group_pkgs(alpm_list_t *dbs,
 				};
 				ignorelist = alpm_list_add(ignorelist, pkg);
 				QUESTION(db->handle, &question);
-				if(!question.install) {
-					continue;
+				如果(!question.install) {
+					继续;
 				}
 			}
-			if(!alpm_pkg_find(pkgs, pkg->name)) {
+			如果(!alpm_pkg_find(pkgs, pkg->name)) {
 				pkgs = alpm_list_add(pkgs, pkg);
 			}
 		}
 	}
 	alpm_list_free(ignorelist);
-	return pkgs;
+	返回 pkgs;
 }
 
 /** Compute the size of the files that will be downloaded to install a
  * package.
  * @param newpkg the new package to upgrade to
  */
-static int compute_download_size(alpm_pkg_t *newpkg)
+静态 整数 compute_download_size(alpm_pkg_t *newpkg)
 {
-	const char *fname;
-	char *fpath, *fnamepart = NULL;
+	常量 字符 *fname;
+	字符 *fpath, *fnamepart = NULL;
 	off_t size = 0;
 	alpm_handle_t *handle = newpkg->handle;
-	int ret = 0;
+	整数 ret = 0;
 
-	if(newpkg->origin != ALPM_PKG_FROM_SYNCDB) {
+	如果(newpkg->origin != ALPM_PKG_FROM_SYNCDB) {
 		newpkg->infolevel |= INFRQ_DSIZE;
 		newpkg->download_size = 0;
-		return 0;
+		返回 0;
 	}
 
 	ASSERT(newpkg->filename != NULL, RET_ERR(handle, ALPM_ERR_PKG_INVALID_NAME, -1));
@@ -326,17 +326,17 @@ static int compute_download_size(alpm_pkg_t *newpkg)
 	fpath = _alpm_filecache_find(handle, fname);
 
 	/* downloaded file exists, so there's nothing to grab */
-	if(fpath) {
+	如果(fpath) {
 		size = 0;
-		goto finish;
+		跳转 finish;
 	}
 
-	CALLOC(fnamepart, strlen(fname) + 6, sizeof(char), return -1);
+	CALLOC(fnamepart, strlen(fname) + 6, 大小(字符), 返回 -1);
 	sprintf(fnamepart, "%s.part", fname);
 	fpath = _alpm_filecache_find(handle, fnamepart);
-	if(fpath) {
-		struct stat st;
-		if(stat(fpath, &st) == 0) {
+	如果(fpath) {
+		结构体 stat st;
+		如果(stat(fpath, &st) == 0) {
 			/* subtract the size of the .part file */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "using (package - .part) size\n");
 			size = newpkg->size - st.st_size;
@@ -345,7 +345,7 @@ static int compute_download_size(alpm_pkg_t *newpkg)
 
 		/* tell the caller that we have a partial */
 		ret = 1;
-	} else {
+	} 否则 {
 		size = newpkg->size;
 	}
 
@@ -359,44 +359,44 @@ finish:
 	FREE(fpath);
 	FREE(fnamepart);
 
-	return ret;
+	返回 ret;
 }
 
-int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
+整数 _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 {
 	alpm_list_t *i, *j;
 	alpm_list_t *deps = NULL;
 	alpm_list_t *unresolvable = NULL;
-	int from_sync = 0;
-	int ret = 0;
+	整数 from_sync = 0;
+	整数 ret = 0;
 	alpm_trans_t *trans = handle->trans;
 	alpm_event_t event;
 
-	if(data) {
+	如果(data) {
 		*data = NULL;
 	}
 
-	for(i = trans->add; i; i = i->next) {
+	循环(i = trans->add; i; i = i->next) {
 		alpm_pkg_t *spkg = i->data;
-		if (spkg->origin == ALPM_PKG_FROM_SYNCDB){
+		如果 (spkg->origin == ALPM_PKG_FROM_SYNCDB){
 			from_sync = 1;
-			break;
+			中断;
 		}
 	}
 
 	/* ensure all sync database are valid if we will be using them */
-	for(i = handle->dbs_sync; i; i = i->next) {
-		const alpm_db_t *db = i->data;
-		if(db->status & DB_STATUS_INVALID) {
+	循环(i = handle->dbs_sync; i; i = i->next) {
+		常量 alpm_db_t *db = i->data;
+		如果(db->status & DB_STATUS_INVALID) {
 			RET_ERR(handle, ALPM_ERR_DB_INVALID, -1);
 		}
 		/* missing databases are not allowed if we have sync targets */
-		if(from_sync && db->status & DB_STATUS_MISSING) {
+		如果(from_sync && db->status & DB_STATUS_MISSING) {
 			RET_ERR(handle, ALPM_ERR_DB_NOT_FOUND, -1);
 		}
 	}
 
-	if(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
+	如果(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
 		alpm_list_t *resolved = NULL;
 		alpm_list_t *remove = alpm_list_copy(trans->remove);
 		alpm_list_t *localpkgs;
@@ -408,9 +408,9 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 		_alpm_log(handle, ALPM_LOG_DEBUG, "resolving target's dependencies\n");
 
 		/* build remove list for resolvedeps */
-		for(i = trans->add; i; i = i->next) {
+		循环(i = trans->add; i; i = i->next) {
 			alpm_pkg_t *spkg = i->data;
-			for(j = spkg->removes; j; j = j->next) {
+			循环(j = spkg->removes; j; j = j->next) {
 				remove = alpm_list_add(remove, j->data);
 			}
 		}
@@ -422,9 +422,9 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 
 		/* Resolve packages in the transaction one at a time, in addition
 		   building up a list of packages which could not be resolved. */
-		for(i = trans->add; i; i = i->next) {
+		循环(i = trans->add; i; i = i->next) {
 			alpm_pkg_t *pkg = i->data;
-			if(_alpm_resolvedeps(handle, localpkgs, pkg, trans->add,
+			如果(_alpm_resolvedeps(handle, localpkgs, pkg, trans->add,
 						&resolved, remove, data) == -1) {
 				unresolvable = alpm_list_add(unresolvable, pkg);
 			}
@@ -436,26 +436,26 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 
 		/* If there were unresolvable top-level packages, prompt the user to
 		   see if they'd like to ignore them rather than failing the sync */
-		if(unresolvable != NULL) {
+		如果(unresolvable != NULL) {
 			alpm_question_remove_pkgs_t question = {
 				.type = ALPM_QUESTION_REMOVE_PKGS,
 				.skip = 0,
 				.packages = unresolvable
 			};
 			QUESTION(handle, &question);
-			if(question.skip) {
+			如果(question.skip) {
 				/* User wants to remove the unresolvable packages from the
 				   transaction. The packages will be removed from the actual
 				   transaction when the transaction packages are replaced with a
 				   dependency-reordered list below */
 				handle->pm_errno = ALPM_ERR_OK;
-				if(data) {
+				如果(data) {
 					alpm_list_free_inner(*data,
 							(alpm_list_fn_free)alpm_depmissing_free);
 					alpm_list_free(*data);
 					*data = NULL;
 				}
-			} else {
+			} 否则 {
 				/* pm_errno was set by resolvedeps, callback may have overwrote it */
 				alpm_list_free(resolved);
 				alpm_list_free(unresolvable);
@@ -465,11 +465,11 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 		}
 
 		/* Ensure two packages don't have the same filename */
-		for(i = resolved; i; i = i->next) {
+		循环(i = resolved; i; i = i->next) {
 			alpm_pkg_t *pkg1 = i->data;
-			for(j = i->next; j; j = j->next) {
+			循环(j = i->next; j; j = j->next) {
 				alpm_pkg_t *pkg2 = j->data;
-				if(strcmp(pkg1->filename, pkg2->filename) == 0) {
+				如果(strcmp(pkg1->filename, pkg2->filename) == 0) {
 					ret = -1;
 					handle->pm_errno = ALPM_ERR_TRANS_DUP_FILENAME;
 					_alpm_log(handle, ALPM_LOG_ERROR, _("packages %s and %s have the same filename: %s\n"),
@@ -478,15 +478,15 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 			}
 		}
 
-		if(ret != 0) {
+		如果(ret != 0) {
 			alpm_list_free(resolved);
-			goto cleanup;
+			跳转 cleanup;
 		}
 
 		/* Set DEPEND reason for pulled packages */
-		for(i = resolved; i; i = i->next) {
+		循环(i = resolved; i; i = i->next) {
 			alpm_pkg_t *pkg = i->data;
-			if(!alpm_pkg_find(trans->add, pkg->name)) {
+			如果(!alpm_pkg_find(trans->add, pkg->name)) {
 				pkg->reason = ALPM_PKG_REASON_DEPEND;
 			}
 		}
@@ -504,7 +504,7 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 		EVENT(handle, &event);
 	}
 
-	if(!(trans->flags & ALPM_TRANS_FLAG_NOCONFLICTS)) {
+	如果(!(trans->flags & ALPM_TRANS_FLAG_NOCONFLICTS)) {
 		/* check for inter-conflicts and whatnot */
 		event.type = ALPM_EVENT_INTERCONFLICTS_START;
 		EVENT(handle, &event);
@@ -515,17 +515,17 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 		_alpm_log(handle, ALPM_LOG_DEBUG, "check targets vs targets\n");
 		deps = _alpm_innerconflicts(handle, trans->add);
 
-		for(i = deps; i; i = i->next) {
+		循环(i = deps; i; i = i->next) {
 			alpm_conflict_t *conflict = i->data;
-			const char *name1 = conflict->package1->name;
-			const char *name2 = conflict->package2->name;
+			常量 字符 *name1 = conflict->package1->name;
+			常量 字符 *name2 = conflict->package2->name;
 			alpm_pkg_t *rsync, *sync, *sync1, *sync2;
 
 			/* have we already removed one of the conflicting targets? */
 			sync1 = alpm_pkg_find(trans->add, name1);
 			sync2 = alpm_pkg_find(trans->add, name2);
-			if(!sync1 || !sync2) {
-				continue;
+			如果(!sync1 || !sync2) {
+				继续;
 			}
 
 			_alpm_log(handle, ALPM_LOG_DEBUG, "conflicting packages in the sync list: '%s' <-> '%s'\n",
@@ -534,19 +534,19 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 			/* if sync1 provides sync2, we remove sync2 from the targets, and vice versa */
 			alpm_depend_t *dep1 = alpm_dep_from_string(name1);
 			alpm_depend_t *dep2 = alpm_dep_from_string(name2);
-			if(_alpm_depcmp(sync1, dep2)) {
+			如果(_alpm_depcmp(sync1, dep2)) {
 				rsync = sync2;
 				sync = sync1;
-			} else if(_alpm_depcmp(sync2, dep1)) {
+			} 否则 如果(_alpm_depcmp(sync2, dep1)) {
 				rsync = sync1;
 				sync = sync2;
-			} else {
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("unresolvable package conflicts detected\n"));
 				handle->pm_errno = ALPM_ERR_CONFLICTING_DEPS;
 				ret = -1;
-				if(data) {
+				如果(data) {
 					alpm_conflict_t *newconflict = _alpm_conflict_dup(conflict);
-					if(newconflict) {
+					如果(newconflict) {
 						*data = alpm_list_add(*data, newconflict);
 					}
 				}
@@ -554,7 +554,7 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 				alpm_list_free(deps);
 				alpm_dep_free(dep1);
 				alpm_dep_free(dep2);
-				goto cleanup;
+				跳转 cleanup;
 			}
 			alpm_dep_free(dep1);
 			alpm_dep_free(dep2);
@@ -576,55 +576,55 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 		_alpm_log(handle, ALPM_LOG_DEBUG, "check targets vs db and db vs targets\n");
 		deps = _alpm_outerconflicts(handle->db_local, trans->add);
 
-		for(i = deps; i; i = i->next) {
+		循环(i = deps; i; i = i->next) {
 			alpm_question_conflict_t question = {
 				.type = ALPM_QUESTION_CONFLICT_PKG,
 				.remove = 0,
 				.conflict = i->data
 			};
 			alpm_conflict_t *conflict = i->data;
-			const char *name1 = conflict->package1->name;
-			const char *name2 = conflict->package2->name;
-			int found = 0;
+			常量 字符 *name1 = conflict->package1->name;
+			常量 字符 *name2 = conflict->package2->name;
+			整数 found = 0;
 
 			/* if name2 (the local package) is not elected for removal,
 			   we ask the user */
-			if(alpm_pkg_find(trans->remove, name2)) {
+			如果(alpm_pkg_find(trans->remove, name2)) {
 				found = 1;
 			}
-			for(j = trans->add; j && !found; j = j->next) {
+			循环(j = trans->add; j && !found; j = j->next) {
 				alpm_pkg_t *spkg = j->data;
-				if(alpm_pkg_find(spkg->removes, name2)) {
+				如果(alpm_pkg_find(spkg->removes, name2)) {
 					found = 1;
 				}
 			}
-			if(found) {
-				continue;
+			如果(found) {
+				继续;
 			}
 
 			_alpm_log(handle, ALPM_LOG_DEBUG, "package '%s-%s' conflicts with '%s-%s'\n",
 					name1, conflict->package1->version, name2,conflict->package2->version);
 
 			QUESTION(handle, &question);
-			if(question.remove) {
+			如果(question.remove) {
 				/* append to the removes list */
 				alpm_pkg_t *sync = alpm_pkg_find(trans->add, name1);
 				alpm_pkg_t *local = _alpm_db_get_pkgfromcache(handle->db_local, name2);
 				_alpm_log(handle, ALPM_LOG_DEBUG, "electing '%s' for removal\n", name2);
 				sync->removes = alpm_list_add(sync->removes, local);
-			} else { /* abort */
+			} 否则 { /* abort */
 				_alpm_log(handle, ALPM_LOG_ERROR, _("unresolvable package conflicts detected\n"));
 				handle->pm_errno = ALPM_ERR_CONFLICTING_DEPS;
 				ret = -1;
-				if(data) {
+				如果(data) {
 					alpm_conflict_t *newconflict = _alpm_conflict_dup(conflict);
-					if(newconflict) {
+					如果(newconflict) {
 						*data = alpm_list_add(*data, newconflict);
 					}
 				}
 				alpm_list_free_inner(deps, (alpm_list_fn_free)alpm_conflict_free);
 				alpm_list_free(deps);
-				goto cleanup;
+				跳转 cleanup;
 			}
 		}
 		event.type = ALPM_EVENT_INTERCONFLICTS_DONE;
@@ -634,62 +634,62 @@ int _alpm_sync_prepare(alpm_handle_t *handle, alpm_list_t **data)
 	}
 
 	/* Build trans->remove list */
-	for(i = trans->add; i; i = i->next) {
+	循环(i = trans->add; i; i = i->next) {
 		alpm_pkg_t *spkg = i->data;
-		for(j = spkg->removes; j; j = j->next) {
+		循环(j = spkg->removes; j; j = j->next) {
 			alpm_pkg_t *rpkg = j->data;
-			if(!alpm_pkg_find(trans->remove, rpkg->name)) {
+			如果(!alpm_pkg_find(trans->remove, rpkg->name)) {
 				alpm_pkg_t *copy;
 				_alpm_log(handle, ALPM_LOG_DEBUG, "adding '%s' to remove list\n", rpkg->name);
-				if(_alpm_pkg_dup(rpkg, &copy) == -1) {
-					return -1;
+				如果(_alpm_pkg_dup(rpkg, &copy) == -1) {
+					返回 -1;
 				}
 				trans->remove = alpm_list_add(trans->remove, copy);
 			}
 		}
 	}
 
-	if(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
+	如果(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "checking dependencies\n");
 		deps = alpm_checkdeps(handle, _alpm_db_get_pkgcache(handle->db_local),
 				trans->remove, trans->add, 1);
-		if(deps) {
+		如果(deps) {
 			handle->pm_errno = ALPM_ERR_UNSATISFIED_DEPS;
 			ret = -1;
-			if(data) {
+			如果(data) {
 				*data = deps;
-			} else {
+			} 否则 {
 				alpm_list_free_inner(deps,
 						(alpm_list_fn_free)alpm_depmissing_free);
 				alpm_list_free(deps);
 			}
-			goto cleanup;
+			跳转 cleanup;
 		}
 	}
-	for(i = trans->add; i; i = i->next) {
+	循环(i = trans->add; i; i = i->next) {
 		/* update download size field */
 		alpm_pkg_t *spkg = i->data;
 		alpm_pkg_t *lpkg = alpm_db_get_pkg(handle->db_local, spkg->name);
-		if(compute_download_size(spkg) < 0) {
+		如果(compute_download_size(spkg) < 0) {
 			ret = -1;
-			goto cleanup;
+			跳转 cleanup;
 		}
-		if(lpkg && _alpm_pkg_dup(lpkg, &spkg->oldpkg) != 0) {
+		如果(lpkg && _alpm_pkg_dup(lpkg, &spkg->oldpkg) != 0) {
 			ret = -1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 	}
 
 cleanup:
-	return ret;
+	返回 ret;
 }
 
 off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
 {
-	if(!(newpkg->infolevel & INFRQ_DSIZE)) {
+	如果(!(newpkg->infolevel & INFRQ_DSIZE)) {
 		compute_download_size(newpkg);
 	}
-	return newpkg->download_size;
+	返回 newpkg->download_size;
 }
 
 /**
@@ -700,7 +700,7 @@ off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
  *
  * @return 1 if file was removed, 0 otherwise
  */
-static int prompt_to_delete(alpm_handle_t *handle, const char *filepath,
+静态 整数 prompt_to_delete(alpm_handle_t *handle, 常量 字符 *filepath,
 		alpm_errno_t reason)
 {
 	alpm_question_corrupted_t question = {
@@ -710,8 +710,8 @@ static int prompt_to_delete(alpm_handle_t *handle, const char *filepath,
 		.reason = reason
 	};
 	QUESTION(handle, &question);
-	if(question.remove) {
-		char *sig_filepath;
+	如果(question.remove) {
+		字符 *sig_filepath;
 
 		unlink(filepath);
 
@@ -719,24 +719,24 @@ static int prompt_to_delete(alpm_handle_t *handle, const char *filepath,
 		unlink(sig_filepath);
 		FREE(sig_filepath);
 	}
-	return question.remove;
+	返回 question.remove;
 }
 
-static int find_dl_candidates(alpm_handle_t *handle, alpm_list_t **files)
+静态 整数 find_dl_candidates(alpm_handle_t *handle, alpm_list_t **files)
 {
-	for(alpm_list_t *i = handle->trans->add; i; i = i->next) {
+	循环(alpm_list_t *i = handle->trans->add; i; i = i->next) {
 		alpm_pkg_t *spkg = i->data;
 
-		if(spkg->origin != ALPM_PKG_FROM_FILE) {
+		如果(spkg->origin != ALPM_PKG_FROM_FILE) {
 			alpm_db_t *repo = spkg->origin_data.db;
 			bool need_download;
-			int siglevel = alpm_db_get_siglevel(alpm_pkg_get_db(spkg));
+			整数 siglevel = alpm_db_get_siglevel(alpm_pkg_get_db(spkg));
 
-			if(!repo->servers) {
+			如果(!repo->servers) {
 				handle->pm_errno = ALPM_ERR_SERVER_NONE;
 				_alpm_log(handle, ALPM_LOG_ERROR, "%s: %s\n",
 						alpm_strerror(handle->pm_errno), repo->treename);
-				return -1;
+				返回 -1;
 			}
 
 			ASSERT(spkg->filename != NULL, RET_ERR(handle, ALPM_ERR_PKG_INVALID_NAME, -1));
@@ -746,9 +746,9 @@ static int find_dl_candidates(alpm_handle_t *handle, alpm_list_t **files)
 			 * accompanion *.sig file as well.
 			 * If *.sig is not cached then force download the package + its signature file.
 			 */
-			if(!need_download && (siglevel & ALPM_SIG_PACKAGE)) {
-				char *sig_filename = NULL;
-				int len = strlen(spkg->filename) + 5;
+			如果(!need_download && (siglevel & ALPM_SIG_PACKAGE)) {
+				字符 *sig_filename = NULL;
+				整数 len = strlen(spkg->filename) + 5;
 
 				MALLOC(sig_filename, len, RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 				snprintf(sig_filename, len, "%s.sig", spkg->filename);
@@ -758,20 +758,20 @@ static int find_dl_candidates(alpm_handle_t *handle, alpm_list_t **files)
 				FREE(sig_filename);
 			}
 
-			if(need_download) {
+			如果(need_download) {
 				*files = alpm_list_add(*files, spkg);
 			}
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int download_files(alpm_handle_t *handle)
+静态 整数 download_files(alpm_handle_t *handle)
 {
-	const char *cachedir;
+	常量 字符 *cachedir;
 	alpm_list_t *i, *files = NULL;
-	int ret = 0;
+	整数 ret = 0;
 	alpm_event_t event = {0};
 	alpm_list_t *payloads = NULL;
 
@@ -779,50 +779,50 @@ static int download_files(alpm_handle_t *handle)
 	handle->trans->state = STATE_DOWNLOADING;
 
 	ret = find_dl_candidates(handle, &files);
-	if(ret != 0) {
-		goto finish;
+	如果(ret != 0) {
+		跳转 finish;
 	}
 
-	if(files) {
+	如果(files) {
 		/* check for necessary disk space for download */
-		if(handle->checkspace) {
+		如果(handle->checkspace) {
 			off_t *file_sizes;
 			size_t idx, num_files;
 
 			_alpm_log(handle, ALPM_LOG_DEBUG, "checking available disk space for download\n");
 
 			num_files = alpm_list_count(files);
-			CALLOC(file_sizes, num_files, sizeof(off_t), goto finish);
+			CALLOC(file_sizes, num_files, 大小(off_t), 跳转 finish);
 
-			for(i = files, idx = 0; i; i = i->next, idx++) {
-				const alpm_pkg_t *pkg = i->data;
+			循环(i = files, idx = 0; i; i = i->next, idx++) {
+				常量 alpm_pkg_t *pkg = i->data;
 				file_sizes[idx] = pkg->size;
 			}
 
 			ret = _alpm_check_downloadspace(handle, cachedir, num_files, file_sizes);
 			free(file_sizes);
 
-			if(ret != 0) {
-				goto finish;
+			如果(ret != 0) {
+				跳转 finish;
 			}
 		}
 
 		event.type = ALPM_EVENT_PKG_RETRIEVE_START;
 
 		/* sum up the number of packages to download and its total size */
-		for(i = files; i; i = i->next) {
+		循环(i = files; i; i = i->next) {
 			alpm_pkg_t *spkg = i->data;
 			event.pkg_retrieve.total_size += spkg->download_size;
 			event.pkg_retrieve.num++;
 		}
 
 		EVENT(handle, &event);
-		for(i = files; i; i = i->next) {
+		循环(i = files; i; i = i->next) {
 			alpm_pkg_t *pkg = i->data;
-			int siglevel = alpm_db_get_siglevel(alpm_pkg_get_db(pkg));
-			struct dload_payload *payload = NULL;
+			整数 siglevel = alpm_db_get_siglevel(alpm_pkg_get_db(pkg));
+			结构体 dload_payload *payload = NULL;
 
-			CALLOC(payload, 1, sizeof(*payload), GOTO_ERR(handle, ALPM_ERR_MEMORY, finish));
+			CALLOC(payload, 1, 大小(*payload), GOTO_ERR(handle, ALPM_ERR_MEMORY, finish));
 			STRDUP(payload->remote_name, pkg->filename, FREE(payload); GOTO_ERR(handle, ALPM_ERR_MEMORY, finish));
 			STRDUP(payload->filepath, pkg->filename,
 				FREE(payload->remote_name); FREE(payload);
@@ -839,86 +839,86 @@ static int download_files(alpm_handle_t *handle)
 		}
 
 		ret = _alpm_download(handle, payloads, cachedir);
-		if(ret == -1) {
+		如果(ret == -1) {
 			event.type = ALPM_EVENT_PKG_RETRIEVE_FAILED;
 			EVENT(handle, &event);
 			_alpm_log(handle, ALPM_LOG_WARNING, _("failed to retrieve some files\n"));
-			goto finish;
+			跳转 finish;
 		}
 		event.type = ALPM_EVENT_PKG_RETRIEVE_DONE;
 		EVENT(handle, &event);
 	}
 
 finish:
-	if(payloads) {
+	如果(payloads) {
 		alpm_list_free_inner(payloads, (alpm_list_fn_free)_alpm_dload_payload_reset);
 		FREELIST(payloads);
 	}
 
-	if(files) {
+	如果(files) {
 		alpm_list_free(files);
 	}
 
-	for(i = handle->trans->add; i; i = i->next) {
+	循环(i = handle->trans->add; i; i = i->next) {
 		alpm_pkg_t *pkg = i->data;
 		pkg->infolevel &= ~INFRQ_DSIZE;
 		pkg->download_size = 0;
 	}
 
-	return ret;
+	返回 ret;
 }
 
 #ifdef HAVE_LIBGPGME
 
-static int key_cmp(const void *k1, const void *k2) {
-	const struct keyinfo_t *key1 = k1;
-	const char *key2 = k2;
+静态 整数 key_cmp(常量 空 *k1, 常量 空 *k2) {
+	常量 结构体 keyinfo_t *key1 = k1;
+	常量 字符 *key2 = k2;
 
-	return strcmp(key1->keyid, key2);
+	返回 strcmp(key1->keyid, key2);
 }
 
-static int check_keyring(alpm_handle_t *handle)
+静态 整数 check_keyring(alpm_handle_t *handle)
 {
 	size_t current = 0, numtargs;
 	alpm_list_t *i, *errors = NULL;
 	alpm_event_t event;
-	struct keyinfo_t *keyinfo;
+	结构体 keyinfo_t *keyinfo;
 
 	event.type = ALPM_EVENT_KEYRING_START;
 	EVENT(handle, &event);
 
 	numtargs = alpm_list_count(handle->trans->add);
 
-	for(i = handle->trans->add; i; i = i->next, current++) {
+	循环(i = handle->trans->add; i; i = i->next, current++) {
 		alpm_pkg_t *pkg = i->data;
-		int level;
+		整数 level;
 
-		int percent = (current * 100) / numtargs;
+		整数 percent = (current * 100) / numtargs;
 		PROGRESS(handle, ALPM_PROGRESS_KEYRING_START, "", percent,
 				numtargs, current);
 
-		if(pkg->origin == ALPM_PKG_FROM_FILE) {
-			continue; /* pkg_load() has been already called, this package is valid */
+		如果(pkg->origin == ALPM_PKG_FROM_FILE) {
+			继续; /* pkg_load() has been already called, this package is valid */
 		}
 
 		level = alpm_db_get_siglevel(alpm_pkg_get_db(pkg));
-		if((level & ALPM_SIG_PACKAGE)) {
-			unsigned char *sig = NULL;
+		如果((level & ALPM_SIG_PACKAGE)) {
+			无符号 字符 *sig = NULL;
 			size_t sig_len;
-			int ret = alpm_pkg_get_sig(pkg, &sig, &sig_len);
-			if(ret == 0) {
+			整数 ret = alpm_pkg_get_sig(pkg, &sig, &sig_len);
+			如果(ret == 0) {
 				alpm_list_t *keys = NULL;
-				if(alpm_extract_keyid(handle, pkg->name, sig,
+				如果(alpm_extract_keyid(handle, pkg->name, sig,
 							sig_len, &keys) == 0) {
 					alpm_list_t *k;
-					for(k = keys; k; k = k->next) {
-						char *key = k->data;
+					循环(k = keys; k; k = k->next) {
+						字符 *key = k->data;
 						_alpm_log(handle, ALPM_LOG_DEBUG, "found signature key: %s\n", key);
-						if(!alpm_list_find(errors, key, key_cmp) &&
+						如果(!alpm_list_find(errors, key, key_cmp) &&
 								_alpm_key_in_keychain(handle, key) == 0) {
-							keyinfo = malloc(sizeof(struct keyinfo_t));
-							if(!keyinfo) {
-								break;
+							keyinfo = malloc(大小(结构体 keyinfo_t));
+							如果(!keyinfo) {
+								中断;
 							}
 							keyinfo->uid = strdup(pkg->packager);
 							keyinfo->keyid = strdup(key);
@@ -937,14 +937,14 @@ static int check_keyring(alpm_handle_t *handle)
 	event.type = ALPM_EVENT_KEYRING_DONE;
 	EVENT(handle, &event);
 
-	if(errors) {
+	如果(errors) {
 		event.type = ALPM_EVENT_KEY_DOWNLOAD_START;
 		EVENT(handle, &event);
-		int fail = 0;
+		整数 fail = 0;
 		alpm_list_t *k;
-		for(k = errors; k; k = k->next) {
+		循环(k = errors; k; k = k->next) {
 			keyinfo = k->data;
-			if(_alpm_key_import(handle, keyinfo->uid, keyinfo->keyid) == -1) {
+			如果(_alpm_key_import(handle, keyinfo->uid, keyinfo->keyid) == -1) {
 				fail = 1;
 			}
 			free(keyinfo->uid);
@@ -954,25 +954,25 @@ static int check_keyring(alpm_handle_t *handle)
 		alpm_list_free(errors);
 		event.type = ALPM_EVENT_KEY_DOWNLOAD_DONE;
 		EVENT(handle, &event);
-		if(fail) {
+		如果(fail) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("required key missing from keyring\n"));
-			return -1;
+			返回 -1;
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 #endif /* HAVE_LIBGPGME */
 
-static int check_validity(alpm_handle_t *handle,
+静态 整数 check_validity(alpm_handle_t *handle,
 		size_t total, uint64_t total_bytes)
 {
-	struct validity {
+	结构体 validity {
 		alpm_pkg_t *pkg;
-		char *path;
+		字符 *path;
 		alpm_siglist_t *siglist;
-		int siglevel;
-		int validation;
+		整数 siglevel;
+		整数 validation;
 		alpm_errno_t error;
 	};
 	size_t current = 0;
@@ -984,20 +984,20 @@ static int check_validity(alpm_handle_t *handle,
 	event.type = ALPM_EVENT_INTEGRITY_START;
 	EVENT(handle, &event);
 
-	for(i = handle->trans->add; i; i = i->next, current++) {
-		struct validity v = { i->data, NULL, NULL, 0, 0, 0 };
-		int percent = (int)(((double)current_bytes / total_bytes) * 100);
+	循环(i = handle->trans->add; i; i = i->next, current++) {
+		结构体 validity v = { i->data, NULL, NULL, 0, 0, 0 };
+		整数 percent = (整数)(((双精度)current_bytes / total_bytes) * 100);
 
 		PROGRESS(handle, ALPM_PROGRESS_INTEGRITY_START, "", percent,
 				total, current);
-		if(v.pkg->origin == ALPM_PKG_FROM_FILE) {
-			continue; /* pkg_load() has been already called, this package is valid */
+		如果(v.pkg->origin == ALPM_PKG_FROM_FILE) {
+			继续; /* pkg_load() has been already called, this package is valid */
 		}
 
 		current_bytes += v.pkg->size;
 		v.path = _alpm_filecache_find(handle, v.pkg->filename);
 
-		if(!v.path) {
+		如果(!v.path) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("%s: could not find package in cache\n"), v.pkg->name);
 			RET_ERR(handle, ALPM_ERR_PKG_NOT_FOUND, -1);
@@ -1005,14 +1005,14 @@ static int check_validity(alpm_handle_t *handle,
 
 		v.siglevel = alpm_db_get_siglevel(alpm_pkg_get_db(v.pkg));
 
-		if(_alpm_pkg_validate_internal(handle, v.path, v.pkg,
+		如果(_alpm_pkg_validate_internal(handle, v.path, v.pkg,
 					v.siglevel, &v.siglist, &v.validation) == -1) {
-			struct validity *invalid;
+			结构体 validity *invalid;
 			v.error = handle->pm_errno;
-			MALLOC(invalid, sizeof(struct validity), return -1);
-			memcpy(invalid, &v, sizeof(struct validity));
+			MALLOC(invalid, 大小(结构体 validity), 返回 -1);
+			memcpy(invalid, &v, 大小(结构体 validity));
 			errors = alpm_list_add(errors, invalid);
-		} else {
+		} 否则 {
 			alpm_siglist_cleanup(v.siglist);
 			free(v.siglist);
 			free(v.path);
@@ -1025,31 +1025,31 @@ static int check_validity(alpm_handle_t *handle,
 	event.type = ALPM_EVENT_INTEGRITY_DONE;
 	EVENT(handle, &event);
 
-	if(errors) {
-		for(i = errors; i; i = i->next) {
-			struct validity *v = i->data;
-			switch(v->error) {
-				case ALPM_ERR_PKG_MISSING_SIG:
+	如果(errors) {
+		循环(i = errors; i; i = i->next) {
+			结构体 validity *v = i->data;
+			开关(v->error) {
+				情况 ALPM_ERR_PKG_MISSING_SIG:
 					_alpm_log(handle, ALPM_LOG_ERROR,
 							_("%s: missing required signature\n"), v->pkg->name);
-					break;
-				case ALPM_ERR_PKG_INVALID_SIG:
+					中断;
+				情况 ALPM_ERR_PKG_INVALID_SIG:
 					_alpm_process_siglist(handle, v->pkg->name, v->siglist,
 							v->siglevel & ALPM_SIG_PACKAGE_OPTIONAL,
 							v->siglevel & ALPM_SIG_PACKAGE_MARGINAL_OK,
 							v->siglevel & ALPM_SIG_PACKAGE_UNKNOWN_OK);
-					__attribute__((fallthrough));
-				case ALPM_ERR_PKG_INVALID_CHECKSUM:
+					属性((fallthrough));
+				情况 ALPM_ERR_PKG_INVALID_CHECKSUM:
 					prompt_to_delete(handle, v->path, v->error);
-					break;
-				case ALPM_ERR_PKG_NOT_FOUND:
-				case ALPM_ERR_BADPERMS:
-				case ALPM_ERR_PKG_OPEN:
+					中断;
+				情况 ALPM_ERR_PKG_NOT_FOUND:
+				情况 ALPM_ERR_BADPERMS:
+				情况 ALPM_ERR_PKG_OPEN:
 					_alpm_log(handle, ALPM_LOG_ERROR, _("failed to read file %s: %s\n"), v->path, alpm_strerror(v->error));
-					break;
-				default:
+					中断;
+				默认:
 					/* ignore */
-					break;
+					中断;
 			}
 			alpm_siglist_cleanup(v->siglist);
 			free(v->siglist);
@@ -1058,43 +1058,43 @@ static int check_validity(alpm_handle_t *handle,
 		}
 		alpm_list_free(errors);
 
-		if(handle->pm_errno == ALPM_ERR_OK) {
+		如果(handle->pm_errno == ALPM_ERR_OK) {
 			RET_ERR(handle, ALPM_ERR_PKG_INVALID, -1);
 		}
-		return -1;
+		返回 -1;
 	}
 
-	return 0;
+	返回 0;
 }
 
-static int dep_not_equal(const alpm_depend_t *left, const alpm_depend_t *right)
+静态 整数 dep_not_equal(常量 alpm_depend_t *left, 常量 alpm_depend_t *right)
 {
-	return left->name_hash != right->name_hash
+	返回 left->name_hash != right->name_hash
 		|| strcmp(left->name, right->name) != 0
 		|| left->mod != right->mod
 		|| (left->version == NULL) != (right->version == NULL)
 		|| ((left->version && right->version) && strcmp(left->version, right->version) != 0);
 }
 
-static int check_pkg_field_matches_db(alpm_handle_t *handle, const char *field,
+静态 整数 check_pkg_field_matches_db(alpm_handle_t *handle, 常量 字符 *field,
 		alpm_list_t *left, alpm_list_t *right, alpm_list_fn_cmp cmp)
 {
-	switch(alpm_list_cmp_unsorted(left, right, cmp)) {
-		case 0:
+	开关(alpm_list_cmp_unsorted(left, right, cmp)) {
+		情况 0:
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"internal package %s mismatch\n", field);
-			return 1;
-		case 1:
-			return 0;
-		default:
+			返回 1;
+		情况 1:
+			返回 0;
+		默认:
 			RET_ERR(handle, ALPM_ERR_MEMORY, -1);
 	}
 }
 
-static int check_pkg_matches_db(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
+静态 整数 check_pkg_matches_db(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
 {
 	alpm_handle_t *handle = spkg->handle;
-	int error = 0;
+	整数 error = 0;
 
 #define CHECK_FIELD(STR, FIELD, CMP) do { \
 	int ok = check_pkg_field_matches_db(handle, STR, spkg->FIELD, pkgfile->FIELD, (alpm_list_fn_cmp)CMP); \
@@ -1105,19 +1105,19 @@ static int check_pkg_matches_db(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
 	} \
 } while(0)
 
-	if(strcmp(spkg->name, pkgfile->name) != 0) {
+	如果(strcmp(spkg->name, pkgfile->name) != 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG,
 				"internal package name mismatch, expected: '%s', actual: '%s'\n",
 				spkg->name, pkgfile->name);
 		error = 1;
 	}
-	if(strcmp(spkg->version, pkgfile->version) != 0) {
+	如果(strcmp(spkg->version, pkgfile->version) != 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG,
 				"internal package version mismatch, expected: '%s', actual: '%s'\n",
 				spkg->version, pkgfile->version);
 		error = 1;
 	}
-	if(spkg->isize != pkgfile->isize) {
+	如果(spkg->isize != pkgfile->isize) {
 		_alpm_log(handle, ALPM_LOG_DEBUG,
 				"internal package install size mismatch, expected: '%ld', actual: '%ld'\n",
 				spkg->isize, pkgfile->isize);
@@ -1132,15 +1132,15 @@ static int check_pkg_matches_db(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
 
 #undef CHECK_FIELD
 
-	return error;
+	返回 error;
 }
 
 
-static int load_packages(alpm_handle_t *handle, alpm_list_t **data,
+静态 整数 load_packages(alpm_handle_t *handle, alpm_list_t **data,
 		size_t total, size_t total_bytes)
 {
 	size_t current = 0, current_bytes = 0;
-	int errors = 0;
+	整数 errors = 0;
 	alpm_list_t *i, *delete = NULL;
 	alpm_event_t event;
 
@@ -1148,22 +1148,22 @@ static int load_packages(alpm_handle_t *handle, alpm_list_t **data,
 	event.type = ALPM_EVENT_LOAD_START;
 	EVENT(handle, &event);
 
-	for(i = handle->trans->add; i; i = i->next, current++) {
-		int error = 0;
+	循环(i = handle->trans->add; i; i = i->next, current++) {
+		整数 error = 0;
 		alpm_pkg_t *spkg = i->data;
-		char *filepath;
-		int percent = (int)(((double)current_bytes / total_bytes) * 100);
+		字符 *filepath;
+		整数 percent = (整数)(((双精度)current_bytes / total_bytes) * 100);
 
 		PROGRESS(handle, ALPM_PROGRESS_LOAD_START, "", percent,
 				total, current);
-		if(spkg->origin == ALPM_PKG_FROM_FILE) {
-			continue; /* pkg_load() has been already called, this package is valid */
+		如果(spkg->origin == ALPM_PKG_FROM_FILE) {
+			继续; /* pkg_load() has been already called, this package is valid */
 		}
 
 		current_bytes += spkg->size;
 		filepath = _alpm_filecache_find(handle, spkg->filename);
 
-		if(!filepath) {
+		如果(!filepath) {
 			FREELIST(delete);
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("%s: could not find package in cache\n"), spkg->name);
@@ -1176,18 +1176,18 @@ static int load_packages(alpm_handle_t *handle, alpm_list_t **data,
 				"replacing pkgcache entry with package file for target %s\n",
 				spkg->name);
 		alpm_pkg_t *pkgfile =_alpm_pkg_load_internal(handle, filepath, 1);
-		if(!pkgfile) {
+		如果(!pkgfile) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "failed to load pkgfile internal\n");
 			error = 1;
-		} else {
+		} 否则 {
 			error |= check_pkg_matches_db(spkg, pkgfile);
 		}
-		if(error != 0) {
+		如果(error != 0) {
 			errors++;
 			*data = alpm_list_add(*data, strdup(spkg->filename));
 			delete = alpm_list_add(delete, filepath);
 			_alpm_pkg_free(pkgfile);
-			continue;
+			继续;
 		}
 		free(filepath);
 		/* copy over the install reason */
@@ -1208,44 +1208,44 @@ static int load_packages(alpm_handle_t *handle, alpm_list_t **data,
 	event.type = ALPM_EVENT_LOAD_DONE;
 	EVENT(handle, &event);
 
-	if(errors) {
-		for(i = delete; i; i = i->next) {
+	如果(errors) {
+		循环(i = delete; i; i = i->next) {
 			prompt_to_delete(handle, i->data, ALPM_ERR_PKG_INVALID);
 		}
 		FREELIST(delete);
 
-		if(handle->pm_errno == ALPM_ERR_OK) {
+		如果(handle->pm_errno == ALPM_ERR_OK) {
 			RET_ERR(handle, ALPM_ERR_PKG_INVALID, -1);
 		}
-		return -1;
+		返回 -1;
 	}
 
-	return 0;
+	返回 0;
 }
 
-int _alpm_sync_load(alpm_handle_t *handle, alpm_list_t **data)
+整数 _alpm_sync_load(alpm_handle_t *handle, alpm_list_t **data)
 {
 	alpm_list_t *i;
 	size_t total = 0;
 	uint64_t total_bytes = 0;
 	alpm_trans_t *trans = handle->trans;
 
-	if(download_files(handle) == -1) {
-		return -1;
+	如果(download_files(handle) == -1) {
+		返回 -1;
 	}
 
 #ifdef HAVE_LIBGPGME
 	/* make sure all required signatures are in keyring */
-	if(check_keyring(handle)) {
-		return -1;
+	如果(check_keyring(handle)) {
+		返回 -1;
 	}
 #endif
 
 	/* get the total size of all packages so we can adjust the progress bar more
 	 * realistically if there are small and huge packages involved */
-	for(i = trans->add; i; i = i->next) {
+	循环(i = trans->add; i; i = i->next) {
 		alpm_pkg_t *spkg = i->data;
-		if(spkg->origin != ALPM_PKG_FROM_FILE) {
+		如果(spkg->origin != ALPM_PKG_FROM_FILE) {
 			total_bytes += spkg->size;
 		}
 		total++;
@@ -1253,38 +1253,38 @@ int _alpm_sync_load(alpm_handle_t *handle, alpm_list_t **data)
 	/* this can only happen maliciously */
 	total_bytes = total_bytes ? total_bytes : 1;
 
-	if(check_validity(handle, total, total_bytes) != 0) {
-		return -1;
+	如果(check_validity(handle, total, total_bytes) != 0) {
+		返回 -1;
 	}
 
-	if(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY) {
-		return 0;
+	如果(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY) {
+		返回 0;
 	}
 
-	if(load_packages(handle, data, total, total_bytes)) {
-		return -1;
+	如果(load_packages(handle, data, total, total_bytes)) {
+		返回 -1;
 	}
 
-	return 0;
+	返回 0;
 }
 
-int _alpm_sync_check(alpm_handle_t *handle, alpm_list_t **data)
+整数 _alpm_sync_check(alpm_handle_t *handle, alpm_list_t **data)
 {
 	alpm_trans_t *trans = handle->trans;
 	alpm_event_t event;
 
 	/* fileconflict check */
-	if(!(trans->flags & ALPM_TRANS_FLAG_DBONLY)) {
+	如果(!(trans->flags & ALPM_TRANS_FLAG_DBONLY)) {
 		event.type = ALPM_EVENT_FILECONFLICTS_START;
 		EVENT(handle, &event);
 
 		_alpm_log(handle, ALPM_LOG_DEBUG, "looking for file conflicts\n");
 		alpm_list_t *conflict = _alpm_db_find_fileconflicts(handle,
 				trans->add, trans->remove);
-		if(conflict) {
-			if(data) {
+		如果(conflict) {
+			如果(data) {
 				*data = conflict;
-			} else {
+			} 否则 {
 				alpm_list_free_inner(conflict,
 						(alpm_list_fn_free)alpm_fileconflict_free);
 				alpm_list_free(conflict);
@@ -1297,45 +1297,45 @@ int _alpm_sync_check(alpm_handle_t *handle, alpm_list_t **data)
 	}
 
 	/* check available disk space */
-	if(handle->checkspace && !(trans->flags & ALPM_TRANS_FLAG_DBONLY)) {
+	如果(handle->checkspace && !(trans->flags & ALPM_TRANS_FLAG_DBONLY)) {
 		event.type = ALPM_EVENT_DISKSPACE_START;
 		EVENT(handle, &event);
 
 		_alpm_log(handle, ALPM_LOG_DEBUG, "checking available disk space\n");
-		if(_alpm_check_diskspace(handle) == -1) {
+		如果(_alpm_check_diskspace(handle) == -1) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("not enough free disk space\n"));
-			return -1;
+			返回 -1;
 		}
 
 		event.type = ALPM_EVENT_DISKSPACE_DONE;
 		EVENT(handle, &event);
 	}
 
-	return 0;
+	返回 0;
 }
 
-int _alpm_sync_commit(alpm_handle_t *handle)
+整数 _alpm_sync_commit(alpm_handle_t *handle)
 {
 	alpm_trans_t *trans = handle->trans;
 
 	/* remove conflicting and to-be-replaced packages */
-	if(trans->remove) {
+	如果(trans->remove) {
 		_alpm_log(handle, ALPM_LOG_DEBUG,
 				"removing conflicting and to-be-replaced packages\n");
 		/* we want the frontend to be aware of commit details */
-		if(_alpm_remove_packages(handle, 0) == -1) {
+		如果(_alpm_remove_packages(handle, 0) == -1) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("could not commit removal transaction\n"));
-			return -1;
+			返回 -1;
 		}
 	}
 
 	/* install targets */
 	_alpm_log(handle, ALPM_LOG_DEBUG, "installing packages\n");
-	if(_alpm_upgrade_packages(handle) == -1) {
+	如果(_alpm_upgrade_packages(handle) == -1) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not commit transaction\n"));
-		return -1;
+		返回 -1;
 	}
 
-	return 0;
+	返回 0;
 }

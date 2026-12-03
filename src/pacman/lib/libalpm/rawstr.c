@@ -31,63 +31,63 @@
 
 /* Portable, consistent toupper (remember EBCDIC). Do not use toupper() because
 	 its behavior is altered by the current locale. */
-static char raw_toupper(char in)
+静态 字符 raw_toupper(字符 in)
 {
-	switch(in) {
-	case 'a':
-		return 'A';
-	case 'b':
-		return 'B';
-	case 'c':
-		return 'C';
-	case 'd':
-		return 'D';
-	case 'e':
-		return 'E';
-	case 'f':
-		return 'F';
-	case 'g':
-		return 'G';
-	case 'h':
-		return 'H';
-	case 'i':
-		return 'I';
-	case 'j':
-		return 'J';
-	case 'k':
-		return 'K';
-	case 'l':
-		return 'L';
-	case 'm':
-		return 'M';
-	case 'n':
-		return 'N';
-	case 'o':
-		return 'O';
-	case 'p':
-		return 'P';
-	case 'q':
-		return 'Q';
-	case 'r':
-		return 'R';
-	case 's':
-		return 'S';
-	case 't':
-		return 'T';
-	case 'u':
-		return 'U';
-	case 'v':
-		return 'V';
-	case 'w':
-		return 'W';
-	case 'x':
-		return 'X';
-	case 'y':
-		return 'Y';
-	case 'z':
-		return 'Z';
+	开关(in) {
+	情况 'a':
+		返回 'A';
+	情况 'b':
+		返回 'B';
+	情况 'c':
+		返回 'C';
+	情况 'd':
+		返回 'D';
+	情况 'e':
+		返回 'E';
+	情况 'f':
+		返回 'F';
+	情况 'g':
+		返回 'G';
+	情况 'h':
+		返回 'H';
+	情况 'i':
+		返回 'I';
+	情况 'j':
+		返回 'J';
+	情况 'k':
+		返回 'K';
+	情况 'l':
+		返回 'L';
+	情况 'm':
+		返回 'M';
+	情况 'n':
+		返回 'N';
+	情况 'o':
+		返回 'O';
+	情况 'p':
+		返回 'P';
+	情况 'q':
+		返回 'Q';
+	情况 'r':
+		返回 'R';
+	情况 's':
+		返回 'S';
+	情况 't':
+		返回 'T';
+	情况 'u':
+		返回 'U';
+	情况 'v':
+		返回 'V';
+	情况 'w':
+		返回 'W';
+	情况 'x':
+		返回 'X';
+	情况 'y':
+		返回 'Y';
+	情况 'z':
+		返回 'Z';
 	}
-	return in;
+	返回 in;
 }
 
 /*
@@ -100,12 +100,12 @@ static char raw_toupper(char in)
  * non-ascii.
  */
 
-int _alpm_raw_cmp(const char *first, const char *second)
+整数 _alpm_raw_cmp(常量 字符 *first, 常量 字符 *second)
 {
-	while(*first && *second) {
-		if(raw_toupper(*first) != raw_toupper(*second)) {
+	当(*first && *second) {
+		如果(raw_toupper(*first) != raw_toupper(*second)) {
 			/* get out of the loop as soon as they don't match */
-			break;
+			中断;
 		}
 		first++;
 		second++;
@@ -113,23 +113,23 @@ int _alpm_raw_cmp(const char *first, const char *second)
 	/* we do the comparison here (possibly again), just to make sure that if the
 		 loop above is skipped because one of the strings reached zero, we must not
 		 return this as a successful match */
-	return (raw_toupper(*first) - raw_toupper(*second));
+	返回 (raw_toupper(*first) - raw_toupper(*second));
 }
 
-int _alpm_raw_ncmp(const char *first, const char *second, size_t max)
+整数 _alpm_raw_ncmp(常量 字符 *first, 常量 字符 *second, size_t max)
 {
-	while(*first && *second && max) {
-		if(raw_toupper(*first) != raw_toupper(*second)) {
-			break;
+	当(*first && *second && max) {
+		如果(raw_toupper(*first) != raw_toupper(*second)) {
+			中断;
 		}
 		max--;
 		first++;
 		second++;
 	}
-	if(0 == max) {
+	如果(0 == max) {
 		/* they are equal this far */
-		return 0;
+		返回 0;
 	}
 
-	return (raw_toupper(*first) - raw_toupper(*second));
+	返回 (raw_toupper(*first) - raw_toupper(*second));
 }

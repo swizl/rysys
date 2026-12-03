@@ -22,7 +22,7 @@
 
 #include <alpm.h>
 
-int check_pkg_fast(alpm_pkg_t *pkg);
-int check_pkg_full(alpm_pkg_t *pkg);
+整数 check_pkg_fast(alpm_pkg_t *pkg);
+整数 check_pkg_full(alpm_pkg_t *pkg);
 
 #endif /* PM_CHECK_H */

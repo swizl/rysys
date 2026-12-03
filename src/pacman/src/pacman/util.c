@@ -47,15 +47,15 @@
 #include "conf.h"
 #include "callback.h"
 
-static int cached_columns = -1;
+静态 整数 cached_columns = -1;
 
-struct table_cell_t {
-	char *label;
+结构体 table_cell_t {
+	字符 *label;
 	size_t len;
-	int mode;
+	整数 mode;
 };
 
-enum {
+枚举 {
 	CELL_NORMAL = 0,
 	CELL_TITLE = (1 << 0),
 	CELL_RIGHT_ALIGN = (1 << 1),
@@ -80,274 +80,274 @@ enum {
 	} \
 
 
-int trans_init(int flags, int check_valid)
+整数 trans_init(整数 flags, 整数 check_valid)
 {
-	int ret;
+	整数 ret;
 
 	check_syncdbs(0, check_valid);
 
 	ret = alpm_trans_init(config->handle, flags);
-	if(ret == -1) {
+	如果(ret == -1) {
 		trans_init_error();
-		return -1;
+		返回 -1;
 	}
-	return 0;
+	返回 0;
 }
 
-void trans_init_error(void)
+空 trans_init_error(空)
 {
 	alpm_errno_t err = alpm_errno(config->handle);
 	pm_printf(ALPM_LOG_ERROR, _("failed to init transaction (%s)\n"),
 			alpm_strerror(err));
-	if(err == ALPM_ERR_HANDLE_LOCK) {
-		const char *lockfile = alpm_option_get_lockfile(config->handle);
+	如果(err == ALPM_ERR_HANDLE_LOCK) {
+		常量 字符 *lockfile = alpm_option_get_lockfile(config->handle);
 		pm_printf(ALPM_LOG_ERROR, _("could not lock database: %s\n"),
 					strerror(errno));
-		if(access(lockfile, F_OK) == 0) {
+		如果(access(lockfile, F_OK) == 0) {
 			fprintf(stderr, _("  if you're sure a package manager is not already\n"
 						"  running, you can remove %s\n"), lockfile);
 		}
 	}
 }
 
-int trans_release(void)
+整数 trans_release(空)
 {
-	if(alpm_trans_release(config->handle) == -1) {
+	如果(alpm_trans_release(config->handle) == -1) {
 		pm_printf(ALPM_LOG_ERROR, _("failed to release transaction (%s)\n"),
 				alpm_strerror(alpm_errno(config->handle)));
-		return -1;
+		返回 -1;
 	}
-	return 0;
+	返回 0;
 }
 
-int needs_root(void)
+整数 needs_root(空)
 {
-	switch(config->op) {
-		case PM_OP_DATABASE:
-			return !config->op_q_check;
-		case PM_OP_UPGRADE:
-		case PM_OP_REMOVE:
-			return !config->print;
-		case PM_OP_SYNC:
-			return (config->op_s_clean || config->op_s_sync ||
+	开关(config->op) {
+		情况 PM_OP_DATABASE:
+			返回 !config->op_q_check;
+		情况 PM_OP_UPGRADE:
+		情况 PM_OP_REMOVE:
+			返回 !config->print;
+		情况 PM_OP_SYNC:
+			返回 (config->op_s_clean || config->op_s_sync ||
 					(!config->group && !config->op_s_info && !config->op_q_list &&
 					 !config->op_s_search && !config->print));
-		case PM_OP_FILES:
-			return config->op_s_sync;
-		default:
-			return 0;
+		情况 PM_OP_FILES:
+			返回 config->op_s_sync;
+		默认:
+			返回 0;
 	}
 }
 
-int check_syncdbs(size_t need_repos, int check_valid)
+整数 check_syncdbs(size_t need_repos, 整数 check_valid)
 {
-	int ret = 0;
+	整数 ret = 0;
 	alpm_list_t *i;
 	alpm_list_t *sync_dbs = alpm_get_syncdbs(config->handle);
 
-	if(need_repos && sync_dbs == NULL) {
+	如果(need_repos && sync_dbs == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("no usable package repositories configured.\n"));
-		return 1;
+		返回 1;
 	}
 
-	if(check_valid) {
+	如果(check_valid) {
 		/* ensure all known dbs are valid */
-		for(i = sync_dbs; i; i = alpm_list_next(i)) {
+		循环(i = sync_dbs; i; i = alpm_list_next(i)) {
 			alpm_db_t *db = i->data;
-			if(alpm_db_get_valid(db)) {
+			如果(alpm_db_get_valid(db)) {
 				pm_printf(ALPM_LOG_ERROR, _("database '%s' is not valid (%s)\n"),
 						alpm_db_get_name(db), alpm_strerror(alpm_errno(config->handle)));
 				ret = 1;
 			}
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
-int sync_syncdbs(int level, alpm_list_t *syncs)
+整数 sync_syncdbs(整数 level, alpm_list_t *syncs)
 {
-	int ret;
-	int force = (level < 2 ? 0 : 1);
+	整数 ret;
+	整数 force = (level < 2 ? 0 : 1);
 
 	multibar_move_completed_up(false);
 	ret = alpm_db_update(config->handle, syncs, force);
-	if(ret < 0) {
+	如果(ret < 0) {
 		pm_printf(ALPM_LOG_ERROR, _("failed to synchronize all databases (%s)\n"),
 			alpm_strerror(alpm_errno(config->handle)));
 	}
 
-	return (ret >= 0);
+	返回 (ret >= 0);
 }
 
 /* discard unhandled input on the terminal's input buffer */
-static int flush_term_input(int fd)
+静态 整数 flush_term_input(整数 fd)
 {
 #ifdef HAVE_TCFLUSH
-	if(isatty(fd)) {
-		return tcflush(fd, TCIFLUSH);
+	如果(isatty(fd)) {
+		返回 tcflush(fd, TCIFLUSH);
 	}
 #endif
 
 	/* fail silently */
-	return 0;
+	返回 0;
 }
 
-void columns_cache_reset(void)
+空 columns_cache_reset(空)
 {
 	cached_columns = -1;
 }
 
-static int getcols_fd(int fd)
+静态 整数 getcols_fd(整数 fd)
 {
-	int width = -1;
+	整数 width = -1;
 
-	if(!isatty(fd)) {
-		return 0;
+	如果(!isatty(fd)) {
+		返回 0;
 	}
 
 #if defined(TIOCGSIZE)
-	struct ttysize win;
-	if(ioctl(fd, TIOCGSIZE, &win) == 0) {
+	结构体 ttysize win;
+	如果(ioctl(fd, TIOCGSIZE, &win) == 0) {
 		width = win.ts_cols;
 	}
 #elif defined(TIOCGWINSZ)
-	struct winsize win;
-	if(ioctl(fd, TIOCGWINSZ, &win) == 0) {
+	结构体 winsize win;
+	如果(ioctl(fd, TIOCGWINSZ, &win) == 0) {
 		width = win.ws_col;
 	}
 #endif
 
-	if(width <= 0) {
-		return -EIO;
+	如果(width <= 0) {
+		返回 -EIO;
 	}
 
-	return width;
+	返回 width;
 }
 
-unsigned short getcols(void)
+无符号 短整型 getcols(空)
 {
-	const char *e;
-	int c = -1;
+	常量 字符 *e;
+	整数 c = -1;
 
-	if(cached_columns >= 0) {
-		return cached_columns;
+	如果(cached_columns >= 0) {
+		返回 cached_columns;
 	}
 
 	e = getenv("COLUMNS");
-	if(e && *e) {
-		char *p = NULL;
+	如果(e && *e) {
+		字符 *p = NULL;
 		c = strtol(e, &p, 10);
-		if(*p != '\0') {
+		如果(*p != '\0') {
 			c= -1;
 		}
 	}
 
-	if(c < 0) {
+	如果(c < 0) {
 		c = getcols_fd(STDOUT_FILENO);
 	}
 
-	if(c < 0) {
+	如果(c < 0) {
 		c = 80;
 	}
 
 	cached_columns = c;
-	return c;
+	返回 c;
 }
 
 /* does the same thing as 'rm -rf' */
-int rmrf(const char *path)
+整数 rmrf(常量 字符 *path)
 {
-	int errflag = 0;
-	struct dirent *dp;
+	整数 errflag = 0;
+	结构体 dirent *dp;
 	DIR *dirp;
 
-	if(!unlink(path)) {
-		return 0;
-	} else {
-		switch(errno) {
-		case ENOENT:
-			return 0;
-		case EPERM:
-		case EISDIR:
-			break;
-		default:
+	如果(!unlink(path)) {
+		返回 0;
+	} 否则 {
+		开关(errno) {
+		情况 ENOENT:
+			返回 0;
+		情况 EPERM:
+		情况 EISDIR:
+			中断;
+		默认:
 			/* not a directory */
-			return 1;
+			返回 1;
 		}
 
 		dirp = opendir(path);
-		if(!dirp) {
-			return 1;
+		如果(!dirp) {
+			返回 1;
 		}
-		for(dp = readdir(dirp); dp != NULL; dp = readdir(dirp)) {
-			if(strcmp(dp->d_name, "..") != 0 && strcmp(dp->d_name, ".") != 0) {
-				char name[PATH_MAX];
+		循环(dp = readdir(dirp); dp != NULL; dp = readdir(dirp)) {
+			如果(strcmp(dp->d_name, "..") != 0 && strcmp(dp->d_name, ".") != 0) {
+				字符 name[PATH_MAX];
 				snprintf(name, PATH_MAX, "%s/%s", path, dp->d_name);
 				errflag += rmrf(name);
 			}
 		}
 		closedir(dirp);
-		if(rmdir(path)) {
+		如果(rmdir(path)) {
 			errflag++;
 		}
-		return errflag;
+		返回 errflag;
 	}
 }
 
 /* output a string, but wrap words properly with a specified indentation
  */
-void indentprint(const char *str, unsigned short indent, unsigned short cols)
+空 indentprint(常量 字符 *str, 无符号 短整型 indent, 无符号 短整型 cols)
 {
 	wchar_t *wcstr;
-	const wchar_t *p;
+	常量 wchar_t *p;
 	size_t len, cidx;
 
-	if(!str) {
-		return;
+	如果(!str) {
+		返回;
 	}
 
 	/* if we're not a tty, or our tty is not wide enough that wrapping even makes
 	 * sense, print without indenting */
-	if(cols == 0 || indent > cols) {
+	如果(cols == 0 || indent > cols) {
 		fputs(str, stdout);
-		return;
+		返回;
 	}
 
 	len = strlen(str) + 1;
-	wcstr = calloc(len, sizeof(wchar_t));
+	wcstr = calloc(len, 大小(wchar_t));
 	len = mbstowcs(wcstr, str, len);
 	p = wcstr;
 	cidx = indent;
 
-	if(!p || !len) {
+	如果(!p || !len) {
 		free(wcstr);
-		return;
+		返回;
 	}
 
-	while(*p) {
-		if(*p == L' ') {
-			const wchar_t *q, *next;
+	当(*p) {
+		如果(*p == L' ') {
+			常量 wchar_t *q, *next;
 			p++;
-			if(p == NULL || *p == L' ') continue;
+			如果(p == NULL || *p == L' ') 继续;
 			next = wcschr(p, L' ');
-			if(next == NULL) {
+			如果(next == NULL) {
 				next = p + wcslen(p);
 			}
 			/* len captures # cols */
 			len = 0;
 			q = p;
-			while(q < next) {
+			当(q < next) {
 				len += wcwidth(*q++);
 			}
-			if((len + 1) > (cols - cidx)) {
+			如果((len + 1) > (cols - cidx)) {
 				/* wrap to a newline and reindent */
-				printf("\n%-*s", (int)indent, "");
+				printf("\n%-*s", (整数)indent, "");
 				cidx = indent;
-			} else {
+			} 否则 {
 				printf(" ");
 				cidx++;
 			}
-			continue;
+			继续;
 		}
 		printf("%lc", (wint_t)*p);
 		cidx += wcwidth(*p);
@@ -358,44 +358,44 @@ void indentprint(const char *str, unsigned short indent, unsigned short cols)
 
 /* Replace all occurrences of 'needle' with 'replace' in 'str', returning
  * a new string (must be free'd) */
-char *strreplace(const char *str, const char *needle, const char *replace)
+字符 *strreplace(常量 字符 *str, 常量 字符 *needle, 常量 字符 *replace)
 {
-	const char *p = NULL, *q = NULL;
-	char *newstr = NULL, *newp = NULL;
+	常量 字符 *p = NULL, *q = NULL;
+	字符 *newstr = NULL, *newp = NULL;
 	alpm_list_t *i = NULL, *list = NULL;
 	size_t needlesz = strlen(needle), replacesz = strlen(replace);
 	size_t newsz;
 
-	if(!str) {
-		return NULL;
+	如果(!str) {
+		返回 NULL;
 	}
 
 	p = str;
 	q = strstr(p, needle);
-	while(q) {
-		list = alpm_list_add(list, (char *)q);
+	当(q) {
+		list = alpm_list_add(list, (字符 *)q);
 		p = q + needlesz;
 		q = strstr(p, needle);
 	}
 
 	/* no occurrences of needle found */
-	if(!list) {
-		return strdup(str);
+	如果(!list) {
+		返回 strdup(str);
 	}
 	/* size of new string = size of old string + "number of occurrences of needle"
 	 * x "size difference between replace and needle" */
 	newsz = strlen(str) + 1 +
 		alpm_list_count(list) * (replacesz - needlesz);
-	newstr = calloc(newsz, sizeof(char));
-	if(!newstr) {
-		return NULL;
+	newstr = calloc(newsz, 大小(字符));
+	如果(!newstr) {
+		返回 NULL;
 	}
 
 	p = str;
 	newp = newstr;
-	for(i = list; i; i = alpm_list_next(i)) {
+	循环(i = list; i; i = alpm_list_next(i)) {
 		q = i->data;
-		if(q > p) {
+		如果(q > p) {
 			/* add chars between this occurrence and last occurrence, if any */
 			memcpy(newp, p, (size_t)(q - p));
 			newp += q - p;
@@ -406,71 +406,71 @@ char *strreplace(const char *str, const char *needle, const char *replace)
 	}
 	alpm_list_free(list);
 
-	if(*p) {
+	如果(*p) {
 		/* add the rest of 'p' */
 		strcpy(newp, p);
 	}
 
-	return newstr;
+	返回 newstr;
 }
 
-typedef char *(*formatfn)(void*);
+类型定义 字符 *(*formatfn)(空*);
 
-static char *concat_list(alpm_list_t *lst, formatfn fn)
+静态 字符 *concat_list(alpm_list_t *lst, formatfn fn)
 {
-	char *output = NULL, *tmp = NULL;
+	字符 *output = NULL, *tmp = NULL;
 
-	for(alpm_list_t *i = lst; i; i = alpm_list_next(i)) {
-		char *str = fn ? fn(i->data) : i->data;
+	循环(alpm_list_t *i = lst; i; i = alpm_list_next(i)) {
+		字符 *str = fn ? fn(i->data) : i->data;
 
-		if(str == NULL) {
-			continue;
+		如果(str == NULL) {
+			继续;
 		}
 
-		if(tmp) {
+		如果(tmp) {
 			asprintf(&output, "%s %s", tmp, str);
 			free(tmp);
-		} else {
+		} 否则 {
 			asprintf(&output, "%s", str);
 		}
 		tmp = output;
 
-		if(fn) {
+		如果(fn) {
 			free(str);
 		}
 	}
 
-	if(!output) {
+	如果(!output) {
 		asprintf(&output, "%s", "");
 	}
 
-	return output;
+	返回 output;
 }
 
-static size_t string_length(const char *s)
+静态 size_t string_length(常量 字符 *s)
 {
 	size_t len;
 	wchar_t *wcstr;
 
-	if(!s || s[0] == '\0') {
-		return 0;
+	如果(!s || s[0] == '\0') {
+		返回 0;
 	}
-	if(strchr(s, '\033')) {
-		char* replaced = malloc(sizeof(char) * strlen(s));
+	如果(strchr(s, '\033')) {
+		字符* replaced = malloc(大小(字符) * strlen(s));
 		size_t iter = 0;
-		for(; *s; s++) {
-			if(*s == '\033' && *(s+1) == '[' && isdigit((unsigned char)*(s+2))) {
+		循环(; *s; s++) {
+			如果(*s == '\033' && *(s+1) == '[' && isdigit((无符号 字符)*(s+2))) {
 				/* handle terminal colour escape sequences */
-				const char* t = s + 3;
+				常量 字符* t = s + 3;
 
-				while(isdigit((unsigned char)*t) || *t == ';') {
+				当(isdigit((无符号 字符)*t) || *t == ';') {
 					t++;
 				}
 
-				if(*t == 'm') {
+				如果(*t == 'm') {
 					/* end of terminal colour sequence */
 					s = t++;
-					continue;
+					继续;
 				}
 			}
 
@@ -479,26 +479,26 @@ static size_t string_length(const char *s)
 		}
 		replaced[iter] = '\0';
 		len = iter;
-		wcstr = calloc(len, sizeof(wchar_t));
+		wcstr = calloc(len, 大小(wchar_t));
 		len = mbstowcs(wcstr, replaced, len);
 		len = wcswidth(wcstr, len);
 		free(wcstr);
 		free(replaced);
-	} else {
+	} 否则 {
 		/* len goes from # bytes -> # chars -> # cols */
 		len = strlen(s) + 1;
-		wcstr = calloc(len, sizeof(wchar_t));
+		wcstr = calloc(len, 大小(wchar_t));
 		len = mbstowcs(wcstr, s, len);
 		len = wcswidth(wcstr, len);
 		free(wcstr);
 	}
 
-	return len;
+	返回 len;
 }
 
-static void add_table_cell(alpm_list_t **row, char *label, int mode)
+静态 空 add_table_cell(alpm_list_t **row, 字符 *label, 整数 mode)
 {
-	struct table_cell_t *cell = malloc(sizeof(struct table_cell_t));
+	结构体 table_cell_t *cell = malloc(大小(结构体 table_cell_t));
 
 	cell->label = label;
 	cell->mode = mode;
@@ -507,25 +507,25 @@ static void add_table_cell(alpm_list_t **row, char *label, int mode)
 	*row = alpm_list_add(*row, cell);
 }
 
-static void table_free_cell(void *ptr)
+静态 空 table_free_cell(空 *ptr)
 {
-	struct table_cell_t *cell = ptr;
+	结构体 table_cell_t *cell = ptr;
 
-	if(cell) {
-		if(cell->mode & CELL_FREE) {
+	如果(cell) {
+		如果(cell->mode & CELL_FREE) {
 			free(cell->label);
 		}
 		free(cell);
 	}
 }
 
-static void table_free(alpm_list_t *headers, alpm_list_t *rows)
+静态 空 table_free(alpm_list_t *headers, alpm_list_t *rows)
 {
 	alpm_list_t *i;
 
 	alpm_list_free_inner(headers, table_free_cell);
 
-	for(i = rows; i; i = alpm_list_next(i)) {
+	循环(i = rows; i; i = alpm_list_next(i)) {
 		alpm_list_free_inner(i->data, table_free_cell);
 		alpm_list_free(i->data);
 	}
@@ -534,12 +534,12 @@ static void table_free(alpm_list_t *headers, alpm_list_t *rows)
 	alpm_list_free(rows);
 }
 
-static void add_transaction_sizes_row(alpm_list_t **rows, char *label, off_t size)
+静态 空 add_transaction_sizes_row(alpm_list_t **rows, 字符 *label, off_t size)
 {
 	alpm_list_t *row = NULL;
-	char *str;
-	const char *units;
-	double s = humanize_size(size, 'M', 2, &units);
+	字符 *str;
+	常量 字符 *units;
+	双精度 s = humanize_size(size, 'M', 2, &units);
 	pm_asprintf(&str, "%.2f %s", s, units);
 
 	add_table_cell(&row, label, CELL_TITLE);
@@ -548,49 +548,49 @@ static void add_transaction_sizes_row(alpm_list_t **rows, char *label, off_t siz
 	*rows = alpm_list_add(*rows, row);
 }
 
-void string_display(const char *title, const char *string, unsigned short cols)
+空 string_display(常量 字符 *title, 常量 字符 *string, 无符号 短整型 cols)
 {
-	if(title) {
+	如果(title) {
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
-	if(string == NULL || string[0] == '\0') {
+	如果(string == NULL || string[0] == '\0') {
 		printf(_("None"));
-	} else {
+	} 否则 {
 		/* compute the length of title + a space */
 		size_t len = string_length(title) + 1;
-		indentprint(string, (unsigned short)len, cols);
+		indentprint(string, (无符号 短整型)len, cols);
 	}
 	printf("\n");
 }
 
-static void table_print_line(const alpm_list_t *line, short col_padding,
-		size_t colcount, const size_t *widths, const int *has_data)
+静态 空 table_print_line(常量 alpm_list_t *line, 短整型 col_padding,
+		size_t colcount, 常量 size_t *widths, 常量 整数 *has_data)
 {
 	size_t i;
-	int need_padding = 0;
-	const alpm_list_t *curcell;
+	整数 need_padding = 0;
+	常量 alpm_list_t *curcell;
 
-	for(i = 0, curcell = line; curcell && i < colcount;
+	循环(i = 0, curcell = line; curcell && i < colcount;
 			i++, curcell = alpm_list_next(curcell)) {
-		const struct table_cell_t *cell = curcell->data;
-		const char *str = (cell->label ? cell->label : "");
-		int cell_width;
+		常量 结构体 table_cell_t *cell = curcell->data;
+		常量 字符 *str = (cell->label ? cell->label : "");
+		整数 cell_width;
 
-		if(!has_data[i]) {
-			continue;
+		如果(!has_data[i]) {
+			继续;
 		}
 
 		/* calculate cell width, adjusting for multi-byte character strings */
-		cell_width = (int)widths[i] - string_length(str) + strlen(str);
+		cell_width = (整数)widths[i] - string_length(str) + strlen(str);
 		cell_width = cell->mode & CELL_RIGHT_ALIGN ? cell_width : -cell_width;
 
-		if(need_padding) {
+		如果(need_padding) {
 			printf("%*s", col_padding, "");
 		}
 
-		if(cell->mode & CELL_TITLE) {
+		如果(cell->mode & CELL_TITLE) {
 			printf("%s%*s%s", config->colstr.title, cell_width, str, config->colstr.nocolor);
-		} else {
+		} 否则 {
 			printf("%*s", cell_width, str);
 		}
 		need_padding = 1;
@@ -612,66 +612,66 @@ static void table_print_line(const alpm_list_t *line, short col_padding,
  *
  * @return the total width of the table; 0 on failure
  */
-static size_t table_calc_widths(const alpm_list_t *header,
-		const alpm_list_t *rows, short padding, size_t totalcols,
-		size_t **widths, int **has_data)
+静态 size_t table_calc_widths(常量 alpm_list_t *header,
+		常量 alpm_list_t *rows, 短整型 padding, size_t totalcols,
+		size_t **widths, 整数 **has_data)
 {
-	const alpm_list_t *i;
+	常量 alpm_list_t *i;
 	size_t curcol, totalwidth = 0, usefulcols = 0;
 	size_t *colwidths;
-	int *coldata;
+	整数 *coldata;
 
-	if(totalcols <= 0) {
-		return 0;
+	如果(totalcols <= 0) {
+		返回 0;
 	}
 
-	colwidths = malloc(totalcols * sizeof(size_t));
-	coldata = calloc(totalcols, sizeof(int));
-	if(!colwidths || !coldata) {
+	colwidths = malloc(totalcols * 大小(size_t));
+	coldata = calloc(totalcols, 大小(整数));
+	如果(!colwidths || !coldata) {
 		free(colwidths);
 		free(coldata);
-		return 0;
+		返回 0;
 	}
 	/* header determines column count and initial values of longest_strs */
-	for(i = header, curcol = 0; i; i = alpm_list_next(i), curcol++) {
-		const struct table_cell_t *row = i->data;
+	循环(i = header, curcol = 0; i; i = alpm_list_next(i), curcol++) {
+		常量 结构体 table_cell_t *row = i->data;
 		colwidths[curcol] = row->len;
 		/* note: header does not determine whether column has data */
 	}
 
 	/* now find the longest string in each column */
-	for(i = rows; i; i = alpm_list_next(i)) {
+	循环(i = rows; i; i = alpm_list_next(i)) {
 		/* grab first column of each row and iterate through columns */
-		const alpm_list_t *j = i->data;
-		for(curcol = 0; j; j = alpm_list_next(j), curcol++) {
-			const struct table_cell_t *cell = j->data;
+		常量 alpm_list_t *j = i->data;
+		循环(curcol = 0; j; j = alpm_list_next(j), curcol++) {
+			常量 结构体 table_cell_t *cell = j->data;
 			size_t str_len = cell ? cell->len : 0;
 
-			if(str_len > colwidths[curcol]) {
+			如果(str_len > colwidths[curcol]) {
 				colwidths[curcol] = str_len;
 			}
-			if(str_len > 0) {
+			如果(str_len > 0) {
 				coldata[curcol] = 1;
 			}
 		}
 	}
 
-	for(i = header, curcol = 0; i; i = alpm_list_next(i), curcol++) {
+	循环(i = header, curcol = 0; i; i = alpm_list_next(i), curcol++) {
 		/* only include columns that have data */
-		if(coldata[curcol]) {
+		如果(coldata[curcol]) {
 			usefulcols++;
 			totalwidth += colwidths[curcol];
 		}
 	}
 
 	/* add padding between columns */
-	if(usefulcols > 0) {
+	如果(usefulcols > 0) {
 		totalwidth += padding * (usefulcols - 1);
 	}
 
 	*widths = colwidths;
 	*has_data = coldata;
-	return totalwidth;
+	返回 totalwidth;
 }
 
 /** Displays the list in table format
@@ -683,17 +683,17 @@ static size_t table_calc_widths(const alpm_list_t *header,
  * @param cols the number of columns available in the terminal
  * @return -1 if not enough terminal cols available, else 0
  */
-static int table_display(const alpm_list_t *header,
-		const alpm_list_t *rows, unsigned short cols)
+静态 整数 table_display(常量 alpm_list_t *header,
+		常量 alpm_list_t *rows, 无符号 短整型 cols)
 {
-	const unsigned short padding = 2;
-	const alpm_list_t *i, *first;
+	常量 无符号 短整型 padding = 2;
+	常量 alpm_list_t *i, *first;
 	size_t *widths = NULL, totalcols, totalwidth;
-	int *has_data = NULL;
-	int ret = 0;
+	整数 *has_data = NULL;
+	整数 ret = 0;
 
-	if(rows == NULL) {
-		return ret;
+	如果(rows == NULL) {
+		返回 ret;
 	}
 
 	/* we want the first row. if no headers are provided, use the first
@@ -704,62 +704,62 @@ static int table_display(const alpm_list_t *header,
 	totalwidth = table_calc_widths(first, rows, padding, totalcols,
 			&widths, &has_data);
 	/* return -1 if terminal is not wide enough */
-	if(cols && totalwidth > cols) {
+	如果(cols && totalwidth > cols) {
 		pm_printf(ALPM_LOG_WARNING,
 				_("insufficient columns available for table display\n"));
 		ret = -1;
-		goto cleanup;
+		跳转 cleanup;
 	}
-	if(!totalwidth || !widths || !has_data) {
+	如果(!totalwidth || !widths || !has_data) {
 		ret = -1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(header) {
+	如果(header) {
 		table_print_line(header, padding, totalcols, widths, has_data);
 		printf("\n");
 	}
 
-	for(i = rows; i; i = alpm_list_next(i)) {
+	循环(i = rows; i; i = alpm_list_next(i)) {
 		table_print_line(i->data, padding, totalcols, widths, has_data);
 	}
 
 cleanup:
 	free(widths);
 	free(has_data);
-	return ret;
+	返回 ret;
 }
 
-void list_display(const char *title, const alpm_list_t *list,
-		unsigned short maxcols)
+空 list_display(常量 字符 *title, 常量 alpm_list_t *list,
+		无符号 短整型 maxcols)
 {
-	const alpm_list_t *i;
+	常量 alpm_list_t *i;
 	size_t len = 0;
 
-	if(title) {
+	如果(title) {
 		len = string_length(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
 
-	if(!list) {
+	如果(!list) {
 		printf("%s\n", _("None"));
-	} else {
+	} 否则 {
 		size_t cols = len;
-		const char *str = list->data;
+		常量 字符 *str = list->data;
 		fputs(str, stdout);
 		cols += string_length(str);
-		for(i = alpm_list_next(list); i; i = alpm_list_next(i)) {
+		循环(i = alpm_list_next(list); i; i = alpm_list_next(i)) {
 			str = i->data;
 			size_t s = string_length(str);
 			/* wrap only if we have enough usable column space */
-			if(maxcols > len && cols + s + 2 >= maxcols) {
+			如果(maxcols > len && cols + s + 2 >= maxcols) {
 				size_t j;
 				cols = len;
 				printf("\n");
-				for(j = 1; j <= len; j++) {
+				循环(j = 1; j <= len; j++) {
 					printf(" ");
 				}
-			} else if(cols != len) {
+			} 否则 如果(cols != len) {
 				/* 2 spaces are added if this is not the first element on a line. */
 				printf("  ");
 				cols += 2;
@@ -771,103 +771,103 @@ void list_display(const char *title, const alpm_list_t *list,
 	}
 }
 
-void list_display_linebreak(const char *title, const alpm_list_t *list,
-		unsigned short maxcols)
+空 list_display_linebreak(常量 字符 *title, 常量 alpm_list_t *list,
+		无符号 短整型 maxcols)
 {
-	unsigned short len = 0;
+	无符号 短整型 len = 0;
 
-	if(title) {
-		len = (unsigned short)string_length(title) + 1;
+	如果(title) {
+		len = (无符号 短整型)string_length(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
 
-	if(!list) {
+	如果(!list) {
 		printf("%s\n", _("None"));
-	} else {
-		const alpm_list_t *i;
+	} 否则 {
+		常量 alpm_list_t *i;
 		/* Print the first element */
-		indentprint((const char *)list->data, len, maxcols);
+		indentprint((常量 字符 *)list->data, len, maxcols);
 		printf("\n");
 		/* Print the rest */
-		for(i = alpm_list_next(list); i; i = alpm_list_next(i)) {
+		循环(i = alpm_list_next(list); i; i = alpm_list_next(i)) {
 			size_t j;
-			for(j = 1; j <= len; j++) {
+			循环(j = 1; j <= len; j++) {
 				printf(" ");
 			}
-			indentprint((const char *)i->data, len, maxcols);
+			indentprint((常量 字符 *)i->data, len, maxcols);
 			printf("\n");
 		}
 	}
 }
 
-void signature_display(const char *title, alpm_siglist_t *siglist,
-		unsigned short maxcols)
+空 signature_display(常量 字符 *title, alpm_siglist_t *siglist,
+		无符号 短整型 maxcols)
 {
-	unsigned short len = 0;
+	无符号 短整型 len = 0;
 
-	if(title) {
-		len = (unsigned short)string_length(title) + 1;
+	如果(title) {
+		len = (无符号 短整型)string_length(title) + 1;
 		printf("%s%s%s ", config->colstr.title, title, config->colstr.nocolor);
 	}
-	if(siglist->count == 0) {
+	如果(siglist->count == 0) {
 		printf(_("None"));
-	} else {
+	} 否则 {
 		size_t i;
-		for(i = 0; i < siglist->count; i++) {
-			char *sigline;
-			const char *status, *validity, *name;
-			int ret;
+		循环(i = 0; i < siglist->count; i++) {
+			字符 *sigline;
+			常量 字符 *status, *validity, *name;
+			整数 ret;
 			alpm_sigresult_t *result = siglist->results + i;
 			/* Don't re-indent the first result */
-			if(i != 0) {
+			如果(i != 0) {
 				size_t j;
-				for(j = 1; j <= len; j++) {
+				循环(j = 1; j <= len; j++) {
 					printf(" ");
 				}
 			}
-			switch(result->status) {
-				case ALPM_SIGSTATUS_VALID:
+			开关(result->status) {
+				情况 ALPM_SIGSTATUS_VALID:
 					status = _("Valid");
-					break;
-				case ALPM_SIGSTATUS_KEY_EXPIRED:
+					中断;
+				情况 ALPM_SIGSTATUS_KEY_EXPIRED:
 					status = _("Key expired");
-					break;
-				case ALPM_SIGSTATUS_SIG_EXPIRED:
+					中断;
+				情况 ALPM_SIGSTATUS_SIG_EXPIRED:
 					status = _("Expired");
-					break;
-				case ALPM_SIGSTATUS_INVALID:
+					中断;
+				情况 ALPM_SIGSTATUS_INVALID:
 					status = _("Invalid");
-					break;
-				case ALPM_SIGSTATUS_KEY_UNKNOWN:
+					中断;
+				情况 ALPM_SIGSTATUS_KEY_UNKNOWN:
 					status = _("Key unknown");
-					break;
-				case ALPM_SIGSTATUS_KEY_DISABLED:
+					中断;
+				情况 ALPM_SIGSTATUS_KEY_DISABLED:
 					status = _("Key disabled");
-					break;
-				default:
+					中断;
+				默认:
 					status = _("Signature error");
-					break;
+					中断;
 			}
-			switch(result->validity) {
-				case ALPM_SIGVALIDITY_FULL:
+			开关(result->validity) {
+				情况 ALPM_SIGVALIDITY_FULL:
 					validity = _("full trust");
-					break;
-				case ALPM_SIGVALIDITY_MARGINAL:
+					中断;
+				情况 ALPM_SIGVALIDITY_MARGINAL:
 					validity = _("marginal trust");
-					break;
-				case ALPM_SIGVALIDITY_NEVER:
+					中断;
+				情况 ALPM_SIGVALIDITY_NEVER:
 					validity = _("never trust");
-					break;
-				case ALPM_SIGVALIDITY_UNKNOWN:
-				default:
+					中断;
+				情况 ALPM_SIGVALIDITY_UNKNOWN:
+				默认:
 					validity = _("unknown trust");
-					break;
+					中断;
 			}
 			name = result->key.uid ? result->key.uid : result->key.fingerprint;
 			ret = pm_asprintf(&sigline, _("%s, %s from \"%s\""),
 					status, validity, name);
-			if(ret == -1) {
-				continue;
+			如果(ret == -1) {
+				继续;
 			}
 			indentprint(sigline, len, maxcols);
 			printf("\n");
@@ -877,11 +877,11 @@ void signature_display(const char *title, alpm_siglist_t *siglist,
 }
 
 /* creates a header row for use with table_display */
-static alpm_list_t *create_verbose_header(size_t count)
+静态 alpm_list_t *create_verbose_header(size_t count)
 {
 	alpm_list_t *ret = NULL;
 
-	char *header;
+	字符 *header;
 	pm_asprintf(&header, "%s (%zu)", _("Package"), count);
 
 	add_table_cell(&ret, header, CELL_TITLE | CELL_FREE);
@@ -890,27 +890,27 @@ static alpm_list_t *create_verbose_header(size_t count)
 	add_table_cell(&ret, _("Net Change"), CELL_TITLE);
 	add_table_cell(&ret, _("Download Size"), CELL_TITLE);
 
-	return ret;
+	返回 ret;
 }
 
 /* returns package info as list of strings */
-static alpm_list_t *create_verbose_row(pm_target_t *target)
+静态 alpm_list_t *create_verbose_row(pm_target_t *target)
 {
-	char *str;
+	字符 *str;
 	off_t size = 0;
-	double human_size;
-	const char *label;
+	双精度 human_size;
+	常量 字符 *label;
 	alpm_list_t *ret = NULL;
 
 	/* a row consists of the package name, */
-	if(target->install) {
-		const alpm_db_t *db = alpm_pkg_get_db(target->install);
-		if(db) {
+	如果(target->install) {
+		常量 alpm_db_t *db = alpm_pkg_get_db(target->install);
+		如果(db) {
 			pm_asprintf(&str, "%s/%s", alpm_db_get_name(db), alpm_pkg_get_name(target->install));
-		} else {
+		} 否则 {
 			pm_asprintf(&str, "%s", alpm_pkg_get_name(target->install));
 		}
-	} else {
+	} 否则 {
 		pm_asprintf(&str, "%s", alpm_pkg_get_name(target->remove));
 	}
 	add_table_cell(&ret, str, CELL_NORMAL | CELL_FREE);
@@ -932,58 +932,58 @@ static alpm_list_t *create_verbose_row(pm_target_t *target)
 	add_table_cell(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
 	size = target->install ? alpm_pkg_download_size(target->install) : 0;
-	if(size != 0) {
+	如果(size != 0) {
 		human_size = humanize_size(size, 'M', 2, &label);
 		pm_asprintf(&str, "%.2f %s", human_size, label);
-	} else {
+	} 否则 {
 		str = NULL;
 	}
 	add_table_cell(&ret, str, CELL_RIGHT_ALIGN | CELL_FREE);
 
-	return ret;
+	返回 ret;
 }
 
 /* prepare a list of pkgs to display */
-static void _display_targets(alpm_list_t *targets, int verbose)
+静态 空 _display_targets(alpm_list_t *targets, 整数 verbose)
 {
-	char *str;
+	字符 *str;
 	off_t isize = 0, rsize = 0, dlsize = 0;
-	unsigned short cols;
+	无符号 短整型 cols;
 	alpm_list_t *i, *names = NULL, *header = NULL, *rows = NULL;
 
-	if(!targets) {
-		return;
+	如果(!targets) {
+		返回;
 	}
 
 	/* gather package info */
-	for(i = targets; i; i = alpm_list_next(i)) {
+	循环(i = targets; i; i = alpm_list_next(i)) {
 		pm_target_t *target = i->data;
 
-		if(target->install) {
+		如果(target->install) {
 			dlsize += alpm_pkg_download_size(target->install);
 			isize += alpm_pkg_get_isize(target->install);
 		}
-		if(target->remove) {
+		如果(target->remove) {
 			/* add up size of all removed packages */
 			rsize += alpm_pkg_get_isize(target->remove);
 		}
 	}
 
 	/* form data for both verbose and non-verbose display */
-	for(i = targets; i; i = alpm_list_next(i)) {
+	循环(i = targets; i; i = alpm_list_next(i)) {
 		pm_target_t *target = i->data;
 
-		if(verbose) {
+		如果(verbose) {
 			rows = alpm_list_add(rows, create_verbose_row(target));
 		}
 
-		if(target->install) {
+		如果(target->install) {
 			pm_asprintf(&str, "%s%s-%s%s", alpm_pkg_get_name(target->install), config->colstr.faint,
 					alpm_pkg_get_version(target->install), config->colstr.nocolor);
-		} else if(isize == 0) {
+		} 否则 如果(isize == 0) {
 			pm_asprintf(&str, "%s%s-%s%s", alpm_pkg_get_name(target->remove), config->colstr.faint,
 					alpm_pkg_get_version(target->remove), config->colstr.nocolor);
-		} else {
+		} 否则 {
 			pm_asprintf(&str, "%s%s-%s %s[%s]%s", alpm_pkg_get_name(target->remove), config->colstr.faint,
 					alpm_pkg_get_version(target->remove), config->colstr.nocolor, _("removal"), config->colstr.nocolor);
 		}
@@ -995,13 +995,13 @@ static void _display_targets(alpm_list_t *targets, int verbose)
 	printf("\n");
 
 	cols = getcols();
-	if(verbose) {
+	如果(verbose) {
 		header = create_verbose_header(alpm_list_count(targets));
-		if(table_display(header, rows, cols) != 0) {
+		如果(table_display(header, rows, cols) != 0) {
 			/* fallback to list display if table wouldn't fit */
 			list_display(str, names, cols);
 		}
-	} else {
+	} 否则 {
 		list_display(str, names, cols);
 	}
 	printf("\n");
@@ -1011,18 +1011,18 @@ static void _display_targets(alpm_list_t *targets, int verbose)
 	free(str);
 	rows = NULL;
 
-	if(dlsize > 0 || config->op_s_downloadonly) {
+	如果(dlsize > 0 || config->op_s_downloadonly) {
 		add_transaction_sizes_row(&rows, _("Total Download Size:"), dlsize);
 	}
-	if(!config->op_s_downloadonly) {
-		if(isize > 0) {
+	如果(!config->op_s_downloadonly) {
+		如果(isize > 0) {
 			add_transaction_sizes_row(&rows, _("Total Installed Size:"), isize);
 		}
-		if(rsize > 0 && isize == 0) {
+		如果(rsize > 0 && isize == 0) {
 			add_transaction_sizes_row(&rows, _("Total Removed Size:"), rsize);
 		}
 		/* only show this net value if different from raw installed size */
-		if(isize > 0 && rsize > 0) {
+		如果(isize > 0 && rsize > 0) {
 			add_transaction_sizes_row(&rows, _("Net Upgrade Size:"), isize - rsize);
 		}
 	}
@@ -1030,51 +1030,51 @@ static void _display_targets(alpm_list_t *targets, int verbose)
 	table_free(NULL, rows);
 }
 
-static int target_cmp(const void *p1, const void *p2)
+静态 整数 target_cmp(常量 空 *p1, 常量 空 *p2)
 {
-	const pm_target_t *targ1 = p1;
-	const pm_target_t *targ2 = p2;
+	常量 pm_target_t *targ1 = p1;
+	常量 pm_target_t *targ2 = p2;
 	/* explicit are always sorted after implicit (e.g. deps, pulled targets) */
-	if(targ1->is_explicit != targ2->is_explicit) {
-		return targ1->is_explicit > targ2->is_explicit;
+	如果(targ1->is_explicit != targ2->is_explicit) {
+		返回 targ1->is_explicit > targ2->is_explicit;
 	}
-	const char *name1 = targ1->install ?
+	常量 字符 *name1 = targ1->install ?
 		alpm_pkg_get_name(targ1->install) : alpm_pkg_get_name(targ1->remove);
-	const char *name2 = targ2->install ?
+	常量 字符 *name2 = targ2->install ?
 		alpm_pkg_get_name(targ2->install) : alpm_pkg_get_name(targ2->remove);
-	return strcmp(name1, name2);
+	返回 strcmp(name1, name2);
 }
 
-static int pkg_cmp(const void *p1, const void *p2)
+静态 整数 pkg_cmp(常量 空 *p1, 常量 空 *p2)
 {
 	/* explicit cast due to (un)necessary removal of const */
 	alpm_pkg_t *pkg1 = (alpm_pkg_t *)p1;
 	alpm_pkg_t *pkg2 = (alpm_pkg_t *)p2;
-	return strcmp(alpm_pkg_get_name(pkg1), alpm_pkg_get_name(pkg2));
+	返回 strcmp(alpm_pkg_get_name(pkg1), alpm_pkg_get_name(pkg2));
 }
 
-void display_targets(void)
+空 display_targets(空)
 {
 	alpm_list_t *i, *targets = NULL;
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
 
-	for(i = alpm_trans_get_add(config->handle); i; i = alpm_list_next(i)) {
+	循环(i = alpm_trans_get_add(config->handle); i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
-		pm_target_t *targ = calloc(1, sizeof(pm_target_t));
-		if(!targ) return;
+		pm_target_t *targ = calloc(1, 大小(pm_target_t));
+		如果(!targ) 返回;
 		targ->install = pkg;
 		targ->remove = alpm_db_get_pkg(db_local, alpm_pkg_get_name(pkg));
-		if(alpm_list_find(config->explicit_adds, pkg, pkg_cmp)) {
+		如果(alpm_list_find(config->explicit_adds, pkg, pkg_cmp)) {
 			targ->is_explicit = 1;
 		}
 		targets = alpm_list_add(targets, targ);
 	}
-	for(i = alpm_trans_get_remove(config->handle); i; i = alpm_list_next(i)) {
+	循环(i = alpm_trans_get_remove(config->handle); i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
-		pm_target_t *targ = calloc(1, sizeof(pm_target_t));
-		if(!targ) return;
+		pm_target_t *targ = calloc(1, 大小(pm_target_t));
+		如果(!targ) 返回;
 		targ->remove = pkg;
-		if(alpm_list_find(config->explicit_removes, pkg, pkg_cmp)) {
+		如果(alpm_list_find(config->explicit_removes, pkg, pkg_cmp)) {
 			targ->is_explicit = 1;
 		}
 		targets = alpm_list_add(targets, targ);
@@ -1085,69 +1085,69 @@ void display_targets(void)
 	FREELIST(targets);
 }
 
-static off_t pkg_get_size(alpm_pkg_t *pkg)
+静态 off_t pkg_get_size(alpm_pkg_t *pkg)
 {
-	switch(config->op) {
-		case PM_OP_SYNC:
-			return alpm_pkg_download_size(pkg);
-		case PM_OP_UPGRADE:
-			return alpm_pkg_get_size(pkg);
-		default:
-			return alpm_pkg_get_isize(pkg);
+	开关(config->op) {
+		情况 PM_OP_SYNC:
+			返回 alpm_pkg_download_size(pkg);
+		情况 PM_OP_UPGRADE:
+			返回 alpm_pkg_get_size(pkg);
+		默认:
+			返回 alpm_pkg_get_isize(pkg);
 	}
 }
 
-static char *pkg_get_location(alpm_pkg_t *pkg)
+静态 字符 *pkg_get_location(alpm_pkg_t *pkg)
 {
 	alpm_list_t *servers;
-	char *string = NULL;
-	switch(alpm_pkg_get_origin(pkg)) {
-		case ALPM_PKG_FROM_SYNCDB:
-			if(alpm_pkg_download_size(pkg) == 0) {
+	字符 *string = NULL;
+	开关(alpm_pkg_get_origin(pkg)) {
+		情况 ALPM_PKG_FROM_SYNCDB:
+			如果(alpm_pkg_download_size(pkg) == 0) {
 				/* file is already in the package cache */
 				alpm_list_t *i;
-				const char *pkgfile = alpm_pkg_get_filename(pkg);
-				char path[PATH_MAX];
-				struct stat buf;
+				常量 字符 *pkgfile = alpm_pkg_get_filename(pkg);
+				字符 path[PATH_MAX];
+				结构体 stat buf;
 
-				for(i = alpm_option_get_cachedirs(config->handle); i; i = i->next) {
-					snprintf(path, PATH_MAX, "%s%s", (char *)i->data, pkgfile);
-					if(stat(path, &buf) == 0 && S_ISREG(buf.st_mode)) {
+				循环(i = alpm_option_get_cachedirs(config->handle); i; i = i->next) {
+					snprintf(path, PATH_MAX, "%s%s", (字符 *)i->data, pkgfile);
+					如果(stat(path, &buf) == 0 && S_ISREG(buf.st_mode)) {
 						pm_asprintf(&string, "file://%s", path);
-						return string;
+						返回 string;
 					}
 				}
 			}
 
 			servers = alpm_db_get_servers(alpm_pkg_get_db(pkg));
-			if(servers) {
-				pm_asprintf(&string, "%s/%s", (char *)(servers->data),
+			如果(servers) {
+				pm_asprintf(&string, "%s/%s", (字符 *)(servers->data),
 						alpm_pkg_get_filename(pkg));
-				return string;
+				返回 string;
 			}
 
 			/* fallthrough - for theoretical serverless repos */
-			__attribute__((fallthrough));
+			属性((fallthrough));
 
-		case ALPM_PKG_FROM_FILE:
-			return strdup(alpm_pkg_get_filename(pkg));
+		情况 ALPM_PKG_FROM_FILE:
+			返回 strdup(alpm_pkg_get_filename(pkg));
 
-		case ALPM_PKG_FROM_LOCALDB:
-		default:
+		情况 ALPM_PKG_FROM_LOCALDB:
+		默认:
 			pm_asprintf(&string, "%s-%s", alpm_pkg_get_name(pkg), alpm_pkg_get_version(pkg));
-			return string;
+			返回 string;
 	}
 }
 
 /* a pow() implementation that is specialized for an integer base and small,
  * positive-only integer exponents. */
-static double simple_pow(int base, int exp)
+静态 双精度 simple_pow(整数 base, 整数 exp)
 {
-	double result = 1.0;
-	for(; exp > 0; exp--) {
+	双精度 result = 1.0;
+	循环(; exp > 0; exp--) {
 		result *= base;
 	}
-	return result;
+	返回 result;
 }
 
 /** Converts sizes in bytes into human readable units.
@@ -1162,52 +1162,52 @@ static double simple_pow(int base, int exp)
  *
  * @return the size in the appropriate unit
  */
-double humanize_size(off_t bytes, const char target_unit, int precision,
-		const char **label)
+双精度 humanize_size(off_t bytes, 常量 字符 target_unit, 整数 precision,
+		常量 字符 **label)
 {
-	static const char *labels[] = {"B", "KiB", "MiB", "GiB",
+	静态 常量 字符 *labels[] = {"B", "KiB", "MiB", "GiB",
 		"TiB", "PiB", "EiB", "ZiB", "YiB"};
-	static const int unitcount = ARRAYSIZE(labels);
+	静态 常量 整数 unitcount = ARRAYSIZE(labels);
 
-	double val = (double)bytes;
-	int index;
+	双精度 val = (双精度)bytes;
+	整数 index;
 
-	for(index = 0; index < unitcount - 1; index++) {
-		if(target_unit != '\0' && labels[index][0] == target_unit) {
-			break;
-		} else if(target_unit == '\0' && val <= 2048.0 && val >= -2048.0) {
-			break;
+	循环(index = 0; index < unitcount - 1; index++) {
+		如果(target_unit != '\0' && labels[index][0] == target_unit) {
+			中断;
+		} 否则 如果(target_unit == '\0' && val <= 2048.0 && val >= -2048.0) {
+			中断;
 		}
 		val /= 1024.0;
 	}
 
-	if(label) {
+	如果(label) {
 		*label = labels[index];
 	}
 
 	/* do not display negative zeroes */
-	if(precision >= 0 && val < 0.0 &&
+	如果(precision >= 0 && val < 0.0 &&
 			val > (-0.5 / simple_pow(10, precision))) {
 		val = 0.0;
 	}
 
-	return val;
+	返回 val;
 }
 
-void print_packages(const alpm_list_t *packages)
+空 print_packages(常量 alpm_list_t *packages)
 {
-	const alpm_list_t *i;
-	if(!config->print_format) {
+	常量 alpm_list_t *i;
+	如果(!config->print_format) {
 		config->print_format = strdup("%l");
 	}
-	for(i = packages; i; i = alpm_list_next(i)) {
+	循环(i = packages; i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
-		char *string = strdup(config->print_format);
-		char *temp = string;
+		字符 *string = strdup(config->print_format);
+		字符 *temp = string;
 		/* %a : arch */
-		if(strstr(temp, "%a")) {
-			const char *arch = alpm_pkg_get_arch(pkg);
-			if(arch == NULL) {
+		如果(strstr(temp, "%a")) {
+			常量 字符 *arch = alpm_pkg_get_arch(pkg);
+			如果(arch == NULL) {
 				arch = "";
 			}
 			string = strreplace(temp, "%a", arch);
@@ -1215,10 +1215,10 @@ void print_packages(const alpm_list_t *packages)
 			temp = string;
 		}
 		/* %b : build date */
-		if(strstr(temp, "%b")) {
-			char bdatestr[50] = "";
+		如果(strstr(temp, "%b")) {
+			字符 bdatestr[50] = "";
 			time_t bdate = (time_t)alpm_pkg_get_builddate(pkg);
-			if(bdate != -1) {
+			如果(bdate != -1) {
 				strftime(bdatestr, 50, "%c", localtime(&bdate));
 				string = strreplace(temp, "%b", bdatestr);
 				free(temp);
@@ -1244,18 +1244,18 @@ void print_packages(const alpm_list_t *packages)
 		/* %m : md5sum */
 		PRINT_FORMAT_STRING(temp, "%m", alpm_pkg_get_md5sum)
 		/* %l : location */
-		if(strstr(temp, "%l")) {
-			char *pkgloc = pkg_get_location(pkg);
+		如果(strstr(temp, "%l")) {
+			字符 *pkgloc = pkg_get_location(pkg);
 			string = strreplace(temp, "%l", pkgloc);
 			free(pkgloc);
 			free(temp);
 			temp = string;
 		}
 		/* %r : repo */
-		if(strstr(temp, "%r")) {
-			const char *repo = "local";
+		如果(strstr(temp, "%r")) {
+			常量 字符 *repo = "local";
 			alpm_db_t *db = alpm_pkg_get_db(pkg);
-			if(db) {
+			如果(db) {
 				repo = alpm_db_get_name(db);
 			}
 			string = strreplace(temp, "%r", repo);
@@ -1263,8 +1263,8 @@ void print_packages(const alpm_list_t *packages)
 			temp = string;
 		}
 		/* %s : size */
-		if(strstr(temp, "%s")) {
-			char *size;
+		如果(strstr(temp, "%s")) {
+			字符 *size;
 			pm_asprintf(&size, "%jd", (intmax_t)pkg_get_size(pkg));
 			string = strreplace(temp, "%s", size);
 			free(size);
@@ -1305,56 +1305,56 @@ void print_packages(const alpm_list_t *packages)
  * @param d2 the second depend structure
  * @return -1, 0, or 1 if first is <, ==, or > second
  */
-static int depend_cmp(const void *d1, const void *d2)
+静态 整数 depend_cmp(常量 空 *d1, 常量 空 *d2)
 {
-	const alpm_depend_t *dep1 = d1;
-	const alpm_depend_t *dep2 = d2;
-	int ret;
+	常量 alpm_depend_t *dep1 = d1;
+	常量 alpm_depend_t *dep2 = d2;
+	整数 ret;
 
 	ret = strcmp(dep1->name, dep2->name);
-	if(ret == 0) {
+	如果(ret == 0) {
 		ret = dep1->mod - dep2->mod;
 	}
-	if(ret == 0) {
-		if(dep1->version && dep2->version) {
+	如果(ret == 0) {
+		如果(dep1->version && dep2->version) {
 			ret = strcmp(dep1->version, dep2->version);
-		} else if(!dep1->version && dep2->version) {
+		} 否则 如果(!dep1->version && dep2->version) {
 			ret = -1;
-		} else if(dep1->version && !dep2->version) {
+		} 否则 如果(dep1->version && !dep2->version) {
 			ret = 1;
 		}
 	}
-	if(ret == 0) {
-		if(dep1->desc && dep2->desc) {
+	如果(ret == 0) {
+		如果(dep1->desc && dep2->desc) {
 			ret = strcmp(dep1->desc, dep2->desc);
-		} else if(!dep1->desc && dep2->desc) {
+		} 否则 如果(!dep1->desc && dep2->desc) {
 			ret = -1;
-		} else if(dep1->desc && !dep2->desc) {
+		} 否则 如果(dep1->desc && !dep2->desc) {
 			ret = 1;
 		}
 	}
 
-	return ret;
+	返回 ret;
 }
 
-static char *make_optstring(alpm_depend_t *optdep)
+静态 字符 *make_optstring(alpm_depend_t *optdep)
 {
 	alpm_db_t *localdb = alpm_get_localdb(config->handle);
-	char *optstring = alpm_dep_compute_string(optdep);
-	char *status = NULL;
-	if(alpm_find_satisfier(alpm_db_get_pkgcache(localdb), optstring)) {
+	字符 *optstring = alpm_dep_compute_string(optdep);
+	字符 *status = NULL;
+	如果(alpm_find_satisfier(alpm_db_get_pkgcache(localdb), optstring)) {
 		status = _(" [installed]");
-	} else if(alpm_find_satisfier(alpm_trans_get_add(config->handle), optstring)) {
+	} 否则 如果(alpm_find_satisfier(alpm_trans_get_add(config->handle), optstring)) {
 		status = _(" [pending]");
 	}
-	if(status) {
+	如果(status) {
 		optstring = realloc(optstring, strlen(optstring) + strlen(status) + 1);
 		strcpy(optstring + strlen(optstring), status);
 	}
-	return optstring;
+	返回 optstring;
 }
 
-void display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg)
+空 display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg)
 {
 	alpm_list_t *i, *old, *new, *optdeps, *optstrings = NULL;
 
@@ -1363,14 +1363,14 @@ void display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg)
 	optdeps = alpm_list_diff(new, old, depend_cmp);
 
 	/* turn optdepends list into a text list */
-	for(i = optdeps; i; i = alpm_list_next(i)) {
+	循环(i = optdeps; i; i = alpm_list_next(i)) {
 		alpm_depend_t *optdep = i->data;
 		optstrings = alpm_list_add(optstrings, make_optstring(optdep));
 	}
 
-	if(optstrings) {
+	如果(optstrings) {
 		printf(_("New optional dependencies for %s\n"), alpm_pkg_get_name(newpkg));
-		unsigned short cols = getcols();
+		无符号 短整型 cols = getcols();
 		list_display_linebreak("   ", optstrings, cols);
 	}
 
@@ -1378,54 +1378,54 @@ void display_new_optdepends(alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg)
 	FREELIST(optstrings);
 }
 
-void display_optdepends(alpm_pkg_t *pkg)
+空 display_optdepends(alpm_pkg_t *pkg)
 {
 	alpm_list_t *i, *optdeps, *optstrings = NULL;
 
 	optdeps = alpm_pkg_get_optdepends(pkg);
 
 	/* turn optdepends list into a text list */
-	for(i = optdeps; i; i = alpm_list_next(i)) {
+	循环(i = optdeps; i; i = alpm_list_next(i)) {
 		alpm_depend_t *optdep = i->data;
 		optstrings = alpm_list_add(optstrings, make_optstring(optdep));
 	}
 
-	if(optstrings) {
+	如果(optstrings) {
 		printf(_("Optional dependencies for %s\n"), alpm_pkg_get_name(pkg));
-		unsigned short cols = getcols();
+		无符号 短整型 cols = getcols();
 		list_display_linebreak("   ", optstrings, cols);
 	}
 
 	FREELIST(optstrings);
 }
 
-static void display_repo_list(const char *dbname, alpm_list_t *list,
-		unsigned short cols)
+静态 空 display_repo_list(常量 字符 *dbname, alpm_list_t *list,
+		无符号 短整型 cols)
 {
-	const char *prefix = "  ";
-	const colstr_t *colstr = &config->colstr;
+	常量 字符 *prefix = "  ";
+	常量 colstr_t *colstr = &config->colstr;
 
 	colon_printf(_("Repository %s%s\n"), colstr->repo, dbname);
 	list_display(prefix, list, cols);
 }
 
-void select_display(const alpm_list_t *pkglist)
+空 select_display(常量 alpm_list_t *pkglist)
 {
-	const alpm_list_t *i;
-	int nth = 1;
+	常量 alpm_list_t *i;
+	整数 nth = 1;
 	alpm_list_t *list = NULL;
-	char *string = NULL;
-	const char *dbname = NULL;
-	unsigned short cols = getcols();
+	字符 *string = NULL;
+	常量 字符 *dbname = NULL;
+	无符号 短整型 cols = getcols();
 
-	for(i = pkglist; i; i = i->next) {
+	循环(i = pkglist; i; i = i->next) {
 		alpm_pkg_t *pkg = i->data;
 		alpm_db_t *db = alpm_pkg_get_db(pkg);
 
-		if(!dbname) {
+		如果(!dbname) {
 			dbname = alpm_db_get_name(db);
 		}
-		if(strcmp(alpm_db_get_name(db), dbname) != 0) {
+		如果(strcmp(alpm_db_get_name(db), dbname) != 0) {
 			display_repo_list(dbname, list, cols);
 			FREELIST(list);
 			dbname = alpm_db_get_name(db);
@@ -1439,89 +1439,89 @@ void select_display(const alpm_list_t *pkglist)
 	FREELIST(list);
 }
 
-static int parseindex(char *s, int *val, int min, int max)
+静态 整数 parseindex(字符 *s, 整数 *val, 整数 min, 整数 max)
 {
-	char *endptr = NULL;
-	int n = strtol(s, &endptr, 10);
-	if(*endptr == '\0') {
-		if(n < min || n > max) {
+	字符 *endptr = NULL;
+	整数 n = strtol(s, &endptr, 10);
+	如果(*endptr == '\0') {
+		如果(n < min || n > max) {
 			pm_printf(ALPM_LOG_ERROR,
 					_("invalid value: %d is not between %d and %d\n"),
 					n, min, max);
-			return -1;
+			返回 -1;
 		}
 		*val = n;
-		return 0;
-	} else {
+		返回 0;
+	} 否则 {
 		pm_printf(ALPM_LOG_ERROR, _("invalid number: %s\n"), s);
-		return -1;
+		返回 -1;
 	}
 }
 
-static int multiselect_parse(char *array, int count, char *response)
+静态 整数 multiselect_parse(字符 *array, 整数 count, 字符 *response)
 {
-	char *str, *saveptr;
+	字符 *str, *saveptr;
 
-	for(str = response; ; str = NULL) {
-		int include = 1;
-		int start, end;
+	循环(str = response; ; str = NULL) {
+		整数 include = 1;
+		整数 start, end;
 		size_t len;
-		char *ends = NULL;
-		char *starts = strtok_r(str, " ,", &saveptr);
+		字符 *ends = NULL;
+		字符 *starts = strtok_r(str, " ,", &saveptr);
 
-		if(starts == NULL) {
-			break;
+		如果(starts == NULL) {
+			中断;
 		}
 		len = strtrim(starts);
-		if(len == 0) {
-			continue;
+		如果(len == 0) {
+			继续;
 		}
 
-		if(*starts == '^') {
+		如果(*starts == '^') {
 			starts++;
 			len--;
 			include = 0;
-		} else if(str) {
+		} 否则 如果(str) {
 			/* if first token is including, we deselect all targets */
 			memset(array, 0, count);
 		}
 
-		if(len > 1) {
+		如果(len > 1) {
 			/* check for range */
-			char *p;
-			if((p = strchr(starts + 1, '-'))) {
+			字符 *p;
+			如果((p = strchr(starts + 1, '-'))) {
 				*p = 0;
 				ends = p + 1;
 			}
 		}
 
-		if(parseindex(starts, &start, 1, count) != 0) {
-			return -1;
+		如果(parseindex(starts, &start, 1, count) != 0) {
+			返回 -1;
 		}
 
-		if(!ends) {
+		如果(!ends) {
 			array[start - 1] = include;
-		} else {
-			if(parseindex(ends, &end, start, count) != 0) {
-				return -1;
+		} 否则 {
+			如果(parseindex(ends, &end, start, count) != 0) {
+				返回 -1;
 			}
-			do {
+			做 {
 				array[start - 1] = include;
-			} while(start++ < end);
+			} 当(start++ < end);
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
-void console_cursor_hide(void) {
-	if(isatty(fileno(stdout))) {
+空 console_cursor_hide(空) {
+	如果(isatty(fileno(stdout))) {
 		printf(CURSOR_HIDE_ANSICODE);
 	}
 }
 
-void console_cursor_show(void) {
-	if(isatty(fileno(stdout))) {
+空 console_cursor_show(空) {
+	如果(isatty(fileno(stdout))) {
 		printf(CURSOR_SHOW_ANSICODE);
 
 		/* We typically explicitly show the cursor either when we are
@@ -1536,37 +1536,37 @@ void console_cursor_show(void) {
 	}
 }
 
-char *safe_fgets_stdin(char *s, int size)
+字符 *safe_fgets_stdin(字符 *s, 整数 size)
 {
-	char *result;
+	字符 *result;
 	console_cursor_show();
 	result = safe_fgets(s, size, stdin);
 	console_cursor_hide();
-	return result;
+	返回 result;
 }
 
-int multiselect_question(char *array, int count)
+整数 multiselect_question(字符 *array, 整数 count)
 {
-	char *response, *lastchar;
+	字符 *response, *lastchar;
 	FILE *stream;
 	size_t response_len = 64;
 
-	if(config->noconfirm) {
+	如果(config->noconfirm) {
 		stream = stdout;
-	} else {
+	} 否则 {
 		/* Use stderr so questions are always displayed when redirecting output */
 		stream = stderr;
 	}
 
 	response = malloc(response_len);
-	if(!response) {
-		return -1;
+	如果(!response) {
+		返回 -1;
 	}
 	lastchar = response + response_len - 1;
 	/* sentinel byte to later see if we filled up the entire string */
 	*lastchar = 1;
 
-	while(1) {
+	当(1) {
 		memset(array, 1, count);
 
 		fprintf(stream, "\n");
@@ -1574,141 +1574,141 @@ int multiselect_question(char *array, int count)
 		fprintf(stream, ": ");
 		fflush(stream);
 
-		if(config->noconfirm) {
+		如果(config->noconfirm) {
 			fprintf(stream, "\n");
-			break;
+			中断;
 		}
 
 		flush_term_input(fileno(stdin));
 
-		if(safe_fgets_stdin(response, response_len)) {
-			const size_t response_incr = 64;
+		如果(safe_fgets_stdin(response, response_len)) {
+			常量 size_t response_incr = 64;
 			size_t len;
 			/* handle buffer not being large enough to read full line case */
-			while(*lastchar == '\0' && lastchar[-1] != '\n') {
-				char *new_response;
+			当(*lastchar == '\0' && lastchar[-1] != '\n') {
+				字符 *new_response;
 				response_len += response_incr;
 				new_response = realloc(response, response_len);
-				if(!new_response) {
+				如果(!new_response) {
 					free(response);
-					return -1;
+					返回 -1;
 				}
 				response = new_response;
 				lastchar = response + response_len - 1;
 				/* sentinel byte */
 				*lastchar = 1;
-				if(safe_fgets_stdin(response + response_len - response_incr - 1,
+				如果(safe_fgets_stdin(response + response_len - response_incr - 1,
 							response_incr + 1) == 0) {
 					free(response);
-					return -1;
+					返回 -1;
 				}
 			}
 
 			len = strtrim(response);
-			if(len > 0) {
-				if(multiselect_parse(array, count, response) == -1) {
+			如果(len > 0) {
+				如果(multiselect_parse(array, count, response) == -1) {
 					/* only loop if user gave an invalid answer */
-					continue;
+					继续;
 				}
 			}
-			break;
-		} else {
+			中断;
+		} 否则 {
 			free(response);
-			return -1;
+			返回 -1;
 		}
 	}
 
 	free(response);
-	return 0;
+	返回 0;
 }
 
-int select_question(int count)
+整数 select_question(整数 count)
 {
-	char response[32];
+	字符 response[32];
 	FILE *stream;
-	int preset = 1;
+	整数 preset = 1;
 
-	if(config->noconfirm) {
+	如果(config->noconfirm) {
 		stream = stdout;
-	} else {
+	} 否则 {
 		/* Use stderr so questions are always displayed when redirecting output */
 		stream = stderr;
 	}
 
-	while(1) {
+	当(1) {
 		fprintf(stream, "\n");
 		fprintf(stream, _("Enter a number (default=%d)"), preset);
 		fprintf(stream, ": ");
 		fflush(stream);
 
-		if(config->noconfirm) {
+		如果(config->noconfirm) {
 			fprintf(stream, "\n");
-			break;
+			中断;
 		}
 
 		flush_term_input(fileno(stdin));
 
-		if(safe_fgets_stdin(response, sizeof(response))) {
+		如果(safe_fgets_stdin(response, 大小(response))) {
 			size_t len = strtrim(response);
-			if(len > 0) {
-				int n;
-				if(parseindex(response, &n, 1, count) != 0) {
-					continue;
+			如果(len > 0) {
+				整数 n;
+				如果(parseindex(response, &n, 1, count) != 0) {
+					继续;
 				}
-				return (n - 1);
+				返回 (n - 1);
 			}
 		}
-		break;
+		中断;
 	}
 
-	return (preset - 1);
+	返回 (preset - 1);
 }
 
 #define CMP(x, y) ((x) < (y) ? -1 : ((x) > (y) ? 1 : 0))
 
-static int mbscasecmp(const char *s1, const char *s2)
+静态 整数 mbscasecmp(常量 字符 *s1, 常量 字符 *s2)
 {
 	size_t len1 = strlen(s1), len2 = strlen(s2);
 	wchar_t c1, c2;
-	const char *p1 = s1, *p2 = s2;
+	常量 字符 *p1 = s1, *p2 = s2;
 	mbstate_t ps1, ps2;
-	memset(&ps1, 0, sizeof(mbstate_t));
-	memset(&ps2, 0, sizeof(mbstate_t));
-	while(*p1 && *p2) {
+	memset(&ps1, 0, 大小(mbstate_t));
+	memset(&ps2, 0, 大小(mbstate_t));
+	当(*p1 && *p2) {
 		size_t b1 = mbrtowc(&c1, p1, len1, &ps1);
 		size_t b2 = mbrtowc(&c2, p2, len2, &ps2);
-		if(b1 == (size_t) -2 || b1 == (size_t) -1
+		如果(b1 == (size_t) -2 || b1 == (size_t) -1
 				|| b2 == (size_t) -2 || b2 == (size_t) -1) {
 			/* invalid multi-byte string, fall back to strcasecmp */
-			return strcasecmp(p1, p2);
+			返回 strcasecmp(p1, p2);
 		}
-		if(b1 == 0 || b2 == 0) {
-			return CMP(c1, c2);
+		如果(b1 == 0 || b2 == 0) {
+			返回 CMP(c1, c2);
 		}
 		c1 = towlower(c1);
 		c2 = towlower(c2);
-		if(c1 != c2) {
-			return CMP(c1, c2);
+		如果(c1 != c2) {
+			返回 CMP(c1, c2);
 		}
 		p1 += b1;
 		p2 += b2;
 		len1 -= b1;
 		len2 -= b2;
 	}
-	return CMP(*p1, *p2);
+	返回 CMP(*p1, *p2);
 }
 
 /* presents a prompt and gets a Y/N answer */
-__attribute__((format(printf, 2, 0)))
-static int question(short preset, const char *format, va_list args)
+属性((format(printf, 2, 0)))
+静态 整数 question(短整型 preset, 常量 字符 *format, va_list args)
 {
-	char response[32];
+	字符 response[32];
 	FILE *stream;
-	int fd_in = fileno(stdin);
+	整数 fd_in = fileno(stdin);
 
-	if(config->noconfirm) {
+	如果(config->noconfirm) {
 		stream = stdout;
-	} else {
+	} 否则 {
 		/* Use stderr so questions are always displayed when redirecting output */
 		stream = stderr;
 	}
@@ -1720,70 +1720,70 @@ static int question(short preset, const char *format, va_list args)
 	fputs(config->colstr.colon, stream);
 	vfprintf(stream, format, args);
 
-	if(preset) {
+	如果(preset) {
 		fprintf(stream, " %s ", _("[Y/n]"));
-	} else {
+	} 否则 {
 		fprintf(stream, " %s ", _("[y/N]"));
 	}
 
 	fputs(config->colstr.nocolor, stream);
 	fflush(stream);
 
-	if(config->noconfirm) {
+	如果(config->noconfirm) {
 		fprintf(stream, "\n");
-		return preset;
+		返回 preset;
 	}
 
 	flush_term_input(fd_in);
 
-	if(safe_fgets_stdin(response, sizeof(response))) {
+	如果(safe_fgets_stdin(response, 大小(response))) {
 		size_t len = strtrim(response);
-		if(len == 0) {
-			return preset;
+		如果(len == 0) {
+			返回 preset;
 		}
 
 		/* if stdin is piped, response does not get printed out, and as a result
 		 * a \n is missing, resulting in broken output */
-		if(!isatty(fd_in)) {
+		如果(!isatty(fd_in)) {
 			fprintf(stream, "%s\n", response);
 		}
 
-		if(mbscasecmp(response, _("Y")) == 0 || mbscasecmp(response, _("YES")) == 0) {
-			return 1;
-		} else if(mbscasecmp(response, _("N")) == 0 || mbscasecmp(response, _("NO")) == 0) {
-			return 0;
+		如果(mbscasecmp(response, _("Y")) == 0 || mbscasecmp(response, _("YES")) == 0) {
+			返回 1;
+		} 否则 如果(mbscasecmp(response, _("N")) == 0 || mbscasecmp(response, _("NO")) == 0) {
+			返回 0;
 		}
 	}
-	return 0;
+	返回 0;
 }
 
-int yesno(const char *format, ...)
+整数 yesno(常量 字符 *format, ...)
 {
-	int ret;
+	整数 ret;
 	va_list args;
 
 	va_start(args, format);
 	ret = question(1, format, args);
 	va_end(args);
 
-	return ret;
+	返回 ret;
 }
 
-int noyes(const char *format, ...)
+整数 noyes(常量 字符 *format, ...)
 {
-	int ret;
+	整数 ret;
 	va_list args;
 
 	va_start(args, format);
 	ret = question(0, format, args);
 	va_end(args);
 
-	return ret;
+	返回 ret;
 }
 
-int colon_printf(const char *fmt, ...)
+整数 colon_printf(常量 字符 *fmt, ...)
 {
-	int ret;
+	整数 ret;
 	va_list args;
 
 	va_start(args, fmt);
@@ -1793,12 +1793,12 @@ int colon_printf(const char *fmt, ...)
 	va_end(args);
 
 	fflush(stdout);
-	return ret;
+	返回 ret;
 }
 
-int pm_printf(alpm_loglevel_t level, const char *format, ...)
+整数 pm_printf(alpm_loglevel_t level, 常量 字符 *format, ...)
 {
-	int ret;
+	整数 ret;
 	va_list args;
 
 	/* print the message using va_arg list */
@@ -1806,28 +1806,28 @@ int pm_printf(alpm_loglevel_t level, const char *format, ...)
 	ret = pm_vfprintf(stderr, level, format, args);
 	va_end(args);
 
-	return ret;
+	返回 ret;
 }
 
-int pm_asprintf(char **string, const char *format, ...)
+整数 pm_asprintf(字符 **string, 常量 字符 *format, ...)
 {
-	int ret = 0;
+	整数 ret = 0;
 	va_list args;
 
 	/* print the message using va_arg list */
 	va_start(args, format);
-	if(vasprintf(string, format, args) == -1) {
+	如果(vasprintf(string, format, args) == -1) {
 		pm_printf(ALPM_LOG_ERROR, _("failed to allocate string\n"));
 		ret = -1;
 	}
 	va_end(args);
 
-	return ret;
+	返回 ret;
 }
 
-int pm_sprintf(char **string, alpm_loglevel_t level, const char *format, ...)
+整数 pm_sprintf(字符 **string, alpm_loglevel_t level, 常量 字符 *format, ...)
 {
-	int ret = 0;
+	整数 ret = 0;
 	va_list args;
 
 	/* print the message using va_arg list */
@@ -1835,62 +1835,62 @@ int pm_sprintf(char **string, alpm_loglevel_t level, const char *format, ...)
 	ret = pm_vasprintf(string, level, format, args);
 	va_end(args);
 
-	return ret;
+	返回 ret;
 }
 
-int pm_vasprintf(char **string, alpm_loglevel_t level, const char *format, va_list args)
+整数 pm_vasprintf(字符 **string, alpm_loglevel_t level, 常量 字符 *format, va_list args)
 {
-	int ret = 0;
-	char *msg = NULL;
+	整数 ret = 0;
+	字符 *msg = NULL;
 
 	/* if current logmask does not overlap with level, do not print msg */
-	if(!(config->logmask & level)) {
-		return ret;
+	如果(!(config->logmask & level)) {
+		返回 ret;
 	}
 
 	/* print the message using va_arg list */
 	ret = vasprintf(&msg, format, args);
 
 	/* print a prefix to the message */
-	switch(level) {
-		case ALPM_LOG_ERROR:
+	开关(level) {
+		情况 ALPM_LOG_ERROR:
 			pm_asprintf(string, "%s%s%s%s", config->colstr.err, _("error: "),
 								config->colstr.nocolor, msg);
-			break;
-		case ALPM_LOG_WARNING:
+			中断;
+		情况 ALPM_LOG_WARNING:
 			pm_asprintf(string, "%s%s%s%s", config->colstr.warn, _("warning: "),
 								config->colstr.nocolor, msg);
-			break;
-		case ALPM_LOG_DEBUG:
+			中断;
+		情况 ALPM_LOG_DEBUG:
 			pm_asprintf(string, "debug: %s", msg);
-			break;
-		case ALPM_LOG_FUNCTION:
+			中断;
+		情况 ALPM_LOG_FUNCTION:
 			pm_asprintf(string, "function: %s", msg);
-			break;
-		default:
+			中断;
+		默认:
 			pm_asprintf(string, "%s", msg);
-			break;
+			中断;
 	}
 	free(msg);
 
-	return ret;
+	返回 ret;
 }
 
-int pm_vfprintf(FILE *stream, alpm_loglevel_t level, const char *format, va_list args)
+整数 pm_vfprintf(FILE *stream, alpm_loglevel_t level, 常量 字符 *format, va_list args)
 {
-	int ret = 0;
+	整数 ret = 0;
 
 	/* if current logmask does not overlap with level, do not print msg */
-	if(!(config->logmask & level)) {
-		return ret;
+	如果(!(config->logmask & level)) {
+		返回 ret;
 	}
 
 #if defined(PACMAN_DEBUG)
 	/* If debug is on, we'll timestamp the output */
-	if(config->logmask & ALPM_LOG_DEBUG) {
+	如果(config->logmask & ALPM_LOG_DEBUG) {
 		time_t t;
-		struct tm *tmp;
-		char timestr[10] = {0};
+		结构体 tm *tmp;
+		字符 timestr[10] = {0};
 
 		t = time(NULL);
 		tmp = localtime(&t);
@@ -1902,67 +1902,67 @@ int pm_vfprintf(FILE *stream, alpm_loglevel_t level, const char *format, va_list
 #endif
 
 	/* print a prefix to the message */
-	switch(level) {
-		case ALPM_LOG_ERROR:
+	开关(level) {
+		情况 ALPM_LOG_ERROR:
 			fprintf(stream, "%s%s%s", config->colstr.err, _("error: "),
 					config->colstr.nocolor);
-			break;
-		case ALPM_LOG_WARNING:
+			中断;
+		情况 ALPM_LOG_WARNING:
 			fprintf(stream, "%s%s%s", config->colstr.warn, _("warning: "),
 					config->colstr.nocolor);
-			break;
-		case ALPM_LOG_DEBUG:
+			中断;
+		情况 ALPM_LOG_DEBUG:
 			fprintf(stream, "debug: ");
-			break;
-		case ALPM_LOG_FUNCTION:
+			中断;
+		情况 ALPM_LOG_FUNCTION:
 			fprintf(stream, "function: ");
-			break;
-		default:
-			break;
+			中断;
+		默认:
+			中断;
 	}
 
 	/* print the message using va_arg list */
 	ret = vfprintf(stream, format, args);
-	return ret;
+	返回 ret;
 }
 
-char *arg_to_string(int argc, char *argv[])
+字符 *arg_to_string(整数 argc, 字符 *argv[])
 {
-	char *cl_text, *p;
+	字符 *cl_text, *p;
 	size_t size = 0;
-	int i;
-	for(i = 0; i < argc; i++) {
+	整数 i;
+	循环(i = 0; i < argc; i++) {
 		size += strlen(argv[i]) + 1;
 	}
-	if(!size) {
-		return NULL;
+	如果(!size) {
+		返回 NULL;
 	}
-	if(!(cl_text = malloc(size))) {
-		return NULL;
+	如果(!(cl_text = malloc(size))) {
+		返回 NULL;
 	}
-	for(p = cl_text, i = 0; i + 1 < argc; i++) {
+	循环(p = cl_text, i = 0; i + 1 < argc; i++) {
 		strcpy(p, argv[i]);
 		p += strlen(argv[i]);
 		*p++ = ' ';
 	}
 	strcpy(p, argv[i]);
-	return cl_text;
+	返回 cl_text;
 }
 
 /* Moves console cursor `lines` up */
-void console_cursor_move_up(unsigned int lines)
+空 console_cursor_move_up(无符号 整数 lines)
 {
 	printf("\x1B[%dF", lines);
 }
 
 /* Moves console cursor `lines` down */
-void console_cursor_move_down(unsigned int lines)
+空 console_cursor_move_down(无符号 整数 lines)
 {
 	printf("\x1B[%dE", lines);
 }
 
 /* Erases line from the current cursor position till the end of the line */
-void console_erase_line(void)
+空 console_erase_line(空)
 {
 	printf("\x1B[K");
 }

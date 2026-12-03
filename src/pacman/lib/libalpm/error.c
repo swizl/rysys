@@ -29,136 +29,136 @@
 
 alpm_errno_t SYMEXPORT alpm_errno(alpm_handle_t *handle)
 {
-	return handle->pm_errno;
+	返回 handle->pm_errno;
 }
 
-const char SYMEXPORT *alpm_strerror(alpm_errno_t err)
+常量 字符 SYMEXPORT *alpm_strerror(alpm_errno_t err)
 {
-	switch(err) {
+	开关(err) {
 		/* System */
-		case ALPM_ERR_MEMORY:
-			return _("out of memory!");
-		case ALPM_ERR_SYSTEM:
-			return _("unexpected system error");
-		case ALPM_ERR_BADPERMS:
-			return _("permission denied");
-		case ALPM_ERR_NOT_A_FILE:
-			return _("could not find or read file");
-		case ALPM_ERR_NOT_A_DIR:
-			return _("could not find or read directory");
-		case ALPM_ERR_WRONG_ARGS:
-			return _("wrong or NULL argument passed");
-		case ALPM_ERR_DISK_SPACE:
-			return _("not enough free disk space");
+		情况 ALPM_ERR_MEMORY:
+			返回 _("out of memory!");
+		情况 ALPM_ERR_SYSTEM:
+			返回 _("unexpected system error");
+		情况 ALPM_ERR_BADPERMS:
+			返回 _("permission denied");
+		情况 ALPM_ERR_NOT_A_FILE:
+			返回 _("could not find or read file");
+		情况 ALPM_ERR_NOT_A_DIR:
+			返回 _("could not find or read directory");
+		情况 ALPM_ERR_WRONG_ARGS:
+			返回 _("wrong or NULL argument passed");
+		情况 ALPM_ERR_DISK_SPACE:
+			返回 _("not enough free disk space");
 		/* Interface */
-		case ALPM_ERR_HANDLE_NULL:
-			return _("library not initialized");
-		case ALPM_ERR_HANDLE_NOT_NULL:
-			return _("library already initialized");
-		case ALPM_ERR_HANDLE_LOCK:
-			return _("unable to lock database");
+		情况 ALPM_ERR_HANDLE_NULL:
+			返回 _("library not initialized");
+		情况 ALPM_ERR_HANDLE_NOT_NULL:
+			返回 _("library already initialized");
+		情况 ALPM_ERR_HANDLE_LOCK:
+			返回 _("unable to lock database");
 		/* Databases */
-		case ALPM_ERR_DB_OPEN:
-			return _("could not open database");
-		case ALPM_ERR_DB_CREATE:
-			return _("could not create database");
-		case ALPM_ERR_DB_NULL:
-			return _("database not initialized");
-		case ALPM_ERR_DB_NOT_NULL:
-			return _("database already registered");
-		case ALPM_ERR_DB_NOT_FOUND:
-			return _("could not find database");
-		case ALPM_ERR_DB_INVALID:
-			return _("invalid or corrupted database");
-		case ALPM_ERR_DB_INVALID_SIG:
-			return _("invalid or corrupted database (PGP signature)");
-		case ALPM_ERR_DB_VERSION:
-			return _("database is incorrect version");
-		case ALPM_ERR_DB_WRITE:
-			return _("could not update database");
-		case ALPM_ERR_DB_REMOVE:
-			return _("could not remove database entry");
+		情况 ALPM_ERR_DB_OPEN:
+			返回 _("could not open database");
+		情况 ALPM_ERR_DB_CREATE:
+			返回 _("could not create database");
+		情况 ALPM_ERR_DB_NULL:
+			返回 _("database not initialized");
+		情况 ALPM_ERR_DB_NOT_NULL:
+			返回 _("database already registered");
+		情况 ALPM_ERR_DB_NOT_FOUND:
+			返回 _("could not find database");
+		情况 ALPM_ERR_DB_INVALID:
+			返回 _("invalid or corrupted database");
+		情况 ALPM_ERR_DB_INVALID_SIG:
+			返回 _("invalid or corrupted database (PGP signature)");
+		情况 ALPM_ERR_DB_VERSION:
+			返回 _("database is incorrect version");
+		情况 ALPM_ERR_DB_WRITE:
+			返回 _("could not update database");
+		情况 ALPM_ERR_DB_REMOVE:
+			返回 _("could not remove database entry");
 		/* Servers */
-		case ALPM_ERR_SERVER_BAD_URL:
-			return _("invalid url for server");
-		case ALPM_ERR_SERVER_NONE:
-			return _("no servers configured for repository");
+		情况 ALPM_ERR_SERVER_BAD_URL:
+			返回 _("invalid url for server");
+		情况 ALPM_ERR_SERVER_NONE:
+			返回 _("no servers configured for repository");
 		/* Transactions */
-		case ALPM_ERR_TRANS_NOT_NULL:
-			return _("transaction already initialized");
-		case ALPM_ERR_TRANS_NULL:
-			return _("transaction not initialized");
-		case ALPM_ERR_TRANS_DUP_TARGET:
-			return _("duplicate target");
-		case ALPM_ERR_TRANS_DUP_FILENAME:
-			return _("duplicate filename");
-		case ALPM_ERR_TRANS_NOT_INITIALIZED:
-			return _("transaction not initialized");
-		case ALPM_ERR_TRANS_NOT_PREPARED:
-			return _("transaction not prepared");
-		case ALPM_ERR_TRANS_ABORT:
-			return _("transaction aborted");
-		case ALPM_ERR_TRANS_TYPE:
-			return _("operation not compatible with the transaction type");
-		case ALPM_ERR_TRANS_NOT_LOCKED:
-			return _("transaction commit attempt when database is not locked");
-		case ALPM_ERR_TRANS_HOOK_FAILED:
-			return _("failed to run transaction hooks");
+		情况 ALPM_ERR_TRANS_NOT_NULL:
+			返回 _("transaction already initialized");
+		情况 ALPM_ERR_TRANS_NULL:
+			返回 _("transaction not initialized");
+		情况 ALPM_ERR_TRANS_DUP_TARGET:
+			返回 _("duplicate target");
+		情况 ALPM_ERR_TRANS_DUP_FILENAME:
+			返回 _("duplicate filename");
+		情况 ALPM_ERR_TRANS_NOT_INITIALIZED:
+			返回 _("transaction not initialized");
+		情况 ALPM_ERR_TRANS_NOT_PREPARED:
+			返回 _("transaction not prepared");
+		情况 ALPM_ERR_TRANS_ABORT:
+			返回 _("transaction aborted");
+		情况 ALPM_ERR_TRANS_TYPE:
+			返回 _("operation not compatible with the transaction type");
+		情况 ALPM_ERR_TRANS_NOT_LOCKED:
+			返回 _("transaction commit attempt when database is not locked");
+		情况 ALPM_ERR_TRANS_HOOK_FAILED:
+			返回 _("failed to run transaction hooks");
 		/* Packages */
-		case ALPM_ERR_PKG_NOT_FOUND:
-			return _("could not find or read package");
-		case ALPM_ERR_PKG_IGNORED:
-			return _("operation cancelled due to ignorepkg");
-		case ALPM_ERR_PKG_INVALID:
-			return _("invalid or corrupted package");
-		case ALPM_ERR_PKG_INVALID_CHECKSUM:
-			return _("invalid or corrupted package (checksum)");
-		case ALPM_ERR_PKG_INVALID_SIG:
-			return _("invalid or corrupted package (PGP signature)");
-		case ALPM_ERR_PKG_MISSING_SIG:
-			return _("package missing required signature");
-		case ALPM_ERR_PKG_OPEN:
-			return _("cannot open package file");
-		case ALPM_ERR_PKG_CANT_REMOVE:
-			return _("cannot remove all files for package");
-		case ALPM_ERR_PKG_INVALID_NAME:
-			return _("package filename is not valid");
-		case ALPM_ERR_PKG_INVALID_ARCH:
-			return _("package architecture is not valid");
+		情况 ALPM_ERR_PKG_NOT_FOUND:
+			返回 _("could not find or read package");
+		情况 ALPM_ERR_PKG_IGNORED:
+			返回 _("operation cancelled due to ignorepkg");
+		情况 ALPM_ERR_PKG_INVALID:
+			返回 _("invalid or corrupted package");
+		情况 ALPM_ERR_PKG_INVALID_CHECKSUM:
+			返回 _("invalid or corrupted package (checksum)");
+		情况 ALPM_ERR_PKG_INVALID_SIG:
+			返回 _("invalid or corrupted package (PGP signature)");
+		情况 ALPM_ERR_PKG_MISSING_SIG:
+			返回 _("package missing required signature");
+		情况 ALPM_ERR_PKG_OPEN:
+			返回 _("cannot open package file");
+		情况 ALPM_ERR_PKG_CANT_REMOVE:
+			返回 _("cannot remove all files for package");
+		情况 ALPM_ERR_PKG_INVALID_NAME:
+			返回 _("package filename is not valid");
+		情况 ALPM_ERR_PKG_INVALID_ARCH:
+			返回 _("package architecture is not valid");
 		/* Signatures */
-		case ALPM_ERR_SIG_MISSING:
-			return _("missing PGP signature");
-		case ALPM_ERR_SIG_INVALID:
-			return _("invalid PGP signature");
+		情况 ALPM_ERR_SIG_MISSING:
+			返回 _("missing PGP signature");
+		情况 ALPM_ERR_SIG_INVALID:
+			返回 _("invalid PGP signature");
 		/* Dependencies */
-		case ALPM_ERR_UNSATISFIED_DEPS:
-			return _("could not satisfy dependencies");
-		case ALPM_ERR_CONFLICTING_DEPS:
-			return _("conflicting dependencies");
-		case ALPM_ERR_FILE_CONFLICTS:
-			return _("conflicting files");
+		情况 ALPM_ERR_UNSATISFIED_DEPS:
+			返回 _("could not satisfy dependencies");
+		情况 ALPM_ERR_CONFLICTING_DEPS:
+			返回 _("conflicting dependencies");
+		情况 ALPM_ERR_FILE_CONFLICTS:
+			返回 _("conflicting files");
 		/* Miscellaenous */
-		case ALPM_ERR_RETRIEVE:
-			return _("failed to retrieve some files");
-		case ALPM_ERR_INVALID_REGEX:
-			return _("invalid regular expression");
+		情况 ALPM_ERR_RETRIEVE:
+			返回 _("failed to retrieve some files");
+		情况 ALPM_ERR_INVALID_REGEX:
+			返回 _("invalid regular expression");
 		/* Errors from external libraries- our own wrapper error */
-		case ALPM_ERR_LIBARCHIVE:
+		情况 ALPM_ERR_LIBARCHIVE:
 			/* it would be nice to use archive_error_string() here, but that
 			 * requires the archive struct, so we can't. Just use a generic
 			 * error string instead. */
-			return _("libarchive error");
-		case ALPM_ERR_LIBCURL:
-			return _("download library error");
-		case ALPM_ERR_GPGME:
-			return _("gpgme error");
-		case ALPM_ERR_EXTERNAL_DOWNLOAD:
-			return _("error invoking external downloader");
+			返回 _("libarchive error");
+		情况 ALPM_ERR_LIBCURL:
+			返回 _("download library error");
+		情况 ALPM_ERR_GPGME:
+			返回 _("gpgme error");
+		情况 ALPM_ERR_EXTERNAL_DOWNLOAD:
+			返回 _("error invoking external downloader");
 		/* Missing compile-time features */
-		case ALPM_ERR_MISSING_CAPABILITY_SIGNATURES:
-				return _("compiled without signature support");
+		情况 ALPM_ERR_MISSING_CAPABILITY_SIGNATURES:
+				返回 _("compiled without signature support");
 		/* Unknown error! */
-		default:
-			return _("unexpected error");
+		默认:
+			返回 _("unexpected error");
 	}
 }

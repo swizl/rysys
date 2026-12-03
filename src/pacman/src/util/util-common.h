@@ -23,21 +23,21 @@
 #include <stdio.h>
 #include <sys/stat.h> /* struct stat */
 
-char *hex_representation(const unsigned char *bytes, size_t size);
-const char *mbasename(const char *path);
-char *mdirname(const char *path);
+字符 *hex_representation(常量 无符号 字符 *bytes, size_t size);
+常量 字符 *mbasename(常量 字符 *path);
+字符 *mdirname(常量 字符 *path);
 
-int llstat(char *path, struct stat *buf);
+整数 llstat(字符 *path, 结构体 stat *buf);
 
-char *safe_fgets(char *s, int size, FILE *stream);
+字符 *safe_fgets(字符 *s, 整数 size, FILE *stream);
 
-void wordsplit_free(char **ws);
-char **wordsplit(const char *str);
+空 wordsplit_free(字符 **ws);
+字符 **wordsplit(常量 字符 *str);
 
-size_t strtrim(char *str);
+size_t strtrim(字符 *str);
 
 #ifndef HAVE_STRNDUP
-char *strndup(const char *s, size_t n);
+字符 *strndup(常量 字符 *s, size_t n);
 #endif
 
 #define ARRAYSIZE(a) (sizeof (a) / sizeof (a[0]))

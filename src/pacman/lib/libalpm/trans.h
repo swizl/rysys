@@ -25,7 +25,7 @@
 
 #include "alpm.h"
 
-typedef enum _alpm_transstate_t {
+类型定义 枚举 _alpm_transstate_t {
 	STATE_IDLE = 0,
 	STATE_INITIALIZED,
 	STATE_PREPARED,
@@ -36,9 +36,9 @@ typedef enum _alpm_transstate_t {
 } alpm_transstate_t;
 
 /* Transaction */
-typedef struct _alpm_trans_t {
+类型定义 结构体 _alpm_trans_t {
 	/* bitfield of alpm_transflag_t flags */
-	int flags;
+	整数 flags;
 	alpm_transstate_t state;
 	alpm_list_t *unresolvable;  /* list of (alpm_pkg_t *) */
 	alpm_list_t *add;           /* list of (alpm_pkg_t *) */
@@ -46,10 +46,10 @@ typedef struct _alpm_trans_t {
 	alpm_list_t *skip_remove;   /* list of (char *) */
 } alpm_trans_t;
 
-void _alpm_trans_free(alpm_trans_t *trans);
+空 _alpm_trans_free(alpm_trans_t *trans);
 /* flags is a bitfield of alpm_transflag_t flags */
-int _alpm_trans_init(alpm_trans_t *trans, int flags);
-int _alpm_runscriptlet(alpm_handle_t *handle, const char *filepath,
-		const char *script, const char *ver, const char *oldver, int is_archive);
+整数 _alpm_trans_init(alpm_trans_t *trans, 整数 flags);
+整数 _alpm_runscriptlet(alpm_handle_t *handle, 常量 字符 *filepath,
+		常量 字符 *script, 常量 字符 *ver, 常量 字符 *oldver, 整数 is_archive);
 
 #endif /* ALPM_TRANS_H */

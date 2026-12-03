@@ -47,32 +47,32 @@
  *
  * @note Parsing will immediately stop if the callback returns non-zero.
  */
-int parse_ini(const char *file, ini_parser_fn cb, void *data)
+整数 parse_ini(常量 字符 *file, ini_parser_fn cb, 空 *data)
 {
-	char line[PATH_MAX], *section_name = NULL;
+	字符 line[PATH_MAX], *section_name = NULL;
 	FILE *fp = NULL;
-	int linenum = 0;
-	int ret = 0;
+	整数 linenum = 0;
+	整数 ret = 0;
 
 	fp = fopen(file, "r");
-	if(fp == NULL) {
-		return cb(file, 0, NULL, NULL, NULL, data);
+	如果(fp == NULL) {
+		返回 cb(file, 0, NULL, NULL, NULL, data);
 	}
 
-	while(safe_fgets(line, PATH_MAX, fp)) {
-		char *key, *value;
+	当(safe_fgets(line, PATH_MAX, fp)) {
+		字符 *key, *value;
 		size_t line_len;
 
 		linenum++;
 
 		line_len = strtrim(line);
 
-		if(line_len == 0 || line[0] == '#') {
-			continue;
+		如果(line_len == 0 || line[0] == '#') {
+			继续;
 		}
 
-		if(line[0] == '[' && line[line_len - 1] == ']') {
-			char *name;
+		如果(line[0] == '[' && line[line_len - 1] == ']') {
+			字符 *name;
 			/* new config section, skip the '[' */
 			name = strdup(line + 1);
 			name[line_len - 2] = '\0';
@@ -82,10 +82,10 @@ int parse_ini(const char *file, ini_parser_fn cb, void *data)
 			section_name = name;
 
 			/* we're at a new section; perform any post-actions for the prior */
-			if(ret) {
-				goto cleanup;
+			如果(ret) {
+				跳转 cleanup;
 			}
-			continue;
+			继续;
 		}
 
 		/* directive */
@@ -96,13 +96,13 @@ int parse_ini(const char *file, ini_parser_fn cb, void *data)
 		strtrim(key);
 		strtrim(value);
 
-		if((ret = cb(file, linenum, section_name, key, value, data)) != 0) {
-			goto cleanup;
+		如果((ret = cb(file, linenum, section_name, key, value, data)) != 0) {
+			跳转 cleanup;
 		}
 	}
 
 cleanup:
 	fclose(fp);
 	free(section_name);
-	return ret;
+	返回 ret;
 }

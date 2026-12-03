@@ -46,8 +46,8 @@
  * \note           Call this function with *dlen = 0 to obtain the
  *                 required buffer size in *dlen
  */
-int base64_encode( unsigned char *dst, size_t *dlen,
-                   const unsigned char *src, size_t slen );
+整数 base64_encode( 无符号 字符 *dst, size_t *dlen,
+                   常量 无符号 字符 *src, size_t slen );
 #endif
 
 /**
@@ -66,7 +66,7 @@ int base64_encode( unsigned char *dst, size_t *dlen,
  * \note           Call this function with *dlen = 0 to obtain the
  *                 required buffer size in *dlen
  */
-int base64_decode( unsigned char *dst, size_t *dlen,
-                   const unsigned char *src, size_t slen );
+整数 base64_decode( 无符号 字符 *dst, size_t *dlen,
+                   常量 无符号 字符 *src, size_t slen );
 
 #endif /* base64.h */

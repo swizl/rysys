@@ -22,102 +22,102 @@
 
 #include <alpm.h>
 
-typedef struct __colstr_t {
-	const char *colon;
-	const char *title;
-	const char *repo;
-	const char *version;
-	const char *groups;
-	const char *meta;
-	const char *warn;
-	const char *err;
-	const char *faint;
-	const char *nocolor;
+类型定义 结构体 __colstr_t {
+	常量 字符 *colon;
+	常量 字符 *title;
+	常量 字符 *repo;
+	常量 字符 *version;
+	常量 字符 *groups;
+	常量 字符 *meta;
+	常量 字符 *warn;
+	常量 字符 *err;
+	常量 字符 *faint;
+	常量 字符 *nocolor;
 } colstr_t;
 
-typedef struct __config_repo_t {
-	char *name;
+类型定义 结构体 __config_repo_t {
+	字符 *name;
 	alpm_list_t *cache_servers;
 	alpm_list_t *servers;
-	int usage;
-	int siglevel;
-	int siglevel_mask;
+	整数 usage;
+	整数 siglevel;
+	整数 siglevel_mask;
 } config_repo_t;
 
-typedef struct __config_t {
-	unsigned short op;
-	unsigned short quiet;
-	unsigned short verbose;
-	unsigned short version;
-	unsigned short help;
-	unsigned short noconfirm;
-	unsigned short noprogressbar;
-	unsigned short logmask;
-	unsigned short print;
-	unsigned short checkspace;
-	unsigned short usesyslog;
-	unsigned short color;
-	unsigned short disable_dl_timeout;
-	char *print_format;
+类型定义 结构体 __config_t {
+	无符号 短整型 op;
+	无符号 短整型 quiet;
+	无符号 短整型 verbose;
+	无符号 短整型 version;
+	无符号 短整型 help;
+	无符号 短整型 noconfirm;
+	无符号 短整型 noprogressbar;
+	无符号 短整型 logmask;
+	无符号 短整型 print;
+	无符号 短整型 checkspace;
+	无符号 短整型 usesyslog;
+	无符号 短整型 color;
+	无符号 短整型 disable_dl_timeout;
+	字符 *print_format;
 	/* unfortunately, we have to keep track of paths both here and in the library
 	 * because they can come from both the command line or config file, and we
 	 * need to ensure we get the order of preference right. */
-	char *configfile;
-	char *rootdir;
-	char *dbpath;
-	char *logfile;
-	char *gpgdir;
-	char *sysroot;
+	字符 *configfile;
+	字符 *rootdir;
+	字符 *dbpath;
+	字符 *logfile;
+	字符 *gpgdir;
+	字符 *sysroot;
 	alpm_list_t *hookdirs;
 	alpm_list_t *cachedirs;
 	alpm_list_t *architectures;
 
-	unsigned short op_q_isfile;
-	unsigned short op_q_info;
-	unsigned short op_q_list;
-	unsigned short op_q_unrequired;
-	unsigned short op_q_deps;
-	unsigned short op_q_explicit;
-	unsigned short op_q_owns;
-	unsigned short op_q_search;
-	unsigned short op_q_changelog;
-	unsigned short op_q_upgrade;
-	unsigned short op_q_check;
-	unsigned short op_q_locality;
+	无符号 短整型 op_q_isfile;
+	无符号 短整型 op_q_info;
+	无符号 短整型 op_q_list;
+	无符号 短整型 op_q_unrequired;
+	无符号 短整型 op_q_deps;
+	无符号 短整型 op_q_explicit;
+	无符号 短整型 op_q_owns;
+	无符号 短整型 op_q_search;
+	无符号 短整型 op_q_changelog;
+	无符号 短整型 op_q_upgrade;
+	无符号 短整型 op_q_check;
+	无符号 短整型 op_q_locality;
 
-	unsigned short op_s_clean;
-	unsigned short op_s_downloadonly;
-	unsigned short op_s_info;
-	unsigned short op_s_sync;
-	unsigned short op_s_search;
-	unsigned short op_s_upgrade;
+	无符号 短整型 op_s_clean;
+	无符号 短整型 op_s_downloadonly;
+	无符号 短整型 op_s_info;
+	无符号 短整型 op_s_sync;
+	无符号 短整型 op_s_search;
+	无符号 短整型 op_s_upgrade;
 
-	unsigned short op_f_regex;
-	unsigned short op_f_machinereadable;
+	无符号 短整型 op_f_regex;
+	无符号 短整型 op_f_machinereadable;
 
-	unsigned short group;
-	unsigned short noask;
-	unsigned int ask;
+	无符号 短整型 group;
+	无符号 短整型 noask;
+	无符号 整数 ask;
 	/* Bitfield of alpm_transflag_t */
-	int flags;
+	整数 flags;
 	/* Bitfields of alpm_siglevel_t */
-	int siglevel;
-	int localfilesiglevel;
-	int remotefilesiglevel;
+	整数 siglevel;
+	整数 localfilesiglevel;
+	整数 remotefilesiglevel;
 
-	int siglevel_mask;
-	int localfilesiglevel_mask;
-	int remotefilesiglevel_mask;
+	整数 siglevel_mask;
+	整数 localfilesiglevel_mask;
+	整数 remotefilesiglevel_mask;
 
 	/* conf file options */
 	/* I Love Candy! */
-	unsigned short chomp;
+	无符号 短整型 chomp;
 	/* format target pkg lists as table */
-	unsigned short verbosepkglists;
+	无符号 短整型 verbosepkglists;
 	/* number of parallel download streams */
-	unsigned int parallel_downloads;
+	无符号 整数 parallel_downloads;
 	/* select -Sc behavior */
-	unsigned short cleanmethod;
+	无符号 短整型 cleanmethod;
 	alpm_list_t *holdpkg;
 	alpm_list_t *ignorepkg;
 	alpm_list_t *ignoregrp;
@@ -125,8 +125,8 @@ typedef struct __config_t {
 	alpm_list_t *noupgrade;
 	alpm_list_t *noextract;
 	alpm_list_t *overwrite_files;
-	char *xfercommand;
-	char **xfercommand_argv;
+	字符 *xfercommand;
+	字符 **xfercommand_argv;
 	size_t xfercommand_argc;
 
 	/* our connection to libalpm */
@@ -142,7 +142,7 @@ typedef struct __config_t {
 } config_t;
 
 /* Operations */
-enum {
+枚举 {
 	PM_OP_MAIN = 1,
 	PM_OP_REMOVE,
 	PM_OP_UPGRADE,
@@ -154,7 +154,7 @@ enum {
 };
 
 /* Long Operations */
-enum {
+枚举 {
 	OP_LONG_FLAG_MIN = 1000,
 	OP_NOCONFIRM,
 	OP_CONFIRM,
@@ -215,35 +215,35 @@ enum {
 };
 
 /* clean method */
-enum {
+枚举 {
 	PM_CLEAN_KEEPINST = 1,
 	PM_CLEAN_KEEPCUR = (1 << 1)
 };
 
 /** package locality */
-enum {
+枚举 {
 	PKG_LOCALITY_UNSET = 0,
 	PKG_LOCALITY_NATIVE = (1 << 0),
 	PKG_LOCALITY_FOREIGN = (1 << 1)
 };
 
-enum {
+枚举 {
 	PM_COLOR_UNSET = 0,
 	PM_COLOR_OFF,
 	PM_COLOR_ON
 };
 
 /* global config variable */
-extern config_t *config;
+外部 config_t *config;
 
-void enable_colors(int colors);
-config_t *config_new(void);
-int config_free(config_t *oldconfig);
+空 enable_colors(整数 colors);
+config_t *config_new(空);
+整数 config_free(config_t *oldconfig);
 
-void config_repo_free(config_repo_t *repo);
+空 config_repo_free(config_repo_t *repo);
 
-int config_add_architecture(char *arch);
-int parseconfig(const char *file);
-int parseconfigfile(const char *file);
-int setdefaults(config_t *c);
+整数 config_add_architecture(字符 *arch);
+整数 parseconfig(常量 字符 *file);
+整数 parseconfigfile(常量 字符 *file);
+整数 setdefaults(config_t *c);
 #endif /* PM_CONF_H */

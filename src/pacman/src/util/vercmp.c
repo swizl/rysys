@@ -25,9 +25,9 @@
 
 /* forward declaration, comes from version.o in libalpm source that is linked
  * in directly so we don't have any library deps */
-int alpm_pkg_vercmp(const char *a, const char *b);
+整数 alpm_pkg_vercmp(常量 字符 *a, 常量 字符 *b);
 
-static void usage(void)
+静态 空 usage(空)
 {
 	fprintf(stderr, "版本比较 (日月) v" PACKAGE_VERSION "\n\n"
 		"Compare package version numbers using pacman's version comparison logic.\n\n"
@@ -38,26 +38,26 @@ static void usage(void)
 		"  > 0 : if ver1 > ver2\n");
 }
 
-int main(int argc, char *argv[])
+整数 main(整数 argc, 字符 *argv[])
 {
-	int ret;
+	整数 ret;
 
-	if(argc == 1) {
+	如果(argc == 1) {
 		usage();
-		return 2;
+		返回 2;
 	}
-	if(argc > 1 &&
+	如果(argc > 1 &&
 			(strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
 		usage();
-		return 0;
+		返回 0;
 	}
-	if(argc != 3) {
+	如果(argc != 3) {
 		fprintf(stderr, "error: %d argument(s) specified\n\n"
 			"Usage: 版本比较 <ver1> <ver2>\n", argc - 1);
-		return EXIT_FAILURE;
+		返回 EXIT_FAILURE;
 	}
 
 	ret = alpm_pkg_vercmp(argv[1], argv[2]);
 	printf("%d\n", ret);
-	return EXIT_SUCCESS;
+	返回 EXIT_SUCCESS;
 }

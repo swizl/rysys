@@ -30,43 +30,43 @@
 #include "util.h"
 #include "conf.h"
 
-static int fnmatch_cmp(const void *pattern, const void *string)
+静态 整数 fnmatch_cmp(常量 空 *pattern, 常量 空 *string)
 {
-	return fnmatch(pattern, string, 0);
+	返回 fnmatch(pattern, string, 0);
 }
 
-static int remove_target(const char *target)
+静态 整数 remove_target(常量 字符 *target)
 {
 	alpm_pkg_t *pkg;
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
 	alpm_list_t *p;
 
-	if((pkg = alpm_db_get_pkg(db_local, target)) != NULL) {
-		if(alpm_remove_pkg(config->handle, pkg) == -1) {
+	如果((pkg = alpm_db_get_pkg(db_local, target)) != NULL) {
+		如果(alpm_remove_pkg(config->handle, pkg) == -1) {
 			alpm_errno_t err = alpm_errno(config->handle);
 			pm_printf(ALPM_LOG_ERROR, "'%s': %s\n", target, alpm_strerror(err));
-			return -1;
+			返回 -1;
 		}
 		config->explicit_removes = alpm_list_add(config->explicit_removes, pkg);
-		return 0;
+		返回 0;
 	}
 
 		/* fallback to group */
 	alpm_group_t *grp = alpm_db_get_group(db_local, target);
-	if(grp == NULL) {
+	如果(grp == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("target not found: %s\n"), target);
-		return -1;
+		返回 -1;
 	}
-	for(p = grp->packages; p; p = alpm_list_next(p)) {
+	循环(p = grp->packages; p; p = alpm_list_next(p)) {
 		pkg = p->data;
-		if(alpm_remove_pkg(config->handle, pkg) == -1) {
+		如果(alpm_remove_pkg(config->handle, pkg) == -1) {
 			pm_printf(ALPM_LOG_ERROR, "'%s': %s\n", target,
 					alpm_strerror(alpm_errno(config->handle)));
-			return -1;
+			返回 -1;
 		}
 		config->explicit_removes = alpm_list_add(config->explicit_removes, pkg);
 	}
-	return 0;
+	返回 0;
 }
 
 /**
@@ -76,96 +76,96 @@ static int remove_target(const char *target)
  *
  * @return 0 on success, 1 on failure
  */
-int pacman_remove(alpm_list_t *targets)
+整数 pacman_remove(alpm_list_t *targets)
 {
-	int retval = 0;
+	整数 retval = 0;
 	alpm_list_t *i, *data = NULL;
 
-	if(targets == NULL) {
+	如果(targets == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
-		return 1;
+		返回 1;
 	}
 
 	/* Step 0: create a new transaction */
-	if(trans_init(config->flags, 0) == -1) {
-		return 1;
+	如果(trans_init(config->flags, 0) == -1) {
+		返回 1;
 	}
 
 	/* Step 1: add targets to the created transaction */
-	for(i = targets; i; i = alpm_list_next(i)) {
-		char *target = i->data;
-		if(strncmp(target, "local/", 6) == 0) {
+	循环(i = targets; i; i = alpm_list_next(i)) {
+		字符 *target = i->data;
+		如果(strncmp(target, "local/", 6) == 0) {
 			target += 6;
 		}
-		if(remove_target(target) == -1) {
+		如果(remove_target(target) == -1) {
 			retval = 1;
 		}
 	}
 
-	if(retval == 1) {
-		goto cleanup;
+	如果(retval == 1) {
+		跳转 cleanup;
 	}
 
 	/* Step 2: prepare the transaction based on its type, targets and flags */
-	if(alpm_trans_prepare(config->handle, &data) == -1) {
+	如果(alpm_trans_prepare(config->handle, &data) == -1) {
 		alpm_errno_t err = alpm_errno(config->handle);
 		pm_printf(ALPM_LOG_ERROR, _("failed to prepare transaction (%s)\n"),
 		        alpm_strerror(err));
-		switch(err) {
-			case ALPM_ERR_UNSATISFIED_DEPS:
-				for(i = data; i; i = alpm_list_next(i)) {
+		开关(err) {
+			情况 ALPM_ERR_UNSATISFIED_DEPS:
+				循环(i = data; i; i = alpm_list_next(i)) {
 					alpm_depmissing_t *miss = i->data;
-					char *depstring = alpm_dep_compute_string(miss->depend);
+					字符 *depstring = alpm_dep_compute_string(miss->depend);
 					colon_printf(_("removing %s breaks dependency '%s' required by %s\n"),
 							miss->causingpkg, depstring, miss->target);
 					free(depstring);
 					alpm_depmissing_free(miss);
 				}
-				break;
-			default:
-				break;
+				中断;
+			默认:
+				中断;
 		}
 		alpm_list_free(data);
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* Search for holdpkg in target list */
-	int holdpkg = 0;
-	for(i = alpm_trans_get_remove(config->handle); i; i = alpm_list_next(i)) {
+	整数 holdpkg = 0;
+	循环(i = alpm_trans_get_remove(config->handle); i; i = alpm_list_next(i)) {
 		alpm_pkg_t *pkg = i->data;
-		if(alpm_list_find(config->holdpkg, alpm_pkg_get_name(pkg), fnmatch_cmp)) {
+		如果(alpm_list_find(config->holdpkg, alpm_pkg_get_name(pkg), fnmatch_cmp)) {
 			pm_printf(ALPM_LOG_WARNING, _("%s is designated as a HoldPkg.\n"),
 							alpm_pkg_get_name(pkg));
 			holdpkg = 1;
 		}
 	}
-	if(holdpkg && (noyes(_("HoldPkg was found in target list. Do you want to continue?")) == 0)) {
+	如果(holdpkg && (noyes(_("HoldPkg was found in target list. Do you want to continue?")) == 0)) {
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* Step 3: actually perform the removal */
 	alpm_list_t *pkglist = alpm_trans_get_remove(config->handle);
-	if(pkglist == NULL) {
+	如果(pkglist == NULL) {
 		printf(_(" there is nothing to do\n"));
-		goto cleanup; /* we are done */
+		跳转 cleanup; /* we are done */
 	}
 
-	if(config->print) {
+	如果(config->print) {
 		print_packages(pkglist);
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* print targets and ask user confirmation */
 	display_targets();
 	printf("\n");
-	if(yesno(_("Do you want to remove these packages?")) == 0) {
+	如果(yesno(_("Do you want to remove these packages?")) == 0) {
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(alpm_trans_commit(config->handle, &data) == -1) {
+	如果(alpm_trans_commit(config->handle, &data) == -1) {
 		pm_printf(ALPM_LOG_ERROR, _("failed to commit transaction (%s)\n"),
 		        alpm_strerror(alpm_errno(config->handle)));
 		retval = 1;
@@ -175,8 +175,8 @@ int pacman_remove(alpm_list_t *targets)
 
 	/* Step 4: release transaction resources */
 cleanup:
-	if(trans_release() == -1) {
+	如果(trans_release() == -1) {
 		retval = 1;
 	}
-	return retval;
+	返回 retval;
 }

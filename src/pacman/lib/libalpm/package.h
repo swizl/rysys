@@ -42,18 +42,18 @@
  * implementation of these methods. Some backends may find using the
  * defined default_pkg_ops struct to work just fine for their needs.
  */
-struct pkg_operations {
-	const char *(*get_base) (alpm_pkg_t *);
-	const char *(*get_desc) (alpm_pkg_t *);
-	const char *(*get_url) (alpm_pkg_t *);
+结构体 pkg_operations {
+	常量 字符 *(*get_base) (alpm_pkg_t *);
+	常量 字符 *(*get_desc) (alpm_pkg_t *);
+	常量 字符 *(*get_url) (alpm_pkg_t *);
 	alpm_time_t (*get_builddate) (alpm_pkg_t *);
 	alpm_time_t (*get_installdate) (alpm_pkg_t *);
-	const char *(*get_packager) (alpm_pkg_t *);
-	const char *(*get_arch) (alpm_pkg_t *);
+	常量 字符 *(*get_packager) (alpm_pkg_t *);
+	常量 字符 *(*get_arch) (alpm_pkg_t *);
 	off_t (*get_isize) (alpm_pkg_t *);
 	alpm_pkgreason_t (*get_reason) (alpm_pkg_t *);
-	int (*get_validation) (alpm_pkg_t *);
-	int (*has_scriptlet) (alpm_pkg_t *);
+	整数 (*get_validation) (alpm_pkg_t *);
+	整数 (*has_scriptlet) (alpm_pkg_t *);
 
 	alpm_list_t *(*get_licenses) (alpm_pkg_t *);
 	alpm_list_t *(*get_groups) (alpm_pkg_t *);
@@ -69,15 +69,15 @@ struct pkg_operations {
 
 	alpm_list_t *(*get_xdata) (alpm_pkg_t *);
 
-	void *(*changelog_open) (alpm_pkg_t *);
-	size_t (*changelog_read) (void *, size_t, const alpm_pkg_t *, void *);
-	int (*changelog_close) (const alpm_pkg_t *, void *);
+	空 *(*changelog_open) (alpm_pkg_t *);
+	size_t (*changelog_read) (空 *, size_t, 常量 alpm_pkg_t *, 空 *);
+	整数 (*changelog_close) (常量 alpm_pkg_t *, 空 *);
 
-	struct archive *(*mtree_open) (alpm_pkg_t *);
-	int (*mtree_next) (const alpm_pkg_t *, struct archive *, struct archive_entry **);
-	int (*mtree_close) (const alpm_pkg_t *, struct archive *);
+	结构体 archive *(*mtree_open) (alpm_pkg_t *);
+	整数 (*mtree_next) (常量 alpm_pkg_t *, 结构体 archive *, 结构体 archive_entry **);
+	整数 (*mtree_close) (常量 alpm_pkg_t *, 结构体 archive *);
 
-	int (*force_load) (alpm_pkg_t *);
+	整数 (*force_load) (alpm_pkg_t *);
 };
 
 /** The standard package operations struct. get fields directly from the
@@ -85,21 +85,21 @@ struct pkg_operations {
  * The actual definition is in package.c so it can have access to the
  * default accessor functions which are defined there.
  */
-extern const struct pkg_operations default_pkg_ops;
+外部 常量 结构体 pkg_operations default_pkg_ops;
 
-struct _alpm_pkg_t {
-	unsigned long name_hash;
-	char *filename;
-	char *base;
-	char *name;
-	char *version;
-	char *desc;
-	char *url;
-	char *packager;
-	char *md5sum;
-	char *sha256sum;
-	char *base64_sig;
-	char *arch;
+结构体 _alpm_pkg_t {
+	无符号 长整型 name_hash;
+	字符 *filename;
+	字符 *base;
+	字符 *name;
+	字符 *version;
+	字符 *desc;
+	字符 *url;
+	字符 *packager;
+	字符 *md5sum;
+	字符 *sha256sum;
+	字符 *base64_sig;
+	字符 *arch;
 
 	alpm_time_t builddate;
 	alpm_time_t installdate;
@@ -123,48 +123,48 @@ struct _alpm_pkg_t {
 	alpm_list_t *removes; /* in transaction targets only */
 	alpm_pkg_t *oldpkg; /* in transaction targets only */
 
-	const struct pkg_operations *ops;
+	常量 结构体 pkg_operations *ops;
 
 	alpm_filelist_t files;
 
 	/* origin == PKG_FROM_FILE, use pkg->origin_data.file
 	 * origin == PKG_FROM_*DB, use pkg->origin_data.db */
-	union {
+	联合体 {
 		alpm_db_t *db;
-		char *file;
+		字符 *file;
 	} origin_data;
 
 	alpm_pkgfrom_t origin;
 	alpm_pkgreason_t reason;
-	int scriptlet;
+	整数 scriptlet;
 
 	alpm_list_t *xdata;
 
 	/* Bitfield from alpm_dbinfrq_t */
-	int infolevel;
+	整数 infolevel;
 	/* Bitfield from alpm_pkgvalidation_t */
-	int validation;
+	整数 validation;
 };
 
-alpm_file_t *_alpm_file_copy(alpm_file_t *dest, const alpm_file_t *src);
+alpm_file_t *_alpm_file_copy(alpm_file_t *dest, 常量 alpm_file_t *src);
 
-alpm_pkg_t *_alpm_pkg_new(void);
-int _alpm_pkg_dup(alpm_pkg_t *pkg, alpm_pkg_t **new_ptr);
-void _alpm_pkg_free(alpm_pkg_t *pkg);
-void _alpm_pkg_free_trans(alpm_pkg_t *pkg);
+alpm_pkg_t *_alpm_pkg_new(空);
+整数 _alpm_pkg_dup(alpm_pkg_t *pkg, alpm_pkg_t **new_ptr);
+空 _alpm_pkg_free(alpm_pkg_t *pkg);
+空 _alpm_pkg_free_trans(alpm_pkg_t *pkg);
 
-int _alpm_pkg_validate_internal(alpm_handle_t *handle,
-		const char *pkgfile, alpm_pkg_t *syncpkg, int level,
-		alpm_siglist_t **sigdata, int *validation);
+整数 _alpm_pkg_validate_internal(alpm_handle_t *handle,
+		常量 字符 *pkgfile, alpm_pkg_t *syncpkg, 整数 level,
+		alpm_siglist_t **sigdata, 整数 *validation);
 alpm_pkg_t *_alpm_pkg_load_internal(alpm_handle_t *handle,
-		const char *pkgfile, int full);
+		常量 字符 *pkgfile, 整数 full);
 
-int _alpm_pkg_cmp(const void *p1, const void *p2);
-int _alpm_pkg_compare_versions(alpm_pkg_t *local_pkg, alpm_pkg_t *pkg);
+整数 _alpm_pkg_cmp(常量 空 *p1, 常量 空 *p2);
+整数 _alpm_pkg_compare_versions(alpm_pkg_t *local_pkg, alpm_pkg_t *pkg);
 
-alpm_pkg_xdata_t *_alpm_pkg_parse_xdata(const char *string);
-void _alpm_pkg_xdata_free(alpm_pkg_xdata_t *pd);
+alpm_pkg_xdata_t *_alpm_pkg_parse_xdata(常量 字符 *string);
+空 _alpm_pkg_xdata_free(alpm_pkg_xdata_t *pd);
 
-int _alpm_pkg_check_meta(alpm_pkg_t *pkg);
+整数 _alpm_pkg_check_meta(alpm_pkg_t *pkg);
 
 #endif /* ALPM_PACKAGE_H */

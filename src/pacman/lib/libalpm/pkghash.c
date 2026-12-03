@@ -28,7 +28,7 @@
  * more than an order of magnitude greater than the number of packages
  * in any Linux distribution, and well under UINT_MAX.
  */
-static const unsigned int prime_list[] =
+静态 常量 无符号 整数 prime_list[] =
 {
 	11u, 13u, 17u, 19u, 23u, 29u, 31u, 37u, 41u, 43u, 47u,
 	53u, 59u, 61u, 67u, 71u, 73u, 79u, 83u, 89u, 97u, 103u,
@@ -51,65 +51,65 @@ static const unsigned int prime_list[] =
 };
 
 /* How far forward do we look when linear probing for a spot? */
-static const unsigned int stride = 1;
+静态 常量 无符号 整数 stride = 1;
 /* What is the maximum load percentage of our hash table? */
-static const double max_hash_load = 0.68;
+静态 常量 双精度 max_hash_load = 0.68;
 /* Initial load percentage given a certain size */
-static const double initial_hash_load = 0.58;
+静态 常量 双精度 initial_hash_load = 0.58;
 
 /* Allocate a hash table with space for at least "size" elements */
-alpm_pkghash_t *_alpm_pkghash_create(unsigned int size)
+alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size)
 {
 	alpm_pkghash_t *hash = NULL;
-	unsigned int i, loopsize;
+	无符号 整数 i, loopsize;
 
-	CALLOC(hash, 1, sizeof(alpm_pkghash_t), return NULL);
+	CALLOC(hash, 1, 大小(alpm_pkghash_t), 返回 NULL);
 	size = size / initial_hash_load + 1;
 
 	loopsize = ARRAYSIZE(prime_list);
-	for(i = 0; i < loopsize; i++) {
-		if(prime_list[i] > size) {
+	循环(i = 0; i < loopsize; i++) {
+		如果(prime_list[i] > size) {
 			hash->buckets = prime_list[i];
 			hash->limit = hash->buckets * max_hash_load;
-			break;
+			中断;
 		}
 	}
 
-	if(hash->buckets < size) {
+	如果(hash->buckets < size) {
 		errno = ERANGE;
 		free(hash);
-		return NULL;
+		返回 NULL;
 	}
 
-	CALLOC(hash->hash_table, hash->buckets, sizeof(alpm_list_t *), \
-				free(hash); return NULL);
+	CALLOC(hash->hash_table, hash->buckets, 大小(alpm_list_t *), \
+				free(hash); 返回 NULL);
 
-	return hash;
+	返回 hash;
 }
 
-static unsigned int get_hash_position(unsigned long name_hash,
+静态 无符号 整数 get_hash_position(无符号 长整型 name_hash,
 		alpm_pkghash_t *hash)
 {
-	unsigned int position;
+	无符号 整数 position;
 
 	position = name_hash % hash->buckets;
 
 	/* collision resolution using open addressing with linear probing */
-	while(hash->hash_table[position] != NULL) {
+	当(hash->hash_table[position] != NULL) {
 		position += stride;
-		while(position >= hash->buckets) {
+		当(position >= hash->buckets) {
 			position -= hash->buckets;
 		}
 	}
 
-	return position;
+	返回 position;
 }
 
 /* Expand the hash table size to the next increment and rebin the entries */
-static alpm_pkghash_t *rehash(alpm_pkghash_t *oldhash)
+静态 alpm_pkghash_t *rehash(alpm_pkghash_t *oldhash)
 {
 	alpm_pkghash_t *newhash;
-	unsigned int newsize, i;
+	无符号 整数 newsize, i;
 
 	/* Hash tables will need resized in two cases:
 	 *  - adding packages to the local database
@@ -120,28 +120,28 @@ static alpm_pkghash_t *rehash(alpm_pkghash_t *oldhash)
 	 * larger database sizes, this increase is reduced to avoid excess
 	 * memory allocation as both scenarios requiring a rehash should not
 	 * require a table size increase that large. */
-	if(oldhash->buckets < 500) {
+	如果(oldhash->buckets < 500) {
 		newsize = oldhash->buckets * 2;
-	} else if(oldhash->buckets < 2000) {
+	} 否则 如果(oldhash->buckets < 2000) {
 		newsize = oldhash->buckets * 3 / 2;
-	} else if(oldhash->buckets < 5000) {
+	} 否则 如果(oldhash->buckets < 5000) {
 		newsize = oldhash->buckets * 4 / 3;
-	} else {
+	} 否则 {
 		newsize = oldhash->buckets + 1;
 	}
 
 	newhash = _alpm_pkghash_create(newsize);
-	if(newhash == NULL) {
-		return NULL;
+	如果(newhash == NULL) {
+		返回 NULL;
 	}
 
 	newhash->list = oldhash->list;
 	oldhash->list = NULL;
 
-	for(i = 0; i < oldhash->buckets; i++) {
-		if(oldhash->hash_table[i] != NULL) {
+	循环(i = 0; i < oldhash->buckets; i++) {
+		如果(oldhash->hash_table[i] != NULL) {
 			alpm_pkg_t *package = oldhash->hash_table[i]->data;
-			unsigned int position = get_hash_position(package->name_hash, newhash);
+			无符号 整数 position = get_hash_position(package->name_hash, newhash);
 
 			newhash->hash_table[position] = oldhash->hash_table[i];
 			oldhash->hash_table[i] = NULL;
@@ -152,60 +152,60 @@ static alpm_pkghash_t *rehash(alpm_pkghash_t *oldhash)
 
 	_alpm_pkghash_free(oldhash);
 
-	return newhash;
+	返回 newhash;
 }
 
-static alpm_pkghash_t *pkghash_add_pkg(alpm_pkghash_t **hashref, alpm_pkg_t *pkg,
-		int sorted)
+静态 alpm_pkghash_t *pkghash_add_pkg(alpm_pkghash_t **hashref, alpm_pkg_t *pkg,
+		整数 sorted)
 {
 	alpm_list_t *ptr;
-	unsigned int position;
+	无符号 整数 position;
 	alpm_pkghash_t *hash;
 
-	if(pkg == NULL || hashref == NULL || *hashref == NULL) {
-		return NULL;
+	如果(pkg == NULL || hashref == NULL || *hashref == NULL) {
+		返回 NULL;
 	}
 	hash = *hashref;
 
-	if(hash->entries >= hash->limit) {
-		if((hash = rehash(hash)) == NULL) {
+	如果(hash->entries >= hash->limit) {
+		如果((hash = rehash(hash)) == NULL) {
 			/* resizing failed and there are no more open buckets */
-			return NULL;
+			返回 NULL;
 		}
 		*hashref = hash;
 	}
 
 	position = get_hash_position(pkg->name_hash, hash);
 
-	MALLOC(ptr, sizeof(alpm_list_t), return NULL);
+	MALLOC(ptr, 大小(alpm_list_t), 返回 NULL);
 
 	ptr->data = pkg;
 	ptr->prev = ptr;
 	ptr->next = NULL;
 
 	hash->hash_table[position] = ptr;
-	if(!sorted) {
+	如果(!sorted) {
 		hash->list = alpm_list_join(hash->list, ptr);
-	} else {
+	} 否则 {
 		hash->list = alpm_list_mmerge(hash->list, ptr, _alpm_pkg_cmp);
 	}
 
 	hash->entries += 1;
-	return hash;
+	返回 hash;
 }
 
 alpm_pkghash_t *_alpm_pkghash_add(alpm_pkghash_t **hash, alpm_pkg_t *pkg)
 {
-	return pkghash_add_pkg(hash, pkg, 0);
+	返回 pkghash_add_pkg(hash, pkg, 0);
 }
 
 alpm_pkghash_t *_alpm_pkghash_add_sorted(alpm_pkghash_t **hash, alpm_pkg_t *pkg)
 {
-	return pkghash_add_pkg(hash, pkg, 1);
+	返回 pkghash_add_pkg(hash, pkg, 1);
 }
 
-static unsigned int move_one_entry(alpm_pkghash_t *hash,
-		unsigned int start, unsigned int end)
+静态 无符号 整数 move_one_entry(alpm_pkghash_t *hash,
+		无符号 整数 start, 无符号 整数 end)
 {
 	/* Iterate backwards from 'end' to 'start', seeing if any of the items
 	 * would hash to 'start'. If we find one, we move it there and break.  If
@@ -214,15 +214,15 @@ static unsigned int move_one_entry(alpm_pkghash_t *hash,
 	 * we will never need to move more than one item per function call.  The
 	 * return value is our current iteration location; if this is equal to
 	 * 'start' we can stop this madness. */
-	while(end != start) {
+	当(end != start) {
 		alpm_list_t *i = hash->hash_table[end];
 		alpm_pkg_t *info = i->data;
-		unsigned int new_position = get_hash_position(info->name_hash, hash);
+		无符号 整数 new_position = get_hash_position(info->name_hash, hash);
 
-		if(new_position == start) {
+		如果(new_position == start) {
 			hash->hash_table[start] = i;
 			hash->hash_table[end] = NULL;
-			break;
+			中断;
 		}
 
 		/* the odd math ensures we are always positive, e.g.
@@ -230,7 +230,7 @@ static unsigned int move_one_entry(alpm_pkghash_t *hash,
 		 * e.g. (47 + 0 - 1) % 47 == 46 */
 		end = (hash->buckets + end - stride) % hash->buckets;
 	}
-	return end;
+	返回 end;
 }
 
 /**
@@ -246,27 +246,27 @@ alpm_pkghash_t *_alpm_pkghash_remove(alpm_pkghash_t *hash, alpm_pkg_t *pkg,
 		alpm_pkg_t **data)
 {
 	alpm_list_t *i;
-	unsigned int position;
+	无符号 整数 position;
 
-	if(data) {
+	如果(data) {
 		*data = NULL;
 	}
 
-	if(pkg == NULL || hash == NULL) {
-		return hash;
+	如果(pkg == NULL || hash == NULL) {
+		返回 hash;
 	}
 
 	position = pkg->name_hash % hash->buckets;
-	while((i = hash->hash_table[position]) != NULL) {
+	当((i = hash->hash_table[position]) != NULL) {
 		alpm_pkg_t *info = i->data;
 
-		if(info->name_hash == pkg->name_hash &&
+		如果(info->name_hash == pkg->name_hash &&
 					strcmp(info->name, pkg->name) == 0) {
-			unsigned int stop, prev;
+			无符号 整数 stop, prev;
 
 			/* remove from list and hash */
 			hash->list = alpm_list_remove_item(hash->list, i);
-			if(data) {
+			如果(data) {
 				*data = info;
 			}
 			hash->hash_table[position] = NULL;
@@ -277,12 +277,12 @@ alpm_pkghash_t *_alpm_pkghash_remove(alpm_pkghash_t *hash, alpm_pkg_t *pkg,
 			 * addressing collision resolution working. We start by finding the
 			 * next null bucket to know how far we have to look. */
 			stop = position + stride;
-			while(stop >= hash->buckets) {
+			当(stop >= hash->buckets) {
 				stop -= hash->buckets;
 			}
-			while(hash->hash_table[stop] != NULL && stop != position) {
+			当(hash->hash_table[stop] != NULL && stop != position) {
 				stop += stride;
-				while(stop >= hash->buckets) {
+				当(stop >= hash->buckets) {
 					stop -= hash->buckets;
 				}
 			}
@@ -292,27 +292,27 @@ alpm_pkghash_t *_alpm_pkghash_remove(alpm_pkghash_t *hash, alpm_pkg_t *pkg,
 			 * item that now hashes to position, we will move it, and then try
 			 * to plug the new hole we just opened up, until we finally don't
 			 * move anything. */
-			while((prev = move_one_entry(hash, position, stop)) != position) {
+			当((prev = move_one_entry(hash, position, stop)) != position) {
 				position = prev;
 			}
 
-			return hash;
+			返回 hash;
 		}
 
 		position += stride;
-		while(position >= hash->buckets) {
+		当(position >= hash->buckets) {
 			position -= hash->buckets;
 		}
 	}
 
-	return hash;
+	返回 hash;
 }
 
-void _alpm_pkghash_free(alpm_pkghash_t *hash)
+空 _alpm_pkghash_free(alpm_pkghash_t *hash)
 {
-	if(hash != NULL) {
-		unsigned int i;
-		for(i = 0; i < hash->buckets; i++) {
+	如果(hash != NULL) {
+		无符号 整数 i;
+		循环(i = 0; i < hash->buckets; i++) {
 			free(hash->hash_table[i]);
 		}
 		free(hash->hash_table);
@@ -320,32 +320,32 @@ void _alpm_pkghash_free(alpm_pkghash_t *hash)
 	free(hash);
 }
 
-alpm_pkg_t *_alpm_pkghash_find(alpm_pkghash_t *hash, const char *name)
+alpm_pkg_t *_alpm_pkghash_find(alpm_pkghash_t *hash, 常量 字符 *name)
 {
 	alpm_list_t *lp;
-	unsigned long name_hash;
-	unsigned int position;
+	无符号 长整型 name_hash;
+	无符号 整数 position;
 
-	if(name == NULL || hash == NULL) {
-		return NULL;
+	如果(name == NULL || hash == NULL) {
+		返回 NULL;
 	}
 
 	name_hash = _alpm_hash_sdbm(name);
 
 	position = name_hash % hash->buckets;
 
-	while((lp = hash->hash_table[position]) != NULL) {
+	当((lp = hash->hash_table[position]) != NULL) {
 		alpm_pkg_t *info = lp->data;
 
-		if(info->name_hash == name_hash && strcmp(info->name, name) == 0) {
-			return info;
+		如果(info->name_hash == name_hash && strcmp(info->name, name) == 0) {
+			返回 info;
 		}
 
 		position += stride;
-		while(position >= hash->buckets) {
+		当(position >= hash->buckets) {
 			position -= hash->buckets;
 		}
 	}
 
-	return NULL;
+	返回 NULL;
 }

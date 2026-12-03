@@ -39,55 +39,55 @@
 #define LOCAL_PREFIX "local/"
 
 /* check if filename exists in PATH */
-static int search_path(char **filename, struct stat *bufptr)
+静态 整数 search_path(字符 **filename, 结构体 stat *bufptr)
 {
-	char *envpath, *envpathsplit, *path, *fullname;
+	字符 *envpath, *envpathsplit, *path, *fullname;
 	size_t flen;
 
-	if((envpath = getenv("PATH")) == NULL) {
-		return -1;
+	如果((envpath = getenv("PATH")) == NULL) {
+		返回 -1;
 	}
-	if((envpath = envpathsplit = strdup(envpath)) == NULL) {
-		return -1;
+	如果((envpath = envpathsplit = strdup(envpath)) == NULL) {
+		返回 -1;
 	}
 
 	flen = strlen(*filename);
 
-	while((path = strsep(&envpathsplit, ":")) != NULL) {
+	当((path = strsep(&envpathsplit, ":")) != NULL) {
 		size_t plen = strlen(path);
 
 		/* strip the trailing slash if one exists */
-		while(path[plen - 1] == '/') {
+		当(path[plen - 1] == '/') {
 			path[--plen] = '\0';
 		}
 
 		fullname = malloc(plen + flen + 2);
-		if(!fullname) {
+		如果(!fullname) {
 			free(envpath);
-			return -1;
+			返回 -1;
 		}
 		sprintf(fullname, "%s/%s", path, *filename);
 
-		if(lstat(fullname, bufptr) == 0) {
+		如果(lstat(fullname, bufptr) == 0) {
 			free(*filename);
 			*filename = fullname;
 			free(envpath);
-			return 0;
+			返回 0;
 		}
 		free(fullname);
 	}
 	free(envpath);
-	return -1;
+	返回 -1;
 }
 
-static void print_query_fileowner(const char *filename, alpm_pkg_t *info)
+静态 空 print_query_fileowner(常量 字符 *filename, alpm_pkg_t *info)
 {
-	if(!config->quiet) {
-		const colstr_t *colstr = &config->colstr;
+	如果(!config->quiet) {
+		常量 colstr_t *colstr = &config->colstr;
 		printf(_("%s is owned by %s%s %s%s%s\n"), filename, colstr->title,
 				alpm_pkg_get_name(info), colstr->version, alpm_pkg_get_version(info),
 				colstr->nocolor);
-	} else {
+	} 否则 {
 		printf("%s\n", alpm_pkg_get_name(info));
 	}
 }
@@ -98,31 +98,31 @@ static void print_query_fileowner(const char *filename, alpm_pkg_t *info)
  * NULL
  * @return the resolved path
  */
-static char *lrealpath(const char *path, char *resolved_path)
+静态 字符 *lrealpath(常量 字符 *path, 字符 *resolved_path)
 {
-	const char *bname = mbasename(path);
-	char *rpath = NULL, *dname = NULL;
-	int success = 0;
+	常量 字符 *bname = mbasename(path);
+	字符 *rpath = NULL, *dname = NULL;
+	整数 success = 0;
 
-	if(strcmp(bname, ".") == 0 || strcmp(bname, "..") == 0) {
+	如果(strcmp(bname, ".") == 0 || strcmp(bname, "..") == 0) {
 		/* the entire path needs to be resolved */
-		return realpath(path, resolved_path);
+		返回 realpath(path, resolved_path);
 	}
 
-	if(!(dname = mdirname(path))) {
-		goto cleanup;
+	如果(!(dname = mdirname(path))) {
+		跳转 cleanup;
 	}
-	if(!(rpath = realpath(dname, NULL))) {
-		goto cleanup;
+	如果(!(rpath = realpath(dname, NULL))) {
+		跳转 cleanup;
 	}
-	if(!resolved_path) {
-		if(!(resolved_path = malloc(strlen(rpath) + strlen(bname) + 2))) {
-			goto cleanup;
+	如果(!resolved_path) {
+		如果(!(resolved_path = malloc(strlen(rpath) + strlen(bname) + 2))) {
+			跳转 cleanup;
 		}
 	}
 
 	strcpy(resolved_path, rpath);
-	if(resolved_path[strlen(resolved_path) - 1] != '/') {
+	如果(resolved_path[strlen(resolved_path) - 1] != '/') {
 		strcat(resolved_path, "/");
 	}
 	strcat(resolved_path, bname);
@@ -132,274 +132,274 @@ cleanup:
 	free(dname);
 	free(rpath);
 
-	return (success ? resolved_path : NULL);
+	返回 (success ? resolved_path : NULL);
 }
 
-static int query_fileowner(alpm_list_t *targets)
+静态 整数 query_fileowner(alpm_list_t *targets)
 {
-	int ret = 0;
-	const char *root = alpm_option_get_root(config->handle);
+	整数 ret = 0;
+	常量 字符 *root = alpm_option_get_root(config->handle);
 	size_t rootlen = strlen(root);
 	alpm_list_t *t;
 	alpm_db_t *db_local;
 	alpm_list_t *packages;
 
 	/* This code is here for safety only */
-	if(targets == NULL) {
+	如果(targets == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("no file was specified for --owns\n"));
-		return 1;
+		返回 1;
 	}
 
 	db_local = alpm_get_localdb(config->handle);
 	packages = alpm_db_get_pkgcache(db_local);
 
-	for(t = targets; t; t = alpm_list_next(t)) {
-		char *filename = NULL;
-		char rpath[PATH_MAX], *rel_path;
-		struct stat buf;
+	循环(t = targets; t; t = alpm_list_next(t)) {
+		字符 *filename = NULL;
+		字符 rpath[PATH_MAX], *rel_path;
+		结构体 stat buf;
 		alpm_list_t *i;
 		size_t len;
-		unsigned int found = 0;
-		int is_dir = 0, is_missing = 0;
+		无符号 整数 found = 0;
+		整数 is_dir = 0, is_missing = 0;
 
-		if((filename = strdup(t->data)) == NULL) {
-			goto targcleanup;
+		如果((filename = strdup(t->data)) == NULL) {
+			跳转 targcleanup;
 		}
 
-		if(strcmp(filename, "") == 0) {
+		如果(strcmp(filename, "") == 0) {
 			pm_printf(ALPM_LOG_ERROR, _("empty string passed to file owner query\n"));
-			goto targcleanup;
+			跳转 targcleanup;
 		}
 
 		/* trailing '/' causes lstat to dereference directory symlinks */
 		len = strlen(filename) - 1;
-		while(len > 0 && filename[len] == '/') {
+		当(len > 0 && filename[len] == '/') {
 			filename[len--] = '\0';
 			/* If a non-dir file exists, S_ISDIR will correct this later. */
 			is_dir = 1;
 		}
 
-		if(lstat(filename, &buf) == -1) {
+		如果(lstat(filename, &buf) == -1) {
 			is_missing = 1;
 			/* if it is not a path but a program name, then check in PATH */
-			if ((strchr(filename, '/') == NULL) && (search_path(&filename, &buf) == 0)) {
+			如果 ((strchr(filename, '/') == NULL) && (search_path(&filename, &buf) == 0)) {
 				is_missing = 0;
 			}
 		}
 
-		if(!lrealpath(filename, rpath)) {
+		如果(!lrealpath(filename, rpath)) {
 			/* Can't canonicalize path, try to proceed anyway */
 			strcpy(rpath, filename);
 		}
 
-		if(strncmp(rpath, root, rootlen) != 0) {
+		如果(strncmp(rpath, root, rootlen) != 0) {
 			/* file is outside root, we know nothing can own it */
 			pm_printf(ALPM_LOG_ERROR, _("No package owns %s\n"), filename);
-			goto targcleanup;
+			跳转 targcleanup;
 		}
 
 		rel_path = rpath + rootlen;
 
-		if((is_missing && is_dir) || (!is_missing && (is_dir = S_ISDIR(buf.st_mode)))) {
+		如果((is_missing && is_dir) || (!is_missing && (is_dir = S_ISDIR(buf.st_mode)))) {
 			size_t rlen = strlen(rpath);
-			if(rlen + 2 >= PATH_MAX) {
+			如果(rlen + 2 >= PATH_MAX) {
 					pm_printf(ALPM_LOG_ERROR, _("path too long: %s/\n"), rpath);
-					goto targcleanup;
+					跳转 targcleanup;
 			}
 			strcat(rpath + rlen, "/");
 		}
 
-		for(i = packages; i && (!found || is_dir); i = alpm_list_next(i)) {
-			if(alpm_filelist_contains(alpm_pkg_get_files(i->data), rel_path)) {
+		循环(i = packages; i && (!found || is_dir); i = alpm_list_next(i)) {
+			如果(alpm_filelist_contains(alpm_pkg_get_files(i->data), rel_path)) {
 				print_query_fileowner(rpath, i->data);
 				found = 1;
 			}
 		}
-		if(!found) {
+		如果(!found) {
 			pm_printf(ALPM_LOG_ERROR, _("No package owns %s\n"), filename);
 		}
 
 targcleanup:
-		if(!found) {
+		如果(!found) {
 			ret++;
 		}
 		free(filename);
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /* search the local database for a matching package */
-static int query_search(alpm_list_t *targets)
+静态 整数 query_search(alpm_list_t *targets)
 {
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
-	int ret = dump_pkg_search(db_local, targets, 0);
-	if(ret == -1) {
+	整数 ret = dump_pkg_search(db_local, targets, 0);
+	如果(ret == -1) {
 		alpm_errno_t err = alpm_errno(config->handle);
 		pm_printf(ALPM_LOG_ERROR, "search failed: %s\n", alpm_strerror(err));
-		return 1;
+		返回 1;
 	}
 
-	return ret;
+	返回 ret;
 
 }
 
-static unsigned short pkg_get_locality(alpm_pkg_t *pkg)
+静态 无符号 短整型 pkg_get_locality(alpm_pkg_t *pkg)
 {
-	const char *pkgname = alpm_pkg_get_name(pkg);
+	常量 字符 *pkgname = alpm_pkg_get_name(pkg);
 	alpm_list_t *j;
 	alpm_list_t *sync_dbs = alpm_get_syncdbs(config->handle);
 
-	for(j = sync_dbs; j; j = alpm_list_next(j)) {
-		if(alpm_db_get_pkg(j->data, pkgname)) {
-			return PKG_LOCALITY_NATIVE;
+	循环(j = sync_dbs; j; j = alpm_list_next(j)) {
+		如果(alpm_db_get_pkg(j->data, pkgname)) {
+			返回 PKG_LOCALITY_NATIVE;
 		}
 	}
-	return PKG_LOCALITY_FOREIGN;
+	返回 PKG_LOCALITY_FOREIGN;
 }
 
-static int is_unrequired(alpm_pkg_t *pkg, unsigned short level)
+静态 整数 is_unrequired(alpm_pkg_t *pkg, 无符号 短整型 level)
 {
 	alpm_list_t *requiredby = alpm_pkg_compute_requiredby(pkg);
-	if(requiredby == NULL) {
-		if(level == 1) {
+	如果(requiredby == NULL) {
+		如果(level == 1) {
 			requiredby = alpm_pkg_compute_optionalfor(pkg);
 		}
-		if(requiredby == NULL) {
-			return 1;
+		如果(requiredby == NULL) {
+			返回 1;
 		}
 	}
 	FREELIST(requiredby);
-	return 0;
+	返回 0;
 }
 
-static int filter(alpm_pkg_t *pkg)
+静态 整数 filter(alpm_pkg_t *pkg)
 {
 	/* check if this package was explicitly installed */
-	if(config->op_q_explicit &&
+	如果(config->op_q_explicit &&
 			alpm_pkg_get_reason(pkg) != ALPM_PKG_REASON_EXPLICIT) {
-		return 0;
+		返回 0;
 	}
 	/* check if this package was installed as a dependency */
-	if(config->op_q_deps &&
+	如果(config->op_q_deps &&
 			alpm_pkg_get_reason(pkg) != ALPM_PKG_REASON_DEPEND) {
-		return 0;
+		返回 0;
 	}
 	/* check if this pkg is or isn't in a sync DB */
-	if(config->op_q_locality && config->op_q_locality != pkg_get_locality(pkg)) {
-		return 0;
+	如果(config->op_q_locality && config->op_q_locality != pkg_get_locality(pkg)) {
+		返回 0;
 	}
 	/* check if this pkg is unrequired */
-	if(config->op_q_unrequired && !is_unrequired(pkg, config->op_q_unrequired)) {
-		return 0;
+	如果(config->op_q_unrequired && !is_unrequired(pkg, config->op_q_unrequired)) {
+		返回 0;
 	}
 	/* check if this pkg is outdated */
-	if(config->op_q_upgrade && (alpm_sync_get_new_version(pkg,
+	如果(config->op_q_upgrade && (alpm_sync_get_new_version(pkg,
 					alpm_get_syncdbs(config->handle)) == NULL)) {
-		return 0;
+		返回 0;
 	}
-	return 1;
+	返回 1;
 }
 
-static int display(alpm_pkg_t *pkg)
+静态 整数 display(alpm_pkg_t *pkg)
 {
-	int ret = 0;
+	整数 ret = 0;
 
-	if(config->op_q_info) {
+	如果(config->op_q_info) {
 		dump_pkg_full(pkg, config->op_q_info > 1);
 	}
-	if(config->op_q_list) {
+	如果(config->op_q_list) {
 		dump_pkg_files(pkg, config->quiet);
 	}
-	if(config->op_q_changelog) {
+	如果(config->op_q_changelog) {
 		dump_pkg_changelog(pkg);
 	}
-	if(config->op_q_check) {
-		if(config->op_q_check == 1) {
+	如果(config->op_q_check) {
+		如果(config->op_q_check == 1) {
 			ret = check_pkg_fast(pkg);
-		} else {
+		} 否则 {
 			ret = check_pkg_full(pkg);
 		}
 	}
-	if(!config->op_q_info && !config->op_q_list
+	如果(!config->op_q_info && !config->op_q_list
 			&& !config->op_q_changelog && !config->op_q_check) {
-		if(!config->quiet) {
-			const colstr_t *colstr = &config->colstr;
+		如果(!config->quiet) {
+			常量 colstr_t *colstr = &config->colstr;
 			printf("%s%s %s%s%s", colstr->title, alpm_pkg_get_name(pkg),
 					colstr->version, alpm_pkg_get_version(pkg), colstr->nocolor);
 
-			if(config->op_q_upgrade) {
-				int usage;
+			如果(config->op_q_upgrade) {
+				整数 usage;
 				alpm_pkg_t *newpkg = alpm_sync_get_new_version(pkg, alpm_get_syncdbs(config->handle));
 				alpm_db_t *db = alpm_pkg_get_db(newpkg);
 				alpm_db_get_usage(db, &usage);
 				
 				printf(" -> %s%s%s", colstr->version, alpm_pkg_get_version(newpkg), colstr->nocolor);
 
-				if(alpm_pkg_should_ignore(config->handle, pkg) || !(usage & ALPM_DB_USAGE_UPGRADE)) {
+				如果(alpm_pkg_should_ignore(config->handle, pkg) || !(usage & ALPM_DB_USAGE_UPGRADE)) {
 					printf(" %s", _("[ignored]"));
 				}
 			}
 
 			printf("\n");
-		} else {
+		} 否则 {
 			printf("%s\n", alpm_pkg_get_name(pkg));
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
-static int query_group(alpm_list_t *targets)
+静态 整数 query_group(alpm_list_t *targets)
 {
 	alpm_list_t *i, *j;
-	const char *grpname = NULL;
-	int ret = 0;
+	常量 字符 *grpname = NULL;
+	整数 ret = 0;
 	alpm_db_t *db_local = alpm_get_localdb(config->handle);
 
-	if(targets == NULL) {
-		for(j = alpm_db_get_groupcache(db_local); j; j = alpm_list_next(j)) {
+	如果(targets == NULL) {
+		循环(j = alpm_db_get_groupcache(db_local); j; j = alpm_list_next(j)) {
 			alpm_group_t *grp = j->data;
-			const alpm_list_t *p;
+			常量 alpm_list_t *p;
 
-			for(p = grp->packages; p; p = alpm_list_next(p)) {
+			循环(p = grp->packages; p; p = alpm_list_next(p)) {
 				alpm_pkg_t *pkg = p->data;
-				if(!filter(pkg)) {
-					continue;
+				如果(!filter(pkg)) {
+					继续;
 				}
 				printf("%s %s\n", grp->name, alpm_pkg_get_name(pkg));
 			}
 		}
-	} else {
-		for(i = targets; i; i = alpm_list_next(i)) {
+	} 否则 {
+		循环(i = targets; i; i = alpm_list_next(i)) {
 			alpm_group_t *grp;
 			grpname = i->data;
 			grp = alpm_db_get_group(db_local, grpname);
-			if(grp) {
-				const alpm_list_t *p;
-				for(p = grp->packages; p; p = alpm_list_next(p)) {
-					if(!filter(p->data)) {
-						continue;
+			如果(grp) {
+				常量 alpm_list_t *p;
+				循环(p = grp->packages; p; p = alpm_list_next(p)) {
+					如果(!filter(p->data)) {
+						继续;
 					}
-					if(!config->quiet) {
+					如果(!config->quiet) {
 						printf("%s %s\n", grpname,
 								alpm_pkg_get_name(p->data));
-					} else {
+					} 否则 {
 						printf("%s\n", alpm_pkg_get_name(p->data));
 					}
 				}
-			} else {
+			} 否则 {
 				pm_printf(ALPM_LOG_ERROR, _("group '%s' was not found\n"), grpname);
 				ret++;
 			}
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
-int pacman_query(alpm_list_t *targets)
+整数 pacman_query(alpm_list_t *targets)
 {
-	int ret = 0;
-	int match = 0;
+	整数 ret = 0;
+	整数 match = 0;
 	alpm_list_t *i;
 	alpm_pkg_t *pkg = NULL;
 	alpm_db_t *db_local;
@@ -407,20 +407,20 @@ int pacman_query(alpm_list_t *targets)
 	/* First: operations that do not require targets */
 
 	/* search for a package */
-	if(config->op_q_search) {
+	如果(config->op_q_search) {
 		ret = query_search(targets);
-		return ret;
+		返回 ret;
 	}
 
 	/* looking for groups */
-	if(config->group) {
+	如果(config->group) {
 		ret = query_group(targets);
-		return ret;
+		返回 ret;
 	}
 
-	if(config->op_q_locality || config->op_q_upgrade) {
-		if(check_syncdbs(1, 1)) {
-			return 1;
+	如果(config->op_q_locality || config->op_q_upgrade) {
+		如果(check_syncdbs(1, 1)) {
+			返回 1;
 		}
 	}
 
@@ -429,64 +429,64 @@ int pacman_query(alpm_list_t *targets)
 	/* operations on all packages in the local DB
 	 * valid: no-op (plain -Q), list, info, check
 	 * invalid: isfile, owns */
-	if(targets == NULL) {
-		if(config->op_q_isfile || config->op_q_owns) {
+	如果(targets == NULL) {
+		如果(config->op_q_isfile || config->op_q_owns) {
 			pm_printf(ALPM_LOG_ERROR, _("no targets specified (use -h for help)\n"));
-			return 1;
+			返回 1;
 		}
 
-		for(i = alpm_db_get_pkgcache(db_local); i; i = alpm_list_next(i)) {
+		循环(i = alpm_db_get_pkgcache(db_local); i; i = alpm_list_next(i)) {
 			pkg = i->data;
-			if(filter(pkg)) {
-				int value = display(pkg);
-				if(value != 0) {
+			如果(filter(pkg)) {
+				整数 value = display(pkg);
+				如果(value != 0) {
 					ret = 1;
 				}
 				match = 1;
 			}
 		}
-		if(!match) {
+		如果(!match) {
 			ret = 1;
 		}
-		return ret;
+		返回 ret;
 	}
 
 	/* Second: operations that require target(s) */
 
 	/* determine the owner of a file */
-	if(config->op_q_owns) {
+	如果(config->op_q_owns) {
 		ret = query_fileowner(targets);
-		return ret;
+		返回 ret;
 	}
 
 	/* operations on named packages in the local DB
 	 * valid: no-op (plain -Q), list, info, check */
-	for(i = targets; i; i = alpm_list_next(i)) {
-		const char *strname = i->data;
+	循环(i = targets; i; i = alpm_list_next(i)) {
+		常量 字符 *strname = i->data;
 
-		if(config->op_q_isfile) {
+		如果(config->op_q_isfile) {
 			alpm_pkg_load(config->handle, strname, 1, 0, &pkg);
 
-			if(pkg == NULL) {
+			如果(pkg == NULL) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("could not load package '%s': %s\n"), strname,
 						alpm_strerror(alpm_errno(config->handle)));
 			}
-		} else {
+		} 否则 {
 			/* strip leading part of "local/pkgname" */
-			if(strncmp(strname, LOCAL_PREFIX, strlen(LOCAL_PREFIX)) == 0) {
+			如果(strncmp(strname, LOCAL_PREFIX, strlen(LOCAL_PREFIX)) == 0) {
 				strname += strlen(LOCAL_PREFIX);
 			}
 
 			pkg = alpm_db_get_pkg(db_local, strname);
-			if(pkg == NULL) {
+			如果(pkg == NULL) {
 				pkg = alpm_find_satisfier(alpm_db_get_pkgcache(db_local), strname);
 			}
 
-			if(pkg == NULL) {
+			如果(pkg == NULL) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("package '%s' was not found\n"), strname);
-				if(!config->op_q_isfile && access(strname, R_OK) == 0) {
+				如果(!config->op_q_isfile && access(strname, R_OK) == 0) {
 					pm_printf(ALPM_LOG_WARNING,
 							_("'%s' is a file, you might want to use %s.\n"),
 							strname, "-p/--file");
@@ -494,28 +494,28 @@ int pacman_query(alpm_list_t *targets)
 			}
 		}
 
-		if(pkg == NULL) {
+		如果(pkg == NULL) {
 			ret = 1;
-			continue;
+			继续;
 		}
 
-		if(filter(pkg)) {
-			int value = display(pkg);
-			if(value != 0) {
+		如果(filter(pkg)) {
+			整数 value = display(pkg);
+			如果(value != 0) {
 				ret = 1;
 			}
 			match = 1;
 		}
 
-		if(config->op_q_isfile) {
+		如果(config->op_q_isfile) {
 			alpm_pkg_free(pkg);
 			pkg = NULL;
 		}
 	}
 
-	if(!match) {
+	如果(!match) {
 		ret = 1;
 	}
 
-	return ret;
+	返回 ret;
 }

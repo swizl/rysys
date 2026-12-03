@@ -23,22 +23,22 @@
 
 #include "alpm_list.h"
 
-enum _alpm_graph_vertex_state {
+枚举 _alpm_graph_vertex_state {
 	ALPM_GRAPH_STATE_UNPROCESSED,
 	ALPM_GRAPH_STATE_PROCESSING,
 	ALPM_GRAPH_STATE_PROCESSED
 };
 
-typedef struct _alpm_graph_t {
-	void *data;
-	struct _alpm_graph_t *parent; /* where did we come from? */
+类型定义 结构体 _alpm_graph_t {
+	空 *data;
+	结构体 _alpm_graph_t *parent; /* where did we come from? */
 	alpm_list_t *children;
 	alpm_list_t *iterator; /* used for DFS without recursion */
 	off_t weight; /* weight of the node */
-	enum _alpm_graph_vertex_state state;
+	枚举 _alpm_graph_vertex_state state;
 } alpm_graph_t;
 
-alpm_graph_t *_alpm_graph_new(void);
-void _alpm_graph_free(void *data);
+alpm_graph_t *_alpm_graph_new(空);
+空 _alpm_graph_free(空 *data);
 
 #endif /* ALPM_GRAPH_H */

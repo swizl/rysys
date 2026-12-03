@@ -35,47 +35,47 @@ alpm_list_t *_alpm_filelist_difference(alpm_filelist_t *filesA,
 	alpm_list_t *ret = NULL;
 	size_t ctrA = 0, ctrB = 0;
 
-	while(ctrA < filesA->count && ctrB < filesB->count) {
-		char *strA = filesA->files[ctrA].name;
-		char *strB = filesB->files[ctrB].name;
+	当(ctrA < filesA->count && ctrB < filesB->count) {
+		字符 *strA = filesA->files[ctrA].name;
+		字符 *strB = filesB->files[ctrB].name;
 
-		int cmp = strcmp(strA, strB);
-		if(cmp < 0) {
+		整数 cmp = strcmp(strA, strB);
+		如果(cmp < 0) {
 			/* item only in filesA, qualifies as a difference */
 			ret = alpm_list_add(ret, strA);
 			ctrA++;
-		} else if(cmp > 0) {
+		} 否则 如果(cmp > 0) {
 			ctrB++;
-		} else {
+		} 否则 {
 			ctrA++;
 			ctrB++;
 		}
 	}
 
 	/* ensure we have completely emptied pA */
-	while(ctrA < filesA->count) {
+	当(ctrA < filesA->count) {
 		ret = alpm_list_add(ret, filesA->files[ctrA].name);
 		ctrA++;
 	}
 
-	return ret;
+	返回 ret;
 }
 
-static int _alpm_filelist_pathcmp(const char *p1, const char *p2)
+静态 整数 _alpm_filelist_pathcmp(常量 字符 *p1, 常量 字符 *p2)
 {
-	while(*p1 && *p1 == *p2) {
+	当(*p1 && *p1 == *p2) {
 		p1++;
 		p2++;
 	}
 
 	/* skip trailing '/' */
-	if(*p1 == '\0' && *p2 == '/') {
+	如果(*p1 == '\0' && *p2 == '/') {
 		p2++;
-	} else if(*p2 == '\0' && *p1 == '/') {
+	} 否则 如果(*p2 == '\0' && *p1 == '/') {
 		p1++;
 	}
 
-	return *p1 - *p2;
+	返回 *p1 - *p2;
 }
 
 /* Returns the intersection of the provided two lists of files.
@@ -89,16 +89,16 @@ alpm_list_t *_alpm_filelist_intersection(alpm_filelist_t *filesA,
 	size_t ctrA = 0, ctrB = 0;
 	alpm_file_t *arrA = filesA->files, *arrB = filesB->files;
 
-	while(ctrA < filesA->count && ctrB < filesB->count) {
-		const char *strA = arrA[ctrA].name, *strB = arrB[ctrB].name;
-		int cmp = _alpm_filelist_pathcmp(strA, strB);
-		if(cmp < 0) {
+	当(ctrA < filesA->count && ctrB < filesB->count) {
+		常量 字符 *strA = arrA[ctrA].name, *strB = arrB[ctrB].name;
+		整数 cmp = _alpm_filelist_pathcmp(strA, strB);
+		如果(cmp < 0) {
 			ctrA++;
-		} else if(cmp > 0) {
+		} 否则 如果(cmp > 0) {
 			ctrB++;
-		} else {
+		} 否则 {
 			/* when not directories, item in both qualifies as an intersect */
-			if(strA[strlen(strA) - 1] != '/' || strB[strlen(strB) - 1] != '/') {
+			如果(strA[strlen(strA) - 1] != '/' || strB[strlen(strB) - 1] != '/') {
 				ret = alpm_list_add(ret, arrA[ctrA].name);
 			}
 			ctrA++;
@@ -106,42 +106,42 @@ alpm_list_t *_alpm_filelist_intersection(alpm_filelist_t *filesA,
 		}
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /* Helper function for comparing files list entries
  */
-static int _alpm_files_cmp(const void *f1, const void *f2)
+静态 整数 _alpm_files_cmp(常量 空 *f1, 常量 空 *f2)
 {
-	const alpm_file_t *file1 = f1;
-	const alpm_file_t *file2 = f2;
-	return strcmp(file1->name, file2->name);
+	常量 alpm_file_t *file1 = f1;
+	常量 alpm_file_t *file2 = f2;
+	返回 strcmp(file1->name, file2->name);
 }
 
-alpm_file_t SYMEXPORT *alpm_filelist_contains(const alpm_filelist_t *filelist,
-		const char *path)
+alpm_file_t SYMEXPORT *alpm_filelist_contains(常量 alpm_filelist_t *filelist,
+		常量 字符 *path)
 {
 	alpm_file_t key;
 
-	if(!filelist) {
-		return NULL;
+	如果(!filelist) {
+		返回 NULL;
 	}
 
-	key.name = (char *)path;
+	key.name = (字符 *)path;
 
-	return bsearch(&key, filelist->files, filelist->count,
-			sizeof(alpm_file_t), _alpm_files_cmp);
+	返回 bsearch(&key, filelist->files, filelist->count,
+			大小(alpm_file_t), _alpm_files_cmp);
 }
 
-void _alpm_filelist_sort(alpm_filelist_t *filelist)
+空 _alpm_filelist_sort(alpm_filelist_t *filelist)
 {
 	size_t i;
-	for(i = 1; i < filelist->count; i++) {
-		if(strcmp(filelist->files[i - 1].name, filelist->files[i].name) > 0) {
+	循环(i = 1; i < filelist->count; i++) {
+		如果(strcmp(filelist->files[i - 1].name, filelist->files[i].name) > 0) {
 			/* filelist is not pre-sorted */
 			qsort(filelist->files, filelist->count,
-					sizeof(alpm_file_t), _alpm_files_cmp);
-			return;
+					大小(alpm_file_t), _alpm_files_cmp);
+			返回;
 		}
 	}
 }

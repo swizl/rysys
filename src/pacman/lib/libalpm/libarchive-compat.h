@@ -22,30 +22,30 @@
 
 #include <stdint.h>
 
-static inline int _alpm_archive_read_free(struct archive *archive)
+静态 内联 整数 _alpm_archive_read_free(结构体 archive *archive)
 {
-	return archive_read_free(archive);
+	返回 archive_read_free(archive);
 }
 
-static inline int64_t _alpm_archive_compressed_ftell(struct archive *archive)
+静态 内联 int64_t _alpm_archive_compressed_ftell(结构体 archive *archive)
 {
-	return archive_filter_bytes(archive, -1);
+	返回 archive_filter_bytes(archive, -1);
 }
 
-static inline int _alpm_archive_read_open_file(struct archive *archive,
-		const char *filename, size_t block_size)
+静态 内联 整数 _alpm_archive_read_open_file(结构体 archive *archive,
+		常量 字符 *filename, size_t block_size)
 {
-	return archive_read_open_filename(archive, filename, block_size);
+	返回 archive_read_open_filename(archive, filename, block_size);
 }
 
-static inline int _alpm_archive_filter_code(struct archive *archive)
+静态 内联 整数 _alpm_archive_filter_code(结构体 archive *archive)
 {
-	return archive_filter_code(archive, 0);
+	返回 archive_filter_code(archive, 0);
 }
 
-static inline int _alpm_archive_read_support_filter_all(struct archive *archive)
+静态 内联 整数 _alpm_archive_read_support_filter_all(结构体 archive *archive)
 {
-	return archive_read_support_filter_all(archive);
+	返回 archive_read_support_filter_all(archive);
 }
 
 #endif /* LIBARCHIVE_COMPAT_H */

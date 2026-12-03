@@ -20,9 +20,9 @@
 #ifndef PM_SIGHANDLER_H
 #define PM_SIGHANDLER_H
 
-void install_segv_handler(void);
-void install_winch_handler(void);
-void install_soft_interrupt_handler(void);
-void remove_soft_interrupt_handler(void);
+空 install_segv_handler(空);
+空 install_winch_handler(空);
+空 install_soft_interrupt_handler(空);
+空 remove_soft_interrupt_handler(空);
 
 #endif /* PM_SIGHANDLER_H */

@@ -69,33 +69,33 @@
  * @return pointer to the first token in str if str is not NULL, NULL if
  * str is NULL
  */
-char *strsep(char **str, const char *delims)
+字符 *strsep(字符 **str, 常量 字符 *delims)
 {
-	char *token;
+	字符 *token;
 
-	if(*str == NULL) {
+	如果(*str == NULL) {
 		/* No more tokens */
-		return NULL;
+		返回 NULL;
 	}
 
 	token = *str;
-	while(**str != '\0') {
-		if(strchr(delims, **str) != NULL) {
+	当(**str != '\0') {
+		如果(strchr(delims, **str) != NULL) {
 			**str = '\0';
 			(*str)++;
-			return token;
+			返回 token;
 		}
 		(*str)++;
 	}
 	/* There is no other token */
 	*str = NULL;
-	return token;
+	返回 token;
 }
 #endif
 
-int _alpm_makepath(const char *path)
+整数 _alpm_makepath(常量 字符 *path)
 {
-	return _alpm_makepath_mode(path, 0755);
+	返回 _alpm_makepath_mode(path, 0755);
 }
 
 /** Creates a directory, including parents if needed, similar to 'mkdir -p'.
@@ -103,28 +103,28 @@ int _alpm_makepath(const char *path)
  * @param mode permission mode for created directories
  * @return 0 on success, 1 on error
  */
-int _alpm_makepath_mode(const char *path, mode_t mode)
+整数 _alpm_makepath_mode(常量 字符 *path, mode_t mode)
 {
-	char *ptr, *str;
+	字符 *ptr, *str;
 	mode_t oldmask;
-	int ret = 0;
+	整数 ret = 0;
 
-	STRDUP(str, path, return 1);
+	STRDUP(str, path, 返回 1);
 
 	oldmask = umask(0000);
 
-	for(ptr = str; *ptr; ptr++) {
+	循环(ptr = str; *ptr; ptr++) {
 		/* detect mid-path condition and zero length paths */
-		if(*ptr != '/' || ptr == str || ptr[-1] == '/') {
-			continue;
+		如果(*ptr != '/' || ptr == str || ptr[-1] == '/') {
+			继续;
 		}
 
 		/* temporarily mask the end of the path */
 		*ptr = '\0';
 
-		if(mkdir(str, mode) < 0 && errno != EEXIST) {
+		如果(mkdir(str, mode) < 0 && errno != EEXIST) {
 			ret = 1;
-			goto done;
+			跳转 done;
 		}
 
 		/* restore path separator */
@@ -133,14 +133,14 @@ int _alpm_makepath_mode(const char *path, mode_t mode)
 
 	/* end of the string. add the full path. It will already exist when the path
 	 * passed in has a trailing slash. */
-	if(mkdir(str, mode) < 0 && errno != EEXIST) {
+	如果(mkdir(str, mode) < 0 && errno != EEXIST) {
 		ret = 1;
 	}
 
 done:
 	umask(oldmask);
 	free(str);
-	return ret;
+	返回 ret;
 }
 
 /** Copies a file.
@@ -148,53 +148,53 @@ done:
  * @param dest file path to copy to
  * @return 0 on success, 1 on error
  */
-int _alpm_copyfile(const char *src, const char *dest)
+整数 _alpm_copyfile(常量 字符 *src, 常量 字符 *dest)
 {
-	char *buf;
-	int in, out, ret = 1;
+	字符 *buf;
+	整数 in, out, ret = 1;
 	ssize_t nread;
-	struct stat st;
+	结构体 stat st;
 
-	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, return 1);
+	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, 返回 1);
 
 	OPEN(in, src, O_RDONLY | O_CLOEXEC);
-	do {
+	做 {
 		out = open(dest, O_WRONLY | O_CREAT | O_BINARY | O_CLOEXEC, 0000);
-	} while(out == -1 && errno == EINTR);
-	if(in < 0 || out < 0) {
-		goto cleanup;
+	} 当(out == -1 && errno == EINTR);
+	如果(in < 0 || out < 0) {
+		跳转 cleanup;
 	}
 
-	if(fstat(in, &st) || fchmod(out, st.st_mode)) {
-		goto cleanup;
+	如果(fstat(in, &st) || fchmod(out, st.st_mode)) {
+		跳转 cleanup;
 	}
 
 	/* do the actual file copy */
-	while((nread = read(in, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
+	当((nread = read(in, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
 		ssize_t nwrite = 0;
-		if(nread < 0) {
-			continue;
+		如果(nread < 0) {
+			继续;
 		}
-		do {
+		做 {
 			nwrite = write(out, buf + nwrite, nread);
-			if(nwrite >= 0) {
+			如果(nwrite >= 0) {
 				nread -= nwrite;
-			} else if(errno != EINTR) {
-				goto cleanup;
+			} 否则 如果(errno != EINTR) {
+				跳转 cleanup;
 			}
-		} while(nread > 0);
+		} 当(nread > 0);
 	}
 	ret = 0;
 
 cleanup:
 	free(buf);
-	if(in >= 0) {
+	如果(in >= 0) {
 		close(in);
 	}
-	if(out >= 0) {
+	如果(out >= 0) {
 		close(out);
 	}
-	return ret;
+	返回 ret;
 }
 
 /** Trim trailing newlines from a string (if any exist).
@@ -202,20 +202,20 @@ cleanup:
  * @param len size of str, if known, else 0
  * @return the length of the trimmed string
  */
-size_t _alpm_strip_newline(char *str, size_t len)
+size_t _alpm_strip_newline(字符 *str, size_t len)
 {
-	if(*str == '\0') {
-		return 0;
+	如果(*str == '\0') {
+		返回 0;
 	}
-	if(len == 0) {
+	如果(len == 0) {
 		len = strlen(str);
 	}
-	while(len > 0 && str[len - 1] == '\n') {
+	当(len > 0 && str[len - 1] == '\n') {
 		len--;
 	}
 	str[len] = '\0';
 
-	return len;
+	返回 len;
 }
 
 /* Compression functions */
@@ -233,14 +233,14 @@ size_t _alpm_strip_newline(char *str, size_t len)
  * @param error error code to set on failure to open archive
  * @return -1 on failure, >=0 file descriptor on success
  */
-int _alpm_open_archive(alpm_handle_t *handle, const char *path,
-		struct stat *buf, struct archive **archive, alpm_errno_t error)
+整数 _alpm_open_archive(alpm_handle_t *handle, 常量 字符 *path,
+		结构体 stat *buf, 结构体 archive **archive, alpm_errno_t error)
 {
-	int fd;
+	整数 fd;
 	size_t bufsize = ALPM_BUFFER_SIZE;
 	errno = 0;
 
-	if((*archive = archive_read_new()) == NULL) {
+	如果((*archive = archive_read_new()) == NULL) {
 		RET_ERR(handle, ALPM_ERR_LIBARCHIVE, -1);
 	}
 
@@ -249,35 +249,35 @@ int _alpm_open_archive(alpm_handle_t *handle, const char *path,
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "opening archive %s\n", path);
 	OPEN(fd, path, O_RDONLY | O_CLOEXEC);
-	if(fd < 0) {
+	如果(fd < 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("could not open file %s: %s\n"), path, strerror(errno));
-		goto error;
+		跳转 error;
 	}
 
-	if(fstat(fd, buf) != 0) {
+	如果(fstat(fd, buf) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("could not stat file %s: %s\n"), path, strerror(errno));
-		goto error;
+		跳转 error;
 	}
 #ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
-	if(buf->st_blksize > ALPM_BUFFER_SIZE) {
+	如果(buf->st_blksize > ALPM_BUFFER_SIZE) {
 		bufsize = buf->st_blksize;
 	}
 #endif
 
-	if(archive_read_open_fd(*archive, fd, bufsize) != ARCHIVE_OK) {
+	如果(archive_read_open_fd(*archive, fd, bufsize) != ARCHIVE_OK) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not open file %s: %s\n"),
 				path, archive_error_string(*archive));
-		goto error;
+		跳转 error;
 	}
 
-	return fd;
+	返回 fd;
 
 error:
 	_alpm_archive_read_free(*archive);
 	*archive = NULL;
-	if(fd >= 0) {
+	如果(fd >= 0) {
 		close(fd);
 	}
 	RET_ERR(handle, error, -1);
@@ -290,18 +290,18 @@ error:
  * @param filename a file within the archive to unpack
  * @return 0 on success, 1 on failure
  */
-int _alpm_unpack_single(alpm_handle_t *handle, const char *archive,
-		const char *prefix, const char *filename)
+整数 _alpm_unpack_single(alpm_handle_t *handle, 常量 字符 *archive,
+		常量 字符 *prefix, 常量 字符 *filename)
 {
 	alpm_list_t *list = NULL;
-	int ret = 0;
-	if(filename == NULL) {
-		return 1;
+	整数 ret = 0;
+	如果(filename == NULL) {
+		返回 1;
 	}
-	list = alpm_list_add(list, (void *)filename);
+	list = alpm_list_add(list, (空 *)filename);
 	ret = _alpm_unpack(handle, archive, prefix, list, 1);
 	alpm_list_free(list);
-	return ret;
+	返回 ret;
 }
 
 /** Unpack a list of files in an archive.
@@ -312,91 +312,91 @@ int _alpm_unpack_single(alpm_handle_t *handle, const char *archive,
  * @param breakfirst break after the first entry found
  * @return 0 on success, 1 on failure
  */
-int _alpm_unpack(alpm_handle_t *handle, const char *path, const char *prefix,
-		alpm_list_t *list, int breakfirst)
+整数 _alpm_unpack(alpm_handle_t *handle, 常量 字符 *path, 常量 字符 *prefix,
+		alpm_list_t *list, 整数 breakfirst)
 {
-	int ret = 0;
+	整数 ret = 0;
 	mode_t oldmask;
-	struct archive *archive;
-	struct archive_entry *entry;
-	struct stat buf;
-	int fd, cwdfd;
+	结构体 archive *archive;
+	结构体 archive_entry *entry;
+	结构体 stat buf;
+	整数 fd, cwdfd;
 
 	fd = _alpm_open_archive(handle, path, &buf, &archive, ALPM_ERR_PKG_OPEN);
-	if(fd < 0) {
-		return 1;
+	如果(fd < 0) {
+		返回 1;
 	}
 
 	oldmask = umask(0022);
 
 	/* save the cwd so we can restore it later */
 	OPEN(cwdfd, ".", O_RDONLY | O_CLOEXEC);
-	if(cwdfd < 0) {
+	如果(cwdfd < 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not get current working directory\n"));
 	}
 
 	/* just in case our cwd was removed in the upgrade operation */
-	if(chdir(prefix) != 0) {
+	如果(chdir(prefix) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not change directory to %s (%s)\n"),
 				prefix, strerror(errno));
 		ret = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	while(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
-		const char *entryname;
+	当(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
+		常量 字符 *entryname;
 		mode_t mode;
 
 		entryname = archive_entry_pathname(entry);
 
-		if(entryname == NULL) {
+		如果(entryname == NULL) {
 			ret = 1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 
 		/* If specific files were requested, skip entries that don't match. */
-		if(list) {
-			char *entry_prefix = NULL;
-			STRDUP(entry_prefix, entryname, ret = 1; goto cleanup);
-			char *p = strstr(entry_prefix,"/");
-			if(p) {
+		如果(list) {
+			字符 *entry_prefix = NULL;
+			STRDUP(entry_prefix, entryname, ret = 1; 跳转 cleanup);
+			字符 *p = strstr(entry_prefix,"/");
+			如果(p) {
 				*(p + 1) = '\0';
 			}
-			char *found = alpm_list_find_str(list, entry_prefix);
+			字符 *found = alpm_list_find_str(list, entry_prefix);
 			free(entry_prefix);
-			if(!found) {
-				if(archive_read_data_skip(archive) != ARCHIVE_OK) {
+			如果(!found) {
+				如果(archive_read_data_skip(archive) != ARCHIVE_OK) {
 					ret = 1;
-					goto cleanup;
+					跳转 cleanup;
 				}
-				continue;
-			} else {
+				继续;
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_DEBUG, "extracting: %s\n", entryname);
 			}
 		}
 
 		mode = archive_entry_mode(entry);
-		if(S_ISREG(mode)) {
+		如果(S_ISREG(mode)) {
 			archive_entry_set_perm(entry, 0644);
-		} else if(S_ISDIR(mode)) {
+		} 否则 如果(S_ISDIR(mode)) {
 			archive_entry_set_perm(entry, 0755);
 		}
 
 		/* Extract the archive entry. */
-		int readret = archive_read_extract(archive, entry, 0);
-		if(readret == ARCHIVE_WARN) {
+		整数 readret = archive_read_extract(archive, entry, 0);
+		如果(readret == ARCHIVE_WARN) {
 			/* operation succeeded but a non-critical error was encountered */
 			_alpm_log(handle, ALPM_LOG_WARNING, _("warning given when extracting %s (%s)\n"),
 					entryname, archive_error_string(archive));
-		} else if(readret != ARCHIVE_OK) {
+		} 否则 如果(readret != ARCHIVE_OK) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("could not extract %s (%s)\n"),
 					entryname, archive_error_string(archive));
 			ret = 1;
-			goto cleanup;
+			跳转 cleanup;
 		}
 
-		if(breakfirst) {
-			break;
+		如果(breakfirst) {
+			中断;
 		}
 	}
 
@@ -404,15 +404,15 @@ cleanup:
 	umask(oldmask);
 	_alpm_archive_read_free(archive);
 	close(fd);
-	if(cwdfd >= 0) {
-		if(fchdir(cwdfd) != 0) {
+	如果(cwdfd >= 0) {
+		如果(fchdir(cwdfd) != 0) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("could not restore working directory (%s)\n"), strerror(errno));
 		}
 		close(cwdfd);
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /** Determine if there are files in a directory.
@@ -422,43 +422,43 @@ cleanup:
  * @return a file count if full_count is != 0, else >0 if directory has
  * contents, 0 if no contents, and -1 on error
  */
-ssize_t _alpm_files_in_directory(alpm_handle_t *handle, const char *path,
-		int full_count)
+ssize_t _alpm_files_in_directory(alpm_handle_t *handle, 常量 字符 *path,
+		整数 full_count)
 {
 	ssize_t files = 0;
-	struct dirent *ent;
+	结构体 dirent *ent;
 	DIR *dir = opendir(path);
 
-	if(!dir) {
-		if(errno == ENOTDIR) {
+	如果(!dir) {
+		如果(errno == ENOTDIR) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "%s was not a directory\n", path);
-		} else {
+		} 否则 {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "could not read directory %s\n",
 					path);
 		}
-		return -1;
+		返回 -1;
 	}
-	while((ent = readdir(dir)) != NULL) {
-		const char *name = ent->d_name;
+	当((ent = readdir(dir)) != NULL) {
+		常量 字符 *name = ent->d_name;
 
-		if(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
-			continue;
+		如果(strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+			继续;
 		}
 
 		files++;
 
-		if(!full_count) {
-			break;
+		如果(!full_count) {
+			中断;
 		}
 	}
 
 	closedir(dir);
-	return files;
+	返回 files;
 }
 
-static int should_retry(int errnum)
+静态 整数 should_retry(整数 errnum)
 {
-	return errnum == EAGAIN
+	返回 errnum == EAGAIN
 /* EAGAIN may be the same value as EWOULDBLOCK (POSIX.1) - prevent GCC warning */
 #if EAGAIN != EWOULDBLOCK
 	|| errnum == EWOULDBLOCK
@@ -466,38 +466,38 @@ static int should_retry(int errnum)
 	|| errnum == EINTR;
 }
 
-static int _alpm_chroot_write_to_child(alpm_handle_t *handle, int fd,
-		char *buf, ssize_t *buf_size, ssize_t buf_limit,
-		_alpm_cb_io out_cb, void *cb_ctx)
+静态 整数 _alpm_chroot_write_to_child(alpm_handle_t *handle, 整数 fd,
+		字符 *buf, ssize_t *buf_size, ssize_t buf_limit,
+		_alpm_cb_io out_cb, 空 *cb_ctx)
 {
 	ssize_t nwrite;
 
-	if(*buf_size == 0) {
+	如果(*buf_size == 0) {
 		/* empty buffer, ask the callback for more */
-		if((*buf_size = out_cb(buf, buf_limit, cb_ctx)) == 0) {
+		如果((*buf_size = out_cb(buf, buf_limit, cb_ctx)) == 0) {
 			/* no more to write, close the pipe */
-			return -1;
+			返回 -1;
 		}
 	}
 
 	nwrite = send(fd, buf, *buf_size, MSG_NOSIGNAL);
 
-	if(nwrite != -1) {
+	如果(nwrite != -1) {
 		/* write was successful, remove the written data from the buffer */
 		*buf_size -= nwrite;
 		memmove(buf, buf + nwrite, *buf_size);
-	} else if(should_retry(errno)) {
+	} 否则 如果(should_retry(errno)) {
 		/* nothing written, try again later */
-	} else {
+	} 否则 {
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("unable to write to pipe (%s)\n"), strerror(errno));
-		return -1;
+		返回 -1;
 	}
 
-	return 0;
+	返回 0;
 }
 
-static void _alpm_chroot_process_output(alpm_handle_t *handle, const char *line)
+静态 空 _alpm_chroot_process_output(alpm_handle_t *handle, 常量 字符 *line)
 {
 	alpm_event_scriptlet_info_t event = {
 		.type = ALPM_EVENT_SCRIPTLET_INFO,
@@ -507,18 +507,18 @@ static void _alpm_chroot_process_output(alpm_handle_t *handle, const char *line)
 	EVENT(handle, &event);
 }
 
-static int _alpm_chroot_read_from_child(alpm_handle_t *handle, int fd,
-		char *buf, ssize_t *buf_size, ssize_t buf_limit)
+静态 整数 _alpm_chroot_read_from_child(alpm_handle_t *handle, 整数 fd,
+		字符 *buf, ssize_t *buf_size, ssize_t buf_limit)
 {
 	ssize_t space = buf_limit - *buf_size - 2; /* reserve 2 for "\n\0" */
 	ssize_t nread = read(fd, buf + *buf_size, space);
-	if(nread > 0) {
-		char *newline = memchr(buf + *buf_size, '\n', nread);
+	如果(nread > 0) {
+		字符 *newline = memchr(buf + *buf_size, '\n', nread);
 		*buf_size += nread;
-		if(newline) {
-			while(newline) {
+		如果(newline) {
+			当(newline) {
 				size_t linelen = newline - buf + 1;
-				char old = buf[linelen];
+				字符 old = buf[linelen];
 				buf[linelen] = '\0';
 				_alpm_chroot_process_output(handle, buf);
 				buf[linelen] = old;
@@ -527,40 +527,40 @@ static int _alpm_chroot_read_from_child(alpm_handle_t *handle, int fd,
 				memmove(buf, buf + linelen, *buf_size);
 				newline = memchr(buf, '\n', *buf_size);
 			}
-		} else if(nread == space) {
+		} 否则 如果(nread == space) {
 			/* we didn't read a full line, but we're out of space */
 			strcpy(buf + *buf_size, "\n");
 			_alpm_chroot_process_output(handle, buf);
 			*buf_size = 0;
 		}
-	} else if(nread == 0) {
+	} 否则 如果(nread == 0) {
 		/* end-of-file */
-		if(*buf_size) {
+		如果(*buf_size) {
 			strcpy(buf + *buf_size, "\n");
 			_alpm_chroot_process_output(handle, buf);
 		}
-		return -1;
-	} else if(should_retry(errno)) {
+		返回 -1;
+	} 否则 如果(should_retry(errno)) {
 		/* nothing read, try again */
-	} else {
+	} 否则 {
 		/* read error */
-		if(*buf_size) {
+		如果(*buf_size) {
 			strcpy(buf + *buf_size, "\n");
 			_alpm_chroot_process_output(handle, buf);
 		}
 		_alpm_log(handle, ALPM_LOG_ERROR,
 				_("unable to read from pipe (%s)\n"), strerror(errno));
-		return -1;
+		返回 -1;
 	}
-	return 0;
+	返回 0;
 }
 
-static void _alpm_reset_signals(void)
+静态 空 _alpm_reset_signals(空)
 {
 	/* reset POSIX defined signals (see signal.h) */
 	/* there are likely more but there is no easy way
 	 * to get the full list of valid signals */
-	int *i, signals[] = {
+	整数 *i, signals[] = {
 		SIGABRT, SIGALRM, SIGBUS, SIGCHLD, SIGCONT, SIGFPE, SIGHUP, SIGILL,
 		SIGINT, SIGKILL, SIGPIPE, SIGQUIT, SIGSEGV, SIGSTOP, SIGTERM, SIGTSTP,
 		SIGTTIN, SIGTTOU, SIGUSR1, SIGUSR2, SIGPROF, SIGSYS, SIGTRAP, SIGURG,
@@ -571,11 +571,11 @@ static void _alpm_reset_signals(void)
 #endif
 		0
 	};
-	struct sigaction def;
+	结构体 sigaction def;
 	def.sa_flags = 0;
 	def.sa_handler = SIG_DFL;
 	sigemptyset(&def.sa_mask);
-	for(i = signals; *i; i++) {
+	循环(i = signals; *i; i++) {
 		sigaction(*i, &def, NULL);
 	}
 }
@@ -588,28 +588,28 @@ static void _alpm_reset_signals(void)
  * @param stdin_ctx context to be passed to @a stdin_cb
  * @return 0 on success, 1 on error
  */
-int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
-		_alpm_cb_io stdin_cb, void *stdin_ctx)
+整数 _alpm_run_chroot(alpm_handle_t *handle, 常量 字符 *cmd, 字符 *常量 argv[],
+		_alpm_cb_io stdin_cb, 空 *stdin_ctx)
 {
 	pid_t pid;
-	int child2parent_pipefd[2], parent2child_pipefd[2];
-	int cwdfd;
-	int retval = 0;
+	整数 child2parent_pipefd[2], parent2child_pipefd[2];
+	整数 cwdfd;
+	整数 retval = 0;
 
 #define HEAD 1
 #define TAIL 0
 
 	/* save the cwd so we can restore it later */
 	OPEN(cwdfd, ".", O_RDONLY | O_CLOEXEC);
-	if(cwdfd < 0) {
+	如果(cwdfd < 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not get current working directory\n"));
 	}
 
 	/* just in case our cwd was removed in the upgrade operation */
-	if(chdir(handle->root) != 0) {
+	如果(chdir(handle->root) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not change directory to %s (%s)\n"),
 				handle->root, strerror(errno));
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "executing \"%s\" under chroot \"%s\"\n",
@@ -618,50 +618,50 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 	/* Flush open fds before fork() to avoid cloning buffers */
 	fflush(NULL);
 
-	if(socketpair(AF_UNIX, SOCK_STREAM, 0, child2parent_pipefd) == -1) {
+	如果(socketpair(AF_UNIX, SOCK_STREAM, 0, child2parent_pipefd) == -1) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not create pipe (%s)\n"), strerror(errno));
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(socketpair(AF_UNIX, SOCK_STREAM, 0, parent2child_pipefd) == -1) {
+	如果(socketpair(AF_UNIX, SOCK_STREAM, 0, parent2child_pipefd) == -1) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not create pipe (%s)\n"), strerror(errno));
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* fork- parent and child each have separate code blocks below */
 	pid = fork();
-	if(pid == -1) {
+	如果(pid == -1) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not fork a new process (%s)\n"), strerror(errno));
 		retval = 1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(pid == 0) {
+	如果(pid == 0) {
 		/* this code runs for the child only (the actual chroot/exec) */
 		close(0);
 		close(1);
 		close(2);
-		while(dup2(child2parent_pipefd[HEAD], 1) == -1 && errno == EINTR);
-		while(dup2(child2parent_pipefd[HEAD], 2) == -1 && errno == EINTR);
-		while(dup2(parent2child_pipefd[TAIL], 0) == -1 && errno == EINTR);
+		当(dup2(child2parent_pipefd[HEAD], 1) == -1 && errno == EINTR);
+		当(dup2(child2parent_pipefd[HEAD], 2) == -1 && errno == EINTR);
+		当(dup2(parent2child_pipefd[TAIL], 0) == -1 && errno == EINTR);
 		close(parent2child_pipefd[TAIL]);
 		close(parent2child_pipefd[HEAD]);
 		close(child2parent_pipefd[TAIL]);
 		close(child2parent_pipefd[HEAD]);
-		if(cwdfd >= 0) {
+		如果(cwdfd >= 0) {
 			close(cwdfd);
 		}
 
 		/* use fprintf instead of _alpm_log to send output through the parent */
 		/* don't chroot() to "/": this allows running with less caps when the
 		 * caller puts us in the right root */
-		if(strcmp(handle->root, "/") != 0 && chroot(handle->root) != 0) {
+		如果(strcmp(handle->root, "/") != 0 && chroot(handle->root) != 0) {
 			fprintf(stderr, _("could not change the root directory (%s)\n"), strerror(errno));
 			exit(1);
 		}
-		if(chdir("/") != 0) {
+		如果(chdir("/") != 0) {
 			fprintf(stderr, _("could not change directory to %s (%s)\n"),
 					"/", strerror(errno));
 			exit(1);
@@ -680,15 +680,15 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 		/* execv only returns if there was an error */
 		fprintf(stderr, _("call to execv failed (%s)\n"), strerror(errno));
 		exit(1);
-	} else {
+	} 否则 {
 		/* this code runs for the parent only (wait on the child) */
-		int status;
-		char obuf[PIPE_BUF]; /* writes <= PIPE_BUF are guaranteed atomic */
-		char ibuf[LINE_MAX];
+		整数 status;
+		字符 obuf[PIPE_BUF]; /* writes <= PIPE_BUF are guaranteed atomic */
+		字符 ibuf[LINE_MAX];
 		ssize_t olen = 0, ilen = 0;
 		nfds_t nfds = 2;
-		struct pollfd fds[2], *child2parent = &(fds[0]), *parent2child = &(fds[1]);
-		int poll_ret;
+		结构体 pollfd fds[2], *child2parent = &(fds[0]), *parent2child = &(fds[1]);
+		整数 poll_ret;
 
 		child2parent->fd = child2parent_pipefd[TAIL];
 		child2parent->events = POLLIN;
@@ -696,11 +696,11 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 		close(child2parent_pipefd[HEAD]);
 		close(parent2child_pipefd[TAIL]);
 
-		if(stdin_cb) {
+		如果(stdin_cb) {
 			parent2child->fd = parent2child_pipefd[HEAD];
 			parent2child->events = POLLOUT;
 			fcntl(parent2child->fd, F_SETFL, O_NONBLOCK);
-		} else {
+		} 否则 {
 			parent2child->fd = -1;
 			parent2child->events = 0;
 			close(parent2child_pipefd[HEAD]);
@@ -708,37 +708,37 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 
 #define STOP_POLLING(p) do { close(p->fd); p->fd = -1; } while(0)
 
-		while((child2parent->fd != -1 || parent2child->fd != -1)
+		当((child2parent->fd != -1 || parent2child->fd != -1)
 				&& (poll_ret = poll(fds, nfds, -1)) != 0) {
-			if(poll_ret == -1) {
-				if(errno == EINTR) {
-					continue;
-				} else {
-					break;
+			如果(poll_ret == -1) {
+				如果(errno == EINTR) {
+					继续;
+				} 否则 {
+					中断;
 				}
 			}
-			if(child2parent->revents & POLLIN) {
-				if(_alpm_chroot_read_from_child(handle, child2parent->fd,
-							ibuf, &ilen, sizeof(ibuf)) != 0) {
+			如果(child2parent->revents & POLLIN) {
+				如果(_alpm_chroot_read_from_child(handle, child2parent->fd,
+							ibuf, &ilen, 大小(ibuf)) != 0) {
 					/* we encountered end-of-file or an error */
 					STOP_POLLING(child2parent);
 				}
-			} else if(child2parent->revents) {
+			} 否则 如果(child2parent->revents) {
 				/* anything but POLLIN indicates an error */
 				STOP_POLLING(child2parent);
 			}
-			if(parent2child->revents & POLLOUT) {
-				if(_alpm_chroot_write_to_child(handle, parent2child->fd, obuf, &olen,
-							sizeof(obuf), stdin_cb, stdin_ctx) != 0) {
+			如果(parent2child->revents & POLLOUT) {
+				如果(_alpm_chroot_write_to_child(handle, parent2child->fd, obuf, &olen,
+							大小(obuf), stdin_cb, stdin_ctx) != 0) {
 					STOP_POLLING(parent2child);
 				}
-			} else if(parent2child->revents) {
+			} 否则 如果(parent2child->revents) {
 				/* anything but POLLOUT indicates an error */
 				STOP_POLLING(parent2child);
 			}
 		}
 		/* process anything left in the input buffer */
-		if(ilen) {
+		如果(ilen) {
 			/* buffer would have already been flushed if it had a newline */
 			strcpy(ibuf + ilen, "\n");
 			_alpm_chroot_process_output(handle, ibuf);
@@ -748,32 +748,32 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 #undef HEAD
 #undef TAIL
 
-		if(parent2child->fd != -1) {
+		如果(parent2child->fd != -1) {
 			close(parent2child->fd);
 		}
-		if(child2parent->fd != -1) {
+		如果(child2parent->fd != -1) {
 			close(child2parent->fd);
 		}
 
-		while(waitpid(pid, &status, 0) == -1) {
-			if(errno != EINTR) {
+		当(waitpid(pid, &status, 0) == -1) {
+			如果(errno != EINTR) {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("call to waitpid failed (%s)\n"), strerror(errno));
 				retval = 1;
-				goto cleanup;
+				跳转 cleanup;
 			}
 		}
 
 		/* check the return status, make sure it is 0 (success) */
-		if(WIFEXITED(status)) {
+		如果(WIFEXITED(status)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "call to waitpid succeeded\n");
-			if(WEXITSTATUS(status) != 0) {
+			如果(WEXITSTATUS(status) != 0) {
 				_alpm_log(handle, ALPM_LOG_ERROR, _("command failed to execute correctly\n"));
 				retval = 1;
 			}
-		} else if(WIFSIGNALED(status) != 0) {
-			char *signal_description = strsignal(WTERMSIG(status));
+		} 否则 如果(WIFSIGNALED(status) != 0) {
+			字符 *signal_description = strsignal(WTERMSIG(status));
 			/* strsignal can return NULL on some (non-Linux) platforms */
-			if(signal_description == NULL) {
+			如果(signal_description == NULL) {
 				signal_description = _("Unknown signal");
 			}
 			_alpm_log(handle, ALPM_LOG_ERROR, _("command terminated by signal %d: %s\n"),
@@ -783,39 +783,39 @@ int _alpm_run_chroot(alpm_handle_t *handle, const char *cmd, char *const argv[],
 	}
 
 cleanup:
-	if(cwdfd >= 0) {
-		if(fchdir(cwdfd) != 0) {
+	如果(cwdfd >= 0) {
+		如果(fchdir(cwdfd) != 0) {
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("could not restore working directory (%s)\n"), strerror(errno));
 		}
 		close(cwdfd);
 	}
 
-	return retval;
+	返回 retval;
 }
 
 /** Run ldconfig in a chroot.
  * @param handle the context handle
  * @return 0 on success, 1 on error
  */
-int _alpm_ldconfig(alpm_handle_t *handle)
+整数 _alpm_ldconfig(alpm_handle_t *handle)
 {
-	char line[PATH_MAX];
+	字符 line[PATH_MAX];
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "running ldconfig\n");
 
 	snprintf(line, PATH_MAX, "%setc/ld.so.conf", handle->root);
-	if(access(line, F_OK) == 0) {
+	如果(access(line, F_OK) == 0) {
 		snprintf(line, PATH_MAX, "%s%s", handle->root, LDCONFIG);
-		if(access(line, X_OK) == 0) {
-			char arg0[32];
-			char *argv[] = { arg0, NULL };
+		如果(access(line, X_OK) == 0) {
+			字符 arg0[32];
+			字符 *argv[] = { arg0, NULL };
 			strcpy(arg0, "ldconfig");
-			return _alpm_run_chroot(handle, LDCONFIG, argv, NULL, NULL);
+			返回 _alpm_run_chroot(handle, LDCONFIG, argv, NULL, NULL);
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
 /** Helper function for comparing strings using the alpm "compare func"
@@ -825,9 +825,9 @@ int _alpm_ldconfig(alpm_handle_t *handle)
  * @return 0 if strings are equal, positive int if first unequal character
  * has a greater value in s1, negative if it has a greater value in s2
  */
-int _alpm_str_cmp(const void *s1, const void *s2)
+整数 _alpm_str_cmp(常量 空 *s1, 常量 空 *s2)
 {
-	return strcmp(s1, s2);
+	返回 strcmp(s1, s2);
 }
 
 /** Find a filename in a registered alpm cachedir.
@@ -835,32 +835,32 @@ int _alpm_str_cmp(const void *s1, const void *s2)
  * @param filename name of file to find
  * @return malloced path of file, NULL if not found
  */
-char *_alpm_filecache_find(alpm_handle_t *handle, const char *filename)
+字符 *_alpm_filecache_find(alpm_handle_t *handle, 常量 字符 *filename)
 {
-	char path[PATH_MAX];
-	char *retpath;
+	字符 path[PATH_MAX];
+	字符 *retpath;
 	alpm_list_t *i;
-	struct stat buf;
+	结构体 stat buf;
 
 	/* Loop through the cache dirs until we find a matching file */
-	for(i = handle->cachedirs; i; i = i->next) {
-		snprintf(path, PATH_MAX, "%s%s", (char *)i->data,
+	循环(i = handle->cachedirs; i; i = i->next) {
+		snprintf(path, PATH_MAX, "%s%s", (字符 *)i->data,
 				filename);
-		if(stat(path, &buf) == 0) {
-			if(S_ISREG(buf.st_mode)) {
+		如果(stat(path, &buf) == 0) {
+			如果(S_ISREG(buf.st_mode)) {
 				retpath = strdup(path);
 				_alpm_log(handle, ALPM_LOG_DEBUG, "found cached pkg: %s\n", retpath);
-				return retpath;
-			} else {
+				返回 retpath;
+			} 否则 {
 				_alpm_log(handle, ALPM_LOG_WARNING,
 						"cached pkg '%s' is not a regular file: mode=%i\n", path, buf.st_mode);
 			}
-		} else if(errno != ENOENT) {
+		} 否则 如果(errno != ENOENT) {
 			_alpm_log(handle, ALPM_LOG_WARNING, "could not open '%s'\n: %s", path, strerror(errno));
 		}
 	}
 	/* package wasn't found in any cachedir */
-	return NULL;
+	返回 NULL;
 }
 
 /** Check whether a filename exists in a registered alpm cachedir.
@@ -868,13 +868,13 @@ char *_alpm_filecache_find(alpm_handle_t *handle, const char *filename)
  * @param filename name of file to find
  * @return 0 if the filename was not found, 1 otherwise
  */
-int _alpm_filecache_exists(alpm_handle_t *handle, const char *filename)
+整数 _alpm_filecache_exists(alpm_handle_t *handle, 常量 字符 *filename)
 {
-	int res;
-	char *fpath = _alpm_filecache_find(handle, filename);
+	整数 res;
+	字符 *fpath = _alpm_filecache_find(handle, filename);
 	res = (fpath != NULL);
 	FREE(fpath);
-	return res;
+	返回 res;
 }
 
 /** Check the alpm cachedirs for existence and find a writable one.
@@ -882,43 +882,43 @@ int _alpm_filecache_exists(alpm_handle_t *handle, const char *filename)
  * @param handle the context handle
  * @return pointer to a writable cache directory.
  */
-const char *_alpm_filecache_setup(alpm_handle_t *handle)
+常量 字符 *_alpm_filecache_setup(alpm_handle_t *handle)
 {
-	struct stat buf;
+	结构体 stat buf;
 	alpm_list_t *i;
-	char *cachedir;
-	const char *tmpdir;
+	字符 *cachedir;
+	常量 字符 *tmpdir;
 
 	/* Loop through the cache dirs until we find a usable directory */
-	for(i = handle->cachedirs; i; i = i->next) {
+	循环(i = handle->cachedirs; i; i = i->next) {
 		cachedir = i->data;
-		if(stat(cachedir, &buf) != 0) {
+		如果(stat(cachedir, &buf) != 0) {
 			/* cache directory does not exist.... try creating it */
 			_alpm_log(handle, ALPM_LOG_WARNING, _("no %s cache exists, creating...\n"),
 					cachedir);
-			if(_alpm_makepath(cachedir) == 0) {
+			如果(_alpm_makepath(cachedir) == 0) {
 				_alpm_log(handle, ALPM_LOG_DEBUG, "using cachedir: %s\n", cachedir);
-				return cachedir;
+				返回 cachedir;
 			}
-		} else if(!S_ISDIR(buf.st_mode)) {
+		} 否则 如果(!S_ISDIR(buf.st_mode)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"skipping cachedir, not a directory: %s\n", cachedir);
-		} else if(_alpm_access(handle, NULL, cachedir, W_OK) != 0) {
+		} 否则 如果(_alpm_access(handle, NULL, cachedir, W_OK) != 0) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"skipping cachedir, not writable: %s\n", cachedir);
-		} else if(!(buf.st_mode & (S_IWUSR | S_IWGRP | S_IWOTH))) {
+		} 否则 如果(!(buf.st_mode & (S_IWUSR | S_IWGRP | S_IWOTH))) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"skipping cachedir, no write bits set: %s\n", cachedir);
-		} else {
+		} 否则 {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "using cachedir: %s\n", cachedir);
-			return cachedir;
+			返回 cachedir;
 		}
 	}
 
 	/* we didn't find a valid cache directory. use TMPDIR or /tmp. */
-	if((tmpdir = getenv("TMPDIR")) && stat(tmpdir, &buf) && S_ISDIR(buf.st_mode)) {
+	如果((tmpdir = getenv("TMPDIR")) && stat(tmpdir, &buf) && S_ISDIR(buf.st_mode)) {
 		/* TMPDIR was good, we can use it */
-	} else {
+	} 否则 {
 		tmpdir = "/tmp";
 	}
 	alpm_option_add_cachedir(handle, tmpdir);
@@ -926,7 +926,7 @@ const char *_alpm_filecache_setup(alpm_handle_t *handle)
 	_alpm_log(handle, ALPM_LOG_DEBUG, "using cachedir: %s\n", cachedir);
 	_alpm_log(handle, ALPM_LOG_WARNING,
 			_("couldn't find or create package cache, using %s instead\n"), cachedir);
-	return cachedir;
+	返回 cachedir;
 }
 
 #if defined  HAVE_LIBSSL || defined HAVE_LIBNETTLE
@@ -935,24 +935,24 @@ const char *_alpm_filecache_setup(alpm_handle_t *handle)
  * @param output string to hold computed MD5 digest
  * @return 0 on success, 1 on file open error, 2 on file read error
  */
-static int md5_file(const char *path, unsigned char output[16])
+静态 整数 md5_file(常量 字符 *path, 无符号 字符 output[16])
 {
 #if HAVE_LIBSSL
 	EVP_MD_CTX *ctx;
-	const EVP_MD *md = EVP_get_digestbyname("MD5");
+	常量 EVP_MD *md = EVP_get_digestbyname("MD5");
 #else /* HAVE_LIBNETTLE */
-	struct md5_ctx ctx;
+	结构体 md5_ctx ctx;
 #endif
-	unsigned char *buf;
+	无符号 字符 *buf;
 	ssize_t n;
-	int fd;
+	整数 fd;
 
-	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, return 1);
+	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, 返回 1);
 
 	OPEN(fd, path, O_RDONLY | O_CLOEXEC);
-	if(fd < 0) {
+	如果(fd < 0) {
 		free(buf);
-		return 1;
+		返回 1;
 	}
 
 #if HAVE_LIBSSL
@@ -962,9 +962,9 @@ static int md5_file(const char *path, unsigned char output[16])
 	md5_init(&ctx);
 #endif
 
-	while((n = read(fd, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
-		if(n < 0) {
-			continue;
+	当((n = read(fd, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
+		如果(n < 0) {
+			继续;
 		}
 #if HAVE_LIBSSL
 		EVP_DigestUpdate(ctx, buf, n);
@@ -976,8 +976,8 @@ static int md5_file(const char *path, unsigned char output[16])
 	close(fd);
 	free(buf);
 
-	if(n < 0) {
-		return 2;
+	如果(n < 0) {
+		返回 2;
 	}
 
 #if HAVE_LIBSSL
@@ -986,7 +986,7 @@ static int md5_file(const char *path, unsigned char output[16])
 #else /* HAVE_LIBNETTLE */
 	md5_digest(&ctx, MD5_DIGEST_SIZE, output);
 #endif
-	return 0;
+	返回 0;
 }
 
 /** Compute the SHA-256 message digest of a file.
@@ -994,24 +994,24 @@ static int md5_file(const char *path, unsigned char output[16])
  * @param output string to hold computed SHA256 digest
  * @return 0 on success, 1 on file open error, 2 on file read error
  */
-static int sha256_file(const char *path, unsigned char output[32])
+静态 整数 sha256_file(常量 字符 *path, 无符号 字符 output[32])
 {
 #if HAVE_LIBSSL
 	EVP_MD_CTX *ctx;
-	const EVP_MD *md = EVP_get_digestbyname("SHA256");
+	常量 EVP_MD *md = EVP_get_digestbyname("SHA256");
 #else /* HAVE_LIBNETTLE */
-	struct sha256_ctx ctx;
+	结构体 sha256_ctx ctx;
 #endif
-	unsigned char *buf;
+	无符号 字符 *buf;
 	ssize_t n;
-	int fd;
+	整数 fd;
 
-	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, return 1);
+	MALLOC(buf, (size_t)ALPM_BUFFER_SIZE, 返回 1);
 
 	OPEN(fd, path, O_RDONLY | O_CLOEXEC);
-	if(fd < 0) {
+	如果(fd < 0) {
 		free(buf);
-		return 1;
+		返回 1;
 	}
 
 #if HAVE_LIBSSL
@@ -1021,9 +1021,9 @@ static int sha256_file(const char *path, unsigned char output[32])
 	sha256_init(&ctx);
 #endif
 
-	while((n = read(fd, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
-		if(n < 0) {
-			continue;
+	当((n = read(fd, buf, ALPM_BUFFER_SIZE)) > 0 || errno == EINTR) {
+		如果(n < 0) {
+			继续;
 		}
 #if HAVE_LIBSSL
 		EVP_DigestUpdate(ctx, buf, n);
@@ -1035,8 +1035,8 @@ static int sha256_file(const char *path, unsigned char output[32])
 	close(fd);
 	free(buf);
 
-	if(n < 0) {
-		return 2;
+	如果(n < 0) {
+		返回 2;
 	}
 
 #if HAVE_LIBSSL
@@ -1045,34 +1045,34 @@ static int sha256_file(const char *path, unsigned char output[32])
 #else /* HAVE_LIBNETTLE */
 	sha256_digest(&ctx, SHA256_DIGEST_SIZE, output);
 #endif
-	return 0;
+	返回 0;
 }
 #endif /* HAVE_LIBSSL || HAVE_LIBNETTLE */
 
-char SYMEXPORT *alpm_compute_md5sum(const char *filename)
+字符 SYMEXPORT *alpm_compute_md5sum(常量 字符 *filename)
 {
-	unsigned char output[16];
+	无符号 字符 output[16];
 
-	ASSERT(filename != NULL, return NULL);
+	ASSERT(filename != NULL, 返回 NULL);
 
-	if(md5_file(filename, output) > 0) {
-		return NULL;
+	如果(md5_file(filename, output) > 0) {
+		返回 NULL;
 	}
 
-	return hex_representation(output, 16);
+	返回 hex_representation(output, 16);
 }
 
-char SYMEXPORT *alpm_compute_sha256sum(const char *filename)
+字符 SYMEXPORT *alpm_compute_sha256sum(常量 字符 *filename)
 {
-	unsigned char output[32];
+	无符号 字符 output[32];
 
-	ASSERT(filename != NULL, return NULL);
+	ASSERT(filename != NULL, 返回 NULL);
 
-	if(sha256_file(filename, output) > 0) {
-		return NULL;
+	如果(sha256_file(filename, output) > 0) {
+		返回 NULL;
 	}
 
-	return hex_representation(output, 32);
+	返回 hex_representation(output, 32);
 }
 
 /** Calculates a file's MD5 or SHA-2 digest and compares it to an expected value.
@@ -1082,30 +1082,30 @@ char SYMEXPORT *alpm_compute_sha256sum(const char *filename)
  * @return 0 if file matches the expected hash, 1 if they do not match, -1 on
  * error
  */
-int _alpm_test_checksum(const char *filepath, const char *expected,
+整数 _alpm_test_checksum(常量 字符 *filepath, 常量 字符 *expected,
 		alpm_pkgvalidation_t type)
 {
-	char *computed;
-	int ret;
+	字符 *computed;
+	整数 ret;
 
-	if(type == ALPM_PKG_VALIDATION_MD5SUM) {
+	如果(type == ALPM_PKG_VALIDATION_MD5SUM) {
 		computed = alpm_compute_md5sum(filepath);
-	} else if(type == ALPM_PKG_VALIDATION_SHA256SUM) {
+	} 否则 如果(type == ALPM_PKG_VALIDATION_SHA256SUM) {
 		computed = alpm_compute_sha256sum(filepath);
-	} else {
-		return -1;
+	} 否则 {
+		返回 -1;
 	}
 
-	if(expected == NULL || computed == NULL) {
+	如果(expected == NULL || computed == NULL) {
 		ret = -1;
-	} else if(strcmp(expected, computed) != 0) {
+	} 否则 如果(strcmp(expected, computed) != 0) {
 		ret = 1;
-	} else {
+	} 否则 {
 		ret = 0;
 	}
 
 	FREE(computed);
-	return ret;
+	返回 ret;
 }
 
 /* Note: does NOT handle sparse files on purpose for speed. */
@@ -1115,62 +1115,62 @@ int _alpm_test_checksum(const char *filepath, const char *expected,
  * @param b
  * @return
  */
-int _alpm_archive_fgets(struct archive *a, struct archive_read_buffer *b)
+整数 _alpm_archive_fgets(结构体 archive *a, 结构体 archive_read_buffer *b)
 {
 	/* ensure we start populating our line buffer at the beginning */
 	b->line_offset = b->line;
 
-	while(1) {
+	当(1) {
 		size_t block_remaining;
-		char *eol;
+		字符 *eol;
 
 		/* have we processed this entire block? */
-		if(b->block + b->block_size == b->block_offset) {
+		如果(b->block + b->block_size == b->block_offset) {
 			int64_t offset;
-			if(b->ret == ARCHIVE_EOF) {
+			如果(b->ret == ARCHIVE_EOF) {
 				/* reached end of archive on the last read, now we are out of data */
-				goto cleanup;
+				跳转 cleanup;
 			}
 
 			/* zero-copy - this is the entire next block of data. */
-			b->ret = archive_read_data_block(a, (void *)&b->block,
+			b->ret = archive_read_data_block(a, (空 *)&b->block,
 					&b->block_size, &offset);
 			b->block_offset = b->block;
 			block_remaining = b->block_size;
 
 			/* error, cleanup */
-			if(b->ret < ARCHIVE_OK) {
-				goto cleanup;
+			如果(b->ret < ARCHIVE_OK) {
+				跳转 cleanup;
 			}
-		} else {
+		} 否则 {
 			block_remaining = b->block + b->block_size - b->block_offset;
 		}
 
 		/* look through the block looking for EOL characters */
 		eol = memchr(b->block_offset, '\n', block_remaining);
-		if(!eol) {
+		如果(!eol) {
 			eol = memchr(b->block_offset, '\0', block_remaining);
 		}
 
 		/* allocate our buffer, or ensure our existing one is big enough */
-		if(!b->line) {
+		如果(!b->line) {
 			/* set the initial buffer to the read block_size */
-			CALLOC(b->line, b->block_size + 1, sizeof(char), b->ret = -ENOMEM; goto cleanup);
+			CALLOC(b->line, b->block_size + 1, 大小(字符), b->ret = -ENOMEM; 跳转 cleanup);
 			b->line_size = b->block_size + 1;
 			b->line_offset = b->line;
-		} else {
+		} 否则 {
 			/* note: we know eol > b->block_offset and b->line_offset > b->line,
 			 * so we know the result is unsigned and can fit in size_t */
 			size_t new = eol ? (size_t)(eol - b->block_offset) : block_remaining;
 			size_t needed = (size_t)((b->line_offset - b->line) + new + 1);
-			if(needed > b->max_line_size) {
+			如果(needed > b->max_line_size) {
 				b->ret = -ERANGE;
-				goto cleanup;
+				跳转 cleanup;
 			}
-			if(needed > b->line_size) {
+			如果(needed > b->line_size) {
 				/* need to realloc + copy data to fit total length */
-				char *new_line;
-				CALLOC(new_line, needed, sizeof(char), b->ret = -ENOMEM; goto cleanup);
+				字符 *new_line;
+				CALLOC(new_line, needed, 大小(字符), b->ret = -ENOMEM; 跳转 cleanup);
 				memcpy(new_line, b->line, b->line_size);
 				b->line_size = needed;
 				b->line_offset = new_line + (b->line_offset - b->line);
@@ -1179,15 +1179,15 @@ int _alpm_archive_fgets(struct archive *a, struct archive_read_buffer *b)
 			}
 		}
 
-		if(eol) {
+		如果(eol) {
 			size_t len = (size_t)(eol - b->block_offset);
 			memcpy(b->line_offset, b->block_offset, len);
 			b->line_offset[len] = '\0';
 			b->block_offset = eol + 1;
 			b->real_line_size = b->line_offset + len - b->line;
 			/* this is the main return point; from here you can read b->line */
-			return ARCHIVE_OK;
-		} else {
+			返回 ARCHIVE_OK;
+		} 否则 {
 			/* we've looked through the whole block but no newline, copy it */
 			size_t len = (size_t)(b->block + b->block_size - b->block_offset);
 			memcpy(b->line_offset, b->block_offset, len);
@@ -1195,20 +1195,20 @@ int _alpm_archive_fgets(struct archive *a, struct archive_read_buffer *b)
 			b->block_offset = b->block + b->block_size;
 			/* there was no new data, return what is left; saved ARCHIVE_EOF will be
 			 * returned on next call */
-			if(len == 0) {
+			如果(len == 0) {
 				b->line_offset[0] = '\0';
 				b->real_line_size = b->line_offset - b->line;
-				return ARCHIVE_OK;
+				返回 ARCHIVE_OK;
 			}
 		}
 	}
 
 cleanup:
 	{
-		int ret = b->ret;
+		整数 ret = b->ret;
 		FREE(b->line);
-		*b = (struct archive_read_buffer){0};
-		return ret;
+		*b = (结构体 archive_read_buffer){0};
+		返回 ret;
 	}
 }
 
@@ -1220,8 +1220,8 @@ cleanup:
  * @param name_hash to hold package name hash
  * @return 0 on success, -1 on error
  */
-int _alpm_splitname(const char *target, char **name, char **version,
-		unsigned long *name_hash)
+整数 _alpm_splitname(常量 字符 *target, 字符 **name, 字符 **version,
+		无符号 长整型 *name_hash)
 {
 	/* the format of a db entry is as follows:
 	 *    package-version-rel/
@@ -1229,47 +1229,47 @@ int _alpm_splitname(const char *target, char **name, char **version,
 	 * package name can contain hyphens, so parse from the back- go back
 	 * two hyphens and we have split the version from the name.
 	 */
-	const char *pkgver, *end;
+	常量 字符 *pkgver, *end;
 
-	if(target == NULL) {
-		return -1;
+	如果(target == NULL) {
+		返回 -1;
 	}
 
 	/* remove anything trailing a '/' */
 	end = strchr(target, '/');
-	if(!end) {
+	如果(!end) {
 		end = target + strlen(target);
 	}
 
 	/* do the magic parsing- find the beginning of the version string
 	 * by doing two iterations of same loop to lop off two hyphens */
-	for(pkgver = end - 1; *pkgver && *pkgver != '-'; pkgver--);
-	for(pkgver = pkgver - 1; *pkgver && *pkgver != '-'; pkgver--);
-	if(*pkgver != '-' || pkgver == target) {
-		return -1;
+	循环(pkgver = end - 1; *pkgver && *pkgver != '-'; pkgver--);
+	循环(pkgver = pkgver - 1; *pkgver && *pkgver != '-'; pkgver--);
+	如果(*pkgver != '-' || pkgver == target) {
+		返回 -1;
 	}
 
 	/* copy into fields and return */
-	if(version) {
-		if(*version) {
+	如果(version) {
+		如果(*version) {
 			FREE(*version);
 		}
 		/* version actually points to the dash, so need to increment 1 and account
 		 * for potential end character */
-		STRNDUP(*version, pkgver + 1, end - pkgver - 1, return -1);
+		STRNDUP(*version, pkgver + 1, end - pkgver - 1, 返回 -1);
 	}
 
-	if(name) {
-		if(*name) {
+	如果(name) {
+		如果(*name) {
 			FREE(*name);
 		}
-		STRNDUP(*name, target, pkgver - target, return -1);
-		if(name_hash) {
+		STRNDUP(*name, target, pkgver - target, 返回 -1);
+		如果(name_hash) {
 			*name_hash = _alpm_hash_sdbm(*name);
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
 /** Hash the given string to an unsigned long value.
@@ -1277,19 +1277,19 @@ int _alpm_splitname(const char *target, char **name, char **version,
  * @param str string to hash
  * @return the hash value of the given string
  */
-unsigned long _alpm_hash_sdbm(const char *str)
+无符号 长整型 _alpm_hash_sdbm(常量 字符 *str)
 {
-	unsigned long hash = 0;
-	int c;
+	无符号 长整型 hash = 0;
+	整数 c;
 
-	if(!str) {
-		return hash;
+	如果(!str) {
+		返回 hash;
 	}
-	while((c = *str++)) {
+	当((c = *str++)) {
 		hash = c + hash * 65599;
 	}
 
-	return hash;
+	返回 hash;
 }
 
 /** Convert a string to a file offset.
@@ -1297,56 +1297,56 @@ unsigned long _alpm_hash_sdbm(const char *str)
  * @param line string to convert
  * @return off_t on success, -1 on error
  */
-off_t _alpm_strtoofft(const char *line)
+off_t _alpm_strtoofft(常量 字符 *line)
 {
-	char *end;
-	unsigned long long result;
+	字符 *end;
+	无符号 长整型 长整型 result;
 	errno = 0;
 
 	/* we are trying to parse bare numbers only, no leading anything */
-	if(!isdigit((unsigned char)line[0])) {
-		return (off_t)-1;
+	如果(!isdigit((无符号 字符)line[0])) {
+		返回 (off_t)-1;
 	}
 	result = strtoull(line, &end, 10);
-	if(result == 0 && end == line) {
+	如果(result == 0 && end == line) {
 		/* line was not a number */
-		return (off_t)-1;
-	} else if(result == ULLONG_MAX && errno == ERANGE) {
+		返回 (off_t)-1;
+	} 否则 如果(result == ULLONG_MAX && errno == ERANGE) {
 		/* line does not fit in unsigned long long */
-		return (off_t)-1;
-	} else if(*end) {
+		返回 (off_t)-1;
+	} 否则 如果(*end) {
 		/* line began with a number but has junk left over at the end */
-		return (off_t)-1;
+		返回 (off_t)-1;
 	}
 
-	return (off_t)result;
+	返回 (off_t)result;
 }
 
 /** Parses a date into an alpm_time_t struct.
  * @param line date to parse
  * @return time struct on success, 0 on error
  */
-alpm_time_t _alpm_parsedate(const char *line)
+alpm_time_t _alpm_parsedate(常量 字符 *line)
 {
-	char *end;
-	long long result;
+	字符 *end;
+	长整型 长整型 result;
 	errno = 0;
 
 	result = strtoll(line, &end, 10);
-	if(result == 0 && end == line) {
+	如果(result == 0 && end == line) {
 		/* line was not a number */
 		errno = EINVAL;
-		return 0;
-	} else if(errno == ERANGE) {
+		返回 0;
+	} 否则 如果(errno == ERANGE) {
 		/* line does not fit in long long */
-		return 0;
-	} else if(*end) {
+		返回 0;
+	} 否则 如果(*end) {
 		/* line began with a number but has junk left over at the end */
 		errno = EINVAL;
-		return 0;
+		返回 0;
 	}
 
-	return (alpm_time_t)result;
+	返回 (alpm_time_t)result;
 }
 
 /** Wrapper around access() which takes a dir and file argument
@@ -1358,49 +1358,49 @@ alpm_time_t _alpm_parsedate(const char *line)
  * @param amode access mode as described in access()
  * @return int value returned by access()
  */
-int _alpm_access(alpm_handle_t *handle, const char *dir, const char *file, int amode)
+整数 _alpm_access(alpm_handle_t *handle, 常量 字符 *dir, 常量 字符 *file, 整数 amode)
 {
 	size_t len = 0;
-	int ret = 0;
+	整数 ret = 0;
 
-	int flag = 0;
+	整数 flag = 0;
 #ifdef AT_SYMLINK_NOFOLLOW
 	flag |= AT_SYMLINK_NOFOLLOW;
 #endif
 
-	if(dir) {
-		char *check_path;
+	如果(dir) {
+		字符 *check_path;
 
 		len = strlen(dir) + strlen(file) + 1;
-		CALLOC(check_path, len, sizeof(char), RET_ERR(handle, ALPM_ERR_MEMORY, -1));
+		CALLOC(check_path, len, 大小(字符), RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 		snprintf(check_path, len, "%s%s", dir, file);
 
 		ret = faccessat(AT_FDCWD, check_path, amode, flag);
 		free(check_path);
-	} else {
+	} 否则 {
 		dir = "";
 		ret = faccessat(AT_FDCWD, file, amode, flag);
 	}
 
-	if(ret != 0) {
-		if(amode & R_OK) {
+	如果(ret != 0) {
+		如果(amode & R_OK) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "\"%s%s\" is not readable: %s\n",
 					dir, file, strerror(errno));
 		}
-		if(amode & W_OK) {
+		如果(amode & W_OK) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "\"%s%s\" is not writable: %s\n",
 					dir, file, strerror(errno));
 		}
-		if(amode & X_OK) {
+		如果(amode & X_OK) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "\"%s%s\" is not executable: %s\n",
 					dir, file, strerror(errno));
 		}
-		if(amode == F_OK) {
+		如果(amode == F_OK) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "\"%s%s\" does not exist: %s\n",
 					dir, file, strerror(errno));
 		}
 	}
-	return ret;
+	返回 ret;
 }
 
 /** Checks whether a string matches at least one shell wildcard pattern.
@@ -1412,26 +1412,26 @@ int _alpm_access(alpm_handle_t *handle, const char *dir, const char *file, int a
  * @return 0 if string matches pattern, negative if they don't match and
  * positive if the last match was inverted
  */
-int _alpm_fnmatch_patterns(alpm_list_t *patterns, const char *string)
+整数 _alpm_fnmatch_patterns(alpm_list_t *patterns, 常量 字符 *string)
 {
 	alpm_list_t *i;
-	char *pattern;
-	short inverted;
+	字符 *pattern;
+	短整型 inverted;
 
-	for(i = alpm_list_last(patterns); i; i = alpm_list_previous(i)) {
+	循环(i = alpm_list_last(patterns); i; i = alpm_list_previous(i)) {
 		pattern = i->data;
 
 		inverted = pattern[0] == '!';
-		if(inverted || pattern[0] == '\\') {
+		如果(inverted || pattern[0] == '\\') {
 			pattern++;
 		}
 
-		if(_alpm_fnmatch(pattern, string) == 0) {
-			return inverted;
+		如果(_alpm_fnmatch(pattern, string) == 0) {
+			返回 inverted;
 		}
 	}
 
-	return -1;
+	返回 -1;
 }
 
 /** Checks whether a string matches a shell wildcard pattern.
@@ -1441,9 +1441,9 @@ int _alpm_fnmatch_patterns(alpm_list_t *patterns, const char *string)
  * @return 0 if string matches pattern, non-zero if they don't match and on
  * error
  */
-int _alpm_fnmatch(const void *pattern, const void *string)
+整数 _alpm_fnmatch(常量 空 *pattern, 常量 空 *string)
 {
-	return fnmatch(pattern, string, 0);
+	返回 fnmatch(pattern, string, 0);
 }
 
 /** Think of this as realloc with error handling. If realloc fails NULL will be
@@ -1456,17 +1456,17 @@ int _alpm_fnmatch(const void *pattern, const void *string)
  * @param required size you want
  * @return new memory; NULL on error
  */
-void *_alpm_realloc(void **data, size_t *current, const size_t required)
+空 *_alpm_realloc(空 **data, size_t *current, 常量 size_t required)
 {
-	REALLOC(*data, required, return NULL);
+	REALLOC(*data, required, 返回 NULL);
 
-	if (*current < required) {
+	如果 (*current < required) {
 		/* ensure all new memory is zeroed out, in both the initial
 		 * allocation and later reallocs */
-		memset((char*)*data + *current, 0, required - *current);
+		memset((字符*)*data + *current, 0, required - *current);
 	}
 	*current = required;
-	return *data;
+	返回 *data;
 }
 
 /** This automatically grows data based on current/required.
@@ -1479,29 +1479,29 @@ void *_alpm_realloc(void **data, size_t *current, const size_t required)
  * @param required size you want
  * @return new memory if grown; old memory otherwise; NULL on error
  */
-void *_alpm_greedy_grow(void **data, size_t *current, const size_t required)
+空 *_alpm_greedy_grow(空 **data, size_t *current, 常量 size_t required)
 {
 	size_t newsize = 0;
 
-	if(*current >= required) {
-		return data;
+	如果(*current >= required) {
+		返回 data;
 	}
 
-	if(*current == 0) {
+	如果(*current == 0) {
 		newsize = required;
-	} else {
+	} 否则 {
 		newsize = *current * 2;
 	}
 
 	/* check for overflows */
-	if (newsize < required) {
-		return NULL;
+	如果 (newsize < required) {
+		返回 NULL;
 	}
 
-	return _alpm_realloc(data, current, newsize);
+	返回 _alpm_realloc(data, current, newsize);
 }
 
-void _alpm_alloc_fail(size_t size)
+空 _alpm_alloc_fail(size_t size)
 {
 	fprintf(stderr, "alloc failure: could not allocate %zu bytes\n", size);
 }
@@ -1516,29 +1516,29 @@ void _alpm_alloc_fail(size_t size)
  * @param data_len size of the output buffer
  * @return error code for the operation
  */
-alpm_errno_t _alpm_read_file(const char *filepath, unsigned char **data, size_t *data_len)
+alpm_errno_t _alpm_read_file(常量 字符 *filepath, 无符号 字符 **data, size_t *data_len)
 {
-	struct stat st;
+	结构体 stat st;
 	FILE *fp;
 
-	if((fp = fopen(filepath, "rb")) == NULL) {
-		return ALPM_ERR_NOT_A_FILE;
+	如果((fp = fopen(filepath, "rb")) == NULL) {
+		返回 ALPM_ERR_NOT_A_FILE;
 	}
 
-	if(fstat(fileno(fp), &st) != 0) {
+	如果(fstat(fileno(fp), &st) != 0) {
 		fclose(fp);
-		return ALPM_ERR_NOT_A_FILE;
+		返回 ALPM_ERR_NOT_A_FILE;
 	}
 	*data_len = st.st_size;
 
-	MALLOC(*data, *data_len, fclose(fp); return ALPM_ERR_MEMORY);
+	MALLOC(*data, *data_len, fclose(fp); 返回 ALPM_ERR_MEMORY);
 
-	if(fread(*data, *data_len, 1, fp) != 1) {
+	如果(fread(*data, *data_len, 1, fp) != 1) {
 		FREE(*data);
 		fclose(fp);
-		return ALPM_ERR_SYSTEM;
+		返回 ALPM_ERR_SYSTEM;
 	}
 
 	fclose(fp);
-	return ALPM_ERR_OK;
+	返回 ALPM_ERR_OK;
 }

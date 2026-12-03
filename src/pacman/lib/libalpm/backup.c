@@ -31,70 +31,70 @@
 #include "util.h"
 
 /* split a backup string "file\thash" into the relevant components */
-int _alpm_split_backup(const char *string, alpm_backup_t **backup)
+整数 _alpm_split_backup(常量 字符 *string, alpm_backup_t **backup)
 {
-	char *str, *ptr;
+	字符 *str, *ptr;
 
-	STRDUP(str, string, return -1);
+	STRDUP(str, string, 返回 -1);
 
 	/* tab delimiter */
 	ptr = str ? strchr(str, '\t') : NULL;
-	if(ptr == NULL) {
+	如果(ptr == NULL) {
 		(*backup)->name = str;
 		(*backup)->hash = NULL;
-		return 0;
+		返回 0;
 	}
 	*ptr = '\0';
 	ptr++;
 	/* now str points to the filename and ptr points to the hash */
-	STRDUP((*backup)->name, str, FREE(str); return -1);
-	STRDUP((*backup)->hash, ptr, FREE((*backup)->name); FREE(str); return -1);
+	STRDUP((*backup)->name, str, FREE(str); 返回 -1);
+	STRDUP((*backup)->hash, ptr, FREE((*backup)->name); FREE(str); 返回 -1);
 	FREE(str);
-	return 0;
+	返回 0;
 }
 
 /* Look for a filename in a alpm_pkg_t.backup list. If we find it,
  * then we return the full backup entry.
  */
-alpm_backup_t *_alpm_needbackup(const char *file, alpm_pkg_t *pkg)
+alpm_backup_t *_alpm_needbackup(常量 字符 *file, alpm_pkg_t *pkg)
 {
-	const alpm_list_t *lp;
+	常量 alpm_list_t *lp;
 
-	if(file == NULL || pkg == NULL) {
-		return NULL;
+	如果(file == NULL || pkg == NULL) {
+		返回 NULL;
 	}
 
-	for(lp = alpm_pkg_get_backup(pkg); lp; lp = lp->next) {
+	循环(lp = alpm_pkg_get_backup(pkg); lp; lp = lp->next) {
 		alpm_backup_t *backup = lp->data;
 
-		if(strcmp(file, backup->name) == 0) {
-			return backup;
+		如果(strcmp(file, backup->name) == 0) {
+			返回 backup;
 		}
 	}
 
-	return NULL;
+	返回 NULL;
 }
 
-void _alpm_backup_free(alpm_backup_t *backup)
+空 _alpm_backup_free(alpm_backup_t *backup)
 {
-	ASSERT(backup != NULL, return);
+	ASSERT(backup != NULL, 返回);
 	FREE(backup->name);
 	FREE(backup->hash);
 	FREE(backup);
 }
 
-alpm_backup_t *_alpm_backup_dup(const alpm_backup_t *backup)
+alpm_backup_t *_alpm_backup_dup(常量 alpm_backup_t *backup)
 {
 	alpm_backup_t *newbackup;
-	CALLOC(newbackup, 1, sizeof(alpm_backup_t), return NULL);
+	CALLOC(newbackup, 1, 大小(alpm_backup_t), 返回 NULL);
 
-	STRDUP(newbackup->name, backup->name, goto error);
-	STRDUP(newbackup->hash, backup->hash, goto error);
+	STRDUP(newbackup->name, backup->name, 跳转 error);
+	STRDUP(newbackup->hash, backup->hash, 跳转 error);
 
-	return newbackup;
+	返回 newbackup;
 
 error:
 	free(newbackup->name);
 	free(newbackup);
-	return NULL;
+	返回 NULL;
 }

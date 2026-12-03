@@ -24,6 +24,6 @@
 #include "alpm_list.h"
 #include "trans.h"
 
-int _alpm_upgrade_packages(alpm_handle_t *handle);
+整数 _alpm_upgrade_packages(alpm_handle_t *handle);
 
 #endif /* ALPM_ADD_H */

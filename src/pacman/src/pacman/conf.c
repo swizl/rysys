@@ -65,11 +65,11 @@ config_t *config = NULL;
 #define BOLDWHITE     "\033[1;37m"
 #define GREY46        "\033[38;5;243m"
 
-void enable_colors(int colors)
+空 enable_colors(整数 colors)
 {
 	colstr_t *colstr = &config->colstr;
 
-	if(colors == PM_COLOR_ON) {
+	如果(colors == PM_COLOR_ON) {
 		colstr->colon   = BOLDBLUE "::" BOLD " ";
 		colstr->title   = BOLD;
 		colstr->repo    = BOLDMAGENTA;
@@ -80,7 +80,7 @@ void enable_colors(int colors)
 		colstr->err     = BOLDRED;
 		colstr->faint   = GREY46;
 		colstr->nocolor = NOCOLOR;
-	} else {
+	} 否则 {
 		colstr->colon   = ":: ";
 		colstr->title   = "";
 		colstr->repo    = "";
@@ -94,21 +94,21 @@ void enable_colors(int colors)
 	}
 }
 
-config_t *config_new(void)
+config_t *config_new(空)
 {
-	config_t *newconfig = calloc(1, sizeof(config_t));
-	if(!newconfig) {
+	config_t *newconfig = calloc(1, 大小(config_t));
+	如果(!newconfig) {
 		pm_printf(ALPM_LOG_ERROR,
 				_n("malloc failure: could not allocate %zu byte\n",
-				   "malloc failure: could not allocate %zu bytes\n", sizeof(config_t)),
-				sizeof(config_t));
-		return NULL;
+				   "malloc failure: could not allocate %zu bytes\n", 大小(config_t)),
+				大小(config_t));
+		返回 NULL;
 	}
 	/* defaults which may get overridden later */
 	newconfig->op = PM_OP_MAIN;
 	newconfig->logmask = ALPM_LOG_ERROR | ALPM_LOG_WARNING;
 	newconfig->configfile = strdup(CONFFILE);
-	if(alpm_capabilities() & ALPM_CAPABILITY_SIGNATURES) {
+	如果(alpm_capabilities() & ALPM_CAPABILITY_SIGNATURES) {
 		newconfig->siglevel = ALPM_SIG_PACKAGE | ALPM_SIG_PACKAGE_OPTIONAL |
 			ALPM_SIG_DATABASE | ALPM_SIG_DATABASE_OPTIONAL;
 		newconfig->localfilesiglevel = ALPM_SIG_USE_DEFAULT;
@@ -128,13 +128,13 @@ config_t *config_new(void)
 	newconfig->colstr.faint   = "";
 	newconfig->colstr.nocolor = "";
 
-	return newconfig;
+	返回 newconfig;
 }
 
-int config_free(config_t *oldconfig)
+整数 config_free(config_t *oldconfig)
 {
-	if(oldconfig == NULL) {
-		return -1;
+	如果(oldconfig == NULL) {
+		返回 -1;
 	}
 
 	alpm_list_free(oldconfig->explicit_adds);
@@ -164,13 +164,13 @@ int config_free(config_t *oldconfig)
 	wordsplit_free(oldconfig->xfercommand_argv);
 	free(oldconfig);
 
-	return 0;
+	返回 0;
 }
 
-void config_repo_free(config_repo_t *repo)
+空 config_repo_free(config_repo_t *repo)
 {
-	if(repo == NULL) {
-		return;
+	如果(repo == NULL) {
+		返回;
 	}
 	free(repo->name);
 	FREELIST(repo->cache_servers);
@@ -179,37 +179,37 @@ void config_repo_free(config_repo_t *repo)
 }
 
 /** Helper function for download_with_xfercommand() */
-static char *get_filename(const char *url)
+静态 字符 *get_filename(常量 字符 *url)
 {
-	char *filename = strrchr(url, '/');
-	if(filename != NULL) {
+	字符 *filename = strrchr(url, '/');
+	如果(filename != NULL) {
 		filename++;
 	}
-	return filename;
+	返回 filename;
 }
 
 /** Helper function for download_with_xfercommand() */
-static char *get_destfile(const char *path, const char *filename)
+静态 字符 *get_destfile(常量 字符 *path, 常量 字符 *filename)
 {
-	char *destfile;
+	字符 *destfile;
 	/* len = localpath len + filename len + null */
 	size_t len = strlen(path) + strlen(filename) + 1;
-	destfile = calloc(len, sizeof(char));
+	destfile = calloc(len, 大小(字符));
 	snprintf(destfile, len, "%s%s", path, filename);
 
-	return destfile;
+	返回 destfile;
 }
 
 /** Helper function for download_with_xfercommand() */
-static char *get_tempfile(const char *path, const char *filename)
+静态 字符 *get_tempfile(常量 字符 *path, 常量 字符 *filename)
 {
-	char *tempfile;
+	字符 *tempfile;
 	/* len = localpath len + filename len + '.part' len + null */
 	size_t len = strlen(path) + strlen(filename) + 6;
-	tempfile = calloc(len, sizeof(char));
+	tempfile = calloc(len, 大小(字符));
 	snprintf(tempfile, len, "%s%s.part", path, filename);
 
-	return tempfile;
+	返回 tempfile;
 }
 
 /* system()/exec() hybrid function allowing exec()-style direct execution
@@ -217,14 +217,14 @@ static char *get_tempfile(const char *path, const char *filename)
  * - not thread-safe
  * - errno may be set by fork(), pipe(), or execvp()
  */
-static int systemvp(const char *file, char *const argv[])
+静态 整数 systemvp(常量 字符 *file, 字符 *常量 argv[])
 {
-	int pid, err = 0, ret = -1, err_fd[2];
+	整数 pid, err = 0, ret = -1, err_fd[2];
 	sigset_t oldblock;
-	struct sigaction sa_ign = { .sa_handler = SIG_IGN }, oldint, oldquit;
+	结构体 sigaction sa_ign = { .sa_handler = SIG_IGN }, oldint, oldquit;
 
-	if(pipe(err_fd) != 0) {
-		return -1;
+	如果(pipe(err_fd) != 0) {
+		返回 -1;
 	}
 
 	sigaction(SIGINT, &sa_ign, &oldint);
@@ -235,7 +235,7 @@ static int systemvp(const char *file, char *const argv[])
 	pid = fork();
 
 	/* child */
-	if(pid == 0) {
+	如果(pid == 0) {
 		close(err_fd[0]);
 		fcntl(err_fd[1], F_SETFD, FD_CLOEXEC);
 
@@ -247,20 +247,20 @@ static int systemvp(const char *file, char *const argv[])
 		execvp(file, argv);
 
 		/* execvp failed, pass the error back to the parent */
-		while(write(err_fd[1], &errno, sizeof(errno)) == -1 && errno == EINTR);
+		当(write(err_fd[1], &errno, 大小(errno)) == -1 && errno == EINTR);
 		_Exit(127);
 	}
 
 	/* parent */
 	close(err_fd[1]);
 
-	if(pid != -1)  {
-		int wret;
-		while((wret = waitpid(pid, &ret, 0)) == -1 && errno == EINTR);
-		if(wret > 0) {
-			while(read(err_fd[0], &err, sizeof(err)) == -1 && errno == EINTR);
+	如果(pid != -1)  {
+		整数 wret;
+		当((wret = waitpid(pid, &ret, 0)) == -1 && errno == EINTR);
+		如果(wret > 0) {
+			当(read(err_fd[0], &err, 大小(err)) == -1 && errno == EINTR);
 		}
-	} else {
+	} 否则 {
 		/* fork failed, make sure errno is preserved after cleanup */
 		err = errno;
 	}
@@ -271,104 +271,104 @@ static int systemvp(const char *file, char *const argv[])
 	sigaction(SIGQUIT, &oldquit, NULL);
 	sigprocmask(SIG_SETMASK, &oldblock, NULL);
 
-	if(err) {
+	如果(err) {
 		errno = err;
 		ret = -1;
 	}
 
-	return ret;
+	返回 ret;
 }
 
 /** External fetch callback */
-static int download_with_xfercommand(void *ctx, const char *url,
-		const char *localpath, int force)
+静态 整数 download_with_xfercommand(空 *ctx, 常量 字符 *url,
+		常量 字符 *localpath, 整数 force)
 {
-	int ret = 0, retval;
-	int usepart = 0;
-	int cwdfd = -1;
-	struct stat st;
-	char *destfile, *tempfile, *filename;
-	const char **argv;
+	整数 ret = 0, retval;
+	整数 usepart = 0;
+	整数 cwdfd = -1;
+	结构体 stat st;
+	字符 *destfile, *tempfile, *filename;
+	常量 字符 **argv;
 	size_t i;
 
-	(void)ctx;
+	(空)ctx;
 
-	if(!config->xfercommand_argv) {
-		return -1;
+	如果(!config->xfercommand_argv) {
+		返回 -1;
 	}
 
 	filename = get_filename(url);
-	if(!filename) {
-		return -1;
+	如果(!filename) {
+		返回 -1;
 	}
 	destfile = get_destfile(localpath, filename);
 	tempfile = get_tempfile(localpath, filename);
 
-	if(force && stat(tempfile, &st) == 0) {
+	如果(force && stat(tempfile, &st) == 0) {
 		unlink(tempfile);
 	}
-	if(force && stat(destfile, &st) == 0) {
+	如果(force && stat(destfile, &st) == 0) {
 		unlink(destfile);
 	}
 
-	if((argv = calloc(config->xfercommand_argc + 1, sizeof(char*))) == NULL) {
-		size_t bytes = (config->xfercommand_argc + 1) * sizeof(char*);
+	如果((argv = calloc(config->xfercommand_argc + 1, 大小(字符*))) == NULL) {
+		size_t bytes = (config->xfercommand_argc + 1) * 大小(字符*);
 		pm_printf(ALPM_LOG_ERROR,
 				_n("malloc failure: could not allocate %zu byte\n",
 				   "malloc failure: could not allocate %zu bytes\n",
 					 bytes),
 				bytes);
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	for(i = 0; i <= config->xfercommand_argc; i++) {
-		const char *val = config->xfercommand_argv[i];
-		if(val && strcmp(val, "%o") == 0) {
+	循环(i = 0; i <= config->xfercommand_argc; i++) {
+		常量 字符 *val = config->xfercommand_argv[i];
+		如果(val && strcmp(val, "%o") == 0) {
 			usepart = 1;
 			val = tempfile;
-		} else if(val && strcmp(val, "%u") == 0) {
+		} 否则 如果(val && strcmp(val, "%u") == 0) {
 			val = url;
 		}
 		argv[i] = val;
 	}
 
 	/* save the cwd so we can restore it later */
-	do {
+	做 {
 		cwdfd = open(".", O_RDONLY);
-	} while(cwdfd == -1 && errno == EINTR);
-	if(cwdfd < 0) {
+	} 当(cwdfd == -1 && errno == EINTR);
+	如果(cwdfd < 0) {
 		pm_printf(ALPM_LOG_ERROR, _("could not get current working directory\n"));
 	}
 
 	/* cwd to the download directory */
-	if(chdir(localpath)) {
+	如果(chdir(localpath)) {
 		pm_printf(ALPM_LOG_WARNING, _("could not chdir to download directory %s\n"), localpath);
 		ret = -1;
-		goto cleanup;
+		跳转 cleanup;
 	}
 
-	if(config->logmask & ALPM_LOG_DEBUG) {
-		char *cmd = arg_to_string(config->xfercommand_argc, (char**)argv);
-		if(cmd) {
+	如果(config->logmask & ALPM_LOG_DEBUG) {
+		字符 *cmd = arg_to_string(config->xfercommand_argc, (字符**)argv);
+		如果(cmd) {
 			pm_printf(ALPM_LOG_DEBUG, "running command: %s\n", cmd);
 			free(cmd);
 		}
 	}
-	retval = systemvp(argv[0], (char**)argv);
+	retval = systemvp(argv[0], (字符**)argv);
 
-	if(retval == -1) {
+	如果(retval == -1) {
 		pm_printf(ALPM_LOG_WARNING, _("running XferCommand: fork failed!\n"));
 		ret = -1;
-	} else if(retval != 0) {
+	} 否则 如果(retval != 0) {
 		/* download failed */
 		pm_printf(ALPM_LOG_DEBUG, "XferCommand command returned non-zero status "
 				"code (%d)\n", retval);
 		ret = -1;
-	} else {
+	} 否则 {
 		/* download was successful */
 		ret = 0;
-		if(usepart) {
-			if(rename(tempfile, destfile)) {
+		如果(usepart) {
+			如果(rename(tempfile, destfile)) {
 				pm_printf(ALPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
 						tempfile, destfile, strerror(errno));
 				ret = -1;
@@ -378,15 +378,15 @@ static int download_with_xfercommand(void *ctx, const char *url,
 
 cleanup:
 	/* restore the old cwd if we have it */
-	if(cwdfd >= 0) {
-		if(fchdir(cwdfd) != 0) {
+	如果(cwdfd >= 0) {
+		如果(fchdir(cwdfd) != 0) {
 			pm_printf(ALPM_LOG_ERROR, _("could not restore working directory (%s)\n"),
 					strerror(errno));
 		}
 		close(cwdfd);
 	}
 
-	if(ret == -1) {
+	如果(ret == -1) {
 		/* hack to let an user the time to cancel a download */
 		sleep(2);
 	}
@@ -394,15 +394,15 @@ cleanup:
 	free(tempfile);
 	free(argv);
 
-	return ret;
+	返回 ret;
 }
 
 
-int config_add_architecture(char *arch)
+整数 config_add_architecture(字符 *arch)
 {
-	if(strcmp(arch, "auto") == 0) {
-		struct utsname un;
-		char *newarch;
+	如果(strcmp(arch, "auto") == 0) {
+		结构体 utsname un;
+		字符 *newarch;
 		uname(&un);
 		newarch = strdup(un.machine);
 		free(arch);
@@ -411,7 +411,7 @@ int config_add_architecture(char *arch)
 
 	pm_printf(ALPM_LOG_DEBUG, "config: arch: %s\n", arch);
 	config->architectures = alpm_list_add(config->architectures, arch);
-	return 0;
+	返回 0;
 }
 
 /**
@@ -422,10 +422,10 @@ int config_add_architecture(char *arch)
  *   This result is modified if the input string parsed successfully.
  * @return 0 in case if value parsed successfully, 1 otherwise.
  */
-static int parse_number(char *value, long *result) {
-	char *endptr;
-	long val;
-	int invalid;
+静态 整数 parse_number(字符 *value, 长整型 *result) {
+	字符 *endptr;
+	长整型 val;
+	整数 invalid;
 
 	errno = 0; /* To distinguish success/failure after call */
 	val = strtol(value, &endptr, 10);
@@ -433,11 +433,11 @@ static int parse_number(char *value, long *result) {
 		|| (*endptr != '\0')
 		|| (endptr == value);
 
-	if(!invalid) {
+	如果(!invalid) {
 		*result = val;
 	}
 
-	return invalid;
+	返回 invalid;
 }
 
 /**
@@ -449,74 +449,74 @@ static int parse_number(char *value, long *result) {
  * @param linenum current line number in file
  * @return 0 on success, 1 on any parsing error
  */
-static int process_siglevel(alpm_list_t *values, int *storage,
-		int *storage_mask, const char *file, int linenum)
+静态 整数 process_siglevel(alpm_list_t *values, 整数 *storage,
+		整数 *storage_mask, 常量 字符 *file, 整数 linenum)
 {
-	int level = *storage, mask = *storage_mask;
+	整数 level = *storage, mask = *storage_mask;
 	alpm_list_t *i;
-	int ret = 0;
+	整数 ret = 0;
 
 #define SLSET(sl) do { level |= (sl); mask |= (sl); } while(0)
 #define SLUNSET(sl) do { level &= ~(sl); mask |= (sl); } while(0)
 
 	/* Collapse the option names into a single bitmasked value */
-	for(i = values; i; i = alpm_list_next(i)) {
-		const char *original = i->data, *value;
-		int package = 0, database = 0;
+	循环(i = values; i; i = alpm_list_next(i)) {
+		常量 字符 *original = i->data, *value;
+		整数 package = 0, database = 0;
 
-		if(strncmp(original, "Package", strlen("Package")) == 0) {
+		如果(strncmp(original, "Package", strlen("Package")) == 0) {
 			/* only packages are affected, don't flip flags for databases */
 			value = original + strlen("Package");
 			package = 1;
-		} else if(strncmp(original, "Database", strlen("Database")) == 0) {
+		} 否则 如果(strncmp(original, "Database", strlen("Database")) == 0) {
 			/* only databases are affected, don't flip flags for packages */
 			value = original + strlen("Database");
 			database = 1;
-		} else {
+		} 否则 {
 			/* no prefix, so anything found will affect both packages and dbs */
 			value = original;
 			package = database = 1;
 		}
 
 		/* now parse out and store actual flag if it is valid */
-		if(strcmp(value, "Never") == 0) {
-			if(package) {
+		如果(strcmp(value, "Never") == 0) {
+			如果(package) {
 				SLUNSET(ALPM_SIG_PACKAGE);
 			}
-			if(database) {
+			如果(database) {
 				SLUNSET(ALPM_SIG_DATABASE);
 			}
-		} else if(strcmp(value, "Optional") == 0) {
-			if(package) {
+		} 否则 如果(strcmp(value, "Optional") == 0) {
+			如果(package) {
 				SLSET(ALPM_SIG_PACKAGE | ALPM_SIG_PACKAGE_OPTIONAL);
 			}
-			if(database) {
+			如果(database) {
 				SLSET(ALPM_SIG_DATABASE | ALPM_SIG_DATABASE_OPTIONAL);
 			}
-		} else if(strcmp(value, "Required") == 0) {
-			if(package) {
+		} 否则 如果(strcmp(value, "Required") == 0) {
+			如果(package) {
 				SLSET(ALPM_SIG_PACKAGE);
 				SLUNSET(ALPM_SIG_PACKAGE_OPTIONAL);
 			}
-			if(database) {
+			如果(database) {
 				SLSET(ALPM_SIG_DATABASE);
 				SLUNSET(ALPM_SIG_DATABASE_OPTIONAL);
 			}
-		} else if(strcmp(value, "TrustedOnly") == 0) {
-			if(package) {
+		} 否则 如果(strcmp(value, "TrustedOnly") == 0) {
+			如果(package) {
 				SLUNSET(ALPM_SIG_PACKAGE_MARGINAL_OK | ALPM_SIG_PACKAGE_UNKNOWN_OK);
 			}
-			if(database) {
+			如果(database) {
 				SLUNSET(ALPM_SIG_DATABASE_MARGINAL_OK | ALPM_SIG_DATABASE_UNKNOWN_OK);
 			}
-		} else if(strcmp(value, "TrustAll") == 0) {
-			if(package) {
+		} 否则 如果(strcmp(value, "TrustAll") == 0) {
+			如果(package) {
 				SLSET(ALPM_SIG_PACKAGE_MARGINAL_OK | ALPM_SIG_PACKAGE_UNKNOWN_OK);
 			}
-			if(database) {
+			如果(database) {
 				SLSET(ALPM_SIG_DATABASE_MARGINAL_OK | ALPM_SIG_DATABASE_UNKNOWN_OK);
 			}
-		} else {
+		} 否则 {
 			pm_printf(ALPM_LOG_ERROR,
 					_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 					file, linenum, "SigLevel", original);
@@ -529,7 +529,7 @@ static int process_siglevel(alpm_list_t *values, int *storage,
 #undef SLUNSET
 
 	/* ensure we have sig checking ability and are actually turning it on */
-	if(!(alpm_capabilities() & ALPM_CAPABILITY_SIGNATURES) &&
+	如果(!(alpm_capabilities() & ALPM_CAPABILITY_SIGNATURES) &&
 			level & (ALPM_SIG_PACKAGE | ALPM_SIG_DATABASE)) {
 		pm_printf(ALPM_LOG_ERROR,
 				_("config file %s, line %d: '%s' option invalid, no signature support\n"),
@@ -537,11 +537,11 @@ static int process_siglevel(alpm_list_t *values, int *storage,
 		ret = 1;
 	}
 
-	if(!ret) {
+	如果(!ret) {
 		*storage = level;
 		*storage_mask = mask;
 	}
-	return ret;
+	返回 ret;
 }
 
 /**
@@ -550,29 +550,29 @@ static int process_siglevel(alpm_list_t *values, int *storage,
  * @param over overriding siglevel
  * @return merged siglevel
  */
-static int merge_siglevel(int base, int over, int mask)
+静态 整数 merge_siglevel(整数 base, 整数 over, 整数 mask)
 {
-	return mask ? (over & mask) | (base & ~mask) : over;
+	返回 mask ? (over & mask) | (base & ~mask) : over;
 }
 
-static int process_cleanmethods(alpm_list_t *values,
-		const char *file, int linenum)
+静态 整数 process_cleanmethods(alpm_list_t *values,
+		常量 字符 *file, 整数 linenum)
 {
 	alpm_list_t *i;
-	for(i = values; i; i = alpm_list_next(i)) {
-		const char *value = i->data;
-		if(strcmp(value, "KeepInstalled") == 0) {
+	循环(i = values; i; i = alpm_list_next(i)) {
+		常量 字符 *value = i->data;
+		如果(strcmp(value, "KeepInstalled") == 0) {
 			config->cleanmethod |= PM_CLEAN_KEEPINST;
-		} else if(strcmp(value, "KeepCurrent") == 0) {
+		} 否则 如果(strcmp(value, "KeepCurrent") == 0) {
 			config->cleanmethod |= PM_CLEAN_KEEPCUR;
-		} else {
+		} 否则 {
 			pm_printf(ALPM_LOG_ERROR,
 					_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 					file, linenum, "CleanMethod", value);
-			return 1;
+			返回 1;
 		}
 	}
-	return 0;
+	返回 0;
 }
 
 /** Add repeating options such as NoExtract, NoUpgrade, etc to libalpm
@@ -582,194 +582,194 @@ static int process_cleanmethods(alpm_list_t *values,
  * @param option the string (friendly) name of the option, used for messages
  * @param list the list to add the option to
  */
-static void setrepeatingoption(char *ptr, const char *option,
+静态 空 setrepeatingoption(字符 *ptr, 常量 字符 *option,
 		alpm_list_t **list)
 {
-	char *val, *saveptr = NULL;
+	字符 *val, *saveptr = NULL;
 
 	val = strtok_r(ptr, " ", &saveptr);
-	while(val) {
+	当(val) {
 		*list = alpm_list_add(*list, strdup(val));
 		pm_printf(ALPM_LOG_DEBUG, "config: %s: %s\n", option, val);
 		val = strtok_r(NULL, " ", &saveptr);
 	}
 }
 
-static int _parse_options(const char *key, char *value,
-		const char *file, int linenum)
+静态 整数 _parse_options(常量 字符 *key, 字符 *value,
+		常量 字符 *file, 整数 linenum)
 {
-	if(value == NULL) {
+	如果(value == NULL) {
 		/* options without settings */
-		if(strcmp(key, "UseSyslog") == 0) {
+		如果(strcmp(key, "UseSyslog") == 0) {
 			config->usesyslog = 1;
 			pm_printf(ALPM_LOG_DEBUG, "config: usesyslog\n");
-		} else if(strcmp(key, "ILoveCandy") == 0) {
+		} 否则 如果(strcmp(key, "ILoveCandy") == 0) {
 			config->chomp = 1;
 			pm_printf(ALPM_LOG_DEBUG, "config: chomp\n");
-		} else if(strcmp(key, "VerbosePkgLists") == 0) {
+		} 否则 如果(strcmp(key, "VerbosePkgLists") == 0) {
 			config->verbosepkglists = 1;
 			pm_printf(ALPM_LOG_DEBUG, "config: verbosepkglists\n");
-		} else if(strcmp(key, "CheckSpace") == 0) {
+		} 否则 如果(strcmp(key, "CheckSpace") == 0) {
 			config->checkspace = 1;
-		} else if(strcmp(key, "Color") == 0) {
-			if(config->color == PM_COLOR_UNSET) {
+		} 否则 如果(strcmp(key, "Color") == 0) {
+			如果(config->color == PM_COLOR_UNSET) {
 				config->color = isatty(fileno(stdout)) ? PM_COLOR_ON : PM_COLOR_OFF;
 				enable_colors(config->color);
 			}
-		} else if(strcmp(key, "NoProgressBar") == 0) {
+		} 否则 如果(strcmp(key, "NoProgressBar") == 0) {
 			config->noprogressbar = 1;
-		} else if(strcmp(key, "DisableDownloadTimeout") == 0) {
+		} 否则 如果(strcmp(key, "DisableDownloadTimeout") == 0) {
 			config->disable_dl_timeout = 1;
-		} else {
+		} 否则 {
 			pm_printf(ALPM_LOG_WARNING,
 					_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 					file, linenum, key, "options");
 		}
-	} else {
+	} 否则 {
 		/* options with settings */
-		if(strcmp(key, "NoUpgrade") == 0) {
+		如果(strcmp(key, "NoUpgrade") == 0) {
 			setrepeatingoption(value, "NoUpgrade", &(config->noupgrade));
-		} else if(strcmp(key, "NoExtract") == 0) {
+		} 否则 如果(strcmp(key, "NoExtract") == 0) {
 			setrepeatingoption(value, "NoExtract", &(config->noextract));
-		} else if(strcmp(key, "IgnorePkg") == 0) {
+		} 否则 如果(strcmp(key, "IgnorePkg") == 0) {
 			setrepeatingoption(value, "IgnorePkg", &(config->ignorepkg));
-		} else if(strcmp(key, "IgnoreGroup") == 0) {
+		} 否则 如果(strcmp(key, "IgnoreGroup") == 0) {
 			setrepeatingoption(value, "IgnoreGroup", &(config->ignoregrp));
-		} else if(strcmp(key, "HoldPkg") == 0) {
+		} 否则 如果(strcmp(key, "HoldPkg") == 0) {
 			setrepeatingoption(value, "HoldPkg", &(config->holdpkg));
-		} else if(strcmp(key, "CacheDir") == 0) {
+		} 否则 如果(strcmp(key, "CacheDir") == 0) {
 			setrepeatingoption(value, "CacheDir", &(config->cachedirs));
-		} else if(strcmp(key, "HookDir") == 0) {
+		} 否则 如果(strcmp(key, "HookDir") == 0) {
 			setrepeatingoption(value, "HookDir", &(config->hookdirs));
-		} else if(strcmp(key, "Architecture") == 0) {
+		} 否则 如果(strcmp(key, "Architecture") == 0) {
 			alpm_list_t *i, *arches = NULL;
 			setrepeatingoption(value, "Architecture", &arches);
-			for(i = arches; i; i = alpm_list_next(i)) {
+			循环(i = arches; i; i = alpm_list_next(i)) {
 				config_add_architecture(i->data);
 			}
 			alpm_list_free(arches);
-		} else if(strcmp(key, "DBPath") == 0) {
+		} 否则 如果(strcmp(key, "DBPath") == 0) {
 			/* don't overwrite a path specified on the command line */
-			if(!config->dbpath) {
+			如果(!config->dbpath) {
 				config->dbpath = strdup(value);
 				pm_printf(ALPM_LOG_DEBUG, "config: dbpath: %s\n", value);
 			}
-		} else if(strcmp(key, "RootDir") == 0) {
+		} 否则 如果(strcmp(key, "RootDir") == 0) {
 			/* don't overwrite a path specified on the command line */
-			if(!config->rootdir) {
+			如果(!config->rootdir) {
 				config->rootdir = strdup(value);
 				pm_printf(ALPM_LOG_DEBUG, "config: rootdir: %s\n", value);
 			}
-		} else if(strcmp(key, "GPGDir") == 0) {
-			if(!config->gpgdir) {
+		} 否则 如果(strcmp(key, "GPGDir") == 0) {
+			如果(!config->gpgdir) {
 				config->gpgdir = strdup(value);
 				pm_printf(ALPM_LOG_DEBUG, "config: gpgdir: %s\n", value);
 			}
-		} else if(strcmp(key, "LogFile") == 0) {
-			if(!config->logfile) {
+		} 否则 如果(strcmp(key, "LogFile") == 0) {
+			如果(!config->logfile) {
 				config->logfile = strdup(value);
 				pm_printf(ALPM_LOG_DEBUG, "config: logfile: %s\n", value);
 			}
-		} else if(strcmp(key, "XferCommand") == 0) {
-			char **c;
-			if((config->xfercommand_argv = wordsplit(value)) == NULL) {
+		} 否则 如果(strcmp(key, "XferCommand") == 0) {
+			字符 **c;
+			如果((config->xfercommand_argv = wordsplit(value)) == NULL) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 						file, linenum, "XferCommand", value);
-				return 1;
+				返回 1;
 			}
 			config->xfercommand_argc = 0;
-			for(c = config->xfercommand_argv; *c; c++) {
+			循环(c = config->xfercommand_argv; *c; c++) {
 				config->xfercommand_argc++;
 			}
 			config->xfercommand = strdup(value);
 			pm_printf(ALPM_LOG_DEBUG, "config: xfercommand: %s\n", value);
-		} else if(strcmp(key, "CleanMethod") == 0) {
+		} 否则 如果(strcmp(key, "CleanMethod") == 0) {
 			alpm_list_t *methods = NULL;
 			setrepeatingoption(value, "CleanMethod", &methods);
-			if(process_cleanmethods(methods, file, linenum)) {
+			如果(process_cleanmethods(methods, file, linenum)) {
 				FREELIST(methods);
-				return 1;
+				返回 1;
 			}
 			FREELIST(methods);
-		} else if(strcmp(key, "SigLevel") == 0) {
+		} 否则 如果(strcmp(key, "SigLevel") == 0) {
 			alpm_list_t *values = NULL;
 			setrepeatingoption(value, "SigLevel", &values);
-			if(process_siglevel(values, &config->siglevel,
+			如果(process_siglevel(values, &config->siglevel,
 						&config->siglevel_mask, file, linenum)) {
 				FREELIST(values);
-				return 1;
+				返回 1;
 			}
 			FREELIST(values);
-		} else if(strcmp(key, "LocalFileSigLevel") == 0) {
+		} 否则 如果(strcmp(key, "LocalFileSigLevel") == 0) {
 			alpm_list_t *values = NULL;
 			setrepeatingoption(value, "LocalFileSigLevel", &values);
-			if(process_siglevel(values, &config->localfilesiglevel,
+			如果(process_siglevel(values, &config->localfilesiglevel,
 						&config->localfilesiglevel_mask, file, linenum)) {
 				FREELIST(values);
-				return 1;
+				返回 1;
 			}
 			FREELIST(values);
-		} else if(strcmp(key, "RemoteFileSigLevel") == 0) {
+		} 否则 如果(strcmp(key, "RemoteFileSigLevel") == 0) {
 			alpm_list_t *values = NULL;
 			setrepeatingoption(value, "RemoteFileSigLevel", &values);
-			if(process_siglevel(values, &config->remotefilesiglevel,
+			如果(process_siglevel(values, &config->remotefilesiglevel,
 						&config->remotefilesiglevel_mask, file, linenum)) {
 				FREELIST(values);
-				return 1;
+				返回 1;
 			}
 			FREELIST(values);
-		} else if(strcmp(key, "ParallelDownloads") == 0) {
-			long number;
-			int err;
+		} 否则 如果(strcmp(key, "ParallelDownloads") == 0) {
+			长整型 number;
+			整数 err;
 
 			err = parse_number(value, &number);
-			if(err) {
+			如果(err) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("config file %s, line %d: invalid value for '%s' : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
-				return 1;
+				返回 1;
 			}
 
-			if(number < 1) {
+			如果(number < 1) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("config file %s, line %d: value for '%s' has to be positive : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
-				return 1;
+				返回 1;
 			}
 
-			if(number > INT_MAX) {
+			如果(number > INT_MAX) {
 				pm_printf(ALPM_LOG_ERROR,
 						_("config file %s, line %d: value for '%s' is too large : '%s'\n"),
 						file, linenum, "ParallelDownloads", value);
-				return 1;
+				返回 1;
 			}
 
 			config->parallel_downloads = number;
-		} else {
+		} 否则 {
 			pm_printf(ALPM_LOG_WARNING,
 					_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 					file, linenum, key, "options");
 		}
 
 	}
-	return 0;
+	返回 0;
 }
 
-static char *replace_server_vars(config_t *c, config_repo_t *r, const char *s)
+静态 字符 *replace_server_vars(config_t *c, config_repo_t *r, 常量 字符 *s)
 {
-	if(c->architectures == NULL && strstr(s, "$arch")) {
+	如果(c->architectures == NULL && strstr(s, "$arch")) {
 		pm_printf(ALPM_LOG_ERROR,
 				_("mirror '%s' contains the '%s' variable, but no '%s' is defined.\n"),
 				s, "$arch", "Architecture");
-		return NULL;
+		返回 NULL;
 	}
 
 	/* use first specified architecture */
-	if(c->architectures) {
-		char *temp, *replaced;
+	如果(c->architectures) {
+		字符 *temp, *replaced;
 		alpm_list_t *i = config->architectures;
-		const char *arch = i->data;
+		常量 字符 *arch = i->data;
 
 		replaced = strreplace(s, "$arch", arch);
 
@@ -777,63 +777,63 @@ static char *replace_server_vars(config_t *c, config_repo_t *r, const char *s)
 		replaced = strreplace(temp, "$repo", r->name);
 		free(temp);
 
-		return replaced;
-	} else {
-		return strreplace(s, "$repo", r->name);
+		返回 replaced;
+	} 否则 {
+		返回 strreplace(s, "$repo", r->name);
 	}
 }
 
-static int replace_server_list_vars(config_t *c, config_repo_t *r, alpm_list_t *list)
+静态 整数 replace_server_list_vars(config_t *c, config_repo_t *r, alpm_list_t *list)
 {
 	alpm_list_t *i;
-	for(i = list; i; i = i->next) {
-		char *newurl = replace_server_vars(c, r, i->data);
-		if(newurl == NULL) {
-			return -1;
-		} else {
+	循环(i = list; i; i = i->next) {
+		字符 *newurl = replace_server_vars(c, r, i->data);
+		如果(newurl == NULL) {
+			返回 -1;
+		} 否则 {
 			free(i->data);
 			i->data = newurl;
 		}
 	}
-	return 0;
+	返回 0;
 }
 
-static int register_repo(config_repo_t *repo)
+静态 整数 register_repo(config_repo_t *repo)
 {
 	alpm_list_t *i;
 	alpm_db_t *db;
 
 	db = alpm_register_syncdb(config->handle, repo->name, repo->siglevel);
-	if(db == NULL) {
+	如果(db == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("could not register '%s' database (%s)\n"),
 				repo->name, alpm_strerror(alpm_errno(config->handle)));
-		return 1;
+		返回 1;
 	}
 
 	pm_printf(ALPM_LOG_DEBUG, "setting usage of %d for %s repository\n",
 			repo->usage, repo->name);
 	alpm_db_set_usage(db, repo->usage);
 
-	for(i = repo->cache_servers; i; i = alpm_list_next(i)) {
-		const char *value = i->data;
-		if(alpm_db_add_cache_server(db, value) != 0) {
+	循环(i = repo->cache_servers; i; i = alpm_list_next(i)) {
+		常量 字符 *value = i->data;
+		如果(alpm_db_add_cache_server(db, value) != 0) {
 			/* pm_errno is set by alpm_db_setserver */
 			pm_printf(ALPM_LOG_ERROR, _("could not add cache server URL to database '%s': %s (%s)\n"),
 					alpm_db_get_name(db), value, alpm_strerror(alpm_errno(config->handle)));
-			return 1;
+			返回 1;
 		}
 	}
-	for(i = repo->servers; i; i = alpm_list_next(i)) {
-		const char *value = i->data;
-		if(alpm_db_add_server(db, value) != 0) {
+	循环(i = repo->servers; i; i = alpm_list_next(i)) {
+		常量 字符 *value = i->data;
+		如果(alpm_db_add_server(db, value) != 0) {
 			/* pm_errno is set by alpm_db_setserver */
 			pm_printf(ALPM_LOG_ERROR, _("could not add server URL to database '%s': %s (%s)\n"),
 					alpm_db_get_name(db), value, alpm_strerror(alpm_errno(config->handle)));
-			return 1;
+			返回 1;
 		}
 	}
 
-	return 0;
+	返回 0;
 }
 
 /** Sets up libalpm global stuff in one go. Called after the command line
@@ -842,9 +842,9 @@ static int register_repo(config_repo_t *repo)
  * of our paths to live under the rootdir that was specified. Safe to call
  * multiple times (will only do anything the first time).
  */
-static int setup_libalpm(void)
+静态 整数 setup_libalpm(空)
 {
-	int ret = 0;
+	整数 ret = 0;
 	alpm_errno_t err;
 	alpm_handle_t *handle;
 	alpm_list_t *i;
@@ -853,13 +853,13 @@ static int setup_libalpm(void)
 
 	/* initialize library */
 	handle = alpm_initialize(config->rootdir, config->dbpath, &err);
-	if(!handle) {
+	如果(!handle) {
 		pm_printf(ALPM_LOG_ERROR, _("failed to initialize alpm library:\n(root: %s, dbpath: %s)\n%s\n"),
 		        config->rootdir, config->dbpath, alpm_strerror(err));
-		if(err == ALPM_ERR_DB_VERSION) {
+		如果(err == ALPM_ERR_DB_VERSION) {
 			fprintf(stderr, _("try running 数据库升级\n"));
 		}
-		return -1;
+		返回 -1;
 	}
 	config->handle = handle;
 
@@ -869,34 +869,34 @@ static int setup_libalpm(void)
 	alpm_option_set_questioncb(handle, cb_question, NULL);
 	alpm_option_set_progresscb(handle, cb_progress, NULL);
 
-	if(config->op == PM_OP_FILES) {
+	如果(config->op == PM_OP_FILES) {
 		alpm_option_set_dbext(handle, ".files");
 	}
 
 	ret = alpm_option_set_logfile(handle, config->logfile);
-	if(ret != 0) {
+	如果(ret != 0) {
 		pm_printf(ALPM_LOG_ERROR, _("problem setting logfile '%s' (%s)\n"),
 				config->logfile, alpm_strerror(alpm_errno(handle)));
-		return ret;
+		返回 ret;
 	}
 
 	/* Set GnuPG's home directory. This is not relative to rootdir, even if
 	 * rootdir is defined. Reasoning: gpgdir contains configuration data. */
 	ret = alpm_option_set_gpgdir(handle, config->gpgdir);
-	if(ret != 0) {
+	如果(ret != 0) {
 		pm_printf(ALPM_LOG_ERROR, _("problem setting gpgdir '%s' (%s)\n"),
 				config->gpgdir, alpm_strerror(alpm_errno(handle)));
-		return ret;
+		返回 ret;
 	}
 
 	/* Set user hook directory. This is not relative to rootdir, even if
 	 * rootdir is defined. Reasoning: hookdir contains configuration data. */
 	/* add hook directories 1-by-1 to avoid overwriting the system directory */
-	for(i = config->hookdirs; i; i = alpm_list_next(i)) {
-		if((ret = alpm_option_add_hookdir(handle, i->data)) != 0) {
+	循环(i = config->hookdirs; i; i = alpm_list_next(i)) {
+		如果((ret = alpm_option_add_hookdir(handle, i->data)) != 0) {
 			pm_printf(ALPM_LOG_ERROR, _("problem adding hookdir '%s' (%s)\n"),
-					(char *) i->data, alpm_strerror(alpm_errno(handle)));
-			return ret;
+					(字符 *) i->data, alpm_strerror(alpm_errno(handle)));
+			返回 ret;
 		}
 	}
 
@@ -909,13 +909,13 @@ static int setup_libalpm(void)
 	alpm_option_set_local_file_siglevel(handle, config->localfilesiglevel);
 	alpm_option_set_remote_file_siglevel(handle, config->remotefilesiglevel);
 
-	for(i = config->repos; i; i = alpm_list_next(i)) {
+	循环(i = config->repos; i; i = alpm_list_next(i)) {
 		register_repo(i->data);
 	}
 
-	if(config->xfercommand) {
+	如果(config->xfercommand) {
 		alpm_option_set_fetchcb(handle, download_with_xfercommand, NULL);
-	} else if(!(alpm_capabilities() & ALPM_CAPABILITY_DOWNLOADER)) {
+	} 否则 如果(!(alpm_capabilities() & ALPM_CAPABILITY_DOWNLOADER)) {
 		pm_printf(ALPM_LOG_WARNING, _("no '%s' configured\n"), "XferCommand");
 	}
 
@@ -931,56 +931,56 @@ static int setup_libalpm(void)
 	alpm_option_set_disable_dl_timeout(handle, config->disable_dl_timeout);
 	alpm_option_set_parallel_downloads(handle, config->parallel_downloads);
 
-	for(i = config->assumeinstalled; i; i = i->next) {
-		char *entry = i->data;
+	循环(i = config->assumeinstalled; i; i = i->next) {
+		字符 *entry = i->data;
 		alpm_depend_t *dep = alpm_dep_from_string(entry);
-		if(!dep) {
-			return 1;
+		如果(!dep) {
+			返回 1;
 		}
 		pm_printf(ALPM_LOG_DEBUG, "parsed assume installed: %s %s\n", dep->name, dep->version);
 
 		ret = alpm_option_add_assumeinstalled(handle, dep);
 		alpm_dep_free(dep);
-		if(ret) {
+		如果(ret) {
 			pm_printf(ALPM_LOG_ERROR, _("Failed to pass %s entry to libalpm"), "assume-installed");
-			return ret;
+			返回 ret;
 		}
 	 }
 
-	return 0;
+	返回 0;
 }
 
 /**
  * Allows parsing in advance of an entire config section before we start
  * calling library methods.
  */
-struct section_t {
-	const char *name;
+结构体 section_t {
+	常量 字符 *name;
 	config_repo_t *repo;
-	int depth;
+	整数 depth;
 };
 
-static int process_usage(alpm_list_t *values, int *usage,
-		const char *file, int linenum)
+静态 整数 process_usage(alpm_list_t *values, 整数 *usage,
+		常量 字符 *file, 整数 linenum)
 {
 	alpm_list_t *i;
-	int level = *usage;
-	int ret = 0;
+	整数 level = *usage;
+	整数 ret = 0;
 
-	for(i = values; i; i = i->next) {
-		char *key = i->data;
+	循环(i = values; i; i = i->next) {
+		字符 *key = i->data;
 
-		if(strcmp(key, "Sync") == 0) {
+		如果(strcmp(key, "Sync") == 0) {
 			level |= ALPM_DB_USAGE_SYNC;
-		} else if(strcmp(key, "Search") == 0) {
+		} 否则 如果(strcmp(key, "Search") == 0) {
 			level |= ALPM_DB_USAGE_SEARCH;
-		} else if(strcmp(key, "Install") == 0) {
+		} 否则 如果(strcmp(key, "Install") == 0) {
 			level |= ALPM_DB_USAGE_INSTALL;
-		} else if(strcmp(key, "Upgrade") == 0) {
+		} 否则 如果(strcmp(key, "Upgrade") == 0) {
 			level |= ALPM_DB_USAGE_UPGRADE;
-		} else if(strcmp(key, "All") == 0) {
+		} 否则 如果(strcmp(key, "All") == 0) {
 			level |= ALPM_DB_USAGE_ALL;
-		} else {
+		} 否则 {
 			pm_printf(ALPM_LOG_ERROR,
 					_("config file %s, line %d: '%s' option '%s' not recognized\n"),
 					file, linenum, "Usage", key);
@@ -990,14 +990,14 @@ static int process_usage(alpm_list_t *values, int *usage,
 
 	*usage = level;
 
-	return ret;
+	返回 ret;
 }
 
 
-static int _parse_repo(const char *key, char *value, const char *file,
-		int line, struct section_t *section)
+静态 整数 _parse_repo(常量 字符 *key, 字符 *value, 常量 字符 *file,
+		整数 line, 结构体 section_t *section)
 {
-	int ret = 0;
+	整数 ret = 0;
 	config_repo_t *repo = section->repo;
 
 #define CHECK_VALUE(val) do { \
@@ -1008,33 +1008,33 @@ static int _parse_repo(const char *key, char *value, const char *file,
 	} \
 } while(0)
 
-	if(strcmp(key, "CacheServer") == 0) {
+	如果(strcmp(key, "CacheServer") == 0) {
 		CHECK_VALUE(value);
 		repo->cache_servers = alpm_list_add(repo->cache_servers, strdup(value));
-	} else if(strcmp(key, "Server") == 0) {
+	} 否则 如果(strcmp(key, "Server") == 0) {
 		CHECK_VALUE(value);
 		repo->servers = alpm_list_add(repo->servers, strdup(value));
-	} else if(strcmp(key, "SigLevel") == 0) {
+	} 否则 如果(strcmp(key, "SigLevel") == 0) {
 		CHECK_VALUE(value);
 		alpm_list_t *values = NULL;
 		setrepeatingoption(value, "SigLevel", &values);
-		if(values) {
+		如果(values) {
 			ret = process_siglevel(values, &repo->siglevel,
 					&repo->siglevel_mask, file, line);
 			FREELIST(values);
 		}
-	} else if(strcmp(key, "Usage") == 0) {
+	} 否则 如果(strcmp(key, "Usage") == 0) {
 		CHECK_VALUE(value);
 		alpm_list_t *values = NULL;
 		setrepeatingoption(value, "Usage", &values);
-		if(values) {
-			if(process_usage(values, &repo->usage, file, line)) {
+		如果(values) {
+			如果(process_usage(values, &repo->usage, file, line)) {
 				FREELIST(values);
-				return 1;
+				返回 1;
 			}
 			FREELIST(values);
 		}
-	} else {
+	} 否则 {
 		pm_printf(ALPM_LOG_WARNING,
 				_("config file %s, line %d: directive '%s' in section '%s' not recognized.\n"),
 				file, line, key, repo->name);
@@ -1042,44 +1042,44 @@ static int _parse_repo(const char *key, char *value, const char *file,
 
 #undef CHECK_VALUE
 
-	return ret;
+	返回 ret;
 }
 
-static int _parse_directive(const char *file, int linenum, const char *name,
-		char *key, char *value, void *data);
+静态 整数 _parse_directive(常量 字符 *file, 整数 linenum, 常量 字符 *name,
+		字符 *key, 字符 *value, 空 *data);
 
-static char *escape_chars(const char *pattern, const char *escape)
+静态 字符 *escape_chars(常量 字符 *pattern, 常量 字符 *escape)
 {
 	size_t escape_len, len, pattern_chars;
-	const char *c;
-	char *escaped, *e;
+	常量 字符 *c;
+	字符 *escaped, *e;
 
-	if(pattern == NULL || escape == NULL) {
-		return NULL;
+	如果(pattern == NULL || escape == NULL) {
+		返回 NULL;
 	}
 
 	len = strlen(pattern);
 	escape_len = strlen(escape);
 	pattern_chars = 0;
-	for(c = pattern; *c; c++) {
-		if(memchr(escape, *c, escape_len)) {
+	循环(c = pattern; *c; c++) {
+		如果(memchr(escape, *c, escape_len)) {
 			pattern_chars++;
 		}
 	}
 
-	if(pattern_chars == 0) {
-		return strdup(pattern);
+	如果(pattern_chars == 0) {
+		返回 strdup(pattern);
 	}
 
 	/* allocate new string with overflow check */
-	if(SIZE_MAX - len < pattern_chars
+	如果(SIZE_MAX - len < pattern_chars
 			|| !(escaped = malloc(len + pattern_chars))) {
 		errno = ENOMEM;
-		return NULL;
+		返回 NULL;
 	}
 
-	for(c = pattern, e = escaped; *c; c++, e++) {
-		if(memchr(escape, *c, escape_len)) {
+	循环(c = pattern, e = escaped; *c; c++, e++) {
+		如果(memchr(escape, *c, escape_len)) {
 			*e = '\\';
 			e++;
 		}
@@ -1087,177 +1087,177 @@ static char *escape_chars(const char *pattern, const char *escape)
 	}
 	*e = '\0';
 
-	return escaped;
+	返回 escaped;
 }
 
-static char *escape_glob_pattern(const char *pattern)
+静态 字符 *escape_glob_pattern(常量 字符 *pattern)
 {
-	return escape_chars(pattern, "\\*?[");
+	返回 escape_chars(pattern, "\\*?[");
 }
 
-static char *prepend_dir(const char *dir, const char *path)
+静态 字符 *prepend_dir(常量 字符 *dir, 常量 字符 *path)
 {
-	if(dir == NULL) {
-		return strdup(path);
-	} else {
-		char *newpath;
+	如果(dir == NULL) {
+		返回 strdup(path);
+	} 否则 {
+		字符 *newpath;
 		size_t dlen = strlen(dir);
-		const char *sep = dlen && dir[dlen - 1] == '/' ? "" : "/";
-		while(path[0] == '/') { path++; }
-		return pm_asprintf(&newpath, "%s%s%s", dir, sep, path) == -1 ? NULL : newpath;
+		常量 字符 *sep = dlen && dir[dlen - 1] == '/' ? "" : "/";
+		当(path[0] == '/') { path++; }
+		返回 pm_asprintf(&newpath, "%s%s%s", dir, sep, path) == -1 ? NULL : newpath;
 	}
 }
 
-static int globdir(const char *dir, const char *pattern, int flags,
-		int (*errfunc) (const char *epath, int eerrno), glob_t *globbuf)
+静态 整数 globdir(常量 字符 *dir, 常量 字符 *pattern, 整数 flags,
+		整数 (*errfunc) (常量 字符 *epath, 整数 eerrno), glob_t *globbuf)
 {
-	int gret;
-	char *fullpattern = NULL, *escaped_dir = NULL;
+	整数 gret;
+	字符 *fullpattern = NULL, *escaped_dir = NULL;
 
-	if(dir == NULL) {
-		return glob(pattern, flags, errfunc, globbuf);
+	如果(dir == NULL) {
+		返回 glob(pattern, flags, errfunc, globbuf);
 	}
 
-	if((escaped_dir = escape_glob_pattern(dir)) == NULL) {
-		goto nospace;
+	如果((escaped_dir = escape_glob_pattern(dir)) == NULL) {
+		跳转 nospace;
 	}
 
-	if(flags & GLOB_NOESCAPE) {
+	如果(flags & GLOB_NOESCAPE) {
 		/* "disable" backslash escaping by escaping any backlashes */
-		char *escaped_pattern = escape_chars(pattern, "\\");
-		if(escaped_pattern == NULL) {
-			goto nospace;
+		字符 *escaped_pattern = escape_chars(pattern, "\\");
+		如果(escaped_pattern == NULL) {
+			跳转 nospace;
 		}
 		fullpattern = prepend_dir(escaped_dir, escaped_pattern);
 		free(escaped_pattern);
 		flags &= ~GLOB_NOESCAPE;
-	} else {
+	} 否则 {
 		fullpattern = prepend_dir(escaped_dir, pattern);
 	}
 
-	if(fullpattern == NULL) {
-		goto nospace;
+	如果(fullpattern == NULL) {
+		跳转 nospace;
 	}
 
 	gret = glob(fullpattern, flags, errfunc, globbuf);
 	free(escaped_dir);
 	free(fullpattern);
-	return gret;
+	返回 gret;
 
 nospace:
 	free(escaped_dir);
 	free(fullpattern);
-	return GLOB_NOSPACE;
+	返回 GLOB_NOSPACE;
 }
 
-static int process_include(const char *value, void *data,
-		const char *file, int linenum)
+静态 整数 process_include(常量 字符 *value, 空 *data,
+		常量 字符 *file, 整数 linenum)
 {
 	glob_t globbuf;
-	int globret, ret = 0;
+	整数 globret, ret = 0;
 	size_t gindex;
-	struct section_t *section = data;
-	static const int config_max_recursion = 10;
+	结构体 section_t *section = data;
+	静态 常量 整数 config_max_recursion = 10;
 
-	if(value == NULL) {
+	如果(value == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("config file %s, line %d: directive '%s' needs a value\n"),
 				file, linenum, "Include");
-		return 1;
+		返回 1;
 	}
 
-	if(section->depth >= config_max_recursion) {
+	如果(section->depth >= config_max_recursion) {
 		pm_printf(ALPM_LOG_ERROR,
 				_("config parsing exceeded max recursion depth of %d.\n"),
 				config_max_recursion);
-		return 1;
+		返回 1;
 	}
 
 	section->depth++;
 
 	/* Ignore include failures... assume non-critical */
 	globret = globdir(config->sysroot, value, GLOB_NOCHECK, NULL, &globbuf);
-	switch(globret) {
-		case GLOB_NOSPACE:
+	开关(globret) {
+		情况 GLOB_NOSPACE:
 			pm_printf(ALPM_LOG_DEBUG,
 					"config file %s, line %d: include globbing out of space\n",
 					file, linenum);
-			break;
-		case GLOB_ABORTED:
+			中断;
+		情况 GLOB_ABORTED:
 			pm_printf(ALPM_LOG_DEBUG,
 					"config file %s, line %d: include globbing read error for %s\n",
 					file, linenum, value);
-			break;
-		case GLOB_NOMATCH:
+			中断;
+		情况 GLOB_NOMATCH:
 			pm_printf(ALPM_LOG_DEBUG,
 					"config file %s, line %d: no include found for %s\n",
 					file, linenum, value);
-			break;
-		default:
-			for(gindex = 0; gindex < globbuf.gl_pathc; gindex++) {
+			中断;
+		默认:
+			循环(gindex = 0; gindex < globbuf.gl_pathc; gindex++) {
 				pm_printf(ALPM_LOG_DEBUG, "config file %s, line %d: including %s\n",
 						file, linenum, globbuf.gl_pathv[gindex]);
 				ret = parse_ini(globbuf.gl_pathv[gindex], _parse_directive, data);
-				if(ret) {
-					goto cleanup;
+				如果(ret) {
+					跳转 cleanup;
 				}
 			}
-			break;
+			中断;
 	}
 
 cleanup:
 	section->depth--;
 	globfree(&globbuf);
-	return ret;
+	返回 ret;
 }
 
-static int _parse_directive(const char *file, int linenum, const char *name,
-		char *key, char *value, void *data)
+静态 整数 _parse_directive(常量 字符 *file, 整数 linenum, 常量 字符 *name,
+		字符 *key, 字符 *value, 空 *data)
 {
-	struct section_t *section = data;
-	if(!name && !key && !value) {
+	结构体 section_t *section = data;
+	如果(!name && !key && !value) {
 		pm_printf(ALPM_LOG_ERROR, _("config file %s could not be read: %s\n"),
 				file, strerror(errno));
-		return 1;
-	} else if(!key && !value) {
+		返回 1;
+	} 否则 如果(!key && !value) {
 		section->name = name;
 		pm_printf(ALPM_LOG_DEBUG, "config: new section '%s'\n", name);
-		if(strcmp(name, "options") == 0) {
+		如果(strcmp(name, "options") == 0) {
 			section->repo = NULL;
-		} else {
-			section->repo = calloc(sizeof(config_repo_t), 1);
+		} 否则 {
+			section->repo = calloc(大小(config_repo_t), 1);
 			section->repo->name = strdup(name);
 			section->repo->siglevel = ALPM_SIG_USE_DEFAULT;
 			section->repo->usage = 0;
 			config->repos = alpm_list_add(config->repos, section->repo);
 		}
-		return 0;
+		返回 0;
 	}
 
-	if(strcmp(key, "Include") == 0) {
-		return process_include(value, data, file, linenum);
+	如果(strcmp(key, "Include") == 0) {
+		返回 process_include(value, data, file, linenum);
 	}
 
-	if(section->name == NULL) {
+	如果(section->name == NULL) {
 		pm_printf(ALPM_LOG_ERROR, _("config file %s, line %d: All directives must belong to a section.\n"),
 				file, linenum);
-		return 1;
+		返回 1;
 	}
 
-	if(!section->repo) {
+	如果(!section->repo) {
 		/* we are either in options ... */
-		return _parse_options(key, value, file, linenum);
-	} else {
+		返回 _parse_options(key, value, file, linenum);
+	} 否则 {
 		/* ... or in a repo section */
-		return _parse_repo(key, value, file, linenum, section);
+		返回 _parse_repo(key, value, file, linenum, section);
 	}
 }
 
-static int prepend_sysroot(config_t *c)
+静态 整数 prepend_sysroot(config_t *c)
 {
 	alpm_list_t *i;
 
-	if(c->sysroot == NULL) {
-		return 0;
+	如果(c->sysroot == NULL) {
+		返回 0;
 	}
 
 #define SETSYSROOT(opt) \
@@ -1271,25 +1271,25 @@ static int prepend_sysroot(config_t *c)
 	SETSYSROOT(c->dbpath);
 	SETSYSROOT(c->logfile);
 	SETSYSROOT(c->gpgdir);
-	for(i = c->cachedirs; i; i = i->next) {
+	循环(i = c->cachedirs; i; i = i->next) {
 		SETSYSROOT(i->data);
 	}
-	for(i = c->hookdirs; i; i = i->next) {
+	循环(i = c->hookdirs; i; i = i->next) {
 		SETSYSROOT(i->data);
 	}
 
-	for(i = c->repos; i; i = i->next) {
+	循环(i = c->repos; i; i = i->next) {
 		config_repo_t *r = i->data;
 		alpm_list_t *j;
-		for(j = r->servers; j; j = j->next) {
-			if(strncmp("file://", j->data, 7) == 0) {
-				char *newdir = NULL, *newurl = NULL, *oldurl = j->data;
-				const char *olddir = oldurl + 7;
-				if((newdir = prepend_dir(c->sysroot, olddir)) == NULL
+		循环(j = r->servers; j; j = j->next) {
+			如果(strncmp("file://", j->data, 7) == 0) {
+				字符 *newdir = NULL, *newurl = NULL, *oldurl = j->data;
+				常量 字符 *olddir = oldurl + 7;
+				如果((newdir = prepend_dir(c->sysroot, olddir)) == NULL
 						|| (pm_asprintf(&newurl, "file://%s", newdir)) == -1) {
 					free(newdir);
 					free(newurl);
-					return -1;
+					返回 -1;
 				}
 				free(newdir);
 				free(j->data);
@@ -1300,45 +1300,45 @@ static int prepend_sysroot(config_t *c)
 
 #undef SETSYSROOT
 
-	return 0;
+	返回 0;
 }
 
-int setdefaults(config_t *c)
+整数 setdefaults(config_t *c)
 {
 	alpm_list_t *i;
 
 #define SETDEFAULT(opt, val) if(!opt) { opt = val; if(!opt) { return -1; } }
 
-	if(c->rootdir) {
-		char* rootdir = strdup(c->rootdir);
-		int rootdir_len = strlen(rootdir);
+	如果(c->rootdir) {
+		字符* rootdir = strdup(c->rootdir);
+		整数 rootdir_len = strlen(rootdir);
 		/* This removes trailing slashes from the root directory */
-		if(rootdir[rootdir_len-1] == '/'){
+		如果(rootdir[rootdir_len-1] == '/'){
 			rootdir[rootdir_len-1] = '\0';
 		}
-		char path[PATH_MAX];
-		if(!c->dbpath) {
-			char* ppath;
+		字符 path[PATH_MAX];
+		如果(!c->dbpath) {
+			字符* ppath;
 			snprintf(path, PATH_MAX, "%s/%s", rootdir, &DBPATH[1]);
 			ppath = strdup(path);
-			if(ppath == NULL) {
+			如果(ppath == NULL) {
 				free(rootdir);
-				return -1;
+				返回 -1;
 			}
 			SETDEFAULT(c->dbpath, ppath);
 		}
-		if(!c->logfile) {
-			char* ppath;
+		如果(!c->logfile) {
+			字符* ppath;
 			snprintf(path, PATH_MAX, "%s/%s", rootdir, &LOGFILE[1]);
 			ppath = strdup(path);
-			if(ppath == NULL) {
+			如果(ppath == NULL) {
 				free(rootdir);
-				return -1;
+				返回 -1;
 			}
 			SETDEFAULT(c->logfile, ppath);
 		}
 		free(rootdir);
-	} else {
+	} 否则 {
 		SETDEFAULT(c->rootdir, strdup(ROOTDIR));
 		SETDEFAULT(c->dbpath, strdup(DBPATH));
 	}
@@ -1354,13 +1354,13 @@ int setdefaults(config_t *c)
 	c->remotefilesiglevel = merge_siglevel(c->siglevel,
 			c->remotefilesiglevel, c->remotefilesiglevel_mask);
 
-	for(i = c->repos; i; i = i->next) {
+	循环(i = c->repos; i; i = i->next) {
 		config_repo_t *r = i->data;
 		SETDEFAULT(r->usage, ALPM_DB_USAGE_ALL);
 		r->siglevel = merge_siglevel(c->siglevel, r->siglevel, r->siglevel_mask);
-		if(replace_server_list_vars(c, r, r->cache_servers) == -1
+		如果(replace_server_list_vars(c, r, r->cache_servers) == -1
 				|| replace_server_list_vars(c, r, r->servers) == -1) {
-			return -1;
+			返回 -1;
 		}
 	}
 
@@ -1368,41 +1368,41 @@ int setdefaults(config_t *c)
 
 	prepend_sysroot(c);
 
-	return 0;
+	返回 0;
 }
 
-int parseconfigfile(const char *file)
+整数 parseconfigfile(常量 字符 *file)
 {
-	struct section_t section = {0};
-	char *realfile;
-	if((realfile = prepend_dir(config->sysroot, file)) == NULL) {
-		return -1;
+	结构体 section_t section = {0};
+	字符 *realfile;
+	如果((realfile = prepend_dir(config->sysroot, file)) == NULL) {
+		返回 -1;
 	}
 	pm_printf(ALPM_LOG_DEBUG, "config: attempting to read file %s\n", realfile);
 	free(config->configfile);
 	config->configfile = realfile;
-	return parse_ini(realfile, _parse_directive, &section);
+	返回 parse_ini(realfile, _parse_directive, &section);
 }
 
 /** Parse a configuration file.
  * @param file path to the config file
  * @return 0 on success, non-zero on error
  */
-int parseconfig(const char *file)
+整数 parseconfig(常量 字符 *file)
 {
-	int ret;
-	if((ret = parseconfigfile(file))) {
-		return ret;
+	整数 ret;
+	如果((ret = parseconfigfile(file))) {
+		返回 ret;
 	}
-	if((ret = setdefaults(config))) {
-		return ret;
+	如果((ret = setdefaults(config))) {
+		返回 ret;
 	}
 	pm_printf(ALPM_LOG_DEBUG, "config: finished parsing %s\n", file);
-	if((ret = setup_libalpm())) {
-		return ret;
+	如果((ret = setup_libalpm())) {
+		返回 ret;
 	}
 	alpm_list_free_inner(config->repos, (alpm_list_fn_free) config_repo_free);
 	alpm_list_free(config->repos);
 	config->repos = NULL;
-	return ret;
+	返回 ret;
 }

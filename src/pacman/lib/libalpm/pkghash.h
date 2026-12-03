@@ -32,29 +32,29 @@
  * A combination of a hash table and a list, allowing for fast look-up
  * by package name but also iteration over the packages.
  */
-struct _alpm_pkghash_t {
+结构体 _alpm_pkghash_t {
 	/** data held by the hash table */
 	alpm_list_t **hash_table;
 	/** head node of the hash table data in normal list format */
 	alpm_list_t *list;
 	/** number of buckets in hash table */
-	unsigned int buckets;
+	无符号 整数 buckets;
 	/** number of entries in hash table */
-	unsigned int entries;
+	无符号 整数 entries;
 	/** max number of entries before a resize is needed */
-	unsigned int limit;
+	无符号 整数 limit;
 };
 
-typedef struct _alpm_pkghash_t alpm_pkghash_t;
+类型定义 结构体 _alpm_pkghash_t alpm_pkghash_t;
 
-alpm_pkghash_t *_alpm_pkghash_create(unsigned int size);
+alpm_pkghash_t *_alpm_pkghash_create(无符号 整数 size);
 
 alpm_pkghash_t *_alpm_pkghash_add(alpm_pkghash_t **hash, alpm_pkg_t *pkg);
 alpm_pkghash_t *_alpm_pkghash_add_sorted(alpm_pkghash_t **hash, alpm_pkg_t *pkg);
 alpm_pkghash_t *_alpm_pkghash_remove(alpm_pkghash_t *hash, alpm_pkg_t *pkg, alpm_pkg_t **data);
 
-void _alpm_pkghash_free(alpm_pkghash_t *hash);
+空 _alpm_pkghash_free(alpm_pkghash_t *hash);
 
-alpm_pkg_t *_alpm_pkghash_find(alpm_pkghash_t *hash, const char *name);
+alpm_pkg_t *_alpm_pkghash_find(alpm_pkghash_t *hash, 常量 字符 *name);
 
 #endif /* ALPM_PKGHASH_H */

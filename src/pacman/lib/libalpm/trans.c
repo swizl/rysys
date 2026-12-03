@@ -42,76 +42,76 @@
 #include "deps.h"
 #include "hook.h"
 
-int SYMEXPORT alpm_trans_init(alpm_handle_t *handle, int flags)
+整数 SYMEXPORT alpm_trans_init(alpm_handle_t *handle, 整数 flags)
 {
 	alpm_trans_t *trans;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(handle->trans == NULL, RET_ERR(handle, ALPM_ERR_TRANS_NOT_NULL, -1));
 
 	/* lock db */
-	if(!(flags & ALPM_TRANS_FLAG_NOLOCK)) {
-		if(_alpm_handle_lock(handle)) {
+	如果(!(flags & ALPM_TRANS_FLAG_NOLOCK)) {
+		如果(_alpm_handle_lock(handle)) {
 			RET_ERR(handle, ALPM_ERR_HANDLE_LOCK, -1);
 		}
 	}
 
-	CALLOC(trans, 1, sizeof(alpm_trans_t), RET_ERR(handle, ALPM_ERR_MEMORY, -1));
+	CALLOC(trans, 1, 大小(alpm_trans_t), RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 	trans->flags = flags;
 	trans->state = STATE_INITIALIZED;
 
 	handle->trans = trans;
 
-	return 0;
+	返回 0;
 }
 
-static alpm_list_t *check_arch(alpm_handle_t *handle, alpm_list_t *pkgs)
+静态 alpm_list_t *check_arch(alpm_handle_t *handle, alpm_list_t *pkgs)
 {
 	alpm_list_t *i;
 	alpm_list_t *invalid = NULL;
 
-	if(!handle->architectures) {
+	如果(!handle->architectures) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "skipping architecture checks\n");
-		return NULL;
+		返回 NULL;
 	}
-	for(i = pkgs; i; i = i->next) {
+	循环(i = pkgs; i; i = i->next) {
 		alpm_pkg_t *pkg = i->data;
 		alpm_list_t *j;
-		int found = 0;
-		const char *pkgarch = alpm_pkg_get_arch(pkg);
+		整数 found = 0;
+		常量 字符 *pkgarch = alpm_pkg_get_arch(pkg);
 
 		/* always allow non-architecture packages and those marked "any" */
-		if(!pkgarch || strcmp(pkgarch, "any") == 0) {
-			continue;
+		如果(!pkgarch || strcmp(pkgarch, "any") == 0) {
+			继续;
 		}
 
-		for(j = handle->architectures; j; j = j->next) {
-			if(strcmp(pkgarch, j->data) == 0) {
+		循环(j = handle->architectures; j; j = j->next) {
+			如果(strcmp(pkgarch, j->data) == 0) {
 				found = 1;
-				break;
+				中断;
 			}
 		}
 
-		if(!found) {
-			char *string;
-			const char *pkgname = pkg->name;
-			const char *pkgver = pkg->version;
+		如果(!found) {
+			字符 *string;
+			常量 字符 *pkgname = pkg->name;
+			常量 字符 *pkgver = pkg->version;
 			size_t len = strlen(pkgname) + strlen(pkgver) + strlen(pkgarch) + 3;
 			MALLOC(string, len, RET_ERR(handle, ALPM_ERR_MEMORY, invalid));
 			sprintf(string, "%s-%s-%s", pkgname, pkgver, pkgarch);
 			invalid = alpm_list_add(invalid, string);
 		}
 	}
-	return invalid;
+	返回 invalid;
 }
 
-int SYMEXPORT alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data)
+整数 SYMEXPORT alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data)
 {
 	alpm_trans_t *trans;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(data != NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 
 	trans = handle->trans;
@@ -120,39 +120,39 @@ int SYMEXPORT alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data)
 	ASSERT(trans->state == STATE_INITIALIZED, RET_ERR(handle, ALPM_ERR_TRANS_NOT_INITIALIZED, -1));
 
 	/* If there's nothing to do, return without complaining */
-	if(trans->add == NULL && trans->remove == NULL) {
-		return 0;
+	如果(trans->add == NULL && trans->remove == NULL) {
+		返回 0;
 	}
 
 	alpm_list_t *invalid = check_arch(handle, trans->add);
-	if(invalid) {
-		if(data) {
+	如果(invalid) {
+		如果(data) {
 			*data = invalid;
 		}
 		RET_ERR(handle, ALPM_ERR_PKG_INVALID_ARCH, -1);
 	}
 
-	if(trans->add == NULL) {
-		if(_alpm_remove_prepare(handle, data) == -1) {
+	如果(trans->add == NULL) {
+		如果(_alpm_remove_prepare(handle, data) == -1) {
 			/* pm_errno is set by _alpm_remove_prepare() */
-			return -1;
+			返回 -1;
 		}
-	} else {
-		if(_alpm_sync_prepare(handle, data) == -1) {
+	} 否则 {
+		如果(_alpm_sync_prepare(handle, data) == -1) {
 			/* pm_errno is set by _alpm_sync_prepare() */
-			return -1;
+			返回 -1;
 		}
 	}
 
 
-	if(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
+	如果(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "sorting by dependencies\n");
-		if(trans->add) {
+		如果(trans->add) {
 			alpm_list_t *add_orig = trans->add;
 			trans->add = _alpm_sortbydeps(handle, add_orig, trans->remove, 0);
 			alpm_list_free(add_orig);
 		}
-		if(trans->remove) {
+		如果(trans->remove) {
 			alpm_list_t *rem_orig = trans->remove;
 			trans->remove = _alpm_sortbydeps(handle, rem_orig, NULL, 1);
 			alpm_list_free(rem_orig);
@@ -161,16 +161,16 @@ int SYMEXPORT alpm_trans_prepare(alpm_handle_t *handle, alpm_list_t **data)
 
 	trans->state = STATE_PREPARED;
 
-	return 0;
+	返回 0;
 }
 
-int SYMEXPORT alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data)
+整数 SYMEXPORT alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data)
 {
 	alpm_trans_t *trans;
 	alpm_event_any_t event;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 
 	trans = handle->trans;
 
@@ -180,25 +180,25 @@ int SYMEXPORT alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data)
 	ASSERT(!(trans->flags & ALPM_TRANS_FLAG_NOLOCK), RET_ERR(handle, ALPM_ERR_TRANS_NOT_LOCKED, -1));
 
 	/* If there's nothing to do, return without complaining */
-	if(trans->add == NULL && trans->remove == NULL) {
-		return 0;
+	如果(trans->add == NULL && trans->remove == NULL) {
+		返回 0;
 	}
 
-	if(trans->add) {
-		if(_alpm_sync_load(handle, data) != 0) {
+	如果(trans->add) {
+		如果(_alpm_sync_load(handle, data) != 0) {
 			/* pm_errno is set by _alpm_sync_load() */
-			return -1;
+			返回 -1;
 		}
-		if(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY) {
-			return 0;
+		如果(trans->flags & ALPM_TRANS_FLAG_DOWNLOADONLY) {
+			返回 0;
 		}
-		if(_alpm_sync_check(handle, data) != 0) {
+		如果(_alpm_sync_check(handle, data) != 0) {
 			/* pm_errno is set by _alpm_sync_check() */
-			return -1;
+			返回 -1;
 		}
 	}
 
-	if(!(trans->flags & ALPM_TRANS_FLAG_NOHOOKS) &&
+	如果(!(trans->flags & ALPM_TRANS_FLAG_NOHOOKS) &&
 			_alpm_hook_run(handle, ALPM_HOOK_PRE_TRANSACTION) != 0) {
 		RET_ERR(handle, ALPM_ERR_TRANS_HOOK_FAILED, -1);
 	}
@@ -207,49 +207,49 @@ int SYMEXPORT alpm_trans_commit(alpm_handle_t *handle, alpm_list_t **data)
 
 	alpm_logaction(handle, ALPM_CALLER_PREFIX, "transaction started\n");
 	event.type = ALPM_EVENT_TRANSACTION_START;
-	EVENT(handle, (void *)&event);
+	EVENT(handle, (空 *)&event);
 
-	if(trans->add == NULL) {
-		if(_alpm_remove_packages(handle, 1) == -1) {
+	如果(trans->add == NULL) {
+		如果(_alpm_remove_packages(handle, 1) == -1) {
 			/* pm_errno is set by _alpm_remove_packages() */
 			alpm_errno_t save = handle->pm_errno;
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "transaction failed\n");
 			handle->pm_errno = save;
-			return -1;
+			返回 -1;
 		}
-	} else {
-		if(_alpm_sync_commit(handle) == -1) {
+	} 否则 {
+		如果(_alpm_sync_commit(handle) == -1) {
 			/* pm_errno is set by _alpm_sync_commit() */
 			alpm_errno_t save = handle->pm_errno;
 			alpm_logaction(handle, ALPM_CALLER_PREFIX, "transaction failed\n");
 			handle->pm_errno = save;
-			return -1;
+			返回 -1;
 		}
 	}
 
-	if(trans->state == STATE_INTERRUPTED) {
+	如果(trans->state == STATE_INTERRUPTED) {
 		alpm_logaction(handle, ALPM_CALLER_PREFIX, "transaction interrupted\n");
-	} else {
+	} 否则 {
 		event.type = ALPM_EVENT_TRANSACTION_DONE;
-		EVENT(handle, (void *)&event);
+		EVENT(handle, (空 *)&event);
 		alpm_logaction(handle, ALPM_CALLER_PREFIX, "transaction completed\n");
 
-		if(!(trans->flags & ALPM_TRANS_FLAG_NOHOOKS)) {
+		如果(!(trans->flags & ALPM_TRANS_FLAG_NOHOOKS)) {
 			_alpm_hook_run(handle, ALPM_HOOK_POST_TRANSACTION);
 		}
 	}
 
 	trans->state = STATE_COMMITED;
 
-	return 0;
+	返回 0;
 }
 
-int SYMEXPORT alpm_trans_interrupt(alpm_handle_t *handle)
+整数 SYMEXPORT alpm_trans_interrupt(alpm_handle_t *handle)
 {
 	alpm_trans_t *trans;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 
 	trans = handle->trans;
 	ASSERT(trans != NULL, RET_ERR_ASYNC_SAFE(handle, ALPM_ERR_TRANS_NULL, -1));
@@ -258,37 +258,37 @@ int SYMEXPORT alpm_trans_interrupt(alpm_handle_t *handle)
 
 	trans->state = STATE_INTERRUPTED;
 
-	return 0;
+	返回 0;
 }
 
-int SYMEXPORT alpm_trans_release(alpm_handle_t *handle)
+整数 SYMEXPORT alpm_trans_release(alpm_handle_t *handle)
 {
 	alpm_trans_t *trans;
 
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 
 	trans = handle->trans;
 	ASSERT(trans != NULL, RET_ERR(handle, ALPM_ERR_TRANS_NULL, -1));
 	ASSERT(trans->state != STATE_IDLE, RET_ERR(handle, ALPM_ERR_TRANS_NULL, -1));
 
-	int nolock_flag = trans->flags & ALPM_TRANS_FLAG_NOLOCK;
+	整数 nolock_flag = trans->flags & ALPM_TRANS_FLAG_NOLOCK;
 
 	_alpm_trans_free(trans);
 	handle->trans = NULL;
 
 	/* unlock db */
-	if(!nolock_flag) {
+	如果(!nolock_flag) {
 		_alpm_handle_unlock(handle);
 	}
 
-	return 0;
+	返回 0;
 }
 
-void _alpm_trans_free(alpm_trans_t *trans)
+空 _alpm_trans_free(alpm_trans_t *trans)
 {
-	if(trans == NULL) {
-		return;
+	如果(trans == NULL) {
+		返回;
 	}
 
 	alpm_list_free_inner(trans->unresolvable,
@@ -307,51 +307,51 @@ void _alpm_trans_free(alpm_trans_t *trans)
 /* A cheap grep for text files, returns 1 if a substring
  * was found in the text file fn, 0 if it wasn't
  */
-static int grep(const char *fn, const char *needle)
+静态 整数 grep(常量 字符 *fn, 常量 字符 *needle)
 {
 	FILE *fp;
-	char *ptr;
+	字符 *ptr;
 
-	if((fp = fopen(fn, "r")) == NULL) {
-		return 0;
+	如果((fp = fopen(fn, "r")) == NULL) {
+		返回 0;
 	}
-	while(!feof(fp)) {
-		char line[1024];
-		if(safe_fgets(line, sizeof(line), fp) == NULL) {
-			continue;
+	当(!feof(fp)) {
+		字符 line[1024];
+		如果(safe_fgets(line, 大小(line), fp) == NULL) {
+			继续;
 		}
-		if((ptr = strchr(line, '#')) != NULL) {
+		如果((ptr = strchr(line, '#')) != NULL) {
 			*ptr = '\0';
 		}
 		/* TODO: this will not work if the search string
 		 * ends up being split across line reads */
-		if(strstr(line, needle)) {
+		如果(strstr(line, needle)) {
 			fclose(fp);
-			return 1;
+			返回 1;
 		}
 	}
 	fclose(fp);
-	return 0;
+	返回 0;
 }
 
-int _alpm_runscriptlet(alpm_handle_t *handle, const char *filepath,
-		const char *script, const char *ver, const char *oldver, int is_archive)
+整数 _alpm_runscriptlet(alpm_handle_t *handle, 常量 字符 *filepath,
+		常量 字符 *script, 常量 字符 *ver, 常量 字符 *oldver, 整数 is_archive)
 {
-	char arg0[64], arg1[3], cmdline[PATH_MAX];
-	char *argv[] = { arg0, arg1, cmdline, NULL };
-	char *tmpdir, *scriptfn = NULL, *scriptpath;
-	int retval = 0;
+	字符 arg0[64], arg1[3], cmdline[PATH_MAX];
+	字符 *argv[] = { arg0, arg1, cmdline, NULL };
+	字符 *tmpdir, *scriptfn = NULL, *scriptpath;
+	整数 retval = 0;
 	size_t len;
 
-	if(_alpm_access(handle, NULL, filepath, R_OK) != 0) {
+	如果(_alpm_access(handle, NULL, filepath, R_OK) != 0) {
 		_alpm_log(handle, ALPM_LOG_DEBUG, "scriptlet '%s' not found\n", filepath);
-		return 0;
+		返回 0;
 	}
 
-	if(!is_archive && !grep(filepath, script)) {
+	如果(!is_archive && !grep(filepath, script)) {
 		/* script not found in scriptlet file; we can only short-circuit this early
 		 * if it is an actual scriptlet file and not an archive. */
-		return 0;
+		返回 0;
 	}
 
 	strcpy(arg0, SCRIPTLET_SHELL);
@@ -361,46 +361,46 @@ int _alpm_runscriptlet(alpm_handle_t *handle, const char *filepath,
 	len = strlen(handle->root) + strlen("tmp/alpm_XXXXXX") + 1;
 	MALLOC(tmpdir, len, RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 	snprintf(tmpdir, len, "%stmp/", handle->root);
-	if(access(tmpdir, F_OK) != 0) {
+	如果(access(tmpdir, F_OK) != 0) {
 		_alpm_makepath_mode(tmpdir, 01777);
 	}
 	snprintf(tmpdir, len, "%stmp/alpm_XXXXXX", handle->root);
-	if(mkdtemp(tmpdir) == NULL) {
+	如果(mkdtemp(tmpdir) == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not create temp directory\n"));
 		free(tmpdir);
-		return 1;
+		返回 1;
 	}
 
 	/* either extract or copy the scriptlet */
 	len += strlen("/.INSTALL");
 	MALLOC(scriptfn, len, free(tmpdir); RET_ERR(handle, ALPM_ERR_MEMORY, -1));
 	snprintf(scriptfn, len, "%s/.INSTALL", tmpdir);
-	if(is_archive) {
-		if(_alpm_unpack_single(handle, filepath, tmpdir, ".INSTALL")) {
+	如果(is_archive) {
+		如果(_alpm_unpack_single(handle, filepath, tmpdir, ".INSTALL")) {
 			retval = 1;
 		}
-	} else {
-		if(_alpm_copyfile(filepath, scriptfn)) {
+	} 否则 {
+		如果(_alpm_copyfile(filepath, scriptfn)) {
 			_alpm_log(handle, ALPM_LOG_ERROR, _("could not copy tempfile to %s (%s)\n"), scriptfn, strerror(errno));
 			retval = 1;
 		}
 	}
-	if(retval == 1) {
-		goto cleanup;
+	如果(retval == 1) {
+		跳转 cleanup;
 	}
 
-	if(is_archive && !grep(scriptfn, script)) {
+	如果(is_archive && !grep(scriptfn, script)) {
 		/* script not found in extracted scriptlet file */
-		goto cleanup;
+		跳转 cleanup;
 	}
 
 	/* chop off the root so we can find the tmpdir in the chroot */
 	scriptpath = scriptfn + strlen(handle->root) - 1;
 
-	if(oldver) {
+	如果(oldver) {
 		snprintf(cmdline, PATH_MAX, ". %s; %s %s %s",
 				scriptpath, script, ver, oldver);
-	} else {
+	} 否则 {
 		snprintf(cmdline, PATH_MAX, ". %s; %s %s",
 				scriptpath, script, ver);
 	}
@@ -410,43 +410,43 @@ int _alpm_runscriptlet(alpm_handle_t *handle, const char *filepath,
 	retval = _alpm_run_chroot(handle, SCRIPTLET_SHELL, argv, NULL, NULL);
 
 cleanup:
-	if(scriptfn && unlink(scriptfn)) {
+	如果(scriptfn && unlink(scriptfn)) {
 		_alpm_log(handle, ALPM_LOG_WARNING,
 				_("could not remove %s\n"), scriptfn);
 	}
-	if(rmdir(tmpdir)) {
+	如果(rmdir(tmpdir)) {
 		_alpm_log(handle, ALPM_LOG_WARNING,
 				_("could not remove tmpdir %s\n"), tmpdir);
 	}
 
 	free(scriptfn);
 	free(tmpdir);
-	return retval;
+	返回 retval;
 }
 
-int SYMEXPORT alpm_trans_get_flags(alpm_handle_t *handle)
+整数 SYMEXPORT alpm_trans_get_flags(alpm_handle_t *handle)
 {
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return -1);
+	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(handle->trans != NULL, RET_ERR(handle, ALPM_ERR_TRANS_NULL, -1));
 
-	return handle->trans->flags;
+	返回 handle->trans->flags;
 }
 
 alpm_list_t SYMEXPORT *alpm_trans_get_add(alpm_handle_t *handle)
 {
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return NULL);
+	CHECK_HANDLE(handle, 返回 NULL);
 	ASSERT(handle->trans != NULL, RET_ERR(handle, ALPM_ERR_TRANS_NULL, NULL));
 
-	return handle->trans->add;
+	返回 handle->trans->add;
 }
 
 alpm_list_t SYMEXPORT *alpm_trans_get_remove(alpm_handle_t *handle)
 {
 	/* Sanity checks */
-	CHECK_HANDLE(handle, return NULL);
+	CHECK_HANDLE(handle, 返回 NULL);
 	ASSERT(handle->trans != NULL, RET_ERR(handle, ALPM_ERR_TRANS_NULL, NULL));
 
-	return handle->trans->remove;
+	返回 handle->trans->remove;
 }
