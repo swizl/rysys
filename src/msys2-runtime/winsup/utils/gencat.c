@@ -100,219 +100,219 @@ up-to-date.  Many thanks.
 #define __dead __attribute__((__noreturn__))
 #endif
 
-struct _msgT {
-	long    msgId;
-	char   *str;
+结构体 _msgT {
+	长整型    msgId;
+	字符   *str;
         LIST_ENTRY(_msgT) entries;
 };
 
-struct _setT {
-	long    setId;
+结构体 _setT {
+	长整型    setId;
         LIST_HEAD(msghead, _msgT) msghead;
         LIST_ENTRY(_setT) entries;
 };
 
-static LIST_HEAD(sethead, _setT) sethead = LIST_HEAD_INITIALIZER(sethead);
-static struct _setT *curSet;
+静态 LIST_HEAD(sethead, _setT) sethead = LIST_HEAD_INITIALIZER(sethead);
+静态 结构体 _setT *curSet;
 
-static const char *curfile;
-static char *curline = NULL;
-static long lineno = 0;
+静态 常量 字符 *curfile;
+静态 字符 *curline = NULL;
+静态 长整型 lineno = 0;
 
-static	char   *cskip(char *);
-__dead static	void	error(const char *);
-static	char   *get_line(int);
-static	char   *getmsg(int, char *, char);
-static	void	warning(const char *, const char *);
-static	char   *wskip(char *);
-static	char   *xstrdup(const char *);
-static	void   *xmalloc(size_t);
-static	void   *xrealloc(void *, size_t);
+静态	字符   *跳过非空白字符(字符 *);
+__dead 静态	空	报错(常量 字符 *);
+静态	字符   *取一行(整数);
+静态	字符   *取消息(整数, 字符 *, 字符);
+静态	空	警告(常量 字符 *, 常量 字符 *);
+静态	字符   *跳过空白字符(字符 *);
+静态	字符   *复制字符串(常量 字符 *);
+静态	空   *分配内存(size_t);
+静态	空   *重分配内存(空 *, size_t);
 
-static void	MCParse(int fd);
-static void	MCReadCat(int fd);
-static void	MCWriteCat(int fd);
-static void	MCDelMsg(int msgId);
-static void	MCAddMsg(int msgId, const char *msg);
-static void	MCAddSet(int setId);
-static void	MCDelSet(int setId);
-__dead static void	usage(void);
+静态 空	解析消息目录(整数 fd);
+静态 空	读取消息目录(整数 fd);
+静态 空	写入消息目录(整数 fd);
+静态 空	删除消息(整数 msgId);
+静态 空	添加消息(整数 msgId, 常量 字符 *msg);
+静态 空	添加消息集(整数 setId);
+静态 空	删除消息集(整数 setId);
+__dead 静态 空	用法(空);
 
 #define CORRUPT			"corrupt message catalog"
 #define NOMEMORY		"out of memory"
 
-static void
-usage(void)
+静态 空
+用法(空)
 {
 	fprintf(stderr, "usage: %s catfile [msgfile|- ...]\n", getprogname());
 	exit(1);
 }
 
-int
-main(int argc, char *argv[])
+整数
+main(整数 argc, 字符 *argv[])
 {
-	int     ofd, ifd;
-	char   *catfile = NULL;
-	int     c;
-	int	updatecat = 0;
+	整数     ofd, ifd;
+	字符   *catfile = NULL;
+	整数     c;
+	整数	updatecat = 0;
 
-	while ((c = getopt(argc, argv, "")) != -1) {
-		switch (c) {
-		case '?':
-		default:
-			usage();
+	当 ((c = getopt(argc, argv, "")) != -1) {
+		开关 (c) {
+		情况 '?':
+		默认:
+			用法();
 			/* NOTREACHED */
 		}
 	}
 	argc -= optind;
 	argv += optind;
 
-	if (argc < 1) {
-		usage();
+	如果 (argc < 1) {
+		用法();
 		/* NOTREACHED */
 	}
 	catfile = *argv++;
 
-	if ((catfile[0] == '-') && (catfile[1] == '\0')) {
+	如果 ((catfile[0] == '-') && (catfile[1] == '\0')) {
 		ofd = STDOUT_FILENO;
-	} else {
+	} 否则 {
 		ofd = open(catfile, O_WRONLY | O_CREAT | O_EXCL, 0666);
-		if (ofd < 0) {
-			if (errno == EEXIST) {
-				if ((ofd = open(catfile, O_RDWR)) < 0) {
+		如果 (ofd < 0) {
+			如果 (errno == EEXIST) {
+				如果 ((ofd = open(catfile, O_RDWR)) < 0) {
 					err(1, "Unable to open %s", catfile);
 					/* NOTREACHED */
 				}
-			} else {
+			} 否则 {
 				err(1, "Unable to create new %s", catfile);
 				/* NOTREACHED */
 			}
 			curfile = catfile;
 			updatecat = 1;
-			MCReadCat(ofd);
-			if (lseek(ofd, (off_t)0, SEEK_SET) == (off_t)-1) {
+			读取消息目录(ofd);
+			如果 (lseek(ofd, (off_t)0, SEEK_SET) == (off_t)-1) {
 				err(1, "Unable to seek on %s", catfile);
 				/* NOTREACHED */
 			}
 		}
 	}
 
-	if (argc < 2 || (((*argv)[0] == '-') && ((*argv)[1] == '\0'))) {
-		if (argc > 2)
-			usage();
+	如果 (argc < 2 || (((*argv)[0] == '-') && ((*argv)[1] == '\0'))) {
+		如果 (argc > 2)
+			用法();
 			/* NOTREACHED */
-		MCParse(STDIN_FILENO);
-	} else {
-		for (; *argv; argv++) {
-			if ((ifd = open(*argv, O_RDONLY)) < 0)
+		解析消息目录(STDIN_FILENO);
+	} 否则 {
+		循环 (; *argv; argv++) {
+			如果 ((ifd = open(*argv, O_RDONLY)) < 0)
 				err(1, "Unable to read %s", *argv);
 			curfile = *argv;
 			lineno = 0;
-			MCParse(ifd);
+			解析消息目录(ifd);
 			close(ifd);
 		}
 	}
 
-	if (updatecat) {
-		if (ftruncate(ofd, 0) != 0) {
+	如果 (updatecat) {
+		如果 (ftruncate(ofd, 0) != 0) {
 			err(1, "Unable to truncate %s", catfile);
 			/* NOTREACHED */
 		}
 	}
 
-	MCWriteCat(ofd);
+	写入消息目录(ofd);
 	exit(0);
 }
 
-static void
-warning(const char *cptr, const char *msg)
+静态 空
+警告(常量 字符 *cptr, 常量 字符 *msg)
 {
-	if (lineno) {
+	如果 (lineno) {
 		fprintf(stderr, "%s: %s on line %ld, %s\n",
 			getprogname(), msg, lineno, curfile);
 		fprintf(stderr, "%s\n", curline);
-		if (cptr) {
-			char   *tptr;
-			for (tptr = curline; tptr < cptr; ++tptr)
+		如果 (cptr) {
+			字符   *tptr;
+			循环 (tptr = curline; tptr < cptr; ++tptr)
 				putc(' ', stderr);
 			fprintf(stderr, "^\n");
 		}
-	} else {
+	} 否则 {
 		fprintf(stderr, "%s: %s, %s\n", getprogname(), msg, curfile);
 	}
 }
 
-static void
-error(const char *msg)
+静态 空
+报错(常量 字符 *msg)
 {
-	warning(NULL, msg);
+	警告(NULL, msg);
 	exit(1);
 }
 
-static void *
-xmalloc(size_t len)
+静态 空 *
+分配内存(size_t len)
 {
-	void   *p;
+	空   *p;
 
-	if ((p = malloc(len)) == NULL)
+	如果 ((p = malloc(len)) == NULL)
 		errx(1, NOMEMORY);
-	return (p);
+	返回 (p);
 }
 
-static void *
-xrealloc(void *ptr, size_t size)
+静态 空 *
+重分配内存(空 *ptr, size_t size)
 {
-	if ((ptr = realloc(ptr, size)) == NULL)
+	如果 ((ptr = realloc(ptr, size)) == NULL)
 		errx(1, NOMEMORY);
-	return (ptr);
+	返回 (ptr);
 }
 
-static char *
-xstrdup(const char *str)
+静态 字符 *
+复制字符串(常量 字符 *str)
 {
-	char *nstr;
+	字符 *nstr;
 
-	if ((nstr = strdup(str)) == NULL)
+	如果 ((nstr = strdup(str)) == NULL)
 		errx(1, NOMEMORY);
-	return (nstr);
+	返回 (nstr);
 }
 
-static char *
-get_line(int fd)
+静态 字符 *
+取一行(整数 fd)
 {
-	static long curlen = BUFSIZ;
-	static char buf[BUFSIZ], *bptr = buf, *bend = buf;
-	char   *cptr, *cend;
-	long    buflen;
+	静态 长整型 curlen = BUFSIZ;
+	静态 字符 buf[BUFSIZ], *bptr = buf, *bend = buf;
+	字符   *cptr, *cend;
+	长整型    buflen;
 
-	if (!curline) {
-		curline = xmalloc(curlen);
+	如果 (!curline) {
+		curline = 分配内存(curlen);
 	}
 	++lineno;
 
 	cptr = curline;
 	cend = curline + curlen;
-	for (;;) {
-		for (; bptr < bend && cptr < cend; ++cptr, ++bptr) {
-			if (*bptr == '\n') {
+	循环 (;;) {
+		循环 (; bptr < bend && cptr < cend; ++cptr, ++bptr) {
+			如果 (*bptr == '\n') {
 				*cptr = '\0';
 				++bptr;
-				return (curline);
-			} else
+				返回 (curline);
+			} 否则
 				*cptr = *bptr;
 		}
-		if (cptr == cend) {
-			cptr = curline = xrealloc(curline, curlen *= 2);
+		如果 (cptr == cend) {
+			cptr = curline = 重分配内存(curline, curlen *= 2);
 			cend = curline + curlen;
 		}
-		if (bptr == bend) {
+		如果 (bptr == bend) {
 			buflen = read(fd, buf, BUFSIZ);
-			if (buflen <= 0) {
-				if (cptr > curline) {
+			如果 (buflen <= 0) {
+				如果 (cptr > curline) {
 					*cptr = '\0';
-					return (curline);
+					返回 (curline);
 				}
-				return (NULL);
+				返回 (NULL);
 			}
 			bend = buf + buflen;
 			bptr = buf;
@@ -320,264 +320,264 @@ get_line(int fd)
 	}
 }
 
-static char *
-wskip(char *cptr)
+静态 字符 *
+跳过空白字符(字符 *cptr)
 {
-	if (!*cptr || !isspace((unsigned char) *cptr)) {
-		warning(cptr, "expected a space");
-		return (cptr);
+	如果 (!*cptr || !isspace((无符号 字符) *cptr)) {
+		警告(cptr, "expected a space");
+		返回 (cptr);
 	}
-	while (*cptr && isspace((unsigned char) *cptr))
+	当 (*cptr && isspace((无符号 字符) *cptr))
 		++cptr;
-	return (cptr);
+	返回 (cptr);
 }
 
-static char *
-cskip(char *cptr)
+静态 字符 *
+跳过非空白字符(字符 *cptr)
 {
-	if (!*cptr || isspace((unsigned char) *cptr)) {
-		warning(cptr, "wasn't expecting a space");
-		return (cptr);
+	如果 (!*cptr || isspace((无符号 字符) *cptr)) {
+		警告(cptr, "wasn't expecting a space");
+		返回 (cptr);
 	}
-	while (*cptr && !isspace((unsigned char) *cptr))
+	当 (*cptr && !isspace((无符号 字符) *cptr))
 		++cptr;
-	return (cptr);
+	返回 (cptr);
 }
 
-static char *
-getmsg(int fd, char *cptr, char quote)
+静态 字符 *
+取消息(整数 fd, 字符 *cptr, 字符 quote)
 {
-	static char *msg = NULL;
-	static size_t msglen = 0;
+	静态 字符 *msg = NULL;
+	静态 size_t msglen = 0;
 	size_t  clen, i;
-	int     in_quote = 0;
-	char   *tptr;
+	整数     in_quote = 0;
+	字符   *tptr;
 
-	if (quote && *cptr == quote) {
+	如果 (quote && *cptr == quote) {
 		++cptr;
 		in_quote = 1;
 	} 
 
 	clen = strlen(cptr) + 1;
-	if (clen > msglen) {
-		if (msglen)
-			msg = xrealloc(msg, clen);
-		else
-			msg = xmalloc(clen);
+	如果 (clen > msglen) {
+		如果 (msglen)
+			msg = 重分配内存(msg, clen);
+		否则
+			msg = 分配内存(clen);
 		msglen = clen;
 	}
 	tptr = msg;
 
-	while (*cptr) {
-		if (quote && *cptr == quote) {
-			char   *tmp;
+	当 (*cptr) {
+		如果 (quote && *cptr == quote) {
+			字符   *tmp;
 			tmp = cptr + 1;
-			if (!in_quote) {
+			如果 (!in_quote) {
 				/* XXX hard error? */
-				warning(cptr, "unexpected quote character, ignoring");
+				警告(cptr, "unexpected quote character, ignoring");
 				*tptr++ = *cptr++;
-			} else {
+			} 否则 {
 				cptr++;
 				/* don't use wskip() */
-				while (*cptr && isspace((unsigned char) *cptr))
+				当 (*cptr && isspace((无符号 字符) *cptr))
 #ifndef _BACKWARDS_COMPAT
 					cptr++;
 #else
 					*tptr++ = *cptr++;
 #endif
 				/* XXX hard error? */
-				if (*cptr)
-					warning(tmp, "unexpected extra characters, ignoring");
+				如果 (*cptr)
+					警告(tmp, "unexpected extra characters, ignoring");
 				in_quote = 0;
 #ifndef _BACKWARDS_COMPAT
-				break;
+				中断;
 #endif
 			}
-		} else {
-			if (*cptr == '\\') {
+		} 否则 {
+			如果 (*cptr == '\\') {
 				++cptr;
-				switch (*cptr) {
-				case '\0':
-					cptr = get_line(fd);
-					if (!cptr)
-						error("premature end of file");
+				开关 (*cptr) {
+				情况 '\0':
+					cptr = 取一行(fd);
+					如果 (!cptr)
+						报错("premature end of file");
 					msglen += strlen(cptr);
 					i = tptr - msg;
-					msg = xrealloc(msg, msglen);
+					msg = 重分配内存(msg, msglen);
 					tptr = msg + i;
-					break;
-				case 'n':
+					中断;
+				情况 'n':
 					*tptr++ = '\n';
 					++cptr;
-					break;
-				case 't':
+					中断;
+				情况 't':
 					*tptr++ = '\t';
 					++cptr;
-					break;
-				case 'v':
+					中断;
+				情况 'v':
 					*tptr++ = '\v';
 					++cptr;
-					break;
-				case 'b':
+					中断;
+				情况 'b':
 					*tptr++ = '\b';
 					++cptr;
-					break;
-				case 'r':
+					中断;
+				情况 'r':
 					*tptr++ = '\r';
 					++cptr;
-					break;
-				case 'f':
+					中断;
+				情况 'f':
 					*tptr++ = '\f';
 					++cptr;
-					break;
-				case '\\':
+					中断;
+				情况 '\\':
 					*tptr++ = '\\';
 					++cptr;
-					break;
-				default:
-					if (quote && *cptr == quote) {
+					中断;
+				默认:
+					如果 (quote && *cptr == quote) {
 						*tptr++ = *cptr++;
-					} else if (isdigit((unsigned char) *cptr)) {
+					} 否则 如果 (isdigit((无符号 字符) *cptr)) {
 						*tptr = 0;
-						for (i = 0; i < 3; ++i) {
-							if (!isdigit((unsigned char) *cptr))
-								break;
-							if (*cptr > '7')
-								warning(cptr, "octal number greater than 7?!");
+						循环 (i = 0; i < 3; ++i) {
+							如果 (!isdigit((无符号 字符) *cptr))
+								中断;
+							如果 (*cptr > '7')
+								警告(cptr, "octal number greater than 7?!");
 							*tptr *= 8;
 							*tptr += (*cptr - '0');
 							++cptr;
 						}
 						++tptr;
-					} else {
-						warning(cptr, "unrecognized escape sequence");
+					} 否则 {
+						警告(cptr, "unrecognized escape sequence");
 					}
-					break;
+					中断;
 				}
-			} else {
+			} 否则 {
 				*tptr++ = *cptr++;
 			}
 		}
 	}
 
-	if (in_quote)
-		warning(cptr, "unterminated quoted message, ignoring");
+	如果 (in_quote)
+		警告(cptr, "unterminated quoted message, ignoring");
 
 	*tptr = '\0';
-	return (msg);
+	返回 (msg);
 }
 
-static void
-MCParse(int fd)
+静态 空
+解析消息目录(整数 fd)
 {
-	char   *cptr, *str;
-	int	msgid = 0;
-	int     setid = 0;
-	char    quote = 0;
+	字符   *cptr, *str;
+	整数	msgid = 0;
+	整数     setid = 0;
+	字符    quote = 0;
 
-	while ((cptr = get_line(fd))) {
-		if (*cptr == '$') {
+	当 ((cptr = 取一行(fd))) {
+		如果 (*cptr == '$') {
 			++cptr;
-			if (strncmp(cptr, "set", 3) == 0) {
+			如果 (strncmp(cptr, "set", 3) == 0) {
 				cptr += 3;
-				cptr = wskip(cptr);
+				cptr = 跳过空白字符(cptr);
 				setid = atoi(cptr);
-				MCAddSet(setid);
+				添加消息集(setid);
 				msgid = 0;
-			} else if (strncmp(cptr, "delset", 6) == 0) {
+			} 否则 如果 (strncmp(cptr, "delset", 6) == 0) {
 				cptr += 6;
-				cptr = wskip(cptr);
+				cptr = 跳过空白字符(cptr);
 				setid = atoi(cptr);
-				MCDelSet(setid);
-			} else if (strncmp(cptr, "quote", 5) == 0) {
+				删除消息集(setid);
+			} 否则 如果 (strncmp(cptr, "quote", 5) == 0) {
 				cptr += 5;
-				if (!*cptr)
+				如果 (!*cptr)
 					quote = 0;
-				else {
-					cptr = wskip(cptr);
-					if (!*cptr)
+				否则 {
+					cptr = 跳过空白字符(cptr);
+					如果 (!*cptr)
 						quote = 0;
-					else
+					否则
 						quote = *cptr;
 				}
-			} else if (isspace((unsigned char) *cptr)) {
+			} 否则 如果 (isspace((无符号 字符) *cptr)) {
 				;
-			} else {
-				if (*cptr) {
-					cptr = wskip(cptr);
-					if (*cptr)
-						warning(cptr, "unrecognized line");
+			} 否则 {
+				如果 (*cptr) {
+					cptr = 跳过空白字符(cptr);
+					如果 (*cptr)
+						警告(cptr, "unrecognized line");
 				}
 			}
-		} else {
+		} 否则 {
 			/*
 			 * First check for (and eat) empty lines....
 			 */
-			if (!*cptr)
-				continue;
+			如果 (!*cptr)
+				继续;
 			/*
 			 * We have a digit? Start of a message. Else,
 			 * syntax error.
 			 */
-			if (isdigit((unsigned char) *cptr)) {
+			如果 (isdigit((无符号 字符) *cptr)) {
 				msgid = atoi(cptr);
-				cptr = cskip(cptr);
-				if (*cptr) {
-					cptr = wskip(cptr);
-					if (!*cptr) {
-						MCAddMsg(msgid, "");
-						continue;
+				cptr = 跳过非空白字符(cptr);
+				如果 (*cptr) {
+					cptr = 跳过空白字符(cptr);
+					如果 (!*cptr) {
+						添加消息(msgid, "");
+						继续;
 					}
 				}
-			} else {
-				warning(cptr, "neither blank line nor start of a message id");
-				continue;
+			} 否则 {
+				警告(cptr, "neither blank line nor start of a message id");
+				继续;
 			}
 			/*
 			 * If no set directive specified, all messages
 			 * shall be in default message set NL_SETD.
 			 */
-			if (setid == 0) {
+			如果 (setid == 0) {
 				setid = NL_SETD;
-				MCAddSet(setid);
+				添加消息集(setid);
 			}
 			/*
 			 * If we have a message ID, but no message,
 			 * then this means "delete this message id
 			 * from the catalog".
 			 */
-			if (!*cptr) {
-				MCDelMsg(msgid);
-			} else {
-				str = getmsg(fd, cptr, quote);
-				MCAddMsg(msgid, str);
+			如果 (!*cptr) {
+				删除消息(msgid);
+			} 否则 {
+				str = 取消息(fd, cptr, quote);
+				添加消息(msgid, str);
 			}
 		}
 	}
 }
 
-static void
-MCReadCat(int fd)
+静态 空
+读取消息目录(整数 fd)
 {
-	void   *msgcat;		/* message catalog data */
-	struct _nls_cat_hdr cat_hdr;
-	struct _nls_set_hdr *set_hdr;
-	struct _nls_msg_hdr *msg_hdr;
-	char   *strings;
+	空   *msgcat;		/* message catalog data */
+	结构体 _nls_cat_hdr cat_hdr;
+	结构体 _nls_set_hdr *set_hdr;
+	结构体 _nls_msg_hdr *msg_hdr;
+	字符   *strings;
 	ssize_t	n;
-	int	m, s;
-	int	msgno, setno;
+	整数	m, s;
+	整数	msgno, setno;
 
-	n = read(fd, &cat_hdr, sizeof(cat_hdr));
-	if (n < (ssize_t)sizeof(cat_hdr)) {
-		if (n == 0)
-			return;		/* empty file */
-		else if (n == -1)
+	n = read(fd, &cat_hdr, 大小(cat_hdr));
+	如果 (n < (ssize_t)大小(cat_hdr)) {
+		如果 (n == 0)
+			返回;		/* empty file */
+		否则 如果 (n == -1)
 			err(1, "header read");
-		else
+		否则
 			errx(1, CORRUPT);
 	}
-	if (ntohl((uint32_t)cat_hdr.__magic) != _NLS_MAGIC)
+	如果 (ntohl((uint32_t)cat_hdr.__magic) != _NLS_MAGIC)
 		errx(1, "%s: bad magic number (%#x)", CORRUPT, cat_hdr.__magic);
 
 	cat_hdr.__mem = ntohl(cat_hdr.__mem);
@@ -585,59 +585,59 @@ MCReadCat(int fd)
 	cat_hdr.__nsets = ntohl(cat_hdr.__nsets);
 	cat_hdr.__msg_hdr_offset = ntohl(cat_hdr.__msg_hdr_offset);
 	cat_hdr.__msg_txt_offset = ntohl(cat_hdr.__msg_txt_offset);
-	if ((cat_hdr.__mem < 0) ||
+	如果 ((cat_hdr.__mem < 0) ||
 	    (cat_hdr.__msg_hdr_offset < 0) ||
 	    (cat_hdr.__msg_txt_offset < 0) ||
-	    (cat_hdr.__mem < (int32_t)(cat_hdr.__nsets * sizeof(struct _nls_set_hdr))) ||
+	    (cat_hdr.__mem < (int32_t)(cat_hdr.__nsets * 大小(结构体 _nls_set_hdr))) ||
 	    (cat_hdr.__mem < cat_hdr.__msg_hdr_offset) ||
 	    (cat_hdr.__mem < cat_hdr.__msg_txt_offset))
 		errx(1, "%s: catalog header", CORRUPT);
 
-	msgcat = xmalloc(cat_hdr.__mem);
+	msgcat = 分配内存(cat_hdr.__mem);
 
 	n = read(fd, msgcat, cat_hdr.__mem);
-	if (n < cat_hdr.__mem) {
-		if (n == -1)
+	如果 (n < cat_hdr.__mem) {
+		如果 (n == -1)
 			err(1, "data read");
-		else
+		否则
 			errx(1, CORRUPT);
 	}
 
-	set_hdr = (struct _nls_set_hdr *)msgcat;
-	msg_hdr = (struct _nls_msg_hdr *)((char *)msgcat +
+	set_hdr = (结构体 _nls_set_hdr *)msgcat;
+	msg_hdr = (结构体 _nls_msg_hdr *)((字符 *)msgcat +
 	    cat_hdr.__msg_hdr_offset);
-	strings = (char *)msgcat + cat_hdr.__msg_txt_offset;
+	strings = (字符 *)msgcat + cat_hdr.__msg_txt_offset;
 
 	setno = 0;
-	for (s = 0; s < cat_hdr.__nsets; s++, set_hdr++) {
+	循环 (s = 0; s < cat_hdr.__nsets; s++, set_hdr++) {
 		set_hdr->__setno = ntohl(set_hdr->__setno);
-		if (set_hdr->__setno < setno)
+		如果 (set_hdr->__setno < setno)
 			errx(1, "%s: bad set number (%d)",
 		       	     CORRUPT, set_hdr->__setno);
 		setno = set_hdr->__setno;
 
-		MCAddSet(setno);
+		添加消息集(setno);
 
 		set_hdr->__nmsgs = ntohl(set_hdr->__nmsgs);
 		set_hdr->__index = ntohl(set_hdr->__index);
-		if (set_hdr->__nmsgs < 0 || set_hdr->__index < 0)
+		如果 (set_hdr->__nmsgs < 0 || set_hdr->__index < 0)
 			errx(1, "%s: set header", CORRUPT);
 
 		/* Get the data */
 		msgno = 0;
-		for (m = 0; m < set_hdr->__nmsgs; m++, msg_hdr++) {
+		循环 (m = 0; m < set_hdr->__nmsgs; m++, msg_hdr++) {
 			msg_hdr->__msgno = ntohl(msg_hdr->__msgno);
 			msg_hdr->__offset = ntohl(msg_hdr->__offset);
-			if (msg_hdr->__msgno < msgno)
+			如果 (msg_hdr->__msgno < msgno)
 				errx(1, "%s: bad message number (%d)",
 				     CORRUPT, msg_hdr->__msgno);
-		        if ((msg_hdr->__offset < 0) ||
+		        如果 ((msg_hdr->__offset < 0) ||
 			    ((strings + msg_hdr->__offset) >
-			     ((char *)msgcat + cat_hdr.__mem)))
+			     ((字符 *)msgcat + cat_hdr.__mem)))
 				errx(1, "%s: message header", CORRUPT);
 
 			msgno = msg_hdr->__msgno;
-			MCAddMsg(msgno, strings + msg_hdr->__offset);
+			添加消息(msgno, strings + msg_hdr->__offset);
 		}
 	}
 	free(msgcat);
@@ -652,22 +652,22 @@ MCReadCat(int fd)
  * avoids additional housekeeping variables and/or a lot of seeks
  * that would otherwise be required.
  */
-static void
-MCWriteCat(int fd)
+静态 空
+写入消息目录(整数 fd)
 {
-	int     nsets;		/* number of sets */
-	int     nmsgs;		/* number of msgs */
-	int     string_size;	/* total size of string pool */
-	int     msgcat_size;	/* total size of message catalog */
-	void   *msgcat;		/* message catalog data */
-	struct _nls_cat_hdr *cat_hdr;
-	struct _nls_set_hdr *set_hdr;
-	struct _nls_msg_hdr *msg_hdr;
-	char   *strings;
-	struct _setT *set;
-	struct _msgT *msg;
-	int     msg_index;
-	int     msg_offset;
+	整数     nsets;		/* number of sets */
+	整数     nmsgs;		/* number of msgs */
+	整数     string_size;	/* total size of string pool */
+	整数     msgcat_size;	/* total size of message catalog */
+	空   *msgcat;		/* message catalog data */
+	结构体 _nls_cat_hdr *cat_hdr;
+	结构体 _nls_set_hdr *set_hdr;
+	结构体 _nls_msg_hdr *msg_hdr;
+	字符   *strings;
+	结构体 _setT *set;
+	结构体 _msgT *msg;
+	整数     msg_index;
+	整数     msg_offset;
 
 	/* determine number of sets, number of messages, and size of the
 	 * string pool */
@@ -692,35 +692,35 @@ MCWriteCat(int fd)
 
 	/* determine size and then allocate buffer for constructing external
 	 * message catalog representation */
-	msgcat_size = sizeof(struct _nls_cat_hdr)
-	    + (nsets * sizeof(struct _nls_set_hdr))
-	    + (nmsgs * sizeof(struct _nls_msg_hdr))
+	msgcat_size = 大小(结构体 _nls_cat_hdr)
+	    + (nsets * 大小(结构体 _nls_set_hdr))
+	    + (nmsgs * 大小(结构体 _nls_msg_hdr))
 	    + string_size;
 
-	msgcat = xmalloc(msgcat_size);
+	msgcat = 分配内存(msgcat_size);
 	memset(msgcat, '\0', msgcat_size);
 
 	/* fill in msg catalog header */
-	cat_hdr = (struct _nls_cat_hdr *) msgcat;
+	cat_hdr = (结构体 _nls_cat_hdr *) msgcat;
 	cat_hdr->__magic = htonl(_NLS_MAGIC);
 	cat_hdr->__nsets = htonl(nsets);
-	cat_hdr->__mem = htonl(msgcat_size - sizeof(struct _nls_cat_hdr));
+	cat_hdr->__mem = htonl(msgcat_size - 大小(结构体 _nls_cat_hdr));
 	cat_hdr->__msg_hdr_offset =
-	    htonl(nsets * sizeof(struct _nls_set_hdr));
+	    htonl(nsets * 大小(结构体 _nls_set_hdr));
 	cat_hdr->__msg_txt_offset =
-	    htonl(nsets * sizeof(struct _nls_set_hdr) +
-	    nmsgs * sizeof(struct _nls_msg_hdr));
+	    htonl(nsets * 大小(结构体 _nls_set_hdr) +
+	    nmsgs * 大小(结构体 _nls_msg_hdr));
 
 	/* compute offsets for set & msg header tables and string pool */
-	set_hdr = (struct _nls_set_hdr *) ((char *) msgcat +
-	    sizeof(struct _nls_cat_hdr));
-	msg_hdr = (struct _nls_msg_hdr *) ((char *) msgcat +
-	    sizeof(struct _nls_cat_hdr) +
-	    nsets * sizeof(struct _nls_set_hdr));
-	strings = (char *) msgcat +
-	    sizeof(struct _nls_cat_hdr) +
-	    nsets * sizeof(struct _nls_set_hdr) +
-	    nmsgs * sizeof(struct _nls_msg_hdr);
+	set_hdr = (结构体 _nls_set_hdr *) ((字符 *) msgcat +
+	    大小(结构体 _nls_cat_hdr));
+	msg_hdr = (结构体 _nls_msg_hdr *) ((字符 *) msgcat +
+	    大小(结构体 _nls_cat_hdr) +
+	    nsets * 大小(结构体 _nls_set_hdr));
+	strings = (字符 *) msgcat +
+	    大小(结构体 _nls_cat_hdr) +
+	    nsets * 大小(结构体 _nls_set_hdr) +
+	    nmsgs * 大小(结构体 _nls_msg_hdr);
 
 	msg_index = 0;
 	msg_offset = 0;
@@ -753,37 +753,37 @@ MCWriteCat(int fd)
 	write(fd, msgcat, msgcat_size);
 }
 
-static void
-MCAddSet(int setId)
+静态 空
+添加消息集(整数 setId)
 {
-	struct _setT *p, *q;
+	结构体 _setT *p, *q;
 
-	if (setId <= 0) {
-		error("setId's must be greater than zero");
+	如果 (setId <= 0) {
+		报错("setId's must be greater than zero");
 		/* NOTREACHED */
 	}
-	if (setId > NL_SETMAX) {
-		error("setId exceeds limit");
+	如果 (setId > NL_SETMAX) {
+		报错("setId exceeds limit");
 		/* NOTREACHED */
 	}
 
 	p = LIST_FIRST(&sethead);
 	q = NULL;
-	for (; p != NULL && p->setId < setId; q = p, p = LIST_NEXT(p, entries))
-		continue;
+	循环 (; p != NULL && p->setId < setId; q = p, p = LIST_NEXT(p, entries))
+		继续;
 
-	if (p && p->setId == setId) {
+	如果 (p && p->setId == setId) {
 		;
-	} else {
-		p = xmalloc(sizeof(struct _setT));
-		memset(p, '\0', sizeof(struct _setT));
+	} 否则 {
+		p = 分配内存(大小(结构体 _setT));
+		memset(p, '\0', 大小(结构体 _setT));
 		LIST_INIT(&p->msghead);
 
 		p->setId = setId;
 
-		if (q == NULL) {
+		如果 (q == NULL) {
 			LIST_INSERT_HEAD(&sethead, p, entries);
-		} else {
+		} 否则 {
 			LIST_INSERT_AFTER(q, p, entries);
 		}
 	}
@@ -791,94 +791,94 @@ MCAddSet(int setId)
 	curSet = p;
 }
 
-static void
-MCAddMsg(int msgId, const char *str)
+静态 空
+添加消息(整数 msgId, 常量 字符 *str)
 {
-	struct _msgT *p, *q;
+	结构体 _msgT *p, *q;
 
-	if (!curSet)
-		error("can't specify a message when no set exists");
+	如果 (!curSet)
+		报错("can't specify a message when no set exists");
 
-	if (msgId <= 0) {
-		error("msgId's must be greater than zero");
+	如果 (msgId <= 0) {
+		报错("msgId's must be greater than zero");
 		/* NOTREACHED */
 	}
-	if (msgId > NL_MSGMAX) {
-		error("msgID exceeds limit");
+	如果 (msgId > NL_MSGMAX) {
+		报错("msgID exceeds limit");
 		/* NOTREACHED */
 	}
 
 	p = LIST_FIRST(&curSet->msghead);
 	q = NULL;
-	for (; p != NULL && p->msgId < msgId; q = p, p = LIST_NEXT(p, entries))
-		continue;
+	循环 (; p != NULL && p->msgId < msgId; q = p, p = LIST_NEXT(p, entries))
+		继续;
 
-	if (p && p->msgId == msgId) {
+	如果 (p && p->msgId == msgId) {
 		free(p->str);
-	} else {
-		p = xmalloc(sizeof(struct _msgT));
-		memset(p, '\0', sizeof(struct _msgT));
+	} 否则 {
+		p = 分配内存(大小(结构体 _msgT));
+		memset(p, '\0', 大小(结构体 _msgT));
 
-		if (q == NULL) {
+		如果 (q == NULL) {
 			LIST_INSERT_HEAD(&curSet->msghead, p, entries);
-		} else {
+		} 否则 {
 			LIST_INSERT_AFTER(q, p, entries);
 		}
 	}
 
 	p->msgId = msgId;
-	p->str = xstrdup(str);
+	p->str = 复制字符串(str);
 }
 
-static void
-MCDelSet(int setId)
+静态 空
+删除消息集(整数 setId)
 {
-	struct _setT *set;
-	struct _msgT *msg;
+	结构体 _setT *set;
+	结构体 _msgT *msg;
 
-	if (setId <= 0) {
-		error("setId's must be greater than zero");
+	如果 (setId <= 0) {
+		报错("setId's must be greater than zero");
 		/* NOTREACHED */
 	}
-	if (setId > NL_SETMAX) {
-		error("setId exceeds limit");
+	如果 (setId > NL_SETMAX) {
+		报错("setId exceeds limit");
 		/* NOTREACHED */
 	}
 
 	set = LIST_FIRST(&sethead);
-	for (; set != NULL && set->setId < setId; set = LIST_NEXT(set, entries))
-		continue;
+	循环 (; set != NULL && set->setId < setId; set = LIST_NEXT(set, entries))
+		继续;
 
-	if (set && set->setId == setId) {
+	如果 (set && set->setId == setId) {
 		LIST_REMOVE(set, entries);
-		while ((msg = LIST_FIRST(&set->msghead)) != NULL) {
+		当 ((msg = LIST_FIRST(&set->msghead)) != NULL) {
 			LIST_REMOVE(msg, entries);
 			free(msg->str);
 			free(msg);
 		}
 		free(set);
-		return;
+		返回;
 	}
-	warning(NULL, "specified set doesn't exist");
+	警告(NULL, "specified set doesn't exist");
 }
 
-static void
-MCDelMsg(int msgId)
+静态 空
+删除消息(整数 msgId)
 {
-	struct _msgT *msg;
+	结构体 _msgT *msg;
 
-	if (!curSet)
-		error("you can't delete a message before defining the set");
+	如果 (!curSet)
+		报错("you can't delete a message before defining the set");
 
 	msg = LIST_FIRST(&curSet->msghead);
-	for (; msg != NULL && msg->msgId < msgId; msg = LIST_NEXT(msg, entries))
-		continue;
+	循环 (; msg != NULL && msg->msgId < msgId; msg = LIST_NEXT(msg, entries))
+		继续;
 
-	if (msg && msg->msgId == msgId) {
+	如果 (msg && msg->msgId == msgId) {
 		LIST_REMOVE(msg, entries);
 		free(msg->str);
 		free(msg);
-		return;
+		返回;
 	}
-	warning(NULL, "specified msg doesn't exist");
+	警告(NULL, "specified msg doesn't exist");
 }

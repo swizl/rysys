@@ -43,7 +43,7 @@
 #define PSAPI_VERSION 1
 #include <psapi.h>
 
-struct option longopts[] =
+结构体 option longopts[] =
 {
   {"help", no_argument, NULL, 'h'},
   {"verbose", no_argument, NULL, 'v'},
@@ -53,12 +53,12 @@ struct option longopts[] =
   {"unused", no_argument, NULL, 'u'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "dhruvV";
+常量 字符 *opts = "dhruvV";
 
-static int process_file (const wchar_t *);
+静态 整数 处理文件 (常量 宽字符 *);
 
-static int
-error (const char *fmt, ...)
+静态 整数
+报错 (常量 字符 *fmt, ...)
 {
   va_list ap;
   va_start (ap, fmt);
@@ -68,8 +68,8 @@ error (const char *fmt, ...)
   exit (1);
 }
 
-static void __attribute__ ((__noreturn__))
-usage ()
+静态 空 属性 ((不返回))
+用法 ()
 {
   printf ("Usage: %s [OPTION]... FILE...\n\
 \n\
@@ -87,8 +87,8 @@ Print shared library dependencies\n\
   exit (0);
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("ldd (cygwin) %d.%d.%d\n"
 	  "Print shared library dependencies\n"
@@ -114,62 +114,62 @@ print_version ()
   } while (0)
 
 
-static HANDLE hProcess;
+静态 HANDLE hProcess;
 
-static struct filelist
+静态 结构体 filelist
 {
-  struct filelist *next;
-  char *name;
+  结构体 filelist *next;
+  字符 *name;
 } *head;
 
-static bool
-saw_file (char *name)
+静态 布尔类型
+记录文件 (字符 *name)
 {
   filelist *p;
 
-  for (p = head; p; p = p->next)
-    if (strcasecmp (name, p->name) == 0)
-      return true;
+  循环 (p = head; p; p = p->next)
+    如果 (strcasecmp (name, p->name) == 0)
+      返回 真;
 
-  p = (filelist *) malloc(sizeof (struct filelist));
+  p = (filelist *) malloc(大小 (结构体 filelist));
   p->next = head;
   p->name = strdup (name);
   head = p;
-  return false;
+  返回 假;
 }
 
-static wchar_t *
-get_module_filename (HANDLE hp, HMODULE hm)
+静态 宽字符 *
+取模块文件名 (HANDLE hp, HMODULE hm)
 {
   size_t len;
-  wchar_t *buf = NULL;
+  宽字符 *buf = NULL;
   DWORD res;
-  for (len = 1024; (res = GetModuleFileNameExW (hp, hm, (buf = (wchar_t *) realloc (buf, len * sizeof (wchar_t))), len)) == len; len += 1024)
-    continue;
-  if (!res)
+  循环 (len = 1024; (res = GetModuleFileNameExW (hp, hm, (buf = (宽字符 *) realloc (buf, len * 大小 (宽字符))), len)) == len; len += 1024)
+    继续;
+  如果 (!res)
     {
       free (buf);
       buf = NULL;
     }
-  return buf;
+  返回 buf;
 }
 
-static wchar_t *
-load_dll (const wchar_t *fn)
+静态 宽字符 *
+加载动态库 (常量 宽字符 *fn)
 {
-  wchar_t *buf = get_module_filename (GetCurrentProcess (), NULL);
-  if (!buf)
+  宽字符 *buf = 取模块文件名 (GetCurrentProcess (), NULL);
+  如果 (!buf)
     {
       printf ("ldd: GetModuleFileName returned an error %u\n",
-	      (unsigned int) GetLastError ());
+	      (无符号 整数) GetLastError ());
       exit (1);		/* FIXME */
     }
 
-  wchar_t *newbuf = (wchar_t *) malloc ((sizeof (L"\"\" -- ") + wcslen (buf) + wcslen (fn)) * sizeof (wchar_t));
+  宽字符 *newbuf = (宽字符 *) malloc ((大小 (L"\"\" -- ") + wcslen (buf) + wcslen (fn)) * 大小 (宽字符));
   newbuf[0] = L'"';
   wcscpy (newbuf + 1, buf);
-  wchar_t *p = wcsstr (newbuf, L"\\ldd");
-  if (!p)
+  宽字符 *p = wcsstr (newbuf, L"\\ldd");
+  如果 (!p)
     {
       printf ("ldd: can't parse my own filename \"%ls\"\n", buf);
       exit (1);
@@ -178,164 +178,164 @@ load_dll (const wchar_t *fn)
   wcscat (newbuf, L"\" -- ");
   wcscat (newbuf, fn);
   free (buf);
-  return newbuf;
+  返回 newbuf;
 }
 
-static int
-start_process (const wchar_t *fn, bool& isdll)
+静态 整数
+启动进程 (常量 宽字符 *fn, 布尔类型& isdll)
 {
   STARTUPINFOW si = {};
   PROCESS_INFORMATION pi;
-  si.cb = sizeof (si);
-  wchar_t *cmd;
+  si.cb = 大小 (si);
+  宽字符 *cmd;
   /* OCaml natdynlink plugins (.cmxs) cannot be handled by ldd because they
      can only be loaded by flexdll_dlopen() */
-  if (wcslen (fn) < 4 || (wcscasecmp (wcschr (fn, L'\0') - 4, L".dll") != 0
+  如果 (wcslen (fn) < 4 || (wcscasecmp (wcschr (fn, L'\0') - 4, L".dll") != 0
        && wcscasecmp (wcschr (fn, L'\0') - 4, L".oct") != 0
        && wcscasecmp (wcschr (fn, L'\0') - 3, L".so") != 0))
     {
       cmd = wcsdup (fn);
-      isdll = false;
+      isdll = 假;
     }
-  else
+  否则
     {
-      cmd = load_dll (fn);
-      isdll = true;
+      cmd = 加载动态库 (fn);
+      isdll = 真;
     }
-  if (CreateProcessW (NULL, cmd, NULL, NULL, FALSE, DEBUG_ONLY_THIS_PROCESS, NULL, NULL, &si, &pi))
+  如果 (CreateProcessW (NULL, cmd, NULL, NULL, FALSE, DEBUG_ONLY_THIS_PROCESS, NULL, NULL, &si, &pi))
     {
       free (cmd);
       hProcess = pi.hProcess;
-      DebugSetProcessKillOnExit (true);
-      return 0;
+      DebugSetProcessKillOnExit (真);
+      返回 0;
     }
 
   free (cmd);
   set_errno_and_return (1);
 }
 
-struct dlls
+结构体 dlls
   {
     LPVOID lpBaseOfDll;
     HANDLE hFile;
-    struct dlls *next;
+    结构体 dlls *next;
   };
 
 #define SLOP strlen (" (?)")
-char *
-tocyg (wchar_t *win_fn)
+字符 *
+转日月路径 (宽字符 *win_fn)
 {
   ssize_t cwlen = rywin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, NULL, 0);
-  char *fn;
-  if (cwlen <= 0)
+  字符 *fn;
+  如果 (cwlen <= 0)
     {
-      int len = wcstombs (NULL, win_fn, 0) + 1;
-      if ((fn = (char *) malloc (len)))
+      整数 len = wcstombs (NULL, win_fn, 0) + 1;
+      如果 ((fn = (字符 *) malloc (len)))
 	wcstombs (fn, win_fn, len);
     }
-  else
+  否则
     {
-      char *fn_cyg = (char *) malloc (cwlen + SLOP + 1);
-      if (rywin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, fn_cyg, cwlen) == 0)
+      字符 *fn_cyg = (字符 *) malloc (cwlen + SLOP + 1);
+      如果 (rywin_conv_path (CCP_WIN_W_TO_POSIX, win_fn, fn_cyg, cwlen) == 0)
 	fn = fn_cyg;
-      else
+      否则
 	{
 	  free (fn_cyg);
-	  int len = wcstombs (NULL, win_fn, 0);
-	  fn = (char *) malloc (len + SLOP + 1);
+	  整数 len = wcstombs (NULL, win_fn, 0);
+	  fn = (字符 *) malloc (len + SLOP + 1);
 	  wcstombs (fn, win_fn, len + SLOP + 1);
 	}
     }
-  return fn;
+  返回 fn;
 }
 
 #define CYGWIN_DLL_LEN (wcslen (L"\\新日月.dll"))
-static int
-print_dlls (dlls *dll, const wchar_t *dllfn, const wchar_t *process_fn)
+静态 整数
+打印动态库 (dlls *dll, 常量 宽字符 *dllfn, 常量 宽字符 *process_fn)
 {
   head = NULL;			/* FIXME: memory leak */
-  while ((dll = dll->next))
+  当 ((dll = dll->next))
     {
-      char *fn;
-      wchar_t *fullpath = get_module_filename (hProcess, (HMODULE) dll->lpBaseOfDll);
-      if (!fullpath)
+      字符 *fn;
+      宽字符 *fullpath = 取模块文件名 (hProcess, (HMODULE) dll->lpBaseOfDll);
+      如果 (!fullpath)
 	{
 	  // if no path found yet, try getting it from an open handle to the DLL
-	  wchar_t dllname[PATH_MAX];
-	  if (GetFinalPathNameByHandleW (dll->hFile, dllname, PATH_MAX, 0))
+	  宽字符 dllname[PATH_MAX];
+	  如果 (GetFinalPathNameByHandleW (dll->hFile, dllname, PATH_MAX, 0))
 	    {
-	      fn = tocyg (dllname);
-	      saw_file (basename (fn));
+	      fn = 转日月路径 (dllname);
+	      记录文件 (basename (fn));
 	    }
-	  else
+	  否则
 	    fn = strdup ("???");
 	}
-      else if (dllfn && wcscmp (fullpath, dllfn) == 0)
+      否则 如果 (dllfn && wcscmp (fullpath, dllfn) == 0)
 	{
 	  free (fullpath);
-	  continue;
+	  继续;
 	}
-      else
+      否则
 	{
-	  fn = tocyg (fullpath);
-	  saw_file (basename (fn));
+	  fn = 转日月路径 (fullpath);
+	  记录文件 (basename (fn));
 	  free (fullpath);
 	}
       printf ("\t%s => %s (%p)\n", basename (fn), fn, dll->lpBaseOfDll);
       free (fn);
     }
-  if (process_fn)
-    return process_file (process_fn);
-  return 0;
+  如果 (process_fn)
+    返回 处理文件 (process_fn);
+  返回 0;
 }
 
-static int
-report (const char *in_fn, bool multiple)
+静态 整数
+报告 (常量 字符 *in_fn, 布尔类型 multiple)
 {
-  if (multiple)
+  如果 (multiple)
     printf ("%s:\n", in_fn);
-  char *fn = realpath (in_fn, NULL);
-  if (!fn)
+  字符 *fn = realpath (in_fn, NULL);
+  如果 (!fn)
     print_errno_error_and_return (in_fn);
 
   ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, fn, NULL, 0);
-  if (len <= 0)
+  如果 (len <= 0)
     print_errno_error_and_return (fn);
 
-  bool isdll;
-  wchar_t fn_win[len + 1];
-  if (rywin_conv_path (CCP_POSIX_TO_WIN_W, fn, fn_win, len))
+  布尔类型 isdll;
+  宽字符 fn_win[len + 1];
+  如果 (rywin_conv_path (CCP_POSIX_TO_WIN_W, fn, fn_win, len))
     print_errno_error_and_return (fn);
 
-  if (!fn || start_process (fn_win, isdll))
+  如果 (!fn || 启动进程 (fn_win, isdll))
     print_errno_error_and_return (in_fn);
 
   DEBUG_EVENT ev;
 
   dlls dll_list = {};
   dlls *dll_last = &dll_list;
-  const wchar_t *process_fn = NULL;
+  常量 宽字符 *process_fn = NULL;
 
-  int res = 0;
+  整数 res = 0;
 
-  while (1)
+  当 (1)
     {
-      bool exitnow = false;
+      布尔类型 exitnow = 假;
       DWORD cont = DBG_CONTINUE;
-      if (!WaitForDebugEvent (&ev, INFINITE))
-	break;
-      switch (ev.dwDebugEventCode)
+      如果 (!WaitForDebugEvent (&ev, INFINITE))
+	中断;
+      开关 (ev.dwDebugEventCode)
 	{
-	case CREATE_PROCESS_DEBUG_EVENT:
-	  if (!isdll)
+	情况 CREATE_PROCESS_DEBUG_EVENT:
+	  如果 (!isdll)
 	    {
 	      PIMAGE_DOS_HEADER dos_header = (PIMAGE_DOS_HEADER) alloca (4096);
 	      PIMAGE_NT_HEADERS nt_header;
 	      PVOID entry_point;
-	      static const unsigned char int3 = 0xcc;
+	      静态 常量 无符号 字符 int3 = 0xcc;
 	      SIZE_T bytes;
 
-	      if (!ReadProcessMemory (hProcess,
+	      如果 (!ReadProcessMemory (hProcess,
 				      ev.u.CreateProcessInfo.lpBaseOfImage,
 				      dos_header, 4096, &bytes))
 		print_errno_error_and_return (in_fn);
@@ -346,252 +346,252 @@ report (const char *in_fn, bool multiple)
 		  ((caddr_t) ev.u.CreateProcessInfo.lpBaseOfImage
 		   + nt_header->OptionalHeader.AddressOfEntryPoint);
 
-	      if (!WriteProcessMemory (hProcess, entry_point, &int3, 1, &bytes))
+	      如果 (!WriteProcessMemory (hProcess, entry_point, &int3, 1, &bytes))
 		print_errno_error_and_return (in_fn);
 	    }
-	  break;
-	case LOAD_DLL_DEBUG_EVENT:
-	  dll_last->next = (dlls *) malloc (sizeof (dlls));
+	  中断;
+	情况 LOAD_DLL_DEBUG_EVENT:
+	  dll_last->next = (dlls *) malloc (大小 (dlls));
 	  dll_last->next->lpBaseOfDll = ev.u.LoadDll.lpBaseOfDll;
 	  dll_last->next->hFile = ev.u.LoadDll.hFile;
 	  dll_last->next->next = NULL;
 	  dll_last = dll_last->next;
-	  break;
-	case EXCEPTION_DEBUG_EVENT:
-	  switch (ev.u.Exception.ExceptionRecord.ExceptionCode)
+	  中断;
+	情况 EXCEPTION_DEBUG_EVENT:
+	  开关 (ev.u.Exception.ExceptionRecord.ExceptionCode)
 	    {
-	    case STATUS_ENTRYPOINT_NOT_FOUND:
+	    情况 STATUS_ENTRYPOINT_NOT_FOUND:
 	      /* A STATUS_ENTRYPOINT_NOT_FOUND might be encountered right after
 		 loading all DLLs.  We have to handle it here, otherwise ldd
 		 runs into an endless loop. */
-	      goto print_and_exit;
-	    case STATUS_DLL_NOT_FOUND:
+	      跳转 print_and_exit;
+	    情况 STATUS_DLL_NOT_FOUND:
 	      process_fn = fn_win;
-	      break;
-	    case STATUS_BREAKPOINT:
-	      if (!isdll)
+	      中断;
+	    情况 STATUS_BREAKPOINT:
+	      如果 (!isdll)
 		TerminateProcess (hProcess, 0);
-	      break;
+	      中断;
 	    }
-	  if (ev.u.Exception.ExceptionRecord.ExceptionFlags &
+	  如果 (ev.u.Exception.ExceptionRecord.ExceptionFlags &
 	      EXCEPTION_NONCONTINUABLE) {
 	    res = 1;
-	    goto print_and_exit;
+	    跳转 print_and_exit;
 	  }
-	  break;
-	case EXIT_PROCESS_DEBUG_EVENT:
-	  if (ev.u.ExitProcess.dwExitCode != 0)
+	  中断;
+	情况 EXIT_PROCESS_DEBUG_EVENT:
+	  如果 (ev.u.ExitProcess.dwExitCode != 0)
 	    process_fn = fn_win;
 print_and_exit:
-	  print_dlls (&dll_list, isdll ? fn_win : NULL, process_fn);
-	  exitnow = true;
-	  break;
-	default:
-	  break;
+	  打印动态库 (&dll_list, isdll ? fn_win : NULL, process_fn);
+	  exitnow = 真;
+	  中断;
+	默认:
+	  中断;
 	}
-      if (!ContinueDebugEvent (ev.dwProcessId, ev.dwThreadId, cont))
+      如果 (!ContinueDebugEvent (ev.dwProcessId, ev.dwThreadId, cont))
 	{
 	  rywin_internal (CW_SETERRNO, __FILE__, __LINE__ - 2);
 	  print_errno_error_and_return (in_fn);
 	}
-      if (exitnow)
-	break;
+      如果 (exitnow)
+	中断;
     }
 
-  return res;
+  返回 res;
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int optch;
+  整数 optch;
 
   /* Use locale from environment.  If not set or set to "C", use UTF-8. */
   setlocale (LC_CTYPE, "");
-  if (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
+  如果 (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
     setlocale (LC_CTYPE, "en_US.UTF-8");
-  while ((optch = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
-    switch (optch)
+  当 ((optch = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
+    开关 (optch)
       {
-      case 'd':
-      case 'r':
-      case 'u':
-	error ("option not implemented `-%c'", optch);
+      情况 'd':
+      情况 'r':
+      情况 'u':
+	报错 ("option not implemented `-%c'", optch);
 	exit (1);
-      case 'h':
-	usage ();
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+      情况 'h':
+	用法 ();
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n",
 		 program_invocation_short_name);
-	return 1;
+	返回 1;
       }
   argv += optind;
-  if (!*argv)
-    error ("missing file arguments");
+  如果 (!*argv)
+    报错 ("missing file arguments");
 
-  int ret = 0;
-  bool multiple = !!argv[1];
-  char *fn;
-  while ((fn = *argv++))
-    if (report (fn, multiple))
+  整数 ret = 0;
+  布尔类型 multiple = !!argv[1];
+  字符 *fn;
+  当 ((fn = *argv++))
+    如果 (报告 (fn, multiple))
       ret = 1;
   exit (ret);
 }
 
-static bool printing = false;
+静态 布尔类型 printing = 假;
 
 
 /* dump of import directory
    section begins at pointer 'section base'
    section RVA is 'section_rva'
    import directory begins at pointer 'imp' */
-static int
-dump_import_directory (const void *const section_base,
-		       const DWORD section_rva,
-		       const IMAGE_IMPORT_DESCRIPTOR *imp)
+静态 整数
+转储导入目录 (常量 空 *常量 section_base,
+		       常量 DWORD section_rva,
+		       常量 IMAGE_IMPORT_DESCRIPTOR *imp)
 {
   /* get memory address given the RVA */
   #define adr(rva) ((const void*) ((char*) section_base+((DWORD) (rva))-section_rva))
 
   /* continue until address inaccessible or there's no DLL name */
-  for (; !IsBadReadPtr (imp, sizeof (*imp)) && imp->Name; imp++)
+  循环 (; !IsBadReadPtr (imp, 大小 (*imp)) && imp->Name; imp++)
     {
-      wchar_t full_path[PATH_MAX];
-      wchar_t *dummy;
-      char *fn = (char *) adr (imp->Name);
+      宽字符 full_path[PATH_MAX];
+      宽字符 *dummy;
+      字符 *fn = (字符 *) adr (imp->Name);
 
-      if (saw_file (fn))
-	continue;
+      如果 (记录文件 (fn))
+	继续;
 
-      int len = mbstowcs (NULL, fn, 0);
-      if (len <= 0)
-	continue;
-      wchar_t fnw[len + 1];
+      整数 len = mbstowcs (NULL, fn, 0);
+      如果 (len <= 0)
+	继续;
+      宽字符 fnw[len + 1];
       mbstowcs (fnw, fn, len + 1);
       /* output DLL's name */
-      char *print_fn;
-      if (!SearchPathW (NULL, fnw, NULL, PATH_MAX, full_path, &dummy))
+      字符 *print_fn;
+      如果 (!SearchPathW (NULL, fnw, NULL, PATH_MAX, full_path, &dummy))
 	{
 	  print_fn = strdup ("not found");
-	  printing = true;
+	  printing = 真;
 	}
-      else if (!printing)
-	continue;
-      else
+      否则 如果 (!printing)
+	继续;
+      否则
 	{
-	  print_fn = tocyg (full_path);
+	  print_fn = 转日月路径 (full_path);
 	  strcat (print_fn, " (?)");
 	}
 
-      printf ("\t%s => %s\n", (char *) fn, print_fn);
+      printf ("\t%s => %s\n", (字符 *) fn, print_fn);
       free (print_fn);
     }
   #undef adr
 
-  return 0;
+  返回 0;
 }
 
 /* load a file in RAM (memory-mapped)
    return pointer to loaded file
    0 if no success  */
-static void *
-map_file (const wchar_t *filename)
+静态 空 *
+映射文件 (常量 宽字符 *filename)
 {
   HANDLE hFile, hMapping;
-  void *basepointer;
-  if ((hFile = CreateFileW (filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+  空 *basepointer;
+  如果 ((hFile = CreateFileW (filename, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
 			   0, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0)) == INVALID_HANDLE_VALUE)
     {
       fprintf (stderr, "couldn't open %ls\n", filename);
-      return 0;
+      返回 0;
     }
-  if (!(hMapping = CreateFileMapping (hFile, 0, PAGE_READONLY | SEC_COMMIT, 0, 0, 0)))
+  如果 (!(hMapping = CreateFileMapping (hFile, 0, PAGE_READONLY | SEC_COMMIT, 0, 0, 0)))
     {
       fprintf (stderr, "CreateFileMapping failed with windows error %u\n",
-	       (unsigned int) GetLastError ());
+	       (无符号 整数) GetLastError ());
       CloseHandle (hFile);
-      return 0;
+      返回 0;
     }
-  if (!(basepointer = MapViewOfFile (hMapping, FILE_MAP_READ, 0, 0, 0)))
+  如果 (!(basepointer = MapViewOfFile (hMapping, FILE_MAP_READ, 0, 0, 0)))
     {
       fprintf (stderr, "MapViewOfFile failed with windows error %u\n",
-	       (unsigned int) GetLastError ());
+	       (无符号 整数) GetLastError ());
       CloseHandle (hMapping);
       CloseHandle (hFile);
-      return 0;
+      返回 0;
     }
 
   CloseHandle (hMapping);
   CloseHandle (hFile);
 
-  return basepointer;
+  返回 basepointer;
 }
 
 
 /* this will return a pointer immediatly behind the DOS-header
    0 if error */
-static void *
-skip_dos_stub (const IMAGE_DOS_HEADER *dos_ptr)
+静态 空 *
+跳过DOS桩 (常量 IMAGE_DOS_HEADER *dos_ptr)
 {
   /* look there's enough space for a DOS-header */
-  if (IsBadReadPtr (dos_ptr, sizeof (*dos_ptr)))
+  如果 (IsBadReadPtr (dos_ptr, 大小 (*dos_ptr)))
       {
 	fprintf (stderr, "not enough space for DOS-header\n");
-	return 0;
+	返回 0;
       }
 
    /* validate MZ */
-   if (dos_ptr->e_magic != IMAGE_DOS_SIGNATURE)
+   如果 (dos_ptr->e_magic != IMAGE_DOS_SIGNATURE)
       {
 	fprintf (stderr, "not a DOS-stub\n");
-	return 0;
+	返回 0;
       }
 
   /* ok, then, go get it */
-  return (char*) dos_ptr + dos_ptr->e_lfanew;
+  返回 (字符*) dos_ptr + dos_ptr->e_lfanew;
 }
 
 
 /* find the directory's section index given the RVA
    Returns -1 if impossible */
-static int
-get_directory_index (const unsigned dir_rva,
-		     const unsigned dir_length,
-		     const int number_of_sections,
-		     const IMAGE_SECTION_HEADER *sections)
+静态 整数
+取目录索引 (常量 无符号 dir_rva,
+		     常量 无符号 dir_length,
+		     常量 整数 number_of_sections,
+		     常量 IMAGE_SECTION_HEADER *sections)
 {
-  int sect;
-  for (sect = 0; sect < number_of_sections; sect++)
+  整数 sect;
+  循环 (sect = 0; sect < number_of_sections; sect++)
   {
     /* compare directory RVA to section RVA */
-    if (sections[sect].VirtualAddress <= dir_rva
+    如果 (sections[sect].VirtualAddress <= dir_rva
        && dir_rva < sections[sect].VirtualAddress+sections[sect].SizeOfRawData)
-      return sect;
+      返回 sect;
   }
 
-  return -1;
+  返回 -1;
 }
 
 /* dump imports of a single file
    Returns 0 if successful, !=0 else */
-static int
-process_file (const wchar_t *filename)
+静态 整数
+处理文件 (常量 宽字符 *filename)
 {
-  void *basepointer;    /* Points to loaded PE file
+  空 *basepointer;    /* Points to loaded PE file
 			 * This is memory mapped stuff
 			 */
-  int number_of_sections;
+  整数 number_of_sections;
   DWORD import_rva;           /* RVA of import directory */
   DWORD import_length;        /* length of import directory */
-  int import_index;           /* index of section with import directory */
+  整数 import_index;           /* index of section with import directory */
 
   /* ensure byte-alignment for struct tag_header */
-  #include <pshpack1.h>
+  #pragma pack(push, 1)
 
-  const struct tag_header
+  常量 结构体 tag_header
     {
       DWORD signature;
       IMAGE_FILE_HEADER file_head;
@@ -600,59 +600,59 @@ process_file (const wchar_t *filename)
     } *header;
 
   /* revert to regular alignment */
-  #include <poppack.h>
+  #pragma pack(pop)
 
-  printing = false;
+  printing = 假;
 
   /* first, load file */
-  basepointer = map_file (filename);
-  if (!basepointer)
+  basepointer = 映射文件 (filename);
+  如果 (!basepointer)
       {
 	puts ("cannot load file");
-	return 1;
+	返回 1;
       }
 
   /* get header pointer; validate a little bit */
-  header = (tag_header *) skip_dos_stub ((IMAGE_DOS_HEADER *) basepointer);
-  if (!header)
+  header = (tag_header *) 跳过DOS桩 ((IMAGE_DOS_HEADER *) basepointer);
+  如果 (!header)
       {
 	puts ("cannot skip DOS stub");
 	UnmapViewOfFile (basepointer);
-	return 2;
+	返回 2;
       }
 
   /* look there's enough space for PE headers */
-  if (IsBadReadPtr (header, sizeof (*header)))
+  如果 (IsBadReadPtr (header, 大小 (*header)))
       {
 	puts ("not enough space for PE headers");
 	UnmapViewOfFile (basepointer);
-	return 3;
+	返回 3;
       }
 
   /* validate PE signature */
-  if (header->signature != IMAGE_NT_SIGNATURE)
+  如果 (header->signature != IMAGE_NT_SIGNATURE)
       {
 	puts ("not a PE file");
 	UnmapViewOfFile (basepointer);
-	return 4;
+	返回 4;
       }
 
   /* get number of sections */
   number_of_sections = header->file_head.NumberOfSections;
 
   /* check there are sections... */
-  if (number_of_sections < 1)
+  如果 (number_of_sections < 1)
       {
 	UnmapViewOfFile (basepointer);
-	return 5;
+	返回 5;
       }
 
   /* validate there's enough space for section headers */
-  if (IsBadReadPtr (header->section_header, number_of_sections*sizeof (IMAGE_SECTION_HEADER)))
+  如果 (IsBadReadPtr (header->section_header, number_of_sections*大小 (IMAGE_SECTION_HEADER)))
       {
 	puts ("not enough space for section headers");
 	UnmapViewOfFile (basepointer);
-	return 6;
+	返回 6;
       }
 
   /* get RVA and length of import directory */
@@ -660,36 +660,36 @@ process_file (const wchar_t *filename)
   import_length = header->opt_head.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].Size;
 
   /* check there's stuff to care about */
-  if (!import_rva || !import_length)
+  如果 (!import_rva || !import_length)
       {
 	UnmapViewOfFile (basepointer);
-	return 0;       /* success! */
+	返回 0;       /* success! */
     }
 
   /* get import directory pointer */
-  import_index = get_directory_index (import_rva,import_length,number_of_sections,header->section_header);
+  import_index = 取目录索引 (import_rva,import_length,number_of_sections,header->section_header);
 
   /* check directory was found */
-  if (import_index < 0)
+  如果 (import_index < 0)
       {
 	puts ("couldn't find import directory in sections");
 	UnmapViewOfFile (basepointer);
-	return 7;
+	返回 7;
       }
 
   /* The pointer to the start of the import directory's section */
-  const void *section_address = (char*) basepointer + header->section_header[import_index].PointerToRawData;
-  if (dump_import_directory (section_address,
+  常量 空 *section_address = (字符*) basepointer + header->section_header[import_index].PointerToRawData;
+  如果 (转储导入目录 (section_address,
 			   header->section_header[import_index].VirtualAddress,
 				    /* the last parameter is the pointer to the import directory:
 				       section address + (import RVA - section RVA)
 				       The difference is the offset of the import directory in the section */
-			   (const IMAGE_IMPORT_DESCRIPTOR *) ((char *) section_address+import_rva-header->section_header[import_index].VirtualAddress)))
+			   (常量 IMAGE_IMPORT_DESCRIPTOR *) ((字符 *) section_address+import_rva-header->section_header[import_index].VirtualAddress)))
     {
       UnmapViewOfFile (basepointer);
-      return 8;
+      返回 8;
     }
 
   UnmapViewOfFile (basepointer);
-  return 0;
+  返回 0;
 }

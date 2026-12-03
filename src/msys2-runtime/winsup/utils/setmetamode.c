@@ -17,8 +17,8 @@ details. */
 #include <rywin/kd.h>
 #include <rywin/version.h>
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream)
+静态 空 属性 ((不返回))
+用法 (FILE *stream)
 {
   fprintf (stream, "Usage: %s [metabit|escprefix]\n"
 	   "\n"
@@ -36,16 +36,16 @@ usage (FILE *stream)
   exit (stream == stdout ? 0 : 1);
 }
 
-static void
-error (void)
+静态 空
+报错 (空)
 {
   fprintf (stderr,
 	   "%s: The standard input isn't a console device.\n",
 	   program_invocation_short_name);
 }
 
-void
-print_version ()
+空
+打印版本 ()
 {
   printf ("setmetamode (cygwin) %d.%d.%d\n"
 	  "Get or set keyboard meta mode\n"
@@ -58,59 +58,59 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"help", no_argument, NULL, 'h'},
   {"version", no_argument, NULL, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "hV";
+常量 字符 *opts = "hV";
 
-int
-main (int ac, char *av[])
+整数
+main (整数 ac, 字符 *av[])
 {
-  int param;
-  int opt;
+  整数 param;
+  整数 opt;
 
-  if (ac < 2)
+  如果 (ac < 2)
     {
-      if (ioctl (0, KDGKBMETA, &param) < 0)
+      如果 (ioctl (0, KDGKBMETA, &param) < 0)
 	{
-	  error ();
-	  return 1;
+	  报错 ();
+	  返回 1;
 	}
-      if (param == 0x03)
+      如果 (param == 0x03)
 	puts ("metabit");
-      else
+      否则
 	puts ("escprefix");
-      return 0;
+      返回 0;
     }
 
-  while ((opt = getopt_long (ac, av, opts, longopts, NULL)) != -1)
-    switch (opt)
+  当 ((opt = getopt_long (ac, av, opts, longopts, NULL)) != -1)
+    开关 (opt)
       {
-      case 'h':
-	usage (stdout);
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+      情况 'h':
+	用法 (stdout);
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n",
 		 program_invocation_short_name);
-	return 1;
+	返回 1;
       }
 
-  if (!strcmp ("meta", av[1]) || !strcmp ("bit", av[1])
+  如果 (!strcmp ("meta", av[1]) || !strcmp ("bit", av[1])
       || !strcmp ("metabit", av[1]))
     param = 0x03;
-  else if (!strcmp ("esc", av[1]) || !strcmp ("prefix", av[1])
+  否则 如果 (!strcmp ("esc", av[1]) || !strcmp ("prefix", av[1])
 	   || !strcmp ("escprefix", av[1]))
     param = 0x04;
-  else
-    usage (stderr);
-  if (ioctl (0, KDSKBMETA, param) < 0)
+  否则
+    用法 (stderr);
+  如果 (ioctl (0, KDSKBMETA, param) < 0)
     {
-      error ();
-      return 1;
+      报错 ();
+      返回 1;
     }
-  return 0;
+  返回 0;
 }

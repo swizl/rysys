@@ -25,132 +25,132 @@ details. */
 
 #define PATH_PREFIX	"PATH=/usr/bin:"
 
-char *
-create_env_var (const char *name, const char *val)
+字符 *
+创建环境变量 (常量 字符 *name, 常量 字符 *val)
 {
-  char *var, *cp;
+  字符 *var, *cp;
 
-  var = (char *) calloc (strlen (name) + strlen (val) + 2, sizeof (char *));
+  var = (字符 *) calloc (strlen (name) + strlen (val) + 2, 大小 (字符 *));
   cp = stpcpy (var, name);
   *cp++ = '=';
   stpcpy (cp, val);
-  return var;
+  返回 var;
 }
 
-char **
-create_child_env (struct passwd *pw)
+字符 **
+创建子进程环境 (结构体 passwd *pw)
 {
-  char **posix_env, *cp;
+  字符 **posix_env, *cp;
   wchar_t *win_env, *wep;
   size_t max_cnt = 0;
   size_t idx = 0;
   HANDLE token;
 
   /* Fecth Windows default environment of current user */
-  if (!OpenProcessToken (GetCurrentProcess (),
+  如果 (!OpenProcessToken (GetCurrentProcess (),
 			 TOKEN_QUERY | TOKEN_DUPLICATE, &token))
     {
       fprintf (stderr, "%s: creating environment failed with error %u "
 		       "(OpenProcessToken)\n",
 	       program_invocation_short_name, GetLastError ());
-      return NULL;
+      返回 NULL;
     }
-  if (!CreateEnvironmentBlock ((PVOID *) &win_env, token, FALSE))
+  如果 (!CreateEnvironmentBlock ((PVOID *) &win_env, token, FALSE))
     {
       fprintf (stderr, "%s: creating environment failed with error %u "
 		       "(CreateEnvironmentBlock)\n",
 	       program_invocation_short_name, GetLastError ());
       CloseHandle (token);
-      return NULL;
+      返回 NULL;
     }
   CloseHandle (token);
   /* Convert to Posix env */
-  for (wep = win_env; *wep; wep = wcschr (wep, '\0') + 1)
+  循环 (wep = win_env; *wep; wep = wcschr (wep, '\0') + 1)
     ++max_cnt;
-  posix_env = (char **) calloc (max_cnt + 6, sizeof (char *));
-  if (!posix_env)
+  posix_env = (字符 **) calloc (max_cnt + 6, 大小 (字符 *));
+  如果 (!posix_env)
     {
       fprintf (stderr, "%s: allocating environment failed: %s\n",
 	       program_invocation_short_name, strerror (errno));
-      return NULL;
+      返回 NULL;
     }
-  for (wep = win_env; *wep; ++idx, wep = wcschr (wep, '\0') + 1)
+  循环 (wep = win_env; *wep; ++idx, wep = wcschr (wep, '\0') + 1)
     {
       /* For $PATH we must prepend /usr/bin to the converted POSIX path list */
-      if (!wcsncasecmp (wep, L"PATH=", 5))
+      如果 (!wcsncasecmp (wep, L"PATH=", 5))
 	{
 	  size_t len = rywin_conv_path_list (CCP_WIN_W_TO_POSIX,
 					      wep + 5, NULL, 0);
-	  posix_env[idx] = (char *) calloc (sizeof (PATH_PREFIX) + len,
-					    sizeof (char *));
-	  if (!posix_env[idx])
+	  posix_env[idx] = (字符 *) calloc (大小 (PATH_PREFIX) + len,
+					    大小 (字符 *));
+	  如果 (!posix_env[idx])
 	    {
 	      fprintf (stderr, "%s: allocating environment failed: %s\n",
 		       program_invocation_short_name, strerror (errno));
-	      return NULL;
+	      返回 NULL;
 	    }
 	  cp = stpcpy (posix_env[idx], PATH_PREFIX);
 	  rywin_conv_path_list (CCP_WIN_W_TO_POSIX, wep + 5, cp, len);
 	}
-      else
+      否则
 	{
 	  size_t len = wcstombs (NULL, wep, 0);
 
-	  if (len == (size_t) -1)
+	  如果 (len == (size_t) -1)
 	    {
 	      fprintf (stderr,
 		       "%s: invalid char in environment variable: %ls\n",
 		       program_invocation_short_name, wep);
-	      return NULL;
+	      返回 NULL;
 	    }
-	  posix_env[idx] = (char *) calloc (len + 1, sizeof (char *));
-	  if (!posix_env[idx])
+	  posix_env[idx] = (字符 *) calloc (len + 1, 大小 (字符 *));
+	  如果 (!posix_env[idx])
 	    {
 	      fprintf (stderr, "%s: allocating environment failed: %s\n",
 		       program_invocation_short_name, strerror (errno));
-	      return NULL;
+	      返回 NULL;
 	    }
 	  wcstombs (posix_env[idx], wep, len + 1);
 	}
     }
   DestroyEnvironmentBlock (win_env);
   /* Add USER, LOGNAME, HOME, LANG, just like sshd */
-  posix_env[idx++] = create_env_var ("USER", pw->pw_name);
-  posix_env[idx++] = create_env_var ("LOGNAME", pw->pw_name);
-  posix_env[idx++] = create_env_var ("HOME", pw->pw_dir);
+  posix_env[idx++] = 创建环境变量 ("USER", pw->pw_name);
+  posix_env[idx++] = 创建环境变量 ("LOGNAME", pw->pw_name);
+  posix_env[idx++] = 创建环境变量 ("HOME", pw->pw_dir);
   cp = getenv("LANG");
-  if (cp)
-    posix_env[idx] = create_env_var ("LANG", cp);
+  如果 (cp)
+    posix_env[idx] = 创建环境变量 ("LANG", cp);
   cp = getenv("TERM");
-  if (cp)
-    posix_env[idx] = create_env_var ("TERM", cp);
-  return posix_env;
+  如果 (cp)
+    posix_env[idx] = 创建环境变量 ("TERM", cp);
+  返回 posix_env;
 }
 
-int
-main (int argc, const char **argv)
+整数
+main (整数 argc, 常量 字符 **argv)
 {
-  const char *cmd, **cmd_av, *fake_av[2];
-  struct passwd *pw;
-  struct group *gr;
-  char **child_env;
+  常量 字符 *cmd, **cmd_av, *fake_av[2];
+  结构体 passwd *pw;
+  结构体 group *gr;
+  字符 **child_env;
   bool new_child_env = false;
   gid_t gid;
-  int ngrps;
+  整数 ngrps;
 
   setlocale (LC_ALL, "");
 
   /* Check if we have to regenerate a stock environment */
-  if (argc > 1 && argv[1][0] == '-')
+  如果 (argc > 1 && argv[1][0] == '-')
     {
-      if (argv[1][1] != '\0' && strcmp (argv[1], "-l") != 0)
+      如果 (argv[1][1] != '\0' && strcmp (argv[1], "-l") != 0)
 	{
 	  /* Advertise POSIX compatibility in the first place.  Do not
 	     advertise the single dash as valid option (per Linux) and
 	     do not advertise the ability to run an arbitrary command. */
 	  fprintf (stderr, "Usage: %s [-l] [group]\n",
 		   program_invocation_short_name);
-	  return 1;
+	  返回 1;
 	}
       new_child_env = true;
       --argc;
@@ -160,27 +160,27 @@ main (int argc, const char **argv)
   pw = getpwuid (getuid ());
 
   /* Fetch group */
-  if (argv[1] == NULL)
+  如果 (argv[1] == NULL)
     {
       gid = pw->pw_gid;
       gr = getgrgid (gid);
     }
-  else
+  否则
     {
-      char *eptr;
+      字符 *eptr;
 
-      if ((gr = getgrnam (argv[1])) != NULL)
+      如果 ((gr = getgrnam (argv[1])) != NULL)
 	/*valid*/;
-      else if (isdigit ((int) argv[1][0])
-	       && (gid = strtoul (argv[1], &eptr, 10)) != ULONG_MAX
+      否则 如果 (isdigit ((整数) argv[1][0])
+	       && (gid = strtoul (argv[1], &eptr, 10)) != (gid_t) ULONG_MAX
 	       && *eptr == '\0'
 	       && (gr = getgrgid (gid)) != NULL)
 	/*valid*/;
-      else
+      否则
 	{
 	  fprintf (stderr, "%s: group '%s' does not exist\n",
 		   program_invocation_short_name, argv[1]);
-	  return 2;
+	  返回 2;
 	}
       gid = gr->gr_gid;
       --argc;
@@ -194,65 +194,65 @@ main (int argc, const char **argv)
      context at setuid() time.  Therefore we test this here and don't
      allow other groups. */
   ngrps = getgroups (0, NULL);
-  if (ngrps > 0)
+  如果 (ngrps > 0)
     {
-      gid_t *glist = (gid_t *) alloca (ngrps * sizeof (gid_t));
+      gid_t *glist = (gid_t *) alloca (ngrps * 大小 (gid_t));
 
       ngrps = getgroups (ngrps, glist);
-	while (--ngrps >= 0)
-	  if (gid == glist[ngrps])
-	    break;
-      if (ngrps < 0)
+	当 (--ngrps >= 0)
+	  如果 (gid == glist[ngrps])
+	    中断;
+      如果 (ngrps < 0)
 	{
 	  fprintf (stderr, "%s: can't switch primary group to '%s'\n",
 		   program_invocation_short_name, gr->gr_name);
-	  return 2;
+	  返回 2;
 	}
     }
 
   /* Set primary group */
-  if (setgid (gid) != 0)
+  如果 (setgid (gid) != 0)
     {
       fprintf (stderr, "%s: can't switch primary group to '%s'\n",
 	       program_invocation_short_name, gr->gr_name);
-      return 2;
+      返回 2;
     }
 
   /* Maybe generate stock child environment */
-  if (!new_child_env)
+  如果 (!new_child_env)
     child_env = environ;
-  else
+  否则
     {
-      child_env = create_child_env (pw);
-      if (!child_env)
-	return 3;
+      child_env = 创建子进程环境 (pw);
+      如果 (!child_env)
+	返回 3;
       chdir (pw->pw_dir);
     }
 
   /* Set argc/argv for execvpe */
   --argc;
   ++argv;
-  if (argc < 1)
+  如果 (argc < 1)
     {
-      if (!pw)
+      如果 (!pw)
 	cmd = "/usr/bin/bash";
-      else
+      否则
 	cmd = pw->pw_shell;
       fake_av[0] = new_child_env ? "-" : cmd;
       fake_av[1] = NULL;
       cmd_av = fake_av;
     }
-  else
+  否则
     {
       cmd = argv[0];
       cmd_av = argv;
     }
 
   /* Exec child process */
-  execvpe (cmd, (char **) cmd_av, child_env);
+  execvpe (cmd, (字符 **) cmd_av, child_env);
 
   /* Oops */
   fprintf (stderr, "%s: failed to start '%s': %s\n",
 	   program_invocation_short_name, cmd, strerror (errno));
-  return 4;
+  返回 4;
 }

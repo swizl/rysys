@@ -21,11 +21,11 @@ details. */
 #include <rywin/fs.h>
 #include <rywin/version.h>
 
-int Ropt, Vopt, fopt;
+整数 Ropt, Vopt, fopt;
 uint64_t add, del, set;
-int set_used;
+整数 set_used;
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   { "recursive", no_argument, NULL, 'R' },
   { "verbose", no_argument, NULL, 'V' },
   { "force", no_argument, NULL, 'f' },
@@ -34,13 +34,13 @@ struct option longopts[] = {
   { NULL, no_argument, NULL, 0}
 };
 
-const char *opts = "+RVfHv";
+常量 字符 *opts = "+RVfHv";
 
-struct
+结构体
 {
   uint64_t	 flagval;
-  char		 chr;
-  const char	*str;
+  字符		 chr;
+  常量 字符	*str;
 } supp_flag[] = {
   { FS_READONLY_FL,	'r',	"Readonly" },
   { FS_HIDDEN_FL,	'h',	"Hidden" },
@@ -58,161 +58,161 @@ struct
   { FS_CASESENS_FL,	'C',	"Casesensitive" },
   { 0,			'\0',	NULL },
 };
-const char *supp_list = "rhsatSrconepuC";
+常量 字符 *supp_list = "rhsatSrconepuC";
 
-void
-print_flags (uint64_t flags)
+空
+打印标志 (uint64_t flags)
 {
-  int i;
+  整数 i;
 
-  for (i = 0; supp_flag[i].flagval; ++i)
+  循环 (i = 0; supp_flag[i].flagval; ++i)
     fputc ((flags & supp_flag[i].flagval) ? supp_flag[i].chr : '-', stdout);
 }
 
-int
-get_flags (const char *opt)
+整数
+取标志 (常量 字符 *opt)
 {
-  const char *p = opt, *sl;
+  常量 字符 *p = opt, *sl;
   uint64_t *mode;
   ptrdiff_t idx;
 
-  switch (*p)
+  开关 (*p)
     {
-    case '+':
+    情况 '+':
       mode = &add;
-      break;
-    case '-':
+      中断;
+    情况 '-':
       mode = &del;
-      break;
-    case '=':
+      中断;
+    情况 '=':
       mode = &set;
       set_used = 1;
-      break;
-    default:
-      return 1;
+      中断;
+    默认:
+      返回 1;
     }
-  while (*++p)
+  当 (*++p)
     {
       sl = strchr (supp_list, *p);
-      if (!sl)
-	return 1;
+      如果 (!sl)
+	返回 1;
       idx = sl - supp_list;
-      if (!supp_flag[idx].str)
-	return 1;
+      如果 (!supp_flag[idx].str)
+	返回 1;
       *mode |= supp_flag[idx].flagval;
     }
-  return 0;
+  返回 0;
 }
 
-int
-sanity_check ()
+整数
+检查参数 ()
 {
-  int ret = -1;
-  if (!set_used && !add && !del)
+  整数 ret = -1;
+  如果 (!set_used && !add && !del)
     fprintf (stderr, "%s: Must use at least one of =, + or -\n",
 	     program_invocation_short_name);
-  else if (set_used && (add | del))
+  否则 如果 (set_used && (add | del))
     fprintf (stderr, "%s: = is incompatible with + and -\n",
 	     program_invocation_short_name);
-  else if ((add & del) != 0)
+  否则 如果 ((add & del) != 0)
     fprintf (stderr, "%s: Can't both set and unset same flag.\n",
 	     program_invocation_short_name);
-  else
+  否则
     ret = 0;
-  return ret;
+  返回 ret;
 }
 
-int
-chattr (const char *path)
+整数
+改属性 (常量 字符 *path)
 {
-  int fd;
+  整数 fd;
   uint64_t flags, newflags;
 
   fd = open (path, O_RDONLY);
-  if (fd < 0)
+  如果 (fd < 0)
     {
       fprintf (stderr, "%s: %s while trying to open %s\n",
 	       program_invocation_short_name, strerror (errno), path);
-      return 1;
+      返回 1;
     }
-  if (ioctl (fd, FS_IOC_GETFLAGS, &flags))
+  如果 (ioctl (fd, FS_IOC_GETFLAGS, &flags))
     {
       close (fd);
       fprintf (stderr, "%s: %s while trying to fetch flags from %s\n",
 	       program_invocation_short_name, strerror (errno), path);
-      return 1;
+      返回 1;
     }
-  if (set_used)
+  如果 (set_used)
     newflags = set;
-  else
+  否则
     {
       newflags = flags;
       newflags |= add;
       newflags &= ~del;
     }
-  if (newflags != flags)
+  如果 (newflags != flags)
     {
-      if (Vopt)
+      如果 (Vopt)
 	{
 	  printf ("Flags of %s set as ", path);
-	  print_flags (newflags);
+	  打印标志 (newflags);
 	  fputc ('\n', stdout);
 	}
-      if (ioctl (fd, FS_IOC_SETFLAGS, &newflags))
+      如果 (ioctl (fd, FS_IOC_SETFLAGS, &newflags))
 	{
 	  close (fd);
 	  fprintf (stderr, "%s: %s while trying to set flags on %s\n",
 		   program_invocation_short_name, strerror (errno), path);
-	  return 1;
+	  返回 1;
 	}
     }
   close (fd);
-  return 0;
+  返回 0;
 }
 
-int
-chattr_dir (const char *path)
+整数
+改目录属性 (常量 字符 *path)
 {
   DIR *dir;
-  struct dirent *de;
-  char *subpath = (char *) malloc (strlen (path) + 1 + NAME_MAX + 1);
-  char *comp;
+  结构体 dirent *de;
+  字符 *subpath = (字符 *) malloc (strlen (path) + 1 + NAME_MAX + 1);
+  字符 *comp;
 
   dir = opendir (path);
-  if (!dir)
+  如果 (!dir)
     {
       free (subpath);
-      return 1;
+      返回 1;
     }
   comp = stpcpy (subpath, path);
-  if (comp[-1] != '/')
+  如果 (comp[-1] != '/')
     *comp++ = '/';
-  while ((de = readdir (dir)))
+  当 ((de = readdir (dir)))
     {
-      struct stat st;
+      结构体 stat st;
 
-      if (strcmp (de->d_name, ".") == 0 || strcmp (de->d_name, "..") == 0)
-	continue;
+      如果 (strcmp (de->d_name, ".") == 0 || strcmp (de->d_name, "..") == 0)
+	继续;
 
       stpcpy (comp, de->d_name);
-      if (lstat (subpath, &st) != 0)
+      如果 (lstat (subpath, &st) != 0)
 	fprintf (stderr, "%s: %s while trying to stat %s\n",
 		 program_invocation_short_name, strerror (errno),
 		 subpath);
-      else
+      否则
 	{
-	  if (S_ISREG (st.st_mode) || S_ISDIR (st.st_mode))
-	    chattr (subpath);
-	  if (S_ISDIR (st.st_mode) && Ropt)
-	    chattr_dir (subpath);
+	  如果 (S_ISREG (st.st_mode) || S_ISDIR (st.st_mode))
+	    改属性 (subpath);
+	  如果 (S_ISDIR (st.st_mode) && Ropt)
+	    改目录属性 (subpath);
 	}
     }
   free (subpath);
-  return 0;
+  返回 0;
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("%s (cygwin) %d.%d.%d\n"
 	  "Change file attributes\n"
@@ -228,15 +228,15 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream)
+静态 空 属性 ((不返回))
+用法 (FILE *stream)
 {
   fprintf (stream, "Usage: %s [-RVfHv] [+-=mode]... [file]...\n",
 	   program_invocation_short_name);
-  if (stream == stderr)
+  如果 (stream == stderr)
     fprintf (stream, "Try '%s --help' for more information\n",
 	     program_invocation_short_name);
-  if (stream == stdout)
+  如果 (stream == stdout)
     fprintf (stream, "\n"
       "Change file attributes\n"
       "\n"
@@ -272,86 +272,86 @@ usage (FILE *stream)
   exit (stream == stdout ? 0 : 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int c, ret = 0;
-  int lastoptind = 1;
-  char *opt;
+  整数 c, ret = 0;
+  整数 lastoptind = 1;
+  字符 *opt;
 
   opterr = 0;
-  while ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+  当 ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
     {
-      switch (c)
+      开关 (c)
 	{
-	case 'R':
+	情况 'R':
 	  Ropt = 1;
-	  break;
-	case 'V':
+	  中断;
+	情况 'V':
 	  Vopt = 1;
-	  break;
-	case 'f':
+	  中断;
+	情况 'f':
 	  fopt = 1;
-	  break;
-	case 'H':
-	  usage (stdout);
-	  break;
-	case 'v':
-	  print_version ();
-	  return 0;
-	  break;
-	default:
-	  if (optind > lastoptind)
+	  中断;
+	情况 'H':
+	  用法 (stdout);
+	  中断;
+	情况 'v':
+	  打印版本 ();
+	  返回 0;
+	  中断;
+	默认:
+	  如果 (optind > lastoptind)
 	    --optind;
-	  goto next;
+	  跳转 next;
 	}
       lastoptind = optind;
     }
 next:
-  while (optind < argc)
+  当 (optind < argc)
     {
-      if (strcmp (argv[optind], "--") == 0)
+      如果 (strcmp (argv[optind], "--") == 0)
 	{
 	  ++optind;
-	  break;
+	  中断;
 	}
       opt = strchr ("+-=", argv[optind][0]);
-      if (!opt)
-	break;
-      if ((*opt != '=' && argv[optind][1] == '\0') || get_flags (argv[optind]))
-	usage (stderr);
+      如果 (!opt)
+	中断;
+      如果 ((*opt != '=' && argv[optind][1] == '\0') || 取标志 (argv[optind]))
+	用法 (stderr);
       ++optind;
     }
-  if (sanity_check ())
-    return 1;
-  if (optind > argc - 1)
-    usage (stderr);
+  如果 (检查参数 ())
+    返回 1;
+  如果 (optind > argc - 1)
+    用法 (stderr);
 
-  for (; optind < argc; ++optind)
+  循环 (; optind < argc; ++optind)
     {
-      struct stat st;
+      结构体 stat st;
 
-      if (lstat (argv[optind], &st) != 0)
+      如果 (lstat (argv[optind], &st) != 0)
 	{
 	  fprintf (stderr, "%s: %s while trying to stat %s\n",
 		   program_invocation_short_name, strerror (errno),
 		   argv[optind]);
 	  ret = 1;
 	}
-      else if (!S_ISREG (st.st_mode) && !S_ISDIR (st.st_mode))
+      否则 如果 (!S_ISREG (st.st_mode) && !S_ISDIR (st.st_mode))
 	{
 	  fprintf (stderr, "%s: %s on %s\n",
 		   program_invocation_short_name, strerror (ENOTSUP),
 		   argv[optind]);
 	  ret = 1;
 	}
-      else
+      否则
 	{
-	  if (chattr (argv[optind]))
+	  如果 (改属性 (argv[optind]))
 	    ret = 1;
-	  if (S_ISDIR (st.st_mode) && Ropt && chattr_dir (argv[optind]))
+	  如果 (S_ISDIR (st.st_mode) && Ropt && 改目录属性 (argv[optind]))
 	    ret = 1;
 	}
     }
-  return ret;
+  返回 ret;
 }

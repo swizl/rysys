@@ -41,8 +41,8 @@
 #define LOCALE_ALIAS		"/usr/share/locale/locale.alias"
 #define LOCALE_ALIAS_LINE_LEN	255
 
-static void __attribute__ ((__noreturn__))
-usage ()
+静态 空 属性 ((不返回))
+用法 ()
 {
   printf (
 "Usage: %1$s [-amvhV]\n"
@@ -80,8 +80,8 @@ usage ()
   exit (0);
 }
 
-void
-print_version ()
+空
+打印版本 ()
 {
   printf ("locale (cygwin) %d.%d.%d\n",
 	  CYGWIN_VERSION_DLL_MAJOR / 1000,
@@ -89,7 +89,7 @@ print_version ()
 	  CYGWIN_VERSION_DLL_MINOR);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"all-locales", no_argument, NULL, 'a'},
   {"category-name", no_argument, NULL, 'c'},
   {"format", no_argument, NULL, 'f'},
@@ -105,87 +105,87 @@ struct option longopts[] = {
   {"version", no_argument, NULL, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "acfhikmnsuUvV";
+常量 字符 *opts = "acfhikmnsuUvV";
 
-int
-getlocale (PWCHAR loc_name, wchar_t *iso639, wchar_t *iso3166,
-	   wchar_t *iso15924 = NULL)
+整数
+取区域设置 (PWCHAR loc_name, 宽字符 *iso639, 宽字符 *iso3166,
+	   宽字符 *iso15924 = NULL)
 {
-  wchar_t *cp;
+  宽字符 *cp;
 
   /* Skip language-only locales, e. g. "en" */
-  if (!(cp = wcschr (loc_name, L'-')))
-    return 0;
+  如果 (!(cp = wcschr (loc_name, L'-')))
+    返回 0;
   ++cp;
   /* Script inside?  Scripts are Upper/Lower, e. g. "Latn" */
-  if (iswupper (cp[0]) && iswlower (cp[1]))
+  如果 (iswupper (cp[0]) && iswlower (cp[1]))
     {
-      wchar_t *cp2;
+      宽字符 *cp2;
 
       /* Skip language-Script locales, missing country  */
-      if (!(cp2 = wcschr (cp + 2, L'-')))
-	return 0;
+      如果 (!(cp2 = wcschr (cp + 2, L'-')))
+	返回 0;
       /* Otherwise, store in iso15924 */
-      if (iso15924)
+      如果 (iso15924)
 	wcpcpy (wcpncpy (iso15924, cp, cp2 - cp), L";");
     }
   cp = wcsrchr (loc_name, L'-');
-  if (cp)
+  如果 (cp)
     {
       /* Skip numeric iso3166 country name. */
-      if (iswdigit (cp[1]))
-	return 0;
+      如果 (iswdigit (cp[1]))
+	返回 0;
       /* Special case postfix after iso3166 country name: ca-ES-valencia.
 	 Use the postfix thingy as script so it will become a @modifier */
-      if (iswlower (cp[1]))
+      如果 (iswlower (cp[1]))
 	wcpcpy (iso15924, cp + 1);
     }
 
-  if (!GetLocaleInfoEx (loc_name, LOCALE_SISO639LANGNAME, iso639, 10))
-    return 0;
+  如果 (!GetLocaleInfoEx (loc_name, LOCALE_SISO639LANGNAME, iso639, 10))
+    返回 0;
   GetLocaleInfoEx (loc_name, LOCALE_SISO3166CTRYNAME, iso3166, 10);
-  return 1;
+  返回 1;
 }
 
-typedef struct {
-  const char *name;
-  const wchar_t *language;
-  const wchar_t *territory;
-  const char *codeset;
-  bool alias;
+类型定义 结构体 {
+  常量 字符 *name;
+  常量 宽字符 *language;
+  常量 宽字符 *territory;
+  常量 字符 *codeset;
+  布尔类型 alias;
 } loc_t;
 loc_t *locale;
 size_t loc_max;
 size_t loc_num;
 
-void
-print_locale (int verbose, loc_t *locale)
+空
+打印区域 (整数 verbose, loc_t *locale)
 {
-  static const char *kernel32;
-  static const char *cygwin1;
+  静态 常量 字符 *kernel32;
+  静态 常量 字符 *cygwin1;
 
-  if (verbose
+  如果 (verbose
       && (!strcmp (locale->name, "C") || !strcmp (locale->name, "POSIX")))
-    return;
-  if (!kernel32)
+    返回;
+  如果 (!kernel32)
     {
       WCHAR dllpathbuf[PATH_MAX];
       HMODULE dll;
 
       dll = GetModuleHandleW (L"kernel32.dll");
-      if (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
-	kernel32 = (const char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
+      如果 (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
+	kernel32 = (常量 字符 *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 						      dllpathbuf);
-      if (!kernel32)
+      如果 (!kernel32)
 	kernel32 = "kernel32.dll";
       dll = GetModuleHandleW (L"cygwin1.dll");
-      if (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
-	cygwin1 = (const char *) rywin_create_path (CCP_WIN_W_TO_POSIX,
+      如果 (GetModuleFileNameW (dll, dllpathbuf, PATH_MAX))
+	cygwin1 = (常量 字符 *) rywin_create_path (CCP_WIN_W_TO_POSIX,
 						     dllpathbuf);
-      if (!cygwin1)
+      如果 (!cygwin1)
 	cygwin1 = "cygwin1.dll";
     }
-  if (verbose)
+  如果 (verbose)
     {
       printf ("locale: %-15s ", locale->name);
       printf ("archive: %s\n",
@@ -197,28 +197,28 @@ print_locale (int verbose, loc_t *locale)
       printf ("territory | %ls\n", locale->territory);
       printf ("  codeset | %s\n\n", locale->codeset);
     }
-  else
+  否则
     printf ("%s\n", locale->name);
 }
 
-int
-compare_locales (const void *a, const void *b)
+整数
+比较区域 (常量 空 *a, 常量 空 *b)
 {
-  const loc_t *la = (const loc_t *) a;
-  const loc_t *lb = (const loc_t *) b;
-  return strcmp (la->name, lb->name);
+  常量 loc_t *la = (常量 loc_t *) a;
+  常量 loc_t *lb = (常量 loc_t *) b;
+  返回 strcmp (la->name, lb->name);
 }
 
 size_t
-add_locale (const char *name, const char *codeset, const wchar_t *language, const wchar_t *territory,
-	    bool alias = false)
+添加区域 (常量 字符 *name, 常量 字符 *codeset, 常量 宽字符 *language, 常量 宽字符 *territory,
+	    布尔类型 alias = 假)
 {
   locale_t loc;
 
-  if (loc_num >= loc_max)
+  如果 (loc_num >= loc_max)
     {
-      loc_t *tmp = (loc_t *) realloc (locale, (loc_max + 32) * sizeof (loc_t));
-      if (!tmp)
+      loc_t *tmp = (loc_t *) realloc (locale, (loc_max + 32) * 大小 (loc_t));
+      如果 (!tmp)
 	{
 	  fprintf (stderr, "Out of memory!\n");
 	  exit (1);
@@ -233,102 +233,102 @@ add_locale (const char *name, const char *codeset, const wchar_t *language, cons
   locale[loc_num].codeset = strdup (nl_langinfo_l (CODESET, loc));
   freelocale (loc);
   locale[loc_num].alias = alias;
-  return loc_num++;
+  返回 loc_num++;
 }
 
-void
-add_locale_alias_locales ()
+空
+添加区域别名 ()
 {
-  char alias_buf[LOCALE_ALIAS_LINE_LEN + 1], *c;
-  const char *alias, *replace;
-  char orig_locale[32];
+  字符 alias_buf[LOCALE_ALIAS_LINE_LEN + 1], *c;
+  常量 字符 *alias, *replace;
+  字符 orig_locale[32];
   loc_t search, *loc;
   size_t orig_loc_num = loc_num;
   locale_t sysloc;
 
   FILE *fp = fopen (LOCALE_ALIAS, "rt");
-  if (!fp)
-    return;
+  如果 (!fp)
+    返回;
   strcpy (orig_locale, setlocale (LC_CTYPE, NULL));
-  while (fgets (alias_buf, LOCALE_ALIAS_LINE_LEN + 1, fp))
+  当 (fgets (alias_buf, LOCALE_ALIAS_LINE_LEN + 1, fp))
     {
       alias_buf[LOCALE_ALIAS_LINE_LEN] = '\0';
       c = strrchr (alias_buf, '\n');
-      if (c)
+      如果 (c)
 	*c = '\0';
       c = alias_buf;
       c += strspn (c, " \t");
-      if (!*c || *c == '#')
-	continue;
+      如果 (!*c || *c == '#')
+	继续;
       alias = c;
       c += strcspn (c, " \t");
       *c++ = '\0';
       c += strspn (c, " \t");
-      if (*c == '#')
-	continue;
+      如果 (*c == '#')
+	继续;
       replace = c;
       c += strcspn (c, " \t");
       *c++ = '\0';
       c = strchr (replace, '.');
-      if (c)
+      如果 (c)
 	*c = '\0';
       /* Ignore "ja_JP" and "ko_KR" locales from here, they are in the Windows
 	 DB anyway. */
-      if (!strcmp (alias, "ja_JP") || !strcmp (alias, "ko_KR"))
-	continue;
+      如果 (!strcmp (alias, "ja_JP") || !strcmp (alias, "ko_KR"))
+	继续;
       search.name = replace;
-      loc = (loc_t *) bsearch (&search, locale, orig_loc_num, sizeof (loc_t),
-			       compare_locales);
+      loc = (loc_t *) bsearch (&search, locale, orig_loc_num, 大小 (loc_t),
+			       比较区域);
 
       sysloc = newlocale (LC_CTYPE_MASK, alias, (locale_t) 0);
-      add_locale (alias, nl_langinfo_l (CODESET, sysloc),
-		  loc ? loc->language : L"", loc ? loc->territory : L"", true);
+      添加区域 (alias, nl_langinfo_l (CODESET, sysloc),
+		  loc ? loc->language : L"", loc ? loc->territory : L"", 真);
       freelocale (sysloc);
     }
   fclose (fp);
 }
 
-void
-print_all_locales (int verbose)
+空
+打印全部区域 (整数 verbose)
 {
   FILE *fp = fopen ("/proc/locales", "r");
-  char line[80];
+  字符 line[80];
 
-  if (!fp)
+  如果 (!fp)
     {
       fprintf (stderr, "%s: can't open /proc/locales, old Cygwin DLL?\n",
 	       program_invocation_short_name);
-      return;
+      返回;
     }
   /* Skip header line */
   fgets (line, 80, fp);
-  while (fgets (line, 80, fp))
+  当 (fgets (line, 80, fp))
     {
-      char *posix_loc;
-      char *codeset;
-      char *win_loc;
-      char *nl;
-      wchar_t win_locale[32];
-      wchar_t language[64] = { 0 };
-      wchar_t country[64] = { 0 };
+      字符 *posix_loc;
+      字符 *codeset;
+      字符 *win_loc;
+      字符 *nl;
+      宽字符 win_locale[32];
+      宽字符 language[64] = { 0 };
+      宽字符 country[64] = { 0 };
 
       nl = strchr (line, '\n');
-      if (nl)
+      如果 (nl)
 	*nl = '\0';
       posix_loc = line;
       codeset = strchr (posix_loc, '\t');
-      if (!codeset)
-	continue;
+      如果 (!codeset)
+	继续;
       *codeset = '\0';
-      while (*++codeset == '\t')
+      当 (*++codeset == '\t')
 	;
       win_loc = strchr (codeset, '\t');
-      if (win_loc)
+      如果 (win_loc)
 	{
 	  *win_loc = '\0';
-	  while (*++win_loc == '\t')
+	  当 (*++win_loc == '\t')
 	    ;
-	  if (win_loc[0])
+	  如果 (win_loc[0])
 	    {
 	      mbstowcs (win_locale, win_loc, 32);
 	      GetLocaleInfoEx (win_locale, LOCALE_SENGLISHLANGUAGENAME,
@@ -337,107 +337,107 @@ print_all_locales (int verbose)
 			       country, 64);
 	    }
 	}
-      add_locale (posix_loc, codeset, language, country);
+      添加区域 (posix_loc, codeset, language, country);
     }
   fclose (fp);
   /* First sort allows add_locale_alias_locales to bsearch in locales. */
-  qsort (locale, loc_num, sizeof (loc_t), compare_locales);
-  add_locale_alias_locales ();
-  qsort (locale, loc_num, sizeof (loc_t), compare_locales);
-  for (size_t i = 0; i < loc_num; ++i)
-    print_locale (verbose, &locale[i]);
+  qsort (locale, loc_num, 大小 (loc_t), 比较区域);
+  添加区域别名 ();
+  qsort (locale, loc_num, 大小 (loc_t), 比较区域);
+  循环 (size_t i = 0; i < loc_num; ++i)
+    打印区域 (verbose, &locale[i]);
 }
 
-void
-print_charmaps ()
+空
+打印字符映射 ()
 {
   FILE *fp = fopen ("/proc/codesets", "r");
-  char line[80];
+  字符 line[80];
 
-  if (!fp)
+  如果 (!fp)
     {
       fprintf (stderr, "%s: can't open /proc/codesets, old Cygwin DLL?\n",
 	       program_invocation_short_name);
-      return;
+      返回;
     }
-  while (fgets (line, 80, fp))
+  当 (fgets (line, 80, fp))
     fputs (line, stdout);
   fclose (fp);
 }
 
-void
-print_lc_ivalue (int key, const char *name, int value)
+空
+打印整数值 (整数 key, 常量 字符 *name, 整数 value)
 {
-  if (key)
+  如果 (key)
     printf ("%s=", name);
   printf ("%d", value == CHAR_MAX ? -1 : value);
   fputc ('\n', stdout);
 }
 
-void
-print_lc_svalue (int key, const char *name, const char *value)
+空
+打印字符串值 (整数 key, 常量 字符 *name, 常量 字符 *value)
 {
-  if (key)
+  如果 (key)
     printf ("%s=\"", name);
   fputs (value, stdout);
-  if (key)
+  如果 (key)
     fputc ('"', stdout);
   fputc ('\n', stdout);
 }
 
-void
-print_lc_sepstrings (int key, const char *name, const char *value)
+空
+打印分隔串 (整数 key, 常量 字符 *name, 常量 字符 *value)
 {
-  char *c;
+  字符 *c;
 
-  if (key)
+  如果 (key)
     printf ("%s=", name);
-  while (value && *value)
+  当 (value && *value)
     {
-      if (key)
+      如果 (key)
 	fputc ('"', stdout);
       c = strchr (value, ';');
-      if (!c)
+      如果 (!c)
 	{
 	  fputs (value, stdout);
 	  value = NULL;
 	}
-      else
+      否则
 	{
-	  printf ("%.*s", (int) (c - value), value);
+	  printf ("%.*s", (整数) (c - value), value);
 	  value = c + 1;
 	}
-      if (key)
+      如果 (key)
 	fputc ('"', stdout);
-      if (value && *value)
+      如果 (value && *value)
 	fputc (';', stdout);
     }
   fputc ('\n', stdout);
 }
 
-void
-print_lc_strings (int key, const char *name, int from, int to)
+空
+打印字符串列表 (整数 key, 常量 字符 *name, 整数 from, 整数 to)
 {
-  if (key)
+  如果 (key)
     printf ("%s=\"", name);
-  for (int i = from; i <= to; ++i)
+  循环 (整数 i = from; i <= to; ++i)
     printf ("%s%s", i > from ? ";" : "", nl_langinfo (i));
-  if (key)
+  如果 (key)
     fputc ('"', stdout);
   fputc ('\n', stdout);
 }
 
-void
-print_lc_grouping (int key, const char *name, const char *grouping)
+空
+打印分组 (整数 key, 常量 字符 *name, 常量 字符 *grouping)
 {
-  if (key)
+  如果 (key)
     printf ("%s=", name);
-  for (const char *g = grouping; *g; ++g)
+  循环 (常量 字符 *g = grouping; *g; ++g)
     printf ("%s%d", g > grouping ? ";" : "", *g == CHAR_MAX ? -1 : *g);
   fputc ('\n', stdout);
 }
 
-enum type_t
+枚举 type_t
 {
   is_string_fake,
   is_grouping,
@@ -449,15 +449,15 @@ enum type_t
   is_end
 };
 
-struct lc_names_t
+结构体 lc_names_t
 {
-  const char *name;
+  常量 字符 *name;
   type_t      type;
   size_t      fromval;
   size_t      toval;
 };
 
-const char *fake_string[] = {
+常量 字符 *fake_string[] = {
  "upper;lower;alpha;digit;xdigit;space;print;graph;blank;cntrl;punct;alnum",
  "upper\";\"lower\";\"alpha\";\"digit\";\"xdigit\";\"space\";\"print\";\"graph\";\"blank\";\"cntrl\";\"punct\";\"alnum",
  "toupper;tolower",
@@ -570,47 +570,47 @@ lc_names_t lc_messages_names[] =
   { NULL,			 is_end,	0,			0 }
 };
 
-void
-print_lc (int cat, int key, const char *category, const char *name,
+空
+打印区域信息 (整数 cat, 整数 key, 常量 字符 *category, 常量 字符 *name,
 	  lc_names_t *lc_name)
 {
-  if (cat)
+  如果 (cat)
     printf ("%s\n", category);
-  for (lc_names_t *lc = lc_name; lc->type != is_end; ++lc)
-    if (!name || !strcmp (name, lc->name))
-      switch (lc->type)
+  循环 (lc_names_t *lc = lc_name; lc->type != is_end; ++lc)
+    如果 (!name || !strcmp (name, lc->name))
+      开关 (lc->type)
 	{
-	case is_string_fake:
-	  print_lc_svalue (key, lc->name, fake_string[lc->fromval + key]);
-	  break;
-	case is_grouping:
-	  print_lc_grouping (key, lc->name, nl_langinfo (lc->fromval));
-	  break;
-	case is_string:
-	  print_lc_svalue (key, lc->name, nl_langinfo (lc->fromval));
-	  break;
-	case is_sepstrings:
-	  print_lc_sepstrings (key, lc->name, nl_langinfo (lc->fromval));
-	  break;
-	case is_mstrings:
-	  print_lc_strings (key, lc->name, lc->fromval, lc->toval);
-	  break;
-	case is_int:
-	  print_lc_ivalue (key, lc->name, (int) *nl_langinfo (lc->fromval));
-	  break;
-	case is_wchar:
-	  print_lc_ivalue (key, lc->name,
-			   *(wchar_t *) nl_langinfo (lc->fromval));
-	  break;
-	default:
-	  break;
+	情况 is_string_fake:
+	  打印字符串值 (key, lc->name, fake_string[lc->fromval + key]);
+	  中断;
+	情况 is_grouping:
+	  打印分组 (key, lc->name, nl_langinfo (lc->fromval));
+	  中断;
+	情况 is_string:
+	  打印字符串值 (key, lc->name, nl_langinfo (lc->fromval));
+	  中断;
+	情况 is_sepstrings:
+	  打印分隔串 (key, lc->name, nl_langinfo (lc->fromval));
+	  中断;
+	情况 is_mstrings:
+	  打印字符串列表 (key, lc->name, lc->fromval, lc->toval);
+	  中断;
+	情况 is_int:
+	  打印整数值 (key, lc->name, (整数) *nl_langinfo (lc->fromval));
+	  中断;
+	情况 is_wchar:
+	  打印整数值 (key, lc->name,
+			   *(宽字符 *) nl_langinfo (lc->fromval));
+	  中断;
+	默认:
+	  中断;
 	}
 }
 
-struct cat_t
+结构体 cat_t
 {
-  const char *category;
-  int lc_cat;
+  常量 字符 *category;
+  整数 lc_cat;
   lc_names_t *lc_names;
 } categories[] =
 {
@@ -623,29 +623,29 @@ struct cat_t
   { NULL,	   0,		NULL		  }
 };
 
-void
-print_names (int cat, int key, const char *name)
+空
+打印名称 (整数 cat, 整数 key, 常量 字符 *name)
 {
-  struct cat_t *c;
+  结构体 cat_t *c;
   lc_names_t *lc;
 
-  for (c = categories; c->category; ++c)
-    if (!strcmp (name, c->category))
+  循环 (c = categories; c->category; ++c)
+    如果 (!strcmp (name, c->category))
       {
-	print_lc (cat, key, c->category, NULL, c->lc_names);
-	return;
+	打印区域信息 (cat, key, c->category, NULL, c->lc_names);
+	返回;
       }
-  for (c = categories; c->category; ++c)
-    for (lc = c->lc_names; lc->type != is_end; ++lc)
-      if (!strcmp (name, lc->name))
+  循环 (c = categories; c->category; ++c)
+    循环 (lc = c->lc_names; lc->type != is_end; ++lc)
+      如果 (!strcmp (name, lc->name))
       {
-	print_lc (cat, key, c->category, lc->name, lc);
-	return;
+	打印区域信息 (cat, key, c->category, lc->name, lc);
+	返回;
       }
 }
 
-void
-print_lc ()
+空
+打印区域信息 ()
 {
   printf ("LANG=%s\n", getenv ("LANG") ?: "");
   printf ("LC_CTYPE=\"%s\"\n", setlocale (LC_CTYPE, NULL));
@@ -657,84 +657,84 @@ print_lc ()
   printf ("LC_ALL=%s\n", getenv ("LC_ALL") ?: "");
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int opt;
-  wchar_t loc_name[256] = { 0 };
-  int all = 0;
-  int cat = 0;
-  int key = 0;
-  int maps = 0;
-  int verbose = 0;
-  const char *utf = "";
+  整数 opt;
+  宽字符 loc_name[256] = { 0 };
+  整数 all = 0;
+  整数 cat = 0;
+  整数 key = 0;
+  整数 maps = 0;
+  整数 verbose = 0;
+  常量 字符 *utf = "";
 
   setlocale (LC_ALL, "");
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
+    开关 (opt)
       {
-      case 'a':
+      情况 'a':
 	all = 1;
-	break;
-      case 'c':
+	中断;
+      情况 'c':
 	cat = 1;
-	break;
-      case 'k':
+	中断;
+      情况 'k':
 	key = 1;
-	break;
-      case 'm':
+	中断;
+      情况 'm':
 	maps = 1;
-	break;
-      case 'i':
+	中断;
+      情况 'i':
 	GetLocaleInfoW ((UINT_PTR) GetKeyboardLayout (0) & 0xffff, LOCALE_SNAME,
 			loc_name, 256);
-	break;
-      case 's':
+	中断;
+      情况 's':
 	GetLocaleInfoW (GetSystemDefaultUILanguage (), LOCALE_SNAME,
 			loc_name, 256);
-	break;
-      case 'u':
+	中断;
+      情况 'u':
 	GetLocaleInfoW (GetUserDefaultUILanguage (), LOCALE_SNAME,
 			loc_name, 256);
-	break;
-      case 'f':
+	中断;
+      情况 'f':
 	GetUserDefaultLocaleName (loc_name, 256);
-	break;
-      case 'n':
+	中断;
+      情况 'n':
 	GetSystemDefaultLocaleName (loc_name, 256);
-	break;
-      case 'U':
+	中断;
+      情况 'U':
 	utf = ".UTF-8";
-	break;
-      case 'v':
+	中断;
+      情况 'v':
 	verbose = 1;
-	break;
-      case 'h':
-	usage ();
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+	中断;
+      情况 'h':
+	用法 ();
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n",
 		 program_invocation_short_name);
-	return 1;
+	返回 1;
       }
-  if (all)
-    print_all_locales (verbose);
-  else if (maps)
-    print_charmaps ();
-  else if (loc_name[0])
+  如果 (all)
+    打印全部区域 (verbose);
+  否则 如果 (maps)
+    打印字符映射 ();
+  否则 如果 (loc_name[0])
     {
-      wchar_t iso639[10];
-      wchar_t iso3166[10];
+      宽字符 iso639[10];
+      宽字符 iso3166[10];
 
-      if (getlocale (loc_name, iso639, iso3166, NULL))
+      如果 (取区域设置 (loc_name, iso639, iso3166, NULL))
 	printf ("%ls_%ls%s", iso639, iso3166, utf);
     }
-  else if (optind < argc)
-    while (optind < argc)
-      print_names (cat, key, argv[optind++]);
-  else
-    print_lc ();
-  return 0;
+  否则 如果 (optind < argc)
+    当 (optind < argc)
+      打印名称 (cat, key, argv[optind++]);
+  否则
+    打印区域信息 ();
+  返回 0;
 }

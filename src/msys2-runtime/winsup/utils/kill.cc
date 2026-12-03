@@ -19,9 +19,9 @@ details. */
 #include <limits.h>
 #include <rywin/exit_process.h>
 
-static char *prog_name;
+静态 字符 *prog_name;
 
-static struct option longopts[] =
+静态 结构体 option longopts[] =
 {
   {"help", no_argument, NULL, 'h' },
   {"list", optional_argument, NULL, 'l'},
@@ -33,10 +33,10 @@ static struct option longopts[] =
   {NULL, 0, NULL, 0}
 };
 
-static char opts[] = "hl::fs:LWV";
+静态 字符 opts[] = "hl::fs:LWV";
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *where = stderr)
+静态 空 属性 ((不返回))
+用法 (FILE *where = stderr)
 {
   fprintf (where , ""
 	"Usage: %1$s [-fW] [-signal] [-s signal] pid1 [pid2 ...]\n"
@@ -56,8 +56,8 @@ usage (FILE *where = stderr)
   exit (where == stderr ? 1 : 0);
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("kill (cygwin) %d.%d.%d\n"
 	  "Process Signaller\n"
@@ -71,82 +71,82 @@ print_version ()
   exit (0);
 }
 
-static const char *
-strsigno (int signo)
+静态 常量 字符 *
+取信号名 (整数 signo)
 {
-  static char sigbuf[32];
+  静态 字符 sigbuf[32];
 
-  if (signo > 0 && signo < SIGRTMIN)
-    return sys_sigabbrev[signo];
-  if (signo <= SIGRTMAX)
+  如果 (signo > 0 && signo < SIGRTMIN)
+    返回 sys_sigabbrev[signo];
+  如果 (signo <= SIGRTMAX)
     {
-      snprintf (sigbuf, sizeof sigbuf, "SIGRT%d", signo - SIGRTMIN);
-      return sigbuf;
+      snprintf (sigbuf, 大小 sigbuf, "SIGRT%d", signo - SIGRTMIN);
+      返回 sigbuf;
     }
-  static char buf[sizeof ("Unknown signal") + 32];
+  静态 字符 buf[大小 ("Unknown signal") + 32];
   sprintf (buf, "Unknown signal %d", signo);
-  return buf;
+  返回 buf;
 }
 
-static int
-strtortsig (const char *sig)
+静态 整数
+解析实时信号 (常量 字符 *sig)
 {
-  bool neg = false;
-  char *endp = NULL;
-  int signo;
+  布尔类型 neg = 假;
+  字符 *endp = NULL;
+  整数 signo;
 
   sig += 5;
-  if (!strcmp (sig, "MIN"))
-    return SIGRTMIN;
-  if (!strcmp (sig, "MAX"))
-    return SIGRTMAX;
-  if (!strncmp (sig, "MIN+", 4))
+  如果 (!strcmp (sig, "MIN"))
+    返回 SIGRTMIN;
+  如果 (!strcmp (sig, "MAX"))
+    返回 SIGRTMAX;
+  如果 (!strncmp (sig, "MIN+", 4))
     sig += 4;
-  else if (!strncmp (sig, "MAX-", 4))
+  否则 如果 (!strncmp (sig, "MAX-", 4))
     {
       sig += 4;
-      neg = true;
+      neg = 真;
     }
   signo = strtoul (sig, &endp, 10);
-  if (!endp || *endp)
-    return 0;
-  if (neg)
+  如果 (!endp || *endp)
+    返回 0;
+  如果 (neg)
     signo = SIGRTMAX - signo;
-  else
+  否则
     signo = SIGRTMIN + signo;
-  if (signo < SIGRTMIN || signo > SIGRTMAX)
-    return 0;
-  return signo;
+  如果 (signo < SIGRTMIN || signo > SIGRTMAX)
+    返回 0;
+  返回 signo;
 }
 
-static int
-getsig (const char *in_sig)
+静态 整数
+取信号 (常量 字符 *in_sig)
 {
-  const char *sig;
-  char buf[80];
-  int intsig;
+  常量 字符 *sig;
+  字符 buf[80];
+  整数 intsig;
 
-  if (strncmp (in_sig, "SIG", 3) == 0)
+  如果 (strncmp (in_sig, "SIG", 3) == 0)
     sig = in_sig;
-  else
+  否则
     {
       sprintf (buf, "SIG%-.20s", in_sig);
       sig = buf;
     }
-  if (!strncmp (sig, "SIGRT", 5))
-    intsig = strtortsig (sig);
-  else
+  如果 (!strncmp (sig, "SIGRT", 5))
+    intsig = 解析实时信号 (sig);
+  否则
     intsig = strtosigno (sig) ?: atoi (in_sig);
-  char *p;
-  if (!intsig && (strcmp (sig, "SIG0") != 0 && (strtol (in_sig, &p, 10) != 0 || *p)))
+  字符 *p;
+  如果 (!intsig && (strcmp (sig, "SIG0") != 0 && (strtol (in_sig, &p, 10) != 0 || *p)))
     intsig = -1;
-  return intsig;
+  返回 intsig;
 }
 
-static void
-test_for_unknown_sig (int sig, const char *sigstr)
+静态 空
+检查未知信号 (整数 sig, 常量 字符 *sigstr)
 {
-  if (sig < 0 || sig > NSIG)
+  如果 (sig < 0 || sig > NSIG)
     {
       fprintf (stderr, "%1$s: unknown signal: %2$s\n"
 		       "Try `%1$s --help' for more information.\n",
@@ -155,47 +155,47 @@ test_for_unknown_sig (int sig, const char *sigstr)
     }
 }
 
-static void
-checksig (const char *in_sig)
+静态 空
+检查信号 (常量 字符 *in_sig)
 {
-  int sig = getsig (in_sig);
-  test_for_unknown_sig (sig, in_sig);
-  if (sig && atoi (in_sig) == sig)
-    puts (strsigno (sig) + 3);
-  else
+  整数 sig = 取信号 (in_sig);
+  检查未知信号 (sig, in_sig);
+  如果 (sig && atoi (in_sig) == sig)
+    puts (取信号名 (sig) + 3);
+  否则
     printf ("%d\n", sig);
   exit (0);
 }
 
-static void
-listsig ()
+静态 空
+列出信号 ()
 {
-  int chars = 0;
+  整数 chars = 0;
 
-  for (int sig = 1; sig < SIGRTMIN; sig++)
+  循环 (整数 sig = 1; sig < SIGRTMIN; sig++)
     {
-      chars += printf ("%s ", strsigno (sig) + 3);
-      if (chars > 72)
+      chars += printf ("%s ", 取信号名 (sig) + 3);
+      如果 (chars > 72)
 	{
 	  puts ("");
 	  chars = 0;
 	}
-      switch (sig)
+      开关 (sig)
 	{
-	case SIGABRT:
+	情况 SIGABRT:
 	  chars += printf ("%s ", "IOT");
-	  break;
-	case SIGCHLD:
+	  中断;
+	情况 SIGCHLD:
 	  chars += printf ("%s ", "CLD");
-	  break;
-	case SIGIO:
+	  中断;
+	情况 SIGIO:
 	  chars += printf ("%s ", "POLL");
-	  break;
-	case SIGPWR:
+	  中断;
+	情况 SIGPWR:
 	  chars += printf ("%s ", "LOST");
-	  break;
+	  中断;
 	}
-      if (chars > 70)
+      如果 (chars > 70)
 	{
 	  puts ("");
 	  chars = 0;
@@ -205,35 +205,35 @@ listsig ()
   exit (0);
 }
 
-static void
-tablesig ()
+静态 空
+打印信号表 ()
 {
-  int chars = 0;
+  整数 chars = 0;
 
-  for (int sig = 1; sig < SIGRTMIN; sig++)
+  循环 (整数 sig = 1; sig < SIGRTMIN; sig++)
     {
-      chars += printf ("%2d %-7s ", sig, strsigno (sig) + 3);
-      if (chars > 70)
+      chars += printf ("%2d %-7s ", sig, 取信号名 (sig) + 3);
+      如果 (chars > 70)
 	{
 	  puts ("");
 	  chars = 0;
 	}
-      switch (sig)
+      开关 (sig)
 	{
-	case SIGABRT:
+	情况 SIGABRT:
 	  chars += printf ("%2d %-7s ", sig, "IOT");
-	  break;
-	case SIGCHLD:
+	  中断;
+	情况 SIGCHLD:
 	  chars += printf ("%2d %-7s ", sig, "CLD");
-	  break;
-	case SIGIO:
+	  中断;
+	情况 SIGIO:
 	  chars += printf ("%2d %-7s ", sig, "POLL");
-	  break;
-	case SIGPWR:
+	  中断;
+	情况 SIGPWR:
 	  chars += printf ("%2d %-7s ", sig, "LOST");
-	  break;
+	  中断;
 	}
-      if (chars > 70)
+      如果 (chars > 70)
 	{
 	  puts ("");
 	  chars = 0;
@@ -243,68 +243,68 @@ tablesig ()
   exit (0);
 }
 
-static void
-get_debug_priv (void)
+静态 空
+取调试权限 (空)
 {
   HANDLE tok;
   LUID luid;
   TOKEN_PRIVILEGES tkp;
 
-  if (!OpenProcessToken (GetCurrentProcess (),
+  如果 (!OpenProcessToken (GetCurrentProcess (),
 			 TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &tok))
-    return;
+    返回;
 
-  if (!LookupPrivilegeValue (NULL, SE_DEBUG_NAME, &luid))
+  如果 (!LookupPrivilegeValue (NULL, SE_DEBUG_NAME, &luid))
     {
       CloseHandle (tok);
-      return;
+      返回;
     }
 
   tkp.PrivilegeCount = 1;
   tkp.Privileges[0].Luid = luid;
   tkp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
 
-  AdjustTokenPrivileges (tok, FALSE, &tkp, sizeof tkp, NULL, NULL);
+  AdjustTokenPrivileges (tok, FALSE, &tkp, 大小 tkp, NULL, NULL);
 
   CloseHandle (tok);
 }
 
-static void
-forcekill (pid_t pid, DWORD winpid, int sig, int wait)
+静态 空
+强制终止 (pid_t pid, DWORD winpid, 整数 sig, 整数 wait)
 {
   DWORD dwpid;
 
   /* try to acquire SeDebugPrivilege */
-  get_debug_priv();
+  取调试权限();
 
-  if (!winpid)
+  如果 (!winpid)
     {
       external_pinfo *p = (external_pinfo *)
 			  rywin_internal (CW_GETPINFO_FULL, pid);
-      if (!p)
+      如果 (!p)
 	{
 	  fprintf (stderr, "%s: %d: No such process\n", prog_name, pid);
-	  return;
+	  返回;
 	}
       dwpid = p->dwProcessId;
     }
-  else
+  否则
     /* pid is used for printing only after this point */
     pid = dwpid = winpid;
 
   HANDLE h = OpenProcess (PROCESS_TERMINATE, FALSE, dwpid);
-  if (!h)
+  如果 (!h)
     {
-      if (!wait || GetLastError () != ERROR_INVALID_PARAMETER)
+      如果 (!wait || GetLastError () != ERROR_INVALID_PARAMETER)
 	fprintf (stderr, "%s: couldn't open pid %u\n",
-		 prog_name, (unsigned int) dwpid);
-      return;
+		 prog_name, (无符号 整数) dwpid);
+      返回;
     }
-  if (!wait || WaitForSingleObject (h, 200) != WAIT_OBJECT_0)
+  如果 (!wait || WaitForSingleObject (h, 200) != WAIT_OBJECT_0)
     {
       HANDLE cur = GetCurrentProcess (), h2;
       /* duplicate handle with access rights required for exit_process_tree() */
-      if (DuplicateHandle (cur, h, cur, &h2, PROCESS_CREATE_THREAD |
+      如果 (DuplicateHandle (cur, h, cur, &h2, PROCESS_CREATE_THREAD |
 			      PROCESS_QUERY_INFORMATION |
 			      PROCESS_VM_OPERATION |
 			      PROCESS_VM_WRITE | PROCESS_VM_READ |
@@ -318,126 +318,126 @@ forcekill (pid_t pid, DWORD winpid, int sig, int wait)
   CloseHandle (h);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int sig = SIGTERM;
-  int force = 0;
-  int winpids = 0;
-  int ret = 0;
-  char *gotasig = NULL;
+  整数 sig = SIGTERM;
+  整数 force = 0;
+  整数 winpids = 0;
+  整数 ret = 0;
+  字符 *gotasig = NULL;
 
   prog_name = program_invocation_short_name;
 
-  if (argc == 1)
-    usage ();
+  如果 (argc == 1)
+    用法 ();
 
   opterr = 0;
 
-  char *p;
+  字符 *p;
 
-  for (;;)
+  循环 (;;)
     {
-      int ch;
-      char **av = argv + optind;
-      if ((ch = getopt_long (argc, argv, opts, longopts, NULL)) == EOF)
-	break;
-      switch (ch)
+      整数 ch;
+      字符 **av = argv + optind;
+      如果 ((ch = getopt_long (argc, argv, opts, longopts, NULL)) == EOF)
+	中断;
+      开关 (ch)
 	{
-	case 's':
+	情况 's':
 	  gotasig = optarg;
-	  sig = getsig (gotasig);
-	  break;
-	case 'l':
-	  if (!optarg)
+	  sig = 取信号 (gotasig);
+	  中断;
+	情况 'l':
+	  如果 (!optarg)
 	    {
 	      optarg = argv[optind];
-	      if (optarg)
+	      如果 (optarg)
 		{
 		  optind++;
 		  optreset = 1;
 		}
 	    }
-	  if (argv[optind])
-	    usage ();
-	  if (optarg)
-	    checksig (optarg);
-	  else
-	    listsig ();
-	  break;
-	case 'L':
-	  tablesig ();
-	  break;
-	case 'f':
+	  如果 (argv[optind])
+	    用法 ();
+	  如果 (optarg)
+	    检查信号 (optarg);
+	  否则
+	    列出信号 ();
+	  中断;
+	情况 'L':
+	  打印信号表 ();
+	  中断;
+	情况 'f':
 	  force = 1;
-	  break;
-	case 'W':
+	  中断;
+	情况 'W':
 	  winpids = 1;
-	  break;
-	case 'h':
-	  usage (stdout);
-	  break;
-	case 'V':
-	  print_version ();
-	  break;
-	case '?':
-	  if (gotasig) /* this is a negative pid, go ahead */
+	  中断;
+	情况 'h':
+	  用法 (stdout);
+	  中断;
+	情况 'V':
+	  打印版本 ();
+	  中断;
+	情况 '?':
+	  如果 (gotasig) /* this is a negative pid, go ahead */
 	    {
 	      --optind;
-	      goto out;
+	      跳转 out;
 	    }
 	  optreset = 1;
 	  optind = 1 + av - argv;
 	  gotasig = *av + 1;
-	  sig = getsig (gotasig);
-	  break;
-	default:
-	  usage ();
-	  break;
+	  sig = 取信号 (gotasig);
+	  中断;
+	默认:
+	  用法 ();
+	  中断;
 	}
     }
 
 out:
-  test_for_unknown_sig (sig, gotasig);
+  检查未知信号 (sig, gotasig);
 
   argv += optind;
-  if (*argv == 0)
+  如果 (*argv == 0)
     {
       fprintf (stderr, "%s: not enough arguments\n", prog_name);
-      return 1;
+      返回 1;
     }
-  for (long long int pid = 0; *argv != NULL; argv++)
+  循环 (长整型 长整型 整数 pid = 0; *argv != NULL; argv++)
     {
       DWORD dwpid = 0;
 
       pid = strtoll (*argv, &p, 10);
       /* INT_MIN <= pid <= INT_MAX.  -f only takes positive pids. */
-      if (*p != '\0' || pid < (force ? 1 : INT_MIN) || pid > INT_MAX)
+      如果 (*p != '\0' || pid < (force ? 1 : INT_MIN) || pid > INT_MAX)
 	{
 	  fprintf (stderr, "%s: illegal pid: %s\n", prog_name, *argv);
 	  ret = 1;
-	  continue;
+	  继续;
 	}
-      if (winpids)
+      如果 (winpids)
 	{
 	  dwpid = pid;
 	  pid = (pid_t) rywin_internal (CW_WINPID_TO_CYGWIN_PID, dwpid);
 	}
-      if (kill ((pid_t) pid, sig) == 0)
+      如果 (kill ((pid_t) pid, sig) == 0)
 	{
-	  if (force)
-	    forcekill ((pid_t) pid, dwpid, sig, 1);
+	  如果 (force)
+	    强制终止 ((pid_t) pid, dwpid, sig, 1);
 	}
-      else if (force)
-	forcekill ((pid_t) pid, dwpid, sig, 0);
-      else
+      否则 如果 (force)
+	强制终止 ((pid_t) pid, dwpid, sig, 0);
+      否则
 	{
-	  char buf[1000];
+	  字符 buf[1000];
 	  sprintf (buf, "%s: %lld", prog_name, dwpid ?: pid);
 	  perror (buf);
 	  ret = 1;
 	}
     }
-  return ret;
+  返回 ret;
 }
 

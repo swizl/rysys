@@ -28,7 +28,7 @@
 #include <ntsecapi.h>
 #include <ntdef.h>
 
-#define print_win_error(x) _print_win_error(x, __LINE__)
+#define print_win_error(x) _打印Win错误(x, __LINE__)
 
 SID_IDENTIFIER_AUTHORITY sid_world_auth = {SECURITY_WORLD_SID_AUTHORITY};
 SID_IDENTIFIER_AUTHORITY sid_nt_auth = {SECURITY_NT_AUTHORITY};
@@ -37,50 +37,50 @@ SID_IDENTIFIER_AUTHORITY sid_nt_auth = {SECURITY_NT_AUTHORITY};
 #define min(a,b) (((a)<(b))?(a):(b))
 #endif
 
-typedef struct
+类型定义 结构体
 {
-  char *str;
+  字符 *str;
   BOOL domain;
   BOOL with_dom;
 } domlist_t;
 
-static void
-_print_win_error (DWORD code, int line)
+静态 空
+_打印Win错误 (DWORD code, 整数 line)
 {
-  char buf[4096];
+  字符 buf[4096];
 
-  if (FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM
+  如果 (FormatMessage (FORMAT_MESSAGE_FROM_SYSTEM
       | FORMAT_MESSAGE_IGNORE_INSERTS,
       NULL,
       code,
       MAKELANGID (LANG_NEUTRAL, SUBLANG_DEFAULT),
-      (LPTSTR) buf, sizeof (buf), NULL))
+      (LPTSTR) buf, 大小 (buf), NULL))
     fprintf (stderr, "mkgroup (%d): [%" PRIu32 "] %s",
-	     line, (unsigned int) code, buf);
-  else
+	     line, (无符号 整数) code, buf);
+  否则
     fprintf (stderr, "mkgroup (%d): error %" PRIu32 ,
-	     line, (unsigned int) code);
+	     line, (无符号 整数) code);
 }
 
-static char *
-put_sid (PSID psid)
+静态 字符 *
+SID转文本 (PSID psid)
 {
-  static char s[512];
-  char t[32];
+  静态 字符 s[512];
+  字符 t[32];
   DWORD i;
 
   strcpy (s, "S-1-");
   sprintf(t, "%u", GetSidIdentifierAuthority (psid)->Value[5]);
   strcat (s, t);
-  for (i = 0; i < *GetSidSubAuthorityCount (psid); ++i)
+  循环 (i = 0; i < *GetSidSubAuthorityCount (psid); ++i)
     {
-      sprintf(t, "-%" PRIu32 , (unsigned int) *GetSidSubAuthority (psid, i));
+      sprintf(t, "-%" PRIu32 , (无符号 整数) *GetSidSubAuthority (psid, i));
       strcat (s, t);
     }
-  return s;
+  返回 s;
 }
 
-typedef struct {
+类型定义 结构体 {
   BYTE  Revision;
   BYTE  SubAuthorityCount;
   SID_IDENTIFIER_AUTHORITY IdentifierAuthority;
@@ -91,123 +91,123 @@ typedef struct {
 DBGSID builtin_sid_list[MAX_BUILTIN_SIDS];
 DWORD builtin_sid_cnt;
 
-typedef struct {
+类型定义 结构体 {
   PSID psid;
-  int buffer[10];
+  整数 buffer[10];
 } sidbuf;
 
-static sidbuf curr_pgrp;
-static BOOL got_curr_pgrp = FALSE;
+静态 sidbuf curr_pgrp;
+静态 BOOL got_curr_pgrp = FALSE;
 
-static void
-fetch_current_pgrp_sid ()
+静态 空
+获取当前主组SID ()
 {
   DWORD len;
   HANDLE ptok;
 
-  if (!OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &ptok)
+  如果 (!OpenProcessToken (GetCurrentProcess (), TOKEN_QUERY, &ptok)
       || !GetTokenInformation (ptok, TokenPrimaryGroup, &curr_pgrp,
-			       sizeof curr_pgrp, &len)
+			       大小 curr_pgrp, &len)
       || !CloseHandle (ptok))
     {
       print_win_error (GetLastError ());
-      return;
+      返回;
     }
 }
 
-static void
-enum_unix_groups (domlist_t *mach, const char *sep, DWORD id_offset,
-		  char *unix_grp_list)
+静态 空
+枚举UNIX组 (domlist_t *mach, 常量 字符 *sep, DWORD id_offset,
+		  字符 *unix_grp_list)
 {
   WCHAR machine[INTERNET_MAX_HOST_NAME_LENGTH + 1];
   SID_IDENTIFIER_AUTHORITY auth = { { 0, 0, 0, 0, 0, 22 } };
-  char *gstr, *grp_list;
-  WCHAR grp[GNLEN + sizeof ("Unix Group\\") + 1];
+  字符 *gstr, *grp_list;
+  WCHAR grp[GNLEN + 大小 ("Unix Group\\") + 1];
   WCHAR dom[MAX_DOMAIN_NAME_LEN + 1];
   DWORD glen, dlen, sidlen;
   PSID psid;
   PSID numeric_psid;
-  char psid_buffer[SECURITY_MAX_SID_SIZE];
+  字符 psid_buffer[SECURITY_MAX_SID_SIZE];
   SID_NAME_USE acc_type;
 
-  int ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
-  if (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
+  整数 ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
+  如果 (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
     {
       fprintf (stderr, "%s: Invalid machine name '%s'.  Skipping...\n",
 	       program_invocation_short_name, mach->str);
-      return;
+      返回;
     }
 
-  if (!AllocateAndInitializeSid (&auth, 2, 2, 0, 0, 0, 0, 0, 0, 0,
+  如果 (!AllocateAndInitializeSid (&auth, 2, 2, 0, 0, 0, 0, 0, 0, 0,
 				 &numeric_psid))
-    return;
+    返回;
 
-  if (!(grp_list = strdup (unix_grp_list)))
+  如果 (!(grp_list = strdup (unix_grp_list)))
     {
       FreeSid (numeric_psid);
-      return;
+      返回;
     }
 
-  for (gstr = strtok (grp_list, ","); gstr; gstr = strtok (NULL, ","))
+  循环 (gstr = strtok (grp_list, ","); gstr; gstr = strtok (NULL, ","))
     {
-      if (!isdigit ((unsigned char) gstr[0]) && gstr[0] != '-')
+      如果 (!isdigit ((无符号 字符) gstr[0]) && gstr[0] != '-')
 	{
 	  PWCHAR p = wcpcpy (grp, L"Unix Group\\");
 	  ret = mbstowcs (p, gstr, GNLEN + 1);
-	  if (ret < 1 || ret >= GNLEN + 1)
+	  如果 (ret < 1 || ret >= GNLEN + 1)
 	    {
 	      fprintf (stderr, "%s: Invalid group name '%s'.  Skipping...\n",
 		       program_invocation_short_name, gstr);
-	      continue;
+	      继续;
 	    }
 	  psid = (PSID) psid_buffer;
 	  sidlen = SECURITY_MAX_SID_SIZE;
 	  dlen = MAX_DOMAIN_NAME_LEN + 1;
-	  if (LookupAccountNameW (machine, grp, psid, &sidlen,
+	  如果 (LookupAccountNameW (machine, grp, psid, &sidlen,
 				  dom, &dlen, &acc_type))
 	    printf ("%s%s%ls:%s:%" PRIu32 ":\n",
 		    "Unix_Group",
 		    sep,
 		    p,
-		    put_sid (psid),
-		    (unsigned int) (id_offset +
+		    SID转文本 (psid),
+		    (无符号 整数) (id_offset +
 		    *GetSidSubAuthority (psid,
 					 *GetSidSubAuthorityCount(psid) - 1)));
 	}
-      else
+      否则
 	{
 	  DWORD start, stop;
-	  char *p = gstr;
-	  if (*p == '-')
+	  字符 *p = gstr;
+	  如果 (*p == '-')
 	    start = 0;
-	  else
+	  否则
 	    start = strtol (p, &p, 10);
-	  if (!*p)
+	  如果 (!*p)
 	    stop = start;
-	  else if (*p++ != '-' || !isdigit ((unsigned char) *p)
+	  否则 如果 (*p++ != '-' || !isdigit ((无符号 字符) *p)
 		   || (stop = strtol (p, &p, 10)) < start || *p)
 	    {
 	      fprintf (stderr, "%s: Malformed unix group list entry '%s'.  "
 			       "Skipping...\n",
 			       program_invocation_short_name, gstr);
-	      continue;
+	      继续;
 	    }
-	  for (; start <= stop; ++ start)
+	  循环 (; start <= stop; ++ start)
 	    {
 	      psid = numeric_psid;
 	      *GetSidSubAuthority (psid, *GetSidSubAuthorityCount(psid) - 1)
 	      = start;
 	      glen = GNLEN + 1;
 	      dlen = MAX_DOMAIN_NAME_LEN + 1;
-	      if (LookupAccountSidW (machine, psid, grp, &glen,
+	      如果 (LookupAccountSidW (machine, psid, grp, &glen,
 				     dom, &dlen, &acc_type)
 		  && !iswdigit (grp[0]))
 		printf ("%s%s%ls:%s:%" PRIu32 ":\n",
 			"Unix_Group",
 			sep,
 			grp,
-			put_sid (psid),
-			(unsigned int) (id_offset + start));
+			SID转文本 (psid),
+			(无符号 整数) (id_offset + start));
 	    }
 	}
     }
@@ -216,10 +216,10 @@ enum_unix_groups (domlist_t *mach, const char *sep, DWORD id_offset,
   FreeSid (numeric_psid);
 }
 
-static int
-enum_local_groups (domlist_t *mach, const char *sep,
-		   DWORD id_offset, char *disp_groupname, int print_builtin,
-		   int print_current)
+静态 整数
+枚举本地组 (domlist_t *mach, 常量 字符 *sep,
+		   DWORD id_offset, 字符 *disp_groupname, 整数 print_builtin,
+		   整数 print_current)
 {
   WCHAR machine[INTERNET_MAX_HOST_NAME_LENGTH + 1];
   LOCALGROUP_INFO_0 *buffer;
@@ -229,54 +229,54 @@ enum_local_groups (domlist_t *mach, const char *sep,
   WCHAR gname[GNLEN + 1];
   DWORD rc;
 
-  int ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
-  if (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
+  整数 ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
+  如果 (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
     {
       fprintf (stderr, "%s: Invalid machine name '%s'.  Skipping...\n",
 	       program_invocation_short_name, mach->str);
-      return 1;
+      返回 1;
     }
 
-  do
+  做
     {
       DWORD i;
 
-      if (disp_groupname)
+      如果 (disp_groupname)
 	{
 	  mbstowcs (gname, disp_groupname, GNLEN + 1);
-	  rc = NetLocalGroupGetInfo (machine, gname, 0, (void *) &buffer);
-	  if (rc == ERROR_SUCCESS)
+	  rc = NetLocalGroupGetInfo (machine, gname, 0, (空 *) &buffer);
+	  如果 (rc == ERROR_SUCCESS)
 	    entriesread = 1;
 	  /* Allow further searching for the group and avoid annoying
 	     error messages just because the group is not a local group or
 	     the group hasn't been found. */
-	  else if (rc == ERROR_NO_SUCH_ALIAS || rc == NERR_GroupNotFound)
-	    return 0;
+	  否则 如果 (rc == ERROR_NO_SUCH_ALIAS || rc == NERR_GroupNotFound)
+	    返回 0;
 	}
-      else
-	rc = NetLocalGroupEnum (machine, 0, (void *) &buffer,
+      否则
+	rc = NetLocalGroupEnum (machine, 0, (空 *) &buffer,
 				MAX_PREFERRED_LENGTH, &entriesread,
 				&totalentries, &resume_handle);
-      switch (rc)
+      开关 (rc)
 	{
-	case ERROR_ACCESS_DENIED:
+	情况 ERROR_ACCESS_DENIED:
 	  print_win_error (rc);
-	  return 1;
+	  返回 1;
 
-	case ERROR_MORE_DATA:
-	case ERROR_SUCCESS:
-	  break;
+	情况 ERROR_MORE_DATA:
+	情况 ERROR_SUCCESS:
+	  中断;
 
-	default:
+	默认:
 	  print_win_error (rc);
-	  return 1;
+	  返回 1;
 	}
 
-      for (i = 0; i < entriesread; i++)
+      循环 (i = 0; i < entriesread; i++)
 	{
 	  WCHAR domain_name[MAX_DOMAIN_NAME_LEN + 1];
 	  DWORD domname_len = MAX_DOMAIN_NAME_LEN + 1;
-	  char psid_buffer[SECURITY_MAX_SID_SIZE];
+	  字符 psid_buffer[SECURITY_MAX_SID_SIZE];
 	  PSID psid = (PSID) psid_buffer;
 	  DWORD sid_length = SECURITY_MAX_SID_SIZE;
 	  DWORD gid;
@@ -284,15 +284,15 @@ enum_local_groups (domlist_t *mach, const char *sep,
 	  PDBGSID pdsid;
 	  BOOL is_builtin = FALSE;
 
-	  if (!LookupAccountNameW (machine, buffer[i].lgrpi0_name, psid,
+	  如果 (!LookupAccountNameW (machine, buffer[i].lgrpi0_name, psid,
 				   &sid_length, domain_name, &domname_len,
 				   &acc_type))
 	    {
 	      print_win_error (GetLastError ());
 	      fprintf (stderr, " (%ls)\n", buffer[i].lgrpi0_name);
-	      continue;
+	      继续;
 	    }
-	  else if (acc_type == SidTypeDomain)
+	  否则 如果 (acc_type == SidTypeDomain)
 	    {
 	      WCHAR domname[MAX_DOMAIN_NAME_LEN + GNLEN + 2];
 	      PWCHAR p;
@@ -303,14 +303,14 @@ enum_local_groups (domlist_t *mach, const char *sep,
 	      *p = L'\0';
 	      sid_length = SECURITY_MAX_SID_SIZE;
 	      domname_len = MAX_DOMAIN_NAME_LEN + 1;
-	      if (!LookupAccountNameW (machine, domname,
+	      如果 (!LookupAccountNameW (machine, domname,
 				       psid, &sid_length,
 				       domain_name, &domname_len,
 				       &acc_type))
 		{
 		  print_win_error (GetLastError ());
 		  fprintf(stderr, " (%ls)\n", domname);
-		  continue;
+		  继续;
 		}
 	    }
 
@@ -318,25 +318,25 @@ enum_local_groups (domlist_t *mach, const char *sep,
 	     has been printed already.  This allows to get all builtin
 	     groups exactly once and not once per domain. */
 	  pdsid = (PDBGSID) psid;
-	  if (pdsid->IdentifierAuthority.Value[5] == sid_nt_auth.Value[5]
+	  如果 (pdsid->IdentifierAuthority.Value[5] == sid_nt_auth.Value[5]
 	      && pdsid->SubAuthority[0] == SECURITY_BUILTIN_DOMAIN_RID)
 	    {
-	      int b;
+	      整数 b;
 
-	      if (!print_builtin)
-		goto skip_group;
+	      如果 (!print_builtin)
+		跳转 skip_group;
 	      is_builtin = TRUE;
-	      if (builtin_sid_cnt)
-		for (b = 0; b < builtin_sid_cnt; b++)
-		  if (EqualSid (&builtin_sid_list[b], psid))
-		    goto skip_group;
-	      if (builtin_sid_cnt < MAX_BUILTIN_SIDS)
-		CopySid (sizeof (DBGSID), &builtin_sid_list[builtin_sid_cnt++],
+	      如果 (builtin_sid_cnt)
+		循环 (b = 0; b < builtin_sid_cnt; b++)
+		  如果 (EqualSid (&builtin_sid_list[b], psid))
+		    跳转 skip_group;
+	      如果 (builtin_sid_cnt < MAX_BUILTIN_SIDS)
+		CopySid (大小 (DBGSID), &builtin_sid_list[builtin_sid_cnt++],
 			 psid);
 	    }
-	  if (!print_current)
+	  如果 (!print_current)
 	    /* fall through */;
-	  else if (EqualSid (curr_pgrp.psid, psid))
+	  否则 如果 (EqualSid (curr_pgrp.psid, psid))
 	    got_curr_pgrp = TRUE;
 
 	  gid = *GetSidSubAuthority (psid, *GetSidSubAuthorityCount(psid) - 1);
@@ -344,8 +344,8 @@ enum_local_groups (domlist_t *mach, const char *sep,
 		  mach->with_dom && !is_builtin ? domain_name : L"",
 		  mach->with_dom && !is_builtin ? sep : "",
 		  buffer[i].lgrpi0_name,
-		  put_sid (psid),
-		  (unsigned int) (gid + (is_builtin ? 0 : id_offset)));
+		  SID转文本 (psid),
+		  (无符号 整数) (gid + (is_builtin ? 0 : id_offset)));
 skip_group:
 	  ;
 	}
@@ -353,17 +353,17 @@ skip_group:
       NetApiBufferFree (buffer);
 
     }
-  while (rc == ERROR_MORE_DATA);
+  当 (rc == ERROR_MORE_DATA);
 
   /* Return 1 if the single group we're looking for has been found here to
      avoid calling enum_groups for the same group, thus avoiding a spurious
      error message "group name could not be found" in enum_groups. */
-  return disp_groupname && entriesread ? 1 : 0;
+  返回 disp_groupname && entriesread ? 1 : 0;
 }
 
-static void
-enum_groups (domlist_t *mach, const char *sep, DWORD id_offset,
-	     char *disp_groupname, int print_current)
+静态 空
+枚举组 (domlist_t *mach, 常量 字符 *sep, DWORD id_offset,
+	     字符 *disp_groupname, 整数 print_current)
 {
   WCHAR machine[INTERNET_MAX_HOST_NAME_LENGTH + 1];
   GROUP_INFO_2 *buffer;
@@ -373,66 +373,66 @@ enum_groups (domlist_t *mach, const char *sep, DWORD id_offset,
   WCHAR gname[GNLEN + 1];
   DWORD rc;
 
-  int ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
-  if (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
+  整数 ret = mbstowcs (machine, mach->str, INTERNET_MAX_HOST_NAME_LENGTH + 1);
+  如果 (ret < 1 || ret >= INTERNET_MAX_HOST_NAME_LENGTH + 1)
     {
       fprintf (stderr, "%s: Invalid machine name '%s'.  Skipping...\n",
 	       program_invocation_short_name, mach->str);
-      return;
+      返回;
     }
 
-  do
+  做
     {
       DWORD i;
 
-      if (disp_groupname != NULL)
+      如果 (disp_groupname != NULL)
 	{
 	  mbstowcs (gname, disp_groupname, GNLEN + 1);
-	  rc = NetGroupGetInfo (machine, (LPWSTR) & gname, 2, (void *) &buffer);
+	  rc = NetGroupGetInfo (machine, (LPWSTR) & gname, 2, (空 *) &buffer);
 	  entriesread=1;
 	  /* Avoid annoying error messages just because the group hasn't been
 	     found. */
-	  if (rc == NERR_GroupNotFound)
-	    return;
+	  如果 (rc == NERR_GroupNotFound)
+	    返回;
 	}
-      else
-	rc = NetGroupEnum (machine, 2, (void *) & buffer, MAX_PREFERRED_LENGTH,
+      否则
+	rc = NetGroupEnum (machine, 2, (空 *) & buffer, MAX_PREFERRED_LENGTH,
 			   &entriesread, &totalentries, &resume_handle);
-      switch (rc)
+      开关 (rc)
 	{
-	case ERROR_ACCESS_DENIED:
+	情况 ERROR_ACCESS_DENIED:
 	  print_win_error (rc);
-	  return;
+	  返回;
 
-	case ERROR_MORE_DATA:
-	case ERROR_SUCCESS:
-	  break;
+	情况 ERROR_MORE_DATA:
+	情况 ERROR_SUCCESS:
+	  中断;
 
-	default:
+	默认:
 	  print_win_error (rc);
-	  return;
+	  返回;
 	}
 
-      for (i = 0; i < entriesread; i++)
+      循环 (i = 0; i < entriesread; i++)
 	{
 	  WCHAR domain_name[MAX_DOMAIN_NAME_LEN + 1];
 	  DWORD domname_len = MAX_DOMAIN_NAME_LEN + 1;
-	  char psid_buffer[SECURITY_MAX_SID_SIZE];
+	  字符 psid_buffer[SECURITY_MAX_SID_SIZE];
 	  PSID psid = (PSID) psid_buffer;
 	  DWORD sid_length = SECURITY_MAX_SID_SIZE;
 	  SID_NAME_USE acc_type;
 
-	  int gid = buffer[i].grpi2_group_id;
-	  if (!LookupAccountNameW (machine, buffer[i].grpi2_name,
+	  整数 gid = buffer[i].grpi2_group_id;
+	  如果 (!LookupAccountNameW (machine, buffer[i].grpi2_name,
 				   psid, &sid_length,
 				   domain_name, &domname_len,
 				   &acc_type))
 	    {
 	      print_win_error (GetLastError ());
 	      fprintf(stderr, " (%ls)\n", buffer[i].grpi2_name);
-	      continue;
+	      继续;
 	    }
-	  else if (acc_type == SidTypeDomain)
+	  否则 如果 (acc_type == SidTypeDomain)
 	    {
 	      WCHAR domname[MAX_DOMAIN_NAME_LEN + GNLEN + 2];
 	      PWCHAR p;
@@ -443,35 +443,35 @@ enum_groups (domlist_t *mach, const char *sep, DWORD id_offset,
 	      *p = L'\0';
 	      sid_length = SECURITY_MAX_SID_SIZE;
 	      domname_len = MAX_DOMAIN_NAME_LEN + 1;
-	      if (!LookupAccountNameW (machine, domname, psid, &sid_length,
+	      如果 (!LookupAccountNameW (machine, domname, psid, &sid_length,
 				       domain_name, &domname_len, &acc_type))
 		{
 		  print_win_error (GetLastError ());
 		  fprintf(stderr, " (%ls)\n", domname);
-		  continue;
+		  继续;
 		}
 	    }
-	  if (!print_current)
+	  如果 (!print_current)
 	    /* fall through */;
-	  else if (EqualSid (curr_pgrp.psid, psid))
+	  否则 如果 (EqualSid (curr_pgrp.psid, psid))
 	    got_curr_pgrp = TRUE;
 
 	  printf ("%ls%s%ls:%s:%" PRIu32 ":\n",
 		  mach->with_dom ? domain_name : L"",
 		  mach->with_dom ? sep : "",
 		  buffer[i].grpi2_name,
-		  put_sid (psid),
-		  (unsigned int) (id_offset + gid));
+		  SID转文本 (psid),
+		  (无符号 整数) (id_offset + gid));
 	}
 
       NetApiBufferFree (buffer);
 
     }
-  while (rc == ERROR_MORE_DATA);
+  当 (rc == ERROR_MORE_DATA);
 }
 
-static int __attribute__ ((__noreturn__))
-usage (FILE * stream)
+静态 整数 属性 ((不返回))
+用法 (FILE * stream)
 {
   fprintf (stream,
 "Usage: %s [OPTION]...\n"
@@ -508,11 +508,11 @@ usage (FILE * stream)
 "Default is to print local groups on stand-alone machines, plus domain\n"
 "groups on domain controllers and domain member machines.\n"
 "\n", program_invocation_short_name,
-      (const char *) rywin_internal (CW_GETNSSSEP));
+      (常量 字符 *) rywin_internal (CW_GETNSSSEP));
   exit (0);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"no-builtin", no_argument, NULL, 'b'},
   {"current", no_argument, NULL, 'c'},
   {"Current", no_argument, NULL, 'C'},
@@ -531,10 +531,10 @@ struct option longopts[] = {
   {0, no_argument, NULL, 0}
 };
 
-static char opts[] = "bcCd::D::g:hl::L::o:sS:uU:V";
+静态 字符 opts[] = "bcCd::D::g:hl::L::o:sS:uU:V";
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("mkgroup (cygwin) %d.%d.%d\n"
 	  "Group File Generator\n"
@@ -547,70 +547,70 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int print_domlist = 0;
+  整数 print_domlist = 0;
   domlist_t domlist[32];
-  char cname[1024];
-  char *opt, *p;
-  int print_current = 0;
-  int print_builtin = 1;
-  char *print_unix = NULL;
-  const char *sep_char = (const char *) rywin_internal (CW_GETNSSSEP);
+  字符 cname[1024];
+  字符 *opt, *p;
+  整数 print_current = 0;
+  整数 print_builtin = 1;
+  字符 *print_unix = NULL;
+  常量 字符 *sep_char = (常量 字符 *) rywin_internal (CW_GETNSSSEP);
   DWORD id_offset = 0x10000, off;
-  int c, i;
-  char *disp_groupname = NULL;
-  int optional_args = 0;
+  整数 c, i;
+  字符 *disp_groupname = NULL;
+  整数 optional_args = 0;
   uintptr_t nss_src = rywin_internal (CW_GETNSS_GRP_SRC);
 
-  if (!isatty (1))
+  如果 (!isatty (1))
     setmode (1, O_BINARY);
 
   /* Use locale from environment.  If not set or set to "C", use UTF-8. */
   setlocale (LC_CTYPE, "");
-  if (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
+  如果 (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
     setlocale (LC_CTYPE, "en_US.UTF-8");
-  fetch_current_pgrp_sid ();
+  获取当前主组SID ();
 
-  if (argc == 1)
+  如果 (argc == 1)
     {
-      int enums = ENUM_PRIMARY | ENUM_LOCAL | ENUM_BUILTIN;
+      整数 enums = ENUM_PRIMARY | ENUM_LOCAL | ENUM_BUILTIN;
       uintptr_t ticket = rywin_internal (CW_SETENT, TRUE, enums, NULL);
-      if (ticket)
+      如果 (ticket)
 	{
-	  struct group *grp;
+	  结构体 group *grp;
 
-	  while ((grp = (struct group *) rywin_internal (CW_GETENT, TRUE,
+	  当 ((grp = (结构体 group *) rywin_internal (CW_GETENT, TRUE,
 							  ticket)))
 	    printf ("%s:%s:%u:\n", grp->gr_name, grp->gr_passwd, grp->gr_gid);
 	  rywin_internal (CW_ENDENT, TRUE, ticket);
 	}
-      return 0;
+      返回 0;
     }
 
   unsetenv ("POSIXLY_CORRECT"); /* To get optional arg processing right. */
-  while ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (c)
+  当 ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (c)
       {
-      case 'd':
-      case 'D':
-      case 'l':
-      case 'L':
-	if (print_domlist >= 32)
+      情况 'd':
+      情况 'D':
+      情况 'l':
+      情况 'L':
+	如果 (print_domlist >= 32)
 	  {
 	    fprintf (stderr, "%s: Can not enumerate from more than 32 "
 			     "domains and machines.\n",
 			     program_invocation_short_name);
-	    return 1;
+	    返回 1;
 	  }
 	domlist[print_domlist].domain = (c == 'd' || c == 'D');
 	opt = optarg ?:
 	      argv[optind] && argv[optind][0] != '-' ? argv[optind] : NULL;
-	if (argv[optind] && opt == argv[optind])
+	如果 (argv[optind] && opt == argv[optind])
 	  ++optional_args;
-	for (i = 0; i < print_domlist; ++i)
-	  if (domlist[i].domain == domlist[print_domlist].domain
+	循环 (i = 0; i < print_domlist; ++i)
+	  如果 (domlist[i].domain == domlist[print_domlist].domain
 	      && ((!domlist[i].str && !opt)
 		  || (domlist[i].str && opt
 		      && (off = strlen (domlist[i].str))
@@ -621,40 +621,40 @@ main (int argc, char **argv)
 		       program_invocation_short_name,
 		       domlist[i].domain ? "domain" : "machine",
 		       domlist[i].str);
-	      break;
+	      中断;
 	    }
 	domlist[print_domlist].str = opt;
-	if (opt && (p = strchr (opt, ',')))
+	如果 (opt && (p = strchr (opt, ',')))
 	  {
-	    if (p == opt)
+	    如果 (p == opt)
 	      {
 		fprintf (stderr, "%s: Malformed machine string '%s'.  "
 			 "Skipping...\n", program_invocation_short_name, opt);
-		break;
+		中断;
 	      }
 	    *p = '\0';
 	  }
-	if (c == 'l' || c == 'L')
+	如果 (c == 'l' || c == 'L')
 	  {
-	    DWORD csize = sizeof cname;
+	    DWORD csize = 大小 cname;
 
 	    domlist[print_domlist].with_dom = (c == 'L');
-	    if (!opt)
+	    如果 (!opt)
 	      {
 		/* If the system uses /etc/group exclusively as account DB,
 		   create local group names the old fashioned way. */
-		if (nss_src == NSS_SRC_FILES)
+		如果 (nss_src == NSS_SRC_FILES)
 		  {
 		    GetComputerNameExA (ComputerNameNetBIOS, cname, &csize);
 		    domlist[print_domlist].str = cname;
 		  }
 	      }
-	    else if (nss_src != NSS_SRC_FILES)
+	    否则 如果 (nss_src != NSS_SRC_FILES)
 	      {
 		/* If the system uses Windows account DBs, check if machine
 		   name is local machine.  If so, remove the domain name to
 		   enforce system naming convention. */
-		if (GetComputerNameExA (strchr (opt, '.')
+		如果 (GetComputerNameExA (strchr (opt, '.')
 					? ComputerNameDnsFullyQualified
 					: ComputerNameNetBIOS,
 					cname, &csize)
@@ -663,55 +663,55 @@ main (int argc, char **argv)
 	      }
 	  }
 	++print_domlist;
-	break;
-      case 'S':
+	中断;
+      情况 'S':
 	sep_char = optarg;
-	if (strlen (sep_char) > 1)
+	如果 (strlen (sep_char) > 1)
 	  {
 	    fprintf (stderr, "%s: Only one ASCII character allowed as "
 			     "domain\\user separator character.\n",
 			     program_invocation_short_name);
-	    return 1;
+	    返回 1;
 	  }
-	if (*sep_char == ':')
+	如果 (*sep_char == ':')
 	  {
 	    fprintf (stderr, "%s: Colon not allowed as domain\\user separator "
 			     "character.\n", program_invocation_short_name);
-	    return 1;
+	    返回 1;
 	  }
-	break;
-      case 'U':
+	中断;
+      情况 'U':
 	print_unix = optarg;
-	break;
-      case 'c':
-      case 'C':
+	中断;
+      情况 'c':
+      情况 'C':
 	print_current = 1;
-	break;
-      case 'o':
+	中断;
+      情况 'o':
 	id_offset = strtol (optarg, NULL, 10);
-	break;
-      case 'b':
+	中断;
+      情况 'b':
 	print_builtin = 0;
-	break;
-      case 's':
-	break;
-      case 'u':
-	break;
-      case 'g':
+	中断;
+      情况 's':
+	中断;
+      情况 'u':
+	中断;
+      情况 'g':
 	disp_groupname = optarg;
-	break;
-      case 'h':
-	usage (stdout);
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+	中断;
+      情况 'h':
+	用法 (stdout);
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n", argv[0]);
-	return 1;
+	返回 1;
       }
 
   optind += optional_args;
-  if (argv[optind])
+  如果 (argv[optind])
     {
       fprintf (stderr,
 	       "mkgroup: non-option command line argument `%s' is not allowed.\n"
@@ -719,79 +719,79 @@ main (int argc, char **argv)
       exit (1);
     }
 
-  struct group *pgrp = NULL;
-  if (print_current)
-    pgrp = (struct group *) rywin_internal (CW_GETGRSID, TRUE, curr_pgrp.psid);
+  结构体 group *pgrp = NULL;
+  如果 (print_current)
+    pgrp = (结构体 group *) rywin_internal (CW_GETGRSID, TRUE, curr_pgrp.psid);
 
-  int enums = ENUM_NONE;
+  整数 enums = ENUM_NONE;
   WCHAR tdoms[print_domlist * 258];
   PWCHAR t = tdoms;
-  if (!disp_groupname && print_builtin && print_domlist)
+  如果 (!disp_groupname && print_builtin && print_domlist)
     enums |= ENUM_BUILTIN;
-  for (i = 0; i < print_domlist; ++i)
+  循环 (i = 0; i < print_domlist; ++i)
     {
-      if (domlist[i].domain)
+      如果 (domlist[i].domain)
 	{
-	  if (domlist[i].str)
+	  如果 (domlist[i].str)
 	    {
 	      enums |= ENUM_TDOMS;
 	      t += mbstowcs (t, domlist[i].str, 257);
 	      *t++ = L'\0';
 	    }
-	  else
+	  否则
 	    enums |= ENUM_PRIMARY;
 	}
-      else if (!domlist[i].str)
+      否则 如果 (!domlist[i].str)
 	enums |= ENUM_LOCAL;
     }
-  if (t > tdoms)
+  如果 (t > tdoms)
     *t++ = L'\0';
-  if (enums)
+  如果 (enums)
     {
       uintptr_t ticket = rywin_internal (CW_SETENT, TRUE, enums,
 					  t > tdoms ? tdoms : NULL);
-      if (ticket)
+      如果 (ticket)
 	{
-	  struct group *grp;
-	  const char *nss_sep = (const char *) rywin_internal (CW_GETNSSSEP);
+	  结构体 group *grp;
+	  常量 字符 *nss_sep = (常量 字符 *) rywin_internal (CW_GETNSSSEP);
 
-	  while ((grp = (struct group *)
+	  当 ((grp = (结构体 group *)
 			rywin_internal (CW_GETENT, TRUE, ticket)))
 	    {
-	      if (disp_groupname
+	      如果 (disp_groupname
 		  && strcasecmp (disp_groupname, grp->gr_name) != 0
 		  && (!(p = strchr (grp->gr_name, nss_sep[0]))
 		      || strcasecmp (disp_groupname, p + 1) != 0))
-		continue;
+		继续;
 	      printf ("%s:%s:%u:\n", grp->gr_name, grp->gr_passwd,
 				     grp->gr_gid);
-	      if (pgrp && !strcmp (grp->gr_passwd, pgrp->gr_passwd))
+	      如果 (pgrp && !strcmp (grp->gr_passwd, pgrp->gr_passwd))
 		got_curr_pgrp = TRUE;
 	    }
 	  rywin_internal (CW_ENDENT, TRUE, ticket);
 	}
     }
 
-  if (print_current && !got_curr_pgrp)
+  如果 (print_current && !got_curr_pgrp)
     printf ("%s:%s:%u:\n", pgrp->gr_name, pgrp->gr_passwd, pgrp->gr_gid);
 
   off = 0xfd000000;
-  for (i = 0; i < print_domlist; ++i)
+  循环 (i = 0; i < print_domlist; ++i)
     {
-      if (domlist[i].domain || !domlist[i].str)
-	continue;
-      if (!enum_local_groups (domlist + i, sep_char,
+      如果 (domlist[i].domain || !domlist[i].str)
+	继续;
+      如果 (!枚举本地组 (domlist + i, sep_char,
 			      (nss_src == NSS_SRC_FILES) ? 0x30000 : off,
 			      disp_groupname, print_builtin, print_current))
 	{
-	  enum_groups (domlist + i, sep_char,
+	  枚举组 (domlist + i, sep_char,
 		       (nss_src == NSS_SRC_FILES) ? 0x30000 : off,
 		       disp_groupname, print_current);
-	  if (!domlist[i].domain && domlist[i].str && print_unix)
-	    enum_unix_groups (domlist + i, sep_char, 0xff000000, print_unix);
+	  如果 (!domlist[i].domain && domlist[i].str && print_unix)
+	    枚举UNIX组 (domlist + i, sep_char, 0xff000000, print_unix);
 	  off += id_offset;
 	}
     }
 
-  return 0;
+  返回 0;
 }

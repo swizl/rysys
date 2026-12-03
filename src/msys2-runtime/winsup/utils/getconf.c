@@ -39,14 +39,14 @@
 #include <getopt.h>
 #include <rywin/version.h>
 
-struct conf_variable
+结构体 conf_variable
 {
-  const char *name;
-  enum { SYSCONF, CONFSTR, PATHCONF, CONSTANT } type;
-  long long value;
+  常量 字符 *name;
+  枚举 { SYSCONF, CONFSTR, PATHCONF, CONSTANT } type;
+  长整型 长整型 value;
 };
 
-static const struct conf_variable conf_table[] =
+静态 常量 结构体 conf_variable conf_table[] =
 {
   /* Symbolic constants from confstr() */
   { "PATH",				CONFSTR,	_CS_PATH	},
@@ -387,9 +387,9 @@ static const struct conf_variable conf_table[] =
   { NULL, 				CONSTANT,	 0L }
 };
 
-struct spec_variable {
-  const char *name;
-  int valid;
+结构体 spec_variable {
+  常量 字符 *name;
+  整数 valid;
 };
 
 #if __LP64__
@@ -400,7 +400,7 @@ struct spec_variable {
 #define LP64 0
 #endif
 
-static const struct spec_variable spec_table[] = {
+静态 常量 结构体 spec_variable spec_table[] = {
   { "POSIX_V7_ILP32_OFF32",	0	},
   { "POSIX_V7_ILP32_OFFBIG",	ILP32	},
   { "POSIX_V7_LP64_OFF64",	LP64	},
@@ -419,90 +419,90 @@ static const struct spec_variable spec_table[] = {
 #undef ILP32
 #undef LP64
 
-static int a_flag = 0;		/* list all variables */
-static int v_flag = 0;		/* follow given specification */
+静态 整数 a_flag = 0;		/* list all variables */
+静态 整数 v_flag = 0;		/* follow given specification */
 
-static void
-print_longvar (const char *name, long long value)
+静态 空
+打印长整型变量 (常量 字符 *name, 长整型 长整型 value)
 {
-  if (a_flag)
+  如果 (a_flag)
     printf ("%-35s %lld\n", name, value);
-  else
+  否则
     printf ("%lld\n", value);
 }
 
-static void
-print_strvar (const char *name, const char *sval)
+静态 空
+打印字符串变量 (常量 字符 *name, 常量 字符 *sval)
 {
-  if (a_flag)
+  如果 (a_flag)
     printf ("%-35s %s\n", name, sval);
-  else
+  否则
     printf ("%s\n", sval);
 }
 
-static void
-printvar (const struct conf_variable *cp, const char *pathname)
+静态 空
+打印变量 (常量 结构体 conf_variable *cp, 常量 字符 *pathname)
 {
   size_t slen;
-  char *sval;
-  long val;
+  字符 *sval;
+  长整型 val;
 
-  switch (cp->type)
+  开关 (cp->type)
     {
-    case CONSTANT:
-      print_longvar (cp->name, cp->value);
-      break;
+    情况 CONSTANT:
+      打印长整型变量 (cp->name, cp->value);
+      中断;
 
-    case CONFSTR:
+    情况 CONFSTR:
       errno = 0;
-      slen = confstr ((int) cp->value, NULL, 0);
-      if (slen == 0)
+      slen = confstr ((整数) cp->value, NULL, 0);
+      如果 (slen == 0)
 	{
-	  if (errno == 0)
-	    print_strvar (cp->name, "undefined");
-	  return;
+	  如果 (errno == 0)
+	    打印字符串变量 (cp->name, "undefined");
+	  返回;
 	}
 
-      if ((sval = malloc (slen)) == NULL)
+      如果 ((sval = malloc (slen)) == NULL)
 	error (EXIT_FAILURE, 0, "Can't allocate %zu bytes", slen);
 
       errno = 0;
-      if (confstr ((int) cp->value, sval, slen) == 0)
-	print_strvar (cp->name, "undefined");
-      else
-	print_strvar (cp->name, sval);
+      如果 (confstr ((整数) cp->value, sval, slen) == 0)
+	打印字符串变量 (cp->name, "undefined");
+      否则
+	打印字符串变量 (cp->name, sval);
 
       free (sval);
-      break;
+      中断;
 
-    case SYSCONF:
+    情况 SYSCONF:
       errno = 0;
-      if ((val = sysconf ((int) cp->value)) == -1)
+      如果 ((val = sysconf ((整数) cp->value)) == -1)
 	{
-	  if (a_flag && errno != 0)
-	    return; /* Just skip invalid variables */
-	  print_strvar (cp->name, a_flag ? "" : "undefined");
+	  如果 (a_flag && errno != 0)
+	    返回; /* Just skip invalid variables */
+	  打印字符串变量 (cp->name, a_flag ? "" : "undefined");
 	}
-      else
-	print_longvar (cp->name, val);
-      break;
+      否则
+	打印长整型变量 (cp->name, val);
+      中断;
 
-    case PATHCONF:
+    情况 PATHCONF:
       errno = 0;
-      if ((val = pathconf (pathname, (int) cp->value)) == -1)
+      如果 ((val = pathconf (pathname, (整数) cp->value)) == -1)
 	{
-	  if (a_flag && errno != 0)
-	    return; /* Just skip invalid variables */
-	  print_strvar (cp->name, a_flag ? "" : "undefined");
+	  如果 (a_flag && errno != 0)
+	    返回; /* Just skip invalid variables */
+	  打印字符串变量 (cp->name, a_flag ? "" : "undefined");
 	}
-      else
-	print_longvar (cp->name, val);
-      break;
+      否则
+	打印长整型变量 (cp->name, val);
+      中断;
     }
 }
 
-static void __attribute__ ((__noreturn__))
-usage (int ret)
+静态 空 属性 ((不返回))
+用法 (整数 ret)
 {
   fprintf (ret ? stderr : stdout,
 "Usage: %1$s [-v specification] variable_name [pathname]\n"
@@ -522,8 +522,8 @@ usage (int ret)
   exit (ret);
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("getconf (cygwin) %d.%d.%d\n"
 	  "Get configuration values\n"
@@ -536,103 +536,103 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"all", no_argument, NULL, 'a'},
   {"help", no_argument, NULL, 'h'},
   {"version", no_argument, NULL, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "ahvV";
+常量 字符 *opts = "ahvV";
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int ch;
-  const struct conf_variable *cp;
-  const struct spec_variable *sp;
-  const char *varname, *pathname;
-  int found;
+  整数 ch;
+  常量 结构体 conf_variable *cp;
+  常量 结构体 spec_variable *sp;
+  常量 字符 *varname, *pathname;
+  整数 found;
 
   setlocale (LC_ALL, "");
 
-  while ((ch = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
+  当 ((ch = getopt_long (argc, argv, opts, longopts, NULL)) != -1)
     {
-      switch (ch)
+      开关 (ch)
 	{
-	case 'a':
+	情况 'a':
 	  a_flag = 1;
-	  break;
-	case 'v':
+	  中断;
+	情况 'v':
 	  v_flag = 1;
-	  break;
-	case 'h':
-	  usage (0);
-	case 'V':
-	  print_version ();
-	  return 0;
-	default:
+	  中断;
+	情况 'h':
+	  用法 (0);
+	情况 'V':
+	  打印版本 ();
+	  返回 0;
+	默认:
 	  fprintf (stderr, "Try `%s --help' for more information.\n",
 		   program_invocation_short_name);
-	  return 1;
+	  返回 1;
 	}
     }
   argc -= optind;
   argv += optind;
 
-  if (v_flag)
+  如果 (v_flag)
     {
-      if (a_flag || argc < 2)
-	usage (1);
-      for (sp = spec_table; sp->name != NULL; sp++)
+      如果 (a_flag || argc < 2)
+	用法 (1);
+      循环 (sp = spec_table; sp->name != NULL; sp++)
 	{
-	  if (strcmp (argv[0], sp->name) == 0)
+	  如果 (strcmp (argv[0], sp->name) == 0)
 	    {
-	      if (sp->valid != 1)
+	      如果 (sp->valid != 1)
 		error (EXIT_FAILURE, 0, "unsupported specification \"%s\"", argv[0]);
-	      break;
+	      中断;
 	    }
 	}
-      if (sp->name == NULL)
+      如果 (sp->name == NULL)
 	error (EXIT_FAILURE, 0, "unknown specification \"%s\"", argv[0]);
       argc--;
       argv++;
     }
 
-  if (!a_flag)
+  如果 (!a_flag)
     {
-      if (argc == 0)
-	usage (1);
+      如果 (argc == 0)
+	用法 (1);
       varname = argv[0];
       argc--;
       argv++;
     }
-  else
+  否则
     varname = NULL;
 
-  if (argc > 1)
-    usage (1);
+  如果 (argc > 1)
+    用法 (1);
   pathname = argv[0];  /* may be NULL */
 
   found = 0;
-  for (cp = conf_table; cp->name != NULL; cp++)
+  循环 (cp = conf_table; cp->name != NULL; cp++)
     {
-      if (a_flag || strcmp (varname, cp->name) == 0)
+      如果 (a_flag || strcmp (varname, cp->name) == 0)
 	{
 	  /* LINTED weird expression */
-	  if ((cp->type == PATHCONF) == (pathname != NULL))
+	  如果 ((cp->type == PATHCONF) == (pathname != NULL))
 	    {
-	      printvar (cp, pathname);
+	      打印变量 (cp, pathname);
 	      found = 1;
 	    }
-	  else if (!a_flag)
-	    usage (1);
+	  否则 如果 (!a_flag)
+	    用法 (1);
 	}
     }
 
-  if (!a_flag && !found)
+  如果 (!a_flag && !found)
     error (EXIT_FAILURE, 0, "Unrecognized variable `%s'", varname);
 
   fflush (stdout);
-  return ferror (stdout) ? EXIT_FAILURE : EXIT_SUCCESS;
+  返回 ferror (stdout) ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 

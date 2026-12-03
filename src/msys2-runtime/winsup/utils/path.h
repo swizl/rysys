@@ -9,30 +9,30 @@ details. */
 #ifndef _PATH_H_
 #define _PATH_H_
 
-struct mnt_t
+结构体 mnt_t
 {
-  char *native;
-  char *posix;
-  unsigned flags;
+  字符 *native;
+  字符 *posix;
+  无符号 flags;
 };
 
-char *cygpath (const char *s, ...);
-char *cygpath_rel (const char *cwd, const char *s, ...);
-bool is_exe (HANDLE);
-bool is_symlink (HANDLE);
-bool readlink (HANDLE, char *, size_t);
-int get_word (HANDLE, int);
-int get_dword (HANDLE, int);
-bool from_fstab_line (mnt_t *m, char *line, bool user);
+字符 *转换路径 (常量 字符 *s, ...);
+字符 *相对转换路径 (常量 字符 *cwd, 常量 字符 *s, ...);
+布尔类型 是可执行文件 (HANDLE);
+布尔类型 是符号链接 (HANDLE);
+布尔类型 readlink (HANDLE, 字符 *, size_t);
+整数 取字 (HANDLE, 整数);
+整数 取双字 (HANDLE, 整数);
+布尔类型 解析fstab行 (mnt_t *m, 字符 *line, 布尔类型 user);
 
-extern mnt_t mount_table[255];
-extern int max_mount_entry;
+外部 mnt_t mount_table[255];
+外部 整数 max_mount_entry;
 
 #ifndef SYMLINK_MAX
 #define SYMLINK_MAX 4095  /* PATH_MAX - 1 */
 #endif
 
 DWORD testsuite_getcwd (DWORD nBufferLength, LPSTR lpBuffer);
-void testsuite_read_mounts (void);
+空 testsuite_read_mounts (空);
 
 #endif

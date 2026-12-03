@@ -15,11 +15,11 @@ details. */
 #include <getopt.h>
 #include <rywin/version.h>
 
-static void remove_all_user_mounts ();
+静态 空 卸载全部用户挂载 ();
 
-static const char *progname;
+静态 常量 字符 *progname;
 
-struct option longopts[] =
+结构体 option longopts[] =
 {
   {"help", no_argument, NULL, 'h' },
   {"remove-user-mounts", no_argument, NULL, 'U'},
@@ -27,10 +27,10 @@ struct option longopts[] =
   {NULL, 0, NULL, 0}
 };
 
-char opts[] = "hUV";
+字符 opts[] = "hUV";
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *where = stderr)
+静态 空 属性 ((不返回))
+用法 (FILE *where = stderr)
 {
   fprintf (where, "\
 Usage: %s [OPTION] [<posixpath>]\n\
@@ -44,15 +44,15 @@ Unmount filesystems\n\
   exit (where == stderr ? 1 : 0);
 }
 
-static void
-error (const char *path)
+静态 空
+报错 (常量 字符 *path)
 {
   fprintf (stderr, "%s: %s: %s\n", progname, path, strerror (errno));
   exit (1);
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("umount (cygwin) %d.%d.%d\n"
 	  "Unmount filesystem utility\n"
@@ -65,13 +65,13 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int i;
-  int flags = 0;
-  int default_flag = MOUNT_SYSTEM;
-  enum do_what
+  整数 i;
+  整数 flags = 0;
+  整数 default_flag = MOUNT_SYSTEM;
+  枚举 do_what
   {
     nada,
     saw_remove_all_user_mounts
@@ -79,59 +79,59 @@ main (int argc, char **argv)
 
   progname = program_invocation_short_name;
 
-  if (argc == 1)
-    usage ();
+  如果 (argc == 1)
+    用法 ();
 
-  while ((i = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (i)
+  当 ((i = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (i)
       {
-      case 'h':
-	usage (stdout);
-      case 'U':
-	if (do_what != nada)
-	  usage ();
+      情况 'h':
+	用法 (stdout);
+      情况 'U':
+	如果 (do_what != nada)
+	  用法 ();
 	do_what = saw_remove_all_user_mounts;
-	break;
-      case 'V':
-	print_version ();
+	中断;
+      情况 'V':
+	打印版本 ();
 	exit (0);
-      default:
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n", progname);
 	exit (1);
       }
 
-  switch (do_what)
+  开关 (do_what)
     {
-    case saw_remove_all_user_mounts:
-      if (optind != argc)
-	usage ();
-      remove_all_user_mounts ();
-      break;
-    default:
-      if (optind != argc - 1)
-	usage ();
-      if (rywin_umount (argv[optind], flags | default_flag) != 0)
-	error (argv[optind]);
+    情况 saw_remove_all_user_mounts:
+      如果 (optind != argc)
+	用法 ();
+      卸载全部用户挂载 ();
+      中断;
+    默认:
+      如果 (optind != argc - 1)
+	用法 ();
+      如果 (rywin_umount (argv[optind], flags | default_flag) != 0)
+	报错 (argv[optind]);
     }
 
-  return 0;
+  返回 0;
 }
 
 /* remove_all_user_mounts: Unmount all user mounts. */
-static void
-remove_all_user_mounts ()
+静态 空
+卸载全部用户挂载 ()
 {
   FILE *m = setmntent ("/-not-used-", "r");
-  struct mntent *p;
+  结构体 mntent *p;
 
-  while ((p = getmntent (m)) != NULL)
+  当 ((p = getmntent (m)) != NULL)
     {
       /* Remove the mount if it's a user mount. */
-      if (strncmp (p->mnt_type, "user", 4) == 0 &&
+      如果 (strncmp (p->mnt_type, "user", 4) == 0 &&
 	  strstr (p->mnt_opts, "noumount") == NULL)
 	{
-	  if (rywin_umount (p->mnt_dir, 0))
-	    error (p->mnt_dir);
+	  如果 (rywin_umount (p->mnt_dir, 0))
+	    报错 (p->mnt_dir);
 
 	  /* We've modified the table so we need to start over. */
 	  endmntent (m);

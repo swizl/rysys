@@ -21,17 +21,17 @@ details. */
 
 #define REG_AUTO -1
 
-int value_type = REG_AUTO;
+整数 value_type = REG_AUTO;
 
-char key_sep = DEFAULT_KEY_SEPARATOR;
+字符 key_sep = DEFAULT_KEY_SEPARATOR;
 
 #define LIST_KEYS	0x01
 #define LIST_VALS	0x02
 #define LIST_ALL	(LIST_KEYS | LIST_VALS)
 
-static char *prog_name;
+静态 字符 *prog_name;
 
-static struct option longopts[] =
+静态 结构体 option longopts[] =
 {
   {"binary", no_argument, NULL, 'b' },
   {"dword", no_argument, NULL, 'd' },
@@ -57,9 +57,9 @@ static struct option longopts[] =
   {NULL, 0, NULL, 0}
 };
 
-static char opts[] = "bdDefhiklmnpqQsvVwWxK:";
+静态 字符 opts[] = "bdDefhiklmnpqQsvVwWxK:";
 
-const char *types[] =
+常量 字符 *types[] =
 {
   "REG_NONE",
   "REG_SZ",
@@ -75,27 +75,27 @@ const char *types[] =
   "REG_QWORD",
 };
 
-int listwhat = 0;
-int postfix = 0;
-int verbose = 0;
-int quiet = 0;
-int hex = 0;
+整数 listwhat = 0;
+整数 postfix = 0;
+整数 verbose = 0;
+整数 quiet = 0;
+整数 hex = 0;
 DWORD wow64 = 0;
 DWORD restore_flags = 0;
-char **argv;
+字符 **argv;
 
 HKEY key;
-wchar_t *value;
+宽字符 *value;
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *where = stderr)
+静态 空 属性 ((不返回))
+用法 (FILE *where = stderr)
 {
   fprintf (where, ""
   "Usage: %s [OPTION] ACTION KEY [data...]\n"
   "\n"
   "View or edit the Win32 registry\n"
   "\n", prog_name);
-  if (where == stdout)
+  如果 (where == stdout)
     {
       fprintf (where, ""
       "Actions:\n"
@@ -172,7 +172,7 @@ usage (FILE *where = stderr)
       "Example:\n"
       "%s list '/HKLM/SOFTWARE/Classes/MIME/Database/Content Type/audio\\/wav'\n\n", prog_name);
     }
-  if (where == stderr)
+  如果 (where == stderr)
     fprintf (where,
     "ACTION is one of add, check, get, list, remove, set, unset, load, unload, save\n"
     "\n"
@@ -180,8 +180,8 @@ usage (FILE *where = stderr)
   exit (where == stderr ? 1 : 0);
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("regtool (cygwin) %d.%d.%d\n"
 	  "Registry tool\n"
@@ -194,12 +194,12 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-void
-Fail (unsigned int rv)
+空
+失败 (无符号 整数 rv)
 {
-  wchar_t *buf;
+  宽字符 *buf;
 
-  if (!quiet)
+  如果 (!quiet)
     {
       FormatMessageW (FORMAT_MESSAGE_ALLOCATE_BUFFER
 		      | FORMAT_MESSAGE_FROM_SYSTEM,
@@ -210,9 +210,9 @@ Fail (unsigned int rv)
   exit (1);
 }
 
-static struct
+静态 结构体
 {
-  const char *string;
+  常量 字符 *string;
   HKEY key;
 } wkprefixes[] =
 {
@@ -234,755 +234,755 @@ static struct
   {0, 0}
 };
 
-void
-translate (char *key)
+空
+翻译 (字符 *key)
 {
 #define isodigit(c) (strchr("01234567", c))
 #define tooct(c)    ((c)-'0')
 #define tohex(c)    (strchr(_hs,tolower(c))-_hs)
-  static char _hs[] = "0123456789abcdef";
+  静态 字符 _hs[] = "0123456789abcdef";
 
-  char *d = key;
-  char *s = key;
-  char c;
+  字符 *d = key;
+  字符 *s = key;
+  字符 c;
 
-  while (*s)
+  当 (*s)
     {
-      if (*s == '\\')
-	switch (*++s)
+      如果 (*s == '\\')
+	开关 (*++s)
 	  {
-	  case 'a':
+	  情况 'a':
 	    *d++ = '\007';
-	    break;
-	  case 'b':
+	    中断;
+	  情况 'b':
 	    *d++ = '\b';
-	    break;
-	  case 'e':
+	    中断;
+	  情况 'e':
 	    *d++ = '\033';
-	    break;
-	  case 'f':
+	    中断;
+	  情况 'f':
 	    *d++ = '\f';
-	    break;
-	  case 'n':
+	    中断;
+	  情况 'n':
 	    *d++ = '\n';
-	    break;
-	  case 'r':
+	    中断;
+	  情况 'r':
 	    *d++ = '\r';
-	    break;
-	  case 't':
+	    中断;
+	  情况 't':
 	    *d++ = '\t';
-	    break;
-	  case 'v':
+	    中断;
+	  情况 'v':
 	    *d++ = '\v';
-	    break;
-	  case '0':
-	  case '1':
-	  case '2':
-	  case '3':
-	  case '4':
-	  case '5':
-	  case '6':
-	  case '7':
+	    中断;
+	  情况 '0':
+	  情况 '1':
+	  情况 '2':
+	  情况 '3':
+	  情况 '4':
+	  情况 '5':
+	  情况 '6':
+	  情况 '7':
 	    c = tooct (*s);
-	    if (isodigit (s[1]))
+	    如果 (isodigit (s[1]))
 	      {
 		c = (c << 3) | tooct (*++s);
-		if (isodigit (s[1]))
+		如果 (isodigit (s[1]))
 		  c = (c << 3) | tooct (*++s);
 	      }
 	    *d++ = c;
-	    break;
-	  case 'x':
-	    if (!isxdigit (s[1]))
+	    中断;
+	  情况 'x':
+	    如果 (!isxdigit (s[1]))
 	      c = '0';
-	    else
+	    否则
 	      {
 		c = tohex (*++s);
-		if (isxdigit (s[1]))
+		如果 (isxdigit (s[1]))
 		  c = (c << 4) | tohex (*++s);
 	      }
 	    *d++ = c;
-	    break;
-	  default:		/* before non-special char: just add the char */
+	    中断;
+	  默认:		/* before non-special char: just add the char */
 	    *d++ = *s;
-	    break;
+	    中断;
 	  }
-      else if (*s == '/')
+      否则 如果 (*s == '/')
 	*d++ = '\\';
-      else
+      否则
 	*d++ = *s;
       ++s;
     }
   *d = '\0';
 }
 
-void
-find_key (int howmanyparts, REGSAM access, int option = 0)
+空
+查找键 (整数 howmanyparts, REGSAM access, 整数 option = 0)
 {
   HKEY base;
-  int rv;
-  char *n = argv[0], *e, *h, c;
-  char* host = NULL;
-  int i;
+  整数 rv;
+  字符 *n = argv[0], *e, *h, c;
+  字符* host = NULL;
+  整数 i;
   size_t len;
 
-  if (*n == '/')
-    translate (n);
-  if (*n != '\\')
+  如果 (*n == '/')
+    翻译 (n);
+  如果 (*n != '\\')
     {
       /* expect host:/key/value format */
-      host = (char*) malloc (strlen (n) + 1);
+      host = (字符*) malloc (strlen (n) + 1);
       host[0] = host [1] = '\\';
-      for (e = n, h = host + 2; *e && *e != ':'; e++, h++)
+      循环 (e = n, h = host + 2; *e && *e != ':'; e++, h++)
 	*h = *e;
       *h = 0;
       n = e + 1;
-      if (*n == '/')
-	translate (n);
+      如果 (*n == '/')
+	翻译 (n);
     }
-  else if (n[0] == '\\' && n[1] == '\\')
+  否则 如果 (n[0] == '\\' && n[1] == '\\')
     {
       /* expect //host/key/value format */
-      host = (char*) malloc (strlen (n) + 1);
+      host = (字符*) malloc (strlen (n) + 1);
       host[0] = host[1] = '\\';
-      for (e = n + 2, h = host + 2; *e && *e != '\\'; e++, h++)
+      循环 (e = n + 2, h = host + 2; *e && *e != '\\'; e++, h++)
 	*h = *e;
       *h = 0;
       n = e;
     }
-  else if (strncmp ("\\proc\\registry", n, strlen ("\\proc\\registry")) == 0)
+  否则 如果 (strncmp ("\\proc\\registry", n, strlen ("\\proc\\registry")) == 0)
     {
       /* skip /proc/registry{,32,64}/ prefix */
       n += strlen ("\\proc\\registry");
-      if (strncmp ("64", n, strlen ("64")) == 0)
+      如果 (strncmp ("64", n, strlen ("64")) == 0)
         n += strlen ("64");
-      else if (strncmp ("32", n, strlen ("32")) == 0)
+      否则 如果 (strncmp ("32", n, strlen ("32")) == 0)
         n += strlen ("32");
     }
-  while (*n != '\\')
+  当 (*n != '\\')
     n++;
   *n++ = 0;
-  for (e = n; *e && *e != '\\'; e++);
+  循环 (e = n; *e && *e != '\\'; e++);
   c = *e;
   *e = 0;
-  for (i = 0; wkprefixes[i].string; i++)
-    if (strcmp (wkprefixes[i].string, n) == 0)
-      break;
-  if (!wkprefixes[i].string)
+  循环 (i = 0; wkprefixes[i].string; i++)
+    如果 (strcmp (wkprefixes[i].string, n) == 0)
+      中断;
+  如果 (!wkprefixes[i].string)
     {
       fprintf (stderr, "Unknown key prefix.  Valid prefixes are:\n");
-      for (i = 0; wkprefixes[i].string; i++)
+      循环 (i = 0; wkprefixes[i].string; i++)
 	fprintf (stderr, "\t%s\n", wkprefixes[i].string);
       exit (1);
     }
 
   n = e;
   *e = c;
-  while (*n && *n == '\\')
+  当 (*n && *n == '\\')
     n++;
   e = n + strlen (n);
-  if (howmanyparts > 1)
+  如果 (howmanyparts > 1)
     {
-      while (n < e && *e != key_sep)
+      当 (n < e && *e != key_sep)
 	e--;
-      if (*e != key_sep)
+      如果 (*e != key_sep)
 	{
 	  key = wkprefixes[i].key;
-	  if (value)
+	  如果 (value)
 	    free (value);
 	  len = mbstowcs (NULL, n, 0) + 1;
-	  value = (wchar_t *) malloc (len * sizeof (wchar_t));
+	  value = (宽字符 *) malloc (len * 大小 (宽字符));
 	  mbstowcs (value, n, len);
-	  return;
+	  返回;
 	}
-      else
+      否则
 	{
 	  *e = 0;
-	  if (value)
+	  如果 (value)
 	    free (value);
 	  len = mbstowcs (NULL, e + 1, 0) + 1;
-	  value = (wchar_t *) malloc (len * sizeof (wchar_t));
+	  value = (宽字符 *) malloc (len * 大小 (宽字符));
 	  mbstowcs (value, e + 1, len);
 	}
     }
-  if (host)
+  如果 (host)
     {
       rv = RegConnectRegistry (host, wkprefixes[i].key, &base);
-      if (rv != ERROR_SUCCESS)
-	Fail (rv);
+      如果 (rv != ERROR_SUCCESS)
+	失败 (rv);
       free (host);
     }
-  else
+  否则
     base = wkprefixes[i].key;
 
-  if (n[0] == 0)
+  如果 (n[0] == 0)
     key = base;
-  else
+  否则
     {
       len = mbstowcs (NULL, n, 0) + 1;
-      wchar_t name[len];
+      宽字符 name[len];
       mbstowcs (name, n, len);
-      if (access)
+      如果 (access)
 	{
 	  rv = RegOpenKeyExW (base, name, 0, access | wow64, &key);
-	  if (option && (rv == ERROR_SUCCESS || rv == ERROR_ACCESS_DENIED))
+	  如果 (option && (rv == ERROR_SUCCESS || rv == ERROR_ACCESS_DENIED))
 	    {
 	      /* reopen with desired option due to missing option support in
 		 RegOpenKeyE */
 	      /* FIXME: may create the key in rare cases (e.g. access denied
 		 in parent) */
 	      HKEY key2;
-	      if (RegCreateKeyExW (base, name, 0, NULL, option, access | wow64,
+	      如果 (RegCreateKeyExW (base, name, 0, NULL, option, access | wow64,
 				  NULL, &key2, NULL)
 		  == ERROR_SUCCESS)
 		{
-		  if (rv == ERROR_SUCCESS)
+		  如果 (rv == ERROR_SUCCESS)
 		    RegCloseKey (key);
 		  key = key2;
 		  rv = ERROR_SUCCESS;
 		}
 	    }
-	  if (rv != ERROR_SUCCESS)
-	    Fail (rv);
+	  如果 (rv != ERROR_SUCCESS)
+	    失败 (rv);
 	}
-      else if (argv[1])
+      否则 如果 (argv[1])
 	{
 	  ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
-	  wchar_t win32_path[len];
+	  宽字符 win32_path[len];
 	  rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
 	  rv = RegLoadKeyW (base, name, win32_path);
-	  if (rv != ERROR_SUCCESS)
-	    Fail (rv);
-	  if (verbose)
+	  如果 (rv != ERROR_SUCCESS)
+	    失败 (rv);
+	  如果 (verbose)
 	    printf ("key %ls loaded from file %ls\n", name, win32_path);
 	}
-      else
+      否则
 	{
 	  rv = RegUnLoadKeyW (base, name);
-	  if (rv != ERROR_SUCCESS)
-	    Fail (rv);
-	  if (verbose)
+	  如果 (rv != ERROR_SUCCESS)
+	    失败 (rv);
+	  如果 (verbose)
 	    printf ("key %ls unloaded\n", name);
 	}
     }
 }
 
 
-int
-cmd_list ()
+整数
+命令列表 ()
 {
   DWORD num_subkeys, maxsubkeylen, num_values, maxvalnamelen, maxvaluelen;
   DWORD maxclasslen;
-  wchar_t *subkey_name, *value_name, *class_name, *vd;
-  unsigned char *value_data;
+  宽字符 *subkey_name, *value_name, *class_name, *vd;
+  无符号 字符 *value_data;
   DWORD i, j, m, n, t;
-  int v;
+  整数 v;
 
-  find_key (1, KEY_READ);
+  查找键 (1, KEY_READ);
   RegQueryInfoKeyW (key, 0, 0, 0, &num_subkeys, &maxsubkeylen, &maxclasslen,
 		    &num_values, &maxvalnamelen, &maxvaluelen, 0, 0);
 
-  subkey_name = (wchar_t *) malloc ((maxsubkeylen + 1) * sizeof (wchar_t));
-  class_name = (wchar_t *) malloc ((maxclasslen + 1) * sizeof (wchar_t));
-  value_name = (wchar_t *) malloc ((maxvalnamelen + 1) * sizeof (wchar_t));
-  value_data = (unsigned char *) malloc (maxvaluelen + 1);
+  subkey_name = (宽字符 *) malloc ((maxsubkeylen + 1) * 大小 (宽字符));
+  class_name = (宽字符 *) malloc ((maxclasslen + 1) * 大小 (宽字符));
+  value_name = (宽字符 *) malloc ((maxvalnamelen + 1) * 大小 (宽字符));
+  value_data = (无符号 字符 *) malloc (maxvaluelen + 1);
 
-  if (!listwhat)
+  如果 (!listwhat)
     listwhat = LIST_ALL;
 
-  if (listwhat & LIST_KEYS)
-    for (i = 0; i < num_subkeys; i++)
+  如果 (listwhat & LIST_KEYS)
+    循环 (i = 0; i < num_subkeys; i++)
       {
-	m = (maxsubkeylen + 1) * sizeof (wchar_t);
-	n = (maxclasslen + 1) * sizeof (wchar_t);
+	m = (maxsubkeylen + 1) * 大小 (宽字符);
+	n = (maxclasslen + 1) * 大小 (宽字符);
 	RegEnumKeyExW (key, i, subkey_name, &m, 0, class_name, &n, 0);
 	printf ("%ls", subkey_name);
-	if (postfix || verbose)
+	如果 (postfix || verbose)
 	  fputc (key_sep, stdout);
 
-	if (verbose)
+	如果 (verbose)
 	  printf (" (%ls)", class_name);
 
 	puts ("");
       }
 
-  if (listwhat & LIST_VALS)
-    for (i = 0; i < num_values; i++)
+  如果 (listwhat & LIST_VALS)
+    循环 (i = 0; i < num_values; i++)
       {
-	m = (maxvalnamelen + 1) * sizeof (wchar_t);
+	m = (maxvalnamelen + 1) * 大小 (宽字符);
 	n = maxvaluelen + 1;
 	RegEnumValueW (key, i, value_name, &m, 0, &t, (BYTE *) value_data, &n);
 	value_data[n] = 0;
-	if (!verbose)
+	如果 (!verbose)
 	  printf ("%ls\n", value_name);
-	else
+	否则
 	  {
 	    printf ("%ls (%s) = ", value_name, types[t]);
-	    switch (t)
+	    开关 (t)
 	      {
-	      case REG_NONE:
-	      case REG_BINARY:
-		for (j = 0; j < 8 && j < n; j++)
+	      情况 REG_NONE:
+	      情况 REG_BINARY:
+		循环 (j = 0; j < 8 && j < n; j++)
 		  printf ("%02x ", value_data[j]);
 		printf ("\n");
-		break;
-	      case REG_DWORD:
-		printf ("0x%08x (%u)\n", *(unsigned int *) value_data,
-			*(unsigned int *) value_data);
-		break;
-	      case REG_DWORD_BIG_ENDIAN:
+		中断;
+	      情况 REG_DWORD:
+		printf ("0x%08x (%u)\n", *(无符号 整数 *) value_data,
+			*(无符号 整数 *) value_data);
+		中断;
+	      情况 REG_DWORD_BIG_ENDIAN:
 		v = ((value_data[0] << 24)
 		     | (value_data[1] << 16)
 		     | (value_data[2] << 8)
 		     | (value_data[3]));
 		printf ("0x%08x (%d)\n", v, v);
-		break;
-	      case REG_QWORD:
+		中断;
+	      情况 REG_QWORD:
 		printf ("0x%016llx (%llu)\n",
-			*(unsigned long long *) value_data,
-			*(unsigned long long *) value_data);
-		break;
-	      case REG_EXPAND_SZ:
-	      case REG_SZ:
-	      case REG_LINK:
-		printf ("\"%ls\"\n", (wchar_t *) value_data);
-		break;
-	      case REG_MULTI_SZ:
-		vd = (wchar_t *) value_data;
-		while (vd && *vd)
+			*(无符号 长整型 长整型 *) value_data,
+			*(无符号 长整型 长整型 *) value_data);
+		中断;
+	      情况 REG_EXPAND_SZ:
+	      情况 REG_SZ:
+	      情况 REG_LINK:
+		printf ("\"%ls\"\n", (宽字符 *) value_data);
+		中断;
+	      情况 REG_MULTI_SZ:
+		vd = (宽字符 *) value_data;
+		当 (vd && *vd)
 		  {
 		    printf ("\"%ls\"", vd);
 		    vd = vd + wcslen (vd) + 1;
-		    if (*vd)
+		    如果 (*vd)
 		      printf (", ");
 		  }
 		printf ("\n");
-		break;
-	      default:
+		中断;
+	      默认:
 		printf ("?\n");
-		break;
+		中断;
 	      }
 	  }
       }
-  return 0;
+  返回 0;
 }
 
-int
-cmd_add ()
+整数
+命令添加 ()
 {
-  find_key (2, KEY_ALL_ACCESS);
+  查找键 (2, KEY_ALL_ACCESS);
   HKEY newkey;
   DWORD newtype;
-  int rv = RegCreateKeyExW (key, value, 0, NULL, REG_OPTION_NON_VOLATILE,
+  整数 rv = RegCreateKeyExW (key, value, 0, NULL, REG_OPTION_NON_VOLATILE,
 			    KEY_ALL_ACCESS | wow64, 0, &newkey, &newtype);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
 
-  if (verbose)
+  如果 (verbose)
     {
-      if (newtype == REG_OPENED_EXISTING_KEY)
+      如果 (newtype == REG_OPENED_EXISTING_KEY)
 	printf ("Key %ls already exists\n", value);
-      else
+      否则
 	printf ("Key %ls created\n", value);
     }
-  return 0;
+  返回 0;
 }
 
-int
-cmd_remove ()
+整数
+命令删除 ()
 {
   DWORD rv;
 
-  find_key (2, KEY_ALL_ACCESS);
-  if (wow64)
+  查找键 (2, KEY_ALL_ACCESS);
+  如果 (wow64)
     rv = RegDeleteKeyExW (key, value, wow64, 0);
-  else
+  否则
     rv = RegDeleteKeyW (key, value);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
-  if (verbose)
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
+  如果 (verbose)
     printf ("subkey %ls deleted\n", value);
-  return 0;
+  返回 0;
 }
 
-int
-cmd_check ()
+整数
+命令检查 ()
 {
-  find_key (1, KEY_READ);
-  if (verbose)
+  查找键 (1, KEY_READ);
+  如果 (verbose)
     printf ("key %s exists\n", argv[0]);
-  return 0;
+  返回 0;
 }
 
-int
-cmd_set ()
+整数
+命令设置 ()
 {
-  int i, n, max_n;
+  整数 i, n, max_n;
   DWORD v, rv;
-  unsigned long long llval;
-  char *a = argv[1], *data = 0;
-  find_key (2, KEY_ALL_ACCESS);
+  无符号 长整型 长整型 llval;
+  字符 *a = argv[1], *data = 0;
+  查找键 (2, KEY_ALL_ACCESS);
 
-  if (!a)
-    usage ();
-  if (value_type == REG_AUTO)
+  如果 (!a)
+    用法 ();
+  如果 (value_type == REG_AUTO)
     {
-      char *e;
+      字符 *e;
       llval = strtoull (a, &e, 0);
-      if (a[0] == '%')
+      如果 (a[0] == '%')
 	value_type = REG_EXPAND_SZ;
-      else if (a[0] && !*e)
+      否则 如果 (a[0] && !*e)
 	value_type = llval > 0xffffffffULL ? REG_QWORD : REG_DWORD;
-      else if (argv[2])
+      否则 如果 (argv[2])
 	value_type = REG_MULTI_SZ;
-      else
+      否则
 	value_type = REG_SZ;
     }
 
-  switch (value_type)
+  开关 (value_type)
     {
-    case REG_NONE:
-    case REG_BINARY:
-      for (n = 0; argv[n+1]; n++)
+    情况 REG_NONE:
+    情况 REG_BINARY:
+      循环 (n = 0; argv[n+1]; n++)
 	;
-      if (n == 1 && strcmp (argv[1], "-") == 0)
+      如果 (n == 1 && strcmp (argv[1], "-") == 0)
 	{ /* read from stdin */
 	  i = n = 0;
-	  for (;;)
+	  循环 (;;)
 	    {
-	      if (i <= n)
+	      如果 (i <= n)
 		{
 		  i = n + BUFSIZ;
-		  data = (char *) realloc (data, i);
+		  data = (字符 *) realloc (data, i);
 		}
-	      int r = fread (data+n, 1, i-n, stdin);
-	      if (r <= 0)
-		break;
+	      整数 r = fread (data+n, 1, i-n, stdin);
+	      如果 (r <= 0)
+		中断;
 	      n += r;
 	    }
 	}
-      else if (n > 0)
+      否则 如果 (n > 0)
 	{ /* parse hex from argv */
-	  data = (char *) malloc (n);
-	  for (i = 0; i < n; i++)
+	  data = (字符 *) malloc (n);
+	  循环 (i = 0; i < n; i++)
 	    {
-	      char *e;
+	      字符 *e;
 	      errno = 0;
 	      v = strtoul (argv[i+1], &e, 16);
-	      if (errno || v > 0xff || *e)
+	      如果 (errno || v > 0xff || *e)
 		{
 		  fprintf (stderr, "Invalid hex constant `%s'\n", argv[i+1]);
 		  exit (1);
 		}
-	      data[i] = (char) v;
+	      data[i] = (字符) v;
 	    }
 	}
-      rv = RegSetValueExW (key, value, 0, value_type, (const BYTE *) data, n);
-      break;
-    case REG_DWORD:
+      rv = RegSetValueExW (key, value, 0, value_type, (常量 BYTE *) data, n);
+      中断;
+    情况 REG_DWORD:
       v = strtoul (a, 0, 0);
-      rv = RegSetValueExW (key, value, 0, REG_DWORD, (const BYTE *) &v,
-			  sizeof (v));
-      break;
-    case REG_DWORD_BIG_ENDIAN:
+      rv = RegSetValueExW (key, value, 0, REG_DWORD, (常量 BYTE *) &v,
+			  大小 (v));
+      中断;
+    情况 REG_DWORD_BIG_ENDIAN:
       v = strtoul (a, 0, 0);
       v = (((v & 0xff) << 24)
 	   | ((v & 0xff00) << 8)
 	   | ((v & 0xff0000) >> 8)
 	   | ((v & 0xff000000) >> 24));
       rv = RegSetValueExW (key, value, 0, REG_DWORD_BIG_ENDIAN,
-			  (const BYTE *) &v, sizeof (v));
-      break;
-    case REG_QWORD:
+			  (常量 BYTE *) &v, 大小 (v));
+      中断;
+    情况 REG_QWORD:
       llval = strtoul (a, 0, 0);
-      rv = RegSetValueExW (key, value, 0, REG_QWORD, (const BYTE *) &llval,
-			  sizeof (llval));
-      break;
-    case REG_SZ:
-    case REG_EXPAND_SZ:
+      rv = RegSetValueExW (key, value, 0, REG_QWORD, (常量 BYTE *) &llval,
+			  大小 (llval));
+      中断;
+    情况 REG_SZ:
+    情况 REG_EXPAND_SZ:
       {
 	n = mbstowcs (NULL, a, 0);
-	wchar_t w[n + 1];
+	宽字符 w[n + 1];
 	mbstowcs (w, a, n + 1);
 	rv = RegSetValueExW (key, value, 0, value_type,
-			     (const BYTE *) w, (n + 1) * sizeof (wchar_t));
+			     (常量 BYTE *) w, (n + 1) * 大小 (宽字符));
       }
-      break;
-    case REG_MULTI_SZ:
-      for (i = 1, max_n = 1; argv[i]; i++)
+      中断;
+    情况 REG_MULTI_SZ:
+      循环 (i = 1, max_n = 1; argv[i]; i++)
 	max_n += mbstowcs (NULL, argv[i], 0) + 1;
-      data = (char *) malloc (max_n * sizeof (wchar_t));
-      for (i = 1, n = 0; argv[i]; i++)
-	n += mbstowcs ((wchar_t *) data + n, argv[i], max_n - n) + 1;
-      ((wchar_t *)data)[n] = L'\0';
-      rv = RegSetValueExW (key, value, 0, REG_MULTI_SZ, (const BYTE *) data,
-			   (n + 1) * sizeof (wchar_t));
-      break;
-    case REG_AUTO:
+      data = (字符 *) malloc (max_n * 大小 (宽字符));
+      循环 (i = 1, n = 0; argv[i]; i++)
+	n += mbstowcs ((宽字符 *) data + n, argv[i], max_n - n) + 1;
+      ((宽字符 *)data)[n] = L'\0';
+      rv = RegSetValueExW (key, value, 0, REG_MULTI_SZ, (常量 BYTE *) data,
+			   (n + 1) * 大小 (宽字符));
+      中断;
+    情况 REG_AUTO:
       rv = ERROR_SUCCESS;
-      break;
-    default:
+      中断;
+    默认:
       rv = ERROR_INVALID_CATEGORY;
-      break;
+      中断;
     }
 
-  if (data)
+  如果 (data)
     free(data);
 
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
 
-  return 0;
+  返回 0;
 }
 
-int
-cmd_unset ()
+整数
+命令取消设置 ()
 {
-  find_key (2, KEY_ALL_ACCESS);
+  查找键 (2, KEY_ALL_ACCESS);
   DWORD rv = RegDeleteValueW (key, value);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
-  if (verbose)
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
+  如果 (verbose)
     printf ("value %ls deleted\n", value);
-  return 0;
+  返回 0;
 }
 
-int
-cmd_get ()
+整数
+命令获取 ()
 {
-  find_key (2, KEY_READ);
+  查找键 (2, KEY_READ);
   DWORD vtype, dsize, rv;
   PBYTE data;
-  wchar_t *vd;
+  宽字符 *vd;
 
   rv = RegQueryValueExW (key, value, 0, &vtype, 0, &dsize);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
   data = (PBYTE) malloc (dsize + 1);
   rv = RegQueryValueExW (key, value, 0, &vtype, data, &dsize);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
-  if (value_type == REG_BINARY)
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
+  如果 (value_type == REG_BINARY)
     {
-      for (unsigned i = 0; i < dsize; i++)
-	printf ("%02x%c", (unsigned char)data[i],
+      循环 (无符号 i = 0; i < dsize; i++)
+	printf ("%02x%c", (无符号 字符)data[i],
 	  (i < dsize-1 ? ' ' : '\n'));
     }
-  else if (value_type == REG_NONE)
+  否则 如果 (value_type == REG_NONE)
     fwrite (data, dsize, 1, stdout);
-  else
-    switch (vtype)
+  否则
+    开关 (vtype)
       {
-      case REG_NONE:
-      case REG_BINARY:
+      情况 REG_NONE:
+      情况 REG_BINARY:
 	fwrite (data, dsize, 1, stdout);
-	break;
-      case REG_DWORD:
-	printf (hex ? "0x%08x\n" : "%u\n", *(unsigned int *) data);
-	break;
-      case REG_DWORD_BIG_ENDIAN:
+	中断;
+      情况 REG_DWORD:
+	printf (hex ? "0x%08x\n" : "%u\n", *(无符号 整数 *) data);
+	中断;
+      情况 REG_DWORD_BIG_ENDIAN:
 	rv = ((data[0] << 24)
 	      | (data[1] << 16)
 	      | (data[2] << 8)
 	      | (data[3]));
-	printf (hex ? "0x%08x\n" : "%u\n", (unsigned int) rv);
-	break;
-      case REG_QWORD:
-	printf (hex ? "0x%016llx\n" : "%llu\n", *(unsigned long long *) data);
-	break;
-      case REG_SZ:
-      case REG_LINK:
-	printf ("%ls\n", (wchar_t *) data);
-	break;
-      case REG_EXPAND_SZ:
-	if (value_type == REG_EXPAND_SZ)	// hack
+	printf (hex ? "0x%08x\n" : "%u\n", (无符号 整数) rv);
+	中断;
+      情况 REG_QWORD:
+	printf (hex ? "0x%016llx\n" : "%llu\n", *(无符号 长整型 长整型 *) data);
+	中断;
+      情况 REG_SZ:
+      情况 REG_LINK:
+	printf ("%ls\n", (宽字符 *) data);
+	中断;
+      情况 REG_EXPAND_SZ:
+	如果 (value_type == REG_EXPAND_SZ)	// hack
 	  {
-	    wchar_t *buf;
+	    宽字符 *buf;
 	    DWORD bufsize;
-	    bufsize = ExpandEnvironmentStringsW ((wchar_t *) data, 0, 0);
-	    buf = (wchar_t *) malloc (bufsize + 1);
-	    ExpandEnvironmentStringsW ((wchar_t *) data, buf, bufsize + 1);
+	    bufsize = ExpandEnvironmentStringsW ((宽字符 *) data, 0, 0);
+	    buf = (宽字符 *) malloc (bufsize + 1);
+	    ExpandEnvironmentStringsW ((宽字符 *) data, buf, bufsize + 1);
 	    free (data);
 	    data = (PBYTE) buf;
 	  }
-	printf ("%ls\n", (wchar_t *) data);
-	break;
-      case REG_MULTI_SZ:
-	vd = (wchar_t *) data;
-	while (vd && *vd)
+	printf ("%ls\n", (宽字符 *) data);
+	中断;
+      情况 REG_MULTI_SZ:
+	vd = (宽字符 *) data;
+	当 (vd && *vd)
 	  {
 	    printf ("%ls\n", vd);
 	    vd = vd + wcslen (vd) + 1;
 	  }
-	break;
+	中断;
       }
-  return 0;
+  返回 0;
 }
 
-int
-cmd_load ()
+整数
+命令加载 ()
 {
-  if (!argv[1])
-    usage ();
-  find_key (1, 0);
-  return 0;
+  如果 (!argv[1])
+    用法 ();
+  查找键 (1, 0);
+  返回 0;
 }
 
-int
-cmd_unload ()
+整数
+命令卸载 ()
 {
-  if (argv[1])
-    usage ();
-  find_key (1, 0);
-  return 0;
+  如果 (argv[1])
+    用法 ();
+  查找键 (1, 0);
+  返回 0;
 }
 
-int
-cmd_save ()
+整数
+命令保存 ()
 {
-  if (!argv[1])
-    usage ();
+  如果 (!argv[1])
+    用法 ();
   /* REG_OPTION_BACKUP_RESTORE is necessary to save /HKLM/SECURITY */
-  find_key (1, KEY_QUERY_VALUE, REG_OPTION_BACKUP_RESTORE);
+  查找键 (1, KEY_QUERY_VALUE, REG_OPTION_BACKUP_RESTORE);
   ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
-  wchar_t win32_path[len];
+  宽字符 win32_path[len];
   rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
   DWORD rv = RegSaveKeyW (key, win32_path, NULL);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
-  if (verbose)
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
+  如果 (verbose)
     printf ("key saved to %ls\n", win32_path);
-  return 0;
+  返回 0;
 }
 
-int
-cmd_restore ()
+整数
+命令恢复 ()
 {
-  if (!argv[1])
-    usage ();
+  如果 (!argv[1])
+    用法 ();
   /* REG_OPTION_BACKUP_RESTORE is necessary to restore /HKLM/SECURITY */
-  find_key (1, KEY_ALL_ACCESS, REG_OPTION_BACKUP_RESTORE);
+  查找键 (1, KEY_ALL_ACCESS, REG_OPTION_BACKUP_RESTORE);
   ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], NULL, 0);
-  wchar_t win32_path[len];
+  宽字符 win32_path[len];
   rywin_conv_path (CCP_POSIX_TO_WIN_W, argv[1], win32_path, len);
   DWORD rv = RegRestoreKeyW (key, win32_path, restore_flags);
-  if (rv != ERROR_SUCCESS)
-    Fail (rv);
-  if (verbose)
+  如果 (rv != ERROR_SUCCESS)
+    失败 (rv);
+  如果 (verbose)
     printf ("key saved to %ls\n", win32_path);
-  return 0;
+  返回 0;
 }
 
-static struct
+静态 结构体
 {
-  const char *name;
-  int (*func) ();
+  常量 字符 *name;
+  整数 (*func) ();
 } commands[] =
 {
-  {"list", cmd_list},
-  {"add", cmd_add},
-  {"remove", cmd_remove},
-  {"check", cmd_check},
-  {"set", cmd_set},
-  {"unset", cmd_unset},
-  {"get", cmd_get},
-  {"load", cmd_load},
-  {"unload", cmd_unload},
-  {"save", cmd_save},
-  {"restore", cmd_restore},
+  {"list", 命令列表},
+  {"add", 命令添加},
+  {"remove", 命令删除},
+  {"check", 命令检查},
+  {"set", 命令设置},
+  {"unset", 命令取消设置},
+  {"get", 命令获取},
+  {"load", 命令加载},
+  {"unload", 命令卸载},
+  {"save", 命令保存},
+  {"restore", 命令恢复},
   {0, 0}
 };
 
-int
-main (int argc, char **_argv)
+整数
+main (整数 argc, 字符 **_argv)
 {
-  int g;
+  整数 g;
 
   setlocale (LC_ALL, "");
 
   prog_name = program_invocation_short_name;
 
-  while ((g = getopt_long (argc, _argv, opts, longopts, NULL)) != EOF)
-    switch (g)
+  当 ((g = getopt_long (argc, _argv, opts, longopts, NULL)) != EOF)
+    开关 (g)
 	{
-	case 'b':
+	情况 'b':
 	  value_type = REG_BINARY;
-	  break;
-	case 'd':
+	  中断;
+	情况 'd':
 	  value_type = REG_DWORD;
-	  break;
-	case 'D':
+	  中断;
+	情况 'D':
 	  value_type = REG_DWORD_BIG_ENDIAN;
-	  break;
-	case 'e':
+	  中断;
+	情况 'e':
 	  value_type = REG_EXPAND_SZ;
-	  break;
-	case 'f':
+	  中断;
+	情况 'f':
 	  restore_flags = REG_FORCE_RESTORE;
-	  break;
-	case 'k':
+	  中断;
+	情况 'k':
 	  listwhat |= LIST_KEYS;
-	  break;
-	case 'h':
-	  usage (stdout);
-	case 'i':
+	  中断;
+	情况 'h':
+	  用法 (stdout);
+	情况 'i':
 	  value_type = REG_DWORD;
-	  break;
-	case 'l':
+	  中断;
+	情况 'l':
 	  listwhat |= LIST_VALS;
-	  break;
-	case 'm':
+	  中断;
+	情况 'm':
 	  value_type = REG_MULTI_SZ;
-	  break;
-	case 'n':
+	  中断;
+	情况 'n':
 	  value_type = REG_NONE;
-	  break;
-	case 'p':
+	  中断;
+	情况 'p':
 	  postfix++;
-	  break;
-	case 'q':
+	  中断;
+	情况 'q':
 	  quiet++;
-	  break;
-	case 'Q':
+	  中断;
+	情况 'Q':
 	  value_type = REG_QWORD;
-	  break;
-	case 's':
+	  中断;
+	情况 's':
 	  value_type = REG_SZ;
-	  break;
-	case 'v':
+	  中断;
+	情况 'v':
 	  verbose++;
-	  break;
-	case 'V':
-	  print_version ();
+	  中断;
+	情况 'V':
+	  打印版本 ();
 	  exit (0);
-	case 'w':
+	情况 'w':
 	  wow64 = KEY_WOW64_64KEY;
-	  break;
-	case 'W':
+	  中断;
+	情况 'W':
 	  wow64 = KEY_WOW64_32KEY;
-	  break;
-	case 'x':
+	  中断;
+	情况 'x':
 	  hex++;
-	  break;
-	case 'K':
+	  中断;
+	情况 'K':
 	  key_sep = *optarg;
-	  break;
-	default :
+	  中断;
+	默认 :
 	  fprintf (stderr, "Try `%s --help' for more information.\n",
 		   prog_name);
-	  return 1;
+	  返回 1;
 	}
 
-  if ((_argv[optind] == NULL) || (_argv[optind+1] == NULL))
-    usage ();
+  如果 ((_argv[optind] == NULL) || (_argv[optind+1] == NULL))
+    用法 ();
 
   argv = _argv + optind;
-  int i;
-  for (i = 0; commands[i].name; i++)
-    if (strcmp (commands[i].name, argv[0]) == 0)
+  整数 i;
+  循环 (i = 0; commands[i].name; i++)
+    如果 (strcmp (commands[i].name, argv[0]) == 0)
       {
 	argv++;
-	return commands[i].func ();
+	返回 commands[i].func ();
       }
-  usage ();
+  用法 ();
 }

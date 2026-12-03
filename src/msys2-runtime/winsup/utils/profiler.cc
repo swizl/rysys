@@ -27,9 +27,9 @@
 #include <sys/cygwin.h>
 #include "rywin/version.h"
 #include "gcc_seh.h"
-typedef unsigned long ulong;
-typedef unsigned short ushort;
-typedef uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h
+类型定义 无符号 长整型 ulong;
+类型定义 无符号 短整型 ushort;
+类型定义 uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h
 #define NO_GLOBALS_H
 #include "gmon.h"
 #include "path.h"
@@ -48,20 +48,20 @@ typedef uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h
 #define MS_VC_EXCEPTION 0x406D1388 // thread name notification from child
 
 DWORD       child_pid;
-int         debugging = 0;
-void       *drive_map;
-int         events = 0;
-int         forkprofile = 0;
-int         new_window;
-int         numprocesses;
+整数         debugging = 0;
+空       *drive_map;
+整数         events = 0;
+整数         forkprofile = 0;
+整数         new_window;
+整数         numprocesses;
 FILE       *ofile = stdout;
-const char *pgm;
-char       *prefix = (char *) "gmon.out";
-int         samplerate = 100; // in Hz; up to 1000 might work
-int         verbose = 0;
+常量 字符 *pgm;
+字符       *prefix = (字符 *) "gmon.out";
+整数         samplerate = 100; // in Hz; up to 1000 might work
+整数         verbose = 0;
 
-void __attribute__ ((__noreturn__))
-usage (FILE *where = stderr)
+空 属性 ((不返回))
+用法 (FILE *where = stderr)
 {
   fprintf (where, "\
 Usage: %s [OPTIONS] <command-line>\n\
@@ -87,50 +87,50 @@ OPTIONS are:\n\
 }
 
 /* A span is a memory address range covering an EXE's or DLL's .text segment. */
-struct span_list
+结构体 span_list
 {
   WCHAR  *name;
   LPVOID  base;
   size_t  textlo;
   size_t  texthi;
-  int     hitcount;
-  int     hitbuckets;
-  int     numbuckets;
-  int    *buckets;
-  struct span_list *next;
+  整数     hitcount;
+  整数     hitbuckets;
+  整数     numbuckets;
+  整数    *buckets;
+  结构体 span_list *next;
 };
 
 /* A thread. */
-struct thread_list
+结构体 thread_list
 {
   DWORD   tid;
   HANDLE  hthread;
   WCHAR  *name;
-  struct thread_list *next;
+  结构体 thread_list *next;
 };
 
 /* A child is any process being sampled in this profiler run. */
-struct child_list
+结构体 child_list
 {
   DWORD  pid;
-  volatile int profiling;
+  易变 整数 profiling;
   HANDLE hproc;
   HANDLE hquitevt;
   HANDLE hprofthr;
   CONTEXT            *context;
-  struct thread_list *threads;
-  struct span_list   *spans;
-  struct child_list  *next;
+  结构体 thread_list *threads;
+  结构体 span_list   *spans;
+  结构体 child_list  *next;
 };
 
 child_list children;
-typedef struct child_list child;
+类型定义 结构体 child_list child;
 
-void
-note (const char *fmt, ...)
+空
+记录 (常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   vsprintf (buf, fmt, args);
@@ -140,19 +140,19 @@ note (const char *fmt, ...)
   fflush (ofile);
 }
 
-void
-warn (int geterrno, const char *fmt, ...)
+空
+警告 (整数 geterrno, 常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   sprintf (buf, "%s: ", pgm);
   vsprintf (strchr (buf, '\0'), fmt, args);
   va_end (args);
-  if (geterrno)
+  如果 (geterrno)
     perror (buf);
-  else
+  否则
     {
       fputs (buf, ofile);
       fputs ("\n", ofile);
@@ -160,62 +160,62 @@ warn (int geterrno, const char *fmt, ...)
     }
 }
 
-void __attribute__ ((noreturn))
-error (int geterrno, const char *fmt, ...)
+空 属性 ((noreturn))
+报错 (整数 geterrno, 常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   vsprintf (buf, fmt, args);
   va_end (args);
-  warn (geterrno, "%s", buf);
+  警告 (geterrno, "%s", buf);
 
   exit (1);
 }
 
 size_t
-sample (CONTEXT *context, HANDLE h)
+采样 (CONTEXT *context, HANDLE h)
 {
   size_t status;
 
-  if (-1U == SuspendThread (h))
-    return 0ULL;
+  如果 (-1U == SuspendThread (h))
+    返回 0ULL;
   status = GetThreadContext (h, context);
-  if (-1U == ResumeThread (h))
-    if (verbose)
-      note ("*** unable to resume thread %d; continuing anyway\n", h);
+  如果 (-1U == ResumeThread (h))
+    如果 (verbose)
+      记录 ("*** unable to resume thread %d; continuing anyway\n", h);
 
-  if (0 == status)
+  如果 (0 == status)
     {
-      if (verbose)
-        note ("*** unable to get context for thread %d\n", h);
-      return 0ULL;
+      如果 (verbose)
+        记录 ("*** unable to get context for thread %d\n", h);
+      返回 0ULL;
     }
-  else
+  否则
 #ifdef __x86_64__
-    return context->Rip;
+    返回 context->Rip;
 #else
 #error unimplemented for this target
 #endif
 }
 
-void
-bump_bucket (child *c, size_t pc)
+空
+累计桶 (child *c, size_t pc)
 {
   span_list *s = c->spans;
 
 //note ("%lu %p\n", (ulong) c->pid, pc);
-  if (pc == 0ULL)
-    return;
-  while (s)
+  如果 (pc == 0ULL)
+    返回;
+  当 (s)
     {
-      if (pc >= s->textlo && pc < s->texthi)
+      如果 (pc >= s->textlo && pc < s->texthi)
         {
-          if (0 == s->buckets[(pc - s->textlo) >> SCALE_SHIFT]++)
+          如果 (0 == s->buckets[(pc - s->textlo) >> SCALE_SHIFT]++)
             ++s->hitbuckets;
           ++s->hitcount;
-          return;
+          返回;
         }
       s = s->next;
     }
@@ -228,52 +228,52 @@ bump_bucket (child *c, size_t pc)
    *     Note that if the app dynamically adds and deletes such regions, the
    *     profiling info on them will be confusing if their addresses overlap.
    */
-  if (verbose)
-    note ("*** pc %p out of range for pid %lu\n", pc, (ulong) c->pid);
+  如果 (verbose)
+    记录 ("*** pc %p out of range for pid %lu\n", pc, (ulong) c->pid);
 }
 
 /* profiler runs on its own thread; each child has a separate profiler. */
 DWORD WINAPI
-profiler (void *vp)
+分析器 (空 *vp)
 {
   child *c = (child *) vp;
 
-  while (c->profiling)
+  当 (c->profiling)
     {
       thread_list *t = c->threads;
 
-      while (t)
+      当 (t)
         {
-          if (t->hthread)
-            bump_bucket (c, sample (c->context, t->hthread));
+          如果 (t->hthread)
+            累计桶 (c, 采样 (c->context, t->hthread));
           t = t->next;
         }
 
-      if (WaitForSingleObject (c->hquitevt, 1000 / samplerate) == WAIT_OBJECT_0)
-        break;
+      如果 (WaitForSingleObject (c->hquitevt, 1000 / samplerate) == WAIT_OBJECT_0)
+        中断;
     }
 
-  return 0;
+  返回 0;
 }
 
-void
-start_profiler (child *c)
+空
+启动分析器 (child *c)
 {
   DWORD  tid;
 
-  if (verbose)
-    note ("*** start profiler thread on pid %lu\n", (ulong) c->pid);
-  c->context = (CONTEXT *) calloc (1, sizeof (CONTEXT));
-  if (!c->context)
-    error (0, "unable to allocate CONTEXT buffer");
+  如果 (verbose)
+    记录 ("*** start profiler thread on pid %lu\n", (ulong) c->pid);
+  c->context = (CONTEXT *) calloc (1, 大小 (CONTEXT));
+  如果 (!c->context)
+    报错 (0, "unable to allocate CONTEXT buffer");
   c->context->ContextFlags = CONTEXT_CONTROL;
   c->hquitevt = CreateEvent (NULL, TRUE, FALSE, NULL);
-  if (!c->hquitevt)
-    error (0, "unable to create quit event");
+  如果 (!c->hquitevt)
+    报错 (0, "unable to create quit event");
   c->profiling = 1;
-  c->hprofthr = CreateThread (NULL, 0, profiler, (void *) c, 0, &tid);
-  if (!c->hprofthr)
-    error (0, "unable to create profiling thread");
+  c->hprofthr = CreateThread (NULL, 0, 分析器, (空 *) c, 0, &tid);
+  如果 (!c->hprofthr)
+    报错 (0, "unable to create profiling thread");
 
   /* There is a temptation to raise the execution priority of the profiling
    * threads.  Don't do this, or at least don't do it this way.  Testing
@@ -284,11 +284,11 @@ start_profiler (child *c)
    */
 }
 
-void
-stop_profiler (child *c)
+空
+停止分析器 (child *c)
 {
-  if (verbose)
-    note ("*** stop profiler thread on pid %lu\n", (ulong) c->pid);
+  如果 (verbose)
+    记录 ("*** stop profiler thread on pid %lu\n", (ulong) c->pid);
   c->profiling = 0;
   SignalObjectAndWait (c->hquitevt, c->hprofthr, INFINITE, FALSE);
   CloseHandle (c->hquitevt);
@@ -297,61 +297,61 @@ stop_profiler (child *c)
 }
 
 /* Create a gmon.out file for each EXE or DLL that has at least one sample. */
-void
-dump_profile_data (child *c)
+空
+导出剖析数据 (child *c)
 {
-  int        fd;
-  char       filename[MAX_PATH + 1];
-  struct gmonhdr hdr;
+  整数        fd;
+  字符       filename[MAX_PATH + 1];
+  结构体 gmonhdr hdr;
   span_list *s = c->spans;
 
-  while (s)
+  当 (s)
     {
-      if (s->hitbuckets == 0)
+      如果 (s->hitbuckets == 0)
         {
           s = s->next;
-          continue;
+          继续;
         }
 
-      if (s->name)
+      如果 (s->name)
         {
           WCHAR *name = 1 + wcsrchr (s->name, L'\\');
           sprintf (filename, "%s.%lu.%ls", prefix, (ulong) c->pid, name);
         }
-      else
+      否则
         sprintf (filename, "%s.%lu", prefix, (ulong) c->pid);
 
       fd = open (filename, O_CREAT | O_TRUNC | O_WRONLY | O_BINARY);
-      if (fd < 0)
-        error (0, "dump_profile_data: unable to create %s", filename);
+      如果 (fd < 0)
+        报错 (0, "dump_profile_data: unable to create %s", filename);
 
-      memset (&hdr, 0, sizeof (hdr));
+      memset (&hdr, 0, 大小 (hdr));
       hdr.lpc = s->textlo;
       hdr.hpc = s->texthi;
-      hdr.ncnt = s->numbuckets * sizeof (short) + sizeof (hdr);
+      hdr.ncnt = s->numbuckets * 大小 (短整型) + 大小 (hdr);
       hdr.version = GMONVERSION;
       hdr.profrate = samplerate;
 
       /* Our buckets hold more than gmon standard buckets, so truncate here. */
-      ushort *gmonbuckets = (ushort *) calloc (s->numbuckets, sizeof (ushort));
-      for (int i = 0; i < s->numbuckets; i++)
+      ushort *gmonbuckets = (ushort *) calloc (s->numbuckets, 大小 (ushort));
+      循环 (整数 i = 0; i < s->numbuckets; i++)
         {
-          if (s->buckets[i])
+          如果 (s->buckets[i])
             {
-              if (s->buckets[i] > 65535)
+              如果 (s->buckets[i] > 65535)
                 {
-                  note ("  WARNING: bucket %d: value %d truncated to %d\n",
+                  记录 ("  WARNING: bucket %d: value %d truncated to %d\n",
                         i, s->buckets[i], 65535);
                   gmonbuckets[i] = 65535;
                 }
-              else
+              否则
                 gmonbuckets[i] = s->buckets[i];
             }
         }
 
-      write (fd, &hdr, sizeof (hdr));
-      write (fd, gmonbuckets, hdr.ncnt - sizeof (hdr));
-      note ("%d %s across %d %s written to %s\n", s->hitcount,
+      write (fd, &hdr, 大小 (hdr));
+      write (fd, gmonbuckets, hdr.ncnt - 大小 (hdr));
+      记录 ("%d %s across %d %s written to %s\n", s->hitcount,
             s->hitcount == 1 ? "sample" : "samples", s->hitbuckets,
             s->hitbuckets == 1 ? "bucket" : "buckets", filename);
       close (fd);
@@ -366,72 +366,72 @@ HANDLE lasth;
 DWORD  lastpid = 0;
 
 child *
-get_child (DWORD pid)
+取子进程 (DWORD pid)
 {
   child *c;
 
-  for (c = &children; (c = c->next) != NULL;)
-    if (c->pid == pid)
-      return (child *) c;
+  循环 (c = &children; (c = c->next) != NULL;)
+    如果 (c->pid == pid)
+      返回 (child *) c;
 
-  return NULL;
+  返回 NULL;
 }
 
-void add_span (DWORD, WCHAR *, LPVOID, HANDLE);
+空 添加区间 (DWORD, WCHAR *, LPVOID, HANDLE);
 
-void
-add_child (DWORD pid, WCHAR *name, LPVOID base, HANDLE hproc)
+空
+添加子进程 (DWORD pid, WCHAR *name, LPVOID base, HANDLE hproc)
 {
-  if (!get_child (pid))
+  如果 (!取子进程 (pid))
     {
       child *c = children.next;
-      children.next = (child *) calloc (1, sizeof (child));
+      children.next = (child *) calloc (1, 大小 (child));
       children.next->next = c;
       lastpid = children.next->pid = pid;
       lasth = children.next->hproc = hproc;
-      add_span (pid, name, base, hproc);
-      start_profiler (children.next);
+      添加区间 (pid, name, base, hproc);
+      启动分析器 (children.next);
       numprocesses++;
-      if (verbose)
-        note ("*** Windows process %lu attached\n", (ulong) pid);
+      如果 (verbose)
+        记录 ("*** Windows process %lu attached\n", (ulong) pid);
     }
 }
 
-void
-remove_child (DWORD pid)
+空
+移除子进程 (DWORD pid)
 {
   child *c;
 
-  if (pid == lastpid)
+  如果 (pid == lastpid)
     lastpid = 0;
-  for (c = &children; c->next != NULL; c = c->next)
-    if (c->next->pid == pid)
+  循环 (c = &children; c->next != NULL; c = c->next)
+    如果 (c->next->pid == pid)
       {
         child *c1 = c->next;
         c->next = c1->next;
-        stop_profiler (c1);
-        dump_profile_data (c1);
+        停止分析器 (c1);
+        导出剖析数据 (c1);
         CloseHandle (c1->hproc);
         c1->hproc = 0;
         free (c1);
-        if (verbose)
-          note ("*** Windows process %lu detached\n", (ulong) pid);
+        如果 (verbose)
+          记录 ("*** Windows process %lu detached\n", (ulong) pid);
         numprocesses--;
-        return;
+        返回;
       }
 
-  error (0, "no process id %d found", pid);
+  报错 (0, "no process id %d found", pid);
 }
 
-void
-add_thread (DWORD pid, DWORD tid, HANDLE h, WCHAR *name)
+空
+添加线程 (DWORD pid, DWORD tid, HANDLE h, WCHAR *name)
 {
-  child *c = get_child (pid);
+  child *c = 取子进程 (pid);
 
-  if (!c)
-    error (0, "add_thread: pid %lu not found", (ulong) pid);
+  如果 (!c)
+    报错 (0, "add_thread: pid %lu not found", (ulong) pid);
 
-  thread_list *t = (thread_list *) calloc (1, sizeof (thread_list));
+  thread_list *t = (thread_list *) calloc (1, 大小 (thread_list));
   t->tid = tid;
   t->hthread = h;
   t->name = name;
@@ -440,111 +440,111 @@ add_thread (DWORD pid, DWORD tid, HANDLE h, WCHAR *name)
   c->threads = t;
 }
 
-void
-remove_thread (DWORD pid, DWORD tid)
+空
+移除线程 (DWORD pid, DWORD tid)
 {
-  child *c = get_child (pid);
+  child *c = 取子进程 (pid);
 
-  if (!c)
-    error (0, "remove_thread: pid %lu not found", (ulong) pid);
+  如果 (!c)
+    报错 (0, "remove_thread: pid %lu not found", (ulong) pid);
 
   thread_list *t = c->threads;
-  while (t)
+  当 (t)
     {
-      if (t->tid == tid)
+      如果 (t->tid == tid)
         {
           /*TODO We don't free(t), we just zero it out.  Maybe revisit this. */
           t->tid = 0;
           CloseHandle (t->hthread);
           t->hthread = 0;
-          if (t->name)
+          如果 (t->name)
             free (t->name);
           t->name = NULL;
-          return;
+          返回;
         }
       t = t->next;
     }
 
-  error (0, "remove_thread: pid %lu tid %lu not found",
+  报错 (0, "remove_thread: pid %lu tid %lu not found",
              (ulong) pid, (ulong) tid);
 }
 
-void
-read_child (void *buf, SIZE_T size, void *addr, HANDLE h)
+空
+读取子进程 (空 *buf, SIZE_T size, 空 *addr, HANDLE h)
 {
   SIZE_T len;
 
-  if (debugging)
-    note ("read %d bytes at %p from handle %d\n", size, addr, h);
-  if (0 == ReadProcessMemory (h, addr, buf, size, &len))
-    error (0, "read_child: failed");
-  if (len != size)
-    error (0, "read_child: asked for %d bytes but got %d", size, len);
+  如果 (debugging)
+    记录 ("read %d bytes at %p from handle %d\n", size, addr, h);
+  如果 (0 == ReadProcessMemory (h, addr, buf, size, &len))
+    报错 (0, "read_child: failed");
+  如果 (len != size)
+    报错 (0, "read_child: asked for %d bytes but got %d", size, len);
 }
 
 IMAGE_SECTION_HEADER *
-find_text_section (LPVOID base, HANDLE h)
+查找文本段 (LPVOID base, HANDLE h)
 {
-  static IMAGE_SECTION_HEADER asect;
+  静态 IMAGE_SECTION_HEADER asect;
   DWORD  lfanew;
   WORD   machine;
   WORD   nsects;
   DWORD  ntsig;
-  char  *ptr = (char *) base;
+  字符  *ptr = (字符 *) base;
 
   IMAGE_DOS_HEADER *idh = (IMAGE_DOS_HEADER *) ptr;
-  read_child ((void *) &lfanew, sizeof (lfanew), &idh->e_lfanew, h);
+  读取子进程 ((空 *) &lfanew, 大小 (lfanew), &idh->e_lfanew, h);
   ptr += lfanew;
 
   IMAGE_NT_HEADERS *inth = (IMAGE_NT_HEADERS *) ptr;
-  read_child ((void *) &ntsig, sizeof (ntsig), &inth->Signature, h);
-  if (ntsig != IMAGE_NT_SIGNATURE)
-    error (0, "find_text_section: NT signature not found");
+  读取子进程 ((空 *) &ntsig, 大小 (ntsig), &inth->Signature, h);
+  如果 (ntsig != IMAGE_NT_SIGNATURE)
+    报错 (0, "find_text_section: NT signature not found");
 
-  read_child ((void *) &machine, sizeof (machine),
+  读取子进程 ((空 *) &machine, 大小 (machine),
               &inth->FileHeader.Machine, h);
 #ifdef __x86_64__
-  if (machine != IMAGE_FILE_MACHINE_AMD64)
+  如果 (machine != IMAGE_FILE_MACHINE_AMD64)
 #else
 #error unimplemented for this target
 #endif
-    error (0, "target program was built for different machine architecture");
+    报错 (0, "target program was built for different machine architecture");
 
-  read_child ((void *) &nsects, sizeof (nsects),
+  读取子进程 ((空 *) &nsects, 大小 (nsects),
               &inth->FileHeader.NumberOfSections, h);
-  ptr += sizeof (*inth);
+  ptr += 大小 (*inth);
 
   IMAGE_SECTION_HEADER *ish = (IMAGE_SECTION_HEADER *) ptr;
-  for (int i = 0; i < nsects; i++)
+  循环 (整数 i = 0; i < nsects; i++)
     {
-      read_child ((void *) &asect, sizeof (asect), ish, h);
-      if (0 == memcmp (".text\0\0\0", &asect.Name, 8))
-        return &asect;
+      读取子进程 ((空 *) &asect, 大小 (asect), ish, h);
+      如果 (0 == memcmp (".text\0\0\0", &asect.Name, 8))
+        返回 &asect;
       ish++;
     }
 
-  error (0, ".text section not found");
+  报错 (0, ".text section not found");
 }
 
 //TODO Extend add_span to add all executable sections of this exe/dll
-void
-add_span (DWORD pid, WCHAR *name, LPVOID base, HANDLE h)
+空
+添加区间 (DWORD pid, WCHAR *name, LPVOID base, HANDLE h)
 {
-  child *c = get_child (pid);
+  child *c = 取子进程 (pid);
 
-  if (!c)
-    error (0, "add_span: pid %lu not found", (ulong) pid);
+  如果 (!c)
+    报错 (0, "add_span: pid %lu not found", (ulong) pid);
 
-  IMAGE_SECTION_HEADER *sect = find_text_section (base, c->hproc);
-  span_list *s = (span_list *) calloc (1, sizeof (span_list));
+  IMAGE_SECTION_HEADER *sect = 查找文本段 (base, c->hproc);
+  span_list *s = (span_list *) calloc (1, 大小 (span_list));
   s->name = name;
   s->base = base;
   s->textlo = sect->VirtualAddress + (size_t) base;
   s->texthi = s->textlo + sect->Misc.VirtualSize;
   s->numbuckets = (s->texthi - s->textlo) >> SCALE_SHIFT;
-  s->buckets = (int *) calloc (s->numbuckets, sizeof (int));
-  if (debugging)
-    note ("    span %p - %p, size %X, numbuckets %d\n",
+  s->buckets = (整数 *) calloc (s->numbuckets, 大小 (整数));
+  如果 (debugging)
+    记录 ("    span %p - %p, size %X, numbuckets %d\n",
           s->textlo, s->texthi, s->texthi - s->textlo, s->numbuckets);
 
   s->next = c->spans;
@@ -553,12 +553,12 @@ add_span (DWORD pid, WCHAR *name, LPVOID base, HANDLE h)
 
 #define LINE_BUF_CHUNK 128
 
-class linebuf
+类 linebuf
 {
   size_t  alloc;
-public:
+公开:
   size_t  ix;
-  char   *buf;
+  字符   *buf;
   linebuf ()
   {
     ix = 0;
@@ -567,94 +567,94 @@ public:
   }
  ~linebuf ()
   {
-    if (buf)
+    如果 (buf)
       free (buf);
   }
-  void add (const char *what, int len);
-  void add (const char *what)
+  空 添加 (常量 字符 *what, 整数 len);
+  空 添加 (常量 字符 *what)
   {
-    add (what, strlen (what));
+    添加 (what, strlen (what));
   }
-  void prepend (const char *what, int len);
+  空 前置添加 (常量 字符 *what, 整数 len);
 };
 
-void
-linebuf::add (const char *what, int len)
+空
+linebuf::添加 (常量 字符 *what, 整数 len)
 {
   size_t newix;
 
-  if ((newix = ix + len) >= alloc)
+  如果 ((newix = ix + len) >= alloc)
     {
       alloc += LINE_BUF_CHUNK + len;
-      buf = (char *) realloc (buf, alloc + 1);
+      buf = (字符 *) realloc (buf, alloc + 1);
     }
   memcpy (buf + ix, what, len);
   ix = newix;
   buf[ix] = '\0';
 }
 
-void
-linebuf::prepend (const char *what, int len)
+空
+linebuf::前置添加 (常量 字符 *what, 整数 len)
 {
-  int    buflen;
+  整数    buflen;
   size_t newix;
 
-  if ((newix = ix + len) >= alloc)
+  如果 ((newix = ix + len) >= alloc)
     {
       alloc += LINE_BUF_CHUNK + len;
-      buf = (char *) realloc (buf, alloc + 1);
+      buf = (字符 *) realloc (buf, alloc + 1);
       buf[ix] = '\0';
     }
-  if ((buflen = strlen (buf)))
+  如果 ((buflen = strlen (buf)))
     memmove (buf + len, buf, buflen + 1);
-  else
+  否则
     buf[newix] = '\0';
   memcpy (buf, what, len);
   ix = newix;
 }
 
-void
-make_command_line (linebuf & one_line, char **argv)
+空
+生成命令行 (linebuf & one_line, 字符 **argv)
 {
-  for (; *argv; argv++)
+  循环 (; *argv; argv++)
     {
-      char *p = NULL;
-      const char *a = *argv;
+      字符 *p = NULL;
+      常量 字符 *a = *argv;
 
-      int len = strlen (a);
-      if (len != 0 && !(p = strpbrk (a, " \t\n\r\"")))
-        one_line.add (a, len);
-      else
+      整数 len = strlen (a);
+      如果 (len != 0 && !(p = strpbrk (a, " \t\n\r\"")))
+        one_line.添加 (a, len);
+      否则
         {
-          one_line.add ("\"", 1);
-          for (; p; a = p, p = strchr (p, '"'))
+          one_line.添加 ("\"", 1);
+          循环 (; p; a = p, p = strchr (p, '"'))
             {
-              one_line.add (a, ++p - a);
-              if (p[-1] == '"')
-                one_line.add ("\"", 1);
+              one_line.添加 (a, ++p - a);
+              如果 (p[-1] == '"')
+                one_line.添加 ("\"", 1);
             }
-          if (*a)
-            one_line.add (a);
-          one_line.add ("\"", 1);
+          如果 (*a)
+            one_line.添加 (a);
+          one_line.添加 ("\"", 1);
         }
-      one_line.add (" ", 1);
+      one_line.添加 (" ", 1);
     }
 
-  if (one_line.ix)
+  如果 (one_line.ix)
     one_line.buf[one_line.ix - 1] = '\0';
-  else
-    one_line.add ("", 1);
+  否则
+    one_line.添加 ("", 1);
 }
 
 BOOL WINAPI
-ctrl_c (DWORD)
+中断处理 (DWORD)
 {
-  static int tic = 1;
+  静态 整数 tic = 1;
 
-  if ((tic ^= 1) && !GenerateConsoleCtrlEvent (CTRL_C_EVENT, 0))
-    error (0, "couldn't send CTRL-C to child, Windows error %u",
+  如果 ((tic ^= 1) && !GenerateConsoleCtrlEvent (CTRL_C_EVENT, 0))
+    报错 (0, "couldn't send CTRL-C to child, Windows error %u",
            GetLastError ());
-  return TRUE;
+  返回 TRUE;
 }
 
 WCHAR cygwin_dll_path[32768]; // required by path.cc helper funcs used herein
@@ -662,38 +662,38 @@ WCHAR cygwin_dll_path[32768]; // required by path.cc helper funcs used herein
 #define DEBUG_PROCESS_DETACH_ON_EXIT    0x00000001
 #define DEBUG_PROCESS_ONLY_THIS_PROCESS 0x00000002
 
-void
-attach_process (pid_t pid)
+空
+附加进程 (pid_t pid)
 {
   child_pid = pid < 0 ? (DWORD) -pid :
         (DWORD) rywin_internal (CW_CYGWIN_PID_TO_WINPID, pid);
 
-  if (!DebugActiveProcess (child_pid))
-    error (0, "couldn't attach to pid %d for debugging", child_pid);
+  如果 (!DebugActiveProcess (child_pid))
+    报错 (0, "couldn't attach to pid %d for debugging", child_pid);
 
-  if (forkprofile)
+  如果 (forkprofile)
     {
       HANDLE h = OpenProcess (PROCESS_ALL_ACCESS, FALSE, child_pid);
 
-      if (h)
+      如果 (h)
         {
           /* Try to turn off DEBUG_ONLY_THIS_PROCESS so we can follow forks. */
           ULONG DebugFlags = DEBUG_PROCESS_DETACH_ON_EXIT;
           NTSTATUS status = NtSetInformationProcess (h, ProcessDebugFlags,
-                                        &DebugFlags, sizeof (DebugFlags));
-          if (!NT_SUCCESS (status))
-            warn (0, "Could not clear DEBUG_ONLY_THIS_PROCESS (%x), "
+                                        &DebugFlags, 大小 (DebugFlags));
+          如果 (!NT_SUCCESS (status))
+            警告 (0, "Could not clear DEBUG_ONLY_THIS_PROCESS (%x), "
                   "will not trace child processes", status);
 
           CloseHandle (h);
         }
     }
 
-  return;
+  返回;
 }
 
-void
-create_child (char **argv)
+空
+创建子进程 (字符 **argv)
 {
   DWORD               flags;
   linebuf             one_line;
@@ -701,29 +701,29 @@ create_child (char **argv)
   BOOL                ret;
   STARTUPINFO         si;
 
-  if (strchr (*argv, '/'))
-      *argv = cygpath (*argv, NULL);
-  memset (&si, 0, sizeof (si));
-  si.cb = sizeof (si);
+  如果 (strchr (*argv, '/'))
+      *argv = 转换路径 (*argv, NULL);
+  memset (&si, 0, 大小 (si));
+  si.cb = 大小 (si);
 
   flags = CREATE_DEFAULT_ERROR_MODE
           | (forkprofile ? DEBUG_PROCESS : DEBUG_ONLY_THIS_PROCESS);
-  if (new_window)
+  如果 (new_window)
     flags |= CREATE_NEW_CONSOLE | CREATE_NEW_PROCESS_GROUP;
 
-  make_command_line (one_line, argv);
+  生成命令行 (one_line, argv);
 
   SetConsoleCtrlHandler (NULL, 0);
 
-  const char *cygwin_env = getenv ("CYGWIN");
-  const char *space;
+  常量 字符 *cygwin_env = getenv ("CYGWIN");
+  常量 字符 *space;
 
-  if (cygwin_env && strlen (cygwin_env) <= 256) /* sanity check */
+  如果 (cygwin_env && strlen (cygwin_env) <= 256) /* sanity check */
     space = " ";
-  else
+  否则
     space = cygwin_env = "";
 
-  char *newenv = (char *) malloc (sizeof ("CYGWIN=noglob") +
+  字符 *newenv = (字符 *) malloc (大小 ("CYGWIN=noglob") +
                                   strlen (space) + strlen (cygwin_env));
   sprintf (newenv, "CYGWIN=noglob%s%s", space, cygwin_env);
   putenv (newenv);
@@ -735,51 +735,51 @@ create_child (char **argv)
                        NULL,    /* default environment */
                        NULL,    /* current directory */
                        &si, &pi);
-  if (!ret)
-    error (0, "error creating process %s, Windows error %u", *argv,
+  如果 (!ret)
+    报错 (0, "error creating process %s, Windows error %u", *argv,
            GetLastError ());
 
   CloseHandle (pi.hThread);
   CloseHandle (pi.hProcess);
   child_pid = pi.dwProcessId;
-  SetConsoleCtrlHandler (ctrl_c, 1);
+  SetConsoleCtrlHandler (中断处理, 1);
 }
 
-void
-handle_output_debug_string (DWORD pid, OUTPUT_DEBUG_STRING_INFO *ev)
+空
+处理输出调试字符串 (DWORD pid, OUTPUT_DEBUG_STRING_INFO *ev)
 {
-  char  *buf = (char *) alloca (ev->nDebugStringLength);
-  child *c = get_child (pid);
+  字符  *buf = (字符 *) alloca (ev->nDebugStringLength);
+  child *c = 取子进程 (pid);
 
-  if (!c)
-    error (0, "handle_output_debug_string: pid %lu not found", (ulong) pid);
+  如果 (!c)
+    报错 (0, "handle_output_debug_string: pid %lu not found", (ulong) pid);
 
-  read_child (buf, ev->nDebugStringLength, ev->lpDebugStringData, c->hproc);
-  if (strncmp (buf, "cYg", 3))
+  读取子进程 (buf, ev->nDebugStringLength, ev->lpDebugStringData, c->hproc);
+  如果 (strncmp (buf, "cYg", 3))
     { // string is not from Cygwin, it's from the target app; just display it
-      if (ev->fUnicode)
-        note ("%ls\n", buf);
-      else
-        note ("%s\n", buf);
+      如果 (ev->fUnicode)
+        记录 ("%ls\n", buf);
+      否则
+        记录 ("%s\n", buf);
     }
   //else TODO Possibly decode and display Cygwin-internal debug string
 }
 
 BOOL
-GetFileNameFromHandle (HANDLE hFile, WCHAR pszFilename[MAX_PATH+1])
+从句柄取文件名 (HANDLE hFile, WCHAR pszFilename[MAX_PATH+1])
 {
   BOOL     result = FALSE;
   ULONG    len = 0;
   OBJECT_NAME_INFORMATION *ntfn = (OBJECT_NAME_INFORMATION *) alloca (65536);
   NTSTATUS status = NtQueryObject (hFile, ObjectNameInformation,
                                    ntfn, 65536, &len);
-  if (NT_SUCCESS (status))
+  如果 (NT_SUCCESS (status))
     {
       PWCHAR win32path = ntfn->Name.Buffer;
-      win32path[ntfn->Name.Length / sizeof (WCHAR)] = L'\0';
+      win32path[ntfn->Name.Length / 大小 (WCHAR)] = L'\0';
 
       /* NtQueryObject returns a native NT path.  (Try to) convert to Win32. */
-      if (drive_map)
+      如果 (drive_map)
         win32path = (PWCHAR) rywin_internal (CW_MAP_DRIVE_MAP, drive_map,
                                               win32path);
       pszFilename[0] = L'\0';
@@ -787,183 +787,183 @@ GetFileNameFromHandle (HANDLE hFile, WCHAR pszFilename[MAX_PATH+1])
       result = TRUE;
     }
 
-  return result;
+  返回 result;
 }
 
-char *
-cygwin_pid (DWORD winpid)
+字符 *
+进程号文本 (DWORD winpid)
 {
-  static char  buf[48];
+  静态 字符  buf[48];
   DWORD        cygpid;
-  static DWORD max_cygpid = 0;
+  静态 DWORD max_cygpid = 0;
 
-  if (!max_cygpid)
+  如果 (!max_cygpid)
     max_cygpid = (DWORD) rywin_internal (CW_MAX_CYGWIN_PID);
 
   cygpid = (DWORD) rywin_internal (CW_WINPID_TO_CYGWIN_PID, winpid);
 
-  if (cygpid >= max_cygpid)
-    snprintf (buf, sizeof (buf), "%lu", (ulong) winpid);
-  else
-    snprintf (buf, sizeof (buf), "%lu (pid: %lu)",
+  如果 (cygpid >= max_cygpid)
+    snprintf (buf, 大小 (buf), "%lu", (ulong) winpid);
+  否则
+    snprintf (buf, 大小 (buf), "%lu (pid: %lu)",
               (ulong) winpid, (ulong) cygpid);
-  return buf;
+  返回 buf;
 }
 
 DWORD
-profile1 (FILE *ofile, pid_t pid)
+剖析主循环 (FILE *ofile, pid_t pid)
 {
   DEBUG_EVENT ev;
   DWORD       res = 0;
 
   SetThreadPriority (GetCurrentThread (), THREAD_PRIORITY_HIGHEST);
-  while (1)
+  当 (1)
     {
       BOOL debug_event = WaitForDebugEvent (&ev, INFINITE);
       DWORD status = DBG_CONTINUE;
 
-      if (!debug_event)
-        continue;
+      如果 (!debug_event)
+        继续;
 
       /* Usually continue event here so child resumes while we process event. */
-      if (ev.dwDebugEventCode != EXCEPTION_DEBUG_EVENT &&
+      如果 (ev.dwDebugEventCode != EXCEPTION_DEBUG_EVENT &&
           ev.dwDebugEventCode != OUTPUT_DEBUG_STRING_EVENT)
         debug_event = ContinueDebugEvent (ev.dwProcessId, ev.dwThreadId, status);
 
-      switch (ev.dwDebugEventCode)
+      开关 (ev.dwDebugEventCode)
         {
-        case CREATE_PROCESS_DEBUG_EVENT:
+        情况 CREATE_PROCESS_DEBUG_EVENT:
           WCHAR exename[MAX_PATH+1];
 
-          if (!GetFileNameFromHandle (ev.u.CreateProcessInfo.hFile, exename))
+          如果 (!从句柄取文件名 (ev.u.CreateProcessInfo.hFile, exename))
             wcscpy (exename, L"(unknown)");
-          if (events)
+          如果 (events)
             {
-              note ("--- Process %s created from %ls\n",
-                    cygwin_pid (ev.dwProcessId), exename);
-              note ("--- Process %s thread %lu created at %p\n",
-                    cygwin_pid (ev.dwProcessId), ev.dwThreadId,
+              记录 ("--- Process %s created from %ls\n",
+                    进程号文本 (ev.dwProcessId), exename);
+              记录 ("--- Process %s thread %lu created at %p\n",
+                    进程号文本 (ev.dwProcessId), ev.dwThreadId,
                     ev.u.CreateProcessInfo.lpStartAddress);
             }
-          if (ev.u.CreateProcessInfo.hFile)
+          如果 (ev.u.CreateProcessInfo.hFile)
             CloseHandle (ev.u.CreateProcessInfo.hFile);
-          add_child (ev.dwProcessId, wcsdup (exename),
+          添加子进程 (ev.dwProcessId, wcsdup (exename),
                      ev.u.CreateProcessInfo.lpBaseOfImage,
                      ev.u.CreateProcessInfo.hProcess);
-          add_thread (ev.dwProcessId, ev.dwThreadId,
+          添加线程 (ev.dwProcessId, ev.dwThreadId,
                       ev.u.CreateProcessInfo.hThread, wcsdup (exename));
-          break;
+          中断;
 
-        case CREATE_THREAD_DEBUG_EVENT:
-          if (events)
-            note ("--- Process %s thread %lu created at %p\n",
-                  cygwin_pid (ev.dwProcessId), ev.dwThreadId,
+        情况 CREATE_THREAD_DEBUG_EVENT:
+          如果 (events)
+            记录 ("--- Process %s thread %lu created at %p\n",
+                  进程号文本 (ev.dwProcessId), ev.dwThreadId,
                   ev.u.CreateThread.lpStartAddress);
-          add_thread (ev.dwProcessId, ev.dwThreadId,
+          添加线程 (ev.dwProcessId, ev.dwThreadId,
                       ev.u.CreateThread.hThread, NULL);
-          break;
+          中断;
 
-        case LOAD_DLL_DEBUG_EVENT:
+        情况 LOAD_DLL_DEBUG_EVENT:
           WCHAR dllname[MAX_PATH+1];
 
           /* lpImageName is not always populated, so find the filename for
              hFile instead. */
-          if (!GetFileNameFromHandle (ev.u.LoadDll.hFile, dllname))
+          如果 (!从句柄取文件名 (ev.u.LoadDll.hFile, dllname))
             wcscpy (dllname, L"(unknown)");
 
-          if (events)
-              note ("--- Process %s loaded %ls at %p\n",
-                    cygwin_pid (ev.dwProcessId), dllname,
+          如果 (events)
+              记录 ("--- Process %s loaded %ls at %p\n",
+                    进程号文本 (ev.dwProcessId), dllname,
                     ev.u.LoadDll.lpBaseOfDll);
-          add_span (ev.dwProcessId, wcsdup (dllname),
+          添加区间 (ev.dwProcessId, wcsdup (dllname),
                     ev.u.LoadDll.lpBaseOfDll, ev.u.LoadDll.hFile);
 
-          if (ev.u.LoadDll.hFile)
+          如果 (ev.u.LoadDll.hFile)
             CloseHandle (ev.u.LoadDll.hFile);
-          break;
+          中断;
 
-        case UNLOAD_DLL_DEBUG_EVENT:
-          if (events)
-            note ("--- Process %s unloaded DLL at %p\n",
-                  cygwin_pid (ev.dwProcessId), ev.u.UnloadDll.lpBaseOfDll);
-          break;
+        情况 UNLOAD_DLL_DEBUG_EVENT:
+          如果 (events)
+            记录 ("--- Process %s unloaded DLL at %p\n",
+                  进程号文本 (ev.dwProcessId), ev.u.UnloadDll.lpBaseOfDll);
+          中断;
 
-        case OUTPUT_DEBUG_STRING_EVENT:
-          handle_output_debug_string (ev.dwProcessId, &ev.u.DebugString);
+        情况 OUTPUT_DEBUG_STRING_EVENT:
+          处理输出调试字符串 (ev.dwProcessId, &ev.u.DebugString);
           status = DBG_EXCEPTION_HANDLED;
           debug_event = ContinueDebugEvent (ev.dwProcessId,
                                             ev.dwThreadId, status);
-          break;
+          中断;
 
-        case EXIT_PROCESS_DEBUG_EVENT:
-          if (events)
-            note ("--- Process %s exited with status 0x%lx\n",
-                  cygwin_pid (ev.dwProcessId), ev.u.ExitProcess.dwExitCode);
+        情况 EXIT_PROCESS_DEBUG_EVENT:
+          如果 (events)
+            记录 ("--- Process %s exited with status 0x%lx\n",
+                  进程号文本 (ev.dwProcessId), ev.u.ExitProcess.dwExitCode);
           res = ev.u.ExitProcess.dwExitCode;
-          remove_child (ev.dwProcessId);
-          break;
+          移除子进程 (ev.dwProcessId);
+          中断;
 
-        case EXIT_THREAD_DEBUG_EVENT:
-          if (events)
-            note ("--- Process %s thread %lu exited with status 0x%lx\n",
-                  cygwin_pid (ev.dwProcessId), ev.dwThreadId,
+        情况 EXIT_THREAD_DEBUG_EVENT:
+          如果 (events)
+            记录 ("--- Process %s thread %lu exited with status 0x%lx\n",
+                  进程号文本 (ev.dwProcessId), ev.dwThreadId,
                   ev.u.ExitThread.dwExitCode);
-          remove_thread (ev.dwProcessId, ev.dwThreadId);
-          break;
+          移除线程 (ev.dwProcessId, ev.dwThreadId);
+          中断;
 
-        case EXCEPTION_DEBUG_EVENT:
+        情况 EXCEPTION_DEBUG_EVENT:
           status = DBG_EXCEPTION_HANDLED;
-          switch (ev.u.Exception.ExceptionRecord.ExceptionCode)
+          开关 (ev.u.Exception.ExceptionRecord.ExceptionCode)
             {
-            case MS_VC_EXCEPTION:
+            情况 MS_VC_EXCEPTION:
               //TODO Decode exception info to get thread name; set it internally
               // fall thru
 
-            case STATUS_BREAKPOINT:
-              break;
+            情况 STATUS_BREAKPOINT:
+              中断;
 
-            case STATUS_GCC_THROW:
-            case STATUS_GCC_UNWIND:
-            case STATUS_GCC_FORCED:
+            情况 STATUS_GCC_THROW:
+            情况 STATUS_GCC_UNWIND:
+            情况 STATUS_GCC_FORCED:
               status = DBG_EXCEPTION_NOT_HANDLED;
-              break;
+              中断;
 
-            default:
+            默认:
               status = DBG_EXCEPTION_NOT_HANDLED;
-              if (ev.u.Exception.dwFirstChance)
-                note ("--- Process %s thread %lu exception %08x at %p\n",
-                      cygwin_pid (ev.dwProcessId), ev.dwThreadId,
+              如果 (ev.u.Exception.dwFirstChance)
+                记录 ("--- Process %s thread %lu exception %08x at %p\n",
+                      进程号文本 (ev.dwProcessId), ev.dwThreadId,
                       ev.u.Exception.ExceptionRecord.ExceptionCode,
                       ev.u.Exception.ExceptionRecord.ExceptionAddress);
-              break;
+              中断;
             }
           debug_event = ContinueDebugEvent (ev.dwProcessId,
                                             ev.dwThreadId, status);
-          break;
+          中断;
         }
 
-      if (!debug_event)
-        error (0, "couldn't continue debug event, Windows error %u",
+      如果 (!debug_event)
+        报错 (0, "couldn't continue debug event, Windows error %u",
                GetLastError ());
-      if (!numprocesses)
-        break;
+      如果 (!numprocesses)
+        中断;
     }
 
-  return res;
+  返回 res;
 }
 
 DWORD
-doprofile (FILE *ofile, pid_t pid, char **argv)
+执行剖析 (FILE *ofile, pid_t pid, 字符 **argv)
 {
-  if (pid)
-    attach_process (pid);
-  else
-    create_child (argv);
+  如果 (pid)
+    附加进程 (pid);
+  否则
+    创建子进程 (argv);
 
-  return profile1 (ofile, pid);
+  返回 剖析主循环 (ofile, pid);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"debug",       no_argument,       NULL, 'd'},
   {"events",      no_argument,       NULL, 'e'},
   {"help",        no_argument,       NULL, 'h'},
@@ -977,12 +977,12 @@ struct option longopts[] = {
   {NULL,          0,                 NULL, 0  }
 };
 
-const char *const opts = "+dehfo:p:s:vVw";
+常量 字符 *常量 opts = "+dehfo:p:s:vVw";
 
-void __attribute__ ((__noreturn__))
-print_version ()
+空 属性 ((不返回))
+打印版本 ()
 {
-  char *year_of_build = strrchr (__DATE__, ' ') + 1;
+  字符 *year_of_build = strrchr (__DATE__, ' ') + 1;
   printf ("profiler (cygwin) %d.%d.%d\n"
           "IP-Sampling Profiler\n"
           "Copyright (C) %s%s Cygwin Authors\n"
@@ -997,97 +997,97 @@ print_version ()
   exit (0);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int    opt;
+  整数    opt;
   pid_t  pid = 0;
-  char  *ptr;
+  字符  *ptr;
   DWORD  ret = 0;
 
   _setmode (1, O_BINARY);
   _setmode (2, O_BINARY);
 
-  if (!(pgm = strrchr (*argv, '\\')) && !(pgm = strrchr (*argv, '/')))
+  如果 (!(pgm = strrchr (*argv, '\\')) && !(pgm = strrchr (*argv, '/')))
     pgm = *argv;
-  else
+  否则
     pgm++;
 
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (opt)
       {
-      case 'd':
+      情况 'd':
         debugging ^= 1;
-        if (debugging)
+        如果 (debugging)
           verbose = events = 1; // debugging turns these on too
-        break;
+        中断;
 
-      case 'e':
+      情况 'e':
         events ^= 1;
         events |= debugging; // debugging turns on events too
-        break;
+        中断;
 
-      case 'f':
+      情况 'f':
         forkprofile ^= 1;
-        break;
+        中断;
 
-      case 'h':
+      情况 'h':
         /* Print help and exit. */
-        usage (ofile);
+        用法 (ofile);
 
-      case 'o':
-        if ((ofile = fopen (cygpath (optarg, NULL), "wb")) == NULL)
-          error (1, "can't open %s", optarg);
+      情况 'o':
+        如果 ((ofile = fopen (转换路径 (optarg, NULL), "wb")) == NULL)
+          报错 (1, "can't open %s", optarg);
 #ifdef F_SETFD
-        (void) fcntl (fileno (ofile), F_SETFD, 0);
+        (空) fcntl (fileno (ofile), F_SETFD, 0);
 #endif
-        break;
+        中断;
 
-      case 'p':
+      情况 'p':
         pid = strtoul (optarg, NULL, 10);
-        break;
+        中断;
 
-      case 's':
+      情况 's':
         samplerate = strtoul (optarg, NULL, 10);
-        if (samplerate < 1 || samplerate > 1000)
-          error (0, "sample rate must be between 1 and 1000 inclusive");
-        break;
+        如果 (samplerate < 1 || samplerate > 1000)
+          报错 (0, "sample rate must be between 1 and 1000 inclusive");
+        中断;
 
-      case 'v':
+      情况 'v':
         verbose ^= 1;
         verbose |= debugging; // debugging turns on verbose too
-        break;
+        中断;
 
-      case 'V':
+      情况 'V':
         /* Print version info and exit. */
-        print_version ();
+        打印版本 ();
 
-      case 'w':
+      情况 'w':
         new_window ^= 1;
-        break;
+        中断;
 
-      default:
-        note ("Try `%s --help' for more information.\n", pgm);
+      默认:
+        记录 ("Try `%s --help' for more information.\n", pgm);
         exit (1);
       }
 
-  if (pid && argv[optind])
-    error (0, "cannot provide both a command line and a process id");
+  如果 (pid && argv[optind])
+    报错 (0, "cannot provide both a command line and a process id");
 
-  if (!pid && !argv[optind])
-    error (0, "must provide either a command line or a process id");
+  如果 (!pid && !argv[optind])
+    报错 (0, "must provide either a command line or a process id");
 
   /* Honor user-supplied gmon file name prefix, if available. */
   ptr = getenv ("GMON_OUT_PREFIX");
-  if (ptr && strlen (ptr) > 0)
+  如果 (ptr && strlen (ptr) > 0)
     prefix = ptr;
 
-  drive_map = (void *) rywin_internal (CW_ALLOC_DRIVE_MAP);
-  ret = doprofile (ofile, pid, argv + optind);
-  if (drive_map)
+  drive_map = (空 *) rywin_internal (CW_ALLOC_DRIVE_MAP);
+  ret = 执行剖析 (ofile, pid, argv + optind);
+  如果 (drive_map)
     rywin_internal (CW_FREE_DRIVE_MAP, drive_map);
 
-  if (ofile && ofile != stdout)
+  如果 (ofile && ofile != stdout)
     fclose (ofile);
-  return (ret);
+  返回 (ret);
 }

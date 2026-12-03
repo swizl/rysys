@@ -22,17 +22,17 @@ details. */
 
 #define TZMAP_SIZE (sizeof tzmap / sizeof tzmap[0])
 
-static struct option longopts[] =
+静态 结构体 option longopts[] =
 {
   {"help", no_argument, NULL, 'h' },
   {"version", no_argument, NULL, 'V'},
   {NULL, 0, NULL, 0}
 };
 
-static char opts[] = "hV";
+静态 字符 opts[] = "hV";
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream)
+静态 空 属性 ((不返回))
+用法 (FILE *stream)
 {
   fprintf (stream, ""
   "Usage: %1$s [OPTION]\n"
@@ -55,8 +55,8 @@ usage (FILE *stream)
   exit (stream == stdout ? 0 : 1);
 };
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("tzset (cygwin) %d.%d.%d\n"
 	  "POSIX-timezone generator\n"
@@ -69,71 +69,71 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
   DYNAMIC_TIME_ZONE_INFORMATION tz;
   WCHAR country[10], *spc;
   GEOID geo;
-  int opt, idx, gotit = -1;
+  整数 opt, idx, gotit = -1;
 
   setlocale (LC_ALL, "");
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (opt)
       {
-      case 'h':
-	usage (stdout);
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+      情况 'h':
+	用法 (stdout);
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n",
 		 program_invocation_short_name);
-	return 1;
+	返回 1;
       }
-  if (optind < argc)
-    usage (stderr);
+  如果 (optind < argc)
+    用法 (stderr);
 
-  if (GetDynamicTimeZoneInformation (&tz) == TIME_ZONE_ID_INVALID)
-    return 1;
+  如果 (GetDynamicTimeZoneInformation (&tz) == TIME_ZONE_ID_INVALID)
+    返回 1;
 
   /* We fetch the current Geo-location of the user and convert it to an
      ISO 3166-1 compatible nation code. */
   *country = L'\0';
   geo = GetUserGeoID (GEOCLASS_NATION);
-  if (geo != GEOID_NOT_AVAILABLE)
-    GetGeoInfoW (geo, GEO_ISO2, country, sizeof country / sizeof (*country), 0);
+  如果 (geo != GEOID_NOT_AVAILABLE)
+    GetGeoInfoW (geo, GEO_ISO2, country, 大小 country / 大小 (*country), 0);
   /* If, for some reason, the Geo-location isn't available, we use the locale
      setting instead. */
-  if (!*country)
+  如果 (!*country)
     GetLocaleInfoW (LOCALE_USER_DEFAULT, LOCALE_SISO3166CTRYNAME,
-		    country, sizeof country);
+		    country, 大小 country);
 
   /* Now iterate over the mapping table and find the right entry. */
-  for (idx = 0; idx < TZMAP_SIZE; ++idx)
+  循环 (idx = 0; idx < TZMAP_SIZE; ++idx)
     {
-      if (!wcscasecmp (tz.TimeZoneKeyName, tzmap[idx].win_tzkey))
+      如果 (!wcscasecmp (tz.TimeZoneKeyName, tzmap[idx].win_tzkey))
 	{
-	  if (gotit < 0)
+	  如果 (gotit < 0)
 	    gotit = idx;
-	  if (!wcscasecmp (country, tzmap[idx].country))
-	    break;
+	  如果 (!wcscasecmp (country, tzmap[idx].country))
+	    中断;
 	}
-      else if (gotit >= 0)
+      否则 如果 (gotit >= 0)
 	{
 	  idx = gotit;
-	  break;
+	  中断;
 	}
     }
-  if (idx >= TZMAP_SIZE)
+  如果 (idx >= TZMAP_SIZE)
     {
-      if (gotit < 0)
+      如果 (gotit < 0)
 	{
 	  fprintf (stderr,
 		   "%s: can't find matching POSIX timezone for "
 		   "Windows timezone \"%ls\"\n",
 		   program_invocation_short_name, tz.TimeZoneKeyName);
-	  return 1;
+	  返回 1;
 	}
       idx = gotit;
     }
@@ -141,8 +141,8 @@ main (int argc, char **argv)
      Note: The tzmap array is in the R/O data section on x86_64.  Don't
            try to overwrite the space, as the code did originally. */
   spc = wcschr (tzmap[idx].posix_tzid, L' ');
-  if (!spc)
+  如果 (!spc)
     spc = wcschr (tzmap[idx].posix_tzid, L'\0');
-  printf ("%.*ls\n", (int) (spc - tzmap[idx].posix_tzid), tzmap[idx].posix_tzid);
-  return 0;
+  printf ("%.*ls\n", (整数) (spc - tzmap[idx].posix_tzid), tzmap[idx].posix_tzid);
+  返回 0;
 }

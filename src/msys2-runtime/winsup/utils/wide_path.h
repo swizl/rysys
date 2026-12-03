@@ -11,22 +11,22 @@
 #include <stdlib.h>
 #include <wchar.h>
 
-class wide_path
+类 wide_path
 {
-  wchar_t *wp;
+  宽字符 *wp;
 
-public:
+公开:
   wide_path () : wp (NULL) {}
-  wide_path (const char *mb_path, bool do_prefix = true)
+  wide_path (常量 字符 *mb_path, 布尔类型 do_prefix = 真)
   {
-    int len = mbstowcs (NULL, mb_path, 0) + 1;
-    wp = (wchar_t *) malloc ((len + 6) * sizeof (wchar_t));
-    wchar_t *wp_p = wp;
-    if (do_prefix && len >= MAX_PATH && strncmp (mb_path, "\\\\?\\", 4) != 0)
+    整数 len = mbstowcs (NULL, mb_path, 0) + 1;
+    wp = (宽字符 *) malloc ((len + 6) * 大小 (宽字符));
+    宽字符 *wp_p = wp;
+    如果 (do_prefix && len >= MAX_PATH && strncmp (mb_path, "\\\\?\\", 4) != 0)
       {
 	wcscpy (wp_p, L"\\\\?\\");
 	wp_p += 4;
-	if (strncmp (mb_path, "\\\\", 2) == 0)
+	如果 (strncmp (mb_path, "\\\\", 2) == 0)
 	  {
 	    wcscpy (wp_p, L"UNC");
 	    wp_p += 3;
@@ -36,6 +36,6 @@ public:
       }
     mbstowcs (wp_p, mb_path, len);
   }
-  ~wide_path () { if (wp) free (wp); }
-  operator const wchar_t *() const { return wp; }
+  ~wide_path () { 如果 (wp) free (wp); }
+  运算符 常量 宽字符 *() 常量 { 返回 wp; }
 };

@@ -21,36 +21,36 @@ details. */
 #include <string.h>
 #include <errno.h>
 
-static char *prog_name;
+静态 字符 *prog_name;
 
-const char *
-username (uid_t uid)
+常量 字符 *
+取用户名 (uid_t uid)
 {
-  static char ubuf[256];
-  struct passwd *pw;
+  静态 字符 ubuf[256];
+  结构体 passwd *pw;
 
-  if ((pw = getpwuid (uid)))
-    snprintf (ubuf, sizeof ubuf, "%s", pw->pw_name);
-  else
-    sprintf (ubuf, "%lu <unknown>", (unsigned long)uid);
-  return ubuf;
+  如果 ((pw = getpwuid (uid)))
+    snprintf (ubuf, 大小 ubuf, "%s", pw->pw_name);
+  否则
+    sprintf (ubuf, "%lu <unknown>", (无符号 长整型)uid);
+  返回 ubuf;
 }
 
-const char *
-groupname (gid_t gid)
+常量 字符 *
+取组名 (gid_t gid)
 {
-  static char gbuf[256];
-  struct group *gr;
+  静态 字符 gbuf[256];
+  结构体 group *gr;
 
-  if ((gr = getgrgid (gid)))
-    snprintf (gbuf, sizeof gbuf, "%s", gr->gr_name);
-  else
-    sprintf (gbuf, "%lu <unknown>", (unsigned long)gid);
-  return gbuf;
+  如果 ((gr = getgrgid (gid)))
+    snprintf (gbuf, 大小 gbuf, "%s", gr->gr_name);
+  否则
+    sprintf (gbuf, "%lu <unknown>", (无符号 长整型)gid);
+  返回 gbuf;
 }
 
-static void __attribute__ ((__noreturn__))
-usage (FILE * stream)
+静态 空 属性 ((不返回))
+用法 (FILE * stream)
 {
   fprintf (stream, "Usage: %s [-adn] FILE [FILE2...]\n"
 	"\n"
@@ -67,7 +67,7 @@ usage (FILE * stream)
 	"\n"
 	"When multiple files are specified on the command line, a blank\n"
 	"line separates the ACLs for each file.\n", prog_name);
-  if (stream == stdout)
+  如果 (stream == stdout)
     {
       fprintf (stream, ""
 	"For each argument that is a regular file, special file or\n"
@@ -101,7 +101,7 @@ usage (FILE * stream)
   exit (stream == stdout ? 0 : 1);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"access", no_argument, NULL, 'a'},
   {"all", no_argument, NULL, 'a'},
   {"omit-header", no_argument, NULL, 'c'},
@@ -115,10 +115,10 @@ struct option longopts[] = {
   {"version", no_argument, NULL, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "acdeEhnV";
+常量 字符 *opts = "acdeEhnV";
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("getfacl (cygwin) %d.%d.%d\n"
 	  "Get POSIX ACL information\n"
@@ -131,121 +131,121 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int c;
-  int ret = 0;
-  int aopt = 0;
-  int copt = 0;
-  int eopt = 0;
-  int dopt = 0;
-  int nopt = 0;
-  int options = 0;
-  int istty = isatty (fileno (stdout));
-  struct stat st;
+  整数 c;
+  整数 ret = 0;
+  整数 aopt = 0;
+  整数 copt = 0;
+  整数 eopt = 0;
+  整数 dopt = 0;
+  整数 nopt = 0;
+  整数 options = 0;
+  整数 istty = isatty (fileno (stdout));
+  结构体 stat st;
 
   prog_name = program_invocation_short_name;
 
-  while ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (c)
+  当 ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (c)
       {
-      case 'a':
+      情况 'a':
 	aopt = 1;
-	break;
-      case 'c':
+	中断;
+      情况 'c':
 	copt = 1;
-	break;
-      case 'd':
+	中断;
+      情况 'd':
 	dopt = 1;
-	break;
-      case 'e':
+	中断;
+      情况 'e':
 	eopt = 1;
-	break;
-      case 'E':
+	中断;
+      情况 'E':
 	eopt = -1;
-	break;
-      case 'h':
-	usage (stdout);
-      case 'n':
+	中断;
+      情况 'h':
+	用法 (stdout);
+      情况 'n':
 	nopt = 1;
-	break;
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+	中断;
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n", prog_name);
-	return 1;
+	返回 1;
       }
-  if (optind > argc - 1)
-    usage (stderr);
-  if (nopt)
+  如果 (optind > argc - 1)
+    用法 (stderr);
+  如果 (nopt)
     options |= TEXT_NUMERIC_IDS;
-  if (eopt > 0)
+  如果 (eopt > 0)
     options |= TEXT_ALL_EFFECTIVE;
-  else if (!eopt)
+  否则 如果 (!eopt)
     options |= TEXT_SOME_EFFECTIVE;
-  if (istty)
+  如果 (istty)
     options |= TEXT_SMART_INDENT;
-  for (; optind < argc; ++optind)
+  循环 (; optind < argc; ++optind)
     {
       acl_t access_acl = NULL, default_acl = NULL;
-      char *access_txt, *default_txt;
+      字符 *access_txt, *default_txt;
 
-      if (stat (argv[optind], &st)
+      如果 (stat (argv[optind], &st)
 	  || (!dopt
 	      && !(access_acl = acl_get_file (argv[optind], ACL_TYPE_ACCESS)))
 	  || (!aopt && S_ISDIR (st.st_mode)
 	      && !(default_acl = acl_get_file (argv[optind],
 					       ACL_TYPE_DEFAULT))))
-	goto err;
-      if (!copt)
+	跳转 err;
+      如果 (!copt)
 	{
 	  printf ("# file: %s\n", argv[optind]);
-	  if (nopt)
+	  如果 (nopt)
 	    {
-	      printf ("# owner: %lu\n", (unsigned long)st.st_uid);
-	      printf ("# group: %lu\n", (unsigned long)st.st_gid);
+	      printf ("# owner: %lu\n", (无符号 长整型)st.st_uid);
+	      printf ("# group: %lu\n", (无符号 长整型)st.st_gid);
 	    }
-	  else
+	  否则
 	    {
-	      printf ("# owner: %s\n", username (st.st_uid));
-	      printf ("# group: %s\n", groupname (st.st_gid));
+	      printf ("# owner: %s\n", 取用户名 (st.st_uid));
+	      printf ("# group: %s\n", 取组名 (st.st_gid));
 	    }
-	  if (st.st_mode & (S_ISUID | S_ISGID | S_ISVTX))
+	  如果 (st.st_mode & (S_ISUID | S_ISGID | S_ISVTX))
 	    printf ("# flags: %c%c%c\n", (st.st_mode & S_ISUID) ? 's' : '-',
 					 (st.st_mode & S_ISGID) ? 's' : '-',
 					 (st.st_mode & S_ISVTX) ? 't' : '-');
 	}
-      if (access_acl)
+      如果 (access_acl)
 	{
-	  if (!(access_txt = acl_to_any_text (access_acl, NULL, '\n', options)))
+	  如果 (!(access_txt = acl_to_any_text (access_acl, NULL, '\n', options)))
 	    {
 	      acl_free (access_acl);
-	      goto err;
+	      跳转 err;
 	    }
 	  printf ("%s\n", access_txt);
 	  acl_free (access_txt);
 	  acl_free (access_acl);
 	}
-      if (default_acl)
+      如果 (default_acl)
 	{
-	  if (!(default_txt = acl_to_any_text (default_acl, "default:",
+	  如果 (!(default_txt = acl_to_any_text (default_acl, "default:",
 					       '\n', options)))
 	    {
 	      acl_free (default_acl);
-	      goto err;
+	      跳转 err;
 	    }
 	  printf ("%s\n", default_txt);
 	  acl_free (default_txt);
 	  acl_free (default_acl);
 	}
       putchar ('\n');
-      continue;
+      继续;
     err:
       fprintf (stderr, "%s: %s: %s\n\n",
 	       prog_name, argv[optind], strerror (errno));
       ret = 2;
     }
-  return ret;
+  返回 ret;
 }

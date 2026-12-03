@@ -55,36 +55,36 @@
 #define set_section_flags(abfd, sect, flags) bfd_set_section_flags(sect, flags)
 #endif
 
-typedef struct _note_header
+类型定义 结构体 _note_header
   {
     Elf_External_Note elf_note_header;
-    char name[NOTE_NAME_SIZE - 1];	/* external note contains first byte of data */
+    字符 name[NOTE_NAME_SIZE - 1];	/* external note contains first byte of data */
   }
 #ifdef __GNUC__
-__attribute__ ((packed))
+属性 ((packed))
 #endif
   note_header;
 
 BOOL verbose = FALSE;
 BOOL nokill = FALSE;
 
-int deb_printf (const char *format,...)
+整数 调试打印 (常量 字符 *format,...)
 {
-  if (!verbose)
-    return 0;
+  如果 (!verbose)
+    返回 0;
   va_list va;
   va_start (va, format);
-  int ret_val = vprintf (format, va);
+  整数 ret_val = vprintf (format, va);
   va_end (va);
-  return ret_val;
+  返回 ret_val;
 }
 
-dumper::dumper (DWORD pid, DWORD tid, const char *file_name)
+dumper::dumper (DWORD pid, DWORD tid, 常量 字符 *file_name)
 {
-  this->file_name = strdup (file_name);
+  这个->file_name = strdup (file_name);
 
-  this->pid = pid;
-  this->tid = tid;
+  这个->pid = pid;
+  这个->tid = tid;
   core_bfd = NULL;
 
   list = last = NULL;
@@ -96,95 +96,95 @@ dumper::dumper (DWORD pid, DWORD tid, const char *file_name)
   hProcess = OpenProcess (PROCESS_ALL_ACCESS,
 			  FALSE,	/* no inheritance */
 			  pid);
-  if (!hProcess)
+  如果 (!hProcess)
     {
       fprintf (stderr, "Failed to open process #%u, error %ld\n",
-	       (unsigned int) pid, (long) GetLastError ());
-      return;
+	       (无符号 整数) pid, (长整型) GetLastError ());
+      返回;
     }
 
-  init_core_dump ();
+  初始化核心转储 ();
 
-  if (!sane ())
-    dumper_abort ();
+  如果 (!检查正常 ())
+    中止转储 ();
 }
 
 dumper::~dumper ()
 {
-  close ();
+  关闭 ();
   free (file_name);
 }
 
-void
-dumper::dumper_abort ()
+空
+dumper::中止转储 ()
 {
-  close ();
+  关闭 ();
   unlink (file_name);
 }
 
-void
-dumper::close ()
+空
+dumper::关闭 ()
 {
-  if (core_bfd)
+  如果 (core_bfd)
     bfd_close (core_bfd);
-  if (hProcess)
+  如果 (hProcess)
     CloseHandle (hProcess);
   core_bfd = NULL;
   hProcess = NULL;
 }
 
-int
-dumper::sane ()
+整数
+dumper::检查正常 ()
 {
-  if (hProcess == NULL || core_bfd == NULL)
-    return 0;
-  return 1;
+  如果 (hProcess == NULL || core_bfd == NULL)
+    返回 0;
+  返回 1;
 }
 
-void
-print_section_name (bfd* abfd, asection* sect, void* obj)
+空
+打印节名 (bfd* abfd, asection* sect, 空* obj)
 {
-  deb_printf (" %s", get_section_name (abfd, sect));
+  调试打印 (" %s", get_section_name (abfd, sect));
 }
 
-void
-dumper::print_core_section_list ()
+空
+dumper::打印核心节列表 ()
 {
-  deb_printf ("current sections:");
-  bfd_map_over_sections (core_bfd, &print_section_name, NULL);
-  deb_printf ("\n");
+  调试打印 ("current sections:");
+  bfd_map_over_sections (core_bfd, &打印节名, NULL);
+  调试打印 ("\n");
 }
 
 process_entity *
-dumper::add_process_entity_to_list (process_entity_type type)
+dumper::添加进程实体到列表 (process_entity_type type)
 {
-  if (!sane ())
-    return NULL;
+  如果 (!检查正常 ())
+    返回 NULL;
 
-  process_entity *new_entity = (process_entity *) malloc (sizeof (process_entity));
-  if (new_entity == NULL)
-    return NULL;
+  process_entity *new_entity = (process_entity *) malloc (大小 (process_entity));
+  如果 (new_entity == NULL)
+    返回 NULL;
   new_entity->next = NULL;
   new_entity->section = NULL;
-  if (last == NULL)
+  如果 (last == NULL)
     list = new_entity;
-  else
+  否则
     last->next = new_entity;
   last = new_entity;
-  return new_entity;
+  返回 new_entity;
 }
 
-int
-dumper::add_thread (DWORD tid, HANDLE hThread)
+整数
+dumper::添加线程 (DWORD tid, HANDLE hThread)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
   CONTEXT *pcontext;
 
-  process_entity *new_entity = add_process_entity_to_list (pr_ent_thread);
-  if (new_entity == NULL)
-    return 0;
+  process_entity *new_entity = 添加进程实体到列表 (pr_ent_thread);
+  如果 (new_entity == NULL)
+    返回 0;
   new_entity->type = pr_ent_thread;
   thread_num++;
 
@@ -193,66 +193,66 @@ dumper::add_thread (DWORD tid, HANDLE hThread)
 
   pcontext = &(new_entity->u.thread.context);
   pcontext->ContextFlags = CONTEXT_FULL | CONTEXT_FLOATING_POINT;
-  if (!GetThreadContext (hThread, pcontext))
+  如果 (!GetThreadContext (hThread, pcontext))
     {
-      deb_printf ("Failed to read thread context (tid=%x), error %ld\n", tid, GetLastError ());
-      return 0;
+      调试打印 ("Failed to read thread context (tid=%x), error %ld\n", tid, GetLastError ());
+      返回 0;
     }
 
-  deb_printf ("added thread %u\n", tid);
-  return 1;
+  调试打印 ("added thread %u\n", tid);
+  返回 1;
 }
 
-int
-dumper::add_mem_region (LPBYTE base, SIZE_T size)
+整数
+dumper::添加内存区域 (LPBYTE base, SIZE_T size)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  if (base == NULL || size == 0)
-    return 1;			// just ignore empty regions
+  如果 (base == NULL || size == 0)
+    返回 1;			// just ignore empty regions
 
-  process_entity *new_entity = add_process_entity_to_list (pr_ent_memory);
-  if (new_entity == NULL)
-    return 0;
+  process_entity *new_entity = 添加进程实体到列表 (pr_ent_memory);
+  如果 (new_entity == NULL)
+    返回 0;
   new_entity->type = pr_ent_memory;
   memory_num++;
 
   new_entity->u.memory.base = base;
   new_entity->u.memory.size = size;
 
-  deb_printf ("added memory region %p-%p\n", base, base + size);
-  return 1;
+  调试打印 ("added memory region %p-%p\n", base, base + size);
+  返回 1;
 }
 
-int
-dumper::add_module (LPVOID base_address)
+整数
+dumper::添加模块 (LPVOID base_address)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  char *module_name = psapi_get_module_name (hProcess, base_address);
-  if (module_name == NULL)
-    return 1;
+  字符 *module_name = 取模块名 (hProcess, base_address);
+  如果 (module_name == NULL)
+    返回 1;
 
-  process_entity *new_entity = add_process_entity_to_list (pr_ent_module);
-  if (new_entity == NULL)
-    return 0;
+  process_entity *new_entity = 添加进程实体到列表 (pr_ent_module);
+  如果 (new_entity == NULL)
+    返回 0;
   new_entity->type = pr_ent_module;
   module_num++;
 
   new_entity->u.module.base_address = base_address;
   new_entity->u.module.name = module_name;
 
-  deb_printf ("added module %p %s\n", base_address, module_name);
-  return 1;
+  调试打印 ("added module %p %s\n", base_address, module_name);
+  返回 1;
 }
 
 #define PAGE_BUFFER_SIZE 4096
 
-void protect_dump(DWORD protect, char *buf)
+空 转储保护标志(DWORD protect, 字符 *buf)
 {
-  const char *pt[10];
+  常量 字符 *pt[10];
   pt[0] = (protect & PAGE_READONLY) ? "RO " : "";
   pt[1] = (protect & PAGE_READWRITE) ? "RW " : "";
   pt[2] = (protect & PAGE_WRITECOPY) ? "WC " : "";
@@ -265,59 +265,59 @@ void protect_dump(DWORD protect, char *buf)
   pt[9] = (protect & PAGE_NOCACHE) ? "NC " : "";
 
   buf[0] = '\0';
-  for (int i = 0; i < 10; i++)
+  循环 (整数 i = 0; i < 10; i++)
     strcat (buf, pt[i]);
 }
 
 #define PSWSEI_ATTRIB_SHARED (0x1 << 15)
 
-static BOOL
-getRegionAttributes(HANDLE hProcess, LPVOID address, DWORD &attribs)
+静态 BOOL
+取区域属性(HANDLE hProcess, LPVOID address, DWORD &attribs)
 {
   PSAPI_WORKING_SET_EX_INFORMATION pswsei = { address };
 
-  if (QueryWorkingSetEx(hProcess, &pswsei, sizeof(pswsei)))
+  如果 (QueryWorkingSetEx(hProcess, &pswsei, 大小(pswsei)))
     {
       attribs = pswsei.VirtualAttributes.Flags;
-      return TRUE;
+      返回 TRUE;
     }
 
-  deb_printf("QueryWorkingSetEx failed status %08x\n", GetLastError());
-  return FALSE;
+  调试打印("QueryWorkingSetEx failed status %08x\n", GetLastError());
+  返回 FALSE;
 }
 
-int
-dumper::collect_memory_sections ()
+整数
+dumper::收集内存节 ()
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
   LPBYTE current_page_address;
   LPBYTE last_base = (LPBYTE) -1;
   SIZE_T last_size = (SIZE_T) 0;
   SIZE_T done;
 
-  char mem_buf[PAGE_BUFFER_SIZE];
+  字符 mem_buf[PAGE_BUFFER_SIZE];
 
   MEMORY_BASIC_INFORMATION mbi;
 
-  if (hProcess == NULL)
-    return 0;
+  如果 (hProcess == NULL)
+    返回 0;
 
-  for (current_page_address = 0; current_page_address < (LPBYTE) -1;)
+  循环 (current_page_address = 0; current_page_address < (LPBYTE) -1;)
     {
-      if (!VirtualQueryEx (hProcess, current_page_address, &mbi, sizeof (mbi)))
-	break;
+      如果 (!VirtualQueryEx (hProcess, current_page_address, &mbi, 大小 (mbi)))
+	中断;
 
-      int skip_region_p = 0;
-      const char *disposition = "dumped";
+      整数 skip_region_p = 0;
+      常量 字符 *disposition = "dumped";
 
-      if (mbi.Type & MEM_IMAGE)
+      如果 (mbi.Type & MEM_IMAGE)
 	{
 	  DWORD attribs = 0;
-	  if (getRegionAttributes(hProcess, current_page_address, attribs))
+	  如果 (取区域属性(hProcess, current_page_address, attribs))
 	    {
-	      if (attribs & PSWSEI_ATTRIB_SHARED)
+	      如果 (attribs & PSWSEI_ATTRIB_SHARED)
 		{
 		  skip_region_p = 1;
 		  disposition = "skipped due to shared MEM_IMAGE";
@@ -328,81 +328,81 @@ dumper::collect_memory_sections ()
 	    supported since XP, so should always succeed, but if it fails,
 	    fallback to looking at region protection.
 	   */
-	  else if (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
+	  否则 如果 (!(mbi.Protect & (PAGE_EXECUTE_READWRITE | PAGE_READWRITE)))
 	    {
 	      skip_region_p = 1;
 	      disposition = "skipped due to non-writeable MEM_IMAGE";
 	    }
 	}
 
-      if (mbi.Protect & PAGE_NOACCESS)
+      如果 (mbi.Protect & PAGE_NOACCESS)
 	{
 	  skip_region_p = 1;
 	  disposition = "skipped due to noaccess";
 	}
 
-      if (mbi.Protect & PAGE_GUARD)
+      如果 (mbi.Protect & PAGE_GUARD)
 	{
 	  skip_region_p = 1;
 	  disposition = "skipped due to guardpage";
 	}
 
-      if (mbi.State != MEM_COMMIT)
+      如果 (mbi.State != MEM_COMMIT)
 	{
 	  skip_region_p = 1;
 	  disposition = "skipped due to uncommited";
 	}
 
       {
-	char buf[10 * 6];
-	protect_dump(mbi.Protect, buf);
+	字符 buf[10 * 6];
+	转储保护标志(mbi.Protect, buf);
 
-	const char *state = "";
-	const char *type = "";
+	常量 字符 *state = "";
+	常量 字符 *type = "";
 
-	if (mbi.State & MEM_COMMIT)
+	如果 (mbi.State & MEM_COMMIT)
 	  {
 	    state = "COMMIT";
 	  }
-	else if (mbi.State & MEM_FREE)
+	否则 如果 (mbi.State & MEM_FREE)
 	  {
 	    state = "FREE";
 	    type = "FREE";
 	  }
-	else if (mbi.State & MEM_RESERVE)
+	否则 如果 (mbi.State & MEM_RESERVE)
 	  {
 	    state = "RESERVE";
 	  }
 
-	if (mbi.Type & MEM_IMAGE)
+	如果 (mbi.Type & MEM_IMAGE)
 	  {
 	    type = "IMAGE";
 	  }
-	else if (mbi.Type & MEM_MAPPED)
+	否则 如果 (mbi.Type & MEM_MAPPED)
 	  {
 	    type = "MAPPED";
 	  }
-	else if (mbi.Type & MEM_PRIVATE)
+	否则 如果 (mbi.Type & MEM_PRIVATE)
 	  {
 	    type = "PRIVATE";
 	  }
 
-	deb_printf ("region 0x%016lx-0x%016lx (protect = %-8s, state = %-7s, type = %-7s, %s)\n",
+	调试打印 ("region 0x%016lx-0x%016lx (protect = %-8s, state = %-7s, type = %-7s, %s)\n",
 		    current_page_address,
 		    current_page_address + mbi.RegionSize,
 		    buf, state, type, disposition);
       }
 
-      if (!skip_region_p)
+      如果 (!skip_region_p)
 	{
 	  /* just to make sure that later we'll be able to read it.
 	     According to MS docs either region is all-readable or
 	     all-nonreadable */
-	  if (!ReadProcessMemory (hProcess, current_page_address, mem_buf, sizeof (mem_buf), &done))
+	  如果 (!ReadProcessMemory (hProcess, current_page_address, mem_buf, 大小 (mem_buf), &done))
 	    {
 	      DWORD err = GetLastError ();
 
-	      deb_printf ("warning: failed to read memory at %p-%p, error %ld.\n",
+	      调试打印 ("warning: failed to read memory at %p-%p, error %ld.\n",
 			  current_page_address,
 			  current_page_address + mbi.RegionSize,
 			  err);
@@ -410,20 +410,20 @@ dumper::collect_memory_sections ()
 	    }
 	}
 
-      if (!skip_region_p)
+      如果 (!skip_region_p)
 	{
-	  if (last_base + last_size == current_page_address)
+	  如果 (last_base + last_size == current_page_address)
 	    last_size += mbi.RegionSize;
-	  else
+	  否则
 	    {
-	      add_mem_region (last_base, last_size);
+	      添加内存区域 (last_base, last_size);
 	      last_base = (LPBYTE) mbi.BaseAddress;
 	      last_size = mbi.RegionSize;
 	    }
 	}
-      else
+      否则
 	{
-	  add_mem_region (last_base, last_size);
+	  添加内存区域 (last_base, last_size);
 	  last_base = NULL;
 	  last_size = 0;
 	}
@@ -432,15 +432,15 @@ dumper::collect_memory_sections ()
     }
 
   /* dump last sections, if any */
-  add_mem_region (last_base, last_size);
-  return 1;
+  添加内存区域 (last_base, last_size);
+  返回 1;
 };
 
-int
-dumper::dump_memory_region (asection * to, process_mem_region * memory)
+整数
+dumper::转储内存区域 (asection * to, process_mem_region * memory)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
   SIZE_T size = memory->size;
   SIZE_T todo;
@@ -448,49 +448,51 @@ dumper::dump_memory_region (asection * to, process_mem_region * memory)
   LPBYTE pos = memory->base;
   DWORD sect_pos = 0;
 
-  if (to == NULL || memory == NULL)
-    return 0;
+  如果 (to == NULL || memory == NULL)
+    返回 0;
 
-  char mem_buf[PAGE_BUFFER_SIZE];
+  字符 mem_buf[PAGE_BUFFER_SIZE];
 
-  while (size > 0)
+  当 (size > 0)
     {
       todo = MIN (size, PAGE_BUFFER_SIZE);
-      if (!ReadProcessMemory (hProcess, pos, mem_buf, todo, &done))
+      如果 (!ReadProcessMemory (hProcess, pos, mem_buf, todo, &done))
 	{
-	  deb_printf ("Failed to read process memory at %x(%x), error %ld\n", pos, todo, GetLastError ());
-	  return 0;
+	  调试打印 ("Failed to read process memory at %x(%x), error %ld\n", pos, todo, GetLastError ());
+	  返回 0;
 	}
       size -= done;
       pos += done;
-      if (!bfd_set_section_contents (core_bfd, to, mem_buf, sect_pos, done))
+      如果 (!bfd_set_section_contents (core_bfd, to, mem_buf, sect_pos, done))
 	{
 	  bfd_perror ("writing memory region to bfd");
-	  dumper_abort ();
-	  return 0;
+	  中止转储 ();
+	  返回 0;
 	};
       sect_pos += done;
     }
-  return 1;
+  返回 1;
 }
 
-int
-dumper::dump_thread (asection * to, process_thread * thread)
+整数
+dumper::转储线程 (asection * to, process_thread * thread)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  if (to == NULL || thread == NULL)
-    return 0;
+  如果 (to == NULL || thread == NULL)
+    返回 0;
 
   win32_pstatus thread_pstatus;
 
   note_header header;
   bfd_putl32 (NOTE_NAME_SIZE, header.elf_note_header.namesz);
-  bfd_putl32 (sizeof (thread_pstatus), header.elf_note_header.descsz);
+  bfd_putl32 (大小 (thread_pstatus), header.elf_note_header.descsz);
   bfd_putl32 (NT_WIN32PSTATUS, header.elf_note_header.type);
 #pragma GCC diagnostic push
+#if !defined(__clang__)
 #pragma GCC diagnostic ignored "-Wstringop-overflow"
+#endif
 #pragma GCC diagnostic ignored "-Warray-bounds"
   strncpy (header.elf_note_header.name, "win32thread", NOTE_NAME_SIZE);
 #pragma GCC diagnostic pop
@@ -498,7 +500,7 @@ dumper::dump_thread (asection * to, process_thread * thread)
   thread_pstatus.data_type = NOTE_INFO_THREAD;
   thread_pstatus.data.thread_info.tid = thread->tid;
 
-  if (tid == 0)
+  如果 (tid == 0)
     {
       /* this is a special case. we don't know, which thread
 	 was active when exception occured, so let's blame
@@ -506,58 +508,60 @@ dumper::dump_thread (asection * to, process_thread * thread)
       thread_pstatus.data.thread_info.is_active_thread = TRUE;
       tid = (DWORD) - 1;
     }
-  else if (tid > 0 && thread->tid == tid)
+  否则 如果 (tid > 0 && thread->tid == tid)
     thread_pstatus.data.thread_info.is_active_thread = TRUE;
-  else
+  否则
     thread_pstatus.data.thread_info.is_active_thread = FALSE;
 
   memcpy (&(thread_pstatus.data.thread_info.thread_context),
 	  &(thread->context),
-	  sizeof (thread->context));
+	  大小 (thread->context));
 
-  if (!bfd_set_section_contents (core_bfd, to, &header,
+  如果 (!bfd_set_section_contents (core_bfd, to, &header,
 				 0,
-				 sizeof (header)) ||
+				 大小 (header)) ||
       !bfd_set_section_contents (core_bfd, to, &thread_pstatus,
-				 sizeof (header),
-				 sizeof (thread_pstatus)))
+				 大小 (header),
+				 大小 (thread_pstatus)))
     {
       bfd_perror ("writing thread info to bfd");
-      dumper_abort ();
-      return 0;
+      中止转储 ();
+      返回 0;
     };
-  return 1;
+  返回 1;
 }
 
-int
-dumper::dump_module (asection * to, process_module * module)
+整数
+dumper::转储模块 (asection * to, process_module * module)
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  if (to == NULL || module == NULL)
-    return 0;
+  如果 (to == NULL || module == NULL)
+    返回 0;
 
-  struct win32_pstatus *module_pstatus_ptr;
+  结构体 win32_pstatus *module_pstatus_ptr;
 
-  int note_length = sizeof (struct win32_pstatus) + strlen (module->name);
+  整数 note_length = 大小 (结构体 win32_pstatus) + strlen (module->name);
 
-  char *buf = (char *) malloc (note_length);
+  字符 *buf = (字符 *) malloc (note_length);
 
-  if (!buf)
+  如果 (!buf)
     {
       fprintf (stderr, "Error alloating memory. Dumping aborted.\n");
-      goto out;
+      跳转 out;
     };
 
-  module_pstatus_ptr = (struct win32_pstatus *) buf;
+  module_pstatus_ptr = (结构体 win32_pstatus *) buf;
 
   note_header header;
   bfd_putl32 (NOTE_NAME_SIZE, header.elf_note_header.namesz);
   bfd_putl32 (note_length, header.elf_note_header.descsz);
   bfd_putl32 (NT_WIN32PSTATUS, header.elf_note_header.type);
 #pragma GCC diagnostic push
+#if !defined(__clang__)
 #pragma GCC diagnostic warning "-Wstringop-overflow=1"
+#endif
 #pragma GCC diagnostic ignored "-Warray-bounds"
   strncpy (header.elf_note_header.name, "win32module", NOTE_NAME_SIZE);
 #pragma GCC diagnostic pop
@@ -567,111 +571,111 @@ dumper::dump_module (asection * to, process_module * module)
   module_pstatus_ptr->data.module_info.module_name_size = strlen (module->name) + 1;
   strcpy (module_pstatus_ptr->data.module_info.module_name, module->name);
 
-  if (!bfd_set_section_contents (core_bfd, to, &header,
+  如果 (!bfd_set_section_contents (core_bfd, to, &header,
 				 0,
-				 sizeof (header)) ||
+				 大小 (header)) ||
       !bfd_set_section_contents (core_bfd, to, module_pstatus_ptr,
-				 sizeof (header),
+				 大小 (header),
 				 note_length))
     {
       bfd_perror ("writing module info to bfd");
-      goto out;
+      跳转 out;
     };
-  return 1;
+  返回 1;
 
 out:
-  if (buf)
+  如果 (buf)
     free (buf);
-  dumper_abort ();
-  return 0;
+  中止转储 ();
+  返回 0;
 
 }
 
-int
-dumper::collect_process_information ()
+整数
+dumper::收集进程信息 ()
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  if (!DebugActiveProcess (pid))
+  如果 (!DebugActiveProcess (pid))
     {
       fprintf (stderr, "Cannot attach to process #%u, error %ld",
-	       (unsigned int) pid, (long) GetLastError ());
-      return 0;
+	       (无符号 整数) pid, (长整型) GetLastError ());
+      返回 0;
     }
 
   DEBUG_EVENT current_event;
 
-  while (1)
+  当 (1)
     {
-      if (!WaitForDebugEvent (&current_event, INFINITE))
-	return 0;
+      如果 (!WaitForDebugEvent (&current_event, INFINITE))
+	返回 0;
 
-      deb_printf ("got debug event %d\n", current_event.dwDebugEventCode);
+      调试打印 ("got debug event %d\n", current_event.dwDebugEventCode);
 
-      switch (current_event.dwDebugEventCode)
+      开关 (current_event.dwDebugEventCode)
 	{
-	case CREATE_THREAD_DEBUG_EVENT:
+	情况 CREATE_THREAD_DEBUG_EVENT:
 
-	  if (!add_thread (current_event.dwThreadId,
+	  如果 (!添加线程 (current_event.dwThreadId,
 			   current_event.u.CreateThread.hThread))
-	    goto failed;
+	    跳转 failed;
 
-	  break;
+	  中断;
 
-	case CREATE_PROCESS_DEBUG_EVENT:
+	情况 CREATE_PROCESS_DEBUG_EVENT:
 
-	  if (!add_module (current_event.u.CreateProcessInfo.lpBaseOfImage) ||
-	      !add_thread (current_event.dwThreadId,
+	  如果 (!添加模块 (current_event.u.CreateProcessInfo.lpBaseOfImage) ||
+	      !添加线程 (current_event.dwThreadId,
 			   current_event.u.CreateProcessInfo.hThread))
-	    goto failed;
+	    跳转 failed;
 
-	  break;
+	  中断;
 
-	case EXIT_PROCESS_DEBUG_EVENT:
+	情况 EXIT_PROCESS_DEBUG_EVENT:
 
-	  deb_printf ("debugee quits");
+	  调试打印 ("debugee quits");
 	  ContinueDebugEvent (current_event.dwProcessId,
 			      current_event.dwThreadId,
 			      DBG_CONTINUE);
 
-	  return 1;
+	  返回 1;
 
-	  break;
+	  中断;
 
-	case LOAD_DLL_DEBUG_EVENT:
+	情况 LOAD_DLL_DEBUG_EVENT:
 
-	  if (!add_module (current_event.u.LoadDll.lpBaseOfDll))
-	    goto failed;
+	  如果 (!添加模块 (current_event.u.LoadDll.lpBaseOfDll))
+	    跳转 failed;
 
-	  break;
+	  中断;
 
-	case EXCEPTION_DEBUG_EVENT:
+	情况 EXCEPTION_DEBUG_EVENT:
 
-	  collect_memory_sections ();
+	  收集内存节 ();
 
 	  /* got all info. time to dump */
 
-	  if (!prepare_core_dump ())
+	  如果 (!准备核心转储 ())
 	    {
 	      fprintf (stderr, "Failed to prepare core dump\n");
-	      goto failed;
+	      跳转 failed;
 	    };
 
-	  if (!write_core_dump ())
+	  如果 (!写核心转储 ())
 	    {
 	      fprintf (stderr, "Failed to write core dump\n");
-	      goto failed;
+	      跳转 failed;
 	    };
 
 	  /* We're done */
-	  goto failed;
+	  跳转 failed;
 
-	  break;
+	  中断;
 
-	default:
+	默认:
 
-	  break;
+	  中断;
 
 	}
 
@@ -681,66 +685,66 @@ dumper::collect_process_information ()
     }
 
 failed:
-  if (nokill)
+  如果 (nokill)
     {
-      if (!DebugActiveProcessStop (pid))
+      如果 (!DebugActiveProcessStop (pid))
 	{
 	  fprintf (stderr, "Cannot detach from process #%u, error %ld",
-		   (unsigned int) pid, (long) GetLastError ());
+		   (无符号 整数) pid, (长整型) GetLastError ());
 	}
     }
   /* Otherwise, the debuggee is terminated when this process exits
      (as DebugSetProcessKillOnExit() defaults to TRUE) */
 
-  return 0;
+  返回 0;
 }
 
-int
-dumper::init_core_dump ()
+整数
+dumper::初始化核心转储 ()
 {
   bfd_init ();
 
 #ifdef __x86_64__
-  const char *target = "elf64-x86-64";
+  常量 字符 *target = "elf64-x86-64";
 #else
 #error unimplemented for this target
 #endif
 
   core_bfd = bfd_openw (file_name, target);
-  if (core_bfd == NULL)
+  如果 (core_bfd == NULL)
     {
       bfd_perror ("opening bfd");
-      goto failed;
+      跳转 failed;
     }
 
-  if (!bfd_set_format (core_bfd, bfd_core))
+  如果 (!bfd_set_format (core_bfd, bfd_core))
     {
       bfd_perror ("setting bfd format");
-      goto failed;
+      跳转 failed;
     }
 
-  if (!bfd_set_arch_mach (core_bfd, bfd_arch_i386, 0 /* = default */))
+  如果 (!bfd_set_arch_mach (core_bfd, bfd_arch_i386, 0 /* = default */))
     {
       bfd_perror ("setting bfd architecture");
-      goto failed;
+      跳转 failed;
     }
 
-  return 1;
+  返回 1;
 
 failed:
-  dumper_abort ();
-  return 0;
+  中止转储 ();
+  返回 0;
 
 }
 
-int
-dumper::prepare_core_dump ()
+整数
+dumper::准备核心转储 ()
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  int sect_no = 0;
-  char sect_name[50];
+  整数 sect_no = 0;
+  字符 sect_name[50];
 
   flagword sect_flags;
   SIZE_T sect_size;
@@ -748,76 +752,76 @@ dumper::prepare_core_dump ()
 
   asection *new_section;
 
-  for (process_entity * p = list; p != NULL; p = p->next)
+  循环 (process_entity * p = list; p != NULL; p = p->next)
     {
       sect_no++;
 
-      unsigned long phdr_type = PT_LOAD;
+      无符号 长整型 phdr_type = PT_LOAD;
 
-      switch (p->type)
+      开关 (p->type)
 	{
-	case pr_ent_memory:
+	情况 pr_ent_memory:
 	  sprintf (sect_name, ".mem/%u", sect_no);
 	  sect_flags = SEC_HAS_CONTENTS | SEC_ALLOC | SEC_LOAD;
 	  sect_size = p->u.memory.size;
 	  sect_vma = (bfd_vma) (p->u.memory.base);
 	  phdr_type = PT_LOAD;
-	  break;
+	  中断;
 
-	case pr_ent_thread:
+	情况 pr_ent_thread:
 	  sprintf (sect_name, ".note/%u", sect_no);
 	  sect_flags = SEC_HAS_CONTENTS | SEC_LOAD;
-	  sect_size = sizeof (note_header) + sizeof (struct win32_pstatus);
+	  sect_size = 大小 (note_header) + 大小 (结构体 win32_pstatus);
 	  sect_vma = 0;
 	  phdr_type = PT_NOTE;
-	  break;
+	  中断;
 
-	case pr_ent_module:
+	情况 pr_ent_module:
 	  sprintf (sect_name, ".note/%u", sect_no);
 	  sect_flags = SEC_HAS_CONTENTS | SEC_LOAD;
-	  sect_size = sizeof (note_header) + sizeof (struct win32_pstatus) +
+	  sect_size = 大小 (note_header) + 大小 (结构体 win32_pstatus) +
 	    (bfd_size_type) (strlen (p->u.module.name));
 	  sect_vma = 0;
 	  phdr_type = PT_NOTE;
-	  break;
+	  中断;
 
-	default:
-	  continue;
+	默认:
+	  继续;
 	}
 
-      if (p->type == pr_ent_module && status_section != NULL)
+      如果 (p->type == pr_ent_module && status_section != NULL)
 	{
-	  if (!set_section_size (core_bfd,
+	  如果 (!set_section_size (core_bfd,
 				 status_section,
 				 (get_section_size (status_section)
 				  + sect_size)))
 	    {
 	      bfd_perror ("resizing status section");
-	      goto failed;
+	      跳转 failed;
 	    };
-	  continue;
+	  继续;
 	}
 
-      deb_printf ("creating section (type%u) %s(%u), flags=%08x\n",
+      调试打印 ("creating section (type%u) %s(%u), flags=%08x\n",
 		  p->type, sect_name, sect_size, sect_flags);
 
       bfd_set_error (bfd_error_no_error);
-      char *buf = strdup (sect_name);
+      字符 *buf = strdup (sect_name);
       new_section = bfd_make_section (core_bfd, buf);
-      if (new_section == NULL)
+      如果 (new_section == NULL)
 	{
-	  if (bfd_get_error () == bfd_error_no_error)
+	  如果 (bfd_get_error () == bfd_error_no_error)
 	    fprintf (stderr, "error creating new section (%s), section already exists.\n", buf);
-	  else
+	  否则
 	    bfd_perror ("creating section");
-	  goto failed;
+	  跳转 failed;
 	}
 
-      if (!set_section_flags (core_bfd, new_section, sect_flags) ||
+      如果 (!set_section_flags (core_bfd, new_section, sect_flags) ||
 	  !set_section_size (core_bfd, new_section, sect_size))
 	{
 	  bfd_perror ("setting section attributes");
-	  goto failed;
+	  跳转 failed;
 	};
 
       new_section->vma = sect_vma;
@@ -825,27 +829,27 @@ dumper::prepare_core_dump ()
       new_section->output_section = new_section;
       new_section->output_offset = 0;
       p->section = new_section;
-      int section_count = 1;
+      整数 section_count = 1;
 
-      bool filehdr = false;
-      bool phdrs = false;
+      布尔类型 filehdr = 假;
+      布尔类型 phdrs = 假;
 
       bfd_vma at = 0;
-      bool valid_at = false;
+      布尔类型 valid_at = 假;
 
       flagword flags = 0;
-      bool valid_flags = true;
+      布尔类型 valid_flags = 真;
 
-      if (p->type == pr_ent_memory)
+      如果 (p->type == pr_ent_memory)
 	{
 	  MEMORY_BASIC_INFORMATION mbi;
-	  if (!VirtualQueryEx (hProcess, (LPVOID)sect_vma, &mbi, sizeof (mbi)))
+	  如果 (!VirtualQueryEx (hProcess, (LPVOID)sect_vma, &mbi, 大小 (mbi)))
 	    {
 	      bfd_perror ("getting mem region flags");
-	      goto failed;
+	      跳转 failed;
 	    }
 
-	  static const struct
+	  静态 常量 结构体
 	  {
 	    DWORD protect;
 	    flagword flags;
@@ -860,71 +864,71 @@ dumper::prepare_core_dump ()
 	      { PAGE_EXECUTE_WRITECOPY, PF_X | PF_W }
 	    };
 
-	  for (size_t i = 0;
-	       i < sizeof (mappings) / sizeof (mappings[0]);
+	  循环 (size_t i = 0;
+	       i < 大小 (mappings) / 大小 (mappings[0]);
 	       i++)
-	    if ((mbi.Protect & mappings[i].protect) != 0)
+	    如果 ((mbi.Protect & mappings[i].protect) != 0)
 	      flags |= mappings[i].flags;
 	}
 
-      if (!bfd_record_phdr (core_bfd, phdr_type,
+      如果 (!bfd_record_phdr (core_bfd, phdr_type,
 			    valid_flags, flags,
 			    valid_at, at,
 			    filehdr, phdrs,
 			    section_count, &new_section))
 	{
 	  bfd_perror ("recording program headers");
-	  goto failed;
+	  跳转 failed;
 	}
     }
-  return 1;
+  返回 1;
 
 failed:
-  dumper_abort ();
-  return 0;
+  中止转储 ();
+  返回 0;
 }
 
-int
-dumper::write_core_dump ()
+整数
+dumper::写核心转储 ()
 {
-  if (!sane ())
-    return 0;
+  如果 (!检查正常 ())
+    返回 0;
 
-  for (process_entity * p = list; p != NULL; p = p->next)
+  循环 (process_entity * p = list; p != NULL; p = p->next)
     {
-      if (p->section == NULL)
-	continue;
+      如果 (p->section == NULL)
+	继续;
 
-      deb_printf ("writing section type=%u base=%p size=%p flags=%08x\n",
+      调试打印 ("writing section type=%u base=%p size=%p flags=%08x\n",
 		  p->type,
 		  p->section->vma,
 		  get_section_size (p->section),
 		  p->section->flags);
 
-      switch (p->type)
+      开关 (p->type)
 	{
-	case pr_ent_memory:
-	  dump_memory_region (p->section, &(p->u.memory));
-	  break;
+	情况 pr_ent_memory:
+	  转储内存区域 (p->section, &(p->u.memory));
+	  中断;
 
-	case pr_ent_thread:
-	  dump_thread (p->section, &(p->u.thread));
-	  break;
+	情况 pr_ent_thread:
+	  转储线程 (p->section, &(p->u.thread));
+	  中断;
 
-	case pr_ent_module:
-	  dump_module (p->section, &(p->u.module));
-	  break;
+	情况 pr_ent_module:
+	  转储模块 (p->section, &(p->u.module));
+	  中断;
 
-	default:
-	  continue;
+	默认:
+	  继续;
 
 	}
     }
-  return 1;
+  返回 1;
 }
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream, int status)
+静态 空 属性 ((不返回))
+用法 (FILE *stream, 整数 status)
 {
   fprintf (stream, "\
 Usage: %s [OPTION] FILENAME WIN32PID\n\
@@ -940,7 +944,7 @@ Dump core from WIN32PID to FILENAME.core\n\
   exit (status);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"nokill", no_argument, NULL, 'n'},
   {"verbose", no_argument, NULL, 'd'},
   {"help", no_argument, NULL, 'h'},
@@ -948,10 +952,10 @@ struct option longopts[] = {
   {"version", no_argument, 0, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "ndhqV";
+常量 字符 *opts = "ndhqV";
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("dumper (cygwin) %d.%d.%d\n"
 	  "Core Dumper for Cygwin\n"
@@ -964,73 +968,73 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int opt;
-  const char *p = "";
+  整数 opt;
+  常量 字符 *p = "";
   DWORD pid;
 
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL) ) != EOF)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL) ) != EOF)
+    开关 (opt)
       {
-      case 'n':
+      情况 'n':
 	nokill = TRUE;
-	break;
-      case 'd':
+	中断;
+      情况 'd':
 	verbose = TRUE;
-	break;
-      case 'q':
+	中断;
+      情况 'q':
 	verbose = FALSE;
-	break;
-      case 'h':
-	usage (stdout, 0);
-      case 'V':
-	print_version ();
+	中断;
+      情况 'h':
+	用法 (stdout, 0);
+      情况 'V':
+	打印版本 ();
 	exit (0);
-      default:
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n",
 		 program_invocation_short_name);
 	exit (1);
       }
 
-  if (argv && *(argv + optind) && *(argv + optind +1))
+  如果 (argv && *(argv + optind) && *(argv + optind +1))
     {
       ssize_t len = rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,
 				      *(argv + optind), NULL, 0);
-      char *win32_name = (char *) alloca (len);
+      字符 *win32_name = (字符 *) alloca (len);
       rywin_conv_path (CCP_POSIX_TO_WIN_A | CCP_RELATIVE,  *(argv + optind),
 			win32_name, len);
-      if ((p = strrchr (win32_name, '\\')))
+      如果 ((p = strrchr (win32_name, '\\')))
 	p++;
-      else
+      否则
 	p = win32_name;
       pid = strtoul (*(argv + optind + 1), NULL, 10);
     }
-  else
+  否则
     {
-      usage (stderr, 1);
-      return -1;
+      用法 (stderr, 1);
+      返回 -1;
     }
 
-  char *core_file = (char *) malloc (strlen (p) + sizeof (".core"));
-  if (!core_file)
+  字符 *core_file = (字符 *) malloc (strlen (p) + 大小 (".core"));
+  如果 (!core_file)
     {
       fprintf (stderr, "error allocating memory\n");
-      return -1;
+      返回 -1;
     }
   sprintf (core_file, "%s.core", p);
 
   DWORD tid = 0;
 
-  if (verbose)
-    printf ("dumping process #%u to %s\n", (unsigned int) pid, core_file);
+  如果 (verbose)
+    printf ("dumping process #%u to %s\n", (无符号 整数) pid, core_file);
 
   dumper d (pid, tid, core_file);
-  if (!d.sane ())
-    return -1;
-  d.collect_process_information ();
+  如果 (!d.检查正常 ())
+    返回 -1;
+  d.收集进程信息 ();
   free (core_file);
 
-  return 0;
+  返回 0;
 };

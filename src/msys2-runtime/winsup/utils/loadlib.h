@@ -21,42 +21,42 @@
    full path.  This doesn't work for loadling msys-2.0.dll.  For this case,
    instead of prepending the path, make sure that the CWD is removed from
    the DLL search path, if possible (XP SP1++, Vista++). */
-static HMODULE _load_sys_library (const wchar_t *dll) __attribute__ ((used));
+静态 HMODULE _load_sys_library (常量 宽字符 *dll) 属性 ((used));
 
-static HMODULE
-_load_sys_library (const wchar_t *dll)
+静态 HMODULE
+_load_sys_library (常量 宽字符 *dll)
 {
-  static BOOL WINAPI (*set_dll_directory)(LPCWSTR);
-  static WCHAR sysdir[MAX_PATH];
-  static UINT sysdir_len;
+  静态 BOOL WINAPI (*set_dll_directory)(LPCWSTR);
+  静态 WCHAR sysdir[MAX_PATH];
+  静态 UINT sysdir_len;
 
   WCHAR dllpath[MAX_PATH];
 
-  if (!sysdir_len)
+  如果 (!sysdir_len)
     {
       sysdir_len = GetSystemDirectoryW (sysdir, MAX_PATH);
       sysdir[sysdir_len++] = L'\\';
       sysdir[sysdir_len] = L'\0';
     }
-  if (!set_dll_directory)
+  如果 (!set_dll_directory)
     {
       HMODULE k32 = GetModuleHandleW (L"kernel32.dll");
-      if (k32)
+      如果 (k32)
       	set_dll_directory = (BOOL WINAPI (*)(LPCWSTR))
 		     GetProcAddress (k32, "SetDllDirectoryW");
-      if (!set_dll_directory)
+      如果 (!set_dll_directory)
 	set_dll_directory = (BOOL WINAPI (*)(LPCWSTR)) -1;
-      else
+      否则
       	set_dll_directory (L"");
     }
 
-  if (wcscmp (dll, L"" MSYS_RUNTIME_DLL) == 0)
-    return LoadLibraryExW (L"" MSYS_RUNTIME_DLL, NULL,
+  如果 (wcscmp (dll, L"" MSYS_RUNTIME_DLL) == 0)
+    返回 LoadLibraryExW (L"" MSYS_RUNTIME_DLL, NULL,
 			   LOAD_WITH_ALTERED_SEARCH_PATH);
 
   wcscpy (dllpath, sysdir);
   wcscpy (dllpath + sysdir_len, dll);
-  return LoadLibraryExW (dllpath, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+  返回 LoadLibraryExW (dllpath, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
 #define LoadLibraryW(d)	_load_sys_library(d)

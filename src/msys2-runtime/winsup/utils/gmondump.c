@@ -20,16 +20,16 @@
 #include <sys/stat.h>
 #include "rywin/version.h"
 
-typedef unsigned short ushort;
-typedef uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h
+类型定义 无符号 短整型 ushort;
+类型定义 uint16_t u_int16_t; // Non-standard sized type needed by ancient gmon.h
 #include "gmon.h"
 
 FILE       *ofile;
-const char *pgm = "gmondump";
-int         verbose = 0;
+常量 字符 *pgm = "gmondump";
+整数         verbose = 0;
 
-void __attribute__ ((__noreturn__))
-usage (FILE *where)
+空 属性 ((不返回))
+用法 (FILE *where)
 {
   fprintf (where, "\
 Usage: %s [OPTIONS] FILENAME...\n\
@@ -46,19 +46,19 @@ OPTIONS are:\n\
   exit (where == stderr ? 1 : 0 );
 }
 
-void __attribute__ ((__noreturn__))
-usage1 (FILE *where)
+空 属性 ((不返回))
+简短用法 (FILE *where)
 {
   fprintf (where, "Usage: %s [OPTIONS] FILENAME...\n", pgm);
 
   exit (where == stderr ? 1 : 0 );
 }
 
-void
-note (const char *fmt, ...)
+空
+记录 (常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   vsprintf (buf, fmt, args);
@@ -68,19 +68,19 @@ note (const char *fmt, ...)
   fflush (ofile);
 }
 
-void
-warn (int geterrno, const char *fmt, ...)
+空
+警告 (整数 geterrno, 常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   sprintf (buf, "%s: ", pgm);
   vsprintf (strchr (buf, '\0'), fmt, args);
   va_end (args);
-  if (geterrno)
+  如果 (geterrno)
     perror (buf);
-  else
+  否则
     {
       fputs (buf, ofile);
       fputs ("\n", ofile);
@@ -88,142 +88,142 @@ warn (int geterrno, const char *fmt, ...)
     }
 }
 
-void __attribute__ ((noreturn))
-error (int geterrno, const char *fmt, ...)
+空 属性 ((noreturn))
+error (整数 geterrno, 常量 字符 *fmt, ...)
 {
   va_list args;
-  char    buf[BUFSIZ];
+  字符    buf[BUFSIZ];
 
   va_start (args, fmt);
   vsprintf (buf, fmt, args);
   va_end (args);
-  warn (geterrno, "%s", buf);
+  警告 (geterrno, "%s", buf);
 
   exit (1);
 }
 
-void
-gmondump1 (char *filename)
+空
+转储文件 (字符 *filename)
 {
-  int        addrincr;
+  整数        addrincr;
   ushort    *bucket = NULL;
-  int        fd;
-  struct gmonhdr hdr;
-  int        hitbuckets;
-  int        hitcount;
-  int        numbuckets;
-  int        numrawarcs;
-  struct rawarc *rawarc = NULL;
-  int        res;
-  struct stat stat;
+  整数        fd;
+  结构体 gmonhdr hdr;
+  整数        hitbuckets;
+  整数        hitcount;
+  整数        numbuckets;
+  整数        numrawarcs;
+  结构体 rawarc *rawarc = NULL;
+  整数        res;
+  结构体 stat stat;
 
   fd = open (filename, O_RDONLY | O_BINARY);
-  if (fd < 0)
+  如果 (fd < 0)
     {
-      note ("file%s %s couldn't be opened; continuing\n",
+      记录 ("file%s %s couldn't be opened; continuing\n",
             strchr (filename, '*') ? "s" : "", filename);
-      return;
+      返回;
     }
 
   /* Read and sanity-check what should be a gmon header. */
   res = fstat (fd, &stat);
-  if (res < 0)
-    goto notgmon;
-  if (S_IFREG != (stat.st_mode & S_IFMT))
-    goto notgmon;
-  res = read (fd, &hdr, sizeof (hdr));
-  if (res != sizeof (hdr))
-    goto notgmon;
-  if (hdr.lpc >= hdr.hpc)
-    goto notgmon;
-  numbuckets = (hdr.ncnt - sizeof (hdr)) / sizeof (short);
+  如果 (res < 0)
+    跳转 notgmon;
+  如果 (S_IFREG != (stat.st_mode & S_IFMT))
+    跳转 notgmon;
+  res = read (fd, &hdr, 大小 (hdr));
+  如果 (res != 大小 (hdr))
+    跳转 notgmon;
+  如果 (hdr.lpc >= hdr.hpc)
+    跳转 notgmon;
+  numbuckets = (hdr.ncnt - 大小 (hdr)) / 大小 (短整型);
   addrincr = (hdr.hpc - hdr.lpc) / numbuckets;
   numrawarcs = 0;
-  if (stat.st_size != hdr.ncnt)
+  如果 (stat.st_size != hdr.ncnt)
     {
       numrawarcs = stat.st_size - hdr.ncnt;
-      if (numrawarcs != (int) sizeof (struct rawarc) *
-                        (numrawarcs / (int) sizeof (struct rawarc)))
-        goto notgmon;
-      numrawarcs /= (int) sizeof (struct rawarc);
+      如果 (numrawarcs != (整数) 大小 (结构体 rawarc) *
+                        (numrawarcs / (整数) 大小 (结构体 rawarc)))
+        跳转 notgmon;
+      numrawarcs /= (整数) 大小 (结构体 rawarc);
     }
 
   /* Looks good, so read and display the profiling info. */
-  bucket = (ushort *) calloc (numbuckets, sizeof (ushort));
-  res = read (fd, bucket, hdr.ncnt - sizeof (hdr));
-  if (res != hdr.ncnt - (int) sizeof (hdr))
-    goto notgmon;
+  bucket = (ushort *) calloc (numbuckets, 大小 (ushort));
+  res = read (fd, bucket, hdr.ncnt - 大小 (hdr));
+  如果 (res != hdr.ncnt - (整数) 大小 (hdr))
+    跳转 notgmon;
   hitcount = hitbuckets = 0;
-  for (res = 0; res < numbuckets; ++bucket, ++res)
-    if (*bucket)
+  循环 (res = 0; res < numbuckets; ++bucket, ++res)
+    如果 (*bucket)
       {
         ++hitbuckets;
         hitcount += *bucket;
       }
   bucket -= numbuckets;
 
-  note ("file %s, gmon version 0x%x, sample rate %d\n",
+  记录 ("file %s, gmon version 0x%x, sample rate %d\n",
         filename, hdr.version, hdr.profrate);
-  note ("  address range %p..%p, address increment %d/bucket\n",
+  记录 ("  address range %p..%p, address increment %d/bucket\n",
         hdr.lpc, hdr.hpc, addrincr);
-  note ("  numbuckets %d, hitbuckets %d, hitcount %d, numrawarcs %d\n",
+  记录 ("  numbuckets %d, hitbuckets %d, hitcount %d, numrawarcs %d\n",
         numbuckets, hitbuckets, hitcount, numrawarcs);
 
   /* If verbose is set, display contents of buckets and rawarcs arrays. */
-  if (verbose)
+  如果 (verbose)
     {
-      if (hitbuckets)
-        note ("  bucket data follows...\n");
-      else
-        note ("  no bucket data present\n");
-      char *addr = (char *) hdr.lpc;
-      for (res = 0; res < numbuckets; ++bucket, ++res, addr += addrincr)
-        if (*bucket)
-          note ("    address %p, hitcount %d\n", addr, *bucket);
+      如果 (hitbuckets)
+        记录 ("  bucket data follows...\n");
+      否则
+        记录 ("  no bucket data present\n");
+      字符 *addr = (字符 *) hdr.lpc;
+      循环 (res = 0; res < numbuckets; ++bucket, ++res, addr += addrincr)
+        如果 (*bucket)
+          记录 ("    address %p, hitcount %d\n", addr, *bucket);
       bucket -= numbuckets;
 
-      if (numrawarcs)
+      如果 (numrawarcs)
         {
-          rawarc = (struct rawarc *) calloc (numrawarcs,
-                                             sizeof (struct rawarc));
-          res = read (fd, rawarc, numrawarcs * (int) sizeof (struct rawarc));
-          if (res != numrawarcs * (int) sizeof (struct rawarc))
+          rawarc = (结构体 rawarc *) calloc (numrawarcs,
+                                             大小 (结构体 rawarc));
+          res = read (fd, rawarc, numrawarcs * (整数) 大小 (结构体 rawarc));
+          如果 (res != numrawarcs * (整数) 大小 (结构体 rawarc))
             error (0, "unable to read rawarc data");
-          note ("  rawarc data follows...\n");
-          for (res = 0; res < numrawarcs; ++rawarc, ++res)
-            note ("    from %p, self %p, count %d\n",
+          记录 ("  rawarc data follows...\n");
+          循环 (res = 0; res < numrawarcs; ++rawarc, ++res)
+            记录 ("    from %p, self %p, count %d\n",
                   rawarc->raw_frompc, rawarc->raw_selfpc, rawarc->raw_count);
           rawarc -= numrawarcs;
         }
-      else
-        note ("  no rawarc data present\n");
+      否则
+        记录 ("  no rawarc data present\n");
     }
 
-  if (0)
+  如果 (0)
     {
 notgmon:
-      note ("file %s isn't a profile data file; continuing\n", filename);
+      记录 ("file %s isn't a profile data file; continuing\n", filename);
     }
-  if (rawarc)
+  如果 (rawarc)
     free (rawarc);
-  if (bucket)
+  如果 (bucket)
     free (bucket);
   close (fd);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"help",    no_argument, NULL, 'h'},
   {"verbose", no_argument, NULL, 'v'},
   {"version", no_argument, NULL, 'V'},
   {NULL,      0,           NULL, 0  }
 };
 
-const char *const opts = "+hvV";
+常量 字符 *常量 opts = "+hvV";
 
-void __attribute__ ((__noreturn__))
-print_version ()
+空 属性 ((不返回))
+打印版本 ()
 {
-  char *year_of_build = strrchr (__DATE__, ' ') + 1;
+  字符 *year_of_build = strrchr (__DATE__, ' ') + 1;
   printf ("gmondump (cygwin) %d.%d.%d\n"
           "Profiler data file viewer\n"
           "Copyright (C) %s%s Cygwin Authors\n"
@@ -238,41 +238,41 @@ print_version ()
   exit (0);
 }
 
-int
-main(int argc, char **argv)
+整数
+main(整数 argc, 字符 **argv)
 {
   ofile = stdout;
-  int opt;
+  整数 opt;
 
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (opt)
       {
-      case 'h':
+      情况 'h':
         /* Print help and exit. */
-        usage (ofile);
+        用法 (ofile);
 
-      case 'v':
+      情况 'v':
         verbose ^= 1;
-        break;
+        中断;
 
-      case 'V':
+      情况 'V':
         /* Print version and exit. */
-        print_version ();
+        打印版本 ();
 
-      default:
+      默认:
         ;
       }
 
-  if (optind >= argc)
+  如果 (optind >= argc)
     /* Print one-line help and exit. */
-    usage1 (ofile);
+    简短用法 (ofile);
 
-  for (int i = optind; i < argc; i++)
+  循环 (整数 i = optind; i < argc; i++)
     {
-      gmondump1 (argv[i]);
-      if ((i + 1) < argc)
-        note ("\n");
+      转储文件 (argv[i]);
+      如果 ((i + 1) < argc)
+        记录 ("\n");
     }
 
-  return 0;
+  返回 0;
 }

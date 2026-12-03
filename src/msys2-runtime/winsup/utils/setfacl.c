@@ -8,6 +8,7 @@ This software is a copyrighted work licensed under the terms of the
 Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
+#define _GNU_SOURCE 1
 #include <errno.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -36,9 +37,9 @@ details. */
 #define ILLEGAL_MODE ((mode_t)0xffffffff)
 #endif
 
-static char *prog_name;
+静态 字符 *prog_name;
 
-typedef enum {
+类型定义 枚举 {
   NoAction = 0,
   DeleteExt = 1,	/* The values 1,2,3 allow bitmasking below. */
   DeleteDef = 2,
@@ -50,41 +51,41 @@ typedef enum {
   SetFromFile
 } action_t;
 
-int mask_opt = 0;
+整数 mask_opt = 0;
 
-mode_t getperm (char *in)
+mode_t 取权限 (字符 *in)
 {
-  if (isdigit ((unsigned char) *in) && !in[1])
+  如果 (isdigit ((无符号 字符) *in) && !in[1])
     {
-      int i = atoi (in);
-      if (i < 0 || i > 7)
-	return ILLEGAL_MODE;
-      return i << 6 | i << 3 | i;
+      整数 i = atoi (in);
+      如果 (i < 0 || i > 7)
+	返回 ILLEGAL_MODE;
+      返回 i << 6 | i << 3 | i;
     }
-  if (strlen (in) > 3 && strchr (" \t\n\r#", in[3]))
+  如果 (strlen (in) > 3 && strchr (" \t\n\r#", in[3]))
     in[3] = '\0';
-  if (strlen (in) != 3)
-    return ILLEGAL_MODE;
-  if (!strchr ("r-", in[0])
+  如果 (strlen (in) != 3)
+    返回 ILLEGAL_MODE;
+  如果 (!strchr ("r-", in[0])
       || !strchr ("w-", in[1])
       || !strchr ("x-", in[2]))
-    return ILLEGAL_MODE;
-  return (in[0] == 'r' ? S_IROTH : 0)
+    返回 ILLEGAL_MODE;
+  返回 (in[0] == 'r' ? S_IROTH : 0)
 	 | (in[1] == 'w' ? S_IWOTH : 0)
 	 | (in[2] == 'x' ? S_IXOTH : 0);
 }
 
 BOOL
-getaclentry (action_t action, char *c, aclent_t *ace)
+解析条目 (action_t action, 字符 *c, aclent_t *ace)
 {
-  char *c2;
+  字符 *c2;
 
   ace->a_type = 0;
   ace->a_id = (uid_t) -1;
   ace->a_perm = 0;
 
   /* First, check if we're handling a default entry. */
-  if (!strncmp (c, "default:", 8) || !strncmp (c, "d:", 2))
+  如果 (!strncmp (c, "default:", 8) || !strncmp (c, "d:", 2))
     {
       ace->a_type = ACL_DEFAULT;
       c = strchr (c, ':') + 1;
@@ -92,81 +93,81 @@ getaclentry (action_t action, char *c, aclent_t *ace)
   /* c now points to the type.  Check for next colon.  If we find a colon,
      NUL it.  Otherwise the string is invalid, except when deleting. */
   c2 = strchrnul (c, ':');
-  if (*c2 == ':')
+  如果 (*c2 == ':')
     *c2++ = '\0';
-  else if (action != Delete)
-    return FALSE;
+  否则 如果 (action != Delete)
+    返回 FALSE;
   /* Fetch the type. */
-  if (!strcmp (c, "u") || !strcmp (c, "user"))
+  如果 (!strcmp (c, "u") || !strcmp (c, "user"))
       ace->a_type |= USER_OBJ;
-  else if (!strcmp (c, "g") || !strcmp (c, "group"))
+  否则 如果 (!strcmp (c, "g") || !strcmp (c, "group"))
       ace->a_type |= GROUP_OBJ;
-  else if (!strcmp (c, "m") || !strcmp (c, "mask"))
+  否则 如果 (!strcmp (c, "m") || !strcmp (c, "mask"))
       ace->a_type |= CLASS_OBJ;
-  else if (!strcmp (c, "o") || !strcmp (c, "other"))
+  否则 如果 (!strcmp (c, "o") || !strcmp (c, "other"))
       ace->a_type |= OTHER_OBJ;
-  else
-    return FALSE;
+  否则
+    返回 FALSE;
   /* Skip to next field. */
   c = c2;
-  if (!*c)
+  如果 (!*c)
     {
       /* Nothing follows.  This is only valid if action is Delete and the
 	 type is CLASS_OBJ, or if ACL_DEFAULT is set. */
-      if (action != Delete
+      如果 (action != Delete
 	  || (!(ace->a_type & (CLASS_OBJ | ACL_DEFAULT))))
-	return FALSE;
+	返回 FALSE;
     }
-  else if (!(ace->a_type & (USER_OBJ | GROUP_OBJ)))
+  否则 如果 (!(ace->a_type & (USER_OBJ | GROUP_OBJ)))
     {
       /* Mask and other entries may contain one or two colons. */
-      if (*c == ':')
+      如果 (*c == ':')
 	++c;
     }
   /* If this is a user or group entry, check if next char is a colon char.
      If so, skip it, otherwise it's the name of a user or group. */
-  else if (*c == ':')
+  否则 如果 (*c == ':')
     ++c;
-  else if (*c)
+  否则 如果 (*c)
     {
       /* c now points to the id.  Check for next colon.  If we find a colon,
 	 NUL it.  Otherwise the string is invalid, except when deleting.
 	 If we delete, it must be a default entry since standard ugo entries
 	 can't be deleted. */
       c2 = strchrnul (c + 1, ':');
-      if (*c2 == ':')
+      如果 (*c2 == ':')
 	*c2++ = '\0';
-      else if (action != Delete)
-	return FALSE;
+      否则 如果 (action != Delete)
+	返回 FALSE;
       /* Fetch user/group id. */
-      if (isdigit ((unsigned char) *c))
+      如果 (isdigit ((无符号 字符) *c))
 	{
-	  char *c3;
+	  字符 *c3;
 
 	  ace->a_id = strtol (c, &c3, 10);
-	  if (*c3)
-	    return FALSE;
+	  如果 (*c3)
+	    返回 FALSE;
 	}
-      else if (ace->a_type & USER_OBJ)
+      否则 如果 (ace->a_type & USER_OBJ)
 	{
-	  struct passwd *pw = getpwnam (c);
-	  if (!pw)
-	    return FALSE;
+	  结构体 passwd *pw = getpwnam (c);
+	  如果 (!pw)
+	    返回 FALSE;
 	  ace->a_id = pw->pw_uid;
 	}
-      else
+      否则
 	{
-	  struct group *gr = getgrnam (c);
-	  if (!gr)
-	    return FALSE;
+	  结构体 group *gr = getgrnam (c);
+	  如果 (!gr)
+	    返回 FALSE;
 	  ace->a_id = gr->gr_gid;
 	}
-      if (ace->a_type & USER_OBJ)
+      如果 (ace->a_type & USER_OBJ)
 	{
 	  ace->a_type &= ~USER_OBJ;
 	  ace->a_type |= USER;
 	}
-      else
+      否则
 	{
 	  ace->a_type &= ~GROUP_OBJ;
 	  ace->a_type |= GROUP;
@@ -174,168 +175,168 @@ getaclentry (action_t action, char *c, aclent_t *ace)
       /* Skip to next field. */
       c = c2;
     }
-  if (action == Delete)
+  如果 (action == Delete)
     {
       /* Trailing garbage? */
-      if (*c)
-	return FALSE;
+      如果 (*c)
+	返回 FALSE;
       /* No, we're good. */
       ace->a_perm = ILLEGAL_MODE;
-      return TRUE;
+      返回 TRUE;
     }
   /* Check perms. */
-  if ((ace->a_perm = getperm (c)) == ILLEGAL_MODE)
-    return FALSE;
-  return TRUE;
+  如果 ((ace->a_perm = 取权限 (c)) == ILLEGAL_MODE)
+    返回 FALSE;
+  返回 TRUE;
 }
 
 BOOL
-getaclentries (action_t action, char *buf, aclent_t *acls, int *idx)
+解析条目组 (action_t action, 字符 *buf, aclent_t *acls, 整数 *idx)
 {
-  char *c;
+  字符 *c;
 
-  if (action == SetFromFile)
+  如果 (action == SetFromFile)
     {
       FILE *fp;
-      char fbuf[256], *fb;
+      字符 fbuf[256], *fb;
 
-      if (!strcmp (buf, "-"))
+      如果 (!strcmp (buf, "-"))
 	fp = stdin;
-      else if (! (fp = fopen (buf, "r")))
-	return FALSE;
-      while ((fb = fgets (fbuf, 256, fp)))
+      否则 如果 (! (fp = fopen (buf, "r")))
+	返回 FALSE;
+      当 ((fb = fgets (fbuf, 256, fp)))
 	{
-	  while (strchr (" \t", *fb))
+	  当 (strchr (" \t", *fb))
 	    ++fb;
-	  if (strchr ("\n\r#", *fb))
-	    continue;
-	  if (!getaclentry (action, fb, acls + (*idx)++))
+	  如果 (strchr ("\n\r#", *fb))
+	    继续;
+	  如果 (!解析条目 (action, fb, acls + (*idx)++))
 	    {
 	      fclose (fp);
-	      return FALSE;
+	      返回 FALSE;
 	    }
 	}
-      if (fp != stdin)
+      如果 (fp != stdin)
 	fclose (fp);
     }
-  else
-    for (c = strtok (buf, ","); c; c = strtok (NULL, ","))
-      if (!getaclentry (action, c, acls + (*idx)++))
-	return FALSE;
-  return TRUE;
+  否则
+    循环 (c = strtok (buf, ","); c; c = strtok (NULL, ","))
+      如果 (!解析条目 (action, c, acls + (*idx)++))
+	返回 FALSE;
+  返回 TRUE;
 }
 
-int
-searchace (aclent_t *aclp, int nentries, int type, int id)
+整数
+查找条目 (aclent_t *aclp, 整数 nentries, 整数 type, 整数 id)
 {
-  int i;
+  整数 i;
 
-  for (i = 0; i < nentries; ++i)
-    if ((aclp[i].a_type == type && (id < 0 || aclp[i].a_id == id))
+  循环 (i = 0; i < nentries; ++i)
+    如果 ((aclp[i].a_type == type && (id < 0 || aclp[i].a_id == id))
 	|| !aclp[i].a_type)
-      return i;
-  return -1;
+      返回 i;
+  返回 -1;
 }
 
-int
-delace (aclent_t *tgt, int tcnt, int t)
+整数
+删除条目 (aclent_t *tgt, 整数 tcnt, 整数 t)
 {
-  int i;
+  整数 i;
 
-  for (i = t + 1; i < tcnt; ++i)
+  循环 (i = t + 1; i < tcnt; ++i)
     tgt[i - 1] = tgt[i];
   --tcnt;
-  return tcnt;
+  返回 tcnt;
 }
 
-int
-delacl (aclent_t *tgt, int tcnt, aclent_t *src, int scnt)
+整数
+删除ACL条目 (aclent_t *tgt, 整数 tcnt, aclent_t *src, 整数 scnt)
 {
-  int t, s;
+  整数 t, s;
 
-  for (s = 0; s < scnt; ++s)
+  循环 (s = 0; s < scnt; ++s)
     {
-      t = searchace (tgt, MAX_ACL_ENTRIES, src[s].a_type,
+      t = 查找条目 (tgt, MAX_ACL_ENTRIES, src[s].a_type,
 		     (src[s].a_type & (USER | GROUP)) ? src[s].a_id : -1);
-      if (t < 0)
-	return -1;
-      if (t < tcnt)
-	tcnt = delace (tgt, tcnt, t);
+      如果 (t < 0)
+	返回 -1;
+      如果 (t < tcnt)
+	tcnt = 删除条目 (tgt, tcnt, t);
     }
-  return tcnt;
+  返回 tcnt;
 }
 
-int
-modacl (aclent_t *tgt, int tcnt, aclent_t *src, int scnt)
+整数
+修改ACL条目 (aclent_t *tgt, 整数 tcnt, aclent_t *src, 整数 scnt)
 {
-  int t, s;
+  整数 t, s;
 
   /* Delete, replace or add given acl entries. */
-  for (s = 0; s < scnt; ++s)
+  循环 (s = 0; s < scnt; ++s)
     {
-      t = searchace (tgt, MAX_ACL_ENTRIES, src[s].a_type,
+      t = 查找条目 (tgt, MAX_ACL_ENTRIES, src[s].a_type,
 		     (src[s].a_type & (USER | GROUP)) ? src[s].a_id : -1);
-      if (t < 0)
-	return -1;
+      如果 (t < 0)
+	返回 -1;
       /* ILLEGAL_MODE means "delete". */
-      if (src[s].a_perm == ILLEGAL_MODE && t < tcnt)
-	tcnt = delace (tgt, tcnt, t);
-      else
+      如果 (src[s].a_perm == ILLEGAL_MODE && t < tcnt)
+	tcnt = 删除条目 (tgt, tcnt, t);
+      否则
 	{
 	  tgt[t] = src[s];
-	  if (t >= tcnt)
+	  如果 (t >= tcnt)
 	    ++tcnt;
 	}
     }
-  return tcnt;
+  返回 tcnt;
 }
 
-void
-check_got_mask (aclent_t *src, int scnt, int *got_mask, int *got_def_mask)
+空
+检查有无掩码 (aclent_t *src, 整数 scnt, 整数 *got_mask, 整数 *got_def_mask)
 {
-  *got_mask = searchace (src, scnt, CLASS_OBJ, -1) >= 0;
-  *got_def_mask = searchace (src, scnt, DEF_CLASS_OBJ, -1) >= 0;
+  *got_mask = 查找条目 (src, scnt, CLASS_OBJ, -1) >= 0;
+  *got_def_mask = 查找条目 (src, scnt, DEF_CLASS_OBJ, -1) >= 0;
 }
 
-int
-recompute_mask (aclent_t *tgt, int tcnt, int got_mask, int got_def_mask)
+整数
+重算掩码 (aclent_t *tgt, 整数 tcnt, 整数 got_mask, 整数 got_def_mask)
 {
-  int t;
-  int need_mask = 0, need_def_mask = 0;
-  int mask_idx = -1, def_mask_idx = -1;
+  整数 t;
+  整数 need_mask = 0, need_def_mask = 0;
+  整数 mask_idx = -1, def_mask_idx = -1;
   mode_t mask = 0, def_mask = 0;
 
   /* Now recompute mask, if requested (default) */
-  for (t = 0; t < tcnt; ++t)
+  循环 (t = 0; t < tcnt; ++t)
     {
-      switch (tgt[t].a_type)
+      开关 (tgt[t].a_type)
 	{
-	case USER:
-	case GROUP:
+	情况 USER:
+	情况 GROUP:
 	  /* Do we need a CLASS_OBJ at all? */
 	  need_mask = 1;
-	  /*FALLTHRU*/
-	case GROUP_OBJ:
+	  属性 ((fallthrough));
+	情况 GROUP_OBJ:
 	  /* Compute resulting maximum mask. */
 	  mask |= tgt[t].a_perm;
-	  break;
-	case CLASS_OBJ:
+	  中断;
+	情况 CLASS_OBJ:
 	  /* Do we already have a CLASS_OBJ? */
 	  mask_idx = t;
-	  break;
-	case DEF_USER:
-	case DEF_GROUP:
+	  中断;
+	情况 DEF_USER:
+	情况 DEF_GROUP:
 	  /* Do we need a DEF_CLASS_OBJ at all? */
 	  need_def_mask = 1;
-	  /*FALLTHRU*/
-	case DEF_GROUP_OBJ:
+	  属性 ((fallthrough));
+	情况 DEF_GROUP_OBJ:
 	  /* Compute resulting maximum default mask. */
 	  def_mask |= tgt[t].a_perm;
-	  break;
-	case DEF_CLASS_OBJ:
+	  中断;
+	情况 DEF_CLASS_OBJ:
 	  /* Do we already have a DEF_CLASS_OBJ? */
 	  def_mask_idx = t;
-	  break;
+	  中断;
 	}
     }
   /* Recompute mask, if requested
@@ -343,190 +344,190 @@ recompute_mask (aclent_t *tgt, int tcnt, int got_mask, int got_def_mask)
        specified.
      - If we got no mask in the input, but we either need a mask or we already
        have one, and --no-mask has *not* been specified, recompute. */
-  if ((got_mask && mask_opt > 0)
+  如果 ((got_mask && mask_opt > 0)
       || (!got_mask && mask_opt >= 0 && (need_mask || mask_idx >= 0)))
     {
-      if (mask_idx >= 0)
+      如果 (mask_idx >= 0)
 	t = mask_idx;
-      else
-	t = searchace (tgt, MAX_ACL_ENTRIES, CLASS_OBJ, -1);
-      if (t < 0)
-	return -1;
-      if (t >= tcnt)
+      否则
+	t = 查找条目 (tgt, MAX_ACL_ENTRIES, CLASS_OBJ, -1);
+      如果 (t < 0)
+	返回 -1;
+      如果 (t >= tcnt)
 	++tcnt;
       tgt[t].a_type = CLASS_OBJ;
       tgt[t].a_id = -1;
       tgt[t].a_perm = mask;
     }
   /* Recompute default mask, if requested */
-  if ((got_def_mask && mask_opt > 0)
+  如果 ((got_def_mask && mask_opt > 0)
       || (!got_def_mask && mask_opt >= 0
 	  && (need_def_mask || def_mask_idx >= 0)))
     {
-      if (def_mask_idx >= 0)
+      如果 (def_mask_idx >= 0)
 	t = def_mask_idx;
-      else
-	t = searchace (tgt, MAX_ACL_ENTRIES, DEF_CLASS_OBJ, -1);
-      if (t < 0)
-	return -1;
-      if (t >= tcnt)
+      否则
+	t = 查找条目 (tgt, MAX_ACL_ENTRIES, DEF_CLASS_OBJ, -1);
+      如果 (t < 0)
+	返回 -1;
+      如果 (t >= tcnt)
 	++tcnt;
       tgt[t].a_type = DEF_CLASS_OBJ;
       tgt[t].a_id = -1;
       tgt[t].a_perm = def_mask;
     }
-  return tcnt;
+  返回 tcnt;
 }
 
-int
-addmissing (aclent_t *tgt, int tcnt)
+整数
+补齐缺失条目 (aclent_t *tgt, 整数 tcnt)
 {
-  int t;
-  int types = 0, def_types = 0;
-  int perm = 0, def_perm = 0;
+  整数 t;
+  整数 types = 0, def_types = 0;
+  整数 perm = 0, def_perm = 0;
 
   /* Check if we have all the required entries now. */
-  for (t = 0; t < tcnt; ++t)
-    if (tgt[t].a_type & ACL_DEFAULT)
+  循环 (t = 0; t < tcnt; ++t)
+    如果 (tgt[t].a_type & ACL_DEFAULT)
       {
 	def_types |= tgt[t].a_type;
-	if (tgt[t].a_type & GROUP_OBJ)
+	如果 (tgt[t].a_type & GROUP_OBJ)
 	  def_perm |= tgt[t].a_perm;
-	else if ((tgt[t].a_type & (USER | GROUP)) && mask_opt >= 0)
+	否则 如果 ((tgt[t].a_type & (USER | GROUP)) && mask_opt >= 0)
 	  def_perm |= tgt[t].a_perm;
       }
-    else
+    否则
       {
 	types |= tgt[t].a_type;
-	if (tgt[t].a_type & GROUP_OBJ)
+	如果 (tgt[t].a_type & GROUP_OBJ)
 	  perm |= tgt[t].a_perm;
-	else if ((tgt[t].a_type & (USER | GROUP)) && mask_opt >= 0)
+	否则 如果 ((tgt[t].a_type & (USER | GROUP)) && mask_opt >= 0)
 	  perm |= tgt[t].a_perm;
       }
   /* Add missing CLASS_OBJ */
-  if ((types & (USER | GROUP)) && !(types & CLASS_OBJ))
+  如果 ((types & (USER | GROUP)) && !(types & CLASS_OBJ))
     {
       tgt[tcnt].a_type = CLASS_OBJ;
       tgt[tcnt].a_id = (uid_t) -1;
       tgt[tcnt++].a_perm = perm;
     }
-  if (def_types)
+  如果 (def_types)
     {
       /* Add missing default entries. */
-      if (!(def_types & USER_OBJ) && tcnt < MAX_ACL_ENTRIES)
+      如果 (!(def_types & USER_OBJ) && tcnt < MAX_ACL_ENTRIES)
 	{
-	  t = searchace (tgt, tcnt, USER_OBJ, -1);
+	  t = 查找条目 (tgt, tcnt, USER_OBJ, -1);
 	  tgt[tcnt].a_type = DEF_USER_OBJ;
 	  tgt[tcnt].a_id = (uid_t) -1;
 	  tgt[tcnt++].a_perm = t >= 0 ? tgt[t].a_perm : S_IRWXO;
 	}
-      if (!(def_types & GROUP_OBJ) && tcnt < MAX_ACL_ENTRIES)
+      如果 (!(def_types & GROUP_OBJ) && tcnt < MAX_ACL_ENTRIES)
 	{
-	  t = searchace (tgt, tcnt, GROUP_OBJ, -1);
+	  t = 查找条目 (tgt, tcnt, GROUP_OBJ, -1);
 	  tgt[tcnt].a_type = DEF_GROUP_OBJ;
 	  tgt[tcnt].a_id = (uid_t) -1;
 	  tgt[tcnt].a_perm = t >= 0 ? tgt[t].a_perm : (S_IROTH | S_IXOTH);
 	  def_perm |= tgt[tcnt++].a_perm;
 	}
-      if (!(def_types & OTHER_OBJ) && tcnt < MAX_ACL_ENTRIES)
+      如果 (!(def_types & OTHER_OBJ) && tcnt < MAX_ACL_ENTRIES)
 	{
-	  t = searchace (tgt, tcnt, OTHER_OBJ, -1);
+	  t = 查找条目 (tgt, tcnt, OTHER_OBJ, -1);
 	  tgt[tcnt].a_type = DEF_OTHER_OBJ;
 	  tgt[tcnt].a_id = (uid_t) -1;
 	  tgt[tcnt++].a_perm = t >= 0 ? tgt[t].a_perm : (S_IROTH | S_IXOTH);
 	}
       /* Add missing DEF_CLASS_OBJ */
-      if ((def_types & (USER | GROUP)) && !(def_types & CLASS_OBJ))
+      如果 ((def_types & (USER | GROUP)) && !(def_types & CLASS_OBJ))
 	{
 	  tgt[tcnt].a_type = DEF_CLASS_OBJ;
 	  tgt[tcnt].a_id = (uid_t) -1;
 	  tgt[tcnt++].a_perm = def_perm;
 	}
     }
-  return tcnt;
+  返回 tcnt;
 }
 
-int
-delallacl (aclent_t *tgt, int tcnt, action_t action)
+整数
+删除全部条目 (aclent_t *tgt, 整数 tcnt, action_t action)
 {
-  int t;
+  整数 t;
 
-  for (t = 0; t < tcnt; ++t)
+  循环 (t = 0; t < tcnt; ++t)
     /* -b (DeleteExt):    Remove all extended ACL entries.
        -k (DeleteDef):    Remove all default ACL entries.
        -b -k (DeleteAll): Remove extended and remove defaults.  That means,
 			  only preserve standard POSIX perms. */
-    if (((action & DeleteExt) && (tgt[t].a_type & (USER | GROUP | CLASS_OBJ)))
+    如果 (((action & DeleteExt) && (tgt[t].a_type & (USER | GROUP | CLASS_OBJ)))
 	|| ((action & DeleteDef) && (tgt[t].a_type & ACL_DEFAULT)))
       {
 	--tcnt;
-	if (t < tcnt)
-	  memmove (&tgt[t], &tgt[t + 1], (tcnt - t) * sizeof (aclent_t));
+	如果 (t < tcnt)
+	  memmove (&tgt[t], &tgt[t + 1], (tcnt - t) * 大小 (aclent_t));
 	--t;
       }
-  return tcnt;
+  返回 tcnt;
 }
 
-int
-setfacl (action_t action, const char *path, aclent_t *acls, int cnt)
+整数
+设置ACL (action_t action, 常量 字符 *path, aclent_t *acls, 整数 cnt)
 {
   aclent_t lacl[MAX_ACL_ENTRIES];
-  int lcnt, got_mask = 0, got_def_mask = 0;
+  整数 lcnt, got_mask = 0, got_def_mask = 0;
 
-  memset (lacl, 0, sizeof lacl);
-  switch (action)
+  memset (lacl, 0, 大小 lacl);
+  开关 (action)
     {
-    case Set:
-      check_got_mask (acls, cnt, &got_mask, &got_def_mask);
-      memcpy (lacl, acls, (lcnt = cnt) * sizeof (aclent_t));
-      if ((lcnt = recompute_mask (lacl, lcnt, got_mask, got_def_mask)) < 0
-	  || (lcnt = addmissing (lacl, lcnt)) < 0
+    情况 Set:
+      检查有无掩码 (acls, cnt, &got_mask, &got_def_mask);
+      memcpy (lacl, acls, (lcnt = cnt) * 大小 (aclent_t));
+      如果 ((lcnt = 重算掩码 (lacl, lcnt, got_mask, got_def_mask)) < 0
+	  || (lcnt = 补齐缺失条目 (lacl, lcnt)) < 0
 	  || acl (path, SETACL, lcnt, lacl) < 0)
 	{
 	  perror (prog_name);
-	  return 2;
+	  返回 2;
 	}
-      break;
-    case Delete:
-      check_got_mask (acls, cnt, &got_mask, &got_def_mask);
-      if ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
-	  || (lcnt = delacl (lacl, lcnt, acls, cnt)) < 0
-	  || (lcnt = recompute_mask (lacl, lcnt, got_mask, got_def_mask)) < 0
+      中断;
+    情况 Delete:
+      检查有无掩码 (acls, cnt, &got_mask, &got_def_mask);
+      如果 ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
+	  || (lcnt = 删除ACL条目 (lacl, lcnt, acls, cnt)) < 0
+	  || (lcnt = 重算掩码 (lacl, lcnt, got_mask, got_def_mask)) < 0
 	  || acl (path, SETACL, lcnt, lacl) < 0)
 	{
 	  perror (prog_name);
-	  return 2;
+	  返回 2;
 	}
-      break;
-    case DeleteExt:
-    case DeleteDef:
-    case DeleteAll:
-      if ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
-	  || (lcnt = delallacl (lacl, lcnt, action)) < 0
+      中断;
+    情况 DeleteExt:
+    情况 DeleteDef:
+    情况 DeleteAll:
+      如果 ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
+	  || (lcnt = 删除全部条目 (lacl, lcnt, action)) < 0
 	  || acl (path, SETACL, lcnt, lacl) < 0)
 	{
 	  perror (prog_name);
-	  return 2;
+	  返回 2;
 	}
-      break;
-    default:
-      check_got_mask (acls, cnt, &got_mask, &got_def_mask);
-      if ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
-	  || (lcnt = modacl (lacl, lcnt, acls, cnt)) < 0
-	  || (lcnt = recompute_mask (lacl, lcnt, got_mask, got_def_mask)) < 0
-	  || (lcnt = addmissing (lacl, lcnt)) < 0
+      中断;
+    默认:
+      检查有无掩码 (acls, cnt, &got_mask, &got_def_mask);
+      如果 ((lcnt = acl (path, GETACL, MAX_ACL_ENTRIES, lacl)) < 0
+	  || (lcnt = 修改ACL条目 (lacl, lcnt, acls, cnt)) < 0
+	  || (lcnt = 重算掩码 (lacl, lcnt, got_mask, got_def_mask)) < 0
+	  || (lcnt = 补齐缺失条目 (lacl, lcnt)) < 0
 	  || acl (path, SETACL, lcnt, lacl) < 0)
 	{
 	  perror (prog_name);
-	  return 2;
+	  返回 2;
 	}
-      break;
+      中断;
     }
-  return 0;
+  返回 0;
 }
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream)
+静态 空 属性 ((不返回))
+用法 (FILE *stream)
 {
   fprintf (stream, ""
 "Usage: %s [-n] {-f ACL_FILE | -s acl_entries} FILE...\n"
@@ -548,7 +549,7 @@ usage (FILE *stream)
 "\n"
 "At least one of (-b, -x, -f, -k, -m, -s) must be specified\n"
 "\n", prog_name, prog_name);
-    if (stream == stdout)
+    如果 (stream == stdout)
     {
       printf(""
 "  Acl_entries are one or more comma-separated ACL entries from the following\n"
@@ -645,12 +646,12 @@ usage (FILE *stream)
 "the default ACL entries.\n"
 "\n", prog_name);
   }
-  else
+  否则
     fprintf(stream, "Try '%s --help' for more information.\n", prog_name);
   exit (stream == stdout ? 0 : 1);
 }
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   {"remove-all", no_argument, NULL, 'b'},
   {"delete", required_argument, NULL, 'x'},
   {"set-file", required_argument, NULL, 'f'},
@@ -666,10 +667,10 @@ struct option longopts[] = {
   {"version", no_argument, NULL, 'V'},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "bd:f:hkm:nrs:Vx:";
+常量 字符 *opts = "bd:f:hkm:nrs:Vx:";
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("setfacl (cygwin) %d.%d.%d\n"
 	  "POSIX ACL modification utility\n"
@@ -682,138 +683,138 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int c;
+  整数 c;
   action_t action = NoAction;
   aclent_t acls[MAX_ACL_ENTRIES];
-  int aclidx = 0;
-  int ret = 0;
+  整数 aclidx = 0;
+  整数 ret = 0;
 
   prog_name = program_invocation_short_name;
 
-  memset (acls, 0, sizeof acls);
-  while ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (c)
+  memset (acls, 0, 大小 acls);
+  当 ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (c)
       {
-      case 'b':
-	if (action == NoAction)
+      情况 'b':
+	如果 (action == NoAction)
 	  action = DeleteExt;
-	else if (action == DeleteDef)
+	否则 如果 (action == DeleteDef)
 	  action = DeleteAll;
-	else
-	  usage (stderr);
-	break;
-      case 'd':		/* Backward compat */
-      case 'x':
-	if (action == NoAction)
+	否则
+	  用法 (stderr);
+	中断;
+      情况 'd':		/* Backward compat */
+      情况 'x':
+	如果 (action == NoAction)
 	  action = Delete;
-	else if (action == Modify)
+	否则 如果 (action == Modify)
 	  action = ModNDel;
-	else
-	  usage (stderr);
-	if (! getaclentries (Delete, optarg, acls, &aclidx))
+	否则
+	  用法 (stderr);
+	如果 (! 解析条目组 (Delete, optarg, acls, &aclidx))
 	  {
 	    fprintf (stderr, "%s: illegal acl entries\n", prog_name);
-	    return 2;
+	    返回 2;
 	  }
-	break;
-      case 'f':
-	if (action == NoAction)
+	中断;
+      情况 'f':
+	如果 (action == NoAction)
 	  action = Set;
-	else
-	  usage (stderr);
-	if (! getaclentries (SetFromFile, optarg, acls, &aclidx))
+	否则
+	  用法 (stderr);
+	如果 (! 解析条目组 (SetFromFile, optarg, acls, &aclidx))
 	  {
 	    fprintf (stderr, "%s: illegal acl entries\n", prog_name);
-	    return 2;
+	    返回 2;
 	  }
-	break;
-      case 'h':
-	usage (stdout);
-      case 'k':
-	if (action == NoAction)
+	中断;
+      情况 'h':
+	用法 (stdout);
+      情况 'k':
+	如果 (action == NoAction)
 	  action = DeleteDef;
-	else if (action == DeleteExt)
+	否则 如果 (action == DeleteExt)
 	  action = DeleteAll;
-	else
-	  usage (stderr);
-	break;
-      case 'm':
-	if (action == NoAction)
+	否则
+	  用法 (stderr);
+	中断;
+      情况 'm':
+	如果 (action == NoAction)
 	  action = Modify;
-	else if (action == Delete)
+	否则 如果 (action == Delete)
 	  action = ModNDel;
-	else
-	  usage (stderr);
-	if (! getaclentries (Modify, optarg, acls, &aclidx))
+	否则
+	  用法 (stderr);
+	如果 (! 解析条目组 (Modify, optarg, acls, &aclidx))
 	  {
 	    fprintf (stderr, "%s: illegal acl entries\n", prog_name);
-	    return 2;
+	    返回 2;
 	  }
-	break;
-      case 'n':
+	中断;
+      情况 'n':
 	mask_opt = -1;
-	break;
-      case '\n':
+	中断;
+      情况 '\n':
 	mask_opt = 1;
-	break;
-      case 'r':
-	break;
-      case 's':
-	if (action == NoAction)
+	中断;
+      情况 'r':
+	中断;
+      情况 's':
+	如果 (action == NoAction)
 	  action = Set;
-	else
-	  usage (stderr);
-	if (! getaclentries (Set, optarg, acls, &aclidx))
+	否则
+	  用法 (stderr);
+	如果 (! 解析条目组 (Set, optarg, acls, &aclidx))
 	  {
 	    fprintf (stderr, "%s: illegal acl entries\n", prog_name);
-	    return 2;
+	    返回 2;
 	  }
-	break;
-      case 'V':
-	print_version ();
-	return 0;
-      default:
+	中断;
+      情况 'V':
+	打印版本 ();
+	返回 0;
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n", prog_name);
-	return 1;
+	返回 1;
       }
-  if (action == NoAction)
-    usage (stderr);
-  if (optind > argc - 1)
-    usage (stderr);
-  if (action == Set)
-    switch (aclcheck (acls, aclidx, NULL))
+  如果 (action == NoAction)
+    用法 (stderr);
+  如果 (optind > argc - 1)
+    用法 (stderr);
+  如果 (action == Set)
+    开关 (aclcheck (acls, aclidx, NULL))
       {
-      case GRP_ERROR:
+      情况 GRP_ERROR:
 	fprintf (stderr, "%s: more than one group entry.\n", prog_name);
-	return 2;
-      case USER_ERROR:
+	返回 2;
+      情况 USER_ERROR:
 	fprintf (stderr, "%s: more than one user entry.\n", prog_name);
-	return 2;
-      case CLASS_ERROR:
+	返回 2;
+      情况 CLASS_ERROR:
 	fprintf (stderr, "%s: more than one mask entry.\n", prog_name);
-	return 2;
-      case OTHER_ERROR:
+	返回 2;
+      情况 OTHER_ERROR:
 	fprintf (stderr, "%s: more than one other entry.\n", prog_name);
-	return 2;
-      case DUPLICATE_ERROR:
+	返回 2;
+      情况 DUPLICATE_ERROR:
 	fprintf (stderr, "%s: duplicate additional user or group.\n", prog_name);
-	return 2;
-      case ENTRY_ERROR:
+	返回 2;
+      情况 ENTRY_ERROR:
 	fprintf (stderr, "%s: invalid entry type.\n", prog_name);
-	return 2;
-      case MISS_ERROR:
+	返回 2;
+      情况 MISS_ERROR:
 	fprintf (stderr, "%s: missing entries.\n", prog_name);
-	return 2;
-      case MEM_ERROR:
+	返回 2;
+      情况 MEM_ERROR:
 	fprintf (stderr, "%s: out of memory.\n", prog_name);
-	return 2;
-      default:
-	break;
+	返回 2;
+      默认:
+	中断;
       }
-  for (c = optind; c < argc; ++c)
-    ret |= setfacl (action, argv[c], acls, aclidx);
-  return ret;
+  循环 (c = optind; c < argc; ++c)
+    ret |= 设置ACL (action, argv[c], acls, aclidx);
+  返回 ret;
 }

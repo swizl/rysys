@@ -19,18 +19,18 @@ details. */
 #define PSAPI_VERSION 1
 #include <psapi.h>
 
-struct option longopts[] =
+结构体 option longopts[] =
 {
   {"help", no_argument, NULL, '?'},
   {"version", no_argument, NULL, 'V'},
   {"usage", no_argument, NULL, 0},
   {0, no_argument, NULL, 0}
 };
-const char *opts = "?V";
+常量 字符 *opts = "?V";
 
-__attribute__((noreturn))
-static void
-print_help (void)
+属性((noreturn))
+静态 空
+打印帮助 (空)
 {
   printf ("Usage: pldd [OPTION...] PID\n\n"
 	  "List dynamic shared objects loaded into a process.\n\n"
@@ -40,17 +40,17 @@ print_help (void)
   exit (EXIT_SUCCESS);
 }
 
-__attribute__((noreturn))
-static void
-print_usage (void)
+属性((noreturn))
+静态 空
+打印用法 (空)
 {
   printf ("Usage: pldd [-?V] [--help] [--usage] [--version] PID\n");
   exit (EXIT_SUCCESS);
 }
 
-__attribute__((noreturn))
-static void
-print_version ()
+属性((noreturn))
+静态 空
+打印版本 ()
 {
   printf ("pldd (cygwin) %d.%d.%d\n"
 	  "List dynamic shared objects loaded into process.\n"
@@ -64,86 +64,86 @@ print_version ()
   exit (EXIT_SUCCESS);
 }
 
-__attribute__((noreturn))
-static void
-print_nargs (void)
+属性((noreturn))
+静态 空
+报参数错误 (空)
 {
   fprintf (stderr, "Exactly one parameter with process ID required.\n"
                    "Try `pldd --help' or `pldd --usage' for more information.\n");
   exit (EXIT_FAILURE);
 }
 
-int
-main (int argc, char *argv[])
+整数
+main (整数 argc, 字符 *argv[])
 {
-  int optch, pid, winpid, i;
-  char *pidfile, *exefile, *exename;
+  整数 optch, pid, winpid, i;
+  字符 *pidfile, *exefile, *exename;
   FILE *fd;
   HANDLE hProcess;
   HMODULE hModules[1024];
   DWORD cbModules;
 
-  while ((optch = getopt_long (argc, argv, opts, longopts, &optind)) != -1)
-    switch (optch)
+  当 ((optch = getopt_long (argc, argv, opts, longopts, &optind)) != -1)
+    开关 (optch)
       {
-      case '?':
-        print_help ();
-        break;
-      case 'V':
-        print_version ();
-        break;
-      case 0:
-        if (strcmp ("usage", longopts[optind].name) == 0)
-          print_usage ();
-        break;
-      default:
-        break;
+      情况 '?':
+        打印帮助 ();
+        中断;
+      情况 'V':
+        打印版本 ();
+        中断;
+      情况 0:
+        如果 (strcmp ("usage", longopts[optind].name) == 0)
+          打印用法 ();
+        中断;
+      默认:
+        中断;
       }
 
   argc -= optind;
   argv += optind;
-  if (argc != 1)
-    print_nargs ();
+  如果 (argc != 1)
+    报参数错误 ();
 
   pid = atoi (argv[0]);
 
-  if ((pid == 0))
+  如果 (pid == 0)
     error (1, 0, "invalid process ID '%s'", argv[0]);
 
-  pidfile = (char *) malloc (32);
+  pidfile = (字符 *) malloc (32);
   sprintf (pidfile, "/proc/%d/winpid", pid);
   fd = fopen (pidfile, "rb");
-  if (!fd)
+  如果 (!fd)
     error (1, ENOENT, "cannot open /proc/%d", pid);
   fscanf (fd, "%d", &winpid);
   fclose (fd);
 
-  exefile = (char *) malloc (32);
-  exename = (char *) malloc (MAX_PATH);
+  exefile = (字符 *) malloc (32);
+  exename = (字符 *) malloc (MAX_PATH);
   sprintf (exefile, "/proc/%d/exename", pid);
   fd = fopen (exefile, "rb");
-  if (!fd)
+  如果 (!fd)
     error (1, ENOENT, "cannot open /proc/%d", pid);
   fscanf (fd, "%s", exename);
   fclose (fd);
 
   hProcess = OpenProcess (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
 			  0, winpid);
-  if (!hProcess)
+  如果 (!hProcess)
     error (1, EPERM, "cannot attach to process %d", pid);
 
   printf ("%d:\t%s\n", pid, exename);
 
-  EnumProcessModules (hProcess, hModules, sizeof (hModules), &cbModules);
+  EnumProcessModules (hProcess, hModules, 大小 (hModules), &cbModules);
   /* start at 1 to skip the executable itself */
-  for (i = 1; i < (cbModules / sizeof (HMODULE)); i++)
+  循环 (i = 1; i < (cbModules / 大小 (HMODULE)); i++)
     {
       TCHAR winname[MAX_PATH];
-      char posixname[MAX_PATH];
+      字符 posixname[MAX_PATH];
       GetModuleFileNameEx (hProcess, hModules[i], winname, MAX_PATH);
       rywin_conv_path (CCP_WIN_W_TO_POSIX, winname, posixname, MAX_PATH);
       printf ("%s\n", posixname);
     }
 
-  return 0;
+  返回 0;
 }

@@ -21,9 +21,9 @@ details. */
 #include <rywin/fs.h>
 #include <rywin/version.h>
 
-int Ropt, aopt, dopt, lopt, nopt;
+整数 Ropt, aopt, dopt, lopt, nopt;
 
-struct option longopts[] = {
+结构体 option longopts[] = {
   { "recursive", no_argument, NULL, 'R' },
   { "version", no_argument, NULL, 'V' },
   { "all", no_argument, NULL, 'a' },
@@ -34,13 +34,13 @@ struct option longopts[] = {
   { NULL, no_argument, NULL, 0}
 };
 
-const char *opts = "+RVadhln";
+常量 字符 *opts = "+RVadhln";
 
-struct
+结构体
 {
   uint64_t	 flagval;
-  char		 chr;
-  const char	*str;
+  字符		 chr;
+  常量 字符	*str;
 } supp_flag[] = {
   { FS_READONLY_FL,	'r',	"Readonly" },
   { FS_HIDDEN_FL,	'h',	"Hidden" },
@@ -59,114 +59,114 @@ struct
   { 0,			'\0',	NULL },
 };
 
-void
-print_long (const char *path, uint64_t flags)
+空
+打印长格式 (常量 字符 *path, uint64_t flags)
 {
-  int i;
-  int first = 1;
+  整数 i;
+  整数 first = 1;
 
   printf("%-28s ", path);
-  for (i = 0; supp_flag[i].flagval; ++i)
-    if (flags & supp_flag[i].flagval)
+  循环 (i = 0; supp_flag[i].flagval; ++i)
+    如果 (flags & supp_flag[i].flagval)
       {
-	if (!first)
+	如果 (!first)
 	  fputs (", ", stdout);
 	first = 0;
 	fputs (supp_flag[i].str, stdout);
       }
-  if (first)
+  如果 (first)
     fputs ("---", stdout);
   fputc ('\n', stdout);
 }
 
-void
-print_short (const char *path, uint64_t flags)
+空
+打印短格式 (常量 字符 *path, uint64_t flags)
 {
-  int i;
+  整数 i;
 
-  for (i = 0; supp_flag[i].flagval; ++i)
+  循环 (i = 0; supp_flag[i].flagval; ++i)
     fputc ((flags & supp_flag[i].flagval) ? supp_flag[i].chr : '-', stdout);
   printf(" %s\n", path);
 }
 
-int
-lsattr (const char *path)
+整数
+列属性 (常量 字符 *path)
 {
-  int fd;
+  整数 fd;
   uint64_t flags;
 
   fd = open (path, O_RDONLY);
-  if (fd < 0)
+  如果 (fd < 0)
     {
       fprintf (stderr, "%s: %s while trying to open %s\n",
 	       program_invocation_short_name, strerror (errno),
 	       path);
-      return 1;
+      返回 1;
     }
-  if (ioctl (fd, FS_IOC_GETFLAGS, &flags))
+  如果 (ioctl (fd, FS_IOC_GETFLAGS, &flags))
     {
       close (fd);
       fprintf (stderr, "%s: %s while trying to fetch flags from %s\n",
 	       program_invocation_short_name, strerror (errno),
 	       path);
-      return 1;
+      返回 1;
     }
   close (fd);
-  if (lopt)
-    print_long (path, flags);
-  else
-    print_short (path, flags);
-  return 0;
+  如果 (lopt)
+    打印长格式 (path, flags);
+  否则
+    打印短格式 (path, flags);
+  返回 0;
 }
 
-int
-lsattr_dir (const char *path)
+整数
+列目录属性 (常量 字符 *path)
 {
   DIR *dir;
-  struct dirent *de;
-  char *subpath = (char *) malloc (strlen (path) + 1 + NAME_MAX + 1);
-  char *comp;
+  结构体 dirent *de;
+  字符 *subpath = (字符 *) malloc (strlen (path) + 1 + NAME_MAX + 1);
+  字符 *comp;
 
   dir = opendir (path);
-  if (!dir)
+  如果 (!dir)
     {
       free (subpath);
-      return 1;
+      返回 1;
     }
   comp = stpcpy (subpath, path);
-  if (comp[-1] != '/')
+  如果 (comp[-1] != '/')
     *comp++ = '/';
-  while ((de = readdir (dir)))
+  当 ((de = readdir (dir)))
     {
-      struct stat st;
+      结构体 stat st;
 
       stpcpy (comp, de->d_name);
-      if (lstat (subpath, &st) != 0)
+      如果 (lstat (subpath, &st) != 0)
 	fprintf (stderr, "%s: %s while trying to stat %s\n",
 		 program_invocation_short_name, strerror (errno),
 		 subpath);
-      else if (de->d_name[0] != '.' || aopt)
+      否则 如果 (de->d_name[0] != '.' || aopt)
 	{
-	  if (S_ISREG (st.st_mode) || S_ISDIR (st.st_mode))
-	    lsattr (subpath);
-	  if (S_ISDIR (st.st_mode) && Ropt
+	  如果 (S_ISREG (st.st_mode) || S_ISDIR (st.st_mode))
+	    列属性 (subpath);
+	  如果 (S_ISDIR (st.st_mode) && Ropt
 	      && strcmp (de->d_name, ".") != 0
 		  && strcmp (de->d_name, "..") != 0)
 	    {
-	      if (!nopt)
+	      如果 (!nopt)
 		printf ("\n%s:\n", path);
-	      lsattr_dir (subpath);
-	      if (!nopt)
+	      列目录属性 (subpath);
+	      如果 (!nopt)
 		fputc ('\n', stdout);
 	    }
 	}
     }
   free (subpath);
-  return 0;
+  返回 0;
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("%s (cygwin) %d.%d.%d\n"
 	  "Get POSIX ACL information\n"
@@ -182,15 +182,15 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-static void __attribute__ ((__noreturn__))
-usage (FILE *stream)
+静态 空 属性 ((不返回))
+用法 (FILE *stream)
 {
   fprintf (stream, "Usage: %s [-RVadhln] [file]...\n",
 	   program_invocation_short_name);
-  if (stream == stderr)
+  如果 (stream == stderr)
     fprintf (stream, "Try '%s --help' for more information\n",
 	     program_invocation_short_name);
-  if (stream == stdout)
+  如果 (stream == stdout)
     fprintf (stream, "\n"
       "List file attributes\n"
       "\n"
@@ -228,67 +228,67 @@ usage (FILE *stream)
   exit (stream == stdout ? 0 : 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  int c, ret = 0;
+  整数 c, ret = 0;
 
   opterr = 0;
-  while ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+  当 ((c = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
     {
-      switch (c)
+      开关 (c)
 	{
-	case 'R':
+	情况 'R':
 	  Ropt = 1;
-	  break;
-	case 'V':
-	  print_version ();
-	  return 0;
-	case 'a':
+	  中断;
+	情况 'V':
+	  打印版本 ();
+	  返回 0;
+	情况 'a':
 	  aopt = 1;
-	  break;
-	case 'd':
+	  中断;
+	情况 'd':
 	  dopt = 1;
-	  break;
-	case 'l':
+	  中断;
+	情况 'l':
 	  lopt = 1;
-	  break;
-	case 'n':
+	  中断;
+	情况 'n':
 	  nopt = 1;
-	  break;
-	case 'h':
-	default:
-	  usage (c == 'h' ? stdout : stderr);
-	  break;
+	  中断;
+	情况 'h':
+	默认:
+	  用法 (c == 'h' ? stdout : stderr);
+	  中断;
 	}
     }
-  if (optind > argc - 1)
-    lsattr_dir (".");
-  else for (; optind < argc; ++optind)
+  如果 (optind > argc - 1)
+    列目录属性 (".");
+  否则 循环 (; optind < argc; ++optind)
     {
-      struct stat st;
+      结构体 stat st;
 
-      if (lstat (argv[optind], &st) != 0)
+      如果 (lstat (argv[optind], &st) != 0)
 	{
 	  fprintf (stderr, "%s: %s while trying to stat %s\n",
 		   program_invocation_short_name, strerror (errno),
 		   argv[optind]);
 	  ret = 1;
 	}
-      else if (!S_ISREG (st.st_mode) && !S_ISDIR (st.st_mode))
+      否则 如果 (!S_ISREG (st.st_mode) && !S_ISDIR (st.st_mode))
 	{
 	  fprintf (stderr, "%s: %s on %s\n",
 		   program_invocation_short_name, strerror (ENOTSUP),
 		   argv[optind]);
 	  ret = 1;
 	}
-      else if (S_ISDIR (st.st_mode) && !dopt)
+      否则 如果 (S_ISDIR (st.st_mode) && !dopt)
 	{
-	  if (lsattr_dir (argv[optind]))
+	  如果 (列目录属性 (argv[optind]))
 	    ret = 1;
 	}
-      else if (lsattr (argv[optind]))
+      否则 如果 (列属性 (argv[optind]))
 	ret = 1;
     }
-  return ret;
+  返回 ret;
 }

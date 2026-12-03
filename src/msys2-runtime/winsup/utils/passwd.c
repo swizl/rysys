@@ -33,9 +33,9 @@ details. */
 
 #define USER_PRIV_ADMIN		 2
 
-static char *prog_name;
+静态 字符 *prog_name;
 
-static struct option longopts[] =
+静态 结构体 option longopts[] =
 {
   {"cannot-change", no_argument, NULL, 'c'},
   {"can-change", no_argument, NULL, 'C'},
@@ -57,88 +57,88 @@ static struct option longopts[] =
   {NULL, 0, NULL, 0}
 };
 
-static char opts[] = "cCd:eEhi:ln:pPuvVx:L:SR";
+静态 字符 opts[] = "cCd:eEhi:ln:pPuvVx:L:SR";
 
-int
-eprint (int with_name, const char *fmt, ...)
+整数
+报错 (整数 with_name, 常量 字符 *fmt, ...)
 {
   va_list ap;
 
-  if (with_name)
+  如果 (with_name)
     fprintf(stderr, "%s: ", prog_name);
   va_start (ap, fmt);
   vfprintf (stderr, fmt, ap);
   va_end (ap);
   fprintf(stderr, "\n");
-  return 1;
+  返回 1;
 }
 
-int
-EvalRet (int ret, const char *user)
+整数
+处理返回码 (整数 ret, 常量 字符 *user)
 {
-  switch (ret)
+  开关 (ret)
     {
-    case NERR_Success:
-      return 0;
+    情况 NERR_Success:
+      返回 0;
 
-    case ERROR_ACCESS_DENIED:
-      if (!user)
-	eprint (0, "You may not change password expiry information.");
-      else
-	eprint (0, "You may not change the password for %s.", user);
-      break;
+    情况 ERROR_ACCESS_DENIED:
+      如果 (!user)
+	报错 (0, "You may not change password expiry information.");
+      否则
+	报错 (0, "You may not change the password for %s.", user);
+      中断;
 
-    case NERR_PasswordTooShort:
-      eprint (0, "Bad password: Too short.");
-      break;
+    情况 NERR_PasswordTooShort:
+      报错 (0, "Bad password: Too short.");
+      中断;
 
-    case NERR_UserNotFound:
-      eprint (1, "unknown user %s", user);
-      break;
+    情况 NERR_UserNotFound:
+      报错 (1, "unknown user %s", user);
+      中断;
 
-    case ERROR_INVALID_PASSWORD:
-    case NERR_BadPassword:
-      eprint (0, "Incorrect password for %s.", user);
-      eprint (0, "The password for %s is unchanged.", user);
-      break;
+    情况 ERROR_INVALID_PASSWORD:
+    情况 NERR_BadPassword:
+      报错 (0, "Incorrect password for %s.", user);
+      报错 (0, "The password for %s is unchanged.", user);
+      中断;
 
-    default:
-      eprint (1, "unrecoverable error %d", ret);
-      break;
+    默认:
+      报错 (1, "unrecoverable error %d", ret);
+      中断;
     }
-  return 1;
+  返回 1;
 }
 
 PUSER_INFO_3
-GetPW (char *user, int print_win_name, LPWSTR *server, LPWSTR domain)
+取用户信息 (字符 *user, 整数 print_win_name, LPWSTR *server, LPWSTR domain)
 {
-  char usr_buf[UNLEN + 1];
+  字符 usr_buf[UNLEN + 1];
   WCHAR name[UNLEN + 1];
   DWORD ret;
   PUSER_INFO_3 ui;
-  struct passwd *pw;
-  char dom[INTERNET_MAX_HOST_NAME_LENGTH + 1];
+  结构体 passwd *pw;
+  字符 dom[INTERNET_MAX_HOST_NAME_LENGTH + 1];
 
   /* Get the Win32 username and a suitable server. */
   pw = getpwnam (user);
-  if (!pw)
+  如果 (!pw)
     {
-      EvalRet (NERR_UserNotFound, user);
-      return NULL;
+      处理返回码 (NERR_UserNotFound, user);
+      返回 NULL;
     }
 
   rywin_internal (CW_EXTRACT_DOMAIN_AND_USER, pw, dom, usr_buf);
   /* Hack to avoid problem with LookupAccountSid after impersonation
      using the simple NtCreateToken method. */
-  if (strcasecmp (pw->pw_name, usr_buf) && strcasecmp (usr_buf, "SYSTEM"))
+  如果 (strcasecmp (pw->pw_name, usr_buf) && strcasecmp (usr_buf, "SYSTEM"))
     {
       user = usr_buf;
-      if (print_win_name)
+      如果 (print_win_name)
 	printf ("Windows username : %s\n", user);
     }
   mbstowcs (name, user, UNLEN + 1);
   mbstowcs (domain, dom, INTERNET_MAX_HOST_NAME_LENGTH + 1);
-  if (!*server)
+  如果 (!*server)
     {
       PDOMAIN_CONTROLLER_INFOW dci;
       WCHAR machine[INTERNET_MAX_HOST_NAME_LENGTH + 1];
@@ -148,32 +148,32 @@ GetPW (char *user, int print_win_name, LPWSTR *server, LPWSTR domain)
 	 in a domain.  Fetch the DC via DsGetDcName.  Otherwise, just stick
 	 to a NULL servername, since that's the same as using the local
 	 machine. */
-      if ((!GetComputerNameExW (ComputerNameNetBIOS, machine, &mlen)
+      如果 ((!GetComputerNameExW (ComputerNameNetBIOS, machine, &mlen)
 	   || wcscasecmp (domain, machine) != 0)
 	  && !DsGetDcNameW (NULL, domain, NULL, NULL, DS_IS_FLAT_NAME, &dci))
 	*server = dci->DomainControllerName;
     }
 
-  ret = NetUserGetInfo (*server, name, 3, (void *) &ui);
-  return EvalRet (ret, user) ? NULL : ui;
+  ret = NetUserGetInfo (*server, name, 3, (空 *) &ui);
+  返回 处理返回码 (ret, user) ? NULL : ui;
 }
 
-int
-ChangePW (const char *user, PCWSTR domain, PCWSTR name, const char *oldpwd,
-	  const char *pwd, int justcheck, PCWSTR server)
+整数
+改密码 (常量 字符 *user, PCWSTR domain, PCWSTR name, 常量 字符 *oldpwd,
+	  常量 字符 *pwd, 整数 justcheck, PCWSTR server)
 {
   WCHAR oldpass[512], pass[512];
   DWORD ret;
 
   mbstowcs (pass, pwd, 512);
-  if (!oldpwd)
+  如果 (!oldpwd)
     {
       USER_INFO_1003 ui;
 
       ui.usri1003_password = pass;
       ret = NetUserSetInfo (server, name, 1003, (LPBYTE) &ui, NULL);
     }
-  else
+  否则
     {
       mbstowcs (oldpass, oldpwd, 512);
       /* NetUserChangePassword has changed between W7 and W8.1.  For some
@@ -182,18 +182,18 @@ ChangePW (const char *user, PCWSTR domain, PCWSTR name, const char *oldpwd,
 	 you suffer an error 1265, ERROR_DOWNGRADE_DETECTED. */
       ret = NetUserChangePassword (domain, name, oldpass, pass);
     }
-  if (justcheck && ret != ERROR_INVALID_PASSWORD)
-    return 0;
-  if (!EvalRet (ret, user) && !justcheck)
-    eprint (0, "Password changed.");
-  return ret;
+  如果 (justcheck && ret != ERROR_INVALID_PASSWORD)
+    返回 0;
+  如果 (!处理返回码 (ret, user) && !justcheck)
+    报错 (0, "Password changed.");
+  返回 ret;
 }
 
-void
-PrintPW (PUSER_INFO_3 ui, PCWSTR server)
+空
+打印密码信息 (PUSER_INFO_3 ui, PCWSTR server)
 {
   time_t t = time (NULL) - ui->usri3_password_age;
-  int ret;
+  整数 ret;
   PUSER_MODALS_INFO_0 mi;
 
   printf ("Account disabled           : %s",
@@ -207,67 +207,67 @@ PrintPW (PUSER_INFO_3 ui, PCWSTR server)
   printf ("Password expired           : %s",
 	(ui->usri3_password_expired) ? "yes\n" : "no\n");
   printf ("Latest password change     : %s", ctime(&t));
-  ret = NetUserModalsGet (server, 0, (void *) &mi);
-  if (!ret)
+  ret = NetUserModalsGet (server, 0, (空 *) &mi);
+  如果 (!ret)
     {
-      if (mi->usrmod0_max_passwd_age == TIMEQ_FOREVER)
+      如果 (mi->usrmod0_max_passwd_age == TIMEQ_FOREVER)
 	mi->usrmod0_max_passwd_age = 0;
-      if (mi->usrmod0_min_passwd_age == TIMEQ_FOREVER)
+      如果 (mi->usrmod0_min_passwd_age == TIMEQ_FOREVER)
 	mi->usrmod0_min_passwd_age = 0;
-      if (mi->usrmod0_force_logoff == TIMEQ_FOREVER)
+      如果 (mi->usrmod0_force_logoff == TIMEQ_FOREVER)
 	mi->usrmod0_force_logoff = 0;
-      if (ui->usri3_priv == USER_PRIV_ADMIN)
+      如果 (ui->usri3_priv == USER_PRIV_ADMIN)
 	mi->usrmod0_min_passwd_len = 0;
       printf ("\nSystem password settings:\n");
       printf ("Max. password age %" PRIu32 " days\n",
-	      (unsigned int) (mi->usrmod0_max_passwd_age / ONE_DAY));
+	      (无符号 整数) (mi->usrmod0_max_passwd_age / ONE_DAY));
       printf ("Min. password age %" PRIu32 " days\n",
-	      (unsigned int) (mi->usrmod0_min_passwd_age / ONE_DAY));
+	      (无符号 整数) (mi->usrmod0_min_passwd_age / ONE_DAY));
       printf ("Force logout after %" PRIu32 " days\n",
-	      (unsigned int) (mi->usrmod0_force_logoff / ONE_DAY));
+	      (无符号 整数) (mi->usrmod0_force_logoff / ONE_DAY));
       printf ("Min. password length: %" PRIu32 "\n",
-	      (unsigned int) mi->usrmod0_min_passwd_len);
+	      (无符号 整数) mi->usrmod0_min_passwd_len);
     }
 }
 
-int
-SetModals (int xarg, int narg, int iarg, int Larg, PCWSTR server)
+整数
+设密码策略 (整数 xarg, 整数 narg, 整数 iarg, 整数 Larg, PCWSTR server)
 {
-  int ret;
+  整数 ret;
   PUSER_MODALS_INFO_0 mi;
 
-  ret = NetUserModalsGet (server, 0, (void *) &mi);
-  if (!ret)
+  ret = NetUserModalsGet (server, 0, (空 *) &mi);
+  如果 (!ret)
     {
-      if (xarg == 0)
+      如果 (xarg == 0)
 	mi->usrmod0_max_passwd_age = TIMEQ_FOREVER;
-      else if (xarg > 0)
+      否则 如果 (xarg > 0)
 	mi->usrmod0_max_passwd_age = xarg * ONE_DAY;
 
-      if (narg == 0)
+      如果 (narg == 0)
 	{
 	  mi->usrmod0_min_passwd_age = TIMEQ_FOREVER;
 	  mi->usrmod0_password_hist_len = 0;
 	}
-      else if (narg > 0)
+      否则 如果 (narg > 0)
 	mi->usrmod0_min_passwd_age = narg * ONE_DAY;
 
-      if (iarg == 0)
+      如果 (iarg == 0)
 	mi->usrmod0_force_logoff = TIMEQ_FOREVER;
-      else if (iarg > 0)
+      否则 如果 (iarg > 0)
 	mi->usrmod0_force_logoff = iarg * ONE_DAY;
 
-      if (Larg >= 0)
+      如果 (Larg >= 0)
 	mi->usrmod0_min_passwd_len = Larg;
 
       ret = NetUserModalsSet (server, 0, (LPBYTE) mi, NULL);
       NetApiBufferFree (mi);
     }
-  return EvalRet (ret, NULL);
+  返回 处理返回码 (ret, NULL);
 }
 
-static void  __attribute__ ((__noreturn__))
-usage (FILE * stream, int status)
+静态 空  属性 ((不返回))
+用法 (FILE * stream, 整数 status)
 {
   fprintf (stream, ""
   "Usage: %s [OPTION] [USER]\n"
@@ -318,10 +318,10 @@ usage (FILE * stream, int status)
   exit (status);
 }
 
-static int
-caller_is_admin ()
+静态 整数
+调用者是管理员 ()
 {
-  static int is_admin = -1;
+  静态 整数 is_admin = -1;
   HANDLE token;
   DWORD size;
   PTOKEN_GROUPS grps;
@@ -329,40 +329,40 @@ caller_is_admin ()
   PSID admin_grp;
   DWORD i;
 
-  if (is_admin == -1)
+  如果 (is_admin == -1)
     {
       is_admin = 0;
-      if (OpenProcessToken (GetCurrentProcess (), TOKEN_READ, &token))
+      如果 (OpenProcessToken (GetCurrentProcess (), TOKEN_READ, &token))
 	{
 	  GetTokenInformation (token, TokenGroups, NULL, 0, &size);
 	  grps = (PTOKEN_GROUPS) alloca (size);
-	  if (!GetTokenInformation(token, TokenGroups, grps, size, &size)
+	  如果 (!GetTokenInformation(token, TokenGroups, grps, size, &size)
 	      || !AllocateAndInitializeSid (&nt_auth, 2,
 					    SECURITY_BUILTIN_DOMAIN_RID,
 					    DOMAIN_ALIAS_RID_ADMINS,
 					    0, 0, 0, 0, 0, 0, &admin_grp))
 	    is_admin = 0;
-	  else
+	  否则
 	    {
-	      for (i = 0; i < grps->GroupCount; ++i)
-		if (EqualSid (admin_grp, grps->Groups[i].Sid)
+	      循环 (i = 0; i < grps->GroupCount; ++i)
+		如果 (EqualSid (admin_grp, grps->Groups[i].Sid)
 		    && (grps->Groups[i].Attributes
 			& (SE_GROUP_ENABLED | SE_GROUP_USE_FOR_DENY_ONLY))
 		       == SE_GROUP_ENABLED)
 		  {
 		    is_admin = 1;
-		    break;
+		    中断;
 		  }
 	      FreeSid (admin_grp);
 	    }
 	  CloseHandle (token);
 	}
     }
-  return is_admin;
+  返回 is_admin;
 }
 
-static void
-print_version ()
+静态 空
+打印版本 ()
 {
   printf ("passwd (cygwin) %d.%d.%d\n"
 	  "Password Utility\n"
@@ -375,192 +375,192 @@ print_version ()
 	  strrchr (__DATE__, ' ') + 1);
 }
 
-int
-main (int argc, char **argv)
+整数
+main (整数 argc, 字符 **argv)
 {
-  char *logonserver;
-  char user[UNLEN + 1];
+  字符 *logonserver;
+  字符 user[UNLEN + 1];
   WCHAR domain[INTERNET_MAX_HOST_NAME_LENGTH + 1];
-  char oldpwd[_PASSWORD_LEN + 1], newpwd[_PASSWORD_LEN + 1];
-  int ret = 0;
-  int cnt = 0;
-  int opt;
-  int Larg = -1;
-  int xarg = -1;
-  int narg = -1;
-  int iarg = -1;
-  int lopt = 0;
-  int uopt = 0;
-  int copt = 0;
-  int Copt = 0;
-  int eopt = 0;
-  int Eopt = 0;
-  int popt = 0;
-  int Popt = 0;
-  int Sopt = 0;
-  int Ropt = 0;
+  字符 oldpwd[_PASSWORD_LEN + 1], newpwd[_PASSWORD_LEN + 1];
+  整数 ret = 0;
+  整数 cnt = 0;
+  整数 opt;
+  整数 Larg = -1;
+  整数 xarg = -1;
+  整数 narg = -1;
+  整数 iarg = -1;
+  整数 lopt = 0;
+  整数 uopt = 0;
+  整数 copt = 0;
+  整数 Copt = 0;
+  整数 eopt = 0;
+  整数 Eopt = 0;
+  整数 popt = 0;
+  整数 Popt = 0;
+  整数 Sopt = 0;
+  整数 Ropt = 0;
   PUSER_INFO_3 ui;
-  int myself = 0;
+  整数 myself = 0;
   LPWSTR server = NULL;
 
   prog_name = program_invocation_short_name;
 
   /* Use locale from environment.  If not set or set to "C", use UTF-8. */
   setlocale (LC_CTYPE, "");
-  if (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
+  如果 (!strcmp (setlocale (LC_CTYPE, NULL), "C"))
     setlocale (LC_CTYPE, "en_US.UTF-8");
-  while ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
-    switch (opt)
+  当 ((opt = getopt_long (argc, argv, opts, longopts, NULL)) != EOF)
+    开关 (opt)
       {
-      case 'h':
-	usage (stdout, 0);
-	break;
+      情况 'h':
+	用法 (stdout, 0);
+	中断;
 
-      case 'i':
-	if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
-	  usage (stderr, 1);
-	if ((iarg = atoi (optarg)) < 0 || iarg > 999)
-	  return eprint (1, "Force logout time must be between 0 and 999.");
-	break;
+      情况 'i':
+	如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
+	  用法 (stderr, 1);
+	如果 ((iarg = atoi (optarg)) < 0 || iarg > 999)
+	  返回 报错 (1, "Force logout time must be between 0 and 999.");
+	中断;
 
-      case 'l':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || uopt || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'l':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || uopt || Sopt || Ropt)
+	  用法 (stderr, 1);
 	lopt = 1;
-	break;
+	中断;
 
-      case 'n':
-	if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
-	  usage (stderr, 1);
-	if ((narg = atoi (optarg)) < 0 || narg > 999)
-	  return eprint (1, "Minimum password age must be between 0 and 999.");
-	if (xarg >= 0 && narg > xarg)
-	  return eprint (1, "Minimum password age must be less than "
+      情况 'n':
+	如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
+	  用法 (stderr, 1);
+	如果 ((narg = atoi (optarg)) < 0 || narg > 999)
+	  返回 报错 (1, "Minimum password age must be between 0 and 999.");
+	如果 (xarg >= 0 && narg > xarg)
+	  返回 报错 (1, "Minimum password age must be less than "
 			    "maximum password age.");
-	break;
+	中断;
 
-      case 'u':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'u':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || Sopt || Ropt)
+	  用法 (stderr, 1);
 	uopt = 1;
-	break;
+	中断;
 
-      case 'c':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'c':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	copt = 1;
-	break;
+	中断;
 
-      case 'C':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'C':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	Copt = 1;
-	break;
+	中断;
 
-      case 'd':
+      情况 'd':
 	{
-	  if (Ropt)
-	    usage (stderr, 1);
-	  char *tmpbuf = alloca (strlen (optarg) + 3);
+	  如果 (Ropt)
+	    用法 (stderr, 1);
+	  字符 *tmpbuf = alloca (strlen (optarg) + 3);
 	  tmpbuf[0] = '\0';
-	  if (*optarg != '\\')
+	  如果 (*optarg != '\\')
 	    strcpy (tmpbuf, "\\\\");
 	  strcat (tmpbuf, optarg);
 	  size_t len = mbstowcs (NULL, tmpbuf, 0);
-	  if (len > 0 && len != (size_t) -1)
-	    mbstowcs (server = alloca ((len + 1) * sizeof (wchar_t)),
+	  如果 (len > 0 && len != (size_t) -1)
+	    mbstowcs (server = alloca ((len + 1) * 大小 (wchar_t)),
 		      tmpbuf, len + 1);
 	}
-	break;
+	中断;
 
-      case 'e':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'e':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	eopt = 1;
-	break;
+	中断;
 
-      case 'E':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'E':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	Eopt = 1;
-	break;
+	中断;
 
-      case 'p':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'p':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	popt = 1;
-	break;
+	中断;
 
-      case 'P':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
-	  usage (stderr, 1);
+      情况 'P':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || Sopt || Ropt)
+	  用法 (stderr, 1);
 	Popt = 1;
-	break;
+	中断;
 
-      case 'V':
-      case 'v':		/* Keep this option for historical reasons,
+      情况 'V':
+      情况 'v':		/* Keep this option for historical reasons,
 			   but don't advertize it. */
-	print_version ();
+	打印版本 ();
 	exit (0);
-	break;
+	中断;
 
-      case 'x':
-	if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
-	  usage (stderr, 1);
-	if ((xarg = atoi (optarg)) < 0 || xarg > 999)
-	  return eprint (1, "Maximum password age must be between 0 and 999.");
-	if (narg >= 0 && xarg < narg)
-	  return eprint (1, "Maximum password age must be greater than "
+      情况 'x':
+	如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
+	  用法 (stderr, 1);
+	如果 ((xarg = atoi (optarg)) < 0 || xarg > 999)
+	  返回 报错 (1, "Maximum password age must be between 0 and 999.");
+	如果 (narg >= 0 && xarg < narg)
+	  返回 报错 (1, "Maximum password age must be greater than "
 			    "minimum password age.");
-	break;
+	中断;
 
-      case 'L':
-	if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
-	  usage (stderr, 1);
-	if ((Larg = atoi (optarg)) < 0 || Larg > LM20_PWLEN)
-	  return eprint (1, "Minimum password length must be between "
+      情况 'L':
+	如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt || Ropt)
+	  用法 (stderr, 1);
+	如果 ((Larg = atoi (optarg)) < 0 || Larg > LM20_PWLEN)
+	  返回 报错 (1, "Minimum password length must be between "
 			    "0 and %d.", LM20_PWLEN);
-	break;
+	中断;
 
-      case 'S':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || uopt
+      情况 'S':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || uopt
 	    || copt || Copt || eopt || Eopt || popt || Popt || Ropt)
-	  usage (stderr, 1);
+	  用法 (stderr, 1);
 	Sopt = 1;
-	break;
+	中断;
 
-      case 'R':
-	if (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || uopt
+      情况 'R':
+	如果 (xarg >= 0 || narg >= 0 || iarg >= 0 || Larg >= 0 || lopt || uopt
 	    || copt || Copt || eopt || Eopt || popt || Popt || Sopt
 	    || server)
-	  usage (stderr, 1);
+	  用法 (stderr, 1);
 	Ropt = 1;
-	break;
+	中断;
 
-      default:
+      默认:
 	fprintf (stderr, "Try `%s --help' for more information.\n", prog_name);
-	return 1;
+	返回 1;
       }
 
-  if (Ropt)
+  如果 (Ropt)
     {
-      const char *username = NULL;
-      if (optind < argc)
+      常量 字符 *username = NULL;
+      如果 (optind < argc)
 	{
 	  username = argv[optind++];
-	  if (!strcmp (username, getlogin ()))
+	  如果 (!strcmp (username, getlogin ()))
 	    username = NULL;
-	  else if (!caller_is_admin ())
-	    return eprint (0, "You may not change the password for %s.",
+	  否则 如果 (!调用者是管理员 ())
+	    返回 报错 (0, "You may not change the password for %s.",
 			   username);
 
-	  if (optind < argc)
-	    usage (stderr, 1);
+	  如果 (optind < argc)
+	    用法 (stderr, 1);
 	}
-      char *text1 = (char *) alloca ((username ? strlen (username) + 2 : 4)
-				     + sizeof ("Enter  current password: "));
-      char *text2 = (char *) alloca ((username ? strlen (username) + 2 : 4)
-				     + sizeof ("Re-enter  current password: "));
+      字符 *text1 = (字符 *) alloca ((username ? strlen (username) + 2 : 4)
+				     + 大小 ("Enter  current password: "));
+      字符 *text2 = (字符 *) alloca ((username ? strlen (username) + 2 : 4)
+				     + 大小 ("Re-enter  current password: "));
       sprintf (text1, "Enter %s%s current password: ",
 	       username ?: "your", username ? "'s" : "");
       sprintf (text2, "Re-enter %s%s current password: ",
@@ -577,99 +577,99 @@ main (int argc, char **argv)
 "session.\n\n"
 "You can delete the stored password by specifying an empty password.\n\n");
       strcpy (newpwd, getpass (text1));
-      if (strcmp (newpwd, getpass (text2)))
-	eprint (0, "Password is not identical.");
-      else if (rywin_internal (CW_SET_PRIV_KEY, newpwd, username))
-	return eprint (0, "Storing password failed: %s", strerror (errno));
-      return 0;
+      如果 (strcmp (newpwd, getpass (text2)))
+	报错 (0, "Password is not identical.");
+      否则 如果 (rywin_internal (CW_SET_PRIV_KEY, newpwd, username))
+	返回 报错 (0, "Storing password failed: %s", strerror (errno));
+      返回 0;
     }
 
-  if (Larg >= 0 || xarg >= 0 || narg >= 0 || iarg >= 0)
+  如果 (Larg >= 0 || xarg >= 0 || narg >= 0 || iarg >= 0)
     {
-      if (optind < argc)
-	usage (stderr, 1);
-      return SetModals (xarg, narg, iarg, Larg, server);
+      如果 (optind < argc)
+	用法 (stderr, 1);
+      返回 设密码策略 (xarg, narg, iarg, Larg, server);
     }
 
   user[0] = '\0';
   strncat (user, optind >= argc ? getlogin () : argv[optind], UNLEN);
 
   /* Changing password for calling user?  Use logonserver for user as well. */
-  if (!server && optind >= argc)
+  如果 (!server && optind >= argc)
     {
       myself = 1;
-      if ((logonserver = getenv ("LOGONSERVER")))
+      如果 ((logonserver = getenv ("LOGONSERVER")))
 	{
 	  size_t len = mbstowcs (NULL, logonserver, 0);
-	  if (len > 0 && len != (size_t) -1)
-	    mbstowcs (server = alloca ((len + 1) * sizeof (wchar_t)),
+	  如果 (len > 0 && len != (size_t) -1)
+	    mbstowcs (server = alloca ((len + 1) * 大小 (wchar_t)),
 		      logonserver, len + 1);
 	}
     }
 
-  ui = GetPW (user, 1, &server, domain);
-  if (!ui)
-    return 1;
+  ui = 取用户信息 (user, 1, &server, domain);
+  如果 (!ui)
+    返回 1;
 
-  if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt)
+  如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt || Sopt)
     {
       USER_INFO_1008 uif;
 
       uif.usri1008_flags = ui->usri3_flags;
-      if (lopt)
+      如果 (lopt)
 	{
-	  if (ui->usri3_priv == USER_PRIV_ADMIN)
-	    return eprint (0, "Locking an admin account is disallowed.");
+	  如果 (ui->usri3_priv == USER_PRIV_ADMIN)
+	    返回 报错 (0, "Locking an admin account is disallowed.");
 	  uif.usri1008_flags |= UF_ACCOUNTDISABLE;
 	}
-      if (uopt)
+      如果 (uopt)
 	uif.usri1008_flags &= ~UF_ACCOUNTDISABLE;
-      if (copt)
+      如果 (copt)
 	uif.usri1008_flags |= UF_PASSWD_CANT_CHANGE;
-      if (Copt)
+      如果 (Copt)
 	uif.usri1008_flags &= ~UF_PASSWD_CANT_CHANGE;
-      if (eopt)
+      如果 (eopt)
 	uif.usri1008_flags |= UF_DONT_EXPIRE_PASSWD;
-      if (Eopt)
+      如果 (Eopt)
 	uif.usri1008_flags &= ~UF_DONT_EXPIRE_PASSWD;
-      if (popt)
+      如果 (popt)
 	uif.usri1008_flags |= UF_PASSWD_NOTREQD;
-      if (Popt)
+      如果 (Popt)
 	uif.usri1008_flags &= ~UF_PASSWD_NOTREQD;
 
-      if (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt)
+      如果 (lopt || uopt || copt || Copt || eopt || Eopt || popt || Popt)
 	{
 	  ret = NetUserSetInfo (server, ui->usri3_name, 1008, (LPBYTE) &uif,
 				NULL);
-	  return EvalRet (ret, NULL);
+	  返回 处理返回码 (ret, NULL);
 	}
       // Sopt
-      PrintPW (ui, server);
-      return 0;
+      打印密码信息 (ui, server);
+      返回 0;
     }
 
-  if (!caller_is_admin () && !myself)
-    return eprint (0, "You may not change the password for %s.", user);
+  如果 (!调用者是管理员 () && !myself)
+    返回 报错 (0, "You may not change the password for %s.", user);
 
   oldpwd[0] = '\0';
-  if (!caller_is_admin ())
+  如果 (!调用者是管理员 ())
     {
       strcpy (oldpwd, getpass ("Old password: "));
-      if (ChangePW (user, domain, ui->usri3_name, oldpwd, oldpwd, 1, server))
-	return 1;
+      如果 (改密码 (user, domain, ui->usri3_name, oldpwd, oldpwd, 1, server))
+	返回 1;
     }
 
-  do
+  做
     {
       strcpy (newpwd, getpass ("New password: "));
-      if (strcmp (newpwd, getpass ("Re-enter new password: ")))
-	eprint (0, "Password is not identical.");
-      else if (!ChangePW (user, domain, ui->usri3_name,
+      如果 (strcmp (newpwd, getpass ("Re-enter new password: ")))
+	报错 (0, "Password is not identical.");
+      否则 如果 (!改密码 (user, domain, ui->usri3_name,
 			  *oldpwd ? oldpwd : NULL, newpwd, 0, server))
 	ret = 1;
-      if (!ret && cnt < 2)
-	eprint (0, "Try again.");
+      如果 (!ret && cnt < 2)
+	报错 (0, "Try again.");
     }
-  while (!ret && ++cnt < 3);
-  return !ret;
+  当 (!ret && ++cnt < 3);
+  返回 !ret;
 }
