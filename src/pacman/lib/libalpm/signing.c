@@ -67,7 +67,7 @@ error:
  * @param validity a validity code returned by GPGME
  * @return a string such as "marginal"
  */
-静态 常量 字符 *string_validity(gpgme_validity_t validity)
+静态 常量 字符 *字符串有效度(gpgme_validity_t validity)
 {
 	开关(validity) {
 		情况 GPGME_VALIDITY_UNKNOWN:
@@ -86,7 +86,7 @@ error:
 	返回 "???";
 }
 
-静态 空 sigsum_test_bit(gpgme_sigsum_t sigsum, alpm_list_t **summary,
+静态 空 签名摘要测试位(gpgme_sigsum_t sigsum, alpm_list_t **summary,
 		gpgme_sigsum_t bit, 常量 字符 *value)
 {
 	如果(sigsum & bit) {
@@ -100,34 +100,34 @@ error:
  * @param sigsum a GPGME signature summary bitmask
  * @return the list of signature summary strings
  */
-静态 alpm_list_t *list_sigsum(gpgme_sigsum_t sigsum)
+静态 alpm_list_t *列出签名摘要(gpgme_sigsum_t sigsum)
 {
 	alpm_list_t *summary = NULL;
 	/* The docs say this can be a bitmask...not sure I believe it, but we'll code
 	 * for it anyway and show all possible flags in the returned string. */
 
 	/* The signature is fully valid. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_VALID, "valid");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_VALID, "valid");
 	/* The signature is good. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_GREEN, "green");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_GREEN, "green");
 	/* The signature is bad. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_RED, "red");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_RED, "red");
 	/* One key has been revoked. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_KEY_REVOKED, "key revoked");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_KEY_REVOKED, "key revoked");
 	/* One key has expired. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_KEY_EXPIRED, "key expired");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_KEY_EXPIRED, "key expired");
 	/* The signature has expired. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_SIG_EXPIRED, "sig expired");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_SIG_EXPIRED, "sig expired");
 	/* Can't verify: key missing. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_KEY_MISSING, "key missing");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_KEY_MISSING, "key missing");
 	/* CRL not available. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_CRL_MISSING, "crl missing");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_CRL_MISSING, "crl missing");
 	/* Available CRL is too old. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_CRL_TOO_OLD, "crl too old");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_CRL_TOO_OLD, "crl too old");
 	/* A policy was not met. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_BAD_POLICY, "bad policy");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_BAD_POLICY, "bad policy");
 	/* A system error occurred. */
-	sigsum_test_bit(sigsum, &summary, GPGME_SIGSUM_SYS_ERROR, "sys error");
+	签名摘要测试位(sigsum, &summary, GPGME_SIGSUM_SYS_ERROR, "sys error");
 	/* Fallback case */
 	如果(!sigsum) {
 		summary = alpm_list_add(summary, (空 *)"(empty)");
@@ -141,7 +141,7 @@ error:
  * @param handle the context handle
  * @return 0 on success, -1 on error
  */
-静态 整数 init_gpgme(alpm_handle_t *handle)
+静态 整数 初始化gpgme(alpm_handle_t *handle)
 {
 	静态 整数 init = 0;
 	常量 字符 *version, *sigdir;
@@ -218,7 +218,7 @@ gpg_error:
 		返回 1;
 	}
 
-	如果(init_gpgme(handle)) {
+	如果(初始化gpgme(handle)) {
 		/* pm_errno was set in gpgme_init() */
 		跳转 error;
 	}
@@ -256,7 +256,7 @@ error:
  * @param fpr the fingerprint key ID to look up (or NULL)
  * @return 0 on success, -1 on error
  */
-静态 整数 key_import_wkd(alpm_handle_t *handle, 常量 字符 *email, 常量 字符 *fpr)
+静态 整数 密钥导入WKD(alpm_handle_t *handle, 常量 字符 *email, 常量 字符 *fpr)
 {
 	gpgme_error_t gpg_err;
 	gpgme_ctx_t ctx = {0};
@@ -301,7 +301,7 @@ gpg_error:
  * @param pgpkey storage location for the given key if found
  * @return 1 on success, 0 on key not found, -1 on error
  */
-静态 整数 key_search_keyserver(alpm_handle_t *handle, 常量 字符 *fpr,
+静态 整数 密钥搜索密钥服务器(alpm_handle_t *handle, 常量 字符 *fpr,
 		alpm_pgpkey_t *pgpkey)
 {
 	gpgme_error_t gpg_err;
@@ -429,10 +429,10 @@ gpg_error:
 /**
  * Import a key into the local keyring.
  * @param handle the context handle
- * @param key the key to import, likely retrieved from #key_search_keyserver
+ * @param key the key to import, likely retrieved from #密钥搜索密钥服务器
  * @return 0 on success, -1 on error
  */
-静态 整数 key_import_keyserver(alpm_handle_t *handle, alpm_pgpkey_t *key)
+静态 整数 密钥导入密钥服务器(alpm_handle_t *handle, alpm_pgpkey_t *key)
 {
 	gpgme_error_t gpg_err;
 	gpgme_ctx_t ctx = {0};
@@ -477,7 +477,7 @@ gpg_error:
  * @param email to hold email address
  * @return 0 on success, -1 on error
  */
-静态 整数 email_from_uid(常量 字符 *uid, 字符 **email)
+静态 整数 从UID取邮箱(常量 字符 *uid, 字符 **email)
 {
        字符 *start, *end;
 
@@ -530,17 +530,17 @@ gpg_error:
 
 	如果(question.import) {
 		/* Try to import the key from a WKD first */
-		如果(email_from_uid(uid, &email) == 0) {
-			ret = key_import_wkd(handle, email, fpr);
+		如果(从UID取邮箱(uid, &email) == 0) {
+			ret = 密钥导入WKD(handle, email, fpr);
 			free(email);
 		}
 
 		/* If importing from the WKD fails, fall back to keyserver lookup */
 		如果(ret != 0) {
-			如果(key_search_keyserver(handle, fpr, &fetch_key) == 1) {
+			如果(密钥搜索密钥服务器(handle, fpr, &fetch_key) == 1) {
 				_alpm_log(handle, ALPM_LOG_DEBUG,
 						_("key \"%s\" on keyserver\n"), fetch_key.uid);
-				如果(key_import_keyserver(handle, &fetch_key) == 0) {
+				如果(密钥导入密钥服务器(handle, &fetch_key) == 0) {
 					ret = 0;
 				} 否则 {
 					_alpm_log(handle, ALPM_LOG_ERROR,
@@ -611,7 +611,7 @@ gpg_error:
 		GOTO_ERR(handle, ALPM_ERR_NOT_A_FILE, error);
 	}
 
-	如果(init_gpgme(handle)) {
+	如果(初始化gpgme(handle)) {
 		/* pm_errno was set in gpgme_init() */
 		跳转 error;
 	}
@@ -668,7 +668,7 @@ gpg_error:
 		alpm_sigresult_t *result;
 
 		_alpm_log(handle, ALPM_LOG_DEBUG, "fingerprint: %s\n", gpgsig->fpr);
-		summary_list = list_sigsum(gpgsig->summary);
+		summary_list = 列出签名摘要(gpgsig->summary);
 		循环(summary = summary_list; summary; summary = summary->next) {
 			_alpm_log(handle, ALPM_LOG_DEBUG, "summary: %s\n", (常量 字符 *)summary->data);
 		}
@@ -683,7 +683,7 @@ gpg_error:
 
 		_alpm_log(handle, ALPM_LOG_DEBUG, "exp_timestamp: %lu\n", gpgsig->exp_timestamp);
 		_alpm_log(handle, ALPM_LOG_DEBUG, "validity: %s; reason: %s\n",
-				string_validity(gpgsig->validity),
+				字符串有效度(gpgsig->validity),
 				gpgme_strerror(gpgsig->validity_reason));
 
 		result = siglist->results + sigcount;
@@ -707,7 +707,7 @@ gpg_error:
 				_alpm_log(handle, ALPM_LOG_DEBUG,
 						"key: %s, %s, owner_trust %s, disabled %d\n",
 						key->subkeys->fpr, key->uids->uid,
-						string_validity(key->owner_trust), key->disabled);
+						字符串有效度(key->owner_trust), key->disabled);
 			}
 		}
 
@@ -1046,7 +1046,7 @@ error:
 }
 
 /* Check to avoid out of boundary reads */
-静态 size_t length_check(size_t length, size_t position, size_t a,
+静态 size_t 长度检查(size_t length, size_t position, size_t a,
 		alpm_handle_t *handle, 常量 字符 *identifier)
 {
 	如果( a == 0 || position > length || length - position <= a) {
@@ -1058,7 +1058,7 @@ error:
 	}
 }
 
-静态 整数 parse_subpacket(alpm_handle_t *handle, 常量 字符 *identifier,
+静态 整数 解析子包(alpm_handle_t *handle, 常量 字符 *identifier,
 		常量 无符号 字符 *sig, 常量 size_t len, 常量 size_t pos,
 		常量 size_t plen, alpm_list_t **keys)
 {
@@ -1070,13 +1070,13 @@ error:
 				slen = sig[spos];
 				spos = spos + 1;
 			} 否则 如果(sig[spos] < 255) {
-				如果(length_check(len, spos, 2, handle, identifier) != 0){
+				如果(长度检查(len, spos, 2, handle, identifier) != 0){
 					返回 -1;
 				}
 				slen = ((sig[spos] - 192) << 8) + sig[spos + 1] + 192;
 				spos = spos + 2;
 			} 否则 {
-				如果(length_check(len, spos, 5, handle, identifier) != 0) {
+				如果(长度检查(len, spos, 5, handle, identifier) != 0) {
 					返回 -1;
 				}
 				slen = (sig[spos + 1] << 24) | (sig[spos + 2] << 16) | (sig[spos + 3] << 8) | sig[spos + 4];
@@ -1086,7 +1086,7 @@ error:
 				/* issuer key ID */
 				字符 key[17];
 				size_t i;
-				如果(length_check(len, spos, 8, handle, identifier) != 0) {
+				如果(长度检查(len, spos, 8, handle, identifier) != 0) {
 					返回 -1;
 				}
 				循环 (i = 0; i < 8; i++) {
@@ -1095,7 +1095,7 @@ error:
 				*keys = alpm_list_add(*keys, strdup(key));
 				中断;
 			}
-			如果(length_check(len, spos, slen, handle, identifier) != 0) {
+			如果(长度检查(len, spos, slen, handle, identifier) != 0) {
 				返回 -1;
 			}
 			spos = spos + slen;
@@ -1118,25 +1118,25 @@ error:
 
 		如果(sig[pos] & 0x40) {
 			/* new packet format */
-			如果(length_check(len, pos, 1, handle, identifier) != 0) {
+			如果(长度检查(len, pos, 1, handle, identifier) != 0) {
 				返回 -1;
 			}
 			pos = pos + 1;
 
 			如果(sig[pos] < 192) {
-				如果(length_check(len, pos, 1, handle, identifier) != 0) {
+				如果(长度检查(len, pos, 1, handle, identifier) != 0) {
 					返回 -1;
 				}
 				blen = sig[pos];
 				pos = pos + 1;
 			} 否则 如果 (sig[pos] < 224) {
-				如果(length_check(len, pos, 2, handle, identifier) != 0) {
+				如果(长度检查(len, pos, 2, handle, identifier) != 0) {
 					返回 -1;
 				}
 				blen = ((sig[pos] - 192) << 8) + sig[pos + 1] + 192;
 				pos = pos + 2;
 			} 否则 如果 (sig[pos] == 255) {
-				如果(length_check(len, pos, 5, handle, identifier)) {
+				如果(长度检查(len, pos, 5, handle, identifier)) {
 					返回 -1;
 				}
 				blen = (sig[pos + 1] << 24) | (sig[pos + 2] << 16) | (sig[pos + 3] << 8) | sig[pos + 4];
@@ -1151,7 +1151,7 @@ error:
 			/* old package format */
 			开关(sig[pos] & 0x03) {
 				情况 0:
-					如果(length_check(len, pos, 2, handle, identifier) != 0) {
+					如果(长度检查(len, pos, 2, handle, identifier) != 0) {
 						返回 -1;
 					}
 					blen = sig[pos + 1];
@@ -1159,7 +1159,7 @@ error:
 					中断;
 
 				情况 1:
-					如果(length_check(len, pos, 3, handle, identifier) != 0) {
+					如果(长度检查(len, pos, 3, handle, identifier) != 0) {
 						返回 -1;
 					}
 					blen = (sig[pos + 1] << 8) | sig[pos + 2];
@@ -1167,7 +1167,7 @@ error:
 					中断;
 
 				情况 2:
-					如果(length_check(len, pos, 5, handle, identifier) != 0) {
+					如果(长度检查(len, pos, 5, handle, identifier) != 0) {
 						返回 -1;
 					}
 					blen = (sig[pos + 1] << 24) | (sig[pos + 2] << 16) | (sig[pos + 3] << 8) | sig[pos + 4];
@@ -1198,27 +1198,27 @@ error:
 
 		/* pos got changed above, so an explicit check is necessary
 		 * check for 2 as that catches another some lines down */
-		如果(length_check(len, pos, 2, handle, identifier)) {
+		如果(长度检查(len, pos, 2, handle, identifier)) {
 			返回 -1;
 		}
 		hlen = (sig[pos] << 8) | sig[pos + 1];
-		如果(length_check(len, pos, hlen + 2, handle, identifier) != 0) {
+		如果(长度检查(len, pos, hlen + 2, handle, identifier) != 0) {
 			返回 -1;
 		}
 		pos = pos + 2;
 
-		如果(parse_subpacket(handle, identifier, sig, len, pos, hlen, keys) == -1) {
+		如果(解析子包(handle, identifier, sig, len, pos, hlen, keys) == -1) {
 			返回 -1;
 		}
 		pos = pos + hlen;
 
 		ulen = (sig[pos] << 8) | sig[pos + 1];
-		如果(length_check(len, pos, ulen + 2, handle, identifier) != 0) {
+		如果(长度检查(len, pos, ulen + 2, handle, identifier) != 0) {
 			返回 -1;
 		}
 		pos = pos + 2;
 
-		如果(parse_subpacket(handle, identifier, sig, len, pos, ulen, keys) == -1) {
+		如果(解析子包(handle, identifier, sig, len, pos, ulen, keys) == -1) {
 			返回 -1;
 		}
 		pos = pos + (blen - hlen - 8);

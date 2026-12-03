@@ -110,7 +110,7 @@
 	返回 0;
 }
 
-静态 整数 perform_extraction(alpm_handle_t *handle, 结构体 archive *archive,
+静态 整数 执行解压(alpm_handle_t *handle, 结构体 archive *archive,
 		结构体 archive_entry *entry, 常量 字符 *filename)
 {
 	整数 ret;
@@ -153,7 +153,7 @@
 	返回 0;
 }
 
-静态 整数 try_rename(alpm_handle_t *handle, 常量 字符 *src, 常量 字符 *dest)
+静态 整数 尝试重命名(alpm_handle_t *handle, 常量 字符 *src, 常量 字符 *dest)
 {
 	如果(rename(src, dest)) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
@@ -165,7 +165,7 @@
 	返回 0;
 }
 
-静态 整数 extract_db_file(alpm_handle_t *handle, 结构体 archive *archive,
+静态 整数 解压数据库文件(alpm_handle_t *handle, 结构体 archive *archive,
 		结构体 archive_entry *entry, alpm_pkg_t *newpkg, 常量 字符 *entryname)
 {
 	字符 filename[PATH_MAX]; /* the actual file we're extracting */
@@ -185,10 +185,10 @@
 	archive_entry_set_perm(entry, 0644);
 	snprintf(filename, PATH_MAX, "%s%s-%s/%s",
 			_alpm_db_path(handle->db_local), newpkg->name, newpkg->version, dbfile);
-	返回 perform_extraction(handle, archive, entry, filename);
+	返回 执行解压(handle, archive, entry, filename);
 }
 
-静态 整数 extract_single_file(alpm_handle_t *handle, 结构体 archive *archive,
+静态 整数 解压单个文件(alpm_handle_t *handle, 结构体 archive *archive,
 		结构体 archive_entry *entry, alpm_pkg_t *newpkg, alpm_pkg_t *oldpkg)
 {
 	常量 字符 *entryname = archive_entry_pathname(entry);
@@ -202,7 +202,7 @@
 	size_t filename_len;
 
 	如果(*entryname == '.') {
-		返回 extract_db_file(handle, archive, entry, newpkg, entryname);
+		返回 解压数据库文件(handle, archive, entry, newpkg, entryname);
 	}
 
 	如果 (!alpm_filelist_contains(&newpkg->files, entryname)) {
@@ -325,7 +325,7 @@
 	}
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "extracting %s\n", filename);
-	如果(perform_extraction(handle, archive, entry, filename)) {
+	如果(执行解压(handle, archive, entry, filename)) {
 		errors++;
 		返回 errors;
 	}
@@ -367,7 +367,7 @@
 			 * correct timestamps */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "action: installing new file: %s\n",
 					origfile);
-			如果(try_rename(handle, filename, origfile)) {
+			如果(尝试重命名(handle, filename, origfile)) {
 				errors++;
 			}
 		} 否则 如果(hash_orig && hash_pkg && strcmp(hash_orig, hash_pkg) == 0) {
@@ -383,7 +383,7 @@
 			 * update to the new version */
 			_alpm_log(handle, ALPM_LOG_DEBUG, "action: installing new file: %s\n",
 					origfile);
-			如果(try_rename(handle, filename, origfile)) {
+			如果(尝试重命名(handle, filename, origfile)) {
 				errors++;
 			}
 		} 否则 {
@@ -412,7 +412,7 @@
 	返回 errors;
 }
 
-静态 整数 commit_single_pkg(alpm_handle_t *handle, alpm_pkg_t *newpkg,
+静态 整数 提交单个包(alpm_handle_t *handle, alpm_pkg_t *newpkg,
 		size_t pkg_current, size_t pkg_count)
 {
 	整数 ret = 0, errors = 0;
@@ -527,7 +527,7 @@
 		当(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
 			常量 字符 *entryname = archive_entry_pathname(entry);
 			如果(entryname[0] == '.') {
-				errors += extract_db_file(handle, archive, entry, newpkg, entryname);
+				errors += 解压数据库文件(handle, archive, entry, newpkg, entryname);
 			} 否则 {
 				archive_read_data_skip(archive);
 			}
@@ -557,7 +557,7 @@
 			PROGRESS(handle, progress, newpkg->name, percent, pkg_count, pkg_current);
 
 			/* extract the next file from the archive */
-			errors += extract_single_file(handle, archive, entry, newpkg, oldpkg);
+			errors += 解压单个文件(handle, archive, entry, newpkg, oldpkg);
 		}
 	}
 
@@ -674,7 +674,7 @@
 			返回 ret;
 		}
 
-		如果(commit_single_pkg(handle, newpkg, pkg_current, pkg_count)) {
+		如果(提交单个包(handle, newpkg, pkg_current, pkg_count)) {
 			/* something screwed up on the commit, abort the trans */
 			trans->state = STATE_INTERRUPTED;
 			handle->pm_errno = ALPM_ERR_TRANS_ABORT;

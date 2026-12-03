@@ -50,7 +50,7 @@
 #include "trans.h"
 #include "handle.h"
 
-静态 整数 mount_point_cmp(常量 空 *p1, 常量 空 *p2)
+静态 整数 挂载点比较(常量 空 *p1, 常量 空 *p2)
 {
 	常量 alpm_mountpoint_t *mp1 = p1;
 	常量 alpm_mountpoint_t *mp2 = p2;
@@ -58,7 +58,7 @@
 	返回 -strcmp(mp1->mount_dir, mp2->mount_dir);
 }
 
-静态 空 mount_point_list_free(alpm_list_t *mount_points)
+静态 空 释放挂载点列表(alpm_list_t *mount_points)
 {
 	alpm_list_t *i;
 
@@ -69,7 +69,7 @@
 	FREELIST(mount_points);
 }
 
-静态 整数 mount_point_load_fsinfo(alpm_handle_t *handle, alpm_mountpoint_t *mountpoint)
+静态 整数 加载挂载点文件系统信息(alpm_handle_t *handle, alpm_mountpoint_t *mountpoint)
 {
 #if defined(HAVE_GETMNTENT)
 	/* grab the filesystem usage */
@@ -92,7 +92,7 @@
 	返回 0;
 }
 
-静态 alpm_list_t *mount_point_list(alpm_handle_t *handle)
+静态 alpm_list_t *挂载点列表(alpm_handle_t *handle)
 {
 	alpm_list_t *mount_points = NULL, *ptr;
 	alpm_mountpoint_t *mp;
@@ -191,7 +191,7 @@
 #endif
 
 	mount_points = alpm_list_msort(mount_points, alpm_list_count(mount_points),
-			mount_point_cmp);
+			挂载点比较);
 	循环(ptr = mount_points; ptr != NULL; ptr = ptr->next) {
 		mp = ptr->data;
 		_alpm_log(handle, ALPM_LOG_DEBUG, "discovered mountpoint: %s\n", mp->mount_dir);
@@ -199,7 +199,7 @@
 	返回 mount_points;
 }
 
-静态 alpm_mountpoint_t *match_mount_point(常量 alpm_list_t *mount_points,
+静态 alpm_mountpoint_t *匹配挂载点(常量 alpm_list_t *mount_points,
 		常量 字符 *real_path)
 {
 	常量 alpm_list_t *mp;
@@ -228,7 +228,7 @@
 	返回 NULL;
 }
 
-静态 整数 calculate_removed_size(alpm_handle_t *handle,
+静态 整数 计算移除大小(alpm_handle_t *handle,
 		常量 alpm_list_t *mount_points, alpm_pkg_t *pkg)
 {
 	size_t i;
@@ -262,7 +262,7 @@
 			继续;
 		}
 
-		mp = match_mount_point(mount_points, path);
+		mp = 匹配挂载点(mount_points, path);
 		如果(mp == NULL) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("could not determine mount point for file %s\n"), filename);
@@ -276,7 +276,7 @@
 
 		/* lazy load filesystem info */
 		如果(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-			如果(mount_point_load_fsinfo(handle, mp) < 0) {
+			如果(加载挂载点文件系统信息(handle, mp) < 0) {
 				继续;
 			}
 		}
@@ -290,7 +290,7 @@
 	返回 0;
 }
 
-静态 整数 calculate_installed_size(alpm_handle_t *handle,
+静态 整数 计算安装大小(alpm_handle_t *handle,
 		常量 alpm_list_t *mount_points, alpm_pkg_t *pkg)
 {
 	size_t i;
@@ -321,7 +321,7 @@
 
 		snprintf(path, PATH_MAX, "%s%s", handle->root, filename);
 
-		mp = match_mount_point(mount_points, path);
+		mp = 匹配挂载点(mount_points, path);
 		如果(mp == NULL) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("could not determine mount point for file %s\n"), filename);
@@ -335,7 +335,7 @@
 
 		/* lazy load filesystem info */
 		如果(mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-			如果(mount_point_load_fsinfo(handle, mp) < 0) {
+			如果(加载挂载点文件系统信息(handle, mp) < 0) {
 				继续;
 			}
 		}
@@ -349,7 +349,7 @@
 	返回 0;
 }
 
-静态 整数 check_mountpoint(alpm_handle_t *handle, alpm_mountpoint_t *mp)
+静态 整数 检查挂载点(alpm_handle_t *handle, alpm_mountpoint_t *mp)
 {
 	/* cushion is roughly min(5% capacity, 20MiB) */
 	fsblkcnt_t fivepc = (mp->fsp.f_blocks / 20) + 1;
@@ -386,13 +386,13 @@
 		cachedir = resolved_cachedir;
 	}
 
-	mount_points = mount_point_list(handle);
+	mount_points = 挂载点列表(handle);
 	如果(mount_points == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine filesystem mount points\n"));
 		返回 -1;
 	}
 
-	cachedir_mp = match_mount_point(mount_points, cachedir);
+	cachedir_mp = 匹配挂载点(mount_points, cachedir);
 	如果(cachedir_mp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine cachedir mount point %s\n"),
 				cachedir);
@@ -401,7 +401,7 @@
 	}
 
 	如果(cachedir_mp->fsinfo_loaded == MOUNT_FSINFO_UNLOADED) {
-		如果(mount_point_load_fsinfo(handle, cachedir_mp)) {
+		如果(加载挂载点文件系统信息(handle, cachedir_mp)) {
 			error = 1;
 			跳转 finish;
 		}
@@ -416,12 +416,12 @@
 			cachedir_mp->fsp.f_bsize;
 	}
 
-	如果(check_mountpoint(handle, cachedir_mp)) {
+	如果(检查挂载点(handle, cachedir_mp)) {
 		error = 1;
 	}
 
 finish:
-	mount_point_list_free(mount_points);
+	释放挂载点列表(mount_points);
 
 	如果(error) {
 		RET_ERR(handle, ALPM_ERR_DISK_SPACE, -1);
@@ -440,12 +440,12 @@ finish:
 	alpm_trans_t *trans = handle->trans;
 
 	numtargs = alpm_list_count(trans->add);
-	mount_points = mount_point_list(handle);
+	mount_points = 挂载点列表(handle);
 	如果(mount_points == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine filesystem mount points\n"));
 		返回 -1;
 	}
-	root_mp = match_mount_point(mount_points, handle->root);
+	root_mp = 匹配挂载点(mount_points, handle->root);
 	如果(root_mp == NULL) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("could not determine root mount point %s\n"),
 				handle->root);
@@ -463,7 +463,7 @@ finish:
 					numtargs, current);
 
 			local_pkg = targ->data;
-			calculate_removed_size(handle, mount_points, local_pkg);
+			计算移除大小(handle, mount_points, local_pkg);
 		}
 	}
 
@@ -477,9 +477,9 @@ finish:
 		/* is this package already installed? */
 		local_pkg = _alpm_db_get_pkgfromcache(handle->db_local, pkg->name);
 		如果(local_pkg) {
-			calculate_removed_size(handle, mount_points, local_pkg);
+			计算移除大小(handle, mount_points, local_pkg);
 		}
-		calculate_installed_size(handle, mount_points, pkg);
+		计算安装大小(handle, mount_points, pkg);
 
 		循环(i = mount_points; i; i = i->next) {
 			alpm_mountpoint_t *data = i->data;
@@ -498,13 +498,13 @@ finish:
 			_alpm_log(handle, ALPM_LOG_ERROR, _("Partition %s is mounted read only\n"),
 					data->mount_dir);
 			error = 1;
-		} 否则 如果(data->used & USED_INSTALL && check_mountpoint(handle, data)) {
+		} 否则 如果(data->used & USED_INSTALL && 检查挂载点(handle, data)) {
 			error = 1;
 		}
 	}
 
 finish:
-	mount_point_list_free(mount_points);
+	释放挂载点列表(mount_points);
 
 	如果(error) {
 		RET_ERR(handle, ALPM_ERR_DISK_SPACE, -1);

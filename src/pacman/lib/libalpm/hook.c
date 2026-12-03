@@ -62,7 +62,7 @@
 	结构体 _alpm_hook_t *hook;
 };
 
-静态 空 _alpm_trigger_free(结构体 _alpm_trigger_t *trigger)
+静态 空 释放触发器(结构体 _alpm_trigger_t *trigger)
 {
 	如果(trigger) {
 		FREELIST(trigger->targets);
@@ -70,13 +70,13 @@
 	}
 }
 
-静态 空 _alpm_hook_free(结构体 _alpm_hook_t *hook)
+静态 空 释放钩子(结构体 _alpm_hook_t *hook)
 {
 	如果(hook) {
 		free(hook->name);
 		free(hook->desc);
 		wordsplit_free(hook->cmd);
-		alpm_list_free_inner(hook->triggers, (alpm_list_fn_free) _alpm_trigger_free);
+		alpm_list_free_inner(hook->triggers, (alpm_list_fn_free) 释放触发器);
 		alpm_list_free(hook->triggers);
 		alpm_list_free(hook->matches);
 		FREELIST(hook->depends);
@@ -84,7 +84,7 @@
 	}
 }
 
-静态 整数 _alpm_trigger_validate(alpm_handle_t *handle,
+静态 整数 校验触发器(alpm_handle_t *handle,
 		结构体 _alpm_trigger_t *trigger, 常量 字符 *file)
 {
 	整数 ret = 0;
@@ -110,7 +110,7 @@
 	返回 ret;
 }
 
-静态 整数 _alpm_hook_validate(alpm_handle_t *handle,
+静态 整数 校验钩子(alpm_handle_t *handle,
 		结构体 _alpm_hook_t *hook, 常量 字符 *file)
 {
 	alpm_list_t *i;
@@ -123,7 +123,7 @@
 	}
 
 	循环(i = hook->triggers; i; i = i->next) {
-		如果(_alpm_trigger_validate(handle, i->data, file) != 0) {
+		如果(校验触发器(handle, i->data, file) != 0) {
 			ret = -1;
 		}
 	}
@@ -146,7 +146,7 @@
 	返回 ret;
 }
 
-静态 整数 _alpm_hook_parse_cb(常量 字符 *file, 整数 line,
+静态 整数 钩子解析回调(常量 字符 *file, 整数 line,
 		常量 字符 *section, 字符 *key, 字符 *value, 空 *data)
 {
 	结构体 _alpm_hook_cb_ctx *ctx = data;
@@ -255,7 +255,7 @@
 	返回 0;
 }
 
-静态 整数 _alpm_hook_trigger_match_file(alpm_handle_t *handle,
+静态 整数 钩子触发匹配文件(alpm_handle_t *handle,
 		结构体 _alpm_hook_t *hook, 结构体 _alpm_trigger_t *t)
 {
 	alpm_list_t *i, *j, *install = NULL, *upgrade = NULL, *remove = NULL;
@@ -360,7 +360,7 @@
 	返回 ret;
 }
 
-静态 整数 _alpm_hook_trigger_match_pkg(alpm_handle_t *handle,
+静态 整数 钩子触发匹配包(alpm_handle_t *handle,
 		结构体 _alpm_hook_t *hook, 结构体 _alpm_trigger_t *t)
 {
 	alpm_list_t *install = NULL, *upgrade = NULL, *remove = NULL;
@@ -416,20 +416,20 @@
 	返回 install || upgrade || remove;
 }
 
-静态 整数 _alpm_hook_trigger_match(alpm_handle_t *handle,
+静态 整数 钩子触发匹配(alpm_handle_t *handle,
 		结构体 _alpm_hook_t *hook, 结构体 _alpm_trigger_t *t)
 {
 	返回 t->type == ALPM_HOOK_TYPE_PACKAGE
-		? _alpm_hook_trigger_match_pkg(handle, hook, t)
-		: _alpm_hook_trigger_match_file(handle, hook, t);
+		? 钩子触发匹配包(handle, hook, t)
+		: 钩子触发匹配文件(handle, hook, t);
 }
 
-静态 整数 _alpm_hook_triggered(alpm_handle_t *handle, 结构体 _alpm_hook_t *hook)
+静态 整数 钩子已触发(alpm_handle_t *handle, 结构体 _alpm_hook_t *hook)
 {
 	alpm_list_t *i;
 	整数 ret = 0;
 	循环(i = hook->triggers; i; i = i->next) {
-		如果(_alpm_hook_trigger_match(handle, hook, i->data)) {
+		如果(钩子触发匹配(handle, hook, i->data)) {
 			如果(!hook->needs_targets) {
 				返回 1;
 			} 否则 {
@@ -440,7 +440,7 @@
 	返回 ret;
 }
 
-静态 整数 _alpm_hook_cmp(结构体 _alpm_hook_t *h1, 结构体 _alpm_hook_t *h2)
+静态 整数 钩子比较(结构体 _alpm_hook_t *h1, 结构体 _alpm_hook_t *h2)
 {
 	size_t suflen = strlen(ALPM_HOOK_SUFFIX), l1, l2;
 	整数 ret;
@@ -454,7 +454,7 @@
 	返回 ret;
 }
 
-静态 alpm_list_t *find_hook(alpm_list_t *haystack, 常量 空 *needle)
+静态 alpm_list_t *查找钩子(alpm_list_t *haystack, 常量 空 *needle)
 {
 	当(haystack) {
 		结构体 _alpm_hook_t *h = haystack->data;
@@ -466,7 +466,7 @@
 	返回 NULL;
 }
 
-静态 ssize_t _alpm_hook_feed_targets(字符 *buf, ssize_t needed, alpm_list_t **pos)
+静态 ssize_t 钩子提供目标(字符 *buf, ssize_t needed, alpm_list_t **pos)
 {
 	size_t remaining = needed, written = 0;;
 	size_t len;
@@ -489,7 +489,7 @@
 	返回 written;
 }
 
-静态 alpm_list_t *_alpm_strlist_dedup(alpm_list_t *list)
+静态 alpm_list_t *字符串列表去重(alpm_list_t *list)
 {
 	alpm_list_t *i = list;
 	当(i) {
@@ -504,7 +504,7 @@
 	返回 list;
 }
 
-静态 整数 _alpm_hook_run_hook(alpm_handle_t *handle, 结构体 _alpm_hook_t *hook)
+静态 整数 运行钩子(alpm_handle_t *handle, 结构体 _alpm_hook_t *hook)
 {
 	alpm_list_t *i, *pkgs = _alpm_db_get_pkgcache(handle->db_local);
 
@@ -521,9 +521,9 @@
 		hook->matches = alpm_list_msort(hook->matches,
 				alpm_list_count(hook->matches), (alpm_list_fn_cmp)strcmp);
 		/* hooks with multiple triggers could have duplicate matches */
-		ctx = hook->matches = _alpm_strlist_dedup(hook->matches);
+		ctx = hook->matches = 字符串列表去重(hook->matches);
 		返回 _alpm_run_chroot(handle, hook->cmd[0], hook->cmd,
-				(_alpm_cb_io) _alpm_hook_feed_targets, &ctx);
+				(_alpm_cb_io) 钩子提供目标, &ctx);
 	} 否则 {
 		返回 _alpm_run_chroot(handle, hook->cmd[0], hook->cmd, NULL, NULL);
 	}
@@ -585,7 +585,7 @@
 				继续;
 			}
 
-			如果(find_hook(hooks, entry->d_name)) {
+			如果(查找钩子(hooks, entry->d_name)) {
 				_alpm_log(handle, ALPM_LOG_DEBUG, "skipping overridden hook %s\n", path);
 				继续;
 			}
@@ -606,10 +606,10 @@
 					ret = -1; closedir(d); 跳转 cleanup);
 
 			_alpm_log(handle, ALPM_LOG_DEBUG, "parsing hook file %s\n", path);
-			如果(parse_ini(path, _alpm_hook_parse_cb, &ctx) != 0
-					|| _alpm_hook_validate(handle, ctx.hook, path)) {
+			如果(parse_ini(path, 钩子解析回调, &ctx) != 0
+					|| 校验钩子(handle, ctx.hook, path)) {
 				_alpm_log(handle, ALPM_LOG_DEBUG, "parsing hook file %s failed\n", path);
-				_alpm_hook_free(ctx.hook);
+				释放钩子(ctx.hook);
 				ret = -1;
 				继续;
 			}
@@ -631,11 +631,11 @@
 	}
 
 	hooks = alpm_list_msort(hooks, alpm_list_count(hooks),
-			(alpm_list_fn_cmp)_alpm_hook_cmp);
+			(alpm_list_fn_cmp)钩子比较);
 
 	循环(i = hooks; i; i = i->next) {
 		结构体 _alpm_hook_t *hook = i->data;
-		如果(hook && hook->when == when && _alpm_hook_triggered(handle, hook)) {
+		如果(hook && hook->when == when && 钩子已触发(handle, hook)) {
 			hooks_triggered = alpm_list_add(hooks_triggered, hook);
 			triggered++;
 		}
@@ -657,7 +657,7 @@
 			hook_event.desc = hook->desc;
 			EVENT(handle, &hook_event);
 
-			如果(_alpm_hook_run_hook(handle, hook) != 0 && hook->abort_on_fail) {
+			如果(运行钩子(handle, hook) != 0 && hook->abort_on_fail) {
 				ret = -1;
 			}
 
@@ -676,7 +676,7 @@
 	}
 
 cleanup:
-	alpm_list_free_inner(hooks, (alpm_list_fn_free) _alpm_hook_free);
+	alpm_list_free_inner(hooks, (alpm_list_fn_free) 释放钩子);
 	alpm_list_free(hooks);
 
 	返回 ret;

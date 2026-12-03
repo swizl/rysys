@@ -171,7 +171,7 @@ alpm_list_t SYMEXPORT *alpm_db_get_servers(常量 alpm_db_t *db)
 	返回 0;
 }
 
-静态 字符 *sanitize_url(常量 字符 *url)
+静态 字符 *净化URL(常量 字符 *url)
 {
 	字符 *newurl;
 	size_t len = strlen(url);
@@ -193,7 +193,7 @@ alpm_list_t SYMEXPORT *alpm_db_get_servers(常量 alpm_db_t *db)
 	db->handle->pm_errno = ALPM_ERR_OK;
 	ASSERT(url != NULL && strlen(url) != 0, RET_ERR(db->handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newurl = sanitize_url(url);
+	newurl = 净化URL(url);
 	ASSERT(newurl != NULL, RET_ERR(db->handle, ALPM_ERR_MEMORY, -1));
 
 	db->cache_servers = alpm_list_add(db->cache_servers, newurl);
@@ -212,7 +212,7 @@ alpm_list_t SYMEXPORT *alpm_db_get_servers(常量 alpm_db_t *db)
 	db->handle->pm_errno = ALPM_ERR_OK;
 	ASSERT(url != NULL && strlen(url) != 0, RET_ERR(db->handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newurl = sanitize_url(url);
+	newurl = 净化URL(url);
 	ASSERT(newurl != NULL, RET_ERR(db->handle, ALPM_ERR_MEMORY, -1));
 
 	db->servers = alpm_list_add(db->servers, newurl);
@@ -232,7 +232,7 @@ alpm_list_t SYMEXPORT *alpm_db_get_servers(常量 alpm_db_t *db)
 	db->handle->pm_errno = ALPM_ERR_OK;
 	ASSERT(url != NULL && strlen(url) != 0, RET_ERR(db->handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newurl = sanitize_url(url);
+	newurl = 净化URL(url);
 	ASSERT(newurl != NULL, RET_ERR(db->handle, ALPM_ERR_MEMORY, -1));
 
 	db->cache_servers = alpm_list_remove_str(db->cache_servers, newurl, &vdata);
@@ -258,7 +258,7 @@ alpm_list_t SYMEXPORT *alpm_db_get_servers(常量 alpm_db_t *db)
 	db->handle->pm_errno = ALPM_ERR_OK;
 	ASSERT(url != NULL && strlen(url) != 0, RET_ERR(db->handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newurl = sanitize_url(url);
+	newurl = 净化URL(url);
 	ASSERT(newurl != NULL, RET_ERR(db->handle, ALPM_ERR_MEMORY, -1));
 
 	db->servers = alpm_list_remove_str(db->servers, newurl, &vdata);
@@ -526,7 +526,7 @@ alpm_db_t *_alpm_db_new(常量 字符 *treename, 整数 is_local)
 /* Returns a new package cache from db.
  * It frees the cache if it already exists.
  */
-静态 整数 load_pkgcache(alpm_db_t *db)
+静态 整数 加载包缓存(alpm_db_t *db)
 {
 	_alpm_db_free_pkgcache(db);
 
@@ -542,7 +542,7 @@ alpm_db_t *_alpm_db_new(常量 字符 *treename, 整数 is_local)
 	返回 0;
 }
 
-静态 空 free_groupcache(alpm_db_t *db)
+静态 空 释放组缓存(alpm_db_t *db)
 {
 	alpm_list_t *lg;
 
@@ -576,7 +576,7 @@ alpm_db_t *_alpm_db_new(常量 字符 *treename, 整数 is_local)
 	db->pkgcache = NULL;
 	db->status &= ~DB_STATUS_PKGCACHE;
 
-	free_groupcache(db);
+	释放组缓存(db);
 }
 
 alpm_pkghash_t *_alpm_db_get_pkgcache_hash(alpm_db_t *db)
@@ -590,7 +590,7 @@ alpm_pkghash_t *_alpm_db_get_pkgcache_hash(alpm_db_t *db)
 	}
 
 	如果(!(db->status & DB_STATUS_PKGCACHE)) {
-		如果(load_pkgcache(db)) {
+		如果(加载包缓存(db)) {
 			/* handle->error set in local/sync-db-populate */
 			返回 NULL;
 		}
@@ -639,7 +639,7 @@ alpm_list_t *_alpm_db_get_pkgcache(alpm_db_t *db)
 		RET_ERR(db->handle, ALPM_ERR_MEMORY, -1);
 	}
 
-	free_groupcache(db);
+	释放组缓存(db);
 
 	返回 0;
 }
@@ -665,7 +665,7 @@ alpm_list_t *_alpm_db_get_pkgcache(alpm_db_t *db)
 
 	_alpm_pkg_free(data);
 
-	free_groupcache(db);
+	释放组缓存(db);
 
 	返回 0;
 }
@@ -686,7 +686,7 @@ alpm_pkg_t *_alpm_db_get_pkgfromcache(alpm_db_t *db, 常量 字符 *target)
 
 /* Returns a new group cache from db.
  */
-静态 整数 load_grpcache(alpm_db_t *db)
+静态 整数 加载组缓存(alpm_db_t *db)
 {
 	alpm_list_t *lp;
 
@@ -724,7 +724,7 @@ alpm_pkg_t *_alpm_db_get_pkgfromcache(alpm_db_t *db, 常量 字符 *target)
 			/* we didn't find the group, so create a new one with this name */
 			grp = _alpm_group_new(grpname);
 			如果(!grp) {
-				free_groupcache(db);
+				释放组缓存(db);
 				返回 -1;
 			}
 			grp->packages = alpm_list_add(grp->packages, pkg);
@@ -747,7 +747,7 @@ alpm_list_t *_alpm_db_get_groupcache(alpm_db_t *db)
 	}
 
 	如果(!(db->status & DB_STATUS_GRPCACHE)) {
-		load_grpcache(db);
+		加载组缓存(db);
 	}
 
 	返回 db->grpcache;

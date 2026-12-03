@@ -43,7 +43,7 @@
 /**
  * @brief Creates a new conflict.
  */
-静态 alpm_conflict_t *conflict_new(alpm_pkg_t *pkg1, alpm_pkg_t *pkg2,
+静态 alpm_conflict_t *新建冲突(alpm_pkg_t *pkg1, alpm_pkg_t *pkg2,
 		alpm_depend_t *reason)
 {
 	alpm_conflict_t *conflict;
@@ -97,7 +97,7 @@ error:
  *
  * @return 1 if needle is in haystack, 0 otherwise
  */
-静态 整数 conflict_isin(alpm_conflict_t *needle, alpm_list_t *haystack)
+静态 整数 冲突在内(alpm_conflict_t *needle, alpm_list_t *haystack)
 {
 	alpm_list_t *i;
 	循环(i = haystack; i; i = i->next) {
@@ -124,14 +124,14 @@ error:
  *
  * @return 0 on success, -1 on error
  */
-静态 整数 add_conflict(alpm_handle_t *handle, alpm_list_t **baddeps,
+静态 整数 添加冲突(alpm_handle_t *handle, alpm_list_t **baddeps,
 		alpm_pkg_t *pkg1, alpm_pkg_t *pkg2, alpm_depend_t *reason)
 {
-	alpm_conflict_t *conflict = conflict_new(pkg1, pkg2, reason);
+	alpm_conflict_t *conflict = 新建冲突(pkg1, pkg2, reason);
 	如果(!conflict) {
 		返回 -1;
 	}
-	如果(!conflict_isin(conflict, *baddeps)) {
+	如果(!冲突在内(conflict, *baddeps)) {
 		字符 *conflict_str = alpm_dep_compute_string(reason);
 		*baddeps = alpm_list_add(*baddeps, conflict);
 		_alpm_log(handle, ALPM_LOG_DEBUG, "package %s conflicts with %s (by %s)\n",
@@ -157,7 +157,7 @@ error:
  * @param baddeps list to store conflicts
  * @param order if >= 0 the conflict order is preserved, if < 0 it's reversed
  */
-静态 空 check_conflict(alpm_handle_t *handle,
+静态 空 检查冲突(alpm_handle_t *handle,
 		alpm_list_t *list1, alpm_list_t *list2,
 		alpm_list_t **baddeps, 整数 order)
 {
@@ -185,9 +185,9 @@ error:
 
 				如果(_alpm_depcmp(pkg2, conflict)) {
 					如果(order >= 0) {
-						add_conflict(handle, baddeps, pkg1, pkg2, conflict);
+						添加冲突(handle, baddeps, pkg1, pkg2, conflict);
 					} 否则 {
-						add_conflict(handle, baddeps, pkg2, pkg1, conflict);
+						添加冲突(handle, baddeps, pkg2, pkg1, conflict);
 					}
 				}
 			}
@@ -208,7 +208,7 @@ alpm_list_t *_alpm_innerconflicts(alpm_handle_t *handle, alpm_list_t *packages)
 	alpm_list_t *baddeps = NULL;
 
 	_alpm_log(handle, ALPM_LOG_DEBUG, "check targets vs targets\n");
-	check_conflict(handle, packages, packages, &baddeps, 0);
+	检查冲突(handle, packages, packages, &baddeps, 0);
 
 	返回 baddeps;
 }
@@ -229,9 +229,9 @@ alpm_list_t *_alpm_outerconflicts(alpm_db_t *db, alpm_list_t *packages)
 
 	/* two checks to be done here for conflicts */
 	_alpm_log(db->handle, ALPM_LOG_DEBUG, "check targets vs db\n");
-	check_conflict(db->handle, packages, dblist, &baddeps, 1);
+	检查冲突(db->handle, packages, dblist, &baddeps, 1);
 	_alpm_log(db->handle, ALPM_LOG_DEBUG, "check db vs targets\n");
-	check_conflict(db->handle, dblist, packages, &baddeps, -1);
+	检查冲突(db->handle, dblist, packages, &baddeps, -1);
 
 	alpm_list_free(dblist);
 	返回 baddeps;
@@ -255,7 +255,7 @@ alpm_list_t SYMEXPORT *alpm_checkconflicts(alpm_handle_t *handle,
  *
  * @return the updated conflict list
  */
-静态 alpm_list_t *add_fileconflict(alpm_handle_t *handle,
+静态 alpm_list_t *添加文件冲突(alpm_handle_t *handle,
 		alpm_list_t *conflicts, 常量 字符 *filestr,
 		alpm_pkg_t *pkg1, alpm_pkg_t *pkg2)
 {
@@ -305,7 +305,7 @@ error:
  *
  * @return 1 if a package owns all subdirectories and files, 0 otherwise
  */
-静态 整数 dir_belongsto_pkgs(alpm_handle_t *handle, 常量 字符 *dirpath,
+静态 整数 目录属于包(alpm_handle_t *handle, 常量 字符 *dirpath,
 		alpm_list_t *pkgs)
 {
 	字符 path[PATH_MAX], full_path[PATH_MAX];
@@ -346,7 +346,7 @@ error:
 		}
 
 		如果(owned && is_dir) {
-			owned = dir_belongsto_pkgs(handle, path, pkgs);
+			owned = 目录属于包(handle, path, pkgs);
 		}
 
 		如果(!owned) {
@@ -360,7 +360,7 @@ error:
 	返回 1;
 }
 
-静态 alpm_list_t *alpm_db_find_file_owners(alpm_db_t* db, 常量 字符 *path)
+静态 alpm_list_t *数据库查找文件属主(alpm_db_t* db, 常量 字符 *path)
 {
 	alpm_list_t *i, *owners = NULL;
 	循环(i = alpm_db_get_pkgcache(db); i; i = i->next) {
@@ -371,7 +371,7 @@ error:
 	返回 owners;
 }
 
-静态 alpm_pkg_t *_alpm_find_file_owner(alpm_handle_t *handle, 常量 字符 *path)
+静态 alpm_pkg_t *查找文件属主(alpm_handle_t *handle, 常量 字符 *path)
 {
 	alpm_list_t *i;
 	循环(i = alpm_db_get_pkgcache(handle->db_local); i; i = i->next) {
@@ -382,7 +382,7 @@ error:
 	返回 NULL;
 }
 
-静态 整数 _alpm_can_overwrite_file(alpm_handle_t *handle, 常量 字符 *path, 常量 字符 *rootedpath)
+静态 整数 可覆盖文件(alpm_handle_t *handle, 常量 字符 *path, 常量 字符 *rootedpath)
 {
 	返回 _alpm_fnmatch_patterns(handle->overwrite_files, path) == 0
 		|| _alpm_fnmatch_patterns(handle->overwrite_files, rootedpath) == 0;
@@ -451,7 +451,7 @@ alpm_list_t *_alpm_db_find_fileconflicts(alpm_handle_t *handle,
 					/* can skip file-file conflicts when forced *
 					 * checking presence in p2_files detects dir-file or file-dir
 					 * conflicts as the path from p1 is returned */
-					如果(_alpm_can_overwrite_file(handle, filename, path)
+					如果(可覆盖文件(handle, filename, path)
 							&& alpm_filelist_contains(p2_files, filename)) {
 						_alpm_log(handle, ALPM_LOG_DEBUG,
 							"%s exists in both '%s' and '%s'\n", filename,
@@ -461,7 +461,7 @@ alpm_list_t *_alpm_db_find_fileconflicts(alpm_handle_t *handle,
 						继续;
 					}
 
-					conflicts = add_fileconflict(handle, conflicts, path, p1, p2);
+					conflicts = 添加文件冲突(handle, conflicts, path, p1, p2);
 					如果(handle->pm_errno == ALPM_ERR_MEMORY) {
 						alpm_list_free_inner(conflicts,
 								(alpm_list_fn_free) alpm_conflict_free);
@@ -615,7 +615,7 @@ alpm_list_t *_alpm_db_find_fileconflicts(alpm_handle_t *handle,
 				字符 *dir = malloc(strlen(relative_path) + 2);
 				sprintf(dir, "%s/", relative_path);
 
-				owners = alpm_db_find_file_owners(handle->db_local, dir);
+				owners = 数据库查找文件属主(handle->db_local, dir);
 				如果(owners) {
 					alpm_list_t *pkgs = NULL, *diff;
 
@@ -632,7 +632,7 @@ alpm_list_t *_alpm_db_find_fileconflicts(alpm_handle_t *handle,
 						_alpm_log(handle, ALPM_LOG_DEBUG,
 								"checking if all files in %s belong to removed packages\n",
 								dir);
-						resolved_conflict = dir_belongsto_pkgs(handle, dir, owners);
+						resolved_conflict = 目录属于包(handle, dir, owners);
 					}
 					alpm_list_free(pkgs);
 					alpm_list_free(owners);
@@ -658,15 +658,15 @@ alpm_list_t *_alpm_db_find_fileconflicts(alpm_handle_t *handle,
 
 			/* skip file-file conflicts when being forced */
 			如果(!S_ISDIR(lsbuf.st_mode)
-					&& _alpm_can_overwrite_file(handle, filestr, path)) {
+					&& 可覆盖文件(handle, filestr, path)) {
 				_alpm_log(handle, ALPM_LOG_DEBUG,
 							"conflict with file on filesystem being forced\n");
 				resolved_conflict = 1;
 			}
 
 			如果(!resolved_conflict) {
-				conflicts = add_fileconflict(handle, conflicts, path, p1,
-						_alpm_find_file_owner(handle, relative_path));
+				conflicts = 添加文件冲突(handle, conflicts, path, p1,
+						查找文件属主(handle, relative_path));
 				如果(handle->pm_errno == ALPM_ERR_MEMORY) {
 					alpm_list_free_inner(conflicts,
 							(alpm_list_fn_free) alpm_conflict_free);

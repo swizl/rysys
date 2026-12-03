@@ -87,7 +87,7 @@
  *
  * @return 0 on success, -1 on error
  */
-静态 整数 remove_prepare_cascade(alpm_handle_t *handle, alpm_list_t *lp)
+静态 整数 移除准备级联(alpm_handle_t *handle, alpm_list_t *lp)
 {
 	alpm_trans_t *trans = handle->trans;
 
@@ -125,7 +125,7 @@
  * @param handle the context handle
  * @param lp list of missing dependencies caused by the removal transaction
  */
-静态 空 remove_prepare_keep_needed(alpm_handle_t *handle, alpm_list_t *lp)
+静态 空 移除准备保留必需(alpm_handle_t *handle, alpm_list_t *lp)
 {
 	alpm_trans_t *trans = handle->trans;
 
@@ -161,7 +161,7 @@
  * @param handle the context handle
  * @param lp list of packages to be removed
  */
-静态 空 remove_notify_needed_optdepends(alpm_handle_t *handle, alpm_list_t *lp)
+静态 空 通知必需可选依赖(alpm_handle_t *handle, alpm_list_t *lp)
 {
 	alpm_list_t *i;
 
@@ -225,13 +225,13 @@
 		如果(lp != NULL) {
 
 			如果(trans->flags & ALPM_TRANS_FLAG_CASCADE) {
-				如果(remove_prepare_cascade(handle, lp)) {
+				如果(移除准备级联(handle, lp)) {
 					返回 -1;
 				}
 			} 否则 如果(trans->flags & ALPM_TRANS_FLAG_UNNEEDED) {
 				/* Remove needed packages (which would break dependencies)
 				 * from target list */
-				remove_prepare_keep_needed(handle, lp);
+				移除准备保留必需(handle, lp);
 			} 否则 {
 				如果(data) {
 					*data = lp;
@@ -257,7 +257,7 @@
 
 	/* Note packages being removed that are optdepends for installed packages */
 	如果(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
-		remove_notify_needed_optdepends(handle, trans->remove);
+		通知必需可选依赖(handle, trans->remove);
 	}
 
 	如果(!(trans->flags & ALPM_TRANS_FLAG_NODEPS)) {
@@ -278,7 +278,7 @@
  * @return 0 if @a directory is not a mountpoint or on error, 1 if @a directory
  * is a mountpoint
  */
-静态 整数 dir_is_mountpoint(alpm_handle_t *handle, 常量 字符 *directory,
+静态 整数 目录是挂载点(alpm_handle_t *handle, 常量 字符 *directory,
 		常量 结构体 stat *stbuf)
 {
 	字符 parent_dir[PATH_MAX];
@@ -317,14 +317,14 @@
  *
  * @return 1 if the file can be deleted, 0 if it cannot be deleted
  */
-静态 整数 can_remove_file(alpm_handle_t *handle, 常量 alpm_file_t *file)
+静态 整数 可移除文件(alpm_handle_t *handle, 常量 alpm_file_t *file)
 {
 	字符 filepath[PATH_MAX];
 
 	snprintf(filepath, PATH_MAX, "%s%s", handle->root, file->name);
 
 	如果(file->name[strlen(file->name) - 1] == '/' &&
-			dir_is_mountpoint(handle, filepath, NULL)) {
+			目录是挂载点(handle, filepath, NULL)) {
 		/* we do not remove mountpoints */
 		返回 1;
 	}
@@ -344,7 +344,7 @@
 	返回 1;
 }
 
-静态 空 shift_pacsave(alpm_handle_t *handle, 常量 字符 *file)
+静态 空 轮换pacsave(alpm_handle_t *handle, 常量 字符 *file)
 {
 	DIR *dir = NULL;
 	结构体 dirent *ent;
@@ -438,7 +438,7 @@ cleanup:
  * @return 0 on success, -1 if there was an error unlinking the file, 1 if the
  * file was skipped or did not exist
  */
-静态 整数 unlink_file(alpm_handle_t *handle, alpm_pkg_t *oldpkg,
+静态 整数 删除文件(alpm_handle_t *handle, alpm_pkg_t *oldpkg,
 		alpm_pkg_t *newpkg, 常量 alpm_file_t *fileobj, 整数 nosave)
 {
 	结构体 stat buf;
@@ -475,7 +475,7 @@ cleanup:
 					fileobj->name)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"keeping directory %s (in new package)\n", file);
-		} 否则 如果(dir_is_mountpoint(handle, file, &buf)) {
+		} 否则 如果(目录是挂载点(handle, file, &buf)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"keeping directory %s (mountpoint)\n", file);
 		} 否则 {
@@ -530,7 +530,7 @@ cleanup:
 					字符 *newpath;
 					size_t len = strlen(file) + 8 + 1;
 					MALLOC(newpath, len, RET_ERR(handle, ALPM_ERR_MEMORY, -1));
-					shift_pacsave(handle, file);
+					轮换pacsave(handle, file);
 					snprintf(newpath, len, "%s.pacsave", file);
 					如果(rename(file, newpath)) {
 						_alpm_log(handle, ALPM_LOG_ERROR, _("could not rename %s to %s (%s)\n"),
@@ -572,7 +572,7 @@ cleanup:
  *
  * @return 1 if the file should be skipped, 0 if it should be removed
  */
-静态 整数 should_skip_file(alpm_handle_t *handle,
+静态 整数 应跳过文件(alpm_handle_t *handle,
 		alpm_pkg_t *newpkg, 常量 字符 *path)
 {
 	返回 _alpm_fnmatch_patterns(handle->noupgrade, path) == 0
@@ -594,7 +594,7 @@ cleanup:
  * @return 0 on success, -1 if alpm lacks permission to delete some of the
  * files, >0 the number of files alpm was unable to delete
  */
-静态 整数 remove_package_files(alpm_handle_t *handle,
+静态 整数 移除包文件(alpm_handle_t *handle,
 		alpm_pkg_t *oldpkg, alpm_pkg_t *newpkg,
 		size_t targ_count, size_t pkg_count)
 {
@@ -606,8 +606,8 @@ cleanup:
 	filelist = alpm_pkg_get_files(oldpkg);
 	循环(i = 0; i < filelist->count; i++) {
 		alpm_file_t *file = filelist->files + i;
-		如果(!should_skip_file(handle, newpkg, file->name)
-				&& !can_remove_file(handle, file)) {
+		如果(!应跳过文件(handle, newpkg, file->name)
+				&& !可移除文件(handle, file)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"not removing package '%s', can't remove all files\n",
 					oldpkg->name);
@@ -630,13 +630,13 @@ cleanup:
 		/* check the remove skip list before removing the file.
 		 * see the big comment block in db_find_fileconflicts() for an
 		 * explanation. */
-		如果(should_skip_file(handle, newpkg, file->name)) {
+		如果(应跳过文件(handle, newpkg, file->name)) {
 			_alpm_log(handle, ALPM_LOG_DEBUG,
 					"%s is in skip_remove, skipping removal\n", file->name);
 			继续;
 		}
 
-		如果(unlink_file(handle, oldpkg, newpkg, file, nosave) < 0) {
+		如果(删除文件(handle, oldpkg, newpkg, file, nosave) < 0) {
 			err++;
 		}
 
@@ -701,7 +701,7 @@ cleanup:
 
 	如果(!(handle->trans->flags & ALPM_TRANS_FLAG_DBONLY)) {
 		/* TODO check returned errors if any */
-		remove_package_files(handle, oldpkg, newpkg, targ_count, pkg_count);
+		移除包文件(handle, oldpkg, newpkg, targ_count, pkg_count);
 	}
 
 	如果(!newpkg) {

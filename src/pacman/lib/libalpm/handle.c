@@ -406,7 +406,7 @@ alpm_list_t SYMEXPORT *alpm_option_get_architectures(alpm_handle_t *handle)
 	返回 0;
 }
 
-静态 字符 *canonicalize_path(常量 字符 *path)
+静态 字符 *规范化路径(常量 字符 *path)
 {
 	字符 *new_path;
 	size_t len;
@@ -446,7 +446,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	如果(*storage) {
 		FREE(*storage);
 	}
-	*storage = canonicalize_path(path);
+	*storage = 规范化路径(path);
 	如果(!*storage) {
 		返回 ALPM_ERR_MEMORY;
 	}
@@ -460,7 +460,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(hookdir != NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newhookdir = canonicalize_path(hookdir);
+	newhookdir = 规范化路径(hookdir);
 	如果(!newhookdir) {
 		RET_ERR(handle, ALPM_ERR_MEMORY, -1);
 	}
@@ -492,7 +492,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(hookdir != NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newhookdir = canonicalize_path(hookdir);
+	newhookdir = 规范化路径(hookdir);
 	如果(!newhookdir) {
 		RET_ERR(handle, ALPM_ERR_MEMORY, -1);
 	}
@@ -514,7 +514,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	/* don't stat the cachedir yet, as it may not even be needed. we can
 	 * fail later if it is needed and the path is invalid. */
 
-	newcachedir = canonicalize_path(cachedir);
+	newcachedir = 规范化路径(cachedir);
 	如果(!newcachedir) {
 		RET_ERR(handle, ALPM_ERR_MEMORY, -1);
 	}
@@ -546,7 +546,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	CHECK_HANDLE(handle, 返回 -1);
 	ASSERT(cachedir != NULL, RET_ERR(handle, ALPM_ERR_WRONG_ARGS, -1));
 
-	newcachedir = canonicalize_path(cachedir);
+	newcachedir = 规范化路径(cachedir);
 	如果(!newcachedir) {
 		RET_ERR(handle, ALPM_ERR_MEMORY, -1);
 	}
@@ -602,7 +602,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	返回 0;
 }
 
-静态 整数 _alpm_option_strlist_add(alpm_handle_t *handle, alpm_list_t **list, 常量 字符 *str)
+静态 整数 选项字符串列表添加(alpm_handle_t *handle, alpm_list_t **list, 常量 字符 *str)
 {
 	字符 *dup;
 	CHECK_HANDLE(handle, 返回 -1);
@@ -611,7 +611,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	返回 0;
 }
 
-静态 整数 _alpm_option_strlist_set(alpm_handle_t *handle, alpm_list_t **list, alpm_list_t *newlist)
+静态 整数 选项字符串列表设置(alpm_handle_t *handle, alpm_list_t **list, alpm_list_t *newlist)
 {
 	CHECK_HANDLE(handle, 返回 -1);
 	FREELIST(*list);
@@ -619,7 +619,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	返回 0;
 }
 
-静态 整数 _alpm_option_strlist_rem(alpm_handle_t *handle, alpm_list_t **list, 常量 字符 *str)
+静态 整数 选项字符串列表移除(alpm_handle_t *handle, alpm_list_t **list, 常量 字符 *str)
 {
 	字符 *vdata = NULL;
 	CHECK_HANDLE(handle, 返回 -1);
@@ -633,17 +633,17 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 
 整数 SYMEXPORT alpm_option_add_noupgrade(alpm_handle_t *handle, 常量 字符 *pkg)
 {
-	返回 _alpm_option_strlist_add(handle, &(handle->noupgrade), pkg);
+	返回 选项字符串列表添加(handle, &(handle->noupgrade), pkg);
 }
 
 整数 SYMEXPORT alpm_option_set_noupgrades(alpm_handle_t *handle, alpm_list_t *noupgrade)
 {
-	返回 _alpm_option_strlist_set(handle, &(handle->noupgrade), noupgrade);
+	返回 选项字符串列表设置(handle, &(handle->noupgrade), noupgrade);
 }
 
 整数 SYMEXPORT alpm_option_remove_noupgrade(alpm_handle_t *handle, 常量 字符 *pkg)
 {
-	返回 _alpm_option_strlist_rem(handle, &(handle->noupgrade), pkg);
+	返回 选项字符串列表移除(handle, &(handle->noupgrade), pkg);
 }
 
 整数 SYMEXPORT alpm_option_match_noupgrade(alpm_handle_t *handle, 常量 字符 *path)
@@ -653,17 +653,17 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 
 整数 SYMEXPORT alpm_option_add_noextract(alpm_handle_t *handle, 常量 字符 *path)
 {
-	返回 _alpm_option_strlist_add(handle, &(handle->noextract), path);
+	返回 选项字符串列表添加(handle, &(handle->noextract), path);
 }
 
 整数 SYMEXPORT alpm_option_set_noextracts(alpm_handle_t *handle, alpm_list_t *noextract)
 {
-	返回 _alpm_option_strlist_set(handle, &(handle->noextract), noextract);
+	返回 选项字符串列表设置(handle, &(handle->noextract), noextract);
 }
 
 整数 SYMEXPORT alpm_option_remove_noextract(alpm_handle_t *handle, 常量 字符 *path)
 {
-	返回 _alpm_option_strlist_rem(handle, &(handle->noextract), path);
+	返回 选项字符串列表移除(handle, &(handle->noextract), path);
 }
 
 整数 SYMEXPORT alpm_option_match_noextract(alpm_handle_t *handle, 常量 字符 *path)
@@ -673,47 +673,47 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 
 整数 SYMEXPORT alpm_option_add_ignorepkg(alpm_handle_t *handle, 常量 字符 *pkg)
 {
-	返回 _alpm_option_strlist_add(handle, &(handle->ignorepkg), pkg);
+	返回 选项字符串列表添加(handle, &(handle->ignorepkg), pkg);
 }
 
 整数 SYMEXPORT alpm_option_set_ignorepkgs(alpm_handle_t *handle, alpm_list_t *ignorepkgs)
 {
-	返回 _alpm_option_strlist_set(handle, &(handle->ignorepkg), ignorepkgs);
+	返回 选项字符串列表设置(handle, &(handle->ignorepkg), ignorepkgs);
 }
 
 整数 SYMEXPORT alpm_option_remove_ignorepkg(alpm_handle_t *handle, 常量 字符 *pkg)
 {
-	返回 _alpm_option_strlist_rem(handle, &(handle->ignorepkg), pkg);
+	返回 选项字符串列表移除(handle, &(handle->ignorepkg), pkg);
 }
 
 整数 SYMEXPORT alpm_option_add_ignoregroup(alpm_handle_t *handle, 常量 字符 *grp)
 {
-	返回 _alpm_option_strlist_add(handle, &(handle->ignoregroup), grp);
+	返回 选项字符串列表添加(handle, &(handle->ignoregroup), grp);
 }
 
 整数 SYMEXPORT alpm_option_set_ignoregroups(alpm_handle_t *handle, alpm_list_t *ignoregrps)
 {
-	返回 _alpm_option_strlist_set(handle, &(handle->ignoregroup), ignoregrps);
+	返回 选项字符串列表设置(handle, &(handle->ignoregroup), ignoregrps);
 }
 
 整数 SYMEXPORT alpm_option_remove_ignoregroup(alpm_handle_t *handle, 常量 字符 *grp)
 {
-	返回 _alpm_option_strlist_rem(handle, &(handle->ignoregroup), grp);
+	返回 选项字符串列表移除(handle, &(handle->ignoregroup), grp);
 }
 
 整数 SYMEXPORT alpm_option_add_overwrite_file(alpm_handle_t *handle, 常量 字符 *glob)
 {
-	返回 _alpm_option_strlist_add(handle, &(handle->overwrite_files), glob);
+	返回 选项字符串列表添加(handle, &(handle->overwrite_files), glob);
 }
 
 整数 SYMEXPORT alpm_option_set_overwrite_files(alpm_handle_t *handle, alpm_list_t *globs)
 {
-	返回 _alpm_option_strlist_set(handle, &(handle->overwrite_files), globs);
+	返回 选项字符串列表设置(handle, &(handle->overwrite_files), globs);
 }
 
 整数 SYMEXPORT alpm_option_remove_overwrite_file(alpm_handle_t *handle, 常量 字符 *glob)
 {
-	返回 _alpm_option_strlist_rem(handle, &(handle->overwrite_files), glob);
+	返回 选项字符串列表移除(handle, &(handle->overwrite_files), glob);
 }
 
 整数 SYMEXPORT alpm_option_add_assumeinstalled(alpm_handle_t *handle, 常量 alpm_depend_t *dep)
@@ -747,7 +747,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	返回 0;
 }
 
-静态 整数 assumeinstalled_cmp(常量 空 *d1, 常量 空 *d2)
+静态 整数 假设已安装比较(常量 空 *d1, 常量 空 *d2)
 {
 	常量 alpm_depend_t *dep1 = d1;
 	常量 alpm_depend_t *dep2 = d2;
@@ -775,7 +775,7 @@ alpm_errno_t _alpm_set_directory_option(常量 字符 *value,
 	alpm_depend_t *vdata = NULL;
 	CHECK_HANDLE(handle, 返回 -1);
 
-	handle->assumeinstalled = alpm_list_remove(handle->assumeinstalled, dep, &assumeinstalled_cmp, (空 **)&vdata);
+	handle->assumeinstalled = alpm_list_remove(handle->assumeinstalled, dep, &假设已安装比较, (空 **)&vdata);
 	如果(vdata != NULL) {
 		alpm_dep_free(vdata);
 		返回 1;
