@@ -76,105 +76,105 @@
  * backend logic that needs lazy access, such as the local database through
  * a lazy-load cache. However, the defaults will work just fine for fully-
  * populated package structures. */
-静态 常量 字符 *_pkg_get_base(alpm_pkg_t *pkg)        { 返回 pkg->base; }
-静态 常量 字符 *_pkg_get_desc(alpm_pkg_t *pkg)        { 返回 pkg->desc; }
-静态 常量 字符 *_pkg_get_url(alpm_pkg_t *pkg)         { 返回 pkg->url; }
-静态 alpm_time_t _pkg_get_builddate(alpm_pkg_t *pkg)   { 返回 pkg->builddate; }
-静态 alpm_time_t _pkg_get_installdate(alpm_pkg_t *pkg) { 返回 pkg->installdate; }
-静态 常量 字符 *_pkg_get_packager(alpm_pkg_t *pkg)    { 返回 pkg->packager; }
-静态 常量 字符 *_pkg_get_arch(alpm_pkg_t *pkg)        { 返回 pkg->arch; }
-静态 off_t _pkg_get_isize(alpm_pkg_t *pkg)             { 返回 pkg->isize; }
-静态 alpm_pkgreason_t _pkg_get_reason(alpm_pkg_t *pkg) { 返回 pkg->reason; }
-静态 整数 _pkg_get_validation(alpm_pkg_t *pkg) { 返回 pkg->validation; }
-静态 整数 _pkg_has_scriptlet(alpm_pkg_t *pkg)           { 返回 pkg->scriptlet; }
+静态 常量 字符 *包取基础(alpm_pkg_t *pkg)        { 返回 pkg->base; }
+静态 常量 字符 *包取描述(alpm_pkg_t *pkg)        { 返回 pkg->desc; }
+静态 常量 字符 *包取URL(alpm_pkg_t *pkg)         { 返回 pkg->url; }
+静态 alpm_time_t 包取构建日期(alpm_pkg_t *pkg)   { 返回 pkg->builddate; }
+静态 alpm_time_t 包取安装日期(alpm_pkg_t *pkg) { 返回 pkg->installdate; }
+静态 常量 字符 *包取打包者(alpm_pkg_t *pkg)    { 返回 pkg->packager; }
+静态 常量 字符 *包取架构(alpm_pkg_t *pkg)        { 返回 pkg->arch; }
+静态 off_t 包取安装大小(alpm_pkg_t *pkg)             { 返回 pkg->isize; }
+静态 alpm_pkgreason_t 包取原因(alpm_pkg_t *pkg) { 返回 pkg->reason; }
+静态 整数 包取校验(alpm_pkg_t *pkg) { 返回 pkg->validation; }
+静态 整数 包有脚本(alpm_pkg_t *pkg)           { 返回 pkg->scriptlet; }
 
-静态 alpm_list_t *_pkg_get_licenses(alpm_pkg_t *pkg)   { 返回 pkg->licenses; }
-静态 alpm_list_t *_pkg_get_groups(alpm_pkg_t *pkg)     { 返回 pkg->groups; }
-静态 alpm_list_t *_pkg_get_depends(alpm_pkg_t *pkg)    { 返回 pkg->depends; }
-静态 alpm_list_t *_pkg_get_optdepends(alpm_pkg_t *pkg) { 返回 pkg->optdepends; }
-静态 alpm_list_t *_pkg_get_checkdepends(alpm_pkg_t *pkg) { 返回 pkg->checkdepends; }
-静态 alpm_list_t *_pkg_get_makedepends(alpm_pkg_t *pkg) { 返回 pkg->makedepends; }
-静态 alpm_list_t *_pkg_get_conflicts(alpm_pkg_t *pkg)  { 返回 pkg->conflicts; }
-静态 alpm_list_t *_pkg_get_provides(alpm_pkg_t *pkg)   { 返回 pkg->provides; }
-静态 alpm_list_t *_pkg_get_replaces(alpm_pkg_t *pkg)   { 返回 pkg->replaces; }
-静态 alpm_filelist_t *_pkg_get_files(alpm_pkg_t *pkg)  { 返回 &(pkg->files); }
-静态 alpm_list_t *_pkg_get_backup(alpm_pkg_t *pkg)     { 返回 pkg->backup; }
-静态 alpm_list_t *_pkg_get_xdata(alpm_pkg_t *pkg)      { 返回 pkg->xdata; }
+静态 alpm_list_t *包取许可证(alpm_pkg_t *pkg)   { 返回 pkg->licenses; }
+静态 alpm_list_t *包取组(alpm_pkg_t *pkg)     { 返回 pkg->groups; }
+静态 alpm_list_t *包取依赖(alpm_pkg_t *pkg)    { 返回 pkg->depends; }
+静态 alpm_list_t *包取可选依赖(alpm_pkg_t *pkg) { 返回 pkg->optdepends; }
+静态 alpm_list_t *包取检查依赖(alpm_pkg_t *pkg) { 返回 pkg->checkdepends; }
+静态 alpm_list_t *包取构建依赖(alpm_pkg_t *pkg) { 返回 pkg->makedepends; }
+静态 alpm_list_t *包取冲突(alpm_pkg_t *pkg)  { 返回 pkg->conflicts; }
+静态 alpm_list_t *包取提供(alpm_pkg_t *pkg)   { 返回 pkg->provides; }
+静态 alpm_list_t *包取替代(alpm_pkg_t *pkg)   { 返回 pkg->replaces; }
+静态 alpm_filelist_t *包取文件(alpm_pkg_t *pkg)  { 返回 &(pkg->files); }
+静态 alpm_list_t *包取备份(alpm_pkg_t *pkg)     { 返回 pkg->backup; }
+静态 alpm_list_t *包取扩展数据(alpm_pkg_t *pkg)      { 返回 pkg->xdata; }
 
-静态 空 *_pkg_changelog_open(alpm_pkg_t UNUSED *pkg)
+静态 空 *包变更日志打开(alpm_pkg_t UNUSED *pkg)
 {
 	返回 NULL;
 }
 
-静态 size_t _pkg_changelog_read(空 UNUSED *ptr, size_t UNUSED size,
+静态 size_t 包变更日志读取(空 UNUSED *ptr, size_t UNUSED size,
 		常量 alpm_pkg_t UNUSED *pkg, UNUSED 空 *fp)
 {
 	返回 0;
 }
 
-静态 整数 _pkg_changelog_close(常量 alpm_pkg_t UNUSED *pkg,
+静态 整数 包变更日志关闭(常量 alpm_pkg_t UNUSED *pkg,
 		空 UNUSED *fp)
 {
 	返回 EOF;
 }
 
-静态 结构体 archive *_pkg_mtree_open(alpm_pkg_t UNUSED *pkg)
+静态 结构体 archive *包mtree打开(alpm_pkg_t UNUSED *pkg)
 {
 	返回 NULL;
 }
 
-静态 整数 _pkg_mtree_next(常量 alpm_pkg_t UNUSED *pkg,
+静态 整数 包mtree下一项(常量 alpm_pkg_t UNUSED *pkg,
 		结构体 archive UNUSED *archive, 结构体 archive_entry UNUSED **entry)
 {
 	返回 -1;
 }
 
-静态 整数 _pkg_mtree_close(常量 alpm_pkg_t UNUSED *pkg,
+静态 整数 包mtree关闭(常量 alpm_pkg_t UNUSED *pkg,
 		结构体 archive UNUSED *archive)
 {
 	返回 -1;
 }
 
-静态 整数 _pkg_force_load(alpm_pkg_t UNUSED *pkg) { 返回 0; }
+静态 整数 包强制加载(alpm_pkg_t UNUSED *pkg) { 返回 0; }
 
 /** The standard package operations struct. Get fields directly from the
  * struct itself with no abstraction layer or any type of lazy loading.
  */
 常量 结构体 pkg_operations default_pkg_ops = {
-	.get_base        = _pkg_get_base,
-	.get_desc        = _pkg_get_desc,
-	.get_url         = _pkg_get_url,
-	.get_builddate   = _pkg_get_builddate,
-	.get_installdate = _pkg_get_installdate,
-	.get_packager    = _pkg_get_packager,
-	.get_arch        = _pkg_get_arch,
-	.get_isize       = _pkg_get_isize,
-	.get_reason      = _pkg_get_reason,
-	.get_validation  = _pkg_get_validation,
-	.has_scriptlet   = _pkg_has_scriptlet,
+	.get_base        = 包取基础,
+	.get_desc        = 包取描述,
+	.get_url         = 包取URL,
+	.get_builddate   = 包取构建日期,
+	.get_installdate = 包取安装日期,
+	.get_packager    = 包取打包者,
+	.get_arch        = 包取架构,
+	.get_isize       = 包取安装大小,
+	.get_reason      = 包取原因,
+	.get_validation  = 包取校验,
+	.has_scriptlet   = 包有脚本,
 
-	.get_licenses    = _pkg_get_licenses,
-	.get_groups      = _pkg_get_groups,
-	.get_depends     = _pkg_get_depends,
-	.get_optdepends  = _pkg_get_optdepends,
-	.get_checkdepends = _pkg_get_checkdepends,
-	.get_makedepends = _pkg_get_makedepends,
-	.get_conflicts   = _pkg_get_conflicts,
-	.get_provides    = _pkg_get_provides,
-	.get_replaces    = _pkg_get_replaces,
-	.get_files       = _pkg_get_files,
-	.get_backup      = _pkg_get_backup,
-	.get_xdata       = _pkg_get_xdata,
+	.get_licenses    = 包取许可证,
+	.get_groups      = 包取组,
+	.get_depends     = 包取依赖,
+	.get_optdepends  = 包取可选依赖,
+	.get_checkdepends = 包取检查依赖,
+	.get_makedepends = 包取构建依赖,
+	.get_conflicts   = 包取冲突,
+	.get_provides    = 包取提供,
+	.get_replaces    = 包取替代,
+	.get_files       = 包取文件,
+	.get_backup      = 包取备份,
+	.get_xdata       = 包取扩展数据,
 
-	.changelog_open  = _pkg_changelog_open,
-	.changelog_read  = _pkg_changelog_read,
-	.changelog_close = _pkg_changelog_close,
+	.changelog_open  = 包变更日志打开,
+	.changelog_read  = 包变更日志读取,
+	.changelog_close = 包变更日志关闭,
 
-	.mtree_open      = _pkg_mtree_open,
-	.mtree_next      = _pkg_mtree_next,
-	.mtree_close     = _pkg_mtree_close,
+	.mtree_open      = 包mtree打开,
+	.mtree_next      = 包mtree下一项,
+	.mtree_close     = 包mtree关闭,
 
-	.force_load      = _pkg_force_load,
+	.force_load      = 包强制加载,
 };
 
 /* Public functions for getting package information. These functions
@@ -495,7 +495,7 @@ alpm_list_t SYMEXPORT *alpm_pkg_get_xdata(alpm_pkg_t *pkg)
 	返回 pkg->ops->get_xdata(pkg);
 }
 
-静态 空 find_requiredby(alpm_pkg_t *pkg, alpm_db_t *db, alpm_list_t **reqs,
+静态 空 查找所需者(alpm_pkg_t *pkg, alpm_db_t *db, alpm_list_t **reqs,
 		整数 optional)
 {
 	常量 alpm_list_t *i;
@@ -522,7 +522,7 @@ alpm_list_t SYMEXPORT *alpm_pkg_get_xdata(alpm_pkg_t *pkg)
 	}
 }
 
-静态 alpm_list_t *compute_requiredby(alpm_pkg_t *pkg, 整数 optional)
+静态 alpm_list_t *计算所需者(alpm_pkg_t *pkg, 整数 optional)
 {
 	常量 alpm_list_t *i;
 	alpm_list_t *reqs = NULL;
@@ -533,17 +533,17 @@ alpm_list_t SYMEXPORT *alpm_pkg_get_xdata(alpm_pkg_t *pkg)
 
 	如果(pkg->origin == ALPM_PKG_FROM_FILE) {
 		/* The sane option; search locally for things that require this. */
-		find_requiredby(pkg, pkg->handle->db_local, &reqs, optional);
+		查找所需者(pkg, pkg->handle->db_local, &reqs, optional);
 	} 否则 {
 		/* We have a DB package. if it is a local package, then we should
 		 * only search the local DB; else search all known sync databases. */
 		db = pkg->origin_data.db;
 		如果(db->status & DB_STATUS_LOCAL) {
-			find_requiredby(pkg, db, &reqs, optional);
+			查找所需者(pkg, db, &reqs, optional);
 		} 否则 {
 			循环(i = pkg->handle->dbs_sync; i; i = i->next) {
 				db = i->data;
-				find_requiredby(pkg, db, &reqs, optional);
+				查找所需者(pkg, db, &reqs, optional);
 			}
 			reqs = alpm_list_msort(reqs, alpm_list_count(reqs), _alpm_str_cmp);
 		}
@@ -553,12 +553,12 @@ alpm_list_t SYMEXPORT *alpm_pkg_get_xdata(alpm_pkg_t *pkg)
 
 alpm_list_t SYMEXPORT *alpm_pkg_compute_requiredby(alpm_pkg_t *pkg)
 {
-	返回 compute_requiredby(pkg, 0);
+	返回 计算所需者(pkg, 0);
 }
 
 alpm_list_t SYMEXPORT *alpm_pkg_compute_optionalfor(alpm_pkg_t *pkg)
 {
-	返回 compute_requiredby(pkg, 1);
+	返回 计算所需者(pkg, 1);
 }
 
 alpm_file_t *_alpm_file_copy(alpm_file_t *dest,
@@ -580,7 +580,7 @@ alpm_pkg_t *_alpm_pkg_new(空)
 	返回 pkg;
 }
 
-静态 alpm_list_t *list_depdup(alpm_list_t *old)
+静态 alpm_list_t *依赖去重列表(alpm_list_t *old)
 {
 	alpm_list_t *i, *new = NULL;
 	循环(i = old; i; i = i->next) {
@@ -639,15 +639,15 @@ alpm_pkg_t *_alpm_pkg_new(空)
 	newpkg->validation = pkg->validation;
 
 	newpkg->licenses   = alpm_list_strdup(pkg->licenses);
-	newpkg->replaces   = list_depdup(pkg->replaces);
+	newpkg->replaces   = 依赖去重列表(pkg->replaces);
 	newpkg->groups     = alpm_list_strdup(pkg->groups);
 	循环(i = pkg->backup; i; i = i->next) {
 		newpkg->backup = alpm_list_add(newpkg->backup, _alpm_backup_dup(i->data));
 	}
-	newpkg->depends    = list_depdup(pkg->depends);
-	newpkg->optdepends = list_depdup(pkg->optdepends);
-	newpkg->conflicts  = list_depdup(pkg->conflicts);
-	newpkg->provides   = list_depdup(pkg->provides);
+	newpkg->depends    = 依赖去重列表(pkg->depends);
+	newpkg->optdepends = 依赖去重列表(pkg->optdepends);
+	newpkg->conflicts  = 依赖去重列表(pkg->conflicts);
+	newpkg->provides   = 依赖去重列表(pkg->provides);
 
 	如果(pkg->files.count) {
 		size_t filenum;
@@ -681,7 +681,7 @@ cleanup:
 	RET_ERR(pkg->handle, ALPM_ERR_MEMORY, -1);
 }
 
-静态 空 free_deplist(alpm_list_t *deps)
+静态 空 释放依赖列表(alpm_list_t *deps)
 {
 	alpm_list_free_inner(deps, (alpm_list_fn_free)alpm_dep_free);
 	alpm_list_free(deps);
@@ -730,7 +730,7 @@ alpm_pkg_xdata_t *_alpm_pkg_parse_xdata(常量 字符 *string)
 	FREE(pkg->arch);
 
 	FREELIST(pkg->licenses);
-	free_deplist(pkg->replaces);
+	释放依赖列表(pkg->replaces);
 	FREELIST(pkg->groups);
 	如果(pkg->files.count) {
 		size_t i;
@@ -743,12 +743,12 @@ alpm_pkg_xdata_t *_alpm_pkg_parse_xdata(常量 字符 *string)
 	alpm_list_free(pkg->backup);
 	alpm_list_free_inner(pkg->xdata, (alpm_list_fn_free)_alpm_pkg_xdata_free);
 	alpm_list_free(pkg->xdata);
-	free_deplist(pkg->depends);
-	free_deplist(pkg->optdepends);
-	free_deplist(pkg->checkdepends);
-	free_deplist(pkg->makedepends);
-	free_deplist(pkg->conflicts);
-	free_deplist(pkg->provides);
+	释放依赖列表(pkg->depends);
+	释放依赖列表(pkg->optdepends);
+	释放依赖列表(pkg->checkdepends);
+	释放依赖列表(pkg->makedepends);
+	释放依赖列表(pkg->conflicts);
+	释放依赖列表(pkg->provides);
 	alpm_list_free(pkg->removes);
 	_alpm_pkg_free(pkg->oldpkg);
 

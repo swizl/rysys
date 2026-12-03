@@ -54,9 +54,9 @@
 /* RFC1123 states applications should support this length */
 #define HOSTNAME_SIZE 256
 
-静态 整数 curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
+静态 整数 添加下载载荷(alpm_handle_t *handle, CURLM *curlm,
 	结构体 dload_payload *payload, 常量 字符 *localpath);
-静态 整数 curl_gethost(常量 字符 *url, 字符 *buffer, size_t buf_len);
+静态 整数 取下载主机(常量 字符 *url, 字符 *buffer, size_t buf_len);
 
 /* number of "soft" errors required to blacklist a server, set to 0 to disable
  * server blacklisting */
@@ -67,14 +67,14 @@
 	整数 errors;
 };
 
-静态 结构体 server_error_count *find_server_errors(alpm_handle_t *handle, 常量 字符 *server)
+静态 结构体 server_error_count *查找服务器错误(alpm_handle_t *handle, 常量 字符 *server)
 {
 	alpm_list_t *i;
 	结构体 server_error_count *h;
 	字符 hostname[HOSTNAME_SIZE];
 	/* key off the hostname because a host may serve multiple repos under
 	 * different url's and errors are likely to be host-wide */
-	如果(curl_gethost(server, hostname, 大小(hostname)) != 0) {
+	如果(取下载主机(server, hostname, 大小(hostname)) != 0) {
 		返回 NULL;
 	}
 	循环(i = handle->server_errors; i; i = i->next) {
@@ -95,35 +95,35 @@
 }
 
 /* skip for hard errors or too many soft errors */
-静态 整数 should_skip_server(alpm_handle_t *handle, 常量 字符 *server)
+静态 整数 应跳过服务器(alpm_handle_t *handle, 常量 字符 *server)
 {
 	结构体 server_error_count *h;
-	如果(server_error_limit && (h = find_server_errors(handle, server)) ) {
+	如果(server_error_limit && (h = 查找服务器错误(handle, server)) ) {
 		返回 h->errors < 0 || h->errors >= server_error_limit;
 	}
 	返回 0;
 }
 
 /* only skip for hard errors */
-静态 整数 should_skip_cache_server(alpm_handle_t *handle, 常量 字符 *server)
+静态 整数 应跳过缓存服务器(alpm_handle_t *handle, 常量 字符 *server)
 {
 	结构体 server_error_count *h;
-	如果(server_error_limit && (h = find_server_errors(handle, server)) ) {
+	如果(server_error_limit && (h = 查找服务器错误(handle, server)) ) {
 		返回 h->errors < 0;
 	}
 	返回 0;
 }
 
 /* block normal servers after too many errors */
-静态 空 server_soft_error(alpm_handle_t *handle, 常量 字符 *server)
+静态 空 服务器软错误(alpm_handle_t *handle, 常量 字符 *server)
 {
 	结构体 server_error_count *h;
 	如果(server_error_limit
-			&& (h = find_server_errors(handle, server))
-			&& !should_skip_server(handle, server) ) {
+			&& (h = 查找服务器错误(handle, server))
+			&& !应跳过服务器(handle, server) ) {
 		h->errors++;
 
-		如果(should_skip_server(handle, server)) {
+		如果(应跳过服务器(handle, server)) {
 			_alpm_log(handle, ALPM_LOG_WARNING,
 					_("too many errors from %s, skipping for the remainder of this transaction\n"),
 					h->server);
@@ -132,10 +132,10 @@
 }
 
 /* immediate block for both servers and cache servers */
-静态 空 server_hard_error(alpm_handle_t *handle, 常量 字符 *server)
+静态 空 服务器硬错误(alpm_handle_t *handle, 常量 字符 *server)
 {
 	结构体 server_error_count *h;
-	如果(server_error_limit && (h = find_server_errors(handle, server))) {
+	如果(server_error_limit && (h = 查找服务器错误(handle, server))) {
 		如果(h->errors != -1) {
 			/* always set even if already skipped for soft errors
 			 * to disable cache servers too */
@@ -148,10 +148,10 @@
 	}
 }
 
-静态 常量 字符 *payload_next_server(结构体 dload_payload *payload)
+静态 常量 字符 *载荷下一服务器(结构体 dload_payload *payload)
 {
 	当(payload->cache_servers
-			&& should_skip_cache_server(payload->handle, payload->cache_servers->data)) {
+			&& 应跳过缓存服务器(payload->handle, payload->cache_servers->data)) {
 		payload->cache_servers = payload->cache_servers->next;
 	}
 	如果(payload->cache_servers) {
@@ -161,7 +161,7 @@
 		返回 server;
 	}
 	当(payload->servers
-			&& should_skip_server(payload->handle, payload->servers->data)) {
+			&& 应跳过服务器(payload->handle, payload->servers->data)) {
 		payload->servers = payload->servers->next;
 	}
 	如果(payload->servers) {
@@ -173,7 +173,7 @@
 	返回 NULL;
 }
 
-静态 常量 字符 *get_filename(常量 字符 *url)
+静态 常量 字符 *取文件名(常量 字符 *url)
 {
 	字符 *filename = strrchr(url, '/');
 	如果(filename != NULL) {
@@ -184,7 +184,7 @@
 	返回 url;
 }
 
-静态 字符 *get_fullpath(常量 字符 *path, 常量 字符 *filename,
+静态 字符 *取完整路径(常量 字符 *path, 常量 字符 *filename,
 		常量 字符 *suffix)
 {
 	字符 *filepath;
@@ -202,7 +202,7 @@
 
 静态 整数 dload_interrupted;
 
-静态 整数 dload_progress_cb(空 *file, curl_off_t dltotal, curl_off_t dlnow,
+静态 整数 下载进度回调(空 *file, curl_off_t dltotal, curl_off_t dlnow,
 		curl_off_t UNUSED ultotal, curl_off_t UNUSED ulnow)
 {
 	结构体 dload_payload *payload = (结构体 dload_payload *)file;
@@ -254,7 +254,7 @@
 	返回 0;
 }
 
-静态 整数 curl_gethost(常量 字符 *url, 字符 *buffer, size_t buf_len)
+静态 整数 取下载主机(常量 字符 *url, 字符 *buffer, size_t buf_len)
 {
 	size_t hostlen;
 	字符 *p, *q;
@@ -294,7 +294,7 @@
 	返回 0;
 }
 
-静态 整数 utimes_long(常量 字符 *path, 长整型 seconds)
+静态 整数 设置长整型时间(常量 字符 *path, 长整型 seconds)
 {
 	如果(seconds != -1) {
 		结构体 timeval tv[2] = {
@@ -307,14 +307,14 @@
 }
 
 /* prefix to avoid possible future clash with getumask(3) */
-静态 mode_t _getumask(空)
+静态 mode_t 取掩码(空)
 {
 	mode_t mask = umask(0);
 	umask(mask);
 	返回 mask;
 }
 
-静态 size_t dload_parseheader_cb(空 *ptr, size_t size, size_t nmemb, 空 *user)
+静态 size_t 下载解析头回调(空 *ptr, size_t size, size_t nmemb, 空 *user)
 {
 	size_t realsize = size * nmemb;
 	常量 字符 *fptr, *endptr = NULL;
@@ -354,7 +354,7 @@
 	返回 realsize;
 }
 
-静态 空 curl_set_handle_opts(CURL *curl, 结构体 dload_payload *payload)
+静态 空 设置下载句柄选项(CURL *curl, 结构体 dload_payload *payload)
 {
 	alpm_handle_t *handle = payload->handle;
 	常量 字符 *useragent = getenv("HTTP_USER_AGENT");
@@ -370,13 +370,13 @@
 	curl_easy_setopt(curl, CURLOPT_FILETIME, 1L);
 	curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
 	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
-	curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, dload_progress_cb);
+	curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, 下载进度回调);
 	curl_easy_setopt(curl, CURLOPT_XFERINFODATA, (空 *)payload);
 	如果(!handle->disable_dl_timeout) {
 		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
 		curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 10L);
 	}
-	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, dload_parseheader_cb);
+	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, 下载解析头回调);
 	curl_easy_setopt(curl, CURLOPT_HEADERDATA, (空 *)payload);
 	curl_easy_setopt(curl, CURLOPT_NETRC, CURL_NETRC_OPTIONAL);
 	curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, 1L);
@@ -418,7 +418,7 @@
 	}
 }
 
-静态 FILE *create_tempfile(结构体 dload_payload *payload, 常量 字符 *localpath)
+静态 FILE *创建临时文件(结构体 dload_payload *payload, 常量 字符 *localpath)
 {
 	整数 fd;
 	FILE *fp;
@@ -430,7 +430,7 @@
 	MALLOC(randpath, len, RET_ERR(payload->handle, ALPM_ERR_MEMORY, NULL));
 	snprintf(randpath, len, "%salpmtmp.XXXXXX", localpath);
 	如果((fd = mkstemp(randpath)) == -1 ||
-			fchmod(fd, ~(_getumask()) & 0666) ||
+			fchmod(fd, ~(取掩码()) & 0666) ||
 			!(fp = fdopen(fd, payload->tempfile_openmode))) {
 		unlink(randpath);
 		close(fd);
@@ -450,14 +450,14 @@
 }
 
 /* Return 0 if retry was successful, -1 otherwise */
-静态 整数 curl_retry_next_server(CURLM *curlm, CURL *curl, 结构体 dload_payload *payload)
+静态 整数 重试下一服务器(CURLM *curlm, CURL *curl, 结构体 dload_payload *payload)
 {
 	常量 字符 *server = NULL;
 	size_t len;
 	结构体 stat st;
 	alpm_handle_t *handle = payload->handle;
 
-	如果((server = payload_next_server(payload)) == NULL) {
+	如果((server = 载荷下一服务器(payload)) == NULL) {
 		_alpm_log(payload->handle, ALPM_LOG_DEBUG,
 				"%s: no more servers to retry\n", payload->remote_name);
 		返回 -1;
@@ -511,7 +511,7 @@
  * Returns -1 if an error happened for a required file
  * Returns -2 if an error happened for an optional file
  */
-静态 整数 curl_check_finished_download(alpm_handle_t *handle, CURLM *curlm, CURLMsg *msg,
+静态 整数 检查完成下载(alpm_handle_t *handle, CURLM *curlm, CURLMsg *msg,
 		常量 字符 *localpath, 整数 *active_downloads_num)
 {
 	结构体 dload_payload *payload = NULL;
@@ -529,7 +529,7 @@
 	curlerr = curl_easy_getinfo(curl, CURLINFO_PRIVATE, &payload);
 	ASSERT(curlerr == CURLE_OK, RET_ERR(handle, ALPM_ERR_LIBCURL, -1));
 
-	curl_gethost(payload->fileurl, hostname, 大小(hostname));
+	取下载主机(payload->fileurl, hostname, 大小(hostname));
 	curlerr = msg->data.result;
 	_alpm_log(handle, ALPM_LOG_DEBUG, "%s: %s returned result %d from transfer\n",
 			payload->remote_name, "curl", curlerr);
@@ -549,7 +549,7 @@
 					_alpm_log(handle, ALPM_LOG_ERROR,
 							_("failed retrieving file '%s' from %s : %s\n"),
 							payload->remote_name, hostname, payload->error_buffer);
-					server_soft_error(handle, payload->fileurl);
+					服务器软错误(handle, payload->fileurl);
 				}
 
 				fflush(payload->localf);
@@ -561,7 +561,7 @@
 					fseek(payload->localf, payload->initial_size, SEEK_SET);
 				}
 
-				如果(curl_retry_next_server(curlm, curl, payload) == 0) {
+				如果(重试下一服务器(curlm, curl, payload) == 0) {
 					(*active_downloads_num)++;
 					返回 2;
 				} 否则 {
@@ -579,7 +579,7 @@
 				_alpm_log(handle, ALPM_LOG_ERROR,
 						_("failed retrieving file '%s' from %s : expected download size exceeded\n"),
 						payload->remote_name, hostname);
-				server_soft_error(handle, payload->fileurl);
+				服务器软错误(handle, payload->fileurl);
 			}
 			跳转 cleanup;
 		情况 CURLE_COULDNT_RESOLVE_HOST:
@@ -587,8 +587,8 @@
 			_alpm_log(handle, ALPM_LOG_ERROR,
 					_("failed retrieving file '%s' from %s : %s\n"),
 					payload->remote_name, hostname, payload->error_buffer);
-			server_hard_error(handle, payload->fileurl);
-			如果(curl_retry_next_server(curlm, curl, payload) == 0) {
+			服务器硬错误(handle, payload->fileurl);
+			如果(重试下一服务器(curlm, curl, payload) == 0) {
 				(*active_downloads_num)++;
 				返回 2;
 			} 否则 {
@@ -601,13 +601,13 @@
 				_alpm_log(handle, ALPM_LOG_ERROR,
 						_("failed retrieving file '%s' from %s : %s\n"),
 						payload->remote_name, hostname, payload->error_buffer);
-				server_soft_error(handle, payload->fileurl);
+				服务器软错误(handle, payload->fileurl);
 			} 否则 {
 				_alpm_log(handle, ALPM_LOG_DEBUG,
 						"failed retrieving file '%s' from %s : %s\n",
 						payload->remote_name, hostname, payload->error_buffer);
 			}
-			如果(curl_retry_next_server(curlm, curl, payload) == 0) {
+			如果(重试下一服务器(curlm, curl, payload) == 0) {
 				(*active_downloads_num)++;
 				返回 2;
 			} 否则 {
@@ -630,8 +630,8 @@
 		如果(payload->content_disp_name) {
 			/* content-disposition header has a better name for our file */
 			free(payload->destfile_name);
-			payload->destfile_name = get_fullpath(localpath,
-				get_filename(payload->content_disp_name), "");
+			payload->destfile_name = 取完整路径(localpath,
+				取文件名(payload->content_disp_name), "");
 		} 否则 {
 			常量 字符 *effective_filename = strrchr(effective_url, '/');
 
@@ -645,7 +645,7 @@
 				如果(!payload->destfile_name || strcmp(effective_filename,
 							strrchr(payload->destfile_name, '/') + 1) != 0) {
 					free(payload->destfile_name);
-					payload->destfile_name = get_fullpath(localpath, effective_filename, "");
+					payload->destfile_name = 取完整路径(localpath, effective_filename, "");
 				}
 			}
 		}
@@ -663,7 +663,7 @@
 		整数 len;
 
 		STRDUP(_effective_filename, effective_url, GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
-		effective_filename = get_filename(_effective_filename);
+		effective_filename = 取文件名(_effective_filename);
 		query = strrchr(effective_filename, '?');
 
 		如果(query) {
@@ -686,7 +686,7 @@
 			/* In this case server might provide a new name for the main payload.
 			 * Choose *.sig filename based on this new name.
 			 */
-			常量 字符 *final_file = get_filename(realname);
+			常量 字符 *final_file = 取文件名(realname);
 			整数 remote_name_len = strlen(final_file) + 5;
 			MALLOC(sig->remote_name, remote_name_len, FREE(sig->fileurl); FREE(sig); GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 			snprintf(sig->remote_name, remote_name_len, "%s.sig", final_file);
@@ -706,7 +706,7 @@
 		/* set hard upper limit of 16KiB */
 		sig->max_size = 16 * 1024;
 
-		curl_add_payload(handle, curlm, sig, localpath);
+		添加下载载荷(handle, curlm, sig, localpath);
 		(*active_downloads_num)++;
 	}
 
@@ -741,7 +741,7 @@ cleanup:
 
 	如果(payload->localf != NULL) {
 		fclose(payload->localf);
-		utimes_long(payload->tempfile_name, remote_time);
+		设置长整型时间(payload->tempfile_name, remote_time);
 	}
 
 	如果(ret == 0) {
@@ -788,7 +788,7 @@ cleanup:
 /* Returns 0 in case if a new download transaction has been successfully started
  * Returns -1 if am error happened while starting a new download
  */
-静态 整数 curl_add_payload(alpm_handle_t *handle, CURLM *curlm,
+静态 整数 添加下载载荷(alpm_handle_t *handle, CURLM *curlm,
 		结构体 dload_payload *payload, 常量 字符 *localpath)
 {
 	size_t len;
@@ -804,7 +804,7 @@ cleanup:
 		ASSERT(!payload->filepath, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, cleanup));
 		payload->request_errors_ok = payload->errors_ok;
 	} 否则 {
-		常量 字符 *server = payload_next_server(payload);
+		常量 字符 *server = 载荷下一服务器(payload);
 
 		ASSERT(server, GOTO_ERR(handle, ALPM_ERR_SERVER_NONE, cleanup));
 		ASSERT(payload->filepath, GOTO_ERR(handle, ALPM_ERR_WRONG_ARGS, cleanup));
@@ -816,19 +816,19 @@ cleanup:
 
 	payload->tempfile_openmode = "wb";
 	如果(!payload->remote_name) {
-		STRDUP(payload->remote_name, get_filename(payload->fileurl),
+		STRDUP(payload->remote_name, 取文件名(payload->fileurl),
 			GOTO_ERR(handle, ALPM_ERR_MEMORY, cleanup));
 	}
-	如果(curl_gethost(payload->fileurl, hostname, 大小(hostname)) != 0) {
+	如果(取下载主机(payload->fileurl, hostname, 大小(hostname)) != 0) {
 		_alpm_log(handle, ALPM_LOG_ERROR, _("url '%s' is invalid\n"), payload->fileurl);
 		GOTO_ERR(handle, ALPM_ERR_SERVER_BAD_URL, cleanup);
 	}
 
 	如果(!payload->random_partfile && payload->remote_name && strlen(payload->remote_name) > 0) {
 		如果(!payload->destfile_name) {
-			payload->destfile_name = get_fullpath(localpath, payload->remote_name, "");
+			payload->destfile_name = 取完整路径(localpath, payload->remote_name, "");
 		}
-		payload->tempfile_name = get_fullpath(localpath, payload->remote_name, ".part");
+		payload->tempfile_name = 取完整路径(localpath, payload->remote_name, ".part");
 		如果(!payload->destfile_name || !payload->tempfile_name) {
 			跳转 cleanup;
 		}
@@ -838,13 +838,13 @@ cleanup:
 		 * transfers will be destroyed */
 		payload->unlink_on_fail = 1;
 
-		payload->localf = create_tempfile(payload, localpath);
+		payload->localf = 创建临时文件(payload, localpath);
 		如果(payload->localf == NULL) {
 			跳转 cleanup;
 		}
 	}
 
-	curl_set_handle_opts(curl, payload);
+	设置下载句柄选项(curl, payload);
 
 	如果(payload->max_size == payload->initial_size && payload->max_size != 0) {
 		/* .part file is complete */
@@ -886,7 +886,7 @@ cleanup:
 /*
  * Use to sort payloads by max size in decending order (largest -> smallest)
  */
-静态 整数 compare_dload_payload_sizes(常量 空 *left_ptr, 常量 空 *right_ptr)
+静态 整数 比较载荷大小(常量 空 *left_ptr, 常量 空 *right_ptr)
 {
 	结构体 dload_payload *left, *right;
 
@@ -900,7 +900,7 @@ cleanup:
  * Returns 0 if a payload was actually downloaded
  * Returns 1 if no files were downloaded and all errors were non-fatal
  */
-静态 整数 curl_download_internal(alpm_handle_t *handle,
+静态 整数 内部下载(alpm_handle_t *handle,
 		alpm_list_t *payloads /* struct dload_payload */,
 		常量 字符 *localpath)
 {
@@ -912,7 +912,7 @@ cleanup:
 	size_t payloads_size = alpm_list_count(payloads);
 
 	/* Sort payloads by package size */
-	payloads = alpm_list_msort(payloads, payloads_size, &compare_dload_payload_sizes);
+	payloads = alpm_list_msort(payloads, payloads_size, &比较载荷大小);
 
 	当(active_downloads_num > 0 || payloads) {
 		CURLMcode mc;
@@ -920,7 +920,7 @@ cleanup:
 		循环(; active_downloads_num < max_streams && payloads; active_downloads_num++) {
 			结构体 dload_payload *payload = payloads->data;
 
-			如果(curl_add_payload(handle, curlm, payload, localpath) == 0) {
+			如果(添加下载载荷(handle, curlm, payload, localpath) == 0) {
 				payloads = payloads->next;
 			} 否则 {
 				/* The payload failed to start. Do not start any new downloads.
@@ -950,7 +950,7 @@ cleanup:
 				中断;
 			}
 			如果(msg->msg == CURLMSG_DONE) {
-				整数 ret = curl_check_finished_download(handle, curlm, msg,
+				整数 ret = 检查完成下载(handle, curlm, msg,
 						localpath, &active_downloads_num);
 				如果(ret == -1) {
 					/* if current payload failed to download then stop adding new payloads but wait for the
@@ -968,13 +968,13 @@ cleanup:
 	}
 
 	整数 ret = err ? -1 : updated ? 0 : 1;
-	_alpm_log(handle, ALPM_LOG_DEBUG, "curl_download_internal return code is %d\n", ret);
+	_alpm_log(handle, ALPM_LOG_DEBUG, "内部下载 return code is %d\n", ret);
 	返回 ret;
 }
 
 #endif
 
-静态 整数 payload_download_fetchcb(结构体 dload_payload *payload,
+静态 整数 载荷下载取回回调(结构体 dload_payload *payload,
 		常量 字符 *server, 常量 字符 *localpath)
 {
 	整数 ret;
@@ -1001,7 +1001,7 @@ cleanup:
 {
 	如果(handle->fetchcb == NULL) {
 #ifdef HAVE_LIBCURL
-		返回 curl_download_internal(handle, payloads, localpath);
+		返回 内部下载(handle, payloads, localpath);
 #else
 		RET_ERR(handle, ALPM_ERR_EXTERNAL_DOWNLOAD, -1);
 #endif
@@ -1033,10 +1033,10 @@ cleanup:
 				}
 			} 否则 {
 				循环(s = payload->cache_servers; s && ret == -1; s = s->next) {
-					ret = payload_download_fetchcb(payload, s->data, localpath);
+					ret = 载荷下载取回回调(payload, s->data, localpath);
 				}
 				循环(s = payload->servers; s && ret == -1; s = s->next) {
-					ret = payload_download_fetchcb(payload, s->data, localpath);
+					ret = 载荷下载取回回调(payload, s->data, localpath);
 				}
 
 				如果 (ret != -1 && payload->download_signature) {
@@ -1067,7 +1067,7 @@ cleanup:
 	}
 }
 
-静态 字符 *filecache_find_url(alpm_handle_t *handle, 常量 字符 *url)
+静态 字符 *文件缓存查找URL(alpm_handle_t *handle, 常量 字符 *url)
 {
 	常量 字符 *filebase = strrchr(url, '/');
 
@@ -1101,7 +1101,7 @@ cleanup:
 		字符 *url = i->data;
 
 		/* attempt to find the file in our pkgcache */
-		字符 *filepath = filecache_find_url(handle, url);
+		字符 *filepath = 文件缓存查找URL(handle, url);
 		如果(filepath) {
 			/* the file is locally cached so add it to the output right away */
 			alpm_list_append(fetched, filepath);

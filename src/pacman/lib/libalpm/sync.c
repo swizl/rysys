@@ -82,7 +82,7 @@ alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *db
 	返回 NULL;
 }
 
-静态 整数 check_literal(alpm_handle_t *handle, alpm_pkg_t *lpkg,
+静态 整数 检查字面量(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 		alpm_pkg_t *spkg, 整数 enable_downgrade)
 {
 	/* 1. literal was found in sdb */
@@ -121,7 +121,7 @@ alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *db
 	返回 0;
 }
 
-静态 alpm_list_t *check_replacers(alpm_handle_t *handle, alpm_pkg_t *lpkg,
+静态 alpm_list_t *检查替代者(alpm_handle_t *handle, alpm_pkg_t *lpkg,
 		alpm_db_t *sdb)
 {
 	/* 2. search for replacers in sdb */
@@ -231,7 +231,7 @@ alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *db
 			}
 
 			/* Check sdb */
-			replacers = check_replacers(handle, lpkg, sdb);
+			replacers = 检查替代者(handle, lpkg, sdb);
 			如果(replacers) {
 				trans->add = alpm_list_join(trans->add, replacers);
 				/* jump to next local package */
@@ -239,7 +239,7 @@ alpm_pkg_t SYMEXPORT *alpm_sync_get_new_version(alpm_pkg_t *pkg, alpm_list_t *db
 			} 否则 {
 				alpm_pkg_t *spkg = _alpm_db_get_pkgfromcache(sdb, lpkg->name);
 				如果(spkg) {
-					如果(check_literal(handle, lpkg, spkg, enable_downgrade)) {
+					如果(检查字面量(handle, lpkg, spkg, enable_downgrade)) {
 						trans->add = alpm_list_add(trans->add, spkg);
 					}
 					/* jump to next local package */
@@ -307,7 +307,7 @@ alpm_list_t SYMEXPORT *alpm_find_group_pkgs(alpm_list_t *dbs,
  * package.
  * @param newpkg the new package to upgrade to
  */
-静态 整数 compute_download_size(alpm_pkg_t *newpkg)
+静态 整数 计算下载大小(alpm_pkg_t *newpkg)
 {
 	常量 字符 *fname;
 	字符 *fpath, *fnamepart = NULL;
@@ -670,7 +670,7 @@ finish:
 		/* update download size field */
 		alpm_pkg_t *spkg = i->data;
 		alpm_pkg_t *lpkg = alpm_db_get_pkg(handle->db_local, spkg->name);
-		如果(compute_download_size(spkg) < 0) {
+		如果(计算下载大小(spkg) < 0) {
 			ret = -1;
 			跳转 cleanup;
 		}
@@ -687,7 +687,7 @@ cleanup:
 off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
 {
 	如果(!(newpkg->infolevel & INFRQ_DSIZE)) {
-		compute_download_size(newpkg);
+		计算下载大小(newpkg);
 	}
 	返回 newpkg->download_size;
 }
@@ -700,7 +700,7 @@ off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
  *
  * @return 1 if file was removed, 0 otherwise
  */
-静态 整数 prompt_to_delete(alpm_handle_t *handle, 常量 字符 *filepath,
+静态 整数 提示删除(alpm_handle_t *handle, 常量 字符 *filepath,
 		alpm_errno_t reason)
 {
 	alpm_question_corrupted_t question = {
@@ -722,7 +722,7 @@ off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
 	返回 question.remove;
 }
 
-静态 整数 find_dl_candidates(alpm_handle_t *handle, alpm_list_t **files)
+静态 整数 查找下载候选(alpm_handle_t *handle, alpm_list_t **files)
 {
 	循环(alpm_list_t *i = handle->trans->add; i; i = i->next) {
 		alpm_pkg_t *spkg = i->data;
@@ -767,7 +767,7 @@ off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
 	返回 0;
 }
 
-静态 整数 download_files(alpm_handle_t *handle)
+静态 整数 下载文件(alpm_handle_t *handle)
 {
 	常量 字符 *cachedir;
 	alpm_list_t *i, *files = NULL;
@@ -778,7 +778,7 @@ off_t SYMEXPORT alpm_pkg_download_size(alpm_pkg_t *newpkg)
 	cachedir = _alpm_filecache_setup(handle);
 	handle->trans->state = STATE_DOWNLOADING;
 
-	ret = find_dl_candidates(handle, &files);
+	ret = 查找下载候选(handle, &files);
 	如果(ret != 0) {
 		跳转 finish;
 	}
@@ -870,14 +870,14 @@ finish:
 
 #ifdef HAVE_LIBGPGME
 
-静态 整数 key_cmp(常量 空 *k1, 常量 空 *k2) {
+静态 整数 密钥比较(常量 空 *k1, 常量 空 *k2) {
 	常量 结构体 keyinfo_t *key1 = k1;
 	常量 字符 *key2 = k2;
 
 	返回 strcmp(key1->keyid, key2);
 }
 
-静态 整数 check_keyring(alpm_handle_t *handle)
+静态 整数 检查密钥环(alpm_handle_t *handle)
 {
 	size_t current = 0, numtargs;
 	alpm_list_t *i, *errors = NULL;
@@ -914,7 +914,7 @@ finish:
 					循环(k = keys; k; k = k->next) {
 						字符 *key = k->data;
 						_alpm_log(handle, ALPM_LOG_DEBUG, "found signature key: %s\n", key);
-						如果(!alpm_list_find(errors, key, key_cmp) &&
+						如果(!alpm_list_find(errors, key, 密钥比较) &&
 								_alpm_key_in_keychain(handle, key) == 0) {
 							keyinfo = malloc(大小(结构体 keyinfo_t));
 							如果(!keyinfo) {
@@ -964,7 +964,7 @@ finish:
 }
 #endif /* HAVE_LIBGPGME */
 
-静态 整数 check_validity(alpm_handle_t *handle,
+静态 整数 检查有效度(alpm_handle_t *handle,
 		size_t total, uint64_t total_bytes)
 {
 	结构体 validity {
@@ -1040,7 +1040,7 @@ finish:
 							v->siglevel & ALPM_SIG_PACKAGE_UNKNOWN_OK);
 					属性((fallthrough));
 				情况 ALPM_ERR_PKG_INVALID_CHECKSUM:
-					prompt_to_delete(handle, v->path, v->error);
+					提示删除(handle, v->path, v->error);
 					中断;
 				情况 ALPM_ERR_PKG_NOT_FOUND:
 				情况 ALPM_ERR_BADPERMS:
@@ -1067,7 +1067,7 @@ finish:
 	返回 0;
 }
 
-静态 整数 dep_not_equal(常量 alpm_depend_t *left, 常量 alpm_depend_t *right)
+静态 整数 依赖不相等(常量 alpm_depend_t *left, 常量 alpm_depend_t *right)
 {
 	返回 left->name_hash != right->name_hash
 		|| strcmp(left->name, right->name) != 0
@@ -1076,7 +1076,7 @@ finish:
 		|| ((left->version && right->version) && strcmp(left->version, right->version) != 0);
 }
 
-静态 整数 check_pkg_field_matches_db(alpm_handle_t *handle, 常量 字符 *field,
+静态 整数 检查包字段匹配数据库(alpm_handle_t *handle, 常量 字符 *field,
 		alpm_list_t *left, alpm_list_t *right, alpm_list_fn_cmp cmp)
 {
 	开关(alpm_list_cmp_unsorted(left, right, cmp)) {
@@ -1091,13 +1091,13 @@ finish:
 	}
 }
 
-静态 整数 check_pkg_matches_db(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
+静态 整数 检查包匹配数据库(alpm_pkg_t *spkg, alpm_pkg_t *pkgfile)
 {
 	alpm_handle_t *handle = spkg->handle;
 	整数 error = 0;
 
 #define CHECK_FIELD(STR, FIELD, CMP) do { \
-	int ok = check_pkg_field_matches_db(handle, STR, spkg->FIELD, pkgfile->FIELD, (alpm_list_fn_cmp)CMP); \
+	int ok = 检查包字段匹配数据库(handle, STR, spkg->FIELD, pkgfile->FIELD, (alpm_list_fn_cmp)CMP); \
 	if(ok == -1) { \
 		return 1; \
 	} else if(ok != 0) { \
@@ -1124,10 +1124,10 @@ finish:
 		error = 1;
 	}
 
-	CHECK_FIELD("depends", depends, dep_not_equal);
-	CHECK_FIELD("conflicts", conflicts, dep_not_equal);
-	CHECK_FIELD("replaces", replaces, dep_not_equal);
-	CHECK_FIELD("provides", provides, dep_not_equal);
+	CHECK_FIELD("depends", depends, 依赖不相等);
+	CHECK_FIELD("conflicts", conflicts, 依赖不相等);
+	CHECK_FIELD("replaces", replaces, 依赖不相等);
+	CHECK_FIELD("provides", provides, 依赖不相等);
 	CHECK_FIELD("groups", groups, strcmp);
 
 #undef CHECK_FIELD
@@ -1136,7 +1136,7 @@ finish:
 }
 
 
-静态 整数 load_packages(alpm_handle_t *handle, alpm_list_t **data,
+静态 整数 加载包(alpm_handle_t *handle, alpm_list_t **data,
 		size_t total, size_t total_bytes)
 {
 	size_t current = 0, current_bytes = 0;
@@ -1180,7 +1180,7 @@ finish:
 			_alpm_log(handle, ALPM_LOG_DEBUG, "failed to load pkgfile internal\n");
 			error = 1;
 		} 否则 {
-			error |= check_pkg_matches_db(spkg, pkgfile);
+			error |= 检查包匹配数据库(spkg, pkgfile);
 		}
 		如果(error != 0) {
 			errors++;
@@ -1210,7 +1210,7 @@ finish:
 
 	如果(errors) {
 		循环(i = delete; i; i = i->next) {
-			prompt_to_delete(handle, i->data, ALPM_ERR_PKG_INVALID);
+			提示删除(handle, i->data, ALPM_ERR_PKG_INVALID);
 		}
 		FREELIST(delete);
 
@@ -1230,13 +1230,13 @@ finish:
 	uint64_t total_bytes = 0;
 	alpm_trans_t *trans = handle->trans;
 
-	如果(download_files(handle) == -1) {
+	如果(下载文件(handle) == -1) {
 		返回 -1;
 	}
 
 #ifdef HAVE_LIBGPGME
 	/* make sure all required signatures are in keyring */
-	如果(check_keyring(handle)) {
+	如果(检查密钥环(handle)) {
 		返回 -1;
 	}
 #endif
@@ -1253,7 +1253,7 @@ finish:
 	/* this can only happen maliciously */
 	total_bytes = total_bytes ? total_bytes : 1;
 
-	如果(check_validity(handle, total, total_bytes) != 0) {
+	如果(检查有效度(handle, total, total_bytes) != 0) {
 		返回 -1;
 	}
 
@@ -1261,7 +1261,7 @@ finish:
 		返回 0;
 	}
 
-	如果(load_packages(handle, data, total, total_bytes)) {
+	如果(加载包(handle, data, total, total_bytes)) {
 		返回 -1;
 	}
 
