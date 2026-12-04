@@ -36,3 +36,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/宿主工具.cmake")
 
 include(ExternalProject)
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/源码依赖.cmake")
+
+# ---------------------------------------------------------------------------
+# CTest 冒烟测试（先构建，再运行 ctest）
+# ---------------------------------------------------------------------------
+enable_testing()
+
+add_test(NAME runtime_smoke
+         COMMAND "${bash}" "${CMAKE_SOURCE_DIR}/测试/runtime_smoke.sh" "${RUNTIME_BUILD}/工具")
+set_tests_properties(runtime_smoke PROPERTIES TIMEOUT 15)
+
+add_test(NAME 分配器探针 COMMAND "${RUNTIME_BUILD}/分配器探针.exe")
+set_tests_properties(分配器探针 PROPERTIES TIMEOUT 15)

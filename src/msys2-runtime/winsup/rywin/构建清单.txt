@@ -594,4 +594,34 @@ if(RYWIN_BUILD_UTILS)
   endif()
 
   add_custom_target(utils ALL DEPENDS ${UTILS_OUTPUTS})
+
+  # 工具目录需要同目录的运行时 DLL 才能直接运行。仅复制到构建目录，
+  # 安装布局由后续的 install 规则负责。
+  add_custom_command(OUTPUT "${UTILS_OUT}/${RYWIN_DLL_FILE}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${GEN}/${RYWIN_DLL_FILE}" "${UTILS_OUT}/${RYWIN_DLL_FILE}"
+    DEPENDS "${GEN}/${RYWIN_DLL_FILE}"
+    COMMENT "复制 ${RYWIN_DLL_FILE} 到工具目录"
+    VERBATIM)
+  add_custom_target(utils_dll ALL DEPENDS "${UTILS_OUT}/${RYWIN_DLL_FILE}")
+
+  # -------------------------------------------------------------------------
+  # 分配器回归探针：std::vector<int> 走默认分配表，析构不得递归或挂死。
+  # -------------------------------------------------------------------------
+  set(PROBE_SRC "${RUNTIME_SRC}/../../测试/分配器探针.cc")
+  set(PROBE_EXE "${GEN}/分配器探针.exe")
+  add_custom_command(OUTPUT "${PROBE_EXE}"
+    COMMAND "${CMAKE_CXX_COMPILER}" ${UTILS_CXX_FLAGS} ${UTILS_INC}
+            -c "${PROBE_SRC}" -o "${GEN}/分配器探针.o"
+    COMMAND "${UTILS_LINK_DRIVER}" ${UTILS_LD_FLAGS}
+            "${RYWIN_CRT0}" "${GCC_LIB_DIR}/crtbegin.o"
+            -o "${PROBE_EXE}" "${GEN}/分配器探针.o"
+            "${RYWIN_MERGED_IMPLIB}" "${GCC_LIB_DIR}/libstdc++.a"
+            "-L${GCC_LIB_DIR}" -lgcc -lgcc_eh "${GCC_LIB_DIR}/crtend.o"
+            "-L${RYWIN_ROOT}/usr/lib" "-L${RYWIN_ROOT}/usr/lib/w32api"
+            -ladvapi32 -lshell32 -luser32 -lkernel32 -lntdll
+    DEPENDS "${PROBE_SRC}" "${RYWIN_MERGED_IMPLIB}" "${GEN}/${RYWIN_DLL_FILE}"
+    COMMENT "构建分配器探针"
+    VERBATIM)
+  add_custom_target(allocator_probe ALL DEPENDS "${PROBE_EXE}")
 endif()
