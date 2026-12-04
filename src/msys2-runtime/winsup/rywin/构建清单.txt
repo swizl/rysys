@@ -421,6 +421,22 @@ add_custom_command(OUTPUT "${GEN}/${RYWIN_DLL_FILE}" "${GEN}/${RYWIN_IMPLIB_FILE
 add_custom_target(rywindll_link ALL DEPENDS "${GEN}/${RYWIN_DLL_FILE}")
 
 # ---------------------------------------------------------------------------
+# 客户端完整导入库：把启动对象（lib启动.a）合并进 DLL 导入库
+# ---------------------------------------------------------------------------
+# 最终用户程序只需链接这一个库即可拿到 DLL 导入符号与 crt0/premain 启动符号。
+# llvm-lib 兼容 MSVC lib 的归档合并语义，且能处理 lld 生成的导入库成员名；
+# llvm-ar 在该导入库上重建符号索引时会把成员名当作 UTF-8 解码而失败。
+set(RYWIN_LLVM_LIB "${RYWIN_CLANG_ROOT}/bin/llvm-lib.exe")
+set(RYWIN_MERGED_IMPLIB "${GEN}/lib/${RYWIN_IMPLIB_FILE}")
+add_custom_command(OUTPUT "${RYWIN_MERGED_IMPLIB}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${GEN}/lib"
+  COMMAND "${RYWIN_LLVM_LIB}" "/out:${RYWIN_MERGED_IMPLIB}"
+          "${GEN}/${RYWIN_IMPLIB_FILE}" "${RYWIN_CRT_LIB}"
+  DEPENDS "${GEN}/${RYWIN_IMPLIB_FILE}" "${RYWIN_CRT_LIB}"
+  COMMENT "合并启动对象到 ${RYWIN_IMPLIB_FILE}"
+  VERBATIM)
+
+# ---------------------------------------------------------------------------
 # winsup/utils 工具（链接到新建的运行时 DLL）
 # ---------------------------------------------------------------------------
 # 工具名由 RYWIN_CHINESE_NAMES 控制：ON 输出中文名，OFF 回退上游英文名。
@@ -528,12 +544,12 @@ if(RYWIN_BUILD_UTILS)
       COMMAND "${UTILS_LINK_DRIVER}" ${_ldflags}
               "${RYWIN_CRT0}" "${GCC_LIB_DIR}/crtbegin.o"
               -o "${UTILS_OUT}/${_outname}.exe"
-              ${_objs} "${GEN}/${RYWIN_IMPLIB_FILE}" -lnetapi32 ${T_LIBS}
+              ${_objs} "${RYWIN_MERGED_IMPLIB}" -lnetapi32 ${T_LIBS}
               "-L${GCC_LIB_DIR}" -lgcc -lgcc_eh "${GCC_LIB_DIR}/crtend.o"
-              "${RYWIN_CRT_LIB}" "-L${RYWIN_ROOT}/usr/lib"
+              "-L${RYWIN_ROOT}/usr/lib"
               "-L${RYWIN_ROOT}/usr/lib/w32api"
               -ladvapi32 -lshell32 -luser32 -lkernel32 -lntdll
-      DEPENDS ${_objs} "${GEN}/${RYWIN_IMPLIB_FILE}" "${GEN}/${RYWIN_DLL_FILE}" "${RYWIN_CRT_LIB}"
+      DEPENDS ${_objs} "${RYWIN_MERGED_IMPLIB}" "${GEN}/${RYWIN_DLL_FILE}"
       COMMENT "链接 ${_outname}.exe")
     set(UTILS_OUTPUTS "${UTILS_OUTPUTS}" "${UTILS_OUT}/${_outname}.exe" PARENT_SCOPE)
   endfunction()
