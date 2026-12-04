@@ -26,26 +26,24 @@ details. */
 /* Use asm names to bypass the --wrap that is being applied to redirect all other
    references to these operators toward the redirectors in the Cygwin DLL; this
    way we can record what definitions were visible at final link time but still
-   send all calls to the redirectors.  */
-外部 WEAK 空 *运算符 新建(std::size_t sz) 无异常 (假)
+   send all calls to the redirectors.  Declarations use distinct C linkage
+   names: clang 不允许在运算符已被使用后再给函数加 asm label。  */
+外部 "C" WEAK 空 *real_new (std::size_t sz) 无异常 (假)
 			__asm__ (REAL_ZNWX);
-外部 WEAK 空 *运算符 新建[](std::size_t sz) 无异常 (假)
+外部 "C" WEAK 空 *real_new_array (std::size_t sz) 无异常 (假)
 			__asm__ (REAL_ZNAX);
-外部 WEAK 空 运算符 删除(空 *p) 无异常 (真)
+外部 "C" WEAK 空 real_delete (空 *p) 无异常 (真)
 			__asm__ (REAL_ZDLPV);
-外部 WEAK 空 运算符 删除[](空 *p) 无异常 (真)
+外部 "C" WEAK 空 real_delete_array (空 *p) 无异常 (真)
 			__asm__ (REAL_ZDAPV);
-外部 WEAK 空 *运算符 新建(std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
+外部 "C" WEAK 空 *real_new_nothrow (std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
 			__asm__ (REAL_ZNWX_NOTHROW_T);
-外部 WEAK 空 *运算符 新建[](std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
+外部 "C" WEAK 空 *real_new_array_nothrow (std::size_t sz, 常量 std::nothrow_t &nt) 无异常 (真)
 			__asm__ (REAL_ZNAX_NOTHROW_T);
-外部 WEAK 空 运算符 删除(空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
+外部 "C" WEAK 空 real_delete_nothrow (空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
 			__asm__ (REAL_ZDLPV_NOTHROW_T);
-外部 WEAK 空 运算符 删除[](空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
+外部 "C" WEAK 空 real_delete_array_nothrow (空 *p, 常量 std::nothrow_t &nt) 无异常 (真)
 			__asm__ (REAL_ZDAPV_NOTHROW_T);
-
-/* Avoid an info message from linker when linking applications.  */
-外部 __declspec(dllimport) 结构体 _reent *_impure_ptr;
 
 /* Initialised in _cygwin_dll_entry. */
 外部 整数 __dynamically_loaded;
@@ -63,10 +61,10 @@ details. */
 
 结构体 per_process_cxx_malloc __cygwin_cxx_malloc =
 {
-  &(运算符 新建), &(运算符 新建[]),
-  &(运算符 删除), &(运算符 删除[]),
-  &(运算符 新建), &(运算符 新建[]),
-  &(运算符 删除), &(运算符 删除[])
+  &real_new, &real_new_array,
+  &real_delete, &real_delete_array,
+  &real_new_nothrow, &real_new_array_nothrow,
+  &real_delete_nothrow, &real_delete_array_nothrow
 };
 
 /* Set up pointers to various pieces so the dll can then use them,
