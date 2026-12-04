@@ -62,3 +62,22 @@ install(DIRECTORY "${NEWLIB_SRC}/libc/include/" DESTINATION include
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/安装运行时.cmake.in"
                "${CMAKE_CURRENT_BINARY_DIR}/安装运行时.cmake" @ONLY)
 install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/安装运行时.cmake")
+
+# ---------------------------------------------------------------------------
+# CPack：单顶层目录的 ZIP 发行包
+# ---------------------------------------------------------------------------
+set(CPACK_GENERATOR ZIP)
+set(CPACK_PACKAGE_NAME "日月")
+set(CPACK_PACKAGE_VERSION "${RYWIN_VERSION}")
+set(CPACK_PACKAGE_FILE_NAME "日月-${RYWIN_VERSION}-x86_64")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+# 源码包忽略规则：排除构建树、版本库与编译产物。
+set(CPACK_SOURCE_IGNORE_FILES
+    "/构建/"
+    "/build-check/"
+    "/.git/"
+    ".log$"
+    ".o$"
+    ".tmp$"
+    ".exe$")
+include(CPack)
