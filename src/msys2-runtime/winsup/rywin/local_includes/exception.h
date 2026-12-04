@@ -27,7 +27,7 @@ public:
       .seh_handlerdata							\n\
       .long 1								\n\
       .rva 1b, 1b, 1b, 1b						\n\
-      .seh_code								\n");
+      .text								\n");
   };
   ~exception () __attribute__ ((always_inline))
   {

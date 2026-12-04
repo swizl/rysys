@@ -49,7 +49,7 @@ unset(CYGSERVER_LIB CACHE)
 set(CYGSERVER_LIB "${GEN}/libcygserver.a")
 
 option(RYWIN_DEBUGGING "Build DLL with DEBUGGING consistency checks" OFF)
-set(RYWIN_OPTIMIZE "-O2;-g;-gdwarf-4;-fno-integrated-as")
+set(RYWIN_OPTIMIZE "-O2;-g;-gdwarf-4")
 
 find_program(BASH_EXECUTABLE   bash    REQUIRED)
 find_program(PERL_EXECUTABLE   perl    REQUIRED)
@@ -109,22 +109,10 @@ if(NOT RYWIN_ROOT)
 endif()
 set(RYWIN_TARGET_FLAGS "--target=x86_64-pc-riyue" "--sysroot=${RYWIN_ROOT}")
 string(REPLACE ";" " " RYWIN_TARGET_FLAGS_STR "${RYWIN_TARGET_FLAGS}")
-# clang 22 emits LLVM-only pseudo-ops and COFF section forms that GNU as
-# rejects when -fno-integrated-as is in effect (.seh_startepilogue,
-# 4-argument COFF .section, .p2align fill byte).  Build the filtering
-# assembler wrapper once and let clang find it via -B.
-# 本项目的 clang 默认输出中文汇编（GNU as 不认），构建时用 -mllvm
-# -x86-chinese-asm=false 关掉中文助记符/寄存器名。
-set(AS_FILTER_DIR "${GEN}/asbin")
-file(MAKE_DIRECTORY "${AS_FILTER_DIR}")
-execute_process(
-  COMMAND "${RYWIN_ROOT}/mingw64/bin/clang.exe" -O2
-          -municode -o as.exe "${CS}/配置/tools/filter_as.c"
-  WORKING_DIRECTORY "${AS_FILTER_DIR}"
-  RESULT_VARIABLE _as_filter_rc)
-if(NOT _as_filter_rc EQUAL 0)
-  message(FATAL_ERROR "failed to build the assembler filter")
-endif()
+# 编译与汇编全部走 LLVM：clang 直接生成 COFF 目标文件（集成汇编器），
+# 不再经过 GNU as，也不再需要 filter_as 包装脚本。
+# 本项目的 clang 默认输出中文汇编，汇编源码仍是英文助记符，构建时用
+# -mllvm -x86-chinese-asm=false 关掉中文助记符/寄存器名。
 set(RYWIN_COMMON_FLAGS
     -DHAVE_CONFIG_H
     -D__日月系统__
@@ -139,7 +127,6 @@ set(RYWIN_COMMON_FLAGS
     "-DRYWIN_RUNTIME_COMMIT_HEX=${RYWIN_RUNTIME_COMMIT_HEX}"
     -mllvm
     -x86-chinese-asm=false
-    "-B${AS_FILTER_DIR}"
     ${RYWIN_OPTIMIZE})
 
 set(RYWIN_CXX_FLAGS
