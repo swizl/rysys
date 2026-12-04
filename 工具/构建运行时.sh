@@ -18,13 +18,22 @@ case "$INSTALL_PREFIX" in
   *) INSTALL_PREFIX="$ROOT/$INSTALL_PREFIX" ;;
 esac
 
+# 配置与打包共用同一个时间戳，保证 ZIP 内条目时间可复现。
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+  SOURCE_DATE_EPOCH=$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || true)
+  case "$SOURCE_DATE_EPOCH" in
+    ''|*[!0-9]*) SOURCE_DATE_EPOCH=0 ;;
+  esac
+fi
+export SOURCE_DATE_EPOCH
+
 CMAKE_BIN=$(command -v "${CMAKE:-cmake}" || true)
 NINJA_BIN=$(command -v "${NINJA:-ninja}" || true)
 CTEST_BIN=$(command -v "${CTEST:-ctest}" || true)
 CPACK_BIN=$(command -v "${CPACK:-cpack}" || true)
 
 usage() {
-  echo "用法：$0 {configure|build|test|package|clean}"
+  echo "用法：$0 {configure|build|test|package|clean|accept}"
   echo "环境变量：BUILD_ROOT、INSTALL_PREFIX、SOURCE_DATE_EPOCH、CMAKE、NINJA、CTEST、CPACK"
   echo "配置转发：RYWIN_LLVM_ROOT、RYWIN_SYSROOT、RYWIN_GCC_VERSION"
 }
@@ -76,6 +85,10 @@ case "${1:-}" in
       exit 127
     fi
     (cd "$BUILD_ROOT" && "$CPACK_BIN" --config "$BUILD_ROOT/CPackConfig.cmake")
+    ;;
+  accept)
+    require_cmake
+    exec "$ROOT/测试/干净构建.sh"
     ;;
   clean)
     BUILD_ROOT=$(realpath -m -- "$BUILD_ROOT")

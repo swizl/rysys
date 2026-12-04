@@ -40,7 +40,7 @@ set(GEN "${CMAKE_CURRENT_BINARY_DIR}")
 # ---------------------------------------------------------------------------
 # 依赖产物全部来自顶层 ExternalProject（newlib、启动库、cygserver），
 # 不再读取旧 autotools 构建树。
-foreach(_dep NEWLIB_BUILD STARTUP_BUILD CYGSERVER_BUILD)
+foreach(_dep NEWLIB_BUILD STARTUP_BUILD CYGSERVER_BUILD RYWIN_BUILD_ROOT)
   if(NOT ${_dep} OR NOT IS_DIRECTORY "${${_dep}}")
     message(FATAL_ERROR "缺少必需参数 ${_dep}（应由顶层 CMake 传入）")
   endif()
@@ -107,6 +107,9 @@ string(REPLACE ";" " " RYWIN_TARGET_FLAGS_STR "${RYWIN_TARGET_FLAGS}")
 set(RYWIN_COMMON_FLAGS
     -DHAVE_CONFIG_H
     -D__日月系统__
+    -fdebug-compilation-dir=.
+    -mno-incremental-linker-compatible
+    "-fdebug-prefix-map=${RYWIN_BUILD_ROOT}=/build"
     -U_FORTIFY_SOURCE
     -mcmodel=small
     -fno-common
@@ -326,6 +329,7 @@ add_custom_command(OUTPUT "${GEN}/rywin-lld.def"
 set(_vers_cppflags "-I${GEN} -I${CS}/local_includes -I${CS} -I${CS}/include -DRYWIN_RUNTIME_COMMIT=${RYWIN_RUNTIME_COMMIT}")
 add_custom_command(OUTPUT "${GEN}/version.cc" "${GEN}/winver.o"
   COMMAND "${CMAKE_COMMAND}" -E env "CC=${CMAKE_C_COMPILER}"
+          "SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
           "${BASH_EXECUTABLE}" "${CS}/scripts/mkvers.sh"
           "${CS}/include/rywin/version.h" "${CS}/winver.rc"
           "${WINDRES_EXECUTABLE}" ${_vers_cppflags}

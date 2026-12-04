@@ -33,7 +33,7 @@ set(NEWLIB_CONFIGURE_COMMAND
     --build=x86_64-pc-msys
     --host=x86_64-pc-cygwin
     --target=x86_64-pc-riyue
-    "CC=${clang} --target=x86_64-pc-riyue -nostdinc -D__日月__ -B${NEWLIB_BUILD}/ -isystem ${NEWLIB_BUILD}/targ-include -isystem ${NEWLIB_SRC}/libc/include -isystem ${CLANG_RESOURCE_INCLUDE} -I${RYWIN_SRC}/include"
+    "CC=${clang} --target=x86_64-pc-riyue -nostdinc -D__日月__ -B${NEWLIB_BUILD}/ -isystem ${NEWLIB_BUILD}/targ-include -isystem ${NEWLIB_SRC}/libc/include -isystem ${CLANG_RESOURCE_INCLUDE} -I${RYWIN_SRC}/include -fdebug-compilation-dir=. -fdebug-prefix-map=${BUILD_ROOT}=/build -mno-incremental-linker-compatible"
     "AR=${llvm_ar}"
     "RANLIB=${llvm_ranlib}"
     "CFLAGS=-g -O2"
@@ -77,6 +77,7 @@ ExternalProject_Add(rywin_startup
         "-DCMAKE_ASM_COMPILER=${clang}"
         "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
         "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
+        "-DRYWIN_BUILD_ROOT=${BUILD_ROOT}"
         "-DRYWIN_SRC=${RYWIN_SRC}"
         "-DNEWLIB_SRC=${NEWLIB_SRC}"
         "-DNEWLIB_BUILD=${NEWLIB_BUILD}"
@@ -107,6 +108,7 @@ ExternalProject_Add(rywin_cygserver
         "-DCMAKE_CXX_COMPILER=${CLANGXX}"
         "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
         "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
+        "-DRYWIN_BUILD_ROOT=${BUILD_ROOT}"
         "-DRUNTIME_SRC=${RUNTIME_SRC}"
         "-DRYWIN_SRC=${RYWIN_SRC}"
         "-DNEWLIB_SRC=${NEWLIB_SRC}"
@@ -139,6 +141,7 @@ ExternalProject_Add(rywin_runtime
         "-DRYWIN_ROOT=${RYWIN_SYSROOT}"
         "-DRYWIN_GCC_VERSION=${RYWIN_GCC_VERSION}"
         "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
+        "-DRYWIN_BUILD_ROOT=${BUILD_ROOT}"
         "-DNEWLIB_BUILD=${NEWLIB_BUILD}"
         "-DSTARTUP_BUILD=${STARTUP_DIR}"
         "-DCYGSERVER_BUILD=${CYGSERVER_DIR}"

@@ -4,6 +4,9 @@ project(rywin_startup LANGUAGES C CXX ASM)
 
 set(CS "${RYWIN_SRC}")
 set(GEN "${CMAKE_CURRENT_BINARY_DIR}")
+if(NOT RYWIN_BUILD_ROOT)
+    message(FATAL_ERROR "缺少必需参数 RYWIN_BUILD_ROOT（应由顶层 CMake 传入）")
+endif()
 
 include("${RYWIN_CMAKE_DIR}/配置头.cmake")
 rywin_generate_config_h("${GEN}")
@@ -23,7 +26,9 @@ set(COMMON_DEFS
     -DHAVE_CONFIG_H -D__日月系统__ -D__日月__ -U_FORTIFY_SOURCE
     -mcmodel=small -fno-common -fmessage-length=0
     -Wno-unknown-warning-option -Wno-unused-command-line-argument
-    -mllvm -x86-chinese-asm=false -O2 -g -gdwarf-4)
+    -mllvm -x86-chinese-asm=false -fdebug-compilation-dir=.
+    -mno-incremental-linker-compatible
+    "-fdebug-prefix-map=${RYWIN_BUILD_ROOT}=/build" -O2 -g -gdwarf-4)
 # 传入 CMAKE_*_FLAGS 时必须是空格分隔的字符串，否则列表会带分号被当成单个参数。
 string(JOIN " " COMMON_DEFS_STR ${COMMON_DEFS})
 
