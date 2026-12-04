@@ -33,3 +33,6 @@ if(NOT DEFINED RYWIN_RUNTIME_COMMIT)
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/宿主工具.cmake")
+
+include(ExternalProject)
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/源码依赖.cmake")
