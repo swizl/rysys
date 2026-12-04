@@ -31,7 +31,7 @@ WCHAR global_progname[NT_MAX_PATH];
 
 /* program exit the program */
 
-enum exit_states
+枚举 exit_states
 {
   ES_NOT_EXITING = 0,
   ES_EXIT_STARTING,
@@ -49,7 +49,7 @@ enum exit_states
 
 /* The type of symlink to create.  The value is set depending on the
    "winsymlinks" setting of the CYGWIN environment variable. */
-enum winsym_t
+枚举 winsym_t
 {
   WSYM_default = 0,
   WSYM_lnk,
@@ -63,41 +63,41 @@ enum winsym_t
 exit_states NO_COPY exit_state;
 
 /* Set in init.cc.  Used to check if Cygwin DLL is dynamically loaded. */
-int NO_COPY dynamically_loaded;
+整数 NO_COPY dynamically_loaded;
 
 /* Some CYGWIN environment variable variables. */
-bool allow_glob = true;
-bool ignore_case_with_glob;
-bool pipe_byte = true; /* Default to byte mode so that C# programs work. */
-bool reset_com;
-bool wincmdln = true;
+布尔类型 allow_glob = 真;
+布尔类型 ignore_case_with_glob;
+布尔类型 pipe_byte = 真; /* Default to byte mode so that C# programs work. */
+布尔类型 reset_com;
+布尔类型 wincmdln = 真;
 winsym_t allow_winsymlinks = WSYM_deepcopy;
-bool disable_pcon;
-bool winjitdebug = false;
-bool nativeinnerlinks = true;
+布尔类型 disable_pcon;
+布尔类型 winjitdebug = 假;
+布尔类型 nativeinnerlinks = 真;
 
 /* Taken from BSD libc:
    This variable is zero until a process has created a pthread.  It is used
    to avoid calling locking functions in libc when they are not required.
    Note that this is moderately dangerous.  Do not rely on it if the public
    API is also used from a non-pthread thread like the signal thread. */
-int NO_COPY __isthreaded = 0;
+整数 NO_COPY __isthreaded = 0;
 
-int __argc_safe;
-int __argc;
-char **__argv;
+整数 __argc_safe;
+整数 __argc;
+字符 **__argv;
 /* Set via setproctitle */
-char *__argv0_orig;
+字符 *__argv0_orig;
 
 _cygtls NO_COPY *_main_tls /* !globals.h */;
 
-bool NO_COPY cygwin_finished_initializing;
+布尔类型 NO_COPY cygwin_finished_initializing;
 
-bool NO_COPY _cygwin_testing;
+布尔类型 NO_COPY _cygwin_testing;
 
-char NO_COPY almost_null[1];
+字符 NO_COPY almost_null[1];
 
-extern "C" {
+外部 "C" {
 
   /* Heavily-used const UNICODE_STRINGs are defined here once.  The idea is a
      speed improvement by not having to initialize a UNICODE_STRING every time
@@ -117,49 +117,49 @@ extern "C" {
 	  { Length: sizeof (_s) - sizeof (WCHAR), \
 	    MaximumLength: sizeof (_s), \
 	    Buffer: (PWSTR) (_s) }
-  extern UNICODE_STRING _RDATA ro_u_empty = _ROU (L"");
-  extern UNICODE_STRING _RDATA ro_u_lnk = _ROU (L".lnk");
-  extern UNICODE_STRING _RDATA ro_u_exe = _ROU (L".exe");
-  extern UNICODE_STRING _RDATA ro_u_scr = _ROU (L".scr");
-  extern UNICODE_STRING _RDATA ro_u_sys = _ROU (L".sys");
-  extern UNICODE_STRING _RDATA ro_u_proc = _ROU (L"proc");
-  extern UNICODE_STRING _RDATA ro_u_dev = _ROU (L"dev");
-  extern UNICODE_STRING _RDATA ro_u_natp = _ROU (L"\\??\\");
-  extern UNICODE_STRING _RDATA ro_u_uncp = _ROU (L"\\??\\UNC\\");
-  extern UNICODE_STRING _RDATA ro_u_mtx = _ROU (L"mtx");
-  extern UNICODE_STRING _RDATA ro_u_csc = _ROU (L"CSC-CACHE");
-  extern UNICODE_STRING _RDATA ro_u_fat = _ROU (L"FAT");
-  extern UNICODE_STRING _RDATA ro_u_exfat = _ROU (L"exFAT");
-  extern UNICODE_STRING _RDATA ro_u_mvfs = _ROU (L"MVFS");
-  extern UNICODE_STRING _RDATA ro_u_nfs = _ROU (L"NFS");
-  extern UNICODE_STRING _RDATA ro_u_ntfs = _ROU (L"NTFS");
+  外部 UNICODE_STRING _RDATA ro_u_empty = _ROU (L"");
+  外部 UNICODE_STRING _RDATA ro_u_lnk = _ROU (L".lnk");
+  外部 UNICODE_STRING _RDATA ro_u_exe = _ROU (L".exe");
+  外部 UNICODE_STRING _RDATA ro_u_scr = _ROU (L".scr");
+  外部 UNICODE_STRING _RDATA ro_u_sys = _ROU (L".sys");
+  外部 UNICODE_STRING _RDATA ro_u_proc = _ROU (L"proc");
+  外部 UNICODE_STRING _RDATA ro_u_dev = _ROU (L"dev");
+  外部 UNICODE_STRING _RDATA ro_u_natp = _ROU (L"\\??\\");
+  外部 UNICODE_STRING _RDATA ro_u_uncp = _ROU (L"\\??\\UNC\\");
+  外部 UNICODE_STRING _RDATA ro_u_mtx = _ROU (L"mtx");
+  外部 UNICODE_STRING _RDATA ro_u_csc = _ROU (L"CSC-CACHE");
+  外部 UNICODE_STRING _RDATA ro_u_fat = _ROU (L"FAT");
+  外部 UNICODE_STRING _RDATA ro_u_exfat = _ROU (L"exFAT");
+  外部 UNICODE_STRING _RDATA ro_u_mvfs = _ROU (L"MVFS");
+  外部 UNICODE_STRING _RDATA ro_u_nfs = _ROU (L"NFS");
+  外部 UNICODE_STRING _RDATA ro_u_ntfs = _ROU (L"NTFS");
   /* No typo!  It's actually "SF", not "FS", and the trailing NUL is counted
      in the reply from the filesystem. */
-  extern UNICODE_STRING _RDATA ro_u_prlfs = _ROU (L"PrlSF\0");
-  extern UNICODE_STRING _RDATA ro_u_refs = _ROU (L"ReFS");
-  extern UNICODE_STRING _RDATA ro_u_udf = _ROU (L"UDF");
-  extern UNICODE_STRING _RDATA ro_u_unixfs = _ROU (L"UNIXFS");
-  extern UNICODE_STRING _RDATA ro_u_nwfs = _ROU (L"NWFS");
-  extern UNICODE_STRING _RDATA ro_u_ncfsd = _ROU (L"NcFsd");
-  extern UNICODE_STRING _RDATA ro_u_afs = _ROU (L"AFSRDRFsd");
-  extern UNICODE_STRING _RDATA ro_u_volume = _ROU (L"\\??\\Volume{");
-  extern UNICODE_STRING _RDATA ro_u_pipedir = _ROU (L"\\\\?\\PIPE\\");
-  extern UNICODE_STRING _RDATA ro_u_globalroot = _ROU (L"\\\\.\\GLOBALROOT");
-  extern UNICODE_STRING _RDATA ro_u_null = _ROU (L"\\Device\\Null");
-  extern UNICODE_STRING _RDATA ro_u_natdir = _ROU (L"Directory");
-  extern UNICODE_STRING _RDATA ro_u_natsyml = _ROU (L"SymbolicLink");
-  extern UNICODE_STRING _RDATA ro_u_natdev = _ROU (L"Device");
-  extern UNICODE_STRING _RDATA ro_u_npfs = _ROU (L"\\Device\\NamedPipe\\");
-  extern UNICODE_STRING _RDATA ro_u_mq_suffix = _ROU (L":mqueue");
+  外部 UNICODE_STRING _RDATA ro_u_prlfs = _ROU (L"PrlSF\0");
+  外部 UNICODE_STRING _RDATA ro_u_refs = _ROU (L"ReFS");
+  外部 UNICODE_STRING _RDATA ro_u_udf = _ROU (L"UDF");
+  外部 UNICODE_STRING _RDATA ro_u_unixfs = _ROU (L"UNIXFS");
+  外部 UNICODE_STRING _RDATA ro_u_nwfs = _ROU (L"NWFS");
+  外部 UNICODE_STRING _RDATA ro_u_ncfsd = _ROU (L"NcFsd");
+  外部 UNICODE_STRING _RDATA ro_u_afs = _ROU (L"AFSRDRFsd");
+  外部 UNICODE_STRING _RDATA ro_u_volume = _ROU (L"\\??\\Volume{");
+  外部 UNICODE_STRING _RDATA ro_u_pipedir = _ROU (L"\\\\?\\PIPE\\");
+  外部 UNICODE_STRING _RDATA ro_u_globalroot = _ROU (L"\\\\.\\GLOBALROOT");
+  外部 UNICODE_STRING _RDATA ro_u_null = _ROU (L"\\Device\\Null");
+  外部 UNICODE_STRING _RDATA ro_u_natdir = _ROU (L"Directory");
+  外部 UNICODE_STRING _RDATA ro_u_natsyml = _ROU (L"SymbolicLink");
+  外部 UNICODE_STRING _RDATA ro_u_natdev = _ROU (L"Device");
+  外部 UNICODE_STRING _RDATA ro_u_npfs = _ROU (L"\\Device\\NamedPipe\\");
+  外部 UNICODE_STRING _RDATA ro_u_mq_suffix = _ROU (L":mqueue");
   #undef _ROU
 
-  char **environ;
+  字符 **environ;
   /* __progname used in getopt error message is an alias of
      program_invocation_short_name. */
-  char *program_invocation_short_name;
-  char *program_invocation_name;
-  static MTinterface _mtinterf;
-  struct per_process __cygwin_user_data =
+  字符 *program_invocation_short_name;
+  字符 *program_invocation_name;
+  静态 MTinterface _mtinterf;
+  结构体 per_process __cygwin_user_data =
   {/* initial_sp */ 0, /* magic_biscuit */ 0,
    /* dll_major */ CYGWIN_VERSION_DLL_MAJOR,
    /* dll_major */ CYGWIN_VERSION_DLL_MINOR,
@@ -185,20 +185,20 @@ extern "C" {
    /* threadinterface */ &_mtinterf,
    /* impure_ptr */ _GLOBAL_REENT,
   };
-  int _check_for_executable = true;
+  整数 _check_for_executable = 真;
 
   /* This was a bool initially, just indicating if we're in the forked
      child during fork(2).  However, we need an indicator accessible from
      plain C we can ask if we're in a forked child even after fork(2)
      finished.  Therefore redefined how we use this variable. */
-  enum {
+  枚举 {
     NOT_FORKED	= 0,
     FORKING	= 1,
     FORKED	= 2
   };
-  int NO_COPY __in_forkee;
+  整数 NO_COPY __in_forkee;
 };
 
-int NO_COPY __api_fatal_exit_val = 1;
+整数 NO_COPY __api_fatal_exit_val = 1;
 
 EXPORT_ALIAS (program_invocation_short_name, __progname)

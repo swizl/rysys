@@ -1,13 +1,15 @@
 #!/usr/bin/perl
+use utf8; # 源码字节流与脚本 UTF-8 字节一致，中文正则才能匹配
+use open qw(:std :encoding(UTF-8));
 my @argv = @ARGV;
 $_ = join('', <>);
 s/\s+\n/\n/sog;
 s/\n[^\n]*!globals.h[^\n]*\n/\n/sog;
 s%/\*.*?\*/%%sog;
 s/EXPORT_ALIAS.*\n//so;
-s/(enum\s.*?{.*?})/munge($1)/soge;
-s/^(\s*)([a-zA-Z_])/$1extern $2/mog;
-s/extern (extern|enum)/$1/sog;
+s/((?:enum|枚举)\s.*?{.*?})/munge($1)/soge;
+s/^(\s*)([a-zA-Z_]|枚举|布尔类型|整数|字符|无符号|常量|外部|长整型|双精度|浮点|短整型|类型定义|联合体|结构体|空)/$1extern $2/mog;
+s/extern (extern|enum|枚举|外部)/$1/sog;
 s/\n\s*extern static[^\n]*\n/\n/sog;
 s/\s+=.*?;/;/sog;
 s/^\n+//sog;
