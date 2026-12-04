@@ -48,3 +48,17 @@ set_tests_properties(runtime_smoke PROPERTIES TIMEOUT 15)
 
 add_test(NAME 分配器探针 COMMAND "${RUNTIME_BUILD}/分配器探针.exe")
 set_tests_properties(分配器探针 PROPERTIES TIMEOUT 15)
+
+# ---------------------------------------------------------------------------
+# 安装：newlib 公共头 + 委托运行时子项目安装
+# ---------------------------------------------------------------------------
+install(DIRECTORY "${NEWLIB_BUILD}/targ-include/" DESTINATION include
+        FILES_MATCHING PATTERN "*.h")
+install(DIRECTORY "${NEWLIB_SRC}/libc/include/" DESTINATION include
+        FILES_MATCHING PATTERN "*.h")
+
+# 运行时（DLL/工具/导入库/头文件/构建信息/许可证）由运行时子项目安装。
+# DESTDIR 环境变量会被子进程继承，DESTDIR 安装同样生效。
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/安装运行时.cmake.in"
+               "${CMAKE_CURRENT_BINARY_DIR}/安装运行时.cmake" @ONLY)
+install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/安装运行时.cmake")

@@ -604,6 +604,7 @@ if(RYWIN_BUILD_UTILS)
     COMMENT "复制 ${RYWIN_DLL_FILE} 到工具目录"
     VERBATIM)
   add_custom_target(utils_dll ALL DEPENDS "${UTILS_OUT}/${RYWIN_DLL_FILE}")
+  install(FILES ${UTILS_OUTPUTS} DESTINATION bin)
 
   # -------------------------------------------------------------------------
   # 分配器回归探针：std::vector<int> 走默认分配表，析构不得递归或挂死。
@@ -625,3 +626,31 @@ if(RYWIN_BUILD_UTILS)
     VERBATIM)
   add_custom_target(allocator_probe ALL DEPENDS "${PROBE_EXE}")
 endif()
+
+# ---------------------------------------------------------------------------
+# 安装布局：DLL 在根，工具在 bin，导入库在 lib，头文件在 include
+# ---------------------------------------------------------------------------
+install(FILES "${GEN}/${RYWIN_DLL_FILE}" DESTINATION .)
+install(FILES "${RYWIN_MERGED_IMPLIB}" DESTINATION lib)
+install(DIRECTORY "${CS}/include/" DESTINATION include)
+
+# 构建信息：只用固定 SOURCE_DATE_EPOCH，不写入当前时间。
+file(GENERATE OUTPUT "${GEN}/构建信息.txt" CONTENT
+"版本: ${RYWIN_VERSION}
+提交: ${RYWIN_RUNTIME_COMMIT}
+SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH}
+Clang: ${CMAKE_C_COMPILER_VERSION}
+GCC: ${RYWIN_GCC_VERSION}
+目标平台: x86_64-pc-riyue
+")
+install(FILES "${GEN}/构建信息.txt" DESTINATION .)
+
+# 许可证
+install(FILES
+  "${RUNTIME_SRC}/COPYING"
+  "${RUNTIME_SRC}/COPYING.LIB"
+  "${RUNTIME_SRC}/COPYING.LIBGLOSS"
+  "${RUNTIME_SRC}/COPYING.NEWLIB"
+  "${RUNTIME_SRC}/COPYING3"
+  "${RUNTIME_SRC}/COPYING3.LIB"
+  DESTINATION share/licenses/日月)
