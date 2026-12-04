@@ -75,14 +75,14 @@
 #define FE_ROUNDING_MASK \
   (FE_TONEAREST | FE_DOWNWARD | FE_UPWARD | FE_TOWARDZERO)
 
-static __FLT_TYPE
+静态 __FLT_TYPE
 internal_modf (__FLT_TYPE value, __FLT_TYPE *iptr)
 {
   __FLT_TYPE int_part = (__FLT_TYPE) 0.0;
   /* truncate */
   /* truncate */
 #ifdef __x86_64__
-  asm volatile ("pushq %%rax\n\tsubq $8, %%rsp\n"
+  asm 易变 ("pushq %%rax\n\tsubq $8, %%rsp\n"
     "fnstcw 4(%%rsp)\n"
     "movzwl 4(%%rsp), %%eax\n"
     "orb $12, %%ah\n"
@@ -92,7 +92,7 @@ internal_modf (__FLT_TYPE value, __FLT_TYPE *iptr)
     "fldcw 4(%%rsp)\n"
     "addq $8, %%rsp\npopq %%rax" : "=t" (int_part) : "0" (value)); /* round */
 #else
-  asm volatile ("push %%eax\n\tsubl $8, %%esp\n"
+  asm 易变 ("push %%eax\n\tsubl $8, %%esp\n"
     "fnstcw 4(%%esp)\n"
     "movzwl 4(%%esp), %%eax\n"
     "orb $12, %%ah\n"
@@ -102,118 +102,118 @@ internal_modf (__FLT_TYPE value, __FLT_TYPE *iptr)
     "fldcw 4(%%esp)\n"
     "addl $8, %%esp\n\tpop %%eax\n" : "=t" (int_part) : "0" (value)); /* round */
 #endif
-  if (iptr)
+  如果 (iptr)
     *iptr = int_part;
-  return (isinf (value) ?  (__FLT_TYPE) 0.0 : value - int_part);
+  返回 (isinf (value) ?  (__FLT_TYPE) 0.0 : value - int_part);
 }
 
-__FLT_TYPE __cdecl __FLT_ABI(__powi) (__FLT_TYPE x, int n);
+__FLT_TYPE __cdecl __FLT_ABI(__powi) (__FLT_TYPE x, 整数 n);
 
 __FLT_TYPE __cdecl
 __FLT_ABI(pow) (__FLT_TYPE x, __FLT_TYPE y)
 {
-  int x_class = fpclassify (x);
-  int y_class = fpclassify (y);
-  long odd_y = 0;
+  整数 x_class = fpclassify (x);
+  整数 y_class = fpclassify (y);
+  长整型 odd_y = 0;
   __FLT_TYPE d, rslt;
 
-  if (y_class == FP_ZERO || x == __FLT_CST(1.0))
-    return __FLT_CST(1.0);
-  else if (x_class == FP_NAN || y_class == FP_NAN)
+  如果 (y_class == FP_ZERO || x == __FLT_CST(1.0))
+    返回 __FLT_CST(1.0);
+  否则 如果 (x_class == FP_NAN || y_class == FP_NAN)
     {
-      if (x_class == FP_NAN) {
+      如果 (x_class == FP_NAN) {
         errno = EDOM;
-        return x;
-      } else {
+        返回 x;
+      } 否则 {
         errno = EDOM;
-        return y;
+        返回 y;
       }
     }
-  else if (x_class == FP_ZERO)
+  否则 如果 (x_class == FP_ZERO)
     {
-      if (y_class == FP_INFINITE)
-	return (signbit(y) ? __FLT_HUGE_VAL : __FLT_CST(0.0));
+      如果 (y_class == FP_INFINITE)
+	返回 (signbit(y) ? __FLT_HUGE_VAL : __FLT_CST(0.0));
 
-      if (signbit(x) && internal_modf (y, &d) != 0.0)
+      如果 (signbit(x) && internal_modf (y, &d) != 0.0)
 	{
-	  return signbit (y) ? (1.0 / -x) : __FLT_CST (0.0);
+	  返回 signbit (y) ? (1.0 / -x) : __FLT_CST (0.0);
 	  /*errno = EDOM;
 	  return -__FLT_NAN; */
 	}
       odd_y = (internal_modf (__FLT_ABI (ldexp) (y, -1), &d) != 0.0) ? 1 : 0;
-      if (!signbit(y))
+      如果 (!signbit(y))
 	{
-	  if (!odd_y || !signbit (x))
-	    return __FLT_CST (0.0);
-	  return -__FLT_CST(0.0);
+	  如果 (!odd_y || !signbit (x))
+	    返回 __FLT_CST (0.0);
+	  返回 -__FLT_CST(0.0);
 	}
 
-      if (!odd_y || !signbit (x))
-	return __FLT_HUGE_VAL;
-      return (signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
+      如果 (!odd_y || !signbit (x))
+	返回 __FLT_HUGE_VAL;
+      返回 (signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
     }
-  else if (y_class == FP_INFINITE)
+  否则 如果 (y_class == FP_INFINITE)
     {
       __FLT_TYPE a_x;
 
-      if (x_class == FP_INFINITE)
-	return (signbit (y) ? __FLT_CST (0.0) : __FLT_HUGE_VAL);
+      如果 (x_class == FP_INFINITE)
+	返回 (signbit (y) ? __FLT_CST (0.0) : __FLT_HUGE_VAL);
       a_x = (signbit (x) ? -x : x);
-      if (a_x == 1.0)
-	return __FLT_CST (1.0);
-      if (a_x > 1.0)
-	return (signbit (y) == 0 ? __FLT_HUGE_VAL : __FLT_CST (0.0));
-      return (!signbit (y) ? __FLT_CST (0.0) : __FLT_HUGE_VAL);
+      如果 (a_x == 1.0)
+	返回 __FLT_CST (1.0);
+      如果 (a_x > 1.0)
+	返回 (signbit (y) == 0 ? __FLT_HUGE_VAL : __FLT_CST (0.0));
+      返回 (!signbit (y) ? __FLT_CST (0.0) : __FLT_HUGE_VAL);
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
       /* pow (x, y) signals the invalid operation exception for finite x < 0 and finite non-integer y.  */
-      if (signbit(x) && internal_modf (y, &d) != 0.0)
+      如果 (signbit(x) && internal_modf (y, &d) != 0.0)
 	{
-	  return signbit(y) ? 1.0 / -x : -x;
+	  返回 signbit(y) ? 1.0 / -x : -x;
 	  /*errno = EDOM;
 	  return -__FLT_NAN;*/
 	}
       odd_y = (internal_modf (__FLT_ABI (ldexp) (y, -1), &d) != 0.0) ? 1 : 0;
       /* pow( -inf, y) = +0 for y<0 and not an odd integer,  */
-      if (signbit(x) && signbit(y) && !odd_y)
-	return __FLT_CST(0.0);
+      如果 (signbit(x) && signbit(y) && !odd_y)
+	返回 __FLT_CST(0.0);
       /* pow( -inf, y) = -inf for y an odd integer > 0.  */
-      if (signbit(x) && !signbit(y) && odd_y)
-	return -__FLT_HUGE_VAL;
+      如果 (signbit(x) && !signbit(y) && odd_y)
+	返回 -__FLT_HUGE_VAL;
       /* pow( -inf, y) = +inf for y>0 and not an odd integer.  */
-      if (signbit(x) && !signbit(y) && !odd_y)
-	return __FLT_HUGE_VAL;
+      如果 (signbit(x) && !signbit(y) && !odd_y)
+	返回 __FLT_HUGE_VAL;
       /* pow (+/-inf, y) is +/-0 with no exception for y an odd integer < 0. */
-      if (signbit(y))
+      如果 (signbit(y))
       {
         /* pow (+/-inf, y) is +0 with no exception for finite y < 0 and not an odd integer.  */
-	return (odd_y && signbit(x) ? -__FLT_CST(0.0) : __FLT_CST(0.0));
+	返回 (odd_y && signbit(x) ? -__FLT_CST(0.0) : __FLT_CST(0.0));
       }
       /* pow (+/-inf, y) is +/-inf with no exception for finite y > 0 an odd integer.  */
       /* pow (+/-inf, y) is +inf with no exception for finite y > 0 and not an odd integer.  */
-      return (odd_y && signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
+      返回 (odd_y && signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
     }
 
-  if (internal_modf (y, &d) != 0.0)
+  如果 (internal_modf (y, &d) != 0.0)
     {
-      if (signbit (x))
+      如果 (signbit (x))
 	{
 	  errno = EDOM;
-	  return -__FLT_NAN;
+	  返回 -__FLT_NAN;
 	}
-      if (y == __FLT_CST(0.5))
+      如果 (y == __FLT_CST(0.5))
 	{
-	  asm volatile ("fsqrt" : "=t" (rslt) : "0" (x));
-	  return rslt;
+	  asm 易变 ("fsqrt" : "=t" (rslt) : "0" (x));
+	  返回 rslt;
 	}
     }
-  else if ((d <= (__FLT_TYPE) INT_MAX && d >= (__FLT_TYPE) INT_MIN))
-     return __FLT_ABI (__powi) (x, (int) y);
+  否则 如果 ((d <= (__FLT_TYPE) INT_MAX && d >= (__FLT_TYPE) INT_MIN))
+     返回 __FLT_ABI (__powi) (x, (整数) y);
   /* As exp already checks for minlog and maxlog no further checks are necessary.  */
-  rslt = (__FLT_TYPE) exp2l ((long double) y * log2l ((long double) __FLT_ABI(fabs) (x)));
+  rslt = (__FLT_TYPE) exp2l ((长整型 双精度) y * log2l ((长整型 双精度) __FLT_ABI(fabs) (x)));
 
-  if (signbit (x) && internal_modf (__FLT_ABI (ldexp) (y, -1), &d) != 0.0)
+  如果 (signbit (x) && internal_modf (__FLT_ABI (ldexp) (y, -1), &d) != 0.0)
     rslt = -rslt;
-  return rslt;
+  返回 rslt;
 }

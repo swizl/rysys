@@ -49,27 +49,27 @@
 __FLT_TYPE
 __FLT_ABI(acosh) (__FLT_TYPE x)
 {
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN)
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN)
     {
       errno = EDOM;
-      return x;
+      返回 x;
     }
-  else if (x < __FLT_CST(1.0))
+  否则 如果 (x < __FLT_CST(1.0))
     {
       errno = EDOM;
-      return __FLT_NAN;
+      返回 __FLT_NAN;
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
       errno = EDOM;
-      return __FLT_NAN;
+      返回 __FLT_NAN;
     }
 
-  if (x > __FLT_CST(0x1p32))
-    return __FLT_ABI (__fast_log) (x) + 6.9314718055994530941723E-1L;
+  如果 (x > __FLT_CST(0x1p32))
+    返回 __FLT_ABI (__fast_log) (x) + 6.9314718055994530941723E-1L;
 
-  return __FLT_ABI (__fast_log) (x +
+  返回 __FLT_ABI (__fast_log) (x +
    __FLT_ABI (__fast_sqrt) ((x + __FLT_CST(1.0)) * (x - __FLT_CST(1.0))));
 }
 

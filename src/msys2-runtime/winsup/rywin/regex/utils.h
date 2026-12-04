@@ -42,7 +42,7 @@
 
 #define	NC_MAX		(CHAR_MAX - CHAR_MIN + 1)
 #define	NC		((MB_CUR_MAX) == 1 ? (NC_MAX) : (128))
-typedef unsigned char uch;
+类型定义 无符号 字符 uch;
 
 /* switch off assertions (if not already off) if no REDEBUG */
 #ifndef REDEBUG

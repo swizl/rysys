@@ -257,7 +257,7 @@
 
 #ifndef INT_FAST64_MAX
 # ifdef LLONG_MAX
-typedef long long	int_fast64_t;
+类型定义 长整型 长整型	int_fast64_t;
 #  define INT_FAST64_MIN LLONG_MIN
 #  define INT_FAST64_MAX LLONG_MAX
 # else
@@ -265,7 +265,7 @@ typedef long long	int_fast64_t;
 Please use a compiler that supports a 64-bit integer type (or wider);
 you may need to compile with "-DHAVE_STDINT_H".
 #  endif
-typedef long		int_fast64_t;
+类型定义 长整型		int_fast64_t;
 #  define INT_FAST64_MIN LONG_MIN
 #  define INT_FAST64_MAX LONG_MAX
 # endif
@@ -285,11 +285,11 @@ typedef long		int_fast64_t;
 
 #ifndef INT_FAST32_MAX
 # if INT_MAX >> 31 == 0
-typedef long int_fast32_t;
+类型定义 长整型 int_fast32_t;
 #  define INT_FAST32_MAX LONG_MAX
 #  define INT_FAST32_MIN LONG_MIN
 # else
-typedef int int_fast32_t;
+类型定义 整数 int_fast32_t;
 #  define INT_FAST32_MAX INT_MAX
 #  define INT_FAST32_MIN INT_MIN
 # endif
@@ -297,14 +297,14 @@ typedef int int_fast32_t;
 
 #ifndef INTMAX_MAX
 # ifdef LLONG_MAX
-typedef long long intmax_t;
+类型定义 长整型 长整型 intmax_t;
 #  if HAVE_STRTOLL
 #   define strtoimax strtoll
 #  endif
 #  define INTMAX_MAX LLONG_MAX
 #  define INTMAX_MIN LLONG_MIN
 # else
-typedef long intmax_t;
+类型定义 长整型 intmax_t;
 #  define INTMAX_MAX LONG_MAX
 #  define INTMAX_MIN LONG_MIN
 # endif
@@ -323,21 +323,21 @@ typedef long intmax_t;
 
 #ifndef UINT_FAST64_MAX
 # if defined ULLONG_MAX || defined __LONG_LONG_MAX__
-typedef unsigned long long uint_fast64_t;
+类型定义 无符号 长整型 长整型 uint_fast64_t;
 # else
 #  if ULONG_MAX >> 31 >> 1 < 0xffffffff
 Please use a compiler that supports a 64-bit integer type (or wider);
 you may need to compile with "-DHAVE_STDINT_H".
 #  endif
-typedef unsigned long	uint_fast64_t;
+类型定义 无符号 长整型	uint_fast64_t;
 # endif
 #endif
 
 #ifndef UINTMAX_MAX
 # if defined ULLONG_MAX || defined __LONG_LONG_MAX__
-typedef unsigned long long uintmax_t;
+类型定义 无符号 长整型 长整型 uintmax_t;
 # else
-typedef unsigned long uintmax_t;
+类型定义 无符号 长整型 uintmax_t;
 # endif
 #endif
 
@@ -420,10 +420,10 @@ typedef unsigned long uintmax_t;
 
 #if TZ_TIME_T
 # ifdef LOCALTIME_IMPLEMENTATION
-static time_t sys_time(time_t *x) { return time(x); }
+静态 time_t sys_time(time_t *x) { 返回 time(x); }
 # endif
 
-typedef time_tz tz_time_t;
+类型定义 time_tz tz_time_t;
 
 # undef  ctime
 # define ctime tz_ctime
@@ -494,26 +494,26 @@ typedef time_tz tz_time_t;
 #  define altzone tz_altzone
 # endif
 
-char *ctime(time_t const *);
-char *ctime_r(time_t const *, char *);
-double difftime(time_t, time_t) ATTRIBUTE_CONST;
-size_t strftime(char *restrict, size_t, char const *restrict,
-		struct tm const *restrict);
+字符 *ctime(time_t 常量 *);
+字符 *ctime_r(time_t 常量 *, 字符 *);
+双精度 difftime(time_t, time_t) ATTRIBUTE_CONST;
+size_t strftime(字符 *restrict, size_t, 字符 常量 *restrict,
+		结构体 tm 常量 *restrict);
 # if HAVE_STRFTIME_L
-size_t strftime_l(char *restrict, size_t, char const *restrict,
-		  struct tm const *restrict, locale_t);
+size_t strftime_l(字符 *restrict, size_t, 字符 常量 *restrict,
+		  结构体 tm 常量 *restrict, locale_t);
 # endif
-struct tm *gmtime(time_t const *);
-struct tm *gmtime_r(time_t const *restrict, struct tm *restrict);
-struct tm *localtime(time_t const *);
-struct tm *localtime_r(time_t const *restrict, struct tm *restrict);
-time_t mktime(struct tm *);
+结构体 tm *gmtime(time_t 常量 *);
+结构体 tm *gmtime_r(time_t 常量 *restrict, 结构体 tm *restrict);
+结构体 tm *localtime(time_t 常量 *);
+结构体 tm *localtime_r(time_t 常量 *restrict, 结构体 tm *restrict);
+time_t mktime(结构体 tm *);
 time_t time(time_t *);
-void tzset(void);
+空 tzset(空);
 #endif
 
 #if !HAVE_DECL_ASCTIME_R && !defined asctime_r
-extern char *asctime_r(struct tm const *restrict, char *restrict);
+外部 字符 *asctime_r(结构体 tm 常量 *restrict, 字符 *restrict);
 #endif
 
 #ifndef HAVE_DECL_ENVIRON
@@ -525,21 +525,21 @@ extern char *asctime_r(struct tm const *restrict, char *restrict);
 #endif
 
 #if !HAVE_DECL_ENVIRON
-extern char **environ;
+外部 字符 **environ;
 #endif
 
 #if TZ_TIME_T || !HAVE_POSIX_DECLS
 # if HAVE_TZNAME
-extern char *tzname[];
+外部 字符 *tzname[];
 # endif
 # if USG_COMPAT
-extern long timezone;
-extern int daylight;
+外部 长整型 timezone;
+外部 整数 daylight;
 # endif
 #endif
 
 #ifdef ALTZONE
-extern long altzone;
+外部 长整型 altzone;
 #endif
 
 /*
@@ -549,19 +549,19 @@ extern long altzone;
 
 #ifdef STD_INSPIRED
 # if TZ_TIME_T || !defined tzsetwall
-void tzsetwall(void);
+空 tzsetwall(空);
 # endif
 # if TZ_TIME_T || !defined offtime
-struct tm *offtime(time_t const *, long);
+结构体 tm *offtime(time_t 常量 *, 长整型);
 # endif
 # if TZ_TIME_T || !defined timegm
-time_t timegm(struct tm *);
+time_t timegm(结构体 tm *);
 # endif
 # if TZ_TIME_T || !defined timelocal
-time_t timelocal(struct tm *);
+time_t timelocal(结构体 tm *);
 # endif
 # if TZ_TIME_T || !defined timeoff
-time_t timeoff(struct tm *, long);
+time_t timeoff(结构体 tm *, 长整型);
 # endif
 # if TZ_TIME_T || !defined time2posix
 time_t time2posix(time_t);
@@ -594,12 +594,12 @@ time_t posix2time(time_t);
 */
 #ifndef __NetBSD__
 #if NETBSD_INSPIRED
-typedef struct state *timezone_t;
-struct tm *localtime_rz(timezone_t restrict, time_t const *restrict,
-			struct tm *restrict);
-time_t mktime_z(timezone_t restrict, struct tm *restrict);
-timezone_t tzalloc(char const *);
-void tzfree(timezone_t);
+类型定义 结构体 state *timezone_t;
+结构体 tm *localtime_rz(timezone_t restrict, time_t 常量 *restrict,
+			结构体 tm *restrict);
+time_t mktime_z(timezone_t restrict, 结构体 tm *restrict);
+timezone_t tzalloc(字符 常量 *);
+空 tzfree(timezone_t);
 # ifdef STD_INSPIRED
 #  if TZ_TIME_T || !defined posix2time_z
 time_t posix2time_z(timezone_t __restrict, time_t) ATTRIBUTE_PURE;
@@ -707,8 +707,8 @@ time_t time2posix_z(timezone_t __restrict, time_t) ATTRIBUTE_PURE;
 #if HAVE_INCOMPATIBLE_CTIME_R
 #undef asctime_r
 #undef ctime_r
-char *asctime_r(struct tm const *, char *);
-char *ctime_r(time_t const *, char *);
+字符 *asctime_r(结构体 tm 常量 *, 字符 *);
+字符 *ctime_r(time_t 常量 *, 字符 *);
 #endif /* HAVE_INCOMPATIBLE_CTIME_R */
 
 /* Handy macros that are independent of tzfile implementation.  */

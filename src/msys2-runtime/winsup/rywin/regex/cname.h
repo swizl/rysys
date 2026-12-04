@@ -37,9 +37,9 @@
  */
 
 /* character-name table */
-static struct cname {
-	const char *name;
-	char code;
+静态 结构体 cname {
+	常量 字符 *name;
+	字符 code;
 } cnames[] = {
 	{"NUL",			'\0'},
 	{"SOH",			'\001'},

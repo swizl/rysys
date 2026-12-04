@@ -45,14 +45,14 @@
 #include "complex_internal.h"
 #include <errno.h>
 
-static long double c0 = 1.44268798828125L; // INV_LN2
-static long double c1 = 7.05260771340735992468e-6L;
+静态 长整型 双精度 c0 = 1.44268798828125L; // INV_LN2
+静态 长整型 双精度 c1 = 7.05260771340735992468e-6L;
 
-static long double
-__expl_internal (long double x)
+静态 长整型 双精度
+__expl_internal (长整型 双精度 x)
 {
-  long double res = 0.0L;
-  asm volatile (
+  长整型 双精度 res = 0.0L;
+  asm 易变 (
        "fldl2e\n\t"             /* 1  log2(e)         */
        "fmul %%st(1),%%st\n\t"  /* 1  x log2(e)       */
 
@@ -101,37 +101,37 @@ __expl_internal (long double x)
        "fstp	%%st(1)\n\t"    /* 1  */
        "fstp	%%st(1)\n\t"    /* 0  */
        : "=t" (res) : "0" (x), "m" (c0), "m" (c1) : "ax", "dx");
-  return res;
+  返回 res;
 }
 
 __FLT_TYPE
 __FLT_ABI(exp) (__FLT_TYPE x)
 {
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN)
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN)
     {
       errno = EDOM;
-      return x;
+      返回 x;
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
       __FLT_TYPE r = (signbit (x) ? __FLT_CST (0.0) : __FLT_HUGE_VAL);
       errno = ERANGE;
-      return r;
+      返回 r;
     }
-  else if (x_class == FP_ZERO)
+  否则 如果 (x_class == FP_ZERO)
     {
-      return __FLT_CST (1.0);
+      返回 __FLT_CST (1.0);
     }
-  else if (x > __FLT_MAXLOG)
+  否则 如果 (x > __FLT_MAXLOG)
     {
       errno = ERANGE;
-      return __FLT_HUGE_VAL;
+      返回 __FLT_HUGE_VAL;
     }
-  else if (x < __FLT_MINLOG)
+  否则 如果 (x < __FLT_MINLOG)
     {
-      return __FLT_CST(0.0);
+      返回 __FLT_CST(0.0);
     }
-  else
-    return (__FLT_TYPE) __expl_internal ((long double) x);
+  否则
+    返回 (__FLT_TYPE) __expl_internal ((长整型 双精度) x);
 }

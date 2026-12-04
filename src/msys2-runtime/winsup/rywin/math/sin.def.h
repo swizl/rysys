@@ -45,21 +45,21 @@
 #include "complex_internal.h"
 #include <errno.h>
 
-extern long double __sinl_internal (long double);
+外部 长整型 双精度 __sinl_internal (长整型 双精度);
 
 __FLT_TYPE
 __FLT_ABI(sin) (__FLT_TYPE x)
 {
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN)
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN)
     {
       errno = EDOM;
-      return x;
+      返回 x;
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
       errno = EDOM;
-      return __FLT_NAN;
+      返回 __FLT_NAN;
     }
-  return (__FLT_TYPE) __sinl_internal ((long double) x);
+  返回 (__FLT_TYPE) __sinl_internal ((长整型 双精度) x);
 }

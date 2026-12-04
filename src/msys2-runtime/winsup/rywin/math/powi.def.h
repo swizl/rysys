@@ -69,85 +69,85 @@
 #include <errno.h>
 
 __FLT_TYPE __cdecl
-__FLT_ABI(__powi) (__FLT_TYPE x, int y);
+__FLT_ABI(__powi) (__FLT_TYPE x, 整数 y);
 
 __FLT_TYPE __cdecl
-__FLT_ABI(__powi) (__FLT_TYPE x, int y)
+__FLT_ABI(__powi) (__FLT_TYPE x, 整数 y)
 {
-  int x_class = fpclassify (x);
-  int odd_y = y & 1;
+  整数 x_class = fpclassify (x);
+  整数 odd_y = y & 1;
   __FLT_TYPE d, rslt;
 
-  if (y == 0 || x == __FLT_CST(1.0))
-    return __FLT_CST(1.0);
-  else if (x_class == FP_NAN)
+  如果 (y == 0 || x == __FLT_CST(1.0))
+    返回 __FLT_CST(1.0);
+  否则 如果 (x_class == FP_NAN)
     {
       rslt = (signbit(x) ? -__FLT_NAN : __FLT_NAN);
       errno = EDOM;
-      return rslt;
+      返回 rslt;
     }
-  else if (x_class == FP_ZERO)
+  否则 如果 (x_class == FP_ZERO)
     {
-      if (y >= 0)
+      如果 (y >= 0)
 	{
-	  if (!odd_y || !signbit (x))
-	    return __FLT_CST (0.0);
-	  return -__FLT_CST(0.0);
+	  如果 (!odd_y || !signbit (x))
+	    返回 __FLT_CST (0.0);
+	  返回 -__FLT_CST(0.0);
 	}
 
-      if (!odd_y || !signbit (x))
-	return __FLT_HUGE_VAL;
-      return (signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
+      如果 (!odd_y || !signbit (x))
+	返回 __FLT_HUGE_VAL;
+      返回 (signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
     }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
     {
       /* pow( -inf, y) = +0 for y<0 and not an odd integer,  */
-      if (signbit(x) && y < 0 && !odd_y)
-	return __FLT_CST(0.0);
+      如果 (signbit(x) && y < 0 && !odd_y)
+	返回 __FLT_CST(0.0);
       /* pow( -inf, y) = -inf for y an odd integer > 0.  */
-      if (signbit(x) && y >= 0 && odd_y)
-	return -__FLT_HUGE_VAL;
+      如果 (signbit(x) && y >= 0 && odd_y)
+	返回 -__FLT_HUGE_VAL;
       /* pow( -inf, y) = +inf for y>0 and not an odd integer.  */
-      if (signbit(x) && y >= 0 && !odd_y)
-	return __FLT_HUGE_VAL;
+      如果 (signbit(x) && y >= 0 && !odd_y)
+	返回 __FLT_HUGE_VAL;
       /* pow (+/-inf, y) is +/-0 with no exception for y an odd integer < 0. */
-      if (y < 0)
+      如果 (y < 0)
       {
         /* pow (+/-inf, y) is +0 with no exception for finite y < 0 and not an odd integer.  */
-	return (odd_y && signbit(x) ? -__FLT_CST(0.0) : __FLT_CST(0.0));
+	返回 (odd_y && signbit(x) ? -__FLT_CST(0.0) : __FLT_CST(0.0));
       }
       /* pow (+/-inf, y) is +/-inf with no exception for finite y > 0 an odd integer.  */
       /* pow (+/-inf, y) is +inf with no exception for finite y > 0 and not an odd integer.  */
-      return (odd_y && signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
+      返回 (odd_y && signbit(x) ? -__FLT_HUGE_VAL : __FLT_HUGE_VAL);
     }
 
   d = __FLT_ABI(fabs) (x);
 
-  if (y < 0)
+  如果 (y < 0)
     {
       d = __FLT_CST(1.0) / d;
       y = -y;
     }
 
-  if (!y)
+  如果 (!y)
     rslt = __FLT_CST(1.0);
-  else if (y == 1)
+  否则 如果 (y == 1)
     rslt = d;
-  else
+  否则
     {
-      unsigned int u = (unsigned int) y;
+      无符号 整数 u = (无符号 整数) y;
       rslt = ((u & 1) != 0) ? d : __FLT_CST(1.0);
       u >>= 1;
-      do
+      做
 	{
 	  d *= d;
-	  if ((u & 1) != 0)
+	  如果 ((u & 1) != 0)
 	    rslt *= d;
 	  u >>= 1;
 	}
-      while (u > 0);
+      当 (u > 0);
     }
-  if (signbit (x) && odd_y)
+  如果 (signbit (x) && odd_y)
     rslt = -rslt;
-  return rslt;
+  返回 rslt;
 }

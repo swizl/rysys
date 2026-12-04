@@ -193,79 +193,79 @@
 #define  mtherr(x,y)
 
 
-extern long double strtold (const char * __restrict__ s, char ** __restrict__ se);
-extern int __asctoe64(const char * __restrict__ ss,
-		      short unsigned int * __restrict__ y);
-extern void __emul(const short unsigned int *  a,
-		   const short unsigned int *  b,
-		   short unsigned int * c);
-extern int __ecmp(const short unsigned int * __restrict__ a,
-		  const short unsigned int *  __restrict__ b);
-extern int __enormlz(short unsigned int *x);
-extern int __eshift(short unsigned int *x, int sc);
-extern void __eaddm(const short unsigned int  *  __restrict__  x,
-		    short unsigned int *  __restrict__  y);
-extern void __esubm(const short unsigned int * __restrict__  x,
-		    short unsigned int *  __restrict__ y);
-extern void __emdnorm(short unsigned int *s, int lost, int subflg,
-		      int exp, int rcntrl, const int rndprc);
-extern void __toe64(short unsigned int *  __restrict__  a,
-		    short unsigned int *  __restrict__  b);
-extern int __edivm(short unsigned int *  __restrict__  den,
-		   short unsigned int * __restrict__  num);
-extern int __emulm(const short unsigned int *  __restrict__ a,
-		   short unsigned int *  __restrict__ b);
-extern void __emovi(const short unsigned int * __restrict__ a,
-		    short unsigned int * __restrict__ b);
-extern void __emovo(const short unsigned int * __restrict__ a,
-		    short unsigned int * __restrict__ b);
+外部 长整型 双精度 strtold (常量 字符 * __restrict__ s, 字符 ** __restrict__ se);
+外部 整数 __asctoe64(常量 字符 * __restrict__ ss,
+		      短整型 无符号 整数 * __restrict__ y);
+外部 空 __emul(常量 短整型 无符号 整数 *  a,
+		   常量 短整型 无符号 整数 *  b,
+		   短整型 无符号 整数 * c);
+外部 整数 __ecmp(常量 短整型 无符号 整数 * __restrict__ a,
+		  常量 短整型 无符号 整数 *  __restrict__ b);
+外部 整数 __enormlz(短整型 无符号 整数 *x);
+外部 整数 __eshift(短整型 无符号 整数 *x, 整数 sc);
+外部 空 __eaddm(常量 短整型 无符号 整数  *  __restrict__  x,
+		    短整型 无符号 整数 *  __restrict__  y);
+外部 空 __esubm(常量 短整型 无符号 整数 * __restrict__  x,
+		    短整型 无符号 整数 *  __restrict__ y);
+外部 空 __emdnorm(短整型 无符号 整数 *s, 整数 lost, 整数 subflg,
+		      整数 exp, 整数 rcntrl, 常量 整数 rndprc);
+外部 空 __toe64(短整型 无符号 整数 *  __restrict__  a,
+		    短整型 无符号 整数 *  __restrict__  b);
+外部 整数 __edivm(短整型 无符号 整数 *  __restrict__  den,
+		   短整型 无符号 整数 * __restrict__  num);
+外部 整数 __emulm(常量 短整型 无符号 整数 *  __restrict__ a,
+		   短整型 无符号 整数 *  __restrict__ b);
+外部 空 __emovi(常量 短整型 无符号 整数 * __restrict__ a,
+		    短整型 无符号 整数 * __restrict__ b);
+外部 空 __emovo(常量 短整型 无符号 整数 * __restrict__ a,
+		    短整型 无符号 整数 * __restrict__ b);
 
 #if USE_LDTOA
 
-extern char * _IO_ldtoa(long double, int, int, int *, int *, char **);
-extern void _IO_ldtostr(long double *x, char *string, int ndigs,
-			int flags, char fmt);
+外部 字符 * _IO_ldtoa(长整型 双精度, 整数, 整数, 整数 *, 整数 *, 字符 **);
+外部 空 _IO_ldtostr(长整型 双精度 *x, 字符 *string, 整数 ndigs,
+			整数 flags, 字符 fmt);
 
-extern void __eiremain(short unsigned int * __restrict__ den,
-		       short unsigned int *__restrict__ num,
-		       short unsigned int *__restrict__ equot);
-extern void __efloor(short unsigned int *x, short unsigned int *y);
-extern void __eadd1(const short unsigned int * __restrict__ a,
-		    const short unsigned int * __restrict__ b,
-		    short unsigned int * __restrict__ c,
-		    int subflg);
-extern void __esub(const short unsigned int *a, const short unsigned int *b,
-		   short unsigned int *c);
-extern void __ediv(const short unsigned int *a, const short unsigned int *b,
-		   short unsigned int *c);
-extern void __e64toe(short unsigned int *pe, short unsigned int *y);
+外部 空 __eiremain(短整型 无符号 整数 * __restrict__ den,
+		       短整型 无符号 整数 *__restrict__ num,
+		       短整型 无符号 整数 *__restrict__ equot);
+外部 空 __efloor(短整型 无符号 整数 *x, 短整型 无符号 整数 *y);
+外部 空 __eadd1(常量 短整型 无符号 整数 * __restrict__ a,
+		    常量 短整型 无符号 整数 * __restrict__ b,
+		    短整型 无符号 整数 * __restrict__ c,
+		    整数 subflg);
+外部 空 __esub(常量 短整型 无符号 整数 *a, 常量 短整型 无符号 整数 *b,
+		   短整型 无符号 整数 *c);
+外部 空 __ediv(常量 短整型 无符号 整数 *a, 常量 短整型 无符号 整数 *b,
+		   短整型 无符号 整数 *c);
+外部 空 __e64toe(短整型 无符号 整数 *pe, 短整型 无符号 整数 *y);
 
 
 #endif
 
-static  __inline__ int __eisneg(const short unsigned int *x);
-static  __inline__ int __eisinf(const short unsigned int *x);
-static __inline__ int __eisnan(const short unsigned int *x);
-static __inline__ int __eiszero(const short unsigned int *a);
-static __inline__ void __emovz(register const short unsigned int * __restrict__ a,
-			       register short unsigned int * __restrict__ b);
-static __inline__ void __eclear(register short unsigned int *x);
-static __inline__ void __ecleaz(register short unsigned int *xi);
-static __inline__ void __ecleazs(register short unsigned int *xi);
-static  __inline__ int __eiisinf(const short unsigned int *x);
-static __inline__ int __eiisnan(const short unsigned int *x);
-static __inline__ int __eiiszero(const short unsigned int *x);
-static __inline__ void __enan_64(short unsigned int *nanptr);
-static __inline__ void __enan_NBITS (short unsigned int *nanptr);
-static __inline__ void __enan_NI16 (short unsigned int *nanptr);
-static __inline__ void __einfin(register short unsigned int *x);
-static __inline__ void __eneg(short unsigned int *x);
-static __inline__ void __eshup1(register short unsigned int *x);
-static __inline__ void __eshup8(register short unsigned int *x);
-static __inline__ void __eshup6(register short unsigned int *x);
-static __inline__ void __eshdn1(register short unsigned int *x);
-static __inline__ void __eshdn8(register short unsigned int *x);
-static __inline__ void __eshdn6(register short unsigned int *x);
+静态  __inline__ 整数 __eisneg(常量 短整型 无符号 整数 *x);
+静态  __inline__ 整数 __eisinf(常量 短整型 无符号 整数 *x);
+静态 __inline__ 整数 __eisnan(常量 短整型 无符号 整数 *x);
+静态 __inline__ 整数 __eiszero(常量 短整型 无符号 整数 *a);
+静态 __inline__ 空 __emovz(寄存器 常量 短整型 无符号 整数 * __restrict__ a,
+			       寄存器 短整型 无符号 整数 * __restrict__ b);
+静态 __inline__ 空 __eclear(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __ecleaz(寄存器 短整型 无符号 整数 *xi);
+静态 __inline__ 空 __ecleazs(寄存器 短整型 无符号 整数 *xi);
+静态  __inline__ 整数 __eiisinf(常量 短整型 无符号 整数 *x);
+静态 __inline__ 整数 __eiisnan(常量 短整型 无符号 整数 *x);
+静态 __inline__ 整数 __eiiszero(常量 短整型 无符号 整数 *x);
+静态 __inline__ 空 __enan_64(短整型 无符号 整数 *nanptr);
+静态 __inline__ 空 __enan_NBITS (短整型 无符号 整数 *nanptr);
+静态 __inline__ 空 __enan_NI16 (短整型 无符号 整数 *nanptr);
+静态 __inline__ 空 __einfin(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eneg(短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshup1(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshup8(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshup6(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshdn1(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshdn8(寄存器 短整型 无符号 整数 *x);
+静态 __inline__ 空 __eshdn6(寄存器 短整型 无符号 整数 *x);
 
 
 
@@ -316,9 +316,9 @@ static __inline__ void __eshdn6(register short unsigned int *x);
 ; eclear( x );
 */
 
-static __inline__ void __eclear(register short unsigned int *x)
+静态 __inline__ 空 __eclear(寄存器 短整型 无符号 整数 *x)
 {
-	memset(x, 0, NE * sizeof(unsigned short));
+	memset(x, 0, NE * 大小(无符号 短整型));
 }
 
 
@@ -327,10 +327,10 @@ static __inline__ void __eclear(register short unsigned int *x)
  * emov( a, b );
  */
 
-static __inline__ void __emov(register const short unsigned int * __restrict__ a,
-			      register short unsigned int * __restrict__ b)
+静态 __inline__ 空 __emov(寄存器 常量 短整型 无符号 整数 * __restrict__ a,
+			      寄存器 短整型 无符号 整数 * __restrict__ b)
 {
-	memcpy(b, a, NE * sizeof(unsigned short));
+	memcpy(b, a, NE * 大小(无符号 短整型));
 }
 
 
@@ -341,11 +341,11 @@ static __inline__ void __emov(register const short unsigned int * __restrict__ a
 ;	eneg( x );
 */
 
-static __inline__ void __eneg(short unsigned int *x)
+静态 __inline__ 空 __eneg(短整型 无符号 整数 *x)
 {
 #ifdef NANS
-	if (__eisnan(x))
-		return;
+	如果 (__eisnan(x))
+		返回;
 #endif
 	x[NE-1] ^= 0x8000; /* Toggle the sign bit */
 }
@@ -354,52 +354,52 @@ static __inline__ void __eneg(short unsigned int *x)
 /* Return 1 if external format number is negative,
  * else return zero.
  */
-static __inline__ int __eisneg(const short unsigned int *x)
+静态 __inline__ 整数 __eisneg(常量 短整型 无符号 整数 *x)
 {
 #ifdef NANS
-	if (__eisnan(x))
-		return (0);
+	如果 (__eisnan(x))
+		返回 (0);
 #endif
-	if (x[NE-1] & 0x8000)
-		return (1);
-	else
-		return (0);
+	如果 (x[NE-1] & 0x8000)
+		返回 (1);
+	否则
+		返回 (0);
 }
 
 
 /* Return 1 if external format number has maximum possible exponent,
  * else return zero.
  */
-static __inline__ int __eisinf(const short unsigned int *x)
+静态 __inline__ 整数 __eisinf(常量 短整型 无符号 整数 *x)
 {
-	if ((x[NE - 1] & 0x7fff) == 0x7fff)
+	如果 ((x[NE - 1] & 0x7fff) == 0x7fff)
 	{
 #ifdef NANS
-		if (__eisnan(x))
-			return (0);
+		如果 (__eisnan(x))
+			返回 (0);
 #endif
-		return (1);
+		返回 (1);
 	}
-	else
-		return (0);
+	否则
+		返回 (0);
 }
 
 /* Check if e-type number is not a number.
  */
-static __inline__ int __eisnan(const short unsigned int *x)
+静态 __inline__ 整数 __eisnan(常量 短整型 无符号 整数 *x)
 {
 #ifdef NANS
-	int i;
+	整数 i;
 	/* NaN has maximum __exponent */
-	if ((x[NE - 1] & 0x7fff) == 0x7fff)
+	如果 ((x[NE - 1] & 0x7fff) == 0x7fff)
 		/* ... and non-zero significand field. */
-		for (i = 0; i < NE - 1; i++)
+		循环 (i = 0; i < NE - 1; i++)
 		{
-			if (*x++ != 0)
-				return (1);
+			如果 (*x++ != 0)
+				返回 (1);
 		}
 #endif
-	return (0);
+	返回 (0);
 }
 
 /*
@@ -411,15 +411,15 @@ static __inline__ int __eisnan(const short unsigned int *x)
 ; operations involving inifinity.
 */
 
-static __inline__ void __einfin(register short unsigned int *x)
+静态 __inline__ 空 __einfin(寄存器 短整型 无符号 整数 *x)
 {
-	register int i;
+	寄存器 整数 i;
 #ifdef INFINITY
-	for (i = 0; i < NE - 1; i++)
+	循环 (i = 0; i < NE - 1; i++)
 		*x++ = 0;
 	*x |= 32767;
 #else
-	for (i = 0; i < NE - 1; i++)
+	循环 (i = 0; i < NE - 1; i++)
 		*x++ = 0xffff;
 	*x |= 32766;
 	*(x - 5) = 0;
@@ -429,90 +429,90 @@ static __inline__ void __einfin(register short unsigned int *x)
 /* Clear out internal format number.
  */
 
-static __inline__ void __ecleaz(register short unsigned int *xi)
+静态 __inline__ 空 __ecleaz(寄存器 短整型 无符号 整数 *xi)
 {
-	memset(xi, 0, NI * sizeof(unsigned short));
+	memset(xi, 0, NI * 大小(无符号 短整型));
 }
 
 /* same, but don't touch the sign. */
 
-static __inline__ void __ecleazs(register short unsigned int *xi)
+静态 __inline__ 空 __ecleazs(寄存器 短整型 无符号 整数 *xi)
 {
 	++xi;
-	memset(xi, 0, (NI-1) * sizeof(unsigned short));
+	memset(xi, 0, (NI-1) * 大小(无符号 短整型));
 }
 
 /* Move internal format number from a to b.
  */
-static __inline__ void __emovz(register const short unsigned int * __restrict__ a,
-			       register short unsigned int * __restrict__ b)
+静态 __inline__ 空 __emovz(寄存器 常量 短整型 无符号 整数 * __restrict__ a,
+			       寄存器 短整型 无符号 整数 * __restrict__ b)
 {
-	memcpy(b, a, (NI-1) * sizeof(unsigned short));
+	memcpy(b, a, (NI-1) * 大小(无符号 短整型));
 	b[NI - 1] = 0;
 }
 
 /* Return nonzero if internal format number is a NaN.
  */
 
-static __inline__ int __eiisnan (const short unsigned int *x)
+静态 __inline__ 整数 __eiisnan (常量 短整型 无符号 整数 *x)
 {
-	int i;
+	整数 i;
 
-	if ((x[E] & 0x7fff) == 0x7fff)
+	如果 ((x[E] & 0x7fff) == 0x7fff)
 	{
-		for (i = M + 1; i < NI; i++ )
+		循环 (i = M + 1; i < NI; i++ )
 		{
-			if (x[i] != 0)
-				return (1);
+			如果 (x[i] != 0)
+				返回 (1);
 		}
 	}
-	return (0);
+	返回 (0);
 }
 
 /* Return nonzero if external format number is zero. */
 
-static __inline__ int
-__eiszero(const short unsigned int * a)
+静态 __inline__ 整数
+__eiszero(常量 短整型 无符号 整数 * a)
 {
-  union {
-    long double ld;
-    unsigned short sh[8];
+  联合体 {
+    长整型 双精度 ld;
+    无符号 短整型 sh[8];
   } av;
   av.ld = 0.0;
   memcpy (av.sh, a, 12);
-  if (av.ld == 0.0)
-    return (1);
-  return (0);
+  如果 (av.ld == 0.0)
+    返回 (1);
+  返回 (0);
 }
 
 /* Return nonzero if internal format number is zero. */
 
-static __inline__ int
-__eiiszero(const short unsigned int * ai)
+静态 __inline__ 整数
+__eiiszero(常量 短整型 无符号 整数 * ai)
 {
-	int i;
+	整数 i;
 	/* skip the sign word */
-	for (i = 1; i < NI - 1; i++ )
+	循环 (i = 1; i < NI - 1; i++ )
 	{
-		if (ai[i] != 0)
-			return (0);
+		如果 (ai[i] != 0)
+			返回 (0);
 	}
-	return (1);
+	返回 (1);
 }
 
 
 /* Return nonzero if internal format number is infinite. */
 
-static __inline__ int
-__eiisinf (const unsigned short *x)
+静态 __inline__ 整数
+__eiisinf (常量 无符号 短整型 *x)
 {
 #ifdef NANS
-	if (__eiisnan (x))
-		return (0);
+	如果 (__eiisnan (x))
+		返回 (0);
 #endif
-	if ((x[E] & 0x7fff) == 0x7fff)
-		return (1);
-	return (0);
+	如果 ((x[E] & 0x7fff) == 0x7fff)
+		返回 (1);
+	返回 (0);
 }
 
 /*
@@ -527,25 +527,25 @@ __eiisinf (const unsigned short *x)
 ;		 0 if a == b
 ;		-1 if a < b
 */
-static __inline__ int __ecmpm(register const short unsigned int * __restrict__ a,
-			      register const short unsigned int * __restrict__ b)
+静态 __inline__ 整数 __ecmpm(寄存器 常量 短整型 无符号 整数 * __restrict__ a,
+			      寄存器 常量 短整型 无符号 整数 * __restrict__ b)
 {
-	int i;
+	整数 i;
 
 	a += M; /* skip up to significand area */
 	b += M;
-	for (i = M; i < NI; i++)
+	循环 (i = M; i < NI; i++)
 	{
-		if( *a++ != *b++ )
-		goto difrnt;
+		如果( *a++ != *b++ )
+		跳转 difrnt;
 	}
-	return(0);
+	返回(0);
 
   difrnt:
-	if ( *(--a) > *(--b) )
-		return (1);
-	else
-		return (-1);
+	如果 ( *(--a) > *(--b) )
+		返回 (1);
+	否则
+		返回 (-1);
 }
 
 
@@ -553,20 +553,20 @@ static __inline__ int __ecmpm(register const short unsigned int * __restrict__ a
 ;	Shift significand down by 1 bit
 */
 
-static __inline__ void __eshdn1(register short unsigned int *x)
+静态 __inline__ 空 __eshdn1(寄存器 短整型 无符号 整数 *x)
 {
-	register unsigned short bits;
-	int i;
+	寄存器 无符号 短整型 bits;
+	整数 i;
 
 	x += M;	/* point to significand area */
 
 	bits = 0;
-	for (i = M; i < NI; i++ )
+	循环 (i = M; i < NI; i++ )
 	{
-		if (*x & 1)
+		如果 (*x & 1)
 			bits |= 1;
 		*x >>= 1;
-		if (bits & 2)
+		如果 (bits & 2)
 			*x |= 0x8000;
 		bits <<= 1;
 		++x;
@@ -577,20 +577,20 @@ static __inline__ void __eshdn1(register short unsigned int *x)
 ;	Shift significand up by 1 bit
 */
 
-static __inline__ void __eshup1(register short unsigned int *x)
+静态 __inline__ 空 __eshup1(寄存器 短整型 无符号 整数 *x)
 {
-	register unsigned short bits;
-	int i;
+	寄存器 无符号 短整型 bits;
+	整数 i;
 
 	x += NI-1;
 	bits = 0;
 
-	for (i = M; i < NI; i++)
+	循环 (i = M; i < NI; i++)
 	{
-		if (*x & 0x8000)
+		如果 (*x & 0x8000)
 			bits |= 1;
 		*x <<= 1;
-		if (bits & 2)
+		如果 (bits & 2)
 			*x |= 1;
 		bits <<= 1;
 		--x;
@@ -602,14 +602,14 @@ static __inline__ void __eshup1(register short unsigned int *x)
 ;	Shift significand down by 8 bits
 */
 
-static __inline__ void __eshdn8(register short unsigned int *x)
+静态 __inline__ 空 __eshdn8(寄存器 短整型 无符号 整数 *x)
 {
-	register unsigned short newbyt, oldbyt;
-	int i;
+	寄存器 无符号 短整型 newbyt, oldbyt;
+	整数 i;
 
 	x += M;
 	oldbyt = 0;
-	for (i = M; i < NI; i++)
+	循环 (i = M; i < NI; i++)
 	{
 		newbyt = *x << 8;
 		*x >>= 8;
@@ -623,15 +623,15 @@ static __inline__ void __eshdn8(register short unsigned int *x)
 ;	Shift significand up by 8 bits
 */
 
-static __inline__ void __eshup8(register short unsigned int *x)
+静态 __inline__ 空 __eshup8(寄存器 短整型 无符号 整数 *x)
 {
-	int i;
-	register unsigned short newbyt, oldbyt;
+	整数 i;
+	寄存器 无符号 短整型 newbyt, oldbyt;
 
 	x += NI - 1;
 	oldbyt = 0;
 
-	for (i = M; i < NI; i++)
+	循环 (i = M; i < NI; i++)
 	{
 		newbyt = *x >> 8;
 		*x <<= 8;
@@ -645,15 +645,15 @@ static __inline__ void __eshup8(register short unsigned int *x)
 ;	Shift significand up by 16 bits
 */
 
-static __inline__ void __eshup6(register short unsigned int *x)
+静态 __inline__ 空 __eshup6(寄存器 短整型 无符号 整数 *x)
 {
-	int i;
-	register unsigned short *p;
+	整数 i;
+	寄存器 无符号 短整型 *p;
 
 	p = x + M;
 	x += M + 1;
 
-	for (i = M; i < NI - 1; i++)
+	循环 (i = M; i < NI - 1; i++)
 		*p++ = *x++;
 
 	*p = 0;
@@ -663,15 +663,15 @@ static __inline__ void __eshup6(register short unsigned int *x)
 ;	Shift significand down by 16 bits
 */
 
-static __inline__ void __eshdn6(register short unsigned int *x)
+静态 __inline__ 空 __eshdn6(寄存器 短整型 无符号 整数 *x)
 {
-	int i;
-	register unsigned short *p;
+	整数 i;
+	寄存器 无符号 短整型 *p;
 
 	x += NI - 1;
 	p = x + 1;
 
-	for (i = M; i < NI - 1; i++)
+	循环 (i = M; i < NI - 1; i++)
 		*(--p) = *(--x);
 
 	*(--p) = 0;
@@ -682,37 +682,37 @@ static __inline__ void __eshdn6(register short unsigned int *x)
 ;	x + y replaces y
 */
 
-static __inline__ void __enan_64(unsigned short* nanptr)
+静态 __inline__ 空 __enan_64(无符号 短整型* nanptr)
 {
-	int i;
-	for (i = 0; i < 3; i++)
+	整数 i;
+	循环 (i = 0; i < 3; i++)
 		*nanptr++ = 0;
 	*nanptr++ = 0xc000;
 	*nanptr++ = 0x7fff;
 	*nanptr = 0;
-	return;
+	返回;
 }
 
-static __inline__ void __enan_NBITS(unsigned short* nanptr)
+静态 __inline__ 空 __enan_NBITS(无符号 短整型* nanptr)
 {
-	int i;
-	for (i = 0; i < NE - 2; i++)
+	整数 i;
+	循环 (i = 0; i < NE - 2; i++)
 		*nanptr++ = 0;
 	*nanptr++ = 0xc000;
 	*nanptr = 0x7fff;
-	return;
+	返回;
 }
 
-static __inline__ void __enan_NI16(unsigned short* nanptr)
+静态 __inline__ 空 __enan_NI16(无符号 短整型* nanptr)
 {
-	int i;
+	整数 i;
 	*nanptr++ = 0;
 	*nanptr++ = 0x7fff;
 	*nanptr++ = 0;
 	*nanptr++ = 0xc000;
-	for (i = 4; i < NI; i++)
+	循环 (i = 4; i < NI; i++)
 		*nanptr++ = 0;
-	return;
+	返回;
 }
 
 #endif /* _CEPHES_EMATH_H */

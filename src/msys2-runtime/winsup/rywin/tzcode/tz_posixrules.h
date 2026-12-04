@@ -6,7 +6,7 @@
  *
  *	The source posixrules file is from the Cygwin tzdata 2020a-1 package.
  */
-static NO_COPY unsigned char _posixrules_data[] = {
+静态 NO_COPY 无符号 字符 _posixrules_data[] = {
  84,  90, 105, 102,  50,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
   0,   0,   0,   0,   0,   0,   0,   5,   0,   0,   0,   5,   0,   0,   0,   0,
   0,   0,   0, 236,   0,   0,   0,   5,   0,   0,   0,  20, 128,   0,   0,   0,

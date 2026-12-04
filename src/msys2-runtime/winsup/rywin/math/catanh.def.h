@@ -47,33 +47,33 @@ __FLT_ABI(catanh) (__FLT_TYPE __complex__ z)
 {
   __complex__ __FLT_TYPE ret;
   __FLT_TYPE i2, n, d;
-  int r_class = fpclassify (__real__ z);
-  int i_class = fpclassify (__imag__ z);
+  整数 r_class = fpclassify (__real__ z);
+  整数 i_class = fpclassify (__imag__ z);
 
-  if (r_class == FP_INFINITE || r_class == FP_NAN || i_class == FP_INFINITE || i_class == FP_NAN)
+  如果 (r_class == FP_INFINITE || r_class == FP_NAN || i_class == FP_INFINITE || i_class == FP_NAN)
   {
-    if (i_class == FP_INFINITE)
+    如果 (i_class == FP_INFINITE)
     {
       __real__ ret = __FLT_ABI(copysign) (__FLT_CST(0.0), __real__ z);
       __imag__ ret = __FLT_ABI(copysign) (__FLT_PI_2, __imag__ z);
-      return ret;
+      返回 ret;
     }
 
-    if (r_class == FP_INFINITE || r_class == FP_ZERO)
+    如果 (r_class == FP_INFINITE || r_class == FP_ZERO)
     {
       __real__ ret = __FLT_ABI(copysign) (__FLT_CST(0.0), __real__ z);
       __imag__ ret = ((i_class != FP_NAN && i_class != FP_INFINITE)
         ? __FLT_ABI(copysign) (__FLT_PI_2, __imag__ z) : __FLT_NAN);
-      return ret;
+      返回 ret;
     }
 
     __real__ ret = __FLT_NAN;
     __imag__ ret = __FLT_NAN;
-    return ret;
+    返回 ret;
   }
 
-  if (r_class == FP_ZERO && i_class == FP_ZERO)
-    return z;
+  如果 (r_class == FP_ZERO && i_class == FP_ZERO)
+    返回 z;
 
   i2 = __imag__ z * __imag__ z;
 
@@ -89,5 +89,5 @@ __FLT_ABI(catanh) (__FLT_TYPE __complex__ z)
 
   __imag__ ret = __FLT_CST(0.5) * __FLT_ABI(atan2) (__FLT_CST(2.0) * __imag__ z, d);
 
-  return ret;
+  返回 ret;
 }

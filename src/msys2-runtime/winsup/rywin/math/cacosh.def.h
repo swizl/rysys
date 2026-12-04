@@ -47,42 +47,42 @@ __FLT_ABI(cacosh) (__FLT_TYPE __complex__ z)
 {
   __complex__ __FLT_TYPE ret;
   __complex__ __FLT_TYPE x;
-  int r_class = fpclassify (__real__ z);
-  int i_class = fpclassify (__imag__ z);
+  整数 r_class = fpclassify (__real__ z);
+  整数 i_class = fpclassify (__imag__ z);
 
-  if (i_class == FP_INFINITE)
+  如果 (i_class == FP_INFINITE)
   {
     __real__ ret = __FLT_HUGE_VAL;
     __imag__ ret = (r_class == FP_NAN ? __FLT_NAN : __FLT_ABI(copysign) (
       (r_class == FP_INFINITE ? (__real__ z < __FLT_CST(0.0) ? __FLT_PI_3_4 : __FLT_PI_4) : __FLT_PI_2), __imag__ z));
-    return ret;
+    返回 ret;
   }
 
-  if (r_class == FP_INFINITE)
+  如果 (r_class == FP_INFINITE)
   {
     __real__ ret = __FLT_HUGE_VAL;
     __imag__ ret = ((i_class != FP_NAN && i_class != FP_INFINITE)
       ? __FLT_ABI(copysign) (signbit (__real__ z) ? __FLT_PI : __FLT_CST(0.0), __imag__ z) : __FLT_NAN);
-    return ret;
+    返回 ret;
   }
 
-  if (r_class == FP_NAN || i_class == FP_NAN)
+  如果 (r_class == FP_NAN || i_class == FP_NAN)
   {
     __real__ ret = __FLT_NAN;
     __imag__ ret = __FLT_NAN;
-    return ret;
+    返回 ret;
   }
 
-  if (r_class == FP_ZERO && i_class == FP_ZERO)
+  如果 (r_class == FP_ZERO && i_class == FP_ZERO)
   {
     __real__ ret = __FLT_CST(0.0);
     __imag__ ret = __FLT_ABI(copysign) (__FLT_PI_2, __imag__ z);
-    return ret;
+    返回 ret;
   }
 
   /* cacosh(z) = log(z + sqrt(z*z - 1)) */
 
-  if (__FLT_ABI(fabs) (__real__ z) >= __FLT_CST(1.0)/__FLT_EPSILON
+  如果 (__FLT_ABI(fabs) (__real__ z) >= __FLT_CST(1.0)/__FLT_EPSILON
       || __FLT_ABI(fabs) (__imag__ z) >= __FLT_CST(1.0)/__FLT_EPSILON)
   {
     /* For large z, z + sqrt(z*z - 1) is approximately 2*z.
@@ -98,7 +98,7 @@ __FLT_ABI(cacosh) (__FLT_TYPE __complex__ z)
     __real__ ret = __real__ x;
     __imag__ ret = __FLT_ABI(copysign) (__imag__ x, __imag__ z);
 
-    return ret;
+    返回 ret;
   }
 
   __real__ x = (__real__ z - __imag__ z) * (__real__ z + __imag__ z) - __FLT_CST(1.0);
@@ -106,7 +106,7 @@ __FLT_ABI(cacosh) (__FLT_TYPE __complex__ z)
 
   x = __FLT_ABI(csqrt) (x);
 
-  if (__real__ z < __FLT_CST(0.0))
+  如果 (__real__ z < __FLT_CST(0.0))
     x = -x;
 
   __real__ x += __real__ z;
@@ -114,8 +114,8 @@ __FLT_ABI(cacosh) (__FLT_TYPE __complex__ z)
 
   ret = __FLT_ABI(clog) (x);
 
-  if (__real__ ret < __FLT_CST(0.0))
+  如果 (__real__ ret < __FLT_CST(0.0))
     ret = -ret;
 
-  return ret;
+  返回 ret;
 }

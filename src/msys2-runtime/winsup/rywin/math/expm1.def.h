@@ -48,25 +48,25 @@
 __FLT_TYPE
 __FLT_ABI(expm1) (__FLT_TYPE x)
 {
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN)
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN)
   {
     errno = EDOM;
-    return x;
+    返回 x;
   }
-  else if (x_class == FP_INFINITE)
+  否则 如果 (x_class == FP_INFINITE)
   {
-    return (signbit (x) ? -__FLT_CST(1.0) : __FLT_HUGE_VAL);
+    返回 (signbit (x) ? -__FLT_CST(1.0) : __FLT_HUGE_VAL);
   }
-  else if (x_class == FP_ZERO)
+  否则 如果 (x_class == FP_ZERO)
   {
-    return x;
+    返回 x;
   }
-  if (__FLT_ABI (fabs) (x) < __FLT_LOGE2)
+  如果 (__FLT_ABI (fabs) (x) < __FLT_LOGE2)
     {
       x /= __FLT_LOGE2;
       __asm__ __volatile__ ("f2xm1" : "=t" (x) : "0" (x));
-      return x;
+      返回 x;
     }
-  return __FLT_ABI (exp) (x) - __FLT_CST (1.0);
+  返回 __FLT_ABI (exp) (x) - __FLT_CST (1.0);
 }

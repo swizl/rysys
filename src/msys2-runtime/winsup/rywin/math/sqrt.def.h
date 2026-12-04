@@ -50,7 +50,7 @@
  * asm ("fsqrts %[dst], %[src];\n" : [dst] "=w" (res) : [src] "w" (x));
  */
 __FLT_TYPE __fsqrt_internal( __FLT_TYPE x );
-asm volatile(".def __fsqrt_internal; .scl 2; .type 32; .endef\n"
+asm 易变(".def __fsqrt_internal; .scl 2; .type 32; .endef\n"
     "\t.text\n"
     "\t.align 4\n"
     "\t.globl __fsqrt_internal\n"
@@ -67,30 +67,30 @@ __FLT_TYPE
 __FLT_ABI (sqrt) (__FLT_TYPE x)
 {
   __FLT_TYPE res = __FLT_CST (0.0);
-  int x_class = fpclassify (x);
-  if (x_class == FP_NAN || signbit (x))
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_NAN || signbit (x))
     {
-      if (x_class == FP_ZERO)
-	return __FLT_CST (-0.0);
+      如果 (x_class == FP_ZERO)
+	返回 __FLT_CST (-0.0);
 
-      if (x_class == FP_NAN)
-	return x;
+      如果 (x_class == FP_NAN)
+	返回 x;
 
       errno = EDOM;
-      return -__FLT_NAN;
+      返回 -__FLT_NAN;
     }
-  else if (x_class == FP_ZERO)
-    return __FLT_CST (0.0);
-  else if (x_class == FP_INFINITE)
-    return __FLT_HUGE_VAL;
-  else if (x == __FLT_CST (1.0))
-   return __FLT_CST (1.0);
+  否则 如果 (x_class == FP_ZERO)
+    返回 __FLT_CST (0.0);
+  否则 如果 (x_class == FP_INFINITE)
+    返回 __FLT_HUGE_VAL;
+  否则 如果 (x == __FLT_CST (1.0))
+   返回 __FLT_CST (1.0);
 #if defined(__arm__) || defined(_ARM_)
   __fsqrt_internal(x);
 #elif defined(_X86_) || defined(__i386__) || defined(_AMD64_) || defined(__x86_64__)
-  asm volatile ("fsqrt" : "=t" (res) : "0" (x));
+  asm 易变 ("fsqrt" : "=t" (res) : "0" (x));
 #else
 #error Not supported on your platform yet
 #endif
-  return res;
+  返回 res;
 }

@@ -57,5 +57,5 @@ __FLT_ABI(catan) (__FLT_TYPE __complex__ z)
   __real__ ret = __imag__ x;
   __imag__ ret = -__real__ x;
 
-  return ret;
+  返回 ret;
 }

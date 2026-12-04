@@ -41,16 +41,16 @@
 
 #define	TZ_MAGIC	"TZif"
 
-struct tzhead {
-	char	tzh_magic[4];		/* TZ_MAGIC */
-	char	tzh_version[1];		/* '\0' or '2' or '3' as of 2013 */
-	char	tzh_reserved[15];	/* reserved; must be zero */
-	char	tzh_ttisutcnt[4];	/* coded number of trans. time flags */
-	char	tzh_ttisstdcnt[4];	/* coded number of trans. time flags */
-	char	tzh_leapcnt[4];		/* coded number of leap seconds */
-	char	tzh_timecnt[4];		/* coded number of transition times */
-	char	tzh_typecnt[4];		/* coded number of local time types */
-	char	tzh_charcnt[4];		/* coded number of abbr. chars */
+结构体 tzhead {
+	字符	tzh_magic[4];		/* TZ_MAGIC */
+	字符	tzh_version[1];		/* '\0' or '2' or '3' as of 2013 */
+	字符	tzh_reserved[15];	/* reserved; must be zero */
+	字符	tzh_ttisutcnt[4];	/* coded number of trans. time flags */
+	字符	tzh_ttisstdcnt[4];	/* coded number of trans. time flags */
+	字符	tzh_leapcnt[4];		/* coded number of leap seconds */
+	字符	tzh_timecnt[4];		/* coded number of transition times */
+	字符	tzh_typecnt[4];		/* coded number of local time types */
+	字符	tzh_charcnt[4];		/* coded number of abbr. chars */
 };
 
 /*

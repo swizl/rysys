@@ -20,14 +20,14 @@
 #endif
 
 #if UNK
-typedef union uLD { long double ld; unsigned short sh[8]; long lo[4]; } uLD;
-typedef union uD { double d; unsigned short sh[4]; } uD;
+类型定义 联合体 uLD { 长整型 双精度 ld; 无符号 短整型 sh[8]; 长整型 lo[4]; } uLD;
+类型定义 联合体 uD { 双精度 d; 无符号 短整型 sh[4]; } uD;
 #elif IBMPC
-typedef union uLD { unsigned short sh[8]; long double ld; long lo[4]; } uLD;
-typedef union uD { unsigned short sh[4]; double d; } uD;
+类型定义 联合体 uLD { 无符号 短整型 sh[8]; 长整型 双精度 ld; 长整型 lo[4]; } uLD;
+类型定义 联合体 uD { 无符号 短整型 sh[4]; 双精度 d; } uD;
 #elif MIEEE
-typedef union uLD { long lo[4]; long double ld; unsigned short sh[8]; } uLD;
-typedef union uD { unsigned short sh[4]; double d; } uD;
+类型定义 联合体 uLD { 长整型 lo[4]; 长整型 双精度 ld; 无符号 短整型 sh[8]; } uLD;
+类型定义 联合体 uD { 无符号 短整型 sh[4]; 双精度 d; } uD;
 #else
 #error Unknown uLD/uD type definition
 #endif
@@ -59,9 +59,9 @@ typedef union uD { unsigned short sh[4]; double d; } uD;
 #define INFINITY __builtin_huge_val()
 #define NAN __builtin_nan("")
 #else
-extern double __INF;
+外部 双精度 __INF;
 #define INFINITY (__INF)
-extern double __QNAN;
+外部 双精度 __QNAN;
 #define NAN (__QNAN)
 #endif
 
@@ -99,9 +99,9 @@ extern double __QNAN;
 #define INFINITYL __builtin_huge_vall()
 #define NANL __builtin_nanl("")
 #else
-extern long double __INFL;
+外部 长整型 双精度 __INFL;
 #define INFINITYL (__INFL)
-extern long double __QNANL;
+外部 长整型 双精度 __QNANL;
 #define NANL (__QNANL)
 #endif
 
@@ -129,9 +129,9 @@ extern long double __QNANL;
 #define INFINITYF __builtin_huge_valf()
 #define NANF __builtin_nanf("")
 #else
-extern float __INFF;
+外部 浮点 __INFF;
 #define INFINITYF (__INFF)
-extern float __QNANF;
+外部 浮点 __QNANF;
 #define NANF (__QNANF)
 #endif
 
@@ -192,37 +192,37 @@ Direct inquiries to 30 Frost Street, Cambridge, MA 02140
 /* Polynomial evaluator:
  *  P[0] x^n  +  P[1] x^(n-1)  +  ...  +  P[n]
  */
-static __inline__ double polevl(double x, const uD *p, int n)
+静态 __inline__ 双精度 polevl(双精度 x, 常量 uD *p, 整数 n)
 {
-	register double y;
+	寄存器 双精度 y;
 
 	y = p->d;
 	p++;
-	do
+	做
 	{
 		y = y * x + p->d;
 		p++;
 	}
-	while (--n);
-	return (y);
+	当 (--n);
+	返回 (y);
 }
 
 
 /* Polynomial evaluator:
  *  x^n  +  P[0] x^(n-1)  +  P[1] x^(n-2)  +  ...  +  P[n]
  */
-static __inline__  double p1evl(double x, const uD *p, int n)
+静态 __inline__  双精度 p1evl(双精度 x, 常量 uD *p, 整数 n)
 {
-	register double y;
+	寄存器 双精度 y;
 
 	n -= 1;
 	y = x + p->d; p++;
-	do
+	做
 	{
 		y = y * x + p->d; p++;
 	}
-	while (--n);
-	return (y);
+	当 (--n);
+	返回 (y);
 }
 
 
@@ -281,19 +281,19 @@ Direct inquiries to 30 Frost Street, Cambridge, MA 02140
 /* Polynomial evaluator:
  *  P[0] x^n  +  P[1] x^(n-1)  +  ...  +  P[n]
  */
-static __inline__ long double polevll(long double x, const uLD *p, int n)
+静态 __inline__ 长整型 双精度 polevll(长整型 双精度 x, 常量 uLD *p, 整数 n)
 {
-	register long double y;
+	寄存器 长整型 双精度 y;
 
 	y = p->ld;
 	p++;
-	do
+	做
 	{
 		y = y * x + p->ld;
 		p++;
 	}
-	while (--n);
-	return y;
+	当 (--n);
+	返回 y;
 }
 
 
@@ -301,21 +301,21 @@ static __inline__ long double polevll(long double x, const uLD *p, int n)
 /* Polynomial evaluator:
  *  x^n  +  P[0] x^(n-1)  +  P[1] x^(n-2)  +  ...  +  P[n]
  */
-static __inline__ long double p1evll(long double x, const uLD *p, int n)
+静态 __inline__ 长整型 双精度 p1evll(长整型 双精度 x, 常量 uLD *p, 整数 n)
 {
-	register long double y;
+	寄存器 长整型 双精度 y;
 
 	n -= 1;
 	y = x + p->ld;
 	p++;
 
-	do
+	做
 	{
 		y = y * x + p->ld;
 		p++;
 	}
-	while (--n);
-	return (y);
+	当 (--n);
+	返回 (y);
 }
 
 /* Float version */
@@ -370,13 +370,13 @@ Copyright 1984, 1987, 1988 by Stephen L. Moshier
 Direct inquiries to 30 Frost Street, Cambridge, MA 02140
 */
 
-static __inline__ float polevlf(float x, const float* coef, int N)
+静态 __inline__ 浮点 polevlf(浮点 x, 常量 浮点* coef, 整数 N)
 {
-	float ans;
-	float *p;
-	int i;
+	浮点 ans;
+	浮点 *p;
+	整数 i;
 
-	p = (float*)coef;
+	p = (浮点*)coef;
 	ans = *p++;
 
 	/*
@@ -385,11 +385,11 @@ static __inline__ float polevlf(float x, const float* coef, int N)
 	*/
 
 	i = N;
-	do
+	做
 		ans = ans * x  +  *p++;
-	while (--i);
+	当 (--i);
 
-	return (ans);
+	返回 (ans);
 }
 
 /*							p1evl()	*/
@@ -398,20 +398,20 @@ static __inline__ float polevlf(float x, const float* coef, int N)
  * Otherwise same as polevl.
  */
 
-static __inline__ float p1evlf(float x, const float *coef, int N)
+静态 __inline__ 浮点 p1evlf(浮点 x, 常量 浮点 *coef, 整数 N)
 {
-	float ans;
-	float *p;
-	int i;
+	浮点 ans;
+	浮点 *p;
+	整数 i;
 
-	p = (float*)coef;
+	p = (浮点*)coef;
 	ans = x + *p++;
 	i = N - 1;
 
-	do
+	做
 		ans = ans * x  + *p++;
-	while (--i);
+	当 (--i);
 
-	return (ans);
+	返回 (ans);
 }
 

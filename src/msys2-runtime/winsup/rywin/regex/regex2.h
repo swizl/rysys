@@ -74,8 +74,8 @@
  * In state representations, an operator's bit is on to signify a state
  * immediately *preceding* "execution" of that operator.
  */
-typedef unsigned long sop;	/* strip operator */
-typedef unsigned long sopno;
+类型定义 无符号 长整型 sop;	/* strip operator */
+类型定义 无符号 长整型 sopno;
 #define	OPRMASK	0xf8000000L
 #define	OPDMASK	0x07ffffffL
 #define	OPSHIFT	((unsigned)27)
@@ -112,89 +112,89 @@ typedef unsigned long sopno;
 /*
  * Structures for [] character-set representation.
  */
-typedef struct {
+类型定义 结构体 {
 	wint_t		min;
 	wint_t		max;
 } crange;
-typedef struct {
-	unsigned char	bmp[NC_MAX / 8];
+类型定义 结构体 {
+	无符号 字符	bmp[NC_MAX / 8];
 	wctype_t	*types;
-	unsigned int	ntypes;
+	无符号 整数	ntypes;
 	wint_t		*wides;
-	unsigned int	nwides;
+	无符号 整数	nwides;
 	crange		*ranges;
-	unsigned int	nranges;
-	int		invert;
-	int		icase;
+	无符号 整数	nranges;
+	整数		invert;
+	整数		icase;
 } cset;
 
-static int
+静态 整数
 CHIN1(cset *cs, wint_t ch)
 {
-	unsigned int i;
+	无符号 整数 i;
 
 	assert(ch >= 0);
-	if (ch < NC)
-		return (((cs->bmp[ch >> 3] & (1 << (ch & 7))) != 0) ^
+	如果 (ch < NC)
+		返回 (((cs->bmp[ch >> 3] & (1 << (ch & 7))) != 0) ^
 		    cs->invert);
-	for (i = 0; i < cs->nwides; i++) {
-		if (cs->icase) {
-			if (ch == towlower(cs->wides[i]) ||
+	循环 (i = 0; i < cs->nwides; i++) {
+		如果 (cs->icase) {
+			如果 (ch == towlower(cs->wides[i]) ||
 			    ch == towupper(cs->wides[i]))
-				return (!cs->invert);
-		} else if (ch == cs->wides[i])
-			return (!cs->invert);
+				返回 (!cs->invert);
+		} 否则 如果 (ch == cs->wides[i])
+			返回 (!cs->invert);
 	}
-	for (i = 0; i < cs->nranges; i++)
-		if (cs->ranges[i].min <= ch && ch <= cs->ranges[i].max)
-			return (!cs->invert);
-	for (i = 0; i < cs->ntypes; i++)
-		if (iswctype(ch, cs->types[i]))
-			return (!cs->invert);
-	return (cs->invert);
+	循环 (i = 0; i < cs->nranges; i++)
+		如果 (cs->ranges[i].min <= ch && ch <= cs->ranges[i].max)
+			返回 (!cs->invert);
+	循环 (i = 0; i < cs->ntypes; i++)
+		如果 (iswctype(ch, cs->types[i]))
+			返回 (!cs->invert);
+	返回 (cs->invert);
 }
 
-static __inline int
+静态 __inline 整数
 CHIN(cset *cs, wint_t ch)
 {
 
 	assert(ch >= 0);
-	if (ch < NC)
-		return (((cs->bmp[ch >> 3] & (1 << (ch & 7))) != 0) ^
+	如果 (ch < NC)
+		返回 (((cs->bmp[ch >> 3] & (1 << (ch & 7))) != 0) ^
 		    cs->invert);
-	else if (cs->icase)
-		return (CHIN1(cs, ch) || CHIN1(cs, towlower(ch)) ||
+	否则 如果 (cs->icase)
+		返回 (CHIN1(cs, ch) || CHIN1(cs, towlower(ch)) ||
 		    CHIN1(cs, towupper(ch)));
-	else
-		return (CHIN1(cs, ch));
+	否则
+		返回 (CHIN1(cs, ch));
 }
 
 /*
  * main compiled-expression structure
  */
-struct re_guts {
-	int magic;
+结构体 re_guts {
+	整数 magic;
 #		define	MAGIC2	((('R'^0200)<<8)|'E')
 	sop *strip;		/* malloced area for strip */
-	unsigned int ncsets;	/* number of csets in use */
+	无符号 整数 ncsets;	/* number of csets in use */
 	cset *sets;		/* -> cset [ncsets] */
-	int cflags;		/* copy of regcomp() cflags argument */
+	整数 cflags;		/* copy of regcomp() cflags argument */
 	sopno nstates;		/* = number of sops */
 	sopno firststate;	/* the initial OEND (normally 0) */
 	sopno laststate;	/* the final OEND */
-	int iflags;		/* internal flags */
+	整数 iflags;		/* internal flags */
 #		define	USEBOL	01	/* used ^ */
 #		define	USEEOL	02	/* used $ */
 #		define	BAD	04	/* something wrong */
-	int nbol;		/* number of ^ used */
-	int neol;		/* number of $ used */
-	char *must;		/* match must contain this string */
-	int moffset;		/* latest point at which must may be located */
-	int *charjump;		/* Boyer-Moore char jump table */
-	int *matchjump;		/* Boyer-Moore match jump table */
-	int mlen;		/* length of must */
+	整数 nbol;		/* number of ^ used */
+	整数 neol;		/* number of $ used */
+	字符 *must;		/* match must contain this string */
+	整数 moffset;		/* latest point at which must may be located */
+	整数 *charjump;		/* Boyer-Moore char jump table */
+	整数 *matchjump;		/* Boyer-Moore match jump table */
+	整数 mlen;		/* length of must */
 	size_t nsub;		/* copy of re_nsub */
-	int backrefs;		/* does it use back references? */
+	整数 backrefs;		/* does it use back references? */
 	sopno nplus;		/* how deep does it nest +s? */
 };
 

@@ -53,5 +53,5 @@ __FLT_ABI(cacos) (__FLT_TYPE __complex__ z)
   __real__ ret = (__FLT_TYPE) __FLT_PI_2 - __real__ x;
   __imag__ ret = -__imag__ x;
 
-  return ret;
+  返回 ret;
 }

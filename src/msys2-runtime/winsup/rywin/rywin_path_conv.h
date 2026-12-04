@@ -141,7 +141,7 @@
 
 #include <stdlib.h>
 
-const char* convert(char *dst, size_t dstlen, const char *src);
+常量 字符* convert(字符 *dst, size_t dstlen, 常量 字符 *src);
 
 #endif /* end of include guard: PATH_CONV_H_DB4IQBH3 */
 

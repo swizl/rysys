@@ -7,18 +7,18 @@ Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #include "winlean.h"
-struct per_process;
-typedef int (*MainFunc) (int argc, char *argv[], char **env);
+结构体 per_process;
+类型定义 整数 (*MainFunc) (整数 argc, 字符 *argv[], 字符 **env);
 #ifdef __日月系统__
-int _msys_crt0_common (MainFunc, struct per_process *);
+整数 _msys_crt0_common (MainFunc, 结构体 per_process *);
 #else
-int _cygwin_crt0_common (MainFunc, struct per_process *);
+整数 _cygwin_crt0_common (MainFunc, 结构体 per_process *);
 #endif
-PVOID dll_dllcrt0 (HMODULE, struct per_process *);
+PVOID dll_dllcrt0 (HMODULE, 结构体 per_process *);
 
 #ifdef __cplusplus
 }

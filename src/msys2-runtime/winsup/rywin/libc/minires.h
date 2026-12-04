@@ -27,14 +27,14 @@ details. */
 #include <arpa/nameser.h>
 #include <resolv.h>
 
-extern in_addr_t cygwin_inet_addr (const char *);
-extern int cygwin_socket (int, int, int);
-extern int cygwin_bind (int, const struct sockaddr *, socklen_t);
-extern int cygwin_connect (int, const struct sockaddr *, socklen_t);
-extern int cygwin_select (int, fd_set *, fd_set *, fd_set *, struct timeval *);
-extern int cygwin_sendto (int, const void *, size_t, int,
-			  const struct sockaddr *, socklen_t);
-extern int cygwin_recvfrom (int, void *, size_t, int, struct sockaddr *,
+外部 in_addr_t cygwin_inet_addr (常量 字符 *);
+外部 整数 cygwin_socket (整数, 整数, 整数);
+外部 整数 cygwin_bind (整数, 常量 结构体 sockaddr *, socklen_t);
+外部 整数 cygwin_connect (整数, 常量 结构体 sockaddr *, socklen_t);
+外部 整数 cygwin_select (整数, fd_set *, fd_set *, fd_set *, 结构体 timeval *);
+外部 整数 cygwin_sendto (整数, 常量 空 *, size_t, 整数,
+			  常量 结构体 sockaddr *, socklen_t);
+外部 整数 cygwin_recvfrom (整数, 空 *, size_t, 整数, 结构体 sockaddr *,
 			    socklen_t *);
 
 /* Number of elements is an array */
@@ -48,7 +48,7 @@ extern int cygwin_recvfrom (int, void *, size_t, int, struct sockaddr *,
 #define ERR_MASK 0xF
 
 /* Type for os specific res_lookup */
-typedef int (os_query_t) (res_state, const char *, int, int, u_char *, int);
+类型定义 整数 (os_query_t) (res_state, 常量 字符 *, 整数, 整数, u_char *, 整数);
 
 /* Special use of state elements */
 #define sockfd _vcsock
@@ -59,6 +59,6 @@ typedef int (os_query_t) (res_state, const char *, int, int, u_char *, int);
 #define DPRINTF(cond, format...)  if (cond) minires_dprintf(format)
 
 /* Utility functions */
-void minires_dprintf(const char * format, ...);
-void minires_get_search(char * string, res_state statp);
-void get_dns_info(res_state statp);
+空 minires_dprintf(常量 字符 * format, ...);
+空 minires_get_search(字符 * string, res_state statp);
+空 get_dns_info(res_state statp);

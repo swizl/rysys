@@ -45,25 +45,25 @@
 #include "complex_internal.h"
 #include <errno.h>
 
-extern long double __cdecl __logl_internal (long double);
+外部 长整型 双精度 __cdecl __logl_internal (长整型 双精度);
 
 __FLT_TYPE __cdecl
 __FLT_ABI(log) (__FLT_TYPE x)
 {
-  int x_class = fpclassify (x);
-  if (x_class == FP_ZERO)
+  整数 x_class = fpclassify (x);
+  如果 (x_class == FP_ZERO)
     {
       errno = ERANGE;
-      return -__FLT_HUGE_VAL;
+      返回 -__FLT_HUGE_VAL;
     }
-  else if (x_class == FP_NAN)
-    return x;
-  else if (signbit (x))
+  否则 如果 (x_class == FP_NAN)
+    返回 x;
+  否则 如果 (signbit (x))
     {
       errno = EDOM;
-      return __FLT_NAN;
+      返回 __FLT_NAN;
     }
-  else if (x_class == FP_INFINITE)
-    return __FLT_HUGE_VAL;
-  return (__FLT_TYPE) __logl_internal ((long double) x);
+  否则 如果 (x_class == FP_INFINITE)
+    返回 __FLT_HUGE_VAL;
+  返回 (__FLT_TYPE) __logl_internal ((长整型 双精度) x);
 }

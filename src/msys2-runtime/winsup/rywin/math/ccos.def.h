@@ -50,5 +50,5 @@ __FLT_ABI(ccos) (__FLT_TYPE __complex__ z)
   __real__ x = -__imag__ z;
   __imag__ x = __real__ z;
 
-  return __FLT_ABI(ccosh) (x);
+  返回 __FLT_ABI(ccosh) (x);
 }

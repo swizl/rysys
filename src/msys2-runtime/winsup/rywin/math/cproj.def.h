@@ -47,12 +47,12 @@ __FLT_ABI(cproj) (__FLT_TYPE __complex__ z)
 {
   __complex__ __FLT_TYPE ret;
 
-  if (isinf (__real__ z) || isinf (__imag__ z))
+  如果 (isinf (__real__ z) || isinf (__imag__ z))
   {
     __real__ ret = INFINITY;
     __imag__ ret = __FLT_ABI(copysign) (__FLT_CST(0.0), __imag__ z);
-    return ret;
+    返回 ret;
   }
 
-  return z;
+  返回 z;
 }
