@@ -283,7 +283,7 @@ uintptr_t rywin_internal (cygwin_getinfo_types, ...);
 */
 
 #ifdef __cplusplus
-class MTinterface;
+类 MTinterface;
 #endif
 
 结构体 per_process_cxx_malloc;

@@ -30,26 +30,26 @@ details. */
 
 #ifdef __cplusplus
 
-class child_info;
-class strace
+类 child_info;
+类 strace
 {
   整数 vsprntf (字符 *buf, 常量 字符 *func, 常量 字符 *infmt, va_list ap);
   空 write (无符号 category, 常量 字符 *buf, 整数 count);
   无符号 字符 _active;
-public:
-  空 activate (bool);
+公开:
+  空 activate (布尔类型);
   strace () {}
   整数 microseconds ();
   整数 version;
   整数 lmicrosec;
-  bool execing;
+  布尔类型 execing;
   空 dll_info ();
   空 prntf (无符号, 常量 字符 *func, 常量 字符 *, ...);
   空 vprntf (无符号, 常量 字符 *func, 常量 字符 *, va_list ap);
   空 wm (整数 message, 整数 word, 整数 lon);
   空 write_childpid (pid_t);
-  bool attached () 常量 {返回 _active == 3;}
-  bool active () 常量 {返回 _active & 1;}
+  布尔类型 attached () 常量 {返回 _active == 3;}
+  布尔类型 active () 常量 {返回 _active & 1;}
   无符号 字符& active_val () {返回 _active;}
 };
 
