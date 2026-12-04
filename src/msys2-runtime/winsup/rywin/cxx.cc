@@ -11,9 +11,26 @@ details. */
 #include "winsup.h"
 #include "rywin-cxx.h"
 
+命名空间 std { 结构体 nothrow_t; }
+类型定义 无符号 长整型 __cygwin_size_t;
+
 /* These implementations of operators new and delete are used internally by
    the DLL, and are kept separate from the user's/libstdc++'s versions by
-   use of LD's --wrap option.  */
+   use of LD's --wrap option.  Keep real aliases so the fallback table never
+   points back at the --wrap redirectors and recurses through itself.  */
+
+外部 "C" 空 *real_new (std::size_t) 无异常 (假) __asm__ ("__real__Znwm");
+外部 "C" 空 *real_new_array (std::size_t) 无异常 (假) __asm__ ("__real__Znam");
+外部 "C" 空 real_delete (空 *) 无异常 (真) __asm__ ("__real__ZdlPv");
+外部 "C" 空 real_delete_array (空 *) 无异常 (真) __asm__ ("__real__ZdaPv");
+外部 "C" 空 *real_new_nothrow (std::size_t, 常量 std::nothrow_t &) 无异常 (真)
+  __asm__ ("__real__ZnwmRKSt9nothrow_t");
+外部 "C" 空 *real_new_array_nothrow (std::size_t, 常量 std::nothrow_t &) 无异常 (真)
+  __asm__ ("__real__ZnamRKSt9nothrow_t");
+外部 "C" 空 real_delete_nothrow (空 *, 常量 std::nothrow_t &) 无异常 (真)
+  __asm__ ("__real__ZdlPvRKSt9nothrow_t");
+外部 "C" 空 real_delete_array_nothrow (空 *, 常量 std::nothrow_t &) 无异常 (真)
+  __asm__ ("__real__ZdaPvRKSt9nothrow_t");
 
 空 *
 运算符 新建 (std::size_t s)
@@ -91,14 +108,14 @@ __cxa_pure_virtual (空)
 
 结构体 per_process_cxx_malloc default_cygwin_cxx_malloc =
 {
-  &(运算符 新建),
-  &(运算符 新建[]),
-  &(运算符 删除),
-  &(运算符 删除[]),
-  &(运算符 新建),
-  &(运算符 新建[]),
-  &(运算符 删除),
-  &(运算符 删除[]),
+  &real_new,
+  &real_new_array,
+  &real_delete,
+  &real_delete_array,
+  &real_new_nothrow,
+  &real_new_array_nothrow,
+  &real_delete_nothrow,
+  &real_delete_array_nothrow,
 };
 
 

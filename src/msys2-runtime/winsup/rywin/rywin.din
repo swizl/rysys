@@ -406,7 +406,7 @@ rywin_conv_path_list SIGFE
 rywin_create_path SIGFE
 msys_detach_dll SIGFE_MAYBE
 msys_dll_init NOSIGFE
-rywin_internal NOSIGFE
+cygwin_internal = rywin_internal NOSIGFE
 rywin_logon_user SIGFE
 rywin_posix_path_list_p NOSIGFE
 rywin_set_impersonation_token SIGFE
