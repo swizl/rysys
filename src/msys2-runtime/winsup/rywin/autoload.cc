@@ -93,7 +93,7 @@ details. */
   .section	.data_cygwin_nocopy,\"w\"		\n\
   .align	8					\n\
 ."#dllname "_info:					\n\
-  .quad		_std_dll_init				\n\
+  .quad		_标准动态库初始化				\n\
   .quad		" #no_resolve_on_fork "			\n\
   .long		-1					\n\
   .align	8					\n\
@@ -260,7 +260,7 @@ dll_chain:								\n\
   http://www.microsoft.com/technet/security/advisory/2269637.mspx
   https://msdn.microsoft.com/library/ff919712 */
 静态 __inline 布尔类型
-dll_load (HANDLE& handle, PWCHAR name)
+加载动态库 (HANDLE& handle, PWCHAR name)
 {
   HANDLE h = NULL;
   WCHAR dll_path[MAX_PATH];
@@ -318,14 +318,14 @@ _" #func ":								\n\
 	.seh_endproc							\n\
 ");
 
-INIT_WRAPPER (std_dll_init)
+INIT_WRAPPER (标准动态库初始化)
 
 #else
 #error unimplemented for this target
 #endif
 
 属性 ((used, noinline)) 静态 two_addr_t
-std_dll_init (结构体 func_info *func)
+标准动态库初始化 (结构体 func_info *func)
 {
   结构体 dll_info *dll = func->dll;
   retchain ret;
@@ -349,7 +349,7 @@ std_dll_init (结构体 func_info *func)
       循环 (i = 1; i <= RETRY_COUNT; i++)
 	{
 	  /* If loading the library succeeds, just leave the loop. */
-	  如果 (dll_load (dll->handle, dll->name))
+	  如果 (加载动态库 (dll->handle, dll->name))
 	    中断;
 	  /* Otherwise check error code returned by LoadLibrary.  If the
 	     error code is neither NOACCESS nor DLL_INIT_FAILED, break out
@@ -382,13 +382,13 @@ std_dll_init (结构体 func_info *func)
 
 #ifdef __x86_64__
 /* See above comment preceeding std_dll_init. */
-INIT_WRAPPER (wsock_init)
+INIT_WRAPPER (套接字库初始化)
 #else
 #error unimplemented for this target
 #endif
 
 属性 ((used, noinline)) 静态 two_addr_t
-wsock_init (结构体 func_info *func)
+套接字库初始化 (结构体 func_info *func)
 {
   /* CV 2016-03-09: Moved wsadata into wsock_init to workaround a problem
      with the NO_COPY definition of wsadata and here starting with gcc-5.3.0.
@@ -433,7 +433,7 @@ wsock_init (结构体 func_info *func)
   返回 ret.ll;
 }
 
-LoadDLLprime (ws2_32, _wsock_init, 0)
+LoadDLLprime (ws2_32, _套接字库初始化, 0)
 
 LoadDLLfunc (CheckTokenMembership, advapi32)
 LoadDLLfunc (CreateProcessAsUserW, advapi32)
