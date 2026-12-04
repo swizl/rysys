@@ -13,7 +13,7 @@ details. */
 #include <rywin/ipc.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
@@ -23,7 +23,7 @@ extern "C"
  * expression is replaced by a function call returning the correct value. */
 #define SHMLBA	(__getpagesize ())
 /* internal alias of legacy getpagesize to avoid polluting global namespace */
-int __getpagesize (void);
+整数 __getpagesize (空);
 
 /* Shared memory operation flags:
  */
@@ -39,11 +39,11 @@ int __getpagesize (void);
 
 /* Unsigned integer used for the number of current attaches.
  */
-typedef uint32_t shmatt_t;
+类型定义 uint32_t shmatt_t;
 
-struct shmid_ds
+结构体 shmid_ds
 {
-  struct ipc_perm    shm_perm;	/* Operation permission structure. */
+  结构体 ipc_perm    shm_perm;	/* Operation permission structure. */
   uint32_t           shm_segsz;	/* Size of segment in bytes. */
   pid_t              shm_lpid;	/* Process ID of last operation. */
   pid_t              shm_cpid;	/* Process ID of creator. */
@@ -52,10 +52,10 @@ struct shmid_ds
   timestruc_t        shm_dtim;	/* Time of last shmdt (). */
   timestruc_t        shm_ctim;	/* Time of last change by shmctl (). */
 #ifdef _KERNEL
-  struct shm_handle *shm_internal;
-  long               shm_spare4[1];
+  结构体 shm_handle *shm_internal;
+  长整型               shm_spare4[1];
 #else
-  long               shm_spare4[2];
+  长整型               shm_spare4[2];
 #endif /* _KERNEL */
 };
 
@@ -66,7 +66,7 @@ struct shmid_ds
 #ifdef _KERNEL
 /* Buffer type for shmctl (IPC_INFO, ...) as used by ipcs(8).
  */
-struct shminfo
+结构体 shminfo
 {
   int32_t shmmax;	/* Maximum size in bytes of a shared
 			   memory segment. */
@@ -86,7 +86,7 @@ struct shminfo
 
 /* Buffer type for shmctl (SHM_INFO, ...) as used by ipcs(8).
  */
-struct shm_info
+结构体 shm_info
 {
 #define shm_ids used_ids
   int32_t used_ids;	/* Number of allocated segments. */
@@ -96,10 +96,10 @@ struct shm_info
 };
 #endif /* _KERNEL */
 
-void *shmat (int shmid, const void *shmaddr, int shmflg);
-int   shmctl (int shmid, int cmd, struct shmid_ds *buf);
-int   shmdt (const void *shmaddr);
-int   shmget (key_t key, size_t size, int shmflg);
+空 *shmat (整数 shmid, 常量 空 *shmaddr, 整数 shmflg);
+整数   shmctl (整数 shmid, 整数 cmd, 结构体 shmid_ds *buf);
+整数   shmdt (常量 空 *shmaddr);
+整数   shmget (key_t key, size_t size, 整数 shmflg);
 
 #ifdef __cplusplus
 }

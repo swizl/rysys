@@ -34,18 +34,18 @@
 #define __GETOPT_H__
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #ifndef __日月内部__
-extern int __declspec(dllimport) opterr;	/* if error message should be printed */
-extern int __declspec(dllimport) optind;	/* index into parent argv vector */
-extern int __declspec(dllimport) optopt;	/* character checked for validity */
-extern int __declspec(dllimport) optreset;	/* reset getopt */
-extern char __declspec(dllimport) *optarg;	/* argument associated with option */
+外部 整数 __declspec(dllimport) opterr;	/* if error message should be printed */
+外部 整数 __declspec(dllimport) optind;	/* index into parent argv vector */
+外部 整数 __declspec(dllimport) optopt;	/* character checked for validity */
+外部 整数 __declspec(dllimport) optreset;	/* reset getopt */
+外部 字符 __declspec(dllimport) *optarg;	/* argument associated with option */
 #endif
 
-int getopt (int, char * const *, const char *);
+整数 getopt (整数, 字符 * 常量 *, 常量 字符 *);
 
 #ifdef __cplusplus
 }
@@ -58,18 +58,18 @@ int getopt (int, char * const *, const char *);
 #define __GETOPT_LONG_H__
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-struct option {
-	const char *name;
-	int  has_arg;
-	int *flag;
-	int val;
+结构体 option {
+	常量 字符 *name;
+	整数  has_arg;
+	整数 *flag;
+	整数 val;
 };
 
-int getopt_long (int, char *const *, const char *, const struct option *, int *);
-int getopt_long_only (int, char *const *, const char *, const struct option *, int *);
+整数 getopt_long (整数, 字符 *常量 *, 常量 字符 *, 常量 结构体 option *, 整数 *);
+整数 getopt_long_only (整数, 字符 *常量 *, 常量 字符 *, 常量 结构体 option *, 整数 *);
 
 #ifndef HAVE_DECL_GETOPT
 #define HAVE_DECL_GETOPT 1

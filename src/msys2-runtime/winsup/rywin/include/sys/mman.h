@@ -10,7 +10,7 @@ details. */
 #define _SYS_MMAN_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
 
 #include <stddef.h>
@@ -31,10 +31,10 @@ extern "C" {
 /* Non-standard flag */
 #define MAP_NORESERVE 0x4000	/* Don't reserve swap space for this mapping.
 				   Page protection must be set explicitely
-				   to access page. Only supported for anonymous
+				   to access page. Only supported 循环 anonymous
 				   private mappings. */
 #define MAP_AUTOGROW 0x8000	/* Grow underlying object to mapping size.
-				   File must be opened for writing. */
+				   File must be opened 循环 writing. */
 
 #define MAP_FAILED ((void *)-1)
 
@@ -74,18 +74,18 @@ extern "C" {
 #define MADV_UNMERGEABLE 11
 #endif
 
-extern void *mmap (void *__addr, size_t __len, int __prot, int __flags, int __fd, off_t __off);
-extern int munmap (void *__addr, size_t __len);
-extern int mprotect (void *__addr, size_t __len, int __prot);
-extern int msync (void *__addr, size_t __len, int __flags);
-extern int mlock (const void *__addr, size_t __len);
-extern int munlock (const void *__addr, size_t __len);
+外部 空 *mmap (空 *__addr, size_t __len, 整数 __prot, 整数 __flags, 整数 __fd, off_t __off);
+外部 整数 munmap (空 *__addr, size_t __len);
+外部 整数 mprotect (空 *__addr, size_t __len, 整数 __prot);
+外部 整数 msync (空 *__addr, size_t __len, 整数 __flags);
+外部 整数 mlock (常量 空 *__addr, size_t __len);
+外部 整数 munlock (常量 空 *__addr, size_t __len);
 
-extern int posix_madvise (void *__addr, size_t __len, int __advice);
-extern int madvise (void *__addr, size_t __len, int __advice);
+外部 整数 posix_madvise (空 *__addr, size_t __len, 整数 __advice);
+外部 整数 madvise (空 *__addr, size_t __len, 整数 __advice);
 
-extern int shm_open (const char *__name, int __oflag, mode_t __mode);
-extern int shm_unlink (const char *__name);
+外部 整数 shm_open (常量 字符 *__name, 整数 __oflag, mode_t __mode);
+外部 整数 shm_unlink (常量 字符 *__name);
 
 #ifdef __cplusplus
 };

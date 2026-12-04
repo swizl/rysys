@@ -11,7 +11,7 @@ details. */
 
 #include <sys/types.h>
 
-struct ucred {
+结构体 ucred {
   pid_t                 pid;
   uid_t                 uid;
   gid_t                 gid;

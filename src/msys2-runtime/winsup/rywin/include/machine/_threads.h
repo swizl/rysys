@@ -43,15 +43,15 @@
  * copied from this header file.  They must be kept in sync.
  */
 
-typedef pthread_cond_t	cnd_t;
-typedef pthread_mutex_t	mtx_t;
-typedef pthread_t	thrd_t;
-typedef pthread_key_t	tss_t;
+类型定义 pthread_cond_t	cnd_t;
+类型定义 pthread_mutex_t	mtx_t;
+类型定义 pthread_t	thrd_t;
+类型定义 pthread_key_t	tss_t;
 
 /* pthread_once_t */
-typedef struct {
+类型定义 结构体 {
   mtx_t mutex;
-  int state;
+  整数 state;
 } once_flag;
 
 /* PTHREAD_ONCE_INIT */

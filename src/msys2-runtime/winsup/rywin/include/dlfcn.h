@@ -13,20 +13,20 @@ details. */
 #include <limits.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* declarations used for dynamic linking support routines */
-extern void *dlopen (const char *, int);
-extern void *dlsym (void *, const char *);
-extern int dlclose (void *);
-extern char *dlerror (void);
+外部 空 *dlopen (常量 字符 *, 整数);
+外部 空 *dlsym (空 *, 常量 字符 *);
+外部 整数 dlclose (空 *);
+外部 字符 *dlerror (空);
 
 /* specific to CYGWIN */
 #define FORK_RELOAD	1
 #define FORK_NO_RELOAD	0
 
-extern void dlfork (int);
+外部 空 dlfork (整数);
 
 /* following doesn't exist in Win32 API .... */
 #define RTLD_DEFAULT    NULL
@@ -47,17 +47,17 @@ extern void dlfork (int);
 
 
 #if __GNU_VISIBLE
-typedef struct Dl_info Dl_info;
+类型定义 结构体 Dl_info Dl_info;
 
-struct Dl_info
+结构体 Dl_info
 {
-   char        dli_fname[PATH_MAX];  /* Filename of defining object */
-   void       *dli_fbase;            /* Load address of that object */
-   const char *dli_sname;            /* Name of nearest lower symbol */
-   void       *dli_saddr;            /* Exact value of nearest symbol */
+   字符        dli_fname[PATH_MAX];  /* Filename of defining object */
+   空       *dli_fbase;            /* Load address of that object */
+   常量 字符 *dli_sname;            /* Name of nearest lower symbol */
+   空       *dli_saddr;            /* Exact value of nearest symbol */
 };
 
-extern int dladdr (const void *addr, Dl_info *info);
+外部 整数 dladdr (常量 空 *addr, Dl_info *info);
 #endif
 
 #ifdef __cplusplus

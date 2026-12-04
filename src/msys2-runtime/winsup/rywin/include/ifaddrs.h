@@ -28,26 +28,26 @@
 #ifndef	_IFADDRS_H_
 #define	_IFADDRS_H_
 
-struct ifaddrs {
-	struct ifaddrs  *ifa_next;
-	char		*ifa_name;
-	unsigned int	 ifa_flags;
-	struct sockaddr	*ifa_addr;
-	struct sockaddr	*ifa_netmask;
-	struct sockaddr	*ifa_dstaddr;
-	void		*ifa_data;
+结构体 ifaddrs {
+	结构体 ifaddrs  *ifa_next;
+	字符		*ifa_name;
+	无符号 整数	 ifa_flags;
+	结构体 sockaddr	*ifa_addr;
+	结构体 sockaddr	*ifa_netmask;
+	结构体 sockaddr	*ifa_dstaddr;
+	空		*ifa_data;
 };
 
 #ifdef __日月__
 #include <rywin/if.h>
 /* On Cygwin the ifa_data member points to this structure, independent of
    the address family. */
-struct ifaddrs_hwdata {
-	struct sockaddr         ifa_hwaddr;
-	int                     ifa_metric;
-	int                     ifa_mtu;
-	int                     ifa_ifindex;
-	struct ifreq_frndlyname ifa_frndlyname;
+结构体 ifaddrs_hwdata {
+	结构体 sockaddr         ifa_hwaddr;
+	整数                     ifa_metric;
+	整数                     ifa_mtu;
+	整数                     ifa_ifindex;
+	结构体 ifreq_frndlyname ifa_frndlyname;
 };
 #endif
 
@@ -63,8 +63,8 @@ struct ifaddrs_hwdata {
 #include <sys/cdefs.h>
 
 __BEGIN_DECLS
-extern int getifaddrs(struct ifaddrs **);
-extern void freeifaddrs(struct ifaddrs *);
+外部 整数 getifaddrs(结构体 ifaddrs **);
+外部 空 freeifaddrs(结构体 ifaddrs *);
 __END_DECLS
 
 #endif

@@ -14,16 +14,16 @@ details. */
 #include <rywin/wait.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-pid_t wait (int *__status);
-pid_t waitpid (pid_t __pid, int *__status, int __options);
-pid_t wait3 (int *__status, int __options, struct rusage *__rusage);
-pid_t wait4 (pid_t __pid, int *__status, int __options, struct rusage *__rusage);
+pid_t wait (整数 *__status);
+pid_t waitpid (pid_t __pid, 整数 *__status, 整数 __options);
+pid_t wait3 (整数 *__status, 整数 __options, 结构体 rusage *__rusage);
+pid_t wait4 (pid_t __pid, 整数 *__status, 整数 __options, 结构体 rusage *__rusage);
 
 #ifdef _LIBC
-pid_t _wait (int *);
+pid_t _wait (整数 *);
 #endif
 
 #ifdef __cplusplus

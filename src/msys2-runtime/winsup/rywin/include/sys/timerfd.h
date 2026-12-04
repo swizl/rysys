@@ -13,7 +13,7 @@ details. */
 #include <sys/_default_fcntl.h>
 #include <asm/socket.h>
 
-enum
+枚举
 {
   /* timerfd_create */
   TFD_CLOEXEC = O_CLOEXEC,
@@ -30,13 +30,13 @@ enum
 #define TFD_IOC_SET_TICKS	_IOW('T', 0, __uint64_t)
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-extern int timerfd_create (clockid_t, int);
-extern int timerfd_settime (int, int, const struct itimerspec *,
-			    struct itimerspec *);
-extern int timerfd_gettime (int, struct itimerspec *);
+外部 整数 timerfd_create (clockid_t, 整数);
+外部 整数 timerfd_settime (整数, 整数, 常量 结构体 itimerspec *,
+			    结构体 itimerspec *);
+外部 整数 timerfd_gettime (整数, 结构体 itimerspec *);
 
 #ifdef __cplusplus
 }

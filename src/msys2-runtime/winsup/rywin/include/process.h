@@ -11,22 +11,22 @@ details. */
 #define __PROCESS_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* For the exec functions, include unistd.h. */
 
-int spawnl(int mode, const char *path, const char *argv0, ...);
-int spawnle(int mode, const char *path, const char *argv0, ... /*, char * const *envp */);
-int spawnlp(int mode, const char *path, const char *argv0, ...);
-int spawnlpe(int mode, const char *path, const char *argv0, ... /*, char * const *envp */);
+整数 spawnl(整数 mode, 常量 字符 *path, 常量 字符 *argv0, ...);
+整数 spawnle(整数 mode, 常量 字符 *path, 常量 字符 *argv0, ... /*, char * const *envp */);
+整数 spawnlp(整数 mode, 常量 字符 *path, 常量 字符 *argv0, ...);
+整数 spawnlpe(整数 mode, 常量 字符 *path, 常量 字符 *argv0, ... /*, char * const *envp */);
 
-int spawnv(int mode, const char *path, const char * const *argv);
-int spawnve(int mode, const char *path, const char * const *argv, const char * const *envp);
-int spawnvp(int mode, const char *path, const char * const *argv);
-int spawnvpe(int mode, const char *path, const char * const *argv, const char * const *envp);
+整数 spawnv(整数 mode, 常量 字符 *path, 常量 字符 * 常量 *argv);
+整数 spawnve(整数 mode, 常量 字符 *path, 常量 字符 * 常量 *argv, 常量 字符 * 常量 *envp);
+整数 spawnvp(整数 mode, 常量 字符 *path, 常量 字符 * 常量 *argv);
+整数 spawnvpe(整数 mode, 常量 字符 *path, 常量 字符 * 常量 *argv, 常量 字符 * 常量 *envp);
 
-int cwait(int *, int, int);
+整数 cwait(整数 *, 整数, 整数);
 
 #define _P_WAIT		1
 #define _P_NOWAIT	2

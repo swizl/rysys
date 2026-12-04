@@ -12,7 +12,7 @@ details. */
 #include <stdint.h>
 #include <sys/_default_fcntl.h>
 
-enum
+枚举
 {
   SFD_CLOEXEC = O_CLOEXEC,
   SFD_NONBLOCK = O_NONBLOCK
@@ -20,7 +20,7 @@ enum
 #define SFD_CLOEXEC SFD_CLOEXEC
 #define SFD_NONBLOCK SFD_NONBLOCK
 
-struct signalfd_siginfo
+结构体 signalfd_siginfo
 {
   uint32_t	ssi_signo;
   int32_t	ssi_errno;
@@ -42,10 +42,10 @@ struct signalfd_siginfo
 };
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-extern int signalfd (int, const sigset_t *, int);
+外部 整数 signalfd (整数, 常量 sigset_t *, 整数);
 
 #ifdef __cplusplus
 }

@@ -13,48 +13,48 @@ details. */
 
 #if !defined(__日月内部__) || !defined(__cplusplus)
 
-typedef struct __pthread_t {char __dummy;} *pthread_t;
-typedef struct __pthread_mutex_t {char __dummy;} *pthread_mutex_t;
+类型定义 结构体 __pthread_t {字符 __dummy;} *pthread_t;
+类型定义 结构体 __pthread_mutex_t {字符 __dummy;} *pthread_mutex_t;
 
-typedef struct __pthread_key_t {char __dummy;} *pthread_key_t;
-typedef struct __pthread_attr_t {char __dummy;} *pthread_attr_t;
-typedef struct __pthread_mutexattr_t {char __dummy;} *pthread_mutexattr_t;
-typedef struct __pthread_condattr_t {char __dummy;} *pthread_condattr_t;
-typedef struct __pthread_cond_t {char __dummy;} *pthread_cond_t;
-typedef struct __pthread_barrierattr_t {char __dummy;} *pthread_barrierattr_t;
-typedef struct __pthread_barrier_t {char __dummy;} *pthread_barrier_t;
+类型定义 结构体 __pthread_key_t {字符 __dummy;} *pthread_key_t;
+类型定义 结构体 __pthread_attr_t {字符 __dummy;} *pthread_attr_t;
+类型定义 结构体 __pthread_mutexattr_t {字符 __dummy;} *pthread_mutexattr_t;
+类型定义 结构体 __pthread_condattr_t {字符 __dummy;} *pthread_condattr_t;
+类型定义 结构体 __pthread_cond_t {字符 __dummy;} *pthread_cond_t;
+类型定义 结构体 __pthread_barrierattr_t {字符 __dummy;} *pthread_barrierattr_t;
+类型定义 结构体 __pthread_barrier_t {字符 __dummy;} *pthread_barrier_t;
 
   /* These variables are not user alterable. This means you!. */
-typedef struct
+类型定义 结构体
 {
   pthread_mutex_t mutex;
-  int state;
+  整数 state;
 }
 pthread_once_t;
-typedef struct __pthread_spinlock_t {char __dummy;} *pthread_spinlock_t;
-typedef struct __pthread_rwlock_t {char __dummy;} *pthread_rwlock_t;
-typedef struct __pthread_rwlockattr_t {char __dummy;} *pthread_rwlockattr_t;
+类型定义 结构体 __pthread_spinlock_t {字符 __dummy;} *pthread_spinlock_t;
+类型定义 结构体 __pthread_rwlock_t {字符 __dummy;} *pthread_rwlock_t;
+类型定义 结构体 __pthread_rwlockattr_t {字符 __dummy;} *pthread_rwlockattr_t;
 
 #else
 
 /* pthreads types */
 
-typedef class pthread *pthread_t;
-typedef class pthread_mutex *pthread_mutex_t;
-typedef class pthread_key *pthread_key_t;
-typedef class pthread_attr *pthread_attr_t;
-typedef class pthread_mutexattr *pthread_mutexattr_t;
-typedef class pthread_condattr *pthread_condattr_t;
-typedef class pthread_cond *pthread_cond_t;
-typedef class pthread_barrier *pthread_barrier_t;
-typedef class pthread_barrierattr *pthread_barrierattr_t;
-typedef class pthread_once pthread_once_t;
-typedef class pthread_spinlock *pthread_spinlock_t;
-typedef class pthread_rwlock *pthread_rwlock_t;
-typedef class pthread_rwlockattr *pthread_rwlockattr_t;
+类型定义 类 pthread *pthread_t;
+类型定义 类 pthread_mutex *pthread_mutex_t;
+类型定义 类 pthread_key *pthread_key_t;
+类型定义 类 pthread_attr *pthread_attr_t;
+类型定义 类 pthread_mutexattr *pthread_mutexattr_t;
+类型定义 类 pthread_condattr *pthread_condattr_t;
+类型定义 类 pthread_cond *pthread_cond_t;
+类型定义 类 pthread_barrier *pthread_barrier_t;
+类型定义 类 pthread_barrierattr *pthread_barrierattr_t;
+类型定义 类 pthread_once pthread_once_t;
+类型定义 类 pthread_spinlock *pthread_spinlock_t;
+类型定义 类 pthread_rwlock *pthread_rwlock_t;
+类型定义 类 pthread_rwlockattr *pthread_rwlockattr_t;
 
 /* semaphores types */
-typedef class semaphore *sem_t;
+类型定义 类 semaphore *sem_t;
 #endif /* __日月内部__ */
 
 #endif /* ! _SYS__PTHREADTYPES_H_ */

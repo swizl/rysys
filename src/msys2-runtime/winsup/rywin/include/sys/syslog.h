@@ -63,9 +63,9 @@ details. */
 #define INTERNAL_NOPRI	0x10				/* Maps to "none" */
 #define INTERNAL_MARK	LOG_MAKEPRI(LOG_NFACILITIES, 0)	/* Maps to "mark" */
 
-typedef struct _code {
-  char *c_name;
-  int   c_val;
+类型定义 结构体 _code {
+  字符 *c_name;
+  整数   c_val;
 } CODE;
 
 CODE prioritynames[] = {
@@ -131,11 +131,11 @@ CODE facilitynames[] = {
 __BEGIN_DECLS
 
 
-void	closelog (void);
-void	openlog (const char *, int, int);
-int	setlogmask (int);
-void	syslog (int, const char *, ...);
-void	vsyslog (int, const char *, va_list ap);
+空	closelog (空);
+空	openlog (常量 字符 *, 整数, 整数);
+整数	setlogmask (整数);
+空	syslog (整数, 常量 字符 *, ...);
+空	vsyslog (整数, 常量 字符 *, va_list ap);
 
 __END_DECLS
 

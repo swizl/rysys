@@ -10,7 +10,7 @@ details. */
 #define _A_OUT_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #include <stdint.h>
@@ -23,7 +23,7 @@ extern "C" {
 
 /********************** FILE HEADER **********************/
 
-struct external_filehdr {
+结构体 external_filehdr {
   uint16_t f_magic;	/* magic number			*/
   uint16_t f_nscns;	/* number of sections		*/
   uint32_t f_timdat;	/* time & date stamp		*/
@@ -70,7 +70,7 @@ struct external_filehdr {
  **********************/
 
 
-typedef struct
+类型定义 结构体
 {
   uint16_t magic;		/* type of file				*/
   uint16_t vstamp;		/* version stamp			*/
@@ -103,8 +103,8 @@ AOUTHDR;
 /********************** SECTION HEADER **********************/
 
 
-struct external_scnhdr {
-  char		s_name[8];	/* section name			*/
+结构体 external_scnhdr {
+  字符		s_name[8];	/* section name			*/
   uint32_t	s_paddr;	/* physical address, offset
 				   of last addr in scn */
   uint32_t	s_vaddr;	/* virtual address		*/
@@ -136,8 +136,8 @@ struct external_scnhdr {
  * grouping will have l_lnno = 0 and in place of physical address will be the
  * symbol table index of the function name.
  */
-struct external_lineno {
-  union {
+结构体 external_lineno {
+  联合体 {
     uint32_t l_symndx;		/* function name symbol index, iff l_lnno 0 */
     uint32_t l_paddr;		/* (physical) address of line number	*/
   } l_addr;
@@ -153,11 +153,11 @@ struct external_lineno {
 #define E_FILNMLEN	14	/* # characters in a file name		*/
 #define E_DIMNUM	4	/* # array dimensions in auxiliary entry */
 
-struct external_syment
+结构体 external_syment
 {
-  union {
-    char e_name[E_SYMNMLEN];
-    struct {
+  联合体 {
+    字符 e_name[E_SYMNMLEN];
+    结构体 {
       uint32_t e_zeroes;
       uint32_t e_offset;
     } e;
@@ -165,8 +165,8 @@ struct external_syment
   uint32_t e_value;
   uint16_t e_scnum;
   uint16_t e_type;
-  char e_sclass[1];
-  char e_numaux[1];
+  字符 e_sclass[1];
+  字符 e_numaux[1];
 };
 
 #define N_BTMASK	(0xf)
@@ -174,49 +174,49 @@ struct external_syment
 #define N_BTSHFT	(4)
 #define N_TSHIFT	(2)
 
-union external_auxent {
-  struct {
+联合体 external_auxent {
+  结构体 {
     uint32_t x_tagndx;	/* str, un, or enum tag indx */
-    union {
-      struct {
+    联合体 {
+      结构体 {
 	uint16_t  x_lnno; /* declaration line number */
 	uint16_t  x_size; /* str/union/array size */
       } x_lnsz;
       uint32_t x_fsize;	/* size of function */
     } x_misc;
-    union {
-      struct {			/* if ISFCN, tag, or .bb */
+    联合体 {
+      结构体 {			/* if ISFCN, tag, or .bb */
 	uint32_t x_lnnoptr;	/* ptr to fcn line # */
 	uint32_t x_endndx;	/* entry ndx past block end */
       } x_fcn;
-      struct {			/* if ISARY, up to 4 dimen. */
-	char x_dimen[E_DIMNUM][2];
+      结构体 {			/* if ISARY, up to 4 dimen. */
+	字符 x_dimen[E_DIMNUM][2];
       } x_ary;
     } x_fcnary;
     uint16_t x_tvndx;	/* tv index */
   } x_sym;
 
-  union {
-    char x_fname[E_FILNMLEN];
-    struct {
+  联合体 {
+    字符 x_fname[E_FILNMLEN];
+    结构体 {
       uint32_t x_zeroes;
       uint32_t x_offset;
     } x_n;
   } x_file;
 
-  struct {
+  结构体 {
     uint32_t x_scnlen;		/* section length */
     uint16_t x_nreloc;		/* # relocation entries */
     uint16_t x_nlinno;		/* # line numbers */
     uint32_t x_checksum;	/* section COMDAT checksum */
     uint16_t x_associated;	/* COMDAT associated section index */
-    char x_comdat[1];		/* COMDAT selection number */
+    字符 x_comdat[1];		/* COMDAT selection number */
   } x_scn;
 
-  struct {
+  结构体 {
     uint32_t x_tvfill;		/* tv fill value */
     uint16_t x_tvlen;		/* length of .tv */
-    char x_tvran[2][2];		/* tv range */
+    字符 x_tvran[2][2];		/* tv range */
   } x_tv;	/* info about .tv section (in auxent of symbol .tv)) */
 
 };
@@ -230,10 +230,10 @@ union external_auxent {
 
 /********************** RELOCATION DIRECTIVES **********************/
 
-struct external_reloc {
-  char r_vaddr[4];
-  char r_symndx[4];
-  char r_type[2];
+结构体 external_reloc {
+  字符 r_vaddr[4];
+  字符 r_symndx[4];
+  字符 r_type[2];
 };
 
 #define RELOC struct external_reloc
@@ -339,7 +339,7 @@ struct external_reloc {
 /* The filehdr is only weird in images */
 
 #undef FILHDR
-struct external_PE_filehdr
+结构体 external_PE_filehdr
 {
   /* DOS header fields */
   uint16_t e_magic;	/* Magic number, 0x5a4d */
@@ -356,12 +356,12 @@ struct external_PE_filehdr
   uint16_t e_cs;	/* Initial (relative) CS value, 0x0 */
   uint16_t e_lfarlc;	/* File address of relocation table, 0x40 */
   uint16_t e_ovno;	/* Overlay number, 0x0 */
-  char e_res[4][2];	/* Reserved words, all 0x0 */
+  字符 e_res[4][2];	/* Reserved words, all 0x0 */
   uint16_t e_oemid;	/* OEM identifier (for e_oeminfo), 0x0 */
   uint16_t e_oeminfo;	/* OEM information; e_oemid specific, 0x0 */
-  char e_res2[10][2];	/* Reserved words, all 0x0 */
+  字符 e_res2[10][2];	/* Reserved words, all 0x0 */
   uint32_t e_lfanew;	/* File address of new exe header, 0x80 */
-  char dos_message[16][4];	/* other stuff, always follow DOS header */
+  字符 dos_message[16][4];	/* other stuff, always follow DOS header */
   uint32_t nt_signature;	/* required NT signature, 0x4550 */
 
   /* From standard header */
@@ -382,7 +382,7 @@ struct external_PE_filehdr
 
 #endif
 
-typedef struct
+类型定义 结构体
 {
   uint16_t magic;		/* type of file				*/
   uint16_t vstamp;		/* version stamp			*/
@@ -402,7 +402,7 @@ typedef struct
   uint16_t  MinorImageVersion;
   uint16_t  MajorSubsystemVersion;
   uint16_t  MinorSubsystemVersion;
-  char  Reserved1[4];
+  字符  Reserved1[4];
   uint32_t  SizeOfImage;
   uint32_t  SizeOfHeaders;
   uint32_t  CheckSum;
@@ -415,7 +415,7 @@ typedef struct
   uint32_t  LoaderFlags;
   uint32_t  NumberOfRvaAndSizes;
   /* IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES]; */
-  char  DataDirectory[16][2][4]; /* 16 entries, 2 elements/entry, 4 chars */
+  字符  DataDirectory[16][2][4]; /* 16 entries, 2 elements/entry, 4 chars */
 
 } PEAOUTHDR;
 

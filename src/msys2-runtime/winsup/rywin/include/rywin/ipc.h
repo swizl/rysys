@@ -14,11 +14,11 @@ details. */
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
-struct ipc_perm
+结构体 ipc_perm
 {
   uid_t  uid;			/* Owner's user ID. */
   gid_t  gid;			/* Owner's group ID. */
@@ -26,7 +26,7 @@ struct ipc_perm
   gid_t  cgid;			/* Creator's group ID. */
   mode_t mode;			/* Read/write permission. */
   key_t  key;
-  unsigned short seq;
+  无符号 短整型 seq;
 };
 
 /* Mode bits:
@@ -61,7 +61,7 @@ struct ipc_perm
 #define IPC_M           010000  /* permission to change control info */
 #endif
 
-key_t ftok (const char *path, int id);
+key_t ftok (常量 字符 *path, 整数 id);
 
 #ifdef __cplusplus
 }

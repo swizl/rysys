@@ -9,7 +9,7 @@ details. */
 #ifndef _SYS_LOCK_H_
 #define _SYS_LOCK_H_
 
-typedef void *_LOCK_T;
+类型定义 空 *_LOCK_T;
 #define _LOCK_RECURSIVE_T _LOCK_T
 
 /*
@@ -36,15 +36,15 @@ typedef void *_LOCK_T;
 #define __lock_release_recursive(__lock) __cygwin_lock_unlock(&__lock)
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
-void __cygwin_lock_init(_LOCK_T *);
-void __cygwin_lock_init_recursive(_LOCK_T *);
-void __cygwin_lock_fini(_LOCK_T *);
-void __cygwin_lock_lock(_LOCK_T *);
-int __cygwin_lock_trylock(_LOCK_T *);
-void __cygwin_lock_unlock(_LOCK_T *);
+空 __cygwin_lock_init(_LOCK_T *);
+空 __cygwin_lock_init_recursive(_LOCK_T *);
+空 __cygwin_lock_fini(_LOCK_T *);
+空 __cygwin_lock_lock(_LOCK_T *);
+整数 __cygwin_lock_trylock(_LOCK_T *);
+空 __cygwin_lock_unlock(_LOCK_T *);
 #ifdef __cplusplus
 }
 #endif

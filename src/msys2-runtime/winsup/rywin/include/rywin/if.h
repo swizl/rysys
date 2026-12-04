@@ -10,7 +10,7 @@ details. */
 #define _CYGWIN_IF_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
 
 #include <sys/types.h>
@@ -29,9 +29,9 @@ extern "C" {
 #define IFF_LOWER_UP     0x10000         /* driver signals L1 up          */
 #define IFF_DORMANT      0x20000         /* driver signals dormant        */
 
-struct if_nameindex {
-  unsigned  if_index;
-  char     *if_name;
+结构体 if_nameindex {
+  无符号  if_index;
+  字符     *if_name;
 };
 
 /* This is the structure expected by ioctl when the application requests
@@ -39,9 +39,9 @@ struct if_nameindex {
    when ioctl is called with SIOCGIFFRNDLYNAM. */
 #define IFRF_FRIENDLYNAMESIZ 260
 
-struct ifreq_frndlyname {
-  int  ifrf_len;
-  char ifrf_friendlyname[IFRF_FRIENDLYNAMESIZ];
+结构体 ifreq_frndlyname {
+  整数  ifrf_len;
+  字符 ifrf_friendlyname[IFRF_FRIENDLYNAMESIZ];
 };
 
 /*
@@ -54,25 +54,25 @@ struct ifreq_frndlyname {
 #define IF_NAMESIZE     IFNAMSIZ
 #define IFHWADDRLEN     6
 
-struct ifreq {
-  union {
-    char    ifrn_name[IFNAMSIZ];   /* Unique Windows Adapter name (A GUID) */
+结构体 ifreq {
+  联合体 {
+    字符    ifrn_name[IFNAMSIZ];   /* Unique Windows Adapter name (A GUID) */
   } ifr_ifrn;
 
-  union {
-    struct  sockaddr ifru_addr;
-    struct  sockaddr ifru_broadaddr;
-    struct  sockaddr ifru_dstaddr;
-    struct  sockaddr ifru_netmask;
-    struct  sockaddr ifru_hwaddr;
-    int     ifru_flags;
-    int     ifru_metric;
-    int     ifru_mtu;
-    int     ifru_ifindex;
+  联合体 {
+    结构体  sockaddr ifru_addr;
+    结构体  sockaddr ifru_broadaddr;
+    结构体  sockaddr ifru_dstaddr;
+    结构体  sockaddr ifru_netmask;
+    结构体  sockaddr ifru_hwaddr;
+    整数     ifru_flags;
+    整数     ifru_metric;
+    整数     ifru_mtu;
+    整数     ifru_ifindex;
     /* The space must be preallocated by the application. */
-    void   *ifru_data;
+    空   *ifru_data;
     /* Pad to sizeof sockaddr_in6 for further extensions. */
-    char    __ifru_pad[28];
+    字符    __ifru_pad[28];
   } ifr_ifru;
 };
 
@@ -96,13 +96,13 @@ struct ifreq {
  * must know all networks accessible).
  */
 
-struct ifconf
+结构体 ifconf
 {
-  int     ifc_len;                        /* size of buffer       */
-  union
+  整数     ifc_len;                        /* size of buffer       */
+  联合体
   {
     caddr_t ifcu_buf;
-    struct  ifreq *ifcu_req;
+    结构体  ifreq *ifcu_req;
   } ifc_ifcu;
 };
 
@@ -110,10 +110,10 @@ struct ifconf
 #define ifc_req ifc_ifcu.ifcu_req               /* array of structures  */
 
 #ifndef __INSIDE_CYGWIN_NET__
-extern unsigned             if_nametoindex (const char *);
-extern char                *if_indextoname (unsigned, char *);
-extern struct if_nameindex *if_nameindex (void);
-extern void                 if_freenameindex (struct if_nameindex *);
+外部 无符号             if_nametoindex (常量 字符 *);
+外部 字符                *if_indextoname (无符号, 字符 *);
+外部 结构体 if_nameindex *if_nameindex (空);
+外部 空                 if_freenameindex (结构体 if_nameindex *);
 #endif
 
 #ifdef __cplusplus

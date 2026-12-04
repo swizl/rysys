@@ -17,10 +17,10 @@ details. */
 #define BLOCK_SIZE_BITS	10
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-enum
+枚举
 {
   MOUNT_TEXT =		_BIT ( 0),	/* "text" format read/writes */
   MOUNT_SYSTEM =	_BIT ( 3),	/* mount point came from system table */
@@ -49,9 +49,9 @@ enum
   MOUNT_DONT_USE =	_BIT (31)	/* conversion to signed happens. */
 };
 
-int mount (const char *, const char *, unsigned __flags);
-int umount (const char *);
-int rywin_umount (const char *__path, unsigned __flags);
+整数 mount (常量 字符 *, 常量 字符 *, 无符号 __flags);
+整数 umount (常量 字符 *);
+整数 rywin_umount (常量 字符 *__path, 无符号 __flags);
 
 #ifdef __cplusplus
 };

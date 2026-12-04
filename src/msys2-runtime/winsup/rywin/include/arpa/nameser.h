@@ -97,7 +97,7 @@
  * These can be expanded with synonyms, just keep ns_parse.c:ns_parserecord()
  * in synch with it.
  */
-typedef enum __ns_sect {
+类型定义 枚举 __ns_sect {
 	ns_s_qd = 0,		/* Query: Question. */
 	ns_s_zn = 0,		/* Update: Zone. */
 	ns_s_an = 1,		/* Query: Answer. */
@@ -113,18 +113,18 @@ typedef enum __ns_sect {
  * This structure is intended to be opaque to all but ns_parse.c, thus the
  * leading _'s on the member names.  Use the accessor functions, not the _'s.
  */
-typedef struct __ns_msg {
-	const u_char	*_msg, *_eom;
+类型定义 结构体 __ns_msg {
+	常量 u_char	*_msg, *_eom;
 	u_int16_t	_id, _flags, _counts[ns_s_max];
-	const u_char	*_sections[ns_s_max];
+	常量 u_char	*_sections[ns_s_max];
 	ns_sect		_sect;
-	int		_rrnum;
-	const u_char	*_msg_ptr;
+	整数		_rrnum;
+	常量 u_char	*_msg_ptr;
 } ns_msg;
 
 /* Private data structure - do not use from outside library. */
-struct _ns_flagdata {  int mask, shift;  };
-extern struct _ns_flagdata _ns_flagdata[];
+结构体 _ns_flagdata {  整数 mask, shift;  };
+外部 结构体 _ns_flagdata _ns_flagdata[];
 
 /* Accessor macros - this is part of the public interface. */
 
@@ -137,13 +137,13 @@ extern struct _ns_flagdata _ns_flagdata[];
 /*
  * This is a parsed record.  It is caller allocated and has no dynamic data.
  */
-typedef	struct __ns_rr {
-	char		name[NS_MAXDNAME];
+类型定义	结构体 __ns_rr {
+	字符		name[NS_MAXDNAME];
 	u_int16_t	type;
 	u_int16_t	rr_class;
 	u_int32_t	ttl;
 	u_int16_t	rdlength;
-	const u_char *	rdata;
+	常量 u_char *	rdata;
 } ns_rr;
 
 /* Accessor macros - this is part of the public interface. */
@@ -159,7 +159,7 @@ typedef	struct __ns_rr {
  * and they can even overlap in some cases, but they will need to be kept
  * in synch with ns_parse.c:ns_flagdata[].
  */
-typedef enum __ns_flag {
+类型定义 枚举 __ns_flag {
 	ns_f_qr,		/* Question/Response. */
 	ns_f_opcode,		/* Operation code. */
 	ns_f_aa,		/* Authoritative Answer. */
@@ -176,7 +176,7 @@ typedef enum __ns_flag {
 /*
  * Currently defined opcodes.
  */
-typedef enum __ns_opcode {
+类型定义 枚举 __ns_opcode {
 	ns_o_query = 0,		/* Standard query. */
 	ns_o_iquery = 1,	/* Inverse query (deprecated/unsupported). */
 	ns_o_status = 2,	/* Name server status query (unsupported). */
@@ -189,7 +189,7 @@ typedef enum __ns_opcode {
 /*
  * Currently defined response codes.
  */
-typedef	enum __ns_rcode {
+类型定义	枚举 __ns_rcode {
 	ns_r_noerror = 0,	/* No error occurred. */
 	ns_r_formerr = 1,	/* Format error. */
 	ns_r_servfail = 2,	/* Server failure. */
@@ -210,7 +210,7 @@ typedef	enum __ns_rcode {
 } ns_rcode;
 
 /* BIND_UPDATE */
-typedef enum __ns_update_operation {
+类型定义 枚举 __ns_update_operation {
 	ns_uop_delete = 0,
 	ns_uop_add = 1,
 	ns_uop_max = 2
@@ -219,24 +219,24 @@ typedef enum __ns_update_operation {
 /*
  * This structure is used for TSIG authenticated messages
  */
-struct ns_tsig_key {
-        char name[NS_MAXDNAME], alg[NS_MAXDNAME];
-        unsigned char *data;
-        int len;
+结构体 ns_tsig_key {
+        字符 name[NS_MAXDNAME], alg[NS_MAXDNAME];
+        无符号 字符 *data;
+        整数 len;
 };
-typedef struct ns_tsig_key ns_tsig_key;
+类型定义 结构体 ns_tsig_key ns_tsig_key;
 
 /*
  * This structure is used for TSIG authenticated TCP messages
  */
-struct ns_tcp_tsig_state {
-	int counter;
-	struct dst_key *key;
-	void *ctx;
-	unsigned char sig[NS_PACKETSZ];
-	int siglen;
+结构体 ns_tcp_tsig_state {
+	整数 counter;
+	结构体 dst_key *key;
+	空 *ctx;
+	无符号 字符 sig[NS_PACKETSZ];
+	整数 siglen;
 };
-typedef struct ns_tcp_tsig_state ns_tcp_tsig_state;
+类型定义 结构体 ns_tcp_tsig_state ns_tcp_tsig_state;
 
 #define NS_TSIG_FUDGE 300
 #define NS_TSIG_TCP_COUNT 100
@@ -249,7 +249,7 @@ typedef struct ns_tcp_tsig_state ns_tcp_tsig_state;
 /*
  * Currently defined type values for resources and queries.
  */
-typedef enum __ns_type {
+类型定义 枚举 __ns_type {
 	ns_t_invalid = 0,	/* Cookie. */
 	ns_t_a = 1,		/* Host address. */
 	ns_t_ns = 2,		/* Authoritative server. */
@@ -317,7 +317,7 @@ typedef enum __ns_type {
 /*
  * Values for class field
  */
-typedef enum __ns_class {
+类型定义 枚举 __ns_class {
 	ns_c_invalid = 0,	/* Cookie. */
 	ns_c_in = 1,		/* Internet. */
 	ns_c_2 = 2,		/* unallocated/unsupported. */
@@ -331,14 +331,14 @@ typedef enum __ns_class {
 
 /* DNSSEC constants. */
 
-typedef enum __ns_key_types {
+类型定义 枚举 __ns_key_types {
 	ns_kt_rsa = 1,		/* key type RSA/MD5 */
 	ns_kt_dh  = 2,		/* Diffie Hellman */
 	ns_kt_dsa = 3,		/* Digital Signature Standard (MANDATORY) */
 	ns_kt_private = 254	/* Private key type starts with OID */
 } ns_key_types;
 
-typedef enum __ns_cert_types {
+类型定义 枚举 __ns_cert_types {
 	cert_t_pkix = 1,	/* PKIX (X.509v3) */
 	cert_t_spki = 2,	/* SPKI */
 	cert_t_pgp  = 3,	/* PGP */
@@ -502,54 +502,54 @@ typedef enum __ns_cert_types {
 #define	ns_samename		__ns_samename
 
 __BEGIN_DECLS
-int		ns_msg_getflag __P((ns_msg, int));
-u_int		ns_get16 __P((const u_char *));
-u_long		ns_get32 __P((const u_char *));
-void		ns_put16 __P((u_int, u_char *));
-void		ns_put32 __P((u_long, u_char *));
-int		ns_initparse __P((const u_char *, int, ns_msg *));
-int		ns_skiprr __P((const u_char *, const u_char *, ns_sect, int));
-int		ns_parserr __P((ns_msg *, ns_sect, int, ns_rr *));
-int		ns_sprintrr __P((const ns_msg *, const ns_rr *,
-				 const char *, const char *, char *, size_t));
-int		ns_sprintrrf __P((const u_char *, size_t, const char *,
-				  ns_class, ns_type, u_long, const u_char *,
-				  size_t, const char *, const char *,
-				  char *, size_t));
-int		ns_format_ttl __P((u_long, char *, size_t));
-int		ns_parse_ttl __P((const char *, u_long *));
-u_int32_t	ns_datetosecs __P((const char *cp, int *errp));
-int		ns_name_ntol __P((const u_char *, u_char *, size_t));
-int		ns_name_ntop __P((const u_char *, char *, size_t));
-int		ns_name_pton __P((const char *, u_char *, size_t));
-int		ns_name_unpack __P((const u_char *, const u_char *,
-				    const u_char *, u_char *, size_t));
-int		ns_name_pack __P((const u_char *, u_char *, int,
-				  const u_char **, const u_char **));
-int		ns_name_uncompress __P((const u_char *, const u_char *,
-					const u_char *, char *, size_t));
-int		ns_name_compress __P((const char *, u_char *, size_t,
-				      const u_char **, const u_char **));
-int		ns_name_skip __P((const u_char **, const u_char *));
-void		ns_name_rollback __P((const u_char *, const u_char **,
-				      const u_char **));
-int		ns_sign __P((u_char *, int *, int, int, void *,
-			     const u_char *, int, u_char *, int *, time_t));
-int		ns_sign_tcp __P((u_char *, int *, int, int,
-				 ns_tcp_tsig_state *, int));
-int		ns_sign_tcp_init __P((void *, const u_char *, int,
+整数		ns_msg_getflag __P((ns_msg, 整数));
+u_int		ns_get16 __P((常量 u_char *));
+u_long		ns_get32 __P((常量 u_char *));
+空		ns_put16 __P((u_int, u_char *));
+空		ns_put32 __P((u_long, u_char *));
+整数		ns_initparse __P((常量 u_char *, 整数, ns_msg *));
+整数		ns_skiprr __P((常量 u_char *, 常量 u_char *, ns_sect, 整数));
+整数		ns_parserr __P((ns_msg *, ns_sect, 整数, ns_rr *));
+整数		ns_sprintrr __P((常量 ns_msg *, 常量 ns_rr *,
+				 常量 字符 *, 常量 字符 *, 字符 *, size_t));
+整数		ns_sprintrrf __P((常量 u_char *, size_t, 常量 字符 *,
+				  ns_class, ns_type, u_long, 常量 u_char *,
+				  size_t, 常量 字符 *, 常量 字符 *,
+				  字符 *, size_t));
+整数		ns_format_ttl __P((u_long, 字符 *, size_t));
+整数		ns_parse_ttl __P((常量 字符 *, u_long *));
+u_int32_t	ns_datetosecs __P((常量 字符 *cp, 整数 *errp));
+整数		ns_name_ntol __P((常量 u_char *, u_char *, size_t));
+整数		ns_name_ntop __P((常量 u_char *, 字符 *, size_t));
+整数		ns_name_pton __P((常量 字符 *, u_char *, size_t));
+整数		ns_name_unpack __P((常量 u_char *, 常量 u_char *,
+				    常量 u_char *, u_char *, size_t));
+整数		ns_name_pack __P((常量 u_char *, u_char *, 整数,
+				  常量 u_char **, 常量 u_char **));
+整数		ns_name_uncompress __P((常量 u_char *, 常量 u_char *,
+					常量 u_char *, 字符 *, size_t));
+整数		ns_name_compress __P((常量 字符 *, u_char *, size_t,
+				      常量 u_char **, 常量 u_char **));
+整数		ns_name_skip __P((常量 u_char **, 常量 u_char *));
+空		ns_name_rollback __P((常量 u_char *, 常量 u_char **,
+				      常量 u_char **));
+整数		ns_sign __P((u_char *, 整数 *, 整数, 整数, 空 *,
+			     常量 u_char *, 整数, u_char *, 整数 *, time_t));
+整数		ns_sign_tcp __P((u_char *, 整数 *, 整数, 整数,
+				 ns_tcp_tsig_state *, 整数));
+整数		ns_sign_tcp_init __P((空 *, 常量 u_char *, 整数,
 					ns_tcp_tsig_state *));
 u_char		*ns_find_tsig __P((u_char *, u_char *));
-int		ns_verify __P((u_char *, int *, void *,
-			       const u_char *, int, u_char *, int *,
-			       time_t *, int));
-int		ns_verify_tcp __P((u_char *, int *, ns_tcp_tsig_state *, int));
-int		ns_verify_tcp_init __P((void *, const u_char *, int,
+整数		ns_verify __P((u_char *, 整数 *, 空 *,
+			       常量 u_char *, 整数, u_char *, 整数 *,
+			       time_t *, 整数));
+整数		ns_verify_tcp __P((u_char *, 整数 *, ns_tcp_tsig_state *, 整数));
+整数		ns_verify_tcp_init __P((空 *, 常量 u_char *, 整数,
 					ns_tcp_tsig_state *));
-int		ns_samedomain __P((const char *, const char *));
-int		ns_subdomain __P((const char *, const char *));
-int		ns_makecanon __P((const char *, char *, size_t));
-int		ns_samename __P((const char *, const char *));
+整数		ns_samedomain __P((常量 字符 *, 常量 字符 *));
+整数		ns_subdomain __P((常量 字符 *, 常量 字符 *));
+整数		ns_makecanon __P((常量 字符 *, 字符 *, size_t));
+整数		ns_samename __P((常量 字符 *, 常量 字符 *));
 __END_DECLS
 
 #ifdef BIND_4_COMPAT

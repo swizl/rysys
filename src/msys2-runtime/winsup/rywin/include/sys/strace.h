@@ -33,27 +33,27 @@ details. */
 class child_info;
 class strace
 {
-  int vsprntf (char *buf, const char *func, const char *infmt, va_list ap);
-  void write (unsigned category, const char *buf, int count);
-  unsigned char _active;
+  整数 vsprntf (字符 *buf, 常量 字符 *func, 常量 字符 *infmt, va_list ap);
+  空 write (无符号 category, 常量 字符 *buf, 整数 count);
+  无符号 字符 _active;
 public:
-  void activate (bool);
+  空 activate (bool);
   strace () {}
-  int microseconds ();
-  int version;
-  int lmicrosec;
+  整数 microseconds ();
+  整数 version;
+  整数 lmicrosec;
   bool execing;
-  void dll_info ();
-  void prntf (unsigned, const char *func, const char *, ...);
-  void vprntf (unsigned, const char *func, const char *, va_list ap);
-  void wm (int message, int word, int lon);
-  void write_childpid (pid_t);
-  bool attached () const {return _active == 3;}
-  bool active () const {return _active & 1;}
-  unsigned char& active_val () {return _active;}
+  空 dll_info ();
+  空 prntf (无符号, 常量 字符 *func, 常量 字符 *, ...);
+  空 vprntf (无符号, 常量 字符 *func, 常量 字符 *, va_list ap);
+  空 wm (整数 message, 整数 word, 整数 lon);
+  空 write_childpid (pid_t);
+  bool attached () 常量 {返回 _active == 3;}
+  bool active () 常量 {返回 _active & 1;}
+  无符号 字符& active_val () {返回 _active;}
 };
 
-extern strace strace;
+外部 strace strace;
 
 #endif /* __cplusplus */
 
@@ -86,11 +86,11 @@ extern strace strace;
 #define _STRACE_SPECIAL	 0x100000 // special case, only for debugging - do not check in
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-void small_printf (const char *, ...);
-void strace_printf (unsigned, const char *func, const char *, ...);
+空 small_printf (常量 字符 *, ...);
+空 strace_printf (无符号, 常量 字符 *func, 常量 字符 *, ...);
 
 #ifdef __cplusplus
 }

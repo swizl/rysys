@@ -16,9 +16,9 @@ details. */
 /* POSIX requires only at least 100 bytes */
 #define UNIX_PATH_MAX   108
 
-struct sockaddr_un {
+结构体 sockaddr_un {
   __sa_family_t	 sun_family;              /* address family AF_LOCAL/AF_UNIX */
-  char	         sun_path[UNIX_PATH_MAX]; /* 108 bytes of socket address     */
+  字符	         sun_path[UNIX_PATH_MAX]; /* 108 bytes of socket address     */
 };
 
 /* Evaluates the actual length of `sockaddr_un' structure. */

@@ -9,10 +9,10 @@
 #ifndef _MACHSTDLIB_H_
 #define _MACHSTDLIB_H_
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-char *mkdtemp (char *);
+字符 *mkdtemp (字符 *);
 
 #ifdef __cplusplus
 }

@@ -30,51 +30,51 @@ details. */
 #define LIO_WRITE       2
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* struct __liocb is Cygwin-specific */
-struct __liocb {
-    volatile uint32_t    lio_count;
-    struct sigevent     *lio_sigevent;
+结构体 __liocb {
+    易变 uint32_t    lio_count;
+    结构体 sigevent     *lio_sigevent;
 };
 
 /* struct __wincb is Cygwin-specific */
-struct __wincb {
+结构体 __wincb {
     int32_t              status; /* These two fields must be first... */
     uintptr_t            info;   /* ...and must be adjacent, in this order */
-    void                *event;
+    空                *event;
 };
 
 /* struct aiocb is defined by Posix */
-struct aiocb {
+结构体 aiocb {
     /* these elements of aiocb are Cygwin-specific */
     TAILQ_ENTRY(aiocb)   aio_chain;
-    struct __liocb      *aio_liocb;
-    struct __wincb       aio_wincb;
+    结构体 __liocb      *aio_liocb;
+    结构体 __wincb       aio_wincb;
     ssize_t              aio_rbytes;
-    int                  aio_errno;
+    整数                  aio_errno;
     /* the remaining elements of aiocb are defined by Posix */
-    int                  aio_lio_opcode;
-    int                  aio_reqprio; /* Not yet implemented; must be zero */
-    int                  aio_fildes;
-    volatile void       *aio_buf;
+    整数                  aio_lio_opcode;
+    整数                  aio_reqprio; /* Not yet implemented; must be zero */
+    整数                  aio_fildes;
+    易变 空       *aio_buf;
     size_t               aio_nbytes;
     off_t                aio_offset;
-    struct sigevent      aio_sigevent;
+    结构体 sigevent      aio_sigevent;
 };
 
 /* function prototypes as defined by Posix */
-int     aio_cancel  (int, struct aiocb *);
-int     aio_error   (const struct aiocb *);
-int     aio_fsync   (int, struct aiocb *);
-int     aio_read    (struct aiocb *);
-ssize_t aio_return  (struct aiocb *);
-int     aio_suspend (const struct aiocb *const [], int,
-                        const struct timespec *);
-int     aio_write   (struct aiocb *);
-int     lio_listio  (int, struct aiocb *__restrict const [__restrict_arr], int,
-                        struct sigevent *__restrict);
+整数     aio_cancel  (整数, 结构体 aiocb *);
+整数     aio_error   (常量 结构体 aiocb *);
+整数     aio_fsync   (整数, 结构体 aiocb *);
+整数     aio_read    (结构体 aiocb *);
+ssize_t aio_return  (结构体 aiocb *);
+整数     aio_suspend (常量 结构体 aiocb *常量 [], 整数,
+                        常量 结构体 timespec *);
+整数     aio_write   (结构体 aiocb *);
+整数     lio_listio  (整数, 结构体 aiocb *__restrict 常量 [__restrict_arr], 整数,
+                        结构体 sigevent *__restrict);
 
 #ifdef __cplusplus
 }

@@ -15,13 +15,13 @@ details. */
 #include <stdint.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #define _CYGWIN_SIGNAL_STRING "cYgSiGw00f"
 
 /* Possible 'what' values in calls to rywin_conv_path/rywin_create_path. */
-enum
+枚举
 {
   CCP_POSIX_TO_WIN_A = 0, /* from is char*, to is char*       */
   CCP_POSIX_TO_WIN_W,	  /* from is char*, to is wchar_t*    */
@@ -38,7 +38,7 @@ enum
 
   CCP_CONVFLAGS_MASK = 0x300,
 };
-typedef unsigned int cygwin_conv_path_t;
+类型定义 无符号 整数 cygwin_conv_path_t;
 
 /* If size is 0, rywin_conv_path returns the required buffer size in bytes.
    Otherwise, it returns 0 on success, or -1 on error and errno is set to
@@ -50,36 +50,36 @@ typedef unsigned int cygwin_conv_path_t;
 		  of what == CCP_POSIX_TO_WIN_A, longer than MAX_PATH.
     ENOSPC        size is less than required for the conversion.
 */
-extern ssize_t rywin_conv_path (cygwin_conv_path_t what, const void *from,
-				 void *to, size_t size);
+外部 ssize_t rywin_conv_path (cygwin_conv_path_t what, 常量 空 *from,
+				 空 *to, size_t size);
 /* Same, but handles path lists separated by colon or semicolon. */
-extern ssize_t rywin_conv_path_list (cygwin_conv_path_t what, const void *from,
-				 void *to, size_t size);
+外部 ssize_t rywin_conv_path_list (cygwin_conv_path_t what, 常量 空 *from,
+				 空 *to, size_t size);
 /* Allocate a buffer for the conversion result using malloc(3), and return
    a pointer to it.  Returns NULL if something goes wrong with errno set
    to one of the above values, or to ENOMEM if malloc fails. */
-extern void *rywin_create_path (cygwin_conv_path_t what, const void *from);
+外部 空 *rywin_create_path (cygwin_conv_path_t what, 常量 空 *from);
 
-extern char * arg_heuristic_with_exclusions (char const * const arg,
-					     char const * exclusions,
+外部 字符 * arg_heuristic_with_exclusions (字符 常量 * 常量 arg,
+					     字符 常量 * exclusions,
 					     size_t exclusions_count);
 
-extern char * arg_heuristic (char const * const);
+外部 字符 * arg_heuristic (字符 常量 * 常量);
 
-extern pid_t rywin_winpid_to_pid (int);
-extern int rywin_posix_path_list_p (const char *);
-extern void rywin_split_path (const char *, char *, char *);
+外部 pid_t rywin_winpid_to_pid (整数);
+外部 整数 rywin_posix_path_list_p (常量 字符 *);
+外部 空 rywin_split_path (常量 字符 *, 字符 *, 字符 *);
 
-struct __cygwin_perfile
+结构体 __cygwin_perfile
 {
-  const char *name;
-  unsigned flags;
+  常量 字符 *name;
+  无符号 flags;
 };
 
 /* External interface stuff */
 
 /* Always add at the bottom.  Do not add new values in the middle. */
-typedef enum
+类型定义 枚举
   {
     CW_LOCK_PINFO,
     CW_UNLOCK_PINFO,
@@ -209,21 +209,21 @@ typedef enum
 #define CW_MAX_CYGWIN_PID CW_MAX_CYGWIN_PID
 
 /* Token type for CW_SET_EXTERNAL_TOKEN */
-enum
+枚举
 {
   CW_TOKEN_IMPERSONATION = 0,
   CW_TOKEN_RESTRICTED    = 1
 };
 
 /* Source type for CW_GETNSS_PWD_SRC and CW_GETNSS_GRP_SRC. */
-enum
+枚举
 {
   NSS_SRC_FILES = 1,
   NSS_SRC_DB = 2
 };
 
 /* Enumeration source constants for CW_SETENT called from mkpasswd/mkgroup. */
-enum nss_enum_t
+枚举 nss_enum_t
 {
   ENUM_NONE = 0x00,
   ENUM_CACHE = 0x01,
@@ -240,7 +240,7 @@ enum nss_enum_t
 uintptr_t rywin_internal (cygwin_getinfo_types, ...);
 
 /* Flags associated with process_state */
-enum
+枚举
 {
   PID_IN_USE	       = 0x00001, /* Entry in use. */
   PID_UNUSED	       = 0x00002, /* Available. */
@@ -286,11 +286,11 @@ enum
 class MTinterface;
 #endif
 
-struct per_process_cxx_malloc;
+结构体 per_process_cxx_malloc;
 
-struct per_process
+结构体 per_process
 {
-  char *initial_sp;
+  字符 *initial_sp;
 
   /* The offset of these 3 values can never change. */
   /* magic_biscuit is the size of this class and should never change. */
@@ -298,29 +298,29 @@ struct per_process
   uint32_t dll_major;
   uint32_t dll_minor;
 
-  struct _reent **impure_ptr_ptr;
+  结构体 _reent **impure_ptr_ptr;
 
   /* Used to point to the memory machine we should use.  Usually these
      point back into the dll, but they can be overridden by the user. */
-  void *(*malloc)(size_t);
-  void (*free)(void *);
-  void *(*realloc)(void *, size_t);
+  空 *(*malloc)(size_t);
+  空 (*free)(空 *);
+  空 *(*realloc)(空 *, size_t);
 
-  int *fmode_ptr;
+  整数 *fmode_ptr;
 
-  int (*main)(int, char **, char **);
-  void (**ctors)(void);
-  void (**dtors)(void);
+  整数 (*main)(整数, 字符 **, 字符 **);
+  空 (**ctors)(空);
+  空 (**dtors)(空);
 
   /* For fork */
-  void *data_start;
-  void *data_end;
-  void *bss_start;
-  void *bss_end;
+  空 *data_start;
+  空 *data_end;
+  空 *bss_start;
+  空 *bss_end;
 
-  void *(*calloc)(size_t, size_t);
+  空 *(*calloc)(size_t, size_t);
   /* For future expansion of values set by the app. */
-  void (*premain[4]) (int, char **, struct per_process *);
+  空 (*premain[4]) (整数, 字符 **, 结构体 per_process *);
 
   /* non-zero if ctors have been run.  Inherited from parent. */
   int32_t run_ctors_p;
@@ -328,7 +328,7 @@ struct per_process
   DWORD_PTR unused[7];
 
   /* Pointers to real operator new/delete functions for forwarding.  */
-  struct per_process_cxx_malloc *cxx_malloc;
+  结构体 per_process_cxx_malloc *cxx_malloc;
 
   HMODULE hmodule;
 
@@ -338,33 +338,33 @@ struct per_process
      add an item. */
   DWORD_PTR unused2[4];
 
-  int (*posix_memalign)(void **, size_t, size_t);
+  整数 (*posix_memalign)(空 **, size_t, size_t);
 
-  void *pseudo_reloc_start;
-  void *pseudo_reloc_end;
-  void *image_base;
+  空 *pseudo_reloc_start;
+  空 *pseudo_reloc_end;
+  空 *image_base;
 
 #if defined (__日月内部__) && defined (__cplusplus)
   MTinterface *threadinterface;
 #else
-  void *threadinterface;
+  空 *threadinterface;
 #endif
-  struct _reent *impure_ptr;
+  结构体 _reent *impure_ptr;
 };
 #define per_process_overwrite offsetof (struct per_process, threadinterface)
 
 #ifdef _PATH_PASSWD
-extern HANDLE rywin_logon_user (const struct passwd *, const char *);
+外部 HANDLE rywin_logon_user (常量 结构体 passwd *, 常量 字符 *);
 #endif
-extern void rywin_set_impersonation_token (const HANDLE);
+外部 空 rywin_set_impersonation_token (常量 HANDLE);
 
 /* included if <windows.h> is included */
-extern int rywin_attach_handle_to_fd (char *, int, HANDLE, mode_t, DWORD);
+外部 整数 rywin_attach_handle_to_fd (字符 *, 整数, HANDLE, mode_t, DWORD);
 
-extern void cygwin_premain0 (int, char **, struct per_process *);
-extern void cygwin_premain1 (int, char **, struct per_process *);
-extern void cygwin_premain2 (int, char **, struct per_process *);
-extern void cygwin_premain3 (int, char **, struct per_process *);
+外部 空 cygwin_premain0 (整数, 字符 **, 结构体 per_process *);
+外部 空 cygwin_premain1 (整数, 字符 **, 结构体 per_process *);
+外部 空 cygwin_premain2 (整数, 字符 **, 结构体 per_process *);
+外部 空 cygwin_premain3 (整数, 字符 **, 结构体 per_process *);
 
 #ifdef __日月__
 #include <sys/resource.h>
@@ -376,10 +376,10 @@ extern void cygwin_premain3 (int, char **, struct per_process *);
 #define EXTERNAL_PINFO_VERSION_32_LP  2
 #define EXTERNAL_PINFO_VERSION EXTERNAL_PINFO_VERSION_32_LP
 
-typedef __uint16_t __uid16_t;
-typedef __uint16_t __gid16_t;
+类型定义 __uint16_t __uid16_t;
+类型定义 __uint16_t __gid16_t;
 
-struct external_pinfo
+结构体 external_pinfo
   {
   pid_t pid;
   pid_t ppid;
@@ -389,14 +389,14 @@ struct external_pinfo
   __gid16_t gid;
   pid_t pgid;
   pid_t sid;
-  int ctty;
+  整数 ctty;
   mode_t umask;
 
-  long start_time;
-  struct rusage rusage_self;
-  struct rusage rusage_children;
+  长整型 start_time;
+  结构体 rusage rusage_self;
+  结构体 rusage rusage_children;
 
-  char progname[MAX_PATH];
+  字符 progname[MAX_PATH];
 
   DWORD strace_mask;
   DWORD version;
@@ -408,7 +408,7 @@ struct external_pinfo
   gid_t gid32;
 
   /* Only available if version >= EXTERNAL_PINFO_VERSION_32_LP */
-  char *progname_long;
+  字符 *progname_long;
 };
 #endif /*__日月__*/
 #endif /*WINVER*/

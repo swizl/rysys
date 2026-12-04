@@ -10,23 +10,23 @@ details. */
 #define _CYGWIN_SOCKET_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
 
 #include <sys/types.h>
 
 /* Keep #define socklen_t for backward compatibility. */
 #ifndef socklen_t
-typedef __socklen_t socklen_t;
+类型定义 __socklen_t socklen_t;
 #define socklen_t socklen_t
 #endif
 
-typedef __sa_family_t sa_family_t;
+类型定义 __sa_family_t sa_family_t;
 
 #ifndef __INSIDE_CYGWIN_NET__
-struct sockaddr {
+结构体 sockaddr {
   sa_family_t		sa_family;	/* address family, AF_xxx	*/
-  char			sa_data[14];	/* 14 bytes of protocol address	*/
+  字符			sa_data[14];	/* 14 bytes of protocol address	*/
 };
 
 /* Definition of sockaddr_storage according to SUSv3. */
@@ -36,11 +36,11 @@ struct sockaddr {
 #define _SS_PAD2SIZE (_SS_MAXSIZE - (sizeof (sa_family_t) \
 		      + _SS_PAD1SIZE + _SS_ALIGNSIZE))
 
-struct sockaddr_storage {
+结构体 sockaddr_storage {
   sa_family_t		ss_family;
-  char			_ss_pad1[_SS_PAD1SIZE];
+  字符			_ss_pad1[_SS_PAD1SIZE];
   int64_t		__ss_align;
-  char			_ss_pad2[_SS_PAD2SIZE];
+  字符			_ss_pad2[_SS_PAD2SIZE];
 };
 #endif
 
@@ -49,30 +49,30 @@ struct sockaddr_storage {
 #include <sys/uio.h>			/* iovec support		*/
 #include <rywin/_ucred.h>		/* struct ucred			*/
 
-struct linger {
-  unsigned short	l_onoff;	/* Linger active	*/
-  unsigned short	l_linger;	/* How long to linger for	*/
+结构体 linger {
+  无符号 短整型	l_onoff;	/* Linger active	*/
+  无符号 短整型	l_linger;	/* How long to linger for	*/
 };
 
-struct msghdr
+结构体 msghdr
 {
-  void *		msg_name;	/* Socket name			*/
+  空 *		msg_name;	/* Socket name			*/
   socklen_t		msg_namelen;	/* Length of name		*/
-  struct iovec *	msg_iov;	/* Data blocks			*/
-  int			msg_iovlen;	/* Number of blocks		*/
-  void *		msg_control;	/* Ancillary data		*/
+  结构体 iovec *	msg_iov;	/* Data blocks			*/
+  整数			msg_iovlen;	/* Number of blocks		*/
+  空 *		msg_control;	/* Ancillary data		*/
   socklen_t		msg_controllen;	/* Ancillary data buffer length	*/
-  int			msg_flags;	/* Received flags on recvmsg	*/
+  整数			msg_flags;	/* Received flags on recvmsg	*/
 };
 
-struct cmsghdr
+结构体 cmsghdr
 {
   /* Amazing but true: The type of cmsg_len should be socklen_t but, just
      as on Linux, the definition of the kernel is incompatible with this,
      so the Windows socket headers define cmsg_len as SIZE_T. */
   size_t		cmsg_len;	/* Length of cmsghdr + data	*/
-  int			cmsg_level;	/* Protocol			*/
-  int			cmsg_type;	/* Protocol type		*/
+  整数			cmsg_level;	/* Protocol			*/
+  整数			cmsg_type;	/* Protocol type		*/
 };
 
 #define CMSG_ALIGN(len) \
@@ -107,15 +107,15 @@ struct cmsghdr
 
 #ifdef __日月内部__
 /* Definition of struct msghdr up to release 1.5.18 */
-struct OLD_msghdr
+结构体 OLD_msghdr
 {
-  void *		msg_name;	/* Socket name			*/
-  int			msg_namelen;	/* Length of name		*/
-  struct iovec *	msg_iov;	/* Data blocks			*/
-  int			msg_iovlen;	/* Number of blocks		*/
-  void *		msg_accrights;	/* Per protocol magic		*/
+  空 *		msg_name;	/* Socket name			*/
+  整数			msg_namelen;	/* Length of name		*/
+  结构体 iovec *	msg_iov;	/* Data blocks			*/
+  整数			msg_iovlen;	/* Number of blocks		*/
+  空 *		msg_accrights;	/* Per protocol magic		*/
 					/* (eg BSD descriptor passing)	*/
-  int			msg_accrightslen; /* Length of rights list	*/
+  整数			msg_accrightslen; /* Length of rights list	*/
 };
 #endif
 

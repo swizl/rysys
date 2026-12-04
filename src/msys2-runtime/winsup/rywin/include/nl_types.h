@@ -55,7 +55,7 @@
 
 #define _NLS_MAGIC	0xff88ff89
 
-struct _nls_cat_hdr {
+结构体 _nls_cat_hdr {
 	int32_t __magic;
 	int32_t __nsets;
 	int32_t __mem;
@@ -63,13 +63,13 @@ struct _nls_cat_hdr {
 	int32_t __msg_txt_offset;
 } ;
 
-struct _nls_set_hdr {
+结构体 _nls_set_hdr {
 	int32_t __setno;	/* set number: 0 < x <= NL_SETMAX */
 	int32_t __nmsgs;	/* number of messages in the set  */
 	int32_t __index;	/* index of first msg_hdr in msg_hdr table */
 } ;
 
-struct _nls_msg_hdr {
+结构体 _nls_msg_hdr {
 	int32_t __msgno;	/* msg number: 0 < x <= NL_MSGMAX */
 	int32_t __msglen;
 	int32_t __offset;
@@ -80,21 +80,21 @@ struct _nls_msg_hdr {
 #define	NL_SETD		0
 #define	NL_CAT_LOCALE	1
 
-typedef struct __nl_cat_d {
-	void	*__data;
-	int	__size;
+类型定义 结构体 __nl_cat_d {
+	空	*__data;
+	整数	__size;
 } *nl_catd;
 
 
 #ifndef _NL_ITEM_DECLARED
-typedef __nl_item nl_item;
+类型定义 __nl_item nl_item;
 #define _NL_ITEM_DECLARED
 #endif
 
 __BEGIN_DECLS
-nl_catd  catopen(const char *, int);
-char    *catgets(nl_catd, int, int, const char *) __format_arg(4);
-int	 catclose(nl_catd);
+nl_catd  catopen(常量 字符 *, 整数);
+字符    *catgets(nl_catd, 整数, 整数, 常量 字符 *) __format_arg(4);
+整数	 catclose(nl_catd);
 __END_DECLS
 
 #endif	/* _NL_TYPES_H_ */

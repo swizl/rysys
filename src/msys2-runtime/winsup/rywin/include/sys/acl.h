@@ -16,7 +16,7 @@ details. */
 #include <sys/stat.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* POSIX ACL types and functions.  The implementation is based on the
@@ -50,47 +50,47 @@ extern "C" {
 #define ACL_NEXT_ENTRY          (0x1)
 
 /* types */
-typedef uint32_t acl_perm_t, acl_type_t, acl_tag_t;
-typedef uint64_t acl_permset_t;
-typedef uint64_t acl_entry_t;
+类型定义 uint32_t acl_perm_t, acl_type_t, acl_tag_t;
+类型定义 uint64_t acl_permset_t;
+类型定义 uint64_t acl_entry_t;
 
-struct __acl_t;
-typedef struct __acl_t *acl_t;
+结构体 __acl_t;
+类型定义 结构体 __acl_t *acl_t;
 
-extern int	acl_add_perm (acl_permset_t __permset_d, acl_perm_t __perm);
-extern int	acl_calc_mask (acl_t *__acl_p);
-extern int	acl_clear_perms (acl_permset_t __permset_d);
-extern int	acl_copy_entry (acl_entry_t __dest_d, acl_entry_t __src_d);
-extern ssize_t	acl_copy_ext (void *__buf_p, acl_t __acl, ssize_t __size);
-extern acl_t	acl_copy_int (const void *__buf_p);
-extern int	acl_create_entry (acl_t *__acl_p, acl_entry_t *__entry_p);
-extern int	acl_delete_def_file (const char *__path_p);
-extern int	acl_delete_entry (acl_t __acl, acl_entry_t __entry_d);
-extern int	acl_delete_perm (acl_permset_t __permset_d, acl_perm_t __perm);
-extern acl_t	acl_dup (acl_t __acl);
-extern int	acl_free (void *__obj_p);
-extern acl_t	acl_from_text (const char *__buf_p);
-extern int	acl_get_entry (acl_t __acl, int __entry_id,
+外部 整数	acl_add_perm (acl_permset_t __permset_d, acl_perm_t __perm);
+外部 整数	acl_calc_mask (acl_t *__acl_p);
+外部 整数	acl_clear_perms (acl_permset_t __permset_d);
+外部 整数	acl_copy_entry (acl_entry_t __dest_d, acl_entry_t __src_d);
+外部 ssize_t	acl_copy_ext (空 *__buf_p, acl_t __acl, ssize_t __size);
+外部 acl_t	acl_copy_int (常量 空 *__buf_p);
+外部 整数	acl_create_entry (acl_t *__acl_p, acl_entry_t *__entry_p);
+外部 整数	acl_delete_def_file (常量 字符 *__path_p);
+外部 整数	acl_delete_entry (acl_t __acl, acl_entry_t __entry_d);
+外部 整数	acl_delete_perm (acl_permset_t __permset_d, acl_perm_t __perm);
+外部 acl_t	acl_dup (acl_t __acl);
+外部 整数	acl_free (空 *__obj_p);
+外部 acl_t	acl_from_text (常量 字符 *__buf_p);
+外部 整数	acl_get_entry (acl_t __acl, 整数 __entry_id,
 			       acl_entry_t *__entry_p);
-extern acl_t	acl_get_fd (int __fd);
-extern acl_t	acl_get_file (const char *__path_p, acl_type_t __type);
-extern int	acl_get_permset (acl_entry_t __entry_d,
+外部 acl_t	acl_get_fd (整数 __fd);
+外部 acl_t	acl_get_file (常量 字符 *__path_p, acl_type_t __type);
+外部 整数	acl_get_permset (acl_entry_t __entry_d,
 				 acl_permset_t *__permset_p);
-extern void    *acl_get_qualifier (acl_entry_t __entry_d);
-extern int	acl_get_tag_type (acl_entry_t __entry_d,
+外部 空    *acl_get_qualifier (acl_entry_t __entry_d);
+外部 整数	acl_get_tag_type (acl_entry_t __entry_d,
 				  acl_tag_t *__tag_type_p);
-extern acl_t	acl_init (int __count);
-extern int	acl_set_fd (int __fd, acl_t __acl);
-extern int	acl_set_file (const char *__path_p, acl_type_t __type,
+外部 acl_t	acl_init (整数 __count);
+外部 整数	acl_set_fd (整数 __fd, acl_t __acl);
+外部 整数	acl_set_file (常量 字符 *__path_p, acl_type_t __type,
 			      acl_t __acl);
-extern int	acl_set_permset (acl_entry_t __entry_d,
+外部 整数	acl_set_permset (acl_entry_t __entry_d,
 				 acl_permset_t __permset_d);
-extern int	acl_set_qualifier (acl_entry_t __entry_d,
-				   const void *__tag_qualifier_p);
-extern int	acl_set_tag_type (acl_entry_t __entry_d, acl_tag_t __tag_type);
-extern ssize_t	acl_size (acl_t __acl);
-extern char    *acl_to_text (acl_t __acl, ssize_t *__len_p);
-extern int	acl_valid (acl_t __acl);
+外部 整数	acl_set_qualifier (acl_entry_t __entry_d,
+				   常量 空 *__tag_qualifier_p);
+外部 整数	acl_set_tag_type (acl_entry_t __entry_d, acl_tag_t __tag_type);
+外部 ssize_t	acl_size (acl_t __acl);
+外部 字符    *acl_to_text (acl_t __acl, ssize_t *__len_p);
+外部 整数	acl_valid (acl_t __acl);
 
 #ifdef __cplusplus
 }

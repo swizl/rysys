@@ -94,9 +94,9 @@
  */
 
 #define RES_SET_H_ERRNO(r,x) __h_errno_set(r,x)
-struct __res_state; /* forward */
+结构体 __res_state; /* forward */
 __BEGIN_DECLS
-void __h_errno_set(struct __res_state *res, int err);
+空 __h_errno_set(结构体 __res_state *res, 整数 err);
 __END_DECLS
 
 /*
@@ -109,27 +109,27 @@ __END_DECLS
 #define _PATH_RESCONF        "/etc/resolv.conf"
 #endif
 
-typedef enum { res_goahead, res_nextns, res_modified, res_done, res_error }
+类型定义 枚举 { res_goahead, res_nextns, res_modified, res_done, res_error }
 	res_sendhookact;
 
-typedef res_sendhookact (*res_send_qhook)__P((struct sockaddr * const *ns,
-					      const u_char **query,
-					      int *querylen,
+类型定义 res_sendhookact (*res_send_qhook)__P((结构体 sockaddr * 常量 *ns,
+					      常量 u_char **query,
+					      整数 *querylen,
 					      u_char *ans,
-					      int anssiz,
-					      int *resplen));
+					      整数 anssiz,
+					      整数 *resplen));
 
-typedef res_sendhookact (*res_send_rhook)__P((const struct sockaddr *ns,
-					      const u_char *query,
-					      int querylen,
+类型定义 res_sendhookact (*res_send_rhook)__P((常量 结构体 sockaddr *ns,
+					      常量 u_char *query,
+					      整数 querylen,
 					      u_char *ans,
-					      int anssiz,
-					      int *resplen));
+					      整数 anssiz,
+					      整数 *resplen));
 
-struct res_sym {
-	int		number;	   /* Identifying number, like T_MX */
-	const char *	name;	   /* Its symbolic name, like "MX" */
-	const char *	humanname; /* Its fun name, like "mail exchanger" */
+结构体 res_sym {
+	整数		number;	   /* Identifying number, like T_MX */
+	常量 字符 *	name;	   /* Its symbolic name, like "MX" */
+	常量 字符 *	humanname; /* Its fun name, like "mail exchanger" */
 };
 
 /*
@@ -148,57 +148,57 @@ struct res_sym {
 #define	RES_DFLRETRY		2	/* Default #/tries. */
 #define	RES_MAXTIME		65535	/* Infinity, in milliseconds. */
 
-struct __res_state_ext;
+结构体 __res_state_ext;
 
-struct __res_state {
-	int	retrans;		/* retransmition time interval */
-	int	retry;			/* number of times to retransmit */
+结构体 __res_state {
+	整数	retrans;		/* retransmition time interval */
+	整数	retry;			/* number of times to retransmit */
 	u_long	options;		/* option flags - see below. */
-	int	nscount;		/* number of name servers */
-	struct sockaddr_in
+	整数	nscount;		/* number of name servers */
+	结构体 sockaddr_in
 		nsaddr_list[MAXNS];	/* address of name server */
 #define	nsaddr	nsaddr_list[0]		/* for backward compatibility */
 	u_short	id;			/* current message id */
-	char	*dnsrch[MAXDNSRCH+1];	/* components of domain to search */
-	char	defdname[256];		/* default domain (deprecated) */
+	字符	*dnsrch[MAXDNSRCH+1];	/* components of domain to search */
+	字符	defdname[256];		/* default domain (deprecated) */
 	u_long	pfcode;			/* RES_PRF_ flags - see below. */
-	unsigned ndots:4;		/* threshold for initial abs. query */
-	unsigned nsort:4;		/* number of elements in sort_list[] */
-	char	unused[3];
-	struct {
-		struct in_addr	addr;
+	无符号 ndots:4;		/* threshold for initial abs. query */
+	无符号 nsort:4;		/* number of elements in sort_list[] */
+	字符	unused[3];
+	结构体 {
+		结构体 in_addr	addr;
 		u_int32_t	mask;
 	} sort_list[MAXRESOLVSORT];
 	res_send_qhook qhook;		/* query hook */
 	res_send_rhook rhook;		/* response hook */
-	int	res_h_errno;		/* last one set for this context */
-	int	_vcsock;		/* PRIVATE: for res_send VC i/o */
+	整数	res_h_errno;		/* last one set for this context */
+	整数	_vcsock;		/* PRIVATE: for res_send VC i/o */
 	u_int	_flags;			/* PRIVATE: see below */
-	union {
+	联合体 {
 		/* On an 32-bit arch this means 512b total. */
-		char	pad[72 - 3*sizeof (int) - 2*sizeof (void *)];
-		struct {
+		字符	pad[72 - 3*大小 (整数) - 2*大小 (空 *)];
+		结构体 {
 			u_int16_t		nscount;
 			u_int16_t		nstimes[MAXNS];	/* ms. */
-			int			nssocks[MAXNS];
-			struct __res_state_ext *ext;	/* extention for IPv6 */
+			整数			nssocks[MAXNS];
+			结构体 __res_state_ext *ext;	/* extention for IPv6 */
 		} _ext;
 	} _u;
 };
 
-typedef struct __res_state *res_state;
+类型定义 结构体 __res_state *res_state;
 
-union res_sockaddr_union {
-	struct sockaddr_in	sin;
+联合体 res_sockaddr_union {
+	结构体 sockaddr_in	sin;
 #ifdef IN6ADDR_ANY_INIT
-	struct sockaddr_in6	sin6;
+	结构体 sockaddr_in6	sin6;
 #endif
 #ifdef ISC_ALIGN64
 	int64_t			__align;        /* 64bit alignment */
 #else
 	int32_t			__align;        /* 32bit alignment */
 #endif
-	char			__space[128];   /* max size */
+	字符			__space[128];   /* max size */
 };
 
 /*
@@ -264,12 +264,12 @@ union res_sockaddr_union {
 /* Things involving an internal (static) resolver context. */
 #if defined(_REENTRANT) || defined(__日月__)
 __BEGIN_DECLS
-extern struct __res_state *__res_state(void);
+外部 结构体 __res_state *__res_state(空);
 __END_DECLS
 #define _res (*__res_state())
 #else
 #ifndef __BIND_NOSTATIC
-extern struct __res_state _res;
+外部 结构体 __res_state _res;
 #endif
 #endif
 
@@ -289,22 +289,22 @@ extern struct __res_state _res;
 #define res_sendsigned		__res_sendsigned
 
 __BEGIN_DECLS
-void		fp_nquery __P((const u_char *, int, FILE *));
-void		fp_query __P((const u_char *, FILE *));
-const char *	hostalias __P((const char *));
-void		p_query __P((const u_char *));
-void		res_close __P((void));
-int		res_init __P((void));
-int		res_isourserver __P((const struct sockaddr_in *));
-int		res_mkquery __P((int, const char *, int, int, const u_char *,
-				 int, const u_char *, u_char *, int));
-int		res_query __P((const char *, int, int, u_char *, int));
-int		res_querydomain __P((const char *, const char *, int, int,
-				     u_char *, int));
-int		res_search __P((const char *, int, int, u_char *, int));
-int		res_send __P((const u_char *, int, u_char *, int));
-int		res_sendsigned __P((const u_char *, int, ns_tsig_key *,
-				    u_char *, int));
+空		fp_nquery __P((常量 u_char *, 整数, FILE *));
+空		fp_query __P((常量 u_char *, FILE *));
+常量 字符 *	hostalias __P((常量 字符 *));
+空		p_query __P((常量 u_char *));
+空		res_close __P((空));
+整数		res_init __P((空));
+整数		res_isourserver __P((常量 结构体 sockaddr_in *));
+整数		res_mkquery __P((整数, 常量 字符 *, 整数, 整数, 常量 u_char *,
+				 整数, 常量 u_char *, u_char *, 整数));
+整数		res_query __P((常量 字符 *, 整数, 整数, u_char *, 整数));
+整数		res_querydomain __P((常量 字符 *, 常量 字符 *, 整数, 整数,
+				     u_char *, 整数));
+整数		res_search __P((常量 字符 *, 整数, 整数, u_char *, 整数));
+整数		res_send __P((常量 u_char *, 整数, u_char *, 整数));
+整数		res_sendsigned __P((常量 u_char *, 整数, ns_tsig_key *,
+				    u_char *, 整数));
 __END_DECLS
 #endif
 
@@ -316,11 +316,11 @@ __END_DECLS
  * Make them go away if a client is including this
  *
  */
-extern const struct res_sym __p_key_syms[];
-extern const struct res_sym __p_cert_syms[];
-extern const struct res_sym __p_class_syms[];
-extern const struct res_sym __p_type_syms[];
-extern const struct res_sym __p_rcode_syms[];
+外部 常量 结构体 res_sym __p_key_syms[];
+外部 常量 结构体 res_sym __p_cert_syms[];
+外部 常量 结构体 res_sym __p_class_syms[];
+外部 常量 结构体 res_sym __p_type_syms[];
+外部 常量 结构体 res_sym __p_rcode_syms[];
 #endif /* SHARED_LIBBIND */
 
 #define b64_ntop		__b64_ntop
@@ -374,84 +374,84 @@ extern const struct res_sym __p_rcode_syms[];
 #define	res_setservers		__res_setservers
 #define	res_getservers		__res_getservers
 __BEGIN_DECLS
-int		res_hnok __P((const char *));
-int		res_ownok __P((const char *));
-int		res_mailok __P((const char *));
-int		res_dnok __P((const char *));
-int		sym_ston __P((const struct res_sym *, const char *, int *));
-const char *	sym_ntos __P((const struct res_sym *, int, int *));
-const char *	sym_ntop __P((const struct res_sym *, int, int *));
-int		b64_ntop __P((u_char const *, size_t, char *, size_t));
-int		b64_pton __P((char const *, u_char *, size_t));
-int		loc_aton __P((const char *ascii, u_char *binary));
-const char *	loc_ntoa __P((const u_char *binary, char *ascii));
-int		dn_skipname __P((const u_char *, const u_char *));
-void		putlong __P((u_int32_t, u_char *));
-void		putshort __P((u_int16_t, u_char *));
-const char *	p_class __P((int));
-const char *	p_time __P((u_int32_t));
-const char *	p_type __P((int));
-const char *	p_rcode __P((int));
-const u_char *	p_cdnname __P((const u_char *, const u_char *, int, FILE *));
-const u_char *	p_cdname __P((const u_char *, const u_char *, FILE *));
-const u_char *	p_fqnname __P((const u_char *cp, const u_char *msg,
-			       int, char *, int));
-const u_char *	p_fqname __P((const u_char *, const u_char *, FILE *));
-const char *	p_option __P((u_long option));
-char *		p_secstodate __P((u_long));
-int		dn_count_labels __P((const char *));
-int		dn_comp __P((const char *, u_char *, int,
+整数		res_hnok __P((常量 字符 *));
+整数		res_ownok __P((常量 字符 *));
+整数		res_mailok __P((常量 字符 *));
+整数		res_dnok __P((常量 字符 *));
+整数		sym_ston __P((常量 结构体 res_sym *, 常量 字符 *, 整数 *));
+常量 字符 *	sym_ntos __P((常量 结构体 res_sym *, 整数, 整数 *));
+常量 字符 *	sym_ntop __P((常量 结构体 res_sym *, 整数, 整数 *));
+整数		b64_ntop __P((u_char 常量 *, size_t, 字符 *, size_t));
+整数		b64_pton __P((字符 常量 *, u_char *, size_t));
+整数		loc_aton __P((常量 字符 *ascii, u_char *binary));
+常量 字符 *	loc_ntoa __P((常量 u_char *binary, 字符 *ascii));
+整数		dn_skipname __P((常量 u_char *, 常量 u_char *));
+空		putlong __P((u_int32_t, u_char *));
+空		putshort __P((u_int16_t, u_char *));
+常量 字符 *	p_class __P((整数));
+常量 字符 *	p_time __P((u_int32_t));
+常量 字符 *	p_type __P((整数));
+常量 字符 *	p_rcode __P((整数));
+常量 u_char *	p_cdnname __P((常量 u_char *, 常量 u_char *, 整数, FILE *));
+常量 u_char *	p_cdname __P((常量 u_char *, 常量 u_char *, FILE *));
+常量 u_char *	p_fqnname __P((常量 u_char *cp, 常量 u_char *msg,
+			       整数, 字符 *, 整数));
+常量 u_char *	p_fqname __P((常量 u_char *, 常量 u_char *, FILE *));
+常量 字符 *	p_option __P((u_long option));
+字符 *		p_secstodate __P((u_long));
+整数		dn_count_labels __P((常量 字符 *));
+整数		dn_comp __P((常量 字符 *, u_char *, 整数,
 			     u_char **, u_char **));
-int		dn_expand __P((const u_char *, const u_char *, const u_char *,
-			       char *, int));
-u_int		res_randomid __P((void));
-int		res_nameinquery __P((const char *, int, int,
-				     const u_char *, const u_char *));
-int		res_queriesmatch __P((const u_char *, const u_char *,
-				      const u_char *, const u_char *));
-const char *	p_section __P((int section, int opcode));
+整数		dn_expand __P((常量 u_char *, 常量 u_char *, 常量 u_char *,
+			       字符 *, 整数));
+u_int		res_randomid __P((空));
+整数		res_nameinquery __P((常量 字符 *, 整数, 整数,
+				     常量 u_char *, 常量 u_char *));
+整数		res_queriesmatch __P((常量 u_char *, 常量 u_char *,
+				      常量 u_char *, 常量 u_char *));
+常量 字符 *	p_section __P((整数 section, 整数 opcode));
 /* Things involving a resolver context. */
-int		res_ninit __P((res_state));
-int		res_nisourserver __P((const res_state,
-				      const struct sockaddr_in *));
-void		fp_resstat __P((const res_state, FILE *));
-void		res_pquery __P((const res_state, const u_char *, int, FILE *));
-const char *	res_hostalias __P((const res_state, const char *,
-				   char *, size_t));
-int		res_nquery __P((res_state,
-				const char *, int, int, u_char *, int));
-int		res_nsearch __P((res_state, const char *, int,
-				 int, u_char *, int));
-int		res_nquerydomain __P((res_state,
-				      const char *, const char *, int, int,
-				      u_char *, int));
-int		res_nmkquery __P((res_state,
-				  int, const char *, int, int, const u_char *,
-				  int, const u_char *, u_char *, int));
-int		res_nsend __P((res_state, const u_char *, int, u_char *, int));
-int		res_nsendsigned __P((res_state, const u_char *, int,
-				     ns_tsig_key *, u_char *, int));
-int		res_findzonecut __P((res_state, const char *, ns_class, int,
-				     char *, size_t, struct in_addr *, int));
-void		res_nclose __P((res_state));
-int		res_nopt __P((res_state, int, u_char *, int, int));
-void		res_send_setqhook __P((res_send_qhook hook));
-void		res_send_setrhook __P((res_send_rhook hook));
-int		__res_vinit __P((res_state, int));
-void		res_destroyservicelist __P((void));
-const char *	res_servicename __P((u_int16_t port, const char *proto));
-const char *	res_protocolname __P((int num));
-void		res_destroyprotolist __P((void));
-void		res_buildprotolist __P((void));
-const char *	res_get_nibblesuffix __P((res_state));
-const char *	res_get_bitstringsuffix __P((res_state));
-void		res_ndestroy __P((res_state));
-u_int16_t	res_nametoclass __P((const char *buf, int *success));
-u_int16_t	res_nametotype __P((const char *buf, int *success));
-void		res_setservers __P((res_state,
-				    const union res_sockaddr_union *, int));
-int		res_getservers __P((res_state,
-				    union res_sockaddr_union *, int));
+整数		res_ninit __P((res_state));
+整数		res_nisourserver __P((常量 res_state,
+				      常量 结构体 sockaddr_in *));
+空		fp_resstat __P((常量 res_state, FILE *));
+空		res_pquery __P((常量 res_state, 常量 u_char *, 整数, FILE *));
+常量 字符 *	res_hostalias __P((常量 res_state, 常量 字符 *,
+				   字符 *, size_t));
+整数		res_nquery __P((res_state,
+				常量 字符 *, 整数, 整数, u_char *, 整数));
+整数		res_nsearch __P((res_state, 常量 字符 *, 整数,
+				 整数, u_char *, 整数));
+整数		res_nquerydomain __P((res_state,
+				      常量 字符 *, 常量 字符 *, 整数, 整数,
+				      u_char *, 整数));
+整数		res_nmkquery __P((res_state,
+				  整数, 常量 字符 *, 整数, 整数, 常量 u_char *,
+				  整数, 常量 u_char *, u_char *, 整数));
+整数		res_nsend __P((res_state, 常量 u_char *, 整数, u_char *, 整数));
+整数		res_nsendsigned __P((res_state, 常量 u_char *, 整数,
+				     ns_tsig_key *, u_char *, 整数));
+整数		res_findzonecut __P((res_state, 常量 字符 *, ns_class, 整数,
+				     字符 *, size_t, 结构体 in_addr *, 整数));
+空		res_nclose __P((res_state));
+整数		res_nopt __P((res_state, 整数, u_char *, 整数, 整数));
+空		res_send_setqhook __P((res_send_qhook hook));
+空		res_send_setrhook __P((res_send_rhook hook));
+整数		__res_vinit __P((res_state, 整数));
+空		res_destroyservicelist __P((空));
+常量 字符 *	res_servicename __P((u_int16_t port, 常量 字符 *proto));
+常量 字符 *	res_protocolname __P((整数 num));
+空		res_destroyprotolist __P((空));
+空		res_buildprotolist __P((空));
+常量 字符 *	res_get_nibblesuffix __P((res_state));
+常量 字符 *	res_get_bitstringsuffix __P((res_state));
+空		res_ndestroy __P((res_state));
+u_int16_t	res_nametoclass __P((常量 字符 *buf, 整数 *success));
+u_int16_t	res_nametotype __P((常量 字符 *buf, 整数 *success));
+空		res_setservers __P((res_state,
+				    常量 联合体 res_sockaddr_union *, 整数));
+整数		res_getservers __P((res_state,
+				    联合体 res_sockaddr_union *, 整数));
 __END_DECLS
 
 #endif /* !_RESOLV_H_ */

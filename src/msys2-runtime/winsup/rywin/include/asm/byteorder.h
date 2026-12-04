@@ -13,17 +13,17 @@ details. */
 #include <machine/endian.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #ifndef __LITTLE_ENDIAN_BITFIELD
 #define __LITTLE_ENDIAN_BITFIELD
 #endif
 
-extern uint32_t	ntohl(uint32_t);
-extern uint16_t	ntohs(uint16_t);
-extern uint32_t	htonl(uint32_t);
-extern uint16_t	htons(uint16_t);
+外部 uint32_t	ntohl(uint32_t);
+外部 uint16_t	ntohs(uint16_t);
+外部 uint32_t	htonl(uint32_t);
+外部 uint16_t	htons(uint16_t);
 
 #define __constant_ntohl(x) \
 	((uint32_t)((((uint32_t)(x) & 0x000000ffU) << 24) | \

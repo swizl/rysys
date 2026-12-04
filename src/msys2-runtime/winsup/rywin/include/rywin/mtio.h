@@ -27,9 +27,9 @@ details. */
  */
 
 /* structure for MTIOCTOP - mag tape op command */
-struct	mtop {
-	short	mt_op;		/* operations defined below */
-	int	mt_count;	/* how many of them */
+结构体	mtop {
+	短整型	mt_op;		/* operations defined below */
+	整数	mt_count;	/* how many of them */
 };
 
 /* Magnetic Tape operations [Not all operations supported by all drivers]: */
@@ -48,7 +48,7 @@ struct	mtop {
 #define MTBSFM	10	/* +backward space FileMark, position at FM */
 #define MTFSFM  11	/* +forward space FileMark, position at FM */
 #define MTEOM	12	/* goto end of recorded media (for appending files).
-			 * MTEOM positions after the last FM, ready for
+			 * MTEOM positions after the last FM, ready 循环
 			 * appending another file.
 			 */
 #define MTERASE 13	/* erase tape -- be careful! */
@@ -77,9 +77,9 @@ struct	mtop {
 
 /* structure for MTIOCGET - mag tape get status command */
 
-struct	mtget {
-	long	mt_type;	/* type of magtape device */
-	long	mt_resid;	/* residual count: (not sure)
+结构体	mtget {
+	长整型	mt_type;	/* type of magtape device */
+	长整型	mt_resid;	/* residual count: (not sure)
 				 *	number of bytes ignored, or
 				 *	number of files not skipped, or
 				 *	number of records not skipped.
@@ -91,28 +91,28 @@ struct	mtget {
 				 *      in next 16 bits, since 1.7.25.
 				 */
 	/* the following registers are device dependent */
-	long	mt_dsreg;	/* status register, Contains blocksize and
+	长整型	mt_dsreg;	/* status register, Contains blocksize and
 				   density code.  See MT_ST_xxx macros below */
-	long	mt_gstat;	/* generic (device independent) status */
-	long	mt_erreg;	/* error register */
+	长整型	mt_gstat;	/* generic (device independent) status */
+	长整型	mt_erreg;	/* error register */
 	/* The next two fields are not always used */
-	long	mt_fileno;	/* number of current file on tape */
-	long	mt_blkno;	/* current block number */
+	长整型	mt_fileno;	/* number of current file on tape */
+	长整型	mt_blkno;	/* current block number */
 	/* The next are Windows NT specific */
-	long long	mt_capacity;	/* Tape capacity in bytes */
-	long long	mt_remaining;	/* Remaining bytes */
-	int		mt_minblksize;
-	int		mt_maxblksize;
-	int		mt_defblksize;
-	unsigned long	mt_featureslow;
-	unsigned long	mt_featureshigh;
-	unsigned long	mt_eotwarningzonesize;
+	长整型 长整型	mt_capacity;	/* Tape capacity in bytes */
+	长整型 长整型	mt_remaining;	/* Remaining bytes */
+	整数		mt_minblksize;
+	整数		mt_maxblksize;
+	整数		mt_defblksize;
+	无符号 长整型	mt_featureslow;
+	无符号 长整型	mt_featureshigh;
+	无符号 长整型	mt_eotwarningzonesize;
 };
 
 /* structure for MTIOCPOS - mag tape get position command */
 
-struct	mtpos {
-	long	mt_blkno;	/* current block number */
+结构体	mtpos {
+	长整型	mt_blkno;	/* current block number */
 };
 
 
@@ -254,9 +254,9 @@ struct	mtpos {
 #define MT_ISADR_2		0x5c
 #define MT_ISSTK_9940		0x5d
 
-struct mt_tape_info {
-	long t_type;		/* device type id (mt_type) */
-	char *t_name;		/* descriptive name */
+结构体 mt_tape_info {
+	长整型 t_type;		/* device type id (mt_type) */
+	字符 *t_name;		/* descriptive name */
 };
 
 #define MT_TAPE_INFO	{ \

@@ -30,19 +30,19 @@ __BEGIN_DECLS
 #define POLLWRNORM POLLOUT
 #define POLLWRBAND POLLOUT
 
-struct pollfd {
-  int fd;
-  short events;
-  short revents;
+结构体 pollfd {
+  整数 fd;
+  短整型 events;
+  短整型 revents;
 };
 
-typedef unsigned int nfds_t;
+类型定义 无符号 整数 nfds_t;
 
-extern int poll __P ((struct pollfd *fds, nfds_t nfds, int timeout));
+外部 整数 poll __P ((结构体 pollfd *fds, nfds_t nfds, 整数 timeout));
 #if __GNU_VISIBLE
-extern int ppoll __P ((struct pollfd *fds, nfds_t nfds,
-		       const struct timespec *timeout_ts,
-		       const sigset_t *sigmask));
+外部 整数 ppoll __P ((结构体 pollfd *fds, nfds_t nfds,
+		       常量 结构体 timespec *timeout_ts,
+		       常量 sigset_t *sigmask));
 #endif
 
 __END_DECLS

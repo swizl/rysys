@@ -9,28 +9,28 @@ details. */
 #ifndef _CYGWIN_TIME_H
 #define _CYGWIN_TIME_H
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
 /* Not defined in main time.h */
-int clock_setres (clockid_t, struct timespec *);
+整数 clock_setres (clockid_t, 结构体 timespec *);
 
 /* GNU extensions. */
-time_t timelocal (struct tm *);
-time_t timegm (struct tm *);
+time_t timelocal (结构体 tm *);
+time_t timegm (结构体 tm *);
 
 #define TIMER_RELTIME  0 /* For compatibility with HP/UX, Solaris, others? */
 
 #if __SVID_VISIBLE
-extern int stime (const time_t *);
+外部 整数 stime (常量 time_t *);
 #endif
 
 #if __SVID_VISIBLE || __XSI_VISIBLE
-extern int daylight __asm__ (_SYMSTR (_daylight));
+外部 整数 daylight __asm__ (_SYMSTR (_daylight));
 
 #ifndef __timezonefunc__
-extern long timezone __asm__ (_SYMSTR (_timezone));
+外部 长整型 timezone __asm__ (_SYMSTR (_timezone));
 #endif
 
 #endif /* __SVID_VISIBLE || __XSI_VISIBLE */
@@ -38,7 +38,7 @@ extern long timezone __asm__ (_SYMSTR (_timezone));
 #if __ISO_C_VISIBLE >= 2011
 #define TIME_UTC 1
 
-extern int timespec_get (struct timespec *, int);
+外部 整数 timespec_get (结构体 timespec *, 整数);
 #endif
 
 #ifdef __cplusplus

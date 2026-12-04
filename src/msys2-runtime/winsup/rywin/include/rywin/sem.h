@@ -13,7 +13,7 @@ details. */
 #include <rywin/ipc.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
@@ -36,34 +36,34 @@ extern "C"
 #define SEM_INFO   0x3011	/* For ipcs(8). */
 #endif /* _KERNEL */
 
-struct semid_ds
+结构体 semid_ds
 {
-  struct ipc_perm  sem_perm;	/* Operation permission structure. */
-  unsigned short   sem_nsems;	/* Number of semaphores in set. */
+  结构体 ipc_perm  sem_perm;	/* Operation permission structure. */
+  无符号 短整型   sem_nsems;	/* Number of semaphores in set. */
   timestruc_t      sem_otim;	/* Last semop () time. */
   timestruc_t      sem_ctim;	/* Last time changed by semctl (). */
 #ifdef _KERNEL
-  struct sem	  *sem_base;	/* pointer to first semaphore in set */
-  long             sem_spare4[1];
+  结构体 sem	  *sem_base;	/* pointer to first semaphore in set */
+  长整型             sem_spare4[1];
 #else
-  long             sem_spare4[2];
+  长整型             sem_spare4[2];
 #endif /* _KERNEL */
 };
 
 #define sem_otime sem_otim.tv_sec
 #define sem_ctime sem_ctim.tv_sec
 
-struct sembuf
+结构体 sembuf
 {
-  unsigned short  sem_num;	/* Semaphore number. */
-  short           sem_op;	/* Semaphore operation. */
-  short           sem_flg;	/* Operation flags. */
+  无符号 短整型  sem_num;	/* Semaphore number. */
+  短整型           sem_op;	/* Semaphore operation. */
+  短整型           sem_flg;	/* Operation flags. */
 };
 
 #ifdef _KERNEL
 /* Buffer type for semctl (IPC_INFO, ...) as used by ipcs(8).
  */
-struct seminfo
+结构体 seminfo
 {
   int32_t semmni;	/* Maximum number of unique semaphore
 			   sets, system wide. */
@@ -86,10 +86,10 @@ struct seminfo
 
 /* Buffer type for semctl (SEM_INFO, ...) as used by ipcs(8).
  */
-struct sem_info
+结构体 sem_info
 {
-  long sem_ids;		/* Number of allocated semaphore sets. */
-  long sem_num;		/* Number of allocated semaphores. */
+  长整型 sem_ids;		/* Number of allocated semaphore sets. */
+  长整型 sem_num;		/* Number of allocated semaphores. */
 };
 
 /* Permission flags */
@@ -105,19 +105,19 @@ struct sem_info
 /* According to SUSv3, "the fourth argument [to semctl()] is optional and
    depends upon the operation requested. If required, it is of type
    union semun, which the application shall explicitly declare:" */
-union semun {
-    int val;			/* value for SETVAL */
-    struct semid_ds *buf;	/* buffer for IPC_STAT, IPC_SET */
-    unsigned short  *array;	/* array for GETALL, SETALL */
+联合体 semun {
+    整数 val;			/* value for SETVAL */
+    结构体 semid_ds *buf;	/* buffer for IPC_STAT, IPC_SET */
+    无符号 短整型  *array;	/* array for GETALL, SETALL */
 };
 /* Therefore this union is only declared here if building internal code.
    _KERNEL must not be defined in exernal applications!  Declare union
    semun explicitely as required by SUSv3, please. */
 #endif /* _KERNEL */
 
-int semctl (int semid, int semnum, int cmd, ...);
-int semget (key_t key, int nsems, int semflg);
-int semop (int semid, struct sembuf *sops, size_t nsops);
+整数 semctl (整数 semid, 整数 semnum, 整数 cmd, ...);
+整数 semget (key_t key, 整数 nsems, 整数 semflg);
+整数 semop (整数 semid, 结构体 sembuf *sops, size_t nsops);
 
 #ifdef __cplusplus
 }

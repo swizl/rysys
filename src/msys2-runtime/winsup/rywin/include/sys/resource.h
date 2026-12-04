@@ -12,7 +12,7 @@ details. */
 #include <sys/time.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* Used for get/setpriority */
@@ -36,9 +36,9 @@ extern "C" {
 #define RLIM_SAVED_MAX	RLIM_INFINITY
 #define RLIM_SAVED_CUR	RLIM_INFINITY
 
-typedef unsigned long rlim_t;
+类型定义 无符号 长整型 rlim_t;
 
-struct rlimit {
+结构体 rlimit {
 	rlim_t	rlim_cur;
 	rlim_t	rlim_max;
 };
@@ -46,33 +46,33 @@ struct rlimit {
 #define	RUSAGE_SELF	0		/* calling process */
 #define	RUSAGE_CHILDREN	-1		/* terminated child processes */
 
-struct rusage {
-	struct timeval ru_utime;	/* user time used */
-	struct timeval ru_stime;	/* system time used */
-	long ru_maxrss;
-	long ru_ixrss;               /* XXX: 0 */
-	long ru_idrss;               /* XXX: sum of rm_asrss */
-	long ru_isrss;               /* XXX: 0 */
-	long ru_minflt;              /* any page faults not requiring I/O */
-	long ru_majflt;              /* any page faults requiring I/O */
-	long ru_nswap;               /* swaps */
-	long ru_inblock;             /* block input operations */
-	long ru_oublock;             /* block output operations */
-	long ru_msgsnd;              /* messages sent */
-	long ru_msgrcv;              /* messages received */
-	long ru_nsignals;            /* signals received */
-	long ru_nvcsw;               /* voluntary context switches */
-	long ru_nivcsw;              /* involuntary " */
+结构体 rusage {
+	结构体 timeval ru_utime;	/* user time used */
+	结构体 timeval ru_stime;	/* system time used */
+	长整型 ru_maxrss;
+	长整型 ru_ixrss;               /* XXX: 0 */
+	长整型 ru_idrss;               /* XXX: sum of rm_asrss */
+	长整型 ru_isrss;               /* XXX: 0 */
+	长整型 ru_minflt;              /* any page faults not requiring I/O */
+	长整型 ru_majflt;              /* any page faults requiring I/O */
+	长整型 ru_nswap;               /* swaps */
+	长整型 ru_inblock;             /* block input operations */
+	长整型 ru_oublock;             /* block output operations */
+	长整型 ru_msgsnd;              /* messages sent */
+	长整型 ru_msgrcv;              /* messages received */
+	长整型 ru_nsignals;            /* signals received */
+	长整型 ru_nvcsw;               /* voluntary context switches */
+	长整型 ru_nivcsw;              /* involuntary " */
 #define ru_last         ru_nivcsw
 };
 
-int getrlimit (int __resource, struct rlimit *__rlp);
-int setrlimit (int __resource, const struct rlimit *__rlp);
+整数 getrlimit (整数 __resource, 结构体 rlimit *__rlp);
+整数 setrlimit (整数 __resource, 常量 结构体 rlimit *__rlp);
 
-int getrusage (int __who, struct rusage *__rusage);
+整数 getrusage (整数 __who, 结构体 rusage *__rusage);
 
-int getpriority (int which, id_t who);
-int setpriority (int which, id_t who, int value);
+整数 getpriority (整数 which, id_t who);
+整数 setpriority (整数 which, id_t who, 整数 value);
 
 #ifdef __cplusplus
 }

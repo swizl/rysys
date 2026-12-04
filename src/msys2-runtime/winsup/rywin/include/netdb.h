@@ -56,7 +56,7 @@
 #define _NETDB_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #include <inttypes.h>
@@ -72,12 +72,12 @@ extern "C" {
  */
 
   /* Different from the linux versions - note the shorts.. */
-struct	hostent {
-	const char	*h_name;	/* official name of host */
-	char	**h_aliases;	/* alias list */
-	short	h_addrtype;	/* host address type */
-	short	h_length;	/* length of address */
-	char	**h_addr_list;	/* list of addresses from name server */
+结构体	hostent {
+	常量 字符	*h_name;	/* official name of host */
+	字符	**h_aliases;	/* alias list */
+	短整型	h_addrtype;	/* host address type */
+	短整型	h_length;	/* length of address */
+	字符	**h_addr_list;	/* list of addresses from name server */
 #define	h_addr	h_addr_list[0]	/* address, for backward compatiblity */
 };
 
@@ -86,43 +86,43 @@ struct	hostent {
  * fits in an unsigned long -- probably a poor one.
  */
 
-struct	netent {
-	char		*n_name;	/* official name of net */
-	char		**n_aliases;	/* alias list */
-	short		n_addrtype;	/* net address type */
+结构体	netent {
+	字符		*n_name;	/* official name of net */
+	字符		**n_aliases;	/* alias list */
+	短整型		n_addrtype;	/* net address type */
 	uint32_t	n_net;		/* network # */
 };
 
-struct	servent {
-	char	*s_name;	/* official service name */
-	char	**s_aliases;	/* alias list */
-	short   s_port;		/* port # */
-	char	*s_proto;	/* protocol to use */
+结构体	servent {
+	字符	*s_name;	/* official service name */
+	字符	**s_aliases;	/* alias list */
+	短整型   s_port;		/* port # */
+	字符	*s_proto;	/* protocol to use */
 };
 
-struct	protoent
+结构体	protoent
 {
-  char	*p_name;	/* official protocol name */
-  char	**p_aliases;	/* alias list */
-  short	p_proto;	/* protocol # */
+  字符	*p_name;	/* official protocol name */
+  字符	**p_aliases;	/* alias list */
+  短整型	p_proto;	/* protocol # */
 };
 
-struct rpcent {
-	char	*r_name;	/* name of server for this rpc program */
-	char	**r_aliases;	/* alias list */
-	int	r_number;	/* rpc program number */
+结构体 rpcent {
+	字符	*r_name;	/* name of server for this rpc program */
+	字符	**r_aliases;	/* alias list */
+	整数	r_number;	/* rpc program number */
 };
 
 #if __POSIX_VISIBLE >= 200112 && !defined(__INSIDE_CYGWIN_NET__)
-struct addrinfo {
-  int             ai_flags;		/* input flags */
-  int             ai_family;		/* address family of socket */
-  int             ai_socktype;		/* socket type */
-  int             ai_protocol;		/* ai_protocol */
+结构体 addrinfo {
+  整数             ai_flags;		/* input flags */
+  整数             ai_family;		/* address family of socket */
+  整数             ai_socktype;		/* socket type */
+  整数             ai_protocol;		/* ai_protocol */
   socklen_t       ai_addrlen;		/* length of socket address */
-  char            *ai_canonname;	/* canonical name of service location */
-  struct sockaddr *ai_addr;		/* socket address of socket */
-  struct addrinfo *ai_next;		/* pointer to next in list */
+  字符            *ai_canonname;	/* canonical name of service location */
+  结构体 sockaddr *ai_addr;		/* socket address of socket */
+  结构体 addrinfo *ai_next;		/* pointer to next in list */
 };
 #endif
 
@@ -134,9 +134,9 @@ struct addrinfo {
 #if __MISC_VISIBLE || __POSIX_VISIBLE < 200809
 
 #ifdef  __INSIDE_CYGWIN_NET__
-extern int h_errno;
+外部 整数 h_errno;
 #else
-extern __declspec(dllimport) int h_errno;
+外部 __declspec(dllimport) 整数 h_errno;
 /* Some packages expect h_errno to be a macro, otherwise they redeclare
    h_errno, which leads to spurious warnings. */
 #define h_errno h_errno
@@ -219,59 +219,59 @@ extern __declspec(dllimport) int h_errno;
 #endif /* __POSIX_VISIBLE >= 200112 */
 
 #ifndef __INSIDE_CYGWIN_NET__
-void		endhostent (void);
-void		endnetent (void);
-void		endprotoent (void);
-void		endservent (void);
-void		endrpcent  (void);
-struct hostent	*gethostbyaddr (const void *, socklen_t, int);
-struct hostent	*gethostbyname (const char *);
+空		endhostent (空);
+空		endnetent (空);
+空		endprotoent (空);
+空		endservent (空);
+空		endrpcent  (空);
+结构体 hostent	*gethostbyaddr (常量 空 *, socklen_t, 整数);
+结构体 hostent	*gethostbyname (常量 字符 *);
 #if __MISC_VISIBLE
-struct hostent	*gethostbyname2 (const char *, int);
+结构体 hostent	*gethostbyname2 (常量 字符 *, 整数);
 #endif
-struct hostent	*gethostent (void);
-struct netent	*getnetbyaddr (uint32_t, int);
-struct netent	*getnetbyname (const char *);
-struct netent	*getnetent (void);
-struct protoent	*getprotobyname (const char *);
-struct protoent	*getprotobynumber (int);
-struct protoent	*getprotoent (void);
-struct servent	*getservbyname (const char *, const char *);
-struct servent	*getservbyport (int, const char *);
-struct servent	*getservent (void);
-struct rpcent	*getrpcent (void);
-struct rpcent	*getrpcbyname (const char *);
-struct rpcent	*getrpcbynumber (int);
+结构体 hostent	*gethostent (空);
+结构体 netent	*getnetbyaddr (uint32_t, 整数);
+结构体 netent	*getnetbyname (常量 字符 *);
+结构体 netent	*getnetent (空);
+结构体 protoent	*getprotobyname (常量 字符 *);
+结构体 protoent	*getprotobynumber (整数);
+结构体 protoent	*getprotoent (空);
+结构体 servent	*getservbyname (常量 字符 *, 常量 字符 *);
+结构体 servent	*getservbyport (整数, 常量 字符 *);
+结构体 servent	*getservent (空);
+结构体 rpcent	*getrpcent (空);
+结构体 rpcent	*getrpcbyname (常量 字符 *);
+结构体 rpcent	*getrpcbynumber (整数);
 #if __MISC_VISIBLE
-const char      *hstrerror (int);
-void		herror (const char *);
+常量 字符      *hstrerror (整数);
+空		herror (常量 字符 *);
 #endif
-void		sethostent (int);
-void		setnetent (int);
-void		setprotoent (int);
-void		setservent (int);
-void		setrpcent (int);
+空		sethostent (整数);
+空		setnetent (整数);
+空		setprotoent (整数);
+空		setservent (整数);
+空		setrpcent (整数);
 #if __POSIX_VISIBLE >= 200112
-void		freeaddrinfo (struct addrinfo *);
-const char	*gai_strerror (int);
-int		getaddrinfo (const char *, const char *,
-			     const struct addrinfo *, struct addrinfo **);
-int		getnameinfo (const struct sockaddr *, socklen_t, char *,
-			     socklen_t, char *, socklen_t, int);
+空		freeaddrinfo (结构体 addrinfo *);
+常量 字符	*gai_strerror (整数);
+整数		getaddrinfo (常量 字符 *, 常量 字符 *,
+			     常量 结构体 addrinfo *, 结构体 addrinfo **);
+整数		getnameinfo (常量 结构体 sockaddr *, socklen_t, 字符 *,
+			     socklen_t, 字符 *, socklen_t, 整数);
 #endif
 
 #if __BSD_VISIBLE
-int		rcmd (char **, uint16_t, const char *, const char *,
-		      const char *, int *);
-int		rcmd_af (char **, uint16_t, const char *, const char *,
-			 const char *, int *, int);
-int		rexec (char **, uint16_t rport, char *, char *, char *, int *);
-int		rresvport (int *);
-int		rresvport_af (int *, int);
-int		iruserok (unsigned long, int, const char *, const char *);
-int		iruserok_sa (const void *, int, int, const char *,
-			     const char *);
-int		ruserok (const char *, int, const char *, const char *);
+整数		rcmd (字符 **, uint16_t, 常量 字符 *, 常量 字符 *,
+		      常量 字符 *, 整数 *);
+整数		rcmd_af (字符 **, uint16_t, 常量 字符 *, 常量 字符 *,
+			 常量 字符 *, 整数 *, 整数);
+整数		rexec (字符 **, uint16_t rport, 字符 *, 字符 *, 字符 *, 整数 *);
+整数		rresvport (整数 *);
+整数		rresvport_af (整数 *, 整数);
+整数		iruserok (无符号 长整型, 整数, 常量 字符 *, 常量 字符 *);
+整数		iruserok_sa (常量 空 *, 整数, 整数, 常量 字符 *,
+			     常量 字符 *);
+整数		ruserok (常量 字符 *, 整数, 常量 字符 *, 常量 字符 *);
 #endif /* __BSD_VISIBLE */
 #endif /* !__INSIDE_CYGWIN_NET__ */
 

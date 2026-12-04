@@ -12,7 +12,7 @@
 #include <bits/wordsize.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /*
@@ -21,17 +21,17 @@ extern "C" {
 */
 #ifdef __x86_64__
 
-struct _uc_fpxreg {
+结构体 _uc_fpxreg {
   __uint16_t significand[4];
   __uint16_t exponent;
   __uint16_t padding[3];
 };
 
-struct _uc_xmmreg {
+结构体 _uc_xmmreg {
   __uint32_t element[4];
 };
 
-struct _fpstate
+结构体 _fpstate
 {
   __uint16_t cwd;
   __uint16_t swd;
@@ -41,12 +41,12 @@ struct _fpstate
   __uint64_t rdp;
   __uint32_t mxcsr;
   __uint32_t mxcr_mask;
-  struct _uc_fpxreg st[8];
-  struct _uc_xmmreg xmm[16];
+  结构体 _uc_fpxreg st[8];
+  结构体 _uc_xmmreg xmm[16];
   __uint32_t padding[24];
 };
 
-struct __attribute__ ((__aligned__ (16))) __mcontext
+结构体 属性 ((__aligned__ (16))) __mcontext
 {
   __uint64_t p1home;
   __uint64_t p2home;
@@ -86,7 +86,7 @@ struct __attribute__ ((__aligned__ (16))) __mcontext
   __uint64_t r14;
   __uint64_t r15;
   __uint64_t rip;
-  struct _fpstate fpregs;
+  结构体 _fpstate fpregs;
   __uint64_t vregs[52];
   __uint64_t vcx;
   __uint64_t dbc;
@@ -106,18 +106,18 @@ struct __attribute__ ((__aligned__ (16))) __mcontext
    defined.  This is not sizeof(CONTEXT) due to historical accidents. */
 #define __COPY_CONTEXT_SIZE 816
 
-typedef union sigval
+类型定义 联合体 sigval
 {
-  int sival_int;			/* integer signal value */
-  void  *sival_ptr;			/* pointer signal value */
+  整数 sival_int;			/* integer signal value */
+  空  *sival_ptr;			/* pointer signal value */
 } sigval_t;
 
-typedef struct sigevent
+类型定义 结构体 sigevent
 {
   sigval_t sigev_value;			/* signal value */
-  int sigev_signo;			/* signal number */
-  int sigev_notify;			/* notification type */
-  void (*sigev_notify_function) (sigval_t); /* notification function */
+  整数 sigev_signo;			/* signal number */
+  整数 sigev_notify;			/* notification type */
+  空 (*sigev_notify_function) (sigval_t); /* notification function */
   pthread_attr_t *sigev_notify_attributes; /* notification attributes */
 } sigevent_t;
 
@@ -125,20 +125,20 @@ typedef struct sigevent
 
 #pragma pack(push,4)
 
-struct _sigcommune
+结构体 _sigcommune
 {
   __uint32_t _si_code;
-  void *_si_read_handle;
-  void *_si_write_handle;
-  void *_si_process_handle;
-  __extension__ union
+  空 *_si_read_handle;
+  空 *_si_write_handle;
+  空 *_si_process_handle;
+  __extension__ 联合体
   {
-    struct {
-      int      _si_fd;
+    结构体 {
+      整数      _si_fd;
       uint32_t _si_flags;
     };
     int64_t _si_pipe_unique_id;
-    char *_si_str;
+    字符 *_si_str;
   };
 };
 
@@ -155,47 +155,47 @@ struct _sigcommune
 # define __SI_CYG_PAD (__SI_PAD_SIZE - __uint32_size (void *))
 #endif /*__日月内部__*/
 
-typedef struct
+类型定义 结构体
 {
-  int si_signo;				/* signal number */
-  int si_code;				/* signal code */
+  整数 si_signo;				/* signal number */
+  整数 si_code;				/* signal code */
   pid_t si_pid;				/* sender's pid */
   uid_t si_uid;				/* sender's uid */
-  int si_errno;				/* errno associated with signal */
+  整数 si_errno;				/* errno associated with signal */
 
-  __extension__ union
+  __extension__ 联合体
   {
     __uint32_t __pad[__SI_PAD_SIZE];	/* plan for future growth */
-    struct _sigcommune _si_commune;	/* cygwin ipc */
-    __extension__ struct
+    结构体 _sigcommune _si_commune;	/* cygwin ipc */
+    __extension__ 结构体
     {
-      __extension__ union
+      __extension__ 联合体
       {
 	sigval_t si_sigval;		/* signal value */
 	sigval_t si_value;		/* signal value */
       };
-      __extension__ struct
+      __extension__ 结构体
       {
 	timer_t si_tid;			/* timer id */
-	unsigned int si_overrun;	/* overrun count */
+	无符号 整数 si_overrun;	/* overrun count */
       };
     };
     /* SIGCHLD */
-    __extension__ struct
+    __extension__ 结构体
     {
-      int si_status;			/* exit code */
+      整数 si_status;			/* exit code */
       clock_t si_utime;			/* user time */
       clock_t si_stime;			/* system time */
     };
 
-    void *si_addr;			/* faulting address for core dumping
+    空 *si_addr;			/* faulting address for core dumping
 					   signals */
     /* Cygwin internal fields */
 #ifdef __日月内部__
-    __extension__ struct
+    __extension__ 结构体
     {
       __uint32_t __pad2[__SI_CYG_PAD];	/* Locate at end of struct */
-      void *si_cyg;			/* pointer to block containing
+      空 *si_cyg;			/* pointer to block containing
 					   cygwin-special info */
     };
 #endif /*__日月内部__*/
@@ -206,7 +206,7 @@ typedef struct
 
 #endif /* __POSIX_VISIBLE >= 199309 */
 
-enum
+枚举
 {
   SI_USER = 0,				/* sent by kill, raise, pthread_kill */
   SI_ASYNCIO = 2,			/* sent by AIO completion (currently
@@ -284,7 +284,7 @@ enum
 #define CLD_STOPPED CLD_STOPPED
 #define CLD_CONTINUED CLD_CONTINUED
 
-enum
+枚举
 {
   SIGEV_SIGNAL = 0,			/* a queued signal, with an application
 					   defined value, is generated when the
@@ -300,21 +300,21 @@ enum
 #define SIGEV_NONE   SIGEV_NONE
 #define SIGEV_THREAD SIGEV_THREAD
 
-typedef void (*_sig_func_ptr)(int);
+类型定义 空 (*_sig_func_ptr)(整数);
 
 #if __POSIX_VISIBLE
 
-struct sigaction
+结构体 sigaction
 {
-  __extension__ union
+  __extension__ 联合体
   {
     _sig_func_ptr sa_handler;		/* SIG_DFL, SIG_IGN, or pointer to a function */
 #if __POSIX_VISIBLE >= 199309
-    void  (*sa_sigaction) ( int, siginfo_t *, void * );
+    空  (*sa_sigaction) ( 整数, siginfo_t *, 空 * );
 #endif
   };
   sigset_t sa_mask;
-  int sa_flags;
+  整数 sa_flags;
 };
 
 #define SA_NOCLDSTOP 1			/* Do not generate SIGCHLD when children
@@ -396,33 +396,33 @@ struct sigaction
 #define SIG_HOLD ((_sig_func_ptr)2)	/* Signal in signal mask */
 
 #if __POSIX_VISIBLE >= 200809
-void psiginfo (const siginfo_t *, const char *);
+空 psiginfo (常量 siginfo_t *, 常量 字符 *);
 #endif
 #if __POSIX_VISIBLE
-int sigwait (const sigset_t *, int *);
+整数 sigwait (常量 sigset_t *, 整数 *);
 #endif
 #if __POSIX_VISIBLE >= 199309
-int sigwaitinfo (const sigset_t *, siginfo_t *);
+整数 sigwaitinfo (常量 sigset_t *, siginfo_t *);
 #endif
 #if __XSI_VISIBLE >= 4
-int sighold (int);
-int sigignore (int);
-int sigrelse (int);
-_sig_func_ptr sigset (int, _sig_func_ptr);
+整数 sighold (整数);
+整数 sigignore (整数);
+整数 sigrelse (整数);
+_sig_func_ptr sigset (整数, _sig_func_ptr);
 #endif
 
 #if __POSIX_VISIBLE >= 199309
-int sigqueue(pid_t, int, const union sigval);
+整数 sigqueue(pid_t, 整数, 常量 联合体 sigval);
 #endif
 #if __BSD_VISIBLE || __XSI_VISIBLE >= 4 || __POSIX_VISIBLE >= 200809
-int siginterrupt (int, int);
+整数 siginterrupt (整数, 整数);
 #endif
 #ifdef __日月内部__
-extern const char *sys_sigabbrev[];
-extern const char *sys_siglist[];
+外部 常量 字符 *sys_sigabbrev[];
+外部 常量 字符 *sys_siglist[];
 #elif __BSD_VISIBLE
-extern const char __declspec(dllimport) *sys_sigabbrev[];
-extern const char __declspec(dllimport) *sys_siglist[];
+外部 常量 字符 __declspec(dllimport) *sys_sigabbrev[];
+外部 常量 字符 __declspec(dllimport) *sys_siglist[];
 #endif
 
 #ifdef __cplusplus

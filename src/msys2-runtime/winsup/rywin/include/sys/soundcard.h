@@ -143,21 +143,21 @@
 #define SNDCTL_SYNTH_CONTROL		_SIOWR('Q',21, struct synth_control)
 #define SNDCTL_SYNTH_REMOVESAMPLE	_SIOWR('Q',22, struct remove_sample)
 
-typedef struct synth_control
+类型定义 结构体 synth_control
 {
-	int devno;	/* Synthesizer # */
-	char data[4000]; /* Device spesific command/data record */
+	整数 devno;	/* Synthesizer # */
+	字符 data[4000]; /* Device spesific command/data record */
 }synth_control;
 
-typedef struct remove_sample
+类型定义 结构体 remove_sample
 {
-	int devno;	/* Synthesizer # */
-	int bankno;	/* MIDI bank # (0=General MIDI) */
-	int instrno;	/* MIDI instrument number */
+	整数 devno;	/* Synthesizer # */
+	整数 bankno;	/* MIDI bank # (0=General MIDI) */
+	整数 instrno;	/* MIDI instrument number */
 } remove_sample;
 
-typedef struct seq_event_rec {
-		unsigned char arr[8];
+类型定义 结构体 seq_event_rec {
+		无符号 字符 arr[8];
 } seq_event_rec;
 
 #define SNDCTL_TMR_TIMEBASE		_SIOWR('T', 1, int)
@@ -198,16 +198,16 @@ typedef struct seq_event_rec {
  *      the WaveFront, but this is the right place for a constant definition.
  */
 
-struct patch_info {
-		unsigned short key;		/* Use WAVE_PATCH here */
+结构体 patch_info {
+		无符号 短整型 key;		/* Use WAVE_PATCH here */
 #define WAVE_PATCH	   _PATCHKEY(0x04)
 #define GUS_PATCH	   WAVE_PATCH
 #define WAVEFRONT_PATCH    _PATCHKEY(0x06)
 
-		short device_no;	/* Synthesizer number */
-		short instr_no;		/* Midi pgm# */
+		短整型 device_no;	/* Synthesizer number */
+		短整型 instr_no;		/* Midi pgm# */
 
-		unsigned int mode;
+		无符号 整数 mode;
 /*
  * The least significant byte has the same format than the GUS .PAT
  * files
@@ -231,8 +231,8 @@ struct patch_info {
 #define WAVE_MULAW	0x20000000	/* For future use */
 /* Other bits must be zeroed */
 
-		int len;	/* Size of the wave data in bytes */
-		int loop_start, loop_end; /* Byte offsets from the beginning */
+		整数 len;	/* Size of the wave data in bytes */
+		整数 loop_start, loop_end; /* Byte offsets from the beginning */
 
 /*
  * The base_freq and base_note fields are used when computing the
@@ -250,18 +250,18 @@ struct patch_info {
  * middle A is 440*1000.
  */
 
-		unsigned int base_freq;
-		unsigned int base_note;
-		unsigned int high_note;
-		unsigned int low_note;
-		int panning;	/* -128=left, 127=right */
-		int detuning;
+		无符号 整数 base_freq;
+		无符号 整数 base_note;
+		无符号 整数 high_note;
+		无符号 整数 low_note;
+		整数 panning;	/* -128=left, 127=right */
+		整数 detuning;
 
 /*	New fields introduced in version 1.99.5	*/
 
        /* Envelope. Enabled by mode bit WAVE_ENVELOPES	*/
-		unsigned char	env_rate[ 6 ];	 /* GUS HW ramping rate */
-		unsigned char	env_offset[ 6 ]; /* 255 == 100% */
+		无符号 字符	env_rate[ 6 ];	 /* GUS HW ramping rate */
+		无符号 字符	env_offset[ 6 ]; /* 255 == 100% */
 
 	/*
 	 * The tremolo, vibrato and scale info are not supported yet.
@@ -269,31 +269,31 @@ struct patch_info {
 	 * WAVE_SCALE
 	 */
 
-		unsigned char	tremolo_sweep;
-		unsigned char	tremolo_rate;
-		unsigned char	tremolo_depth;
+		无符号 字符	tremolo_sweep;
+		无符号 字符	tremolo_rate;
+		无符号 字符	tremolo_depth;
 
-		unsigned char	vibrato_sweep;
-		unsigned char	vibrato_rate;
-		unsigned char	vibrato_depth;
+		无符号 字符	vibrato_sweep;
+		无符号 字符	vibrato_rate;
+		无符号 字符	vibrato_depth;
 
-		int		scale_frequency;
-		unsigned int	scale_factor;		/* from 0 to 2048 or 0 to 2 */
+		整数		scale_frequency;
+		无符号 整数	scale_factor;		/* from 0 to 2048 or 0 to 2 */
 
-		int		volume;
-		int		fractions;
-		int		reserved1;
-		int		spare[2];
-		char data[1];	/* The waveform data starts here */
+		整数		volume;
+		整数		fractions;
+		整数		reserved1;
+		整数		spare[2];
+		字符 data[1];	/* The waveform data starts here */
 	};
 
-struct sysex_info {
-		short key;		/* Use SYSEX_PATCH or MAUI_PATCH here */
+结构体 sysex_info {
+		短整型 key;		/* Use SYSEX_PATCH or MAUI_PATCH here */
 #define SYSEX_PATCH	_PATCHKEY(0x05)
 #define MAUI_PATCH	_PATCHKEY(0x06)
-		short device_no;	/* Synthesizer number */
-		int len;	/* Size of the sysex data in bytes */
-		unsigned char data[1];	/* Sysex data starts here */
+		短整型 device_no;	/* Synthesizer number */
+		整数 len;	/* Size of the sysex data in bytes */
+		无符号 字符 data[1];	/* Sysex data starts here */
 	};
 
 /*
@@ -454,26 +454,26 @@ struct sysex_info {
  * Record for FM patches
  */
 
-typedef unsigned char sbi_instr_data[32];
+类型定义 无符号 字符 sbi_instr_data[32];
 
-struct sbi_instrument {
-		unsigned short	key;	/* FM_PATCH or OPL3_PATCH */
+结构体 sbi_instrument {
+		无符号 短整型	key;	/* FM_PATCH or OPL3_PATCH */
 #define FM_PATCH	_PATCHKEY(0x01)
 #define OPL3_PATCH	_PATCHKEY(0x03)
-		short		device;		/*	Synth# (0-4)	*/
-		int		channel;	/*	Program# to be initialized	*/
+		短整型		device;		/*	Synth# (0-4)	*/
+		整数		channel;	/*	Program# to be initialized	*/
 		sbi_instr_data	operators;	/*	Register settings for operator cells (.SBI format)	*/
 	};
 
-struct synth_info {	/* Read only */
-		char	name[30];
-		int	device;		/* 0-N. INITIALIZE BEFORE CALLING */
-		int	synth_type;
+结构体 synth_info {	/* Read only */
+		字符	name[30];
+		整数	device;		/* 0-N. INITIALIZE BEFORE CALLING */
+		整数	synth_type;
 #define SYNTH_TYPE_FM			0
 #define SYNTH_TYPE_SAMPLE		1
 #define SYNTH_TYPE_MIDI			2	/* Midi interface */
 
-		int	synth_subtype;
+		整数	synth_subtype;
 #define FM_TYPE_ADLIB			0x00
 #define FM_TYPE_OPL3			0x01
 #define MIDI_TYPE_MPU401		0x401
@@ -482,39 +482,39 @@ struct synth_info {	/* Read only */
 #define SAMPLE_TYPE_GUS			SAMPLE_TYPE_BASIC
 #define SAMPLE_TYPE_WAVEFRONT		0x11
 
-		int	perc_mode;	/* No longer supported */
-		int	nr_voices;
-		int	nr_drums;	/* Obsolete field */
-		int	instr_bank_size;
-		unsigned int	capabilities;
+		整数	perc_mode;	/* No longer supported */
+		整数	nr_voices;
+		整数	nr_drums;	/* Obsolete field */
+		整数	instr_bank_size;
+		无符号 整数	capabilities;
 #define SYNTH_CAP_PERCMODE		0x00000001 /* No longer used */
 #define SYNTH_CAP_OPL3			0x00000002 /* Set if OPL3 supported */
 #define SYNTH_CAP_INPUT			0x00000004 /* Input (MIDI) device */
-		int	dummies[19];	/* Reserve space */
+		整数	dummies[19];	/* Reserve space */
 	};
 
-struct sound_timer_info {
-		char name[32];
-		int caps;
+结构体 sound_timer_info {
+		字符 name[32];
+		整数 caps;
 	};
 
 #define MIDI_CAP_MPU401		1		/* MPU-401 intelligent mode */
 
-struct midi_info {
-		char		name[30];
-		int		device;		/* 0-N. INITIALIZE BEFORE CALLING */
-		unsigned int	capabilities;	/* To be defined later */
-		int		dev_type;
-		int		dummies[18];	/* Reserve space */
+结构体 midi_info {
+		字符		name[30];
+		整数		device;		/* 0-N. INITIALIZE BEFORE CALLING */
+		无符号 整数	capabilities;	/* To be defined later */
+		整数		dev_type;
+		整数		dummies[18];	/* Reserve space */
 	};
 
 /********************************************
  * ioctl commands for the /dev/midi##
  */
-typedef struct {
-		unsigned char cmd;
-		char nr_args, nr_returns;
-		unsigned char data[30];
+类型定义 结构体 {
+		无符号 字符 cmd;
+		字符 nr_args, nr_returns;
+		无符号 字符 data[30];
 	} mpu_command_rec;
 
 #define SNDCTL_MIDI_PRETIME		_SIOWR('m', 0, int)
@@ -557,12 +557,12 @@ typedef struct {
 /*
  * Buffer status queries.
  */
-typedef struct audio_buf_info {
-			int fragments;	/* # of available fragments (partially usend ones not counted) */
-			int fragstotal;	/* Total # of fragments allocated */
-			int fragsize;	/* Size of a fragment in bytes */
+类型定义 结构体 audio_buf_info {
+			整数 fragments;	/* # of available fragments (partially usend ones not counted) */
+			整数 fragstotal;	/* Total # of fragments allocated */
+			整数 fragsize;	/* Size of a fragment in bytes */
 
-			int bytes;	/* Available space in bytes (includes partially used fragments) */
+			整数 bytes;	/* Available space in bytes (includes partially used fragments) */
 			/* Note! 'bytes' could be more than fragments*fragsize */
 		} audio_buf_info;
 
@@ -591,18 +591,18 @@ typedef struct audio_buf_info {
 #	define PCM_ENABLE_INPUT		0x00000001
 #	define PCM_ENABLE_OUTPUT		0x00000002
 
-typedef struct count_info {
-		int bytes;	/* Total # of bytes processed */
-		int blocks;	/* # of fragment transitions since last time */
-		int ptr;	/* Current DMA pointer value */
+类型定义 结构体 count_info {
+		整数 bytes;	/* Total # of bytes processed */
+		整数 blocks;	/* # of fragment transitions since last time */
+		整数 ptr;	/* Current DMA pointer value */
 	} count_info;
 
 #define SNDCTL_DSP_GETIPTR		_SIOR ('P',17, count_info)
 #define SNDCTL_DSP_GETOPTR		_SIOR ('P',18, count_info)
 
-typedef struct buffmem_desc {
-		unsigned *buffer;
-		int size;
+类型定义 结构体 buffmem_desc {
+		无符号 *buffer;
+		整数 size;
 	} buffmem_desc;
 #define SNDCTL_DSP_MAPINBUF		_SIOR ('P', 19, buffmem_desc)
 #define SNDCTL_DSP_MAPOUTBUF		_SIOR ('P', 20, buffmem_desc)
@@ -671,29 +671,29 @@ typedef struct buffmem_desc {
  * DSP chips.
  */
 
-typedef struct copr_buffer {
-		int command;	/* Set to 0 if not used */
-		int flags;
+类型定义 结构体 copr_buffer {
+		整数 command;	/* Set to 0 if not used */
+		整数 flags;
 #define CPF_NONE		0x0000
 #define CPF_FIRST		0x0001	/* First block */
 #define CPF_LAST		0x0002	/* Last block */
-		int len;
-		int offs;	/* If required by the device (0 if not used) */
+		整数 len;
+		整数 offs;	/* If required by the device (0 if not used) */
 
-		unsigned char data[4000]; /* NOTE! 4000 is not 4k */
+		无符号 字符 data[4000]; /* NOTE! 4000 is not 4k */
 	} copr_buffer;
 
-typedef struct copr_debug_buf {
-		int command;	/* Used internally. Set to 0 */
-		int parm1;
-		int parm2;
-		int flags;
-		int len;	/* Length of data in bytes */
+类型定义 结构体 copr_debug_buf {
+		整数 command;	/* Used internally. Set to 0 */
+		整数 parm1;
+		整数 parm2;
+		整数 flags;
+		整数 len;	/* Length of data in bytes */
 	} copr_debug_buf;
 
-typedef struct copr_msg {
-		int len;
-		unsigned char data[4000];
+类型定义 结构体 copr_msg {
+		整数 len;
+		无符号 字符 data[4000];
 	} copr_msg;
 
 #define SNDCTL_COPR_RESET	      _SIO  ('C',  0)
@@ -880,18 +880,18 @@ typedef struct copr_msg {
 
 #define SOUND_MIXER_WRITE_RECSRC	MIXER_WRITE(SOUND_MIXER_RECSRC)
 
-typedef struct mixer_info
+类型定义 结构体 mixer_info
 {
-  char id[16];
-  char name[32];
-  int  modify_counter;
-  int fillers[10];
+  字符 id[16];
+  字符 name[32];
+  整数  modify_counter;
+  整数 fillers[10];
 } mixer_info;
 
-typedef struct _old_mixer_info /* Obsolete */
+类型定义 结构体 _old_mixer_info /* Obsolete */
 {
-  char id[16];
-  char name[32];
+  字符 id[16];
+  字符 name[32];
 } _old_mixer_info;
 
 #define SOUND_MIXER_INFO		_SIOR ('M', 101, mixer_info)
@@ -903,7 +903,7 @@ typedef struct _old_mixer_info /* Obsolete */
  * and the mixer driver. Interpretation of the record is defined by
  * the particular mixer driver.
  */
-typedef unsigned char mixer_record[128];
+类型定义 无符号 字符 mixer_record[128];
 
 #define SOUND_MIXER_ACCESS		_SIOWR('M', 102, mixer_record)
 
@@ -931,10 +931,10 @@ typedef unsigned char mixer_record[128];
  * are for internal use only.
  */
 
-typedef struct mixer_vol_table {
-  int num;	/* Index to volume table */
-  char name[32];
-  int levels[32];
+类型定义 结构体 mixer_vol_table {
+  整数 num;	/* Index to volume table */
+  字符 name[32];
+  整数 levels[32];
 } mixer_vol_table;
 
 #define SOUND_MIXER_GETLEVELS		_SIOWR('M', 116, mixer_vol_table)
@@ -1023,18 +1023,18 @@ typedef struct mixer_vol_table {
  */
 #define SEQ_DECLAREBUF()		SEQ_USE_EXTBUF()
 
-void seqbuf_dump(void);	/* This function must be provided by programs */
+空 seqbuf_dump(空);	/* This function must be provided by programs */
 
-extern int OSS_init(int seqfd, int buflen);
-extern void OSS_seqbuf_dump(int fd, unsigned char *buf, int buflen);
-extern void OSS_seq_advbuf(int len, int fd, unsigned char *buf, int buflen);
-extern void OSS_seq_needbuf(int len, int fd, unsigned char *buf, int buflen);
-extern void OSS_patch_caching(int dev, int chn, int patch,
-			      int fd, unsigned char *buf, int buflen);
-extern void OSS_drum_caching(int dev, int chn, int patch,
-			      int fd, unsigned char *buf, int buflen);
-extern void OSS_write_patch(int fd, unsigned char *buf, int len);
-extern int OSS_write_patch2(int fd, unsigned char *buf, int len);
+外部 整数 OSS_init(整数 seqfd, 整数 buflen);
+外部 空 OSS_seqbuf_dump(整数 fd, 无符号 字符 *buf, 整数 buflen);
+外部 空 OSS_seq_advbuf(整数 len, 整数 fd, 无符号 字符 *buf, 整数 buflen);
+外部 空 OSS_seq_needbuf(整数 len, 整数 fd, 无符号 字符 *buf, 整数 buflen);
+外部 空 OSS_patch_caching(整数 dev, 整数 chn, 整数 patch,
+			      整数 fd, 无符号 字符 *buf, 整数 buflen);
+外部 空 OSS_drum_caching(整数 dev, 整数 chn, 整数 patch,
+			      整数 fd, 无符号 字符 *buf, 整数 buflen);
+外部 空 OSS_write_patch(整数 fd, 无符号 字符 *buf, 整数 len);
+外部 整数 OSS_write_patch2(整数 fd, 无符号 字符 *buf, 整数 len);
 
 #define SEQ_PM_DEFINES int __foo_bar___
 #ifdef OSSLIB

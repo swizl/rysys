@@ -14,12 +14,12 @@ details. */
 
 __BEGIN_DECLS
 
-extern int getcontext (ucontext_t *) __attribute__((__nonnull__));
-extern int setcontext (const ucontext_t *) __attribute__((__nonnull__));
-extern int swapcontext (ucontext_t *, const ucontext_t *)
-					__attribute__((__nonnull__));
-extern void makecontext (ucontext_t *, void (*) (void), int, ...)
-					__attribute__((__nonnull__ (1)));
+外部 整数 getcontext (ucontext_t *) 属性((__nonnull__));
+外部 整数 setcontext (常量 ucontext_t *) 属性((__nonnull__));
+外部 整数 swapcontext (ucontext_t *, 常量 ucontext_t *)
+					属性((__nonnull__));
+外部 空 makecontext (ucontext_t *, 空 (*) (空), 整数, ...)
+					属性((__nonnull__ (1)));
 
 __END_DECLS
 

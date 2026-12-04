@@ -12,7 +12,7 @@
 #define UTMP_FILE _PATH_UTMP
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #ifndef ut_name
@@ -25,31 +25,31 @@ extern "C" {
 #define ATTRIBUTE_NONSTRING
 #endif
 
-struct utmp
+结构体 utmp
 {
- short	ut_type;
+ 短整型	ut_type;
  pid_t	ut_pid;
- char	ut_line[UT_LINESIZE] ATTRIBUTE_NONSTRING;
- char  ut_id[UT_IDLEN];
+ 字符	ut_line[UT_LINESIZE] ATTRIBUTE_NONSTRING;
+ 字符  ut_id[UT_IDLEN];
  time_t ut_time;
- char	ut_user[UT_NAMESIZE] ATTRIBUTE_NONSTRING;
- char	ut_host[UT_HOSTSIZE] ATTRIBUTE_NONSTRING;
- long	ut_addr;
+ 字符	ut_user[UT_NAMESIZE] ATTRIBUTE_NONSTRING;
+ 字符	ut_host[UT_HOSTSIZE] ATTRIBUTE_NONSTRING;
+ 长整型	ut_addr;
 };
 
-extern struct utmp *getutent (void);
-extern struct utmp *getutid (const struct utmp *);
-extern struct utmp *getutline (const struct utmp *);
-extern struct utmp *pututline (const struct utmp *);
-extern void endutent (void);
-extern void setutent (void);
-extern int utmpname (const char *);
+外部 结构体 utmp *getutent (空);
+外部 结构体 utmp *getutid (常量 结构体 utmp *);
+外部 结构体 utmp *getutline (常量 结构体 utmp *);
+外部 结构体 utmp *pututline (常量 结构体 utmp *);
+外部 空 endutent (空);
+外部 空 setutent (空);
+外部 整数 utmpname (常量 字符 *);
 
-void login (const struct utmp *);
-int logout (const char *);
-int login_tty (int);
-void updwtmp (const char *, const struct utmp *);
-void logwtmp (const char *, const char *, const char *);
+空 login (常量 结构体 utmp *);
+整数 logout (常量 字符 *);
+整数 login_tty (整数);
+空 updwtmp (常量 字符 *, 常量 结构体 utmp *);
+空 logwtmp (常量 字符 *, 常量 字符 *, 常量 字符 *);
 
 #ifdef __cplusplus
 }

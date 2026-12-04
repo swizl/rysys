@@ -13,36 +13,36 @@ details. */
 #include <rywin/socket.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
 #ifndef __INSIDE_CYGWIN_NET__
-  int accept (int, struct sockaddr *__peer, socklen_t *);
-  int accept4 (int, struct sockaddr *__peer, socklen_t *, int flags);
-  int bind (int, const struct sockaddr *__my_addr, socklen_t __addrlen);
-  int connect (int, const struct sockaddr *, socklen_t);
-  int getpeername (int, struct sockaddr *__peer, socklen_t *);
-  int getsockname (int, struct sockaddr *__addr, socklen_t *);
-  int listen (int, int __n);
-  ssize_t recv (int, void *__buff, size_t __len, int __flags);
-  ssize_t recvfrom (int, void *__buff, size_t __len, int __flags,
-		    struct sockaddr *__from, socklen_t *__fromlen);
-  ssize_t recvmsg(int s, struct msghdr *msg, int flags);
-  ssize_t send (int, const void *__buff, size_t __len, int __flags);
-  ssize_t sendmsg(int s, const struct msghdr *msg, int flags);
-  ssize_t sendto (int, const void *, size_t __len, int __flags,
-		  const struct sockaddr *__to, socklen_t __tolen);
-  int setsockopt (int __s, int __level, int __optname, const void *optval,
+  整数 accept (整数, 结构体 sockaddr *__peer, socklen_t *);
+  整数 accept4 (整数, 结构体 sockaddr *__peer, socklen_t *, 整数 flags);
+  整数 bind (整数, 常量 结构体 sockaddr *__my_addr, socklen_t __addrlen);
+  整数 connect (整数, 常量 结构体 sockaddr *, socklen_t);
+  整数 getpeername (整数, 结构体 sockaddr *__peer, socklen_t *);
+  整数 getsockname (整数, 结构体 sockaddr *__addr, socklen_t *);
+  整数 listen (整数, 整数 __n);
+  ssize_t recv (整数, 空 *__buff, size_t __len, 整数 __flags);
+  ssize_t recvfrom (整数, 空 *__buff, size_t __len, 整数 __flags,
+		    结构体 sockaddr *__from, socklen_t *__fromlen);
+  ssize_t recvmsg(整数 s, 结构体 msghdr *msg, 整数 flags);
+  ssize_t send (整数, 常量 空 *__buff, size_t __len, 整数 __flags);
+  ssize_t sendmsg(整数 s, 常量 结构体 msghdr *msg, 整数 flags);
+  ssize_t sendto (整数, 常量 空 *, size_t __len, 整数 __flags,
+		  常量 结构体 sockaddr *__to, socklen_t __tolen);
+  整数 setsockopt (整数 __s, 整数 __level, 整数 __optname, 常量 空 *optval,
 		  socklen_t __optlen);
-  int getsockopt (int __s, int __level, int __optname, void *__optval,
+  整数 getsockopt (整数 __s, 整数 __level, 整数 __optname, 空 *__optval,
 		  socklen_t *__optlen);
-  int shutdown (int, int);
-  int socket (int __family, int __type, int __protocol);
-  int sockatmark (int __fd);
-  int socketpair (int __domain, int __type, int __protocol, int __fds[2]);
+  整数 shutdown (整数, 整数);
+  整数 socket (整数 __family, 整数 __type, 整数 __protocol);
+  整数 sockatmark (整数 __fd);
+  整数 socketpair (整数 __domain, 整数 __type, 整数 __protocol, 整数 __fds[2]);
 
-  struct servent *getservbyname (const char *__name, const char *__proto);
+  结构体 servent *getservbyname (常量 字符 *__name, 常量 字符 *__proto);
 #endif
 
 #ifdef __cplusplus

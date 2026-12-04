@@ -12,13 +12,13 @@ details. */
 #include <rywin/in.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
 #if __MISC_VISIBLE
-extern int bindresvport (int, struct sockaddr_in *);
-extern int bindresvport_sa (int, struct sockaddr *);
+外部 整数 bindresvport (整数, 结构体 sockaddr_in *);
+外部 整数 bindresvport_sa (整数, 结构体 sockaddr *);
 #endif
 
 #ifdef __cplusplus

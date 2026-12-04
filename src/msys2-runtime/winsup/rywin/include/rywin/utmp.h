@@ -14,7 +14,7 @@
 #define WTMP_FILE _PATH_WTMP
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #define UT_LINESIZE	16

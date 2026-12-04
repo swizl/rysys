@@ -11,26 +11,26 @@ details. */
 
 #include <sys/types.h>
 
-_ELIDABLE_INLINE int gnu_dev_major(dev_t);
-_ELIDABLE_INLINE int gnu_dev_minor(dev_t);
-_ELIDABLE_INLINE dev_t gnu_dev_makedev(int, int);
+_ELIDABLE_INLINE 整数 gnu_dev_major(dev_t);
+_ELIDABLE_INLINE 整数 gnu_dev_minor(dev_t);
+_ELIDABLE_INLINE dev_t gnu_dev_makedev(整数, 整数);
 
-_ELIDABLE_INLINE int
+_ELIDABLE_INLINE 整数
 gnu_dev_major(dev_t dev)
 {
-	return (int)(((dev) >> 16) & 0xffff);
+	返回 (整数)(((dev) >> 16) & 0xffff);
 }
 
-_ELIDABLE_INLINE int
+_ELIDABLE_INLINE 整数
 gnu_dev_minor(dev_t dev)
 {
-	return (int)((dev) & 0xffff);
+	返回 (整数)((dev) & 0xffff);
 }
 
 _ELIDABLE_INLINE dev_t
-gnu_dev_makedev(int maj, int min)
+gnu_dev_makedev(整数 maj, 整数 min)
 {
-	return (((maj) << 16) | ((min) & 0xffff));
+	返回 (((maj) << 16) | ((min) & 0xffff));
 }
 
 #define major(dev) gnu_dev_major(dev)

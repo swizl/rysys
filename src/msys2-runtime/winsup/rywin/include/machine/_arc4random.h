@@ -9,7 +9,7 @@ details. */
 #ifndef _MACHINE_ARC4RANDOM_H
 #define _MACHINE_ARC4RANDOM_H
 
-extern int __isthreaded;
+外部 整数 __isthreaded;
 
 #define _ARC4_LOCK_INIT	__LOCK_INIT(static, _arc4random_mutex);
 
@@ -25,12 +25,12 @@ extern int __isthreaded;
 	    __lock_release (_arc4random_mutex);	\
         } while (0)
 
-static inline void
-_arc4random_forkdetect(void)
+静态 内联 空
+_arc4random_forkdetect(空)
 {
-  extern int __in_forkee;
+  外部 整数 __in_forkee;
 
-  if (__in_forkee)
+  如果 (__in_forkee)
     rs = NULL;
 }
 #define _ARC4RANDOM_FORKDETECT() _arc4random_forkdetect ()

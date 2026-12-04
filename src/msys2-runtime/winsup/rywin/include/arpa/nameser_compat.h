@@ -45,41 +45,41 @@
  * is all ANSI requires.  This requires a somewhat confusing rearrangement.
  */
 
-typedef struct {
-	unsigned	id :16;		/* query identification number */
+类型定义 结构体 {
+	无符号	id :16;		/* query identification number */
 #if BYTE_ORDER == BIG_ENDIAN
 			/* fields in third byte */
-	unsigned	qr: 1;		/* response flag */
-	unsigned	opcode: 4;	/* purpose of message */
-	unsigned	aa: 1;		/* authoritive answer */
-	unsigned	tc: 1;		/* truncated message */
-	unsigned	rd: 1;		/* recursion desired */
+	无符号	qr: 1;		/* response flag */
+	无符号	opcode: 4;	/* purpose of message */
+	无符号	aa: 1;		/* authoritive answer */
+	无符号	tc: 1;		/* truncated message */
+	无符号	rd: 1;		/* recursion desired */
 			/* fields in fourth byte */
-	unsigned	ra: 1;		/* recursion available */
-	unsigned	unused :1;	/* unused bits (MBZ as of 4.9.3a3) */
-	unsigned	ad: 1;		/* authentic data from named */
-	unsigned	cd: 1;		/* checking disabled by resolver */
-	unsigned	rcode :4;	/* response code */
+	无符号	ra: 1;		/* recursion available */
+	无符号	unused :1;	/* unused bits (MBZ as of 4.9.3a3) */
+	无符号	ad: 1;		/* authentic data from named */
+	无符号	cd: 1;		/* checking disabled by resolver */
+	无符号	rcode :4;	/* response code */
 #endif
 #if BYTE_ORDER == LITTLE_ENDIAN || BYTE_ORDER == PDP_ENDIAN
 			/* fields in third byte */
-	unsigned	rd :1;		/* recursion desired */
-	unsigned	tc :1;		/* truncated message */
-	unsigned	aa :1;		/* authoritive answer */
-	unsigned	opcode :4;	/* purpose of message */
-	unsigned	qr :1;		/* response flag */
+	无符号	rd :1;		/* recursion desired */
+	无符号	tc :1;		/* truncated message */
+	无符号	aa :1;		/* authoritive answer */
+	无符号	opcode :4;	/* purpose of message */
+	无符号	qr :1;		/* response flag */
 			/* fields in fourth byte */
-	unsigned	rcode :4;	/* response code */
-	unsigned	cd: 1;		/* checking disabled by resolver */
-	unsigned	ad: 1;		/* authentic data from named */
-	unsigned	unused :1;	/* unused bits (MBZ as of 4.9.3a3) */
-	unsigned	ra :1;		/* recursion available */
+	无符号	rcode :4;	/* response code */
+	无符号	cd: 1;		/* checking disabled by resolver */
+	无符号	ad: 1;		/* authentic data from named */
+	无符号	unused :1;	/* unused bits (MBZ as of 4.9.3a3) */
+	无符号	ra :1;		/* recursion available */
 #endif
 			/* remaining bytes */
-	unsigned	qdcount :16;	/* number of question entries */
-	unsigned	ancount :16;	/* number of answer entries */
-	unsigned	nscount :16;	/* number of authority entries */
-	unsigned	arcount :16;	/* number of resource entries */
+	无符号	qdcount :16;	/* number of question entries */
+	无符号	ancount :16;	/* number of answer entries */
+	无符号	nscount :16;	/* number of authority entries */
+	无符号	arcount :16;	/* number of resource entries */
 } HEADER;
 
 #define PACKETSZ	NS_PACKETSZ

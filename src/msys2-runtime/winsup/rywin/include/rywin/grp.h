@@ -13,10 +13,10 @@ details. */
 #include <sys/types.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-extern int getgrouplist (const char *, gid_t, gid_t *, int *);
+外部 整数 getgrouplist (常量 字符 *, gid_t, gid_t *, 整数 *);
 
 #ifdef __cplusplus
 }

@@ -22,14 +22,14 @@ __BEGIN_DECLS
  * Define the uio buffers used for writev, readv.
  */
 
-struct iovec
+结构体 iovec
 {
-  void *iov_base;
+  空 *iov_base;
   size_t iov_len;
 };
 
-extern ssize_t readv __P ((int filedes, const struct iovec *vector, int count));
-extern ssize_t writev __P ((int filedes, const struct iovec *vector, int count));
+外部 ssize_t readv __P ((整数 filedes, 常量 结构体 iovec *vector, 整数 count));
+外部 ssize_t writev __P ((整数 filedes, 常量 结构体 iovec *vector, 整数 count));
 
 __END_DECLS
 

@@ -13,76 +13,76 @@ details. */
 #define _SYS_SYSPROTO_H_ /* Keep it, used by BSD files */
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #include <sys/types.h>
 
-struct msgctl_args {
-  int     msqid;
-  int     cmd;
-  struct  msqid_ds *buf;
+结构体 msgctl_args {
+  整数     msqid;
+  整数     cmd;
+  结构体  msqid_ds *buf;
 };
 
-struct msgget_args {
+结构体 msgget_args {
   key_t   key;
-  int     msgflg;
+  整数     msgflg;
 };
 
-struct msgrcv_args {
-  int     msqid;
-  void    *msgp;
+结构体 msgrcv_args {
+  整数     msqid;
+  空    *msgp;
   size_t  msgsz;
-  long    msgtyp;
-  int     msgflg;
+  长整型    msgtyp;
+  整数     msgflg;
 };
 
-struct msgsnd_args {
-  int     msqid;
-  const void *msgp;
+结构体 msgsnd_args {
+  整数     msqid;
+  常量 空 *msgp;
   size_t  msgsz;
-  int     msgflg;
+  整数     msgflg;
 };
 
-struct semctl_args {
-  int     semid;
-  int     semnum;
-  int     cmd;
-  union   semun *arg;
+结构体 semctl_args {
+  整数     semid;
+  整数     semnum;
+  整数     cmd;
+  联合体   semun *arg;
 };
 
-struct semget_args {
+结构体 semget_args {
   key_t   key;
-  int     nsems;
-  int     semflg;
+  整数     nsems;
+  整数     semflg;
 };
 
-struct semop_args {
-  int     semid;
-  struct  sembuf *sops;
+结构体 semop_args {
+  整数     semid;
+  结构体  sembuf *sops;
   size_t  nsops;
 };
 
-struct shmat_args {
-  int     shmid;
-  const void *shmaddr;
-  int     shmflg;
+结构体 shmat_args {
+  整数     shmid;
+  常量 空 *shmaddr;
+  整数     shmflg;
 };
 
-struct shmctl_args {
-  int     shmid;
-  int     cmd;
-  struct shmid_ds *buf;
+结构体 shmctl_args {
+  整数     shmid;
+  整数     cmd;
+  结构体 shmid_ds *buf;
 };
 
-struct shmdt_args {
-  const void *shmaddr;
+结构体 shmdt_args {
+  常量 空 *shmaddr;
 };
 
-struct shmget_args {
+结构体 shmget_args {
   key_t   key;
   size_t  size;
-  int     shmflg;
+  整数     shmflg;
 };
 
 #ifdef __cplusplus

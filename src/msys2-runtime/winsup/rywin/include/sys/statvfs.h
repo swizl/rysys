@@ -14,26 +14,26 @@ details. */
 #define ST_RDONLY 0x80000	/* equals FILE_READ_ONLY_VOLUME */
 #define ST_NOSUID 0		/* Looking for that bit should always fail. */
 
-struct statvfs {
-   unsigned long    f_bsize;    /* file system block size */
-   unsigned long    f_frsize;   /* fragment size */
+结构体 statvfs {
+   无符号 长整型    f_bsize;    /* file system block size */
+   无符号 长整型    f_frsize;   /* fragment size */
    fsblkcnt_t	    f_blocks;   /* size of fs in f_frsize units */
    fsblkcnt_t	    f_bfree;    /* free blocks in fs */
    fsblkcnt_t	    f_bavail;   /* free blocks avail to non-superuser */
    fsfilcnt_t	    f_files;    /* total file nodes in file system */
    fsfilcnt_t	    f_ffree;    /* free file nodes in fs */
    fsfilcnt_t	    f_favail;   /* avail file nodes in fs */
-   unsigned long    f_fsid;     /* file system id */
-   unsigned long    f_flag;	/* mount flags */
-   unsigned long    f_namemax;  /* maximum length of filenames */
+   无符号 长整型    f_fsid;     /* file system id */
+   无符号 长整型    f_flag;	/* mount flags */
+   无符号 长整型    f_namemax;  /* maximum length of filenames */
 };
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
 
-int statvfs (const char *__path, struct statvfs *__buf);
-int fstatvfs (int __fd, struct statvfs *__buf);
+整数 statvfs (常量 字符 *__path, 结构体 statvfs *__buf);
+整数 fstatvfs (整数 __fd, 结构体 statvfs *__buf);
 
 #ifdef __cplusplus
 };

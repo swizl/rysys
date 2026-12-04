@@ -6,17 +6,17 @@
 #if __SSP_FORTIFY_LEVEL > 0
 __BEGIN_DECLS
 
-__ssp_decl(int, poll, (struct pollfd *__fds, nfds_t __nfds, int __timeout))
+__ssp_decl(整数, poll, (结构体 pollfd *__fds, nfds_t __nfds, 整数 __timeout))
 {
-  __ssp_check (__fds, __nfds * sizeof(*__fds), __ssp_bos);
-  return __ssp_real_poll (__fds, __nfds, __timeout);
+  __ssp_check (__fds, __nfds * 大小(*__fds), __ssp_bos);
+  返回 __ssp_real_poll (__fds, __nfds, __timeout);
 }
 
 #if __GNU_VISIBLE
-__ssp_decl(int, ppoll, (struct pollfd *__fds, nfds_t __nfds, const struct timespec *__timeout_ts, const sigset_t *__sigmask))
+__ssp_decl(整数, ppoll, (结构体 pollfd *__fds, nfds_t __nfds, 常量 结构体 timespec *__timeout_ts, 常量 sigset_t *__sigmask))
 {
-  __ssp_check (__fds, __nfds * sizeof(*__fds), __ssp_bos);
-  return __ssp_real_ppoll (__fds, __nfds, __timeout_ts, __sigmask);
+  __ssp_check (__fds, __nfds * 大小(*__fds), __ssp_bos);
+  返回 __ssp_real_ppoll (__fds, __nfds, __timeout_ts, __sigmask);
 }
 #endif
 

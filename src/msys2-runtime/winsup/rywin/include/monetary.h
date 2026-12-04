@@ -37,12 +37,12 @@
 
 __BEGIN_DECLS
 
-extern ssize_t strfmon (char * __restrict, size_t, const char * __restrict,
+外部 ssize_t strfmon (字符 * __restrict, size_t, 常量 字符 * __restrict,
 			...);
 
 #if __POSIX_VISIBLE >= 200809
-extern ssize_t strfmon_l (char * __restrict, size_t, locale_t,
-			  const char * __restrict, ...);
+外部 ssize_t strfmon_l (字符 * __restrict, size_t, locale_t,
+			  常量 字符 * __restrict, ...);
 #endif
 
 __END_DECLS

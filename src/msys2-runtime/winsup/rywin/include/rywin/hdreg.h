@@ -10,11 +10,11 @@ details. */
 #ifndef _CYGWIN_HDREG_H_
 #define _CYGWIN_HDREG_H_
 
-struct hd_geometry {
-  unsigned char heads;
-  unsigned char sectors;
-  unsigned short cylinders;
-  unsigned long start;
+结构体 hd_geometry {
+  无符号 字符 heads;
+  无符号 字符 sectors;
+  无符号 短整型 cylinders;
+  无符号 长整型 start;
 };
 
 #define HDIO_GETGEO                     0x301

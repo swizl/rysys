@@ -56,10 +56,10 @@ details. */
 
 __BEGIN_DECLS
 
-extern int posix_fadvise (int, off_t, off_t, int);
-extern int posix_fallocate (int, off_t, off_t);
+外部 整数 posix_fadvise (整数, off_t, off_t, 整数);
+外部 整数 posix_fallocate (整数, off_t, off_t);
 #if __GNU_VISIBLE
-extern int fallocate (int, int, off_t, off_t);
+外部 整数 fallocate (整数, 整数, off_t, off_t);
 #endif
 
 __END_DECLS

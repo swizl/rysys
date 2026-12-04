@@ -141,7 +141,7 @@
  * indexed by user or group number.
  */
 #if _LINUX_QUOTA_VERSION < 2
-struct dqblk
+结构体 dqblk
   {
     u_int32_t dqb_bhardlimit;	/* absolute limit on disk blks alloc */
     u_int32_t dqb_bsoftlimit;	/* preferred limit on disk blks */
@@ -166,7 +166,7 @@ struct dqblk
 #define QIF_TIMES	(QIF_BTIME | QIF_ITIME)
 #define QIF_ALL		(QIF_LIMITS | QIF_USAGE | QIF_TIMES)
 
-struct dqblk
+结构体 dqblk
   {
     u_int64_t dqb_bhardlimit;	/* absolute limit on disk quota blocks alloc */
     u_int64_t dqb_bsoftlimit;	/* preferred limit on disk quota blocks */
@@ -200,7 +200,7 @@ struct dqblk
 #define dqoff(UID)      ((loff_t)((UID) * sizeof (struct dqblk)))
 
 #if _LINUX_QUOTA_VERSION < 2
-struct dqstats
+结构体 dqstats
   {
     u_int32_t lookups;
     u_int32_t drops;
@@ -220,7 +220,7 @@ struct dqstats
 # define IIF_FLAGS	4
 # define IIF_ALL	(IIF_BGRACE | IIF_IGRACE | IIF_FLAGS)
 
-struct dqinfo
+结构体 dqinfo
   {
     u_int64_t dqi_bgrace;
     u_int64_t dqi_igrace;
@@ -231,7 +231,7 @@ struct dqinfo
 
 __BEGIN_DECLS
 
-extern int quotactl (int __cmd, const char *__special, int __id,
+外部 整数 quotactl (整数 __cmd, 常量 字符 *__special, 整数 __id,
 		     caddr_t __addr) __THROW;
 
 __END_DECLS

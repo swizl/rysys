@@ -10,21 +10,21 @@ details. */
 #define _ERROR_H
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
-void error (int, int, const char *, ...);
-void error_at_line (int, int, const char *, unsigned int, const char *, ...);
+空 error (整数, 整数, 常量 字符 *, ...);
+空 error_at_line (整数, 整数, 常量 字符 *, 无符号 整数, 常量 字符 *, ...);
 
 #ifdef  __日月内部__
-extern unsigned int error_message_count;
-extern int error_one_per_line;
-extern void (*error_print_progname) (void);
+外部 无符号 整数 error_message_count;
+外部 整数 error_one_per_line;
+外部 空 (*error_print_progname) (空);
 #else
-extern __declspec(dllimport) unsigned int error_message_count;
-extern __declspec(dllimport) int error_one_per_line;
-extern __declspec(dllimport) void (*error_print_progname) (void);
+外部 __declspec(dllimport) 无符号 整数 error_message_count;
+外部 __declspec(dllimport) 整数 error_one_per_line;
+外部 __declspec(dllimport) 空 (*error_print_progname) (空);
 #endif
 
 #ifdef __cplusplus

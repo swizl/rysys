@@ -14,17 +14,17 @@ details. */
 
 __BEGIN_DECLS
 
-extern void warn (const char *fmt, ...);
-extern void warnx (const char *fmt, ...);
+外部 空 warn (常量 字符 *fmt, ...);
+外部 空 warnx (常量 字符 *fmt, ...);
 
-extern void err (int eval, const char *fmt, ...) __attribute__ ((__noreturn__));
-extern void errx (int eval, const char *fmt, ...) __attribute__ ((__noreturn__));
+外部 空 err (整数 eval, 常量 字符 *fmt, ...) 属性 ((不返回));
+外部 空 errx (整数 eval, 常量 字符 *fmt, ...) 属性 ((不返回));
 
-extern void vwarn (const char *fmt, va_list ap);
-extern void vwarnx (const char *fmt, va_list ap);
+外部 空 vwarn (常量 字符 *fmt, va_list ap);
+外部 空 vwarnx (常量 字符 *fmt, va_list ap);
 
-extern void verr (int eval, const char *fmt, va_list ap) __attribute__ ((__noreturn__));
-extern void verrx (int eval, const char *fmt, va_list ap) __attribute__ ((__noreturn__));
+外部 空 verr (整数 eval, 常量 字符 *fmt, va_list ap) 属性 ((不返回));
+外部 空 verrx (整数 eval, 常量 字符 *fmt, va_list ap) 属性 ((不返回));
 
 __END_DECLS
 

@@ -12,11 +12,11 @@ details. */
 #include <stdarg.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-int __small_sprintf (char *__dst, const char *__fmt, ...);
-int __small_vsprintf (char *__dst, const char *__fmt, va_list __ap);
+整数 __small_sprintf (字符 *__dst, 常量 字符 *__fmt, ...);
+整数 __small_vsprintf (字符 *__dst, 常量 字符 *__fmt, va_list __ap);
 
 #ifdef __cplusplus
 };

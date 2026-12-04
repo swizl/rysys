@@ -11,10 +11,10 @@ details. */
 
 #include <utmp.h>
 
-struct lastlog {
-	long ll_time;
-	char ll_line[UT_LINESIZE];
-	char ll_host[UT_HOSTSIZE];
+结构体 lastlog {
+	长整型 ll_time;
+	字符 ll_line[UT_LINESIZE];
+	字符 ll_host[UT_HOSTSIZE];
 };
 
 #endif

@@ -26,43 +26,43 @@
 #define _DIRENT_HAVE_D_RECLEN
 #define _DIRENT_HAVE_D_TYPE
 
-struct dirent
+结构体 dirent
 {
   __uint32_t	__d_version;			/* Used internally */
   ino_t		d_ino;
-  unsigned char	d_type;
-  unsigned char	__d_unused1[1];
+  无符号 字符	d_type;
+  无符号 字符	__d_unused1[1];
   __uint16_t	d_reclen;
   __uint32_t	__d_internal1;
-  char		d_name[NAME_MAX + 1];
+  字符		d_name[NAME_MAX + 1];
 };
 
 #if __POSIX_VISIBLE >= 202405
 #define DT_FORCE_TYPE	0x01	/* Suggested by SUS Base Specs Issue 8 */
 
-typedef __uint16_t reclen_t;
+类型定义 __uint16_t reclen_t;
 
 /* This is a drop-in replacement for DIR, but used from posix_getdent()
    per SUS Base Specs Issue 8 */
-struct posix_dent
+结构体 posix_dent
 {
   __uint32_t	__d_version;
   ino_t		d_ino;
-  unsigned char	d_type;
-  unsigned char	__d_unused1[1];
+  无符号 字符	d_type;
+  无符号 字符	__d_unused1[1];
   reclen_t	d_reclen;
   __uint32_t	__d_internal1;
-  char		d_name[NAME_MAX + 1];
+  字符		d_name[NAME_MAX + 1];
 };
 #endif /* __POSIX_VISIBLE >= 202405 */
 
 #define d_fileno d_ino			/* BSD compatible definition */
 
-typedef struct __DIR DIR;
+类型定义 结构体 __DIR DIR;
 
 #if __BSD_VISIBLE || __POSIX_VISIBLE >= 202405
 /* File types for `d_type'.  */
-enum
+枚举
 {
   DT_UNKNOWN = 0,
 # define DT_UNKNOWN     DT_UNKNOWN

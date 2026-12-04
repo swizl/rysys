@@ -13,34 +13,34 @@ details. */
 #include <rywin/wait.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
-const char *getprogname (void);
-void	setprogname (const char *);
+常量 字符 *getprogname (空);
+空	setprogname (常量 字符 *);
 
 #if __GNU_VISIBLE
-char *canonicalize_file_name (const char *);
+字符 *canonicalize_file_name (常量 字符 *);
 #endif
 #if __BSD_VISIBLE || __POSIX_VISIBLE >= 200112
-int unsetenv (const char *);
+整数 unsetenv (常量 字符 *);
 #endif
 #if __MISC_VISIBLE
-int clearenv (void);
+整数 clearenv (空);
 #endif
 #if __XSI_VISIBLE
-char *ptsname (int);
-int grantpt (int);
-int unlockpt (int);
+字符 *ptsname (整数);
+整数 grantpt (整数);
+整数 unlockpt (整数);
 #endif
 #if __GNU_VISIBLE
-int ptsname_r(int, char *, size_t);
-int getpt (void);
+整数 ptsname_r(整数, 字符 *, size_t);
+整数 getpt (空);
 #endif
 
 #if __XSI_VISIBLE >= 600
-int posix_openpt (int);
+整数 posix_openpt (整数);
 #endif
 
 #ifdef _LIBC
@@ -48,9 +48,9 @@ int posix_openpt (int);
 #define _unsetenv_r UNUSED__unsetenv_r
 #endif
 
-extern void *memalign (size_t, size_t);
+外部 空 *memalign (size_t, size_t);
 #if __BSD_VISIBLE || (__XSI_VISIBLE >= 4 && __POSIX_VISIBLE < 200112)
-extern void *valloc (size_t);
+外部 空 *valloc (size_t);
 #endif
 
 #undef _malloc_r
@@ -81,7 +81,7 @@ extern void *valloc (size_t);
 #define _mstats_r(r, p) mstats (p)
 
 #if __BSD_VISIBLE
-int getloadavg(double loadavg[], int nelem);
+整数 getloadavg(双精度 loadavg[], 整数 nelem);
 #endif
 
 #ifdef __cplusplus

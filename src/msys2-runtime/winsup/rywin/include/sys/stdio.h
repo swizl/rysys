@@ -32,8 +32,8 @@ details. */
 
 __BEGIN_DECLS
 
-ssize_t	getline (char **, size_t *, FILE *);
-ssize_t	getdelim (char **, size_t *, int, FILE *);
+ssize_t	getline (字符 **, size_t *, FILE *);
+ssize_t	getdelim (字符 **, size_t *, 整数, FILE *);
 
 __END_DECLS
 

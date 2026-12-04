@@ -46,16 +46,16 @@
 /*
  * Structure of an internet header, naked of options.
  */
-struct ip {
+结构体 ip {
 #ifdef _IP_VHL
 	u_int8_t  ip_vhl;		/* version << 4 | header length >> 2 */
 #else
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-	unsigned int ip_hl:4,		/* header length */
+	无符号 整数 ip_hl:4,		/* header length */
 		     ip_v:4;		/* version */
 #endif
 #if __BYTE_ORDER == __BIG_ENDIAN
-	unsigned int ip_v:4,		/* version */
+	无符号 整数 ip_v:4,		/* version */
 		     ip_hl:4;		/* header length */
 #endif
 #endif /* not _IP_VHL */
@@ -70,7 +70,7 @@ struct ip {
 	u_int8_t  ip_ttl;		/* time to live */
 	u_int8_t  ip_p;			/* protocol */
 	u_int16_t ip_sum;		/* checksum */
-	struct  in_addr ip_src,ip_dst;  /* source and dest address */
+	结构体  in_addr ip_src,ip_dst;  /* source and dest address */
 };
 
 #ifdef _IP_VHL
@@ -203,22 +203,22 @@ struct ip {
 /*
  * Time stamp option structure.
  */
-struct  ip_timestamp {
+结构体  ip_timestamp {
 	u_int8_t ipt_code;		/* IPOPT_TS */
 	u_int8_t ipt_len;		/* size of structure (variable) */
 	u_int8_t ipt_ptr;		/* index of current entry */
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-	unsigned int ipt_flg:4,		/* flags, see below */
+	无符号 整数 ipt_flg:4,		/* flags, see below */
 		     ipt_oflw:4;	/* overflow counter */
 #endif
 #if __BYTE_ORDER == __BIG_ENDIAN
-	unsigned int ipt_oflw:4,	/* overflow counter */
+	无符号 整数 ipt_oflw:4,	/* overflow counter */
 		     ipt_flg:4;		/* flags, see below */
 #endif
-	union ipt_timestamp {
+	联合体 ipt_timestamp {
 		n_long  ipt_time[1];
-		struct  ipt_ta {
-			struct in_addr ipt_addr;
+		结构体  ipt_ta {
+			结构体 in_addr ipt_addr;
 			n_long ipt_time;
 		} ipt_ta[1];
 	} ipt_timestamp;

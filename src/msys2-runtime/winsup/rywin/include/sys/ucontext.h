@@ -11,14 +11,14 @@ details. */
 
 #include <signal.h>
 
-typedef struct __mcontext mcontext_t;
+类型定义 结构体 __mcontext mcontext_t;
 
-typedef __attribute__ ((__aligned__ (16))) struct __ucontext {
+类型定义 属性 ((__aligned__ (16))) 结构体 __ucontext {
 	mcontext_t	uc_mcontext;
-	struct __ucontext *uc_link;
+	结构体 __ucontext *uc_link;
 	sigset_t	uc_sigmask;
 	stack_t	uc_stack;
-	unsigned long int	uc_flags;
+	无符号 长整型 整数	uc_flags;
 } ucontext_t;
 
 #endif /* !_SYS_UCONTEXT_H_ */

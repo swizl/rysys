@@ -21,12 +21,12 @@
 #include <sys/socket.h>
 
 #ifndef _IN_ADDR_T_DECLARED
-typedef	__uint32_t	in_addr_t;
+类型定义	__uint32_t	in_addr_t;
 #define	_IN_ADDR_T_DECLARED
 #endif
 
 #ifndef _IN_PORT_T_DECLARED
-typedef	__uint16_t	in_port_t;
+类型定义	__uint16_t	in_port_t;
 #define	_IN_PORT_T_DECLARED
 #endif
 
@@ -34,7 +34,7 @@ typedef	__uint16_t	in_port_t;
 
 /* Standard well-defined IP protocols.  If you ever add one here, don't
    forget to define it below. */
-enum
+枚举
 {
   IPPROTO_IP = 0,		/* Dummy protocol for TCP		*/
   IPPROTO_HOPOPTS = 0,		/* IPv6 Hop-by-Hop options		*/
@@ -80,7 +80,7 @@ enum
 #define IPPROTO_DSTOPTS IPPROTO_DSTOPTS
 
 /* Standard well-known ports.  *//* from winsup/include/netinet/in.h */
-enum
+枚举
 {
   IPPORT_ECHO = 7,		/* Echo service.  */
   IPPORT_DISCARD = 9,		/* Discard transmissions service.  */
@@ -122,7 +122,7 @@ enum
 /* Avoid collision with Mingw64 headers. */
 #ifndef s_addr
 /* Internet address. */
-struct in_addr
+结构体 in_addr
 {
   in_addr_t s_addr;
 };
@@ -131,60 +131,60 @@ struct in_addr
 
 /* Request struct for IPv4 multicast socket ops */
 
-struct ip_mreq
+结构体 ip_mreq
 {
-  struct in_addr imr_multiaddr;	/* IP multicast address of group */
-  struct in_addr imr_interface;	/* local IP address of interface */
+  结构体 in_addr imr_multiaddr;	/* IP multicast address of group */
+  结构体 in_addr imr_interface;	/* local IP address of interface */
 };
 
-struct ip_mreq_source
+结构体 ip_mreq_source
 {
-  struct in_addr imr_multiaddr;
-  struct in_addr imr_sourceaddr;
-  struct in_addr imr_interface;
+  结构体 in_addr imr_multiaddr;
+  结构体 in_addr imr_sourceaddr;
+  结构体 in_addr imr_interface;
 };
 
-struct ip_msfilter
+结构体 ip_msfilter
 {
-  struct in_addr imsf_multiaddr;
-  struct in_addr imsf_interface;
+  结构体 in_addr imsf_multiaddr;
+  结构体 in_addr imsf_interface;
   uint32_t       imsf_fmode;
   uint32_t       imsf_numsrc;
-  struct in_addr imsf_slist[1];
+  结构体 in_addr imsf_slist[1];
 };
 
 #define IP_MSFILTER_SIZE(numsrc) (sizeof (struct ip_msfilter) \
 				  - sizeof (struct in_addr) \
 				  + (numsrc) * sizeof (struct in_addr))
 
-struct in_pktinfo
+结构体 in_pktinfo
 {
-  struct in_addr ipi_addr;
+  结构体 in_addr ipi_addr;
   uint32_t       ipi_ifindex;
 };
 
 /* Request struct for IP agnostic multicast socket ops */
 
-struct group_req
+结构体 group_req
 {
   uint32_t                gr_interface;
-  struct sockaddr_storage gr_group;
+  结构体 sockaddr_storage gr_group;
 };
 
-struct group_source_req
+结构体 group_source_req
 {
   uint32_t                gsr_interface;
-  struct sockaddr_storage gsr_group;
-  struct sockaddr_storage gsr_source;
+  结构体 sockaddr_storage gsr_group;
+  结构体 sockaddr_storage gsr_source;
 };
 
-struct group_filter
+结构体 group_filter
 {
   uint32_t                gf_interface;
-  struct sockaddr_storage gf_group;
+  结构体 sockaddr_storage gf_group;
   uint32_t                gf_fmode;
   uint32_t                gf_numsrc;
-  struct sockaddr_storage gf_slist[1];
+  结构体 sockaddr_storage gf_slist[1];
 };
 
 #define GROUP_FILTER_SIZE(numsrc) (sizeof (struct group_filter) \
@@ -193,15 +193,15 @@ struct group_filter
 
 /* Structure describing an Internet (IP) socket address. */
 #define __SOCK_SIZE__	16		/* sizeof(struct sockaddr)	*/
-struct sockaddr_in
+结构体 sockaddr_in
 {
   sa_family_t	 sin_family;	/* Address family		*/
   in_port_t	 sin_port;	/* Port number			*/
-  struct in_addr sin_addr;	/* Internet address		*/
+  结构体 in_addr sin_addr;	/* Internet address		*/
 
   /* Pad to size of `struct sockaddr'. */
-  unsigned char  __pad[__SOCK_SIZE__ - sizeof(short int)
-			- sizeof(unsigned short int) - sizeof(struct in_addr)];
+  无符号 字符  __pad[__SOCK_SIZE__ - 大小(短整型 整数)
+			- 大小(无符号 短整型 整数) - 大小(结构体 in_addr)];
 };
 #define sin_zero	__pad		/* for BSD UNIX comp. -FvK	*/
 

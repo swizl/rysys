@@ -51,7 +51,7 @@
 #endif
 
 __BEGIN_DECLS
-int      fnmatch __P((const char *, const char *, int));
+整数      fnmatch __P((常量 字符 *, 常量 字符 *, 整数));
 __END_DECLS
 
 #endif /* !_FNMATCH_H_ */

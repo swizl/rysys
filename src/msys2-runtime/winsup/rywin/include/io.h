@@ -10,15 +10,15 @@ details. */
 #define _IO_H_
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif /* __cplusplus */
 
 /*
  * Function to return a Win32 HANDLE from a fd.
  */
-extern long _get_osfhandle(int);
+外部 长整型 _get_osfhandle(整数);
 #define get_osfhandle(i) _get_osfhandle(i)
-extern int _setmode (int __fd, int __mode);
+外部 整数 _setmode (整数 __fd, 整数 __mode);
 #define setmode(f,m) _setmode((f),(m))
 
 #ifdef __cplusplus

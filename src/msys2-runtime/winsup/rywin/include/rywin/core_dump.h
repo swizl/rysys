@@ -23,57 +23,57 @@ details. */
 #define	NOTE_INFO_MODULE	3
 #define	NOTE_INFO_MODULE64	4
 
-struct win32_core_process_info
+结构体 win32_core_process_info
 {
   DWORD pid;
   DWORD signal;
   DWORD command_line_size;
-  char command_line[1];
+  字符 command_line[1];
 }
 #ifdef __GNUC__
-  __attribute__ ((__packed__))
+  属性 ((__packed__))
 #endif
 ;
 
-struct win32_core_thread_info
+结构体 win32_core_thread_info
 {
   DWORD tid;
   BOOL is_active_thread;
   CONTEXT thread_context;
 }
 #ifdef __GNUC__
-  __attribute__ ((__packed__))
+  属性 ((__packed__))
 #endif
 ;
 
 /* Used with data_type NOTE_INFO_MODULE or NOTE_INFO_MODULE64, depending on
    arch */
-struct win32_core_module_info
+结构体 win32_core_module_info
 {
-  void* base_address;
+  空* base_address;
   DWORD module_name_size;
-  char module_name[1];
+  字符 module_name[1];
 }
 #ifdef __GNUC__
-  __attribute__ ((__packed__))
+  属性 ((__packed__))
 #endif
 ;
 
-struct win32_pstatus
+结构体 win32_pstatus
 {
   DWORD data_type;
-  union
+  联合体
     {
-      struct win32_core_process_info process_info;
-      struct win32_core_thread_info thread_info;
-      struct win32_core_module_info module_info;
+      结构体 win32_core_process_info process_info;
+      结构体 win32_core_thread_info thread_info;
+      结构体 win32_core_module_info module_info;
     } data ;
 }
 #ifdef __GNUC__
-  __attribute__ ((__packed__))
+  属性 ((__packed__))
 #endif
 ;
 
-typedef struct win32_pstatus win32_pstatus_t ;
+类型定义 结构体 win32_pstatus win32_pstatus_t ;
 
 #endif /* _CYGWIN_CORE_DUMP_H */

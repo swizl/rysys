@@ -13,7 +13,7 @@ details. */
 #include <rywin/ipc.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
@@ -30,15 +30,15 @@ extern "C"
 
 /* Used for the number of messages in the message queue.
  */
-typedef uint32_t msgqnum_t;
+类型定义 uint32_t msgqnum_t;
 
 /* Used for the number of bytes allowed in a message queue.
  */
-typedef uint32_t msglen_t;
+类型定义 uint32_t msglen_t;
 
-struct msqid_ds
+结构体 msqid_ds
 {
-  struct ipc_perm msg_perm;	/* Operation permission structure. */
+  结构体 ipc_perm msg_perm;	/* Operation permission structure. */
   msglen_t        msg_cbytes;	/* Number of bytes currently on queue. */
   msgqnum_t       msg_qnum;	/* Number of messages currently on queue. */
   msglen_t        msg_qbytes;	/* Maximum number of bytes allowed on queue. */
@@ -48,10 +48,10 @@ struct msqid_ds
   timestruc_t     msg_rtim;	/* Time of last msgrcv (). */
   timestruc_t     msg_ctim;	/* Time of last change. */
 #ifdef _KERNEL
-  struct msg     *msg_first;
-  struct msg     *msg_last;
+  结构体 msg     *msg_first;
+  结构体 msg     *msg_last;
 #else
-  long            msg_spare4[2];
+  长整型            msg_spare4[2];
 #endif /* _KERNEL */
 };
 
@@ -62,7 +62,7 @@ struct msqid_ds
 #ifdef _KERNEL
 /* Buffer type for msgctl (IPC_INFO, ...) as used by ipcs(8).
  */
-struct msginfo
+结构体 msginfo
 {
   int32_t msgmax;	/* Maximum number of bytes per
 			   message. */
@@ -80,7 +80,7 @@ struct msginfo
 
 /* Buffer type for msgctl (MSG_INFO, ...) as used by ipcs(8).
  */
-struct msg_info
+结构体 msg_info
 {
   int32_t msg_ids;		/* Number of allocated queues. */
   int32_t msg_num;		/* Number of messages, system wide. */
@@ -88,10 +88,10 @@ struct msg_info
 };
 #endif /* _KERNEL */
 
-int     msgctl (int msqid, int cmd, struct msqid_ds *buf);
-int     msgget (key_t key, int msgflg);
-ssize_t msgrcv (int msqid, void *msgp, size_t msgsz, long msgtyp, int msgflg);
-int     msgsnd (int msqid, const void *msgp, size_t msgsz, int msgflg);
+整数     msgctl (整数 msqid, 整数 cmd, 结构体 msqid_ds *buf);
+整数     msgget (key_t key, 整数 msgflg);
+ssize_t msgrcv (整数 msqid, 空 *msgp, size_t msgsz, 长整型 msgtyp, 整数 msgflg);
+整数     msgsnd (整数 msqid, 常量 空 *msgp, size_t msgsz, 整数 msgflg);
 
 #ifdef __cplusplus
 }

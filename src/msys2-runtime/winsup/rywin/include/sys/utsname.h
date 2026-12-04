@@ -10,26 +10,26 @@ details. */
 #define _SYS_UTSNAME_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #define _UTSNAME_LENGTH 65
 
-struct utsname
+结构体 utsname
 {
-  char sysname[_UTSNAME_LENGTH + 1];
-  char nodename[_UTSNAME_LENGTH];
-  char release[_UTSNAME_LENGTH];
-  char version[_UTSNAME_LENGTH];
-  char machine[_UTSNAME_LENGTH];
+  字符 sysname[_UTSNAME_LENGTH + 1];
+  字符 nodename[_UTSNAME_LENGTH];
+  字符 release[_UTSNAME_LENGTH];
+  字符 version[_UTSNAME_LENGTH];
+  字符 machine[_UTSNAME_LENGTH];
 #if __GNU_VISIBLE
-  char domainname[_UTSNAME_LENGTH];
+  字符 domainname[_UTSNAME_LENGTH];
 #else
-  char __domainname[_UTSNAME_LENGTH];
+  字符 __domainname[_UTSNAME_LENGTH];
 #endif
 };
 
-int uname (struct utsname *);
+整数 uname (结构体 utsname *);
 
 #ifdef __cplusplus
 }

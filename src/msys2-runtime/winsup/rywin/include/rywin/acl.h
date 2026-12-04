@@ -9,7 +9,7 @@ details. */
 
 #ifndef _CYGWIN_ACL_H
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 #define _CYGWIN_ACL_H
 
@@ -64,28 +64,28 @@ extern "C" {
 #define MASK            CLASS_OBJ
 #define OTHER           OTHER_OBJ
 
-typedef struct acl {
-    int          a_type;    /* entry type  */
+类型定义 结构体 acl {
+    整数          a_type;    /* entry type  */
     id_t         a_id;      /* UID | GID   */
     mode_t       a_perm;    /* permissions */
 } aclent_t;
 
-extern int	 acl (const char *__path, int __cmd, int __nentries,
+外部 整数	 acl (常量 字符 *__path, 整数 __cmd, 整数 __nentries,
 		      aclent_t *__aclbufp);
-extern int	 facl (int __fd, int __cmd, int __nentries,
+外部 整数	 facl (整数 __fd, 整数 __cmd, 整数 __nentries,
 		       aclent_t *__aclbufp);
-extern int	 aclcheck (aclent_t *__aclbufp, int __nentries, int *__which);
-extern int	 aclsort (int __nentries, int __calclass, aclent_t *__aclbufp);
-extern int	 acltomode (aclent_t *__aclbufp, int __nentries,
+外部 整数	 aclcheck (aclent_t *__aclbufp, 整数 __nentries, 整数 *__which);
+外部 整数	 aclsort (整数 __nentries, 整数 __calclass, aclent_t *__aclbufp);
+外部 整数	 acltomode (aclent_t *__aclbufp, 整数 __nentries,
 			    mode_t *__modep);
-extern int	 aclfrommode (aclent_t *__aclbufp, int __nentries,
+外部 整数	 aclfrommode (aclent_t *__aclbufp, 整数 __nentries,
 			      mode_t *__modep);
-extern int	 acltopbits (aclent_t *__aclbufp, int __nentries,
+外部 整数	 acltopbits (aclent_t *__aclbufp, 整数 __nentries,
 			     mode_t *__pbitsp);
-extern int	 aclfrompbits (aclent_t *__aclbufp, int __nentries,
+外部 整数	 aclfrompbits (aclent_t *__aclbufp, 整数 __nentries,
 			       mode_t *__pbitsp);
-extern char	*acltotext (aclent_t *__aclbufp, int __aclcnt);
-extern aclent_t *aclfromtext (char *__acltextp, int *__aclcnt);
+外部 字符	*acltotext (aclent_t *__aclbufp, 整数 __aclcnt);
+外部 aclent_t *aclfromtext (字符 *__acltextp, 整数 *__aclcnt);
 
 #ifdef __cplusplus
 }

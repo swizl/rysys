@@ -15,21 +15,21 @@ details. */
  * getclip.c and putclip.c.
  */
 
-static const WCHAR *CYGWIN_NATIVE = L"CYGWIN_NATIVE_CLIPBOARD";
+静态 常量 WCHAR *CYGWIN_NATIVE = L"CYGWIN_NATIVE_CLIPBOARD";
 
-typedef struct
+类型定义 结构体
 {
-  union
+  联合体
   {
-    struct timespec ts;
-    struct
+    结构体 timespec ts;
+    结构体
     {
       uint64_t  cb_sec;  // == ts.tv_sec
       uint64_t  cb_nsec; // == ts.tv_nsec
     };
   };
   uint64_t      cb_size;
-  char          cb_data[];
+  字符          cb_data[];
 } cygcb_t;
 
 #endif

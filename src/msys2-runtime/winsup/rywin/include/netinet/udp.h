@@ -41,7 +41,7 @@
  * Udp protocol header.
  * Per RFC 768, September, 1981.
  */
-struct udphdr {
+结构体 udphdr {
 	u_int16_t uh_sport;		/* source port */
 	u_int16_t uh_dport;		/* destination port */
 	u_int16_t uh_ulen;		/* udp length */

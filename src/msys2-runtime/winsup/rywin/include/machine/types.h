@@ -12,7 +12,7 @@ details. */
 #endif /* !_SYS_TYPES_H */
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
@@ -22,19 +22,19 @@ extern "C"
 
 #ifndef __timespec_t_defined
 #define __timespec_t_defined
-typedef struct timespec timespec_t;
+类型定义 结构体 timespec timespec_t;
 #endif /*__timespec_t_defined*/
 
 #ifndef __timestruc_t_defined
 #define __timestruc_t_defined
-typedef struct timespec timestruc_t;
+类型定义 结构体 timespec timestruc_t;
 #endif /*__timestruc_t_defined*/
 
-typedef __loff_t loff_t;
+类型定义 __loff_t loff_t;
 
-struct flock {
-	short	 l_type;	/* F_RDLCK, F_WRLCK, or F_UNLCK */
-	short	 l_whence;	/* flag to choose starting offset */
+结构体 flock {
+	短整型	 l_type;	/* F_RDLCK, F_WRLCK, or F_UNLCK */
+	短整型	 l_whence;	/* flag to choose starting offset */
 	off_t	 l_start;	/* relative offset, in bytes */
 	off_t	 l_len;		/* length, in bytes; 0 means lock to EOF */
 	pid_t	 l_pid;		/* returned with F_GETLK */
@@ -45,22 +45,22 @@ struct flock {
 
 #ifndef __vm_offset_t_defined
 #define __vm_offset_t_defined
-typedef unsigned long vm_offset_t;
+类型定义 无符号 长整型 vm_offset_t;
 #endif /*__vm_offset_t_defined*/
 
 #ifndef __vm_size_t_defined
 #define __vm_size_t_defined
-typedef unsigned long vm_size_t;
+类型定义 无符号 长整型 vm_size_t;
 #endif /*__vm_size_t_defined*/
 
 #ifndef __vm_object_t_defined
 #define __vm_object_t_defined
-typedef void *vm_object_t;
+类型定义 空 *vm_object_t;
 #endif /* __vm_object_t_defined */
 
 #ifndef __addr_t_defined
 #define __addr_t_defined
-typedef char *addr_t;
+类型定义 字符 *addr_t;
 #endif
 
 #endif /*__BIT_TYPES_DEFINED*/

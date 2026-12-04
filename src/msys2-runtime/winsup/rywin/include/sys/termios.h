@@ -252,63 +252,63 @@ POSIX commands */
 #define TTYDEF_CFLAG	(CREAD | CS8 | HUPCL)
 #define TTYDEF_SPEED	(B9600)
 
-typedef unsigned char cc_t;
-typedef unsigned int  tcflag_t;
-typedef unsigned int  speed_t;
-typedef unsigned short otcflag_t;
-typedef unsigned char ospeed_t;
+类型定义 无符号 字符 cc_t;
+类型定义 无符号 整数  tcflag_t;
+类型定义 无符号 整数  speed_t;
+类型定义 无符号 短整型 otcflag_t;
+类型定义 无符号 字符 ospeed_t;
 
-struct __oldtermios
+结构体 __oldtermios
 {
   otcflag_t	c_iflag;
   otcflag_t	c_oflag;
   otcflag_t	c_cflag;
   otcflag_t	c_lflag;
-  char		c_line;
+  字符		c_line;
   cc_t		c_cc[NCCS];
   ospeed_t	c_ispeed;
   ospeed_t	c_ospeed;
 };
 
-struct termios
+结构体 termios
 {
   tcflag_t	c_iflag;
   tcflag_t	c_oflag;
   tcflag_t	c_cflag;
   tcflag_t	c_lflag;
-  char		c_line;
+  字符		c_line;
   cc_t		c_cc[NCCS];
   speed_t	c_ispeed;
   speed_t	c_ospeed;
 };
 
-struct winsize
+结构体 winsize
 {
-  unsigned short ws_row, ws_col;
-  unsigned short ws_xpixel, ws_ypixel;
+  无符号 短整型 ws_row, ws_col;
+  无符号 短整型 ws_xpixel, ws_ypixel;
 };
 
 #define termio termios
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-int tcgetattr (int, struct termios *);
-int tcsetattr (int, int, const struct termios *);
-int tcsendbreak (int, int);
-int tcdrain (int);
-int tcflush (int, int);
-int tcflow (int, int);
-pid_t tcgetsid (int);
-void cfmakeraw (struct termios *);
-speed_t cfgetispeed(const struct termios *);
-speed_t cfgetospeed(const struct termios *);
-int cfsetispeed (struct termios *, speed_t);
-int cfsetospeed (struct termios *, speed_t);
-int cfsetspeed (struct termios *, speed_t);
-int tcgetwinsize(int fd, struct winsize *winsz);
-int tcsetwinsize(int fd, const struct winsize *winsz);
+整数 tcgetattr (整数, 结构体 termios *);
+整数 tcsetattr (整数, 整数, 常量 结构体 termios *);
+整数 tcsendbreak (整数, 整数);
+整数 tcdrain (整数);
+整数 tcflush (整数, 整数);
+整数 tcflow (整数, 整数);
+pid_t tcgetsid (整数);
+空 cfmakeraw (结构体 termios *);
+speed_t cfgetispeed(常量 结构体 termios *);
+speed_t cfgetospeed(常量 结构体 termios *);
+整数 cfsetispeed (结构体 termios *, speed_t);
+整数 cfsetospeed (结构体 termios *, speed_t);
+整数 cfsetspeed (结构体 termios *, speed_t);
+整数 tcgetwinsize(整数 fd, 结构体 winsize *winsz);
+整数 tcsetwinsize(整数 fd, 常量 结构体 winsize *winsz);
 
 #ifdef __cplusplus
 }

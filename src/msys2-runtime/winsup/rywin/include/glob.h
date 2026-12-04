@@ -40,25 +40,25 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 
-typedef struct {
+类型定义 结构体 {
 	size_t gl_pathc;	/* Count of total paths so far. */
 	size_t gl_matchc;	/* Count of paths matching pattern. */
 	size_t gl_offs;		/* Reserved at beginning of gl_pathv. */
-	int gl_flags;		/* Copy of flags parameter to glob. */
-	char **gl_pathv;	/* List of paths matching pattern. */
+	整数 gl_flags;		/* Copy of flags parameter to glob. */
+	字符 **gl_pathv;	/* List of paths matching pattern. */
 				/* Copy of errfunc parameter to glob. */
-	int (*gl_errfunc) __P((const char *, int));
+	整数 (*gl_errfunc) __P((常量 字符 *, 整数));
 
 	/*
 	 * Alternate filesystem access methods for glob; replacement
 	 * versions of closedir(3), readdir(3), opendir(3), stat(2)
 	 * and lstat(2).
 	 */
-	void (*gl_closedir)(void *);
-	struct dirent *(*gl_readdir)(void *);
-	void *(*gl_opendir)(const char *);
-	int (*gl_lstat) __P((const char *, struct stat *));
-	int (*gl_stat) __P((const char *, struct stat *));
+	空 (*gl_closedir)(空 *);
+	结构体 dirent *(*gl_readdir)(空 *);
+	空 *(*gl_opendir)(常量 字符 *);
+	整数 (*gl_lstat) __P((常量 字符 *, 结构体 stat *));
+	整数 (*gl_stat) __P((常量 字符 *, 结构体 stat *));
 } glob_t;
 
 /* Believed to have been introduced in 1003.2-1992 */
@@ -99,9 +99,9 @@ __BEGIN_DECLS
 # define DLLEXPORT __declspec(dllimport)
 #endif
 
-int	DLLEXPORT glob (const char *__restrict , int, int (*)(const char *, int), glob_t *__restrict);
-void	DLLEXPORT globfree (glob_t *);
-int	DLLEXPORT glob_pattern_p (const char *, int);
+整数	DLLEXPORT glob (常量 字符 *__restrict , 整数, 整数 (*)(常量 字符 *, 整数), glob_t *__restrict);
+空	DLLEXPORT globfree (glob_t *);
+整数	DLLEXPORT glob_pattern_p (常量 字符 *, 整数);
 __END_DECLS
 
 #endif /* !_GLOB_H_ */

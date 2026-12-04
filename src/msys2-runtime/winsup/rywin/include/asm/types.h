@@ -11,17 +11,17 @@ details. */
 
 #include <asm/bitsperlong.h>
 
-typedef __signed__ char __s8;
-typedef unsigned char __u8;
+类型定义 __signed__ 字符 __s8;
+类型定义 无符号 字符 __u8;
 
-typedef __signed__ short __s16;
-typedef unsigned short __u16;
+类型定义 __signed__ 短整型 __s16;
+类型定义 无符号 短整型 __u16;
 
-typedef __signed__ int __s32;
-typedef unsigned int __u32;
+类型定义 __signed__ 整数 __s32;
+类型定义 无符号 整数 __u32;
 
 /* As on Linux. */
-typedef __signed__ long long __s64;
-typedef unsigned long long __u64;
+类型定义 __signed__ 长整型 长整型 __s64;
+类型定义 无符号 长整型 长整型 __u64;
 
 #endif /* _ASM_TYPES_H */

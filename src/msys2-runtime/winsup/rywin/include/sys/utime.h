@@ -8,18 +8,18 @@
 #define _SYS_UTIME_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 #include <_ansi.h>
 #include <sys/types.h>
 
-struct utimbuf
+结构体 utimbuf
 {
   time_t actime;
   time_t modtime;
 };
 
-int utime (const char *__path, const struct utimbuf *__buf);
+整数 utime (常量 字符 *__path, 常量 结构体 utimbuf *__buf);
 
 #ifdef __cplusplus
 };

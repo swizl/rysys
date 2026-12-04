@@ -5,13 +5,13 @@
 #include <sys/termios.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-int openpty (int *, int *, char *, const struct termios *,
-		     const struct winsize *);
-int forkpty (int *, char *, const struct termios *,
-		     const struct winsize *);
+整数 openpty (整数 *, 整数 *, 字符 *, 常量 结构体 termios *,
+		     常量 结构体 winsize *);
+整数 forkpty (整数 *, 字符 *, 常量 结构体 termios *,
+		     常量 结构体 winsize *);
 
 #ifdef __cplusplus
 }

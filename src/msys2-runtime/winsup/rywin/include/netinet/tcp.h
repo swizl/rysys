@@ -35,8 +35,8 @@
 
 #include <bits/endian.h>
 
-typedef u_int32_t tcp_seq;
-typedef u_int32_t tcp_cc;               /* connection count per rfc1644 */
+类型定义 u_int32_t tcp_seq;
+类型定义 u_int32_t tcp_cc;               /* connection count per rfc1644 */
 
 #define tcp6_seq        tcp_seq /* for KAME src sync over BSD*'s */
 #define tcp6hdr         tcphdr  /* for KAME src sync over BSD*'s */
@@ -45,17 +45,17 @@ typedef u_int32_t tcp_cc;               /* connection count per rfc1644 */
  * TCP header.
  * Per RFC 793, September, 1981.
  */
-struct tcphdr {
+结构体 tcphdr {
 	u_int16_t th_sport;             /* source port */
 	u_int16_t th_dport;             /* destination port */
 	tcp_seq   th_seq;               /* sequence number */
 	tcp_seq   th_ack;               /* acknowledgement number */
 #if __BYTE_ORDER == __LITTLE_ENDIAN
-	unsigned int  th_x2:4,          /* (unused) */
+	无符号 整数  th_x2:4,          /* (unused) */
 		      th_off:4;         /* data offset */
 #endif
 #if __BYTE_ORDER == __BIG_ENDIAN
-	unsigned int  th_off:4,         /* data offset */
+	无符号 整数  th_off:4,         /* data offset */
 		      th_x2:4;          /* (unused) */
 #endif
 	u_int8_t  th_flags;
@@ -128,7 +128,7 @@ struct tcphdr {
 #define TCP_MAXSEG       0x04   /* get maximum segment size (r/o on windows) */
 #define TCP_QUICKACK     0x0c   /* block/reenable quick acks
 				   (TCP_CONGESTION_ALGORITHM in ws2ipdef.h,
-				    valid vals 0 - 7, unclear if equivalent) */
+				    valid vals 0 - 7, unclear 如果 equivalent) */
 #define TCP_USER_TIMEOUT 0x0e   /* how long for loss retry before timeout,
 				   like WinSock TCP_MAXRTMS/TCP_MAXRT */
 #define TCP_FASTOPEN     0x0f   /* enable FastOpen on listeners */

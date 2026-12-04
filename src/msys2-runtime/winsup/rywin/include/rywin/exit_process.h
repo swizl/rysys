@@ -46,44 +46,44 @@
 #define small_printf(...) fprintf (stderr, __VA_ARGS__)
 #endif
 
-static BOOL get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch);
-static int exit_process_tree (HANDLE main_process, int exit_code);
+静态 BOOL get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch);
+静态 整数 exit_process_tree (HANDLE main_process, 整数 exit_code);
 
-static BOOL
-kill_via_console_helper (HANDLE process, const wchar_t *function_name,
-                         int exit_code, DWORD pid)
+静态 BOOL
+kill_via_console_helper (HANDLE process, 常量 宽字符 *function_name,
+                         整数 exit_code, DWORD pid)
 {
   BOOL is_wow;
   USHORT process_arch;
-  if (!get_wow (process, is_wow, process_arch))
+  如果 (!get_wow (process, is_wow, process_arch))
     {
-      return FALSE;
+      返回 FALSE;
     }
 
-  const char *name;
-  switch (process_arch)
+  常量 字符 *name;
+  开关 (process_arch)
   {
-    case IMAGE_FILE_MACHINE_I386:
+    情况 IMAGE_FILE_MACHINE_I386:
       name = "/usr/libexec/getprocaddr32.exe";
-      break;
-    case IMAGE_FILE_MACHINE_AMD64:
+      中断;
+    情况 IMAGE_FILE_MACHINE_AMD64:
       name = "/usr/libexec/getprocaddr64.exe";
-      break;
+      中断;
     /* TODO: provide exes for these */
-    case IMAGE_FILE_MACHINE_ARMNT:
+    情况 IMAGE_FILE_MACHINE_ARMNT:
       name = "/usr/libexec/getprocaddrarm32.exe";
-      break;
-    case IMAGE_FILE_MACHINE_ARM64:
+      中断;
+    情况 IMAGE_FILE_MACHINE_ARM64:
       name = "/usr/libexec/getprocaddrarm64.exe";
-      break;
-    default:
-      return FALSE; /* what?!? */
+      中断;
+    默认:
+      返回 FALSE; /* what?!? */
   }
-  wchar_t wbuf[PATH_MAX];
+  宽字符 wbuf[PATH_MAX];
 
-  if (rywin_conv_path (CCP_POSIX_TO_WIN_W, name, wbuf, PATH_MAX)
+  如果 (rywin_conv_path (CCP_POSIX_TO_WIN_W, name, wbuf, PATH_MAX)
       || GetFileAttributesW (wbuf) == INVALID_FILE_ATTRIBUTES)
-    return FALSE;
+    返回 FALSE;
 
   STARTUPINFOW si = {};
   PROCESS_INFORMATION pi;
@@ -97,98 +97,98 @@ kill_via_console_helper (HANDLE process, const wchar_t *function_name,
   swprintf (cmd, len + 1, L"%S %S %d %u", wbuf, function_name, exit_code,
             pid);
 
-  si.cb = sizeof (si);
+  si.cb = 大小 (si);
   si.dwFlags = STARTF_USESHOWWINDOW | STARTF_USESTDHANDLES;
   si.wShowWindow = SW_HIDE;
   si.lpTitle = title;
   si.hStdInput = si.hStdError = si.hStdOutput = INVALID_HANDLE_VALUE;
 
   /* Create a new hidden process. */
-  if (!CreateProcessW (NULL, cmd, NULL, NULL, TRUE,
+  如果 (!CreateProcessW (NULL, cmd, NULL, NULL, TRUE,
                        CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, NULL, NULL,
                        &si, &pi))
     {
-      return FALSE;
+      返回 FALSE;
     }
-  else
+  否则
     {
       /* Wait for the process to complete for 10 seconds */
       WaitForSingleObject (pi.hProcess, 10000);
     }
 
-  if (!GetExitCodeProcess (pi.hProcess, &process_exit))
+  如果 (!GetExitCodeProcess (pi.hProcess, &process_exit))
     process_exit = -1;
 
   CloseHandle (pi.hThread);
   CloseHandle (pi.hProcess);
 
-  return process_exit == 0 ? TRUE : FALSE;
+  返回 process_exit == 0 ? TRUE : FALSE;
 }
 
-static int current_is_wow = -1;
-static int is_32_bit_os = -1;
+静态 整数 current_is_wow = -1;
+静态 整数 is_32_bit_os = -1;
 
-typedef BOOL (WINAPI * IsWow64Process2_t) (HANDLE, USHORT *, USHORT *);
-static bool wow64process2initialized = false;
-static IsWow64Process2_t pIsWow64Process2 /* = NULL */;
+类型定义 BOOL (WINAPI * IsWow64Process2_t) (HANDLE, USHORT *, USHORT *);
+静态 布尔类型 wow64process2initialized = 假;
+静态 IsWow64Process2_t pIsWow64Process2 /* = NULL */;
 
-typedef BOOL (WINAPI * GetProcessInformation_t) (HANDLE,
+类型定义 BOOL (WINAPI * GetProcessInformation_t) (HANDLE,
                                                  PROCESS_INFORMATION_CLASS,
                                                  LPVOID, DWORD);
-static bool getprocessinfoinitialized = false;
-static GetProcessInformation_t pGetProcessInformation /* = NULL */;
+静态 布尔类型 getprocessinfoinitialized = 假;
+静态 GetProcessInformation_t pGetProcessInformation /* = NULL */;
 
-static BOOL
+静态 BOOL
 get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch)
 {
   USHORT native_arch = IMAGE_FILE_MACHINE_UNKNOWN;
-  if (!wow64process2initialized)
+  如果 (!wow64process2initialized)
     {
       pIsWow64Process2 = (IsWow64Process2_t)
               GetProcAddress (GetModuleHandle ("KERNEL32"),
                               "IsWow64Process2");
       MemoryBarrier ();
-      wow64process2initialized = true;
+      wow64process2initialized = 真;
     }
-  if (!pIsWow64Process2)
+  如果 (!pIsWow64Process2)
     {
-      if (is_32_bit_os == -1)
+      如果 (is_32_bit_os == -1)
         {
           SYSTEM_INFO info;
 
           GetNativeSystemInfo (&info);
-          if (info.wProcessorArchitecture == 0)
+          如果 (info.wProcessorArchitecture == 0)
             is_32_bit_os = 1;
-          else if (info.wProcessorArchitecture == 9)
+          否则 如果 (info.wProcessorArchitecture == 9)
             is_32_bit_os = 0;
-          else
+          否则
             is_32_bit_os = -2;
         }
 
-      if (current_is_wow == -1
+      如果 (current_is_wow == -1
           && !IsWow64Process (GetCurrentProcess (), &current_is_wow))
         current_is_wow = -2;
 
-      if (is_32_bit_os == -2 || current_is_wow == -2)
-        return FALSE;
+      如果 (is_32_bit_os == -2 || current_is_wow == -2)
+        返回 FALSE;
 
-      if (!IsWow64Process (process, &is_wow))
-        return FALSE;
+      如果 (!IsWow64Process (process, &is_wow))
+        返回 FALSE;
 
       process_arch = is_32_bit_os || is_wow ? IMAGE_FILE_MACHINE_I386 :
                                       IMAGE_FILE_MACHINE_AMD64;
-      return TRUE;
+      返回 TRUE;
     }
 
-  if (!pIsWow64Process2 (process, &process_arch, &native_arch))
-    return FALSE;
+  如果 (!pIsWow64Process2 (process, &process_arch, &native_arch))
+    返回 FALSE;
 
   /* The value will be IMAGE_FILE_MACHINE_UNKNOWN if the target process
    * is not a WOW64 process
    */
-  if (process_arch == IMAGE_FILE_MACHINE_UNKNOWN)
+  如果 (process_arch == IMAGE_FILE_MACHINE_UNKNOWN)
     {
-      struct /* _PROCESS_MACHINE_INFORMATION */
+      结构体 /* _PROCESS_MACHINE_INFORMATION */
         {
           /* 0x0000 */ USHORT ProcessMachine;
           /* 0x0002 */ USHORT Res0;
@@ -198,27 +198,27 @@ get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch)
       is_wow = FALSE;
       /* However, x86_64 on ARM64 claims not to be WOW64, so we have to
        * dig harder... */
-      if (!getprocessinfoinitialized)
+      如果 (!getprocessinfoinitialized)
         {
           pGetProcessInformation = (GetProcessInformation_t)
                   GetProcAddress (GetModuleHandle ("KERNEL32"),
                                   "GetProcessInformation");
           MemoryBarrier ();
-          getprocessinfoinitialized = true;
+          getprocessinfoinitialized = 真;
         }
       /*#define ProcessMachineTypeInfo 9*/
-      if (pGetProcessInformation &&
+      如果 (pGetProcessInformation &&
           pGetProcessInformation (process, (PROCESS_INFORMATION_CLASS)9,
-            &process_machine_info, sizeof (process_machine_info)))
+            &process_machine_info, 大小 (process_machine_info)))
         process_arch = process_machine_info.ProcessMachine;
-      else
+      否则
         process_arch = native_arch;
     }
-  else
+  否则
     {
       is_wow = TRUE;
     }
-  return TRUE;
+  返回 TRUE;
 }
 
 /**
@@ -228,34 +228,34 @@ get_wow (HANDLE process, BOOL &is_wow, USHORT &process_arch)
  * no chance of cleaning up after itself (closing file handles, removing
  * .lock files, terminating spawned processes (if any), etc).
  */
-static int
-exit_process (HANDLE process, int exit_code)
+静态 整数
+exit_process (HANDLE process, 整数 exit_code)
 {
   LPTHREAD_START_ROUTINE address = NULL;
   DWORD pid = GetProcessId (process), code;
-  int signo = exit_code & 0x7f;
-  switch (signo)
+  整数 signo = exit_code & 0x7f;
+  开关 (signo)
     {
-    case SIGINT:
-    case SIGQUIT:
+    情况 SIGINT:
+    情况 SIGQUIT:
       /* We are not going to kill them but simply say that Ctrl+C
       is pressed. If the processes want they can exit or else
       just wait.*/
-      if (kill_via_console_helper (
+      如果 (kill_via_console_helper (
               process, L"CtrlRoutine",
               signo == SIGINT ? CTRL_C_EVENT : CTRL_BREAK_EVENT, pid))
-        return 0;
+        返回 0;
       /* fall-through */
       [[fallthrough]];
-    case SIGTERM:
-      if (kill_via_console_helper (process, L"ExitProcess", exit_code, pid))
-        return 0;
-      break;
-    default:
-      break;
+    情况 SIGTERM:
+      如果 (kill_via_console_helper (process, L"ExitProcess", exit_code, pid))
+        返回 0;
+      中断;
+    默认:
+      中断;
     }
 
-  return int (TerminateProcess (process, exit_code));
+  返回 整数 (TerminateProcess (process, exit_code));
 }
 
 #include <tlhelp32.h>
@@ -266,15 +266,15 @@ exit_process (HANDLE process, int exit_code)
  * directly and indirectly spawned subprocesses using the
  * TerminateProcess() function.
  */
-static int
-exit_process_tree (HANDLE main_process, int exit_code)
+静态 整数
+exit_process_tree (HANDLE main_process, 整数 exit_code)
 {
   HANDLE snapshot = CreateToolhelp32Snapshot (TH32CS_SNAPPROCESS, 0);
   PROCESSENTRY32 entry;
   DWORD pids[16384];
-  int max_len = sizeof (pids) / sizeof (*pids), i, len, ret = 0;
+  整数 max_len = 大小 (pids) / 大小 (*pids), i, len, ret = 0;
   DWORD pid = GetProcessId (main_process);
-  int signo = exit_code & 0x7f;
+  整数 signo = exit_code & 0x7f;
 
   pids[0] = pid;
   len = 1;
@@ -288,78 +288,78 @@ exit_process_tree (HANDLE main_process, int exit_code)
    * Therefore, run through them at least twice and stop when no more
    * process IDs were added to the list.
    */
-  for (;;)
+  循环 (;;)
     {
-      memset (&entry, 0, sizeof (entry));
-      entry.dwSize = sizeof (entry);
+      memset (&entry, 0, 大小 (entry));
+      entry.dwSize = 大小 (entry);
 
-      if (!Process32First (snapshot, &entry))
-        break;
+      如果 (!Process32First (snapshot, &entry))
+        中断;
 
-      int orig_len = len;
-      do
+      整数 orig_len = len;
+      做
         {
           /**
            * Look for the parent process ID in the list of pids to kill, and if
            * found, add it to the list.
            */
-          for (i = len - 1; i >= 0; i--)
+          循环 (i = len - 1; i >= 0; i--)
             {
-              if (pids[i] == entry.th32ProcessID)
-                break;
-              if (pids[i] != entry.th32ParentProcessID)
-                continue;
+              如果 (pids[i] == entry.th32ProcessID)
+                中断;
+              如果 (pids[i] != entry.th32ParentProcessID)
+                继续;
 
               /* We found a process to kill; is it an MSYS2 process? */
               pid_t cyg_pid = rywin_winpid_to_pid (entry.th32ProcessID);
-              if (cyg_pid > -1)
+              如果 (cyg_pid > -1)
                 {
-                  if (cyg_pid == getpgid (cyg_pid))
+                  如果 (cyg_pid == getpgid (cyg_pid))
                     kill (cyg_pid, signo);
-                  break;
+                  中断;
                 }
               pids[len++] = entry.th32ProcessID;
-              break;
+              中断;
             }
         }
-      while (len < max_len && Process32Next (snapshot, &entry));
+      当 (len < max_len && Process32Next (snapshot, &entry));
 
-      if (orig_len == len || len >= max_len)
-        break;
+      如果 (orig_len == len || len >= max_len)
+        中断;
     }
 
   CloseHandle (snapshot);
 
-  for (i = len - 1; i >= 0; i--)
+  循环 (i = len - 1; i >= 0; i--)
     {
       HANDLE process;
 
-      if (!i)
+      如果 (!i)
         process = main_process;
-      else
+      否则
         {
           process = OpenProcess (
               PROCESS_CREATE_THREAD | PROCESS_QUERY_INFORMATION
                   | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ,
               FALSE, pids[i]);
-          if (!process)
+          如果 (!process)
             process = OpenProcess (
                 PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE,
                 FALSE, pids[i]);
         }
       DWORD code;
 
-      if (process
+      如果 (process
           && (!GetExitCodeProcess (process, &code) || code == STILL_ACTIVE))
         {
-          if (!exit_process (process, exit_code))
+          如果 (!exit_process (process, exit_code))
             ret = -1;
         }
-      if (process && process != main_process)
+      如果 (process && process != main_process)
         CloseHandle (process);
     }
 
-  return ret;
+  返回 ret;
 }
 
 #endif

@@ -12,20 +12,20 @@ details. */
 #include <netinet/in.h>
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
 #ifndef __INSIDE_CYGWIN_NET__
-in_addr_t inet_addr (const char *);
-int inet_aton (const char *, struct in_addr *);
-in_addr_t inet_lnaof (struct in_addr);
-struct in_addr inet_makeaddr (unsigned long , unsigned long);
-in_addr_t inet_netof (struct in_addr);
-in_addr_t inet_network (const char *);
-char *inet_ntoa (struct in_addr);
-int inet_pton (int, const char *, void *);
-const char *inet_ntop (int, const void *, char *, socklen_t);
+in_addr_t inet_addr (常量 字符 *);
+整数 inet_aton (常量 字符 *, 结构体 in_addr *);
+in_addr_t inet_lnaof (结构体 in_addr);
+结构体 in_addr inet_makeaddr (无符号 长整型 , 无符号 长整型);
+in_addr_t inet_netof (结构体 in_addr);
+in_addr_t inet_network (常量 字符 *);
+字符 *inet_ntoa (结构体 in_addr);
+整数 inet_pton (整数, 常量 字符 *, 空 *);
+常量 字符 *inet_ntop (整数, 常量 空 *, 字符 *, socklen_t);
 #endif
 
 #ifdef __cplusplus

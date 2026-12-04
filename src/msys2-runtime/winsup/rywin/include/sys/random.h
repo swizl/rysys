@@ -16,11 +16,11 @@ Cygwin license.  Please consult the file "CYGWIN_LICENSE" for details. */
 #define GRND_RANDOM	2
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-ssize_t getrandom (void *__ptr, size_t __len, unsigned int __flags);
-int getentropy (void *__ptr, size_t __len);
+ssize_t getrandom (空 *__ptr, size_t __len, 无符号 整数 __flags);
+整数 getentropy (空 *__ptr, size_t __len);
 
 #ifdef __cplusplus
 }

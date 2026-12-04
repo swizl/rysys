@@ -27,7 +27,7 @@ _ELIDABLE_INLINE __uint32_t
 __ntohl(__uint32_t _x)
 {
 	__asm__("bswap %0" : "=r" (_x) : "0" (_x));
-	return _x;
+	返回 _x;
 }
 
 _ELIDABLE_INLINE __uint16_t
@@ -36,7 +36,7 @@ __ntohs(__uint16_t _x)
 	__asm__("xchgb %b0,%h0"		/* swap bytes		*/
 		: "=Q" (_x)
 		:  "0" (_x));
-	return _x;
+	返回 _x;
 }
 
 #define __htonl(_x) __ntohl(_x)

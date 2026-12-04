@@ -40,11 +40,11 @@
 #define LOCK_UN		0x08		/* unlock file */
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
 
-extern int flock (int, int);
+外部 整数 flock (整数, 整数);
 
 #ifdef __cplusplus
 }

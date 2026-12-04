@@ -12,18 +12,18 @@
 #include <sys/cdefs.h>
 #include <sys/types.h>
 
-typedef	struct entry
+类型定义	结构体 entry
 {
-  char *key;
-  void *data;
+  字符 *key;
+  空 *data;
 } ENTRY;
 
-typedef	enum
+类型定义	枚举
 {
   FIND, ENTER
 } ACTION;
 
-typedef	enum
+类型定义	枚举
 {
   preorder,
   postorder,
@@ -32,47 +32,47 @@ typedef	enum
 } VISIT;
 
 #ifdef _SEARCH_PRIVATE
-typedef	struct node
+类型定义	结构体 node
 {
-  char *key;
-  struct node *llink, *rlink;
+  字符 *key;
+  结构体 node *llink, *rlink;
 } node_t;
 #endif
 
-typedef void posix_tnode;
+类型定义 空 posix_tnode;
 
-struct hsearch_data
+结构体 hsearch_data
 {
-  struct internal_head *htable;
+  结构体 internal_head *htable;
   size_t htablesize;
 };
 
-struct qelem
+结构体 qelem
 {
-  struct qelem *q_forw;
-  struct qelem *q_back;
+  结构体 qelem *q_forw;
+  结构体 qelem *q_back;
 };
 
 __BEGIN_DECLS
-int  hcreate (size_t);
-void  hdestroy (void);
+整数  hcreate (size_t);
+空  hdestroy (空);
 ENTRY *hsearch (ENTRY, ACTION);
-int hcreate_r (size_t, struct hsearch_data *);
-void hdestroy_r (struct hsearch_data *);
-int hsearch_r (ENTRY, ACTION, ENTRY **, struct hsearch_data *);
-void *tdelete (const void * __restrict, posix_tnode ** __restrict,
-	       int (*) (const void *, const void *));
-void tdestroy (void *, void (*)(void *));
-posix_tnode *tfind (const void *, posix_tnode *const *,
-	     int (*) (const void *, const void *));
-posix_tnode *tsearch (const void *, posix_tnode **, int (*) (const void *, const void *));
-void  twalk (const posix_tnode *, void (*) (const posix_tnode *, VISIT, int));
-void *lfind (const void *, const void *, size_t *, size_t,
-	     int (*) (const void *, const void *));
-void *lsearch (const void *, void *, size_t *, size_t,
-	       int (*) (const void *, const void *));
-void insque (void *, void *);
-void remque (void *);
+整数 hcreate_r (size_t, 结构体 hsearch_data *);
+空 hdestroy_r (结构体 hsearch_data *);
+整数 hsearch_r (ENTRY, ACTION, ENTRY **, 结构体 hsearch_data *);
+空 *tdelete (常量 空 * __restrict, posix_tnode ** __restrict,
+	       整数 (*) (常量 空 *, 常量 空 *));
+空 tdestroy (空 *, 空 (*)(空 *));
+posix_tnode *tfind (常量 空 *, posix_tnode *常量 *,
+	     整数 (*) (常量 空 *, 常量 空 *));
+posix_tnode *tsearch (常量 空 *, posix_tnode **, 整数 (*) (常量 空 *, 常量 空 *));
+空  twalk (常量 posix_tnode *, 空 (*) (常量 posix_tnode *, VISIT, 整数));
+空 *lfind (常量 空 *, 常量 空 *, size_t *, size_t,
+	     整数 (*) (常量 空 *, 常量 空 *));
+空 *lsearch (常量 空 *, 空 *, size_t *, size_t,
+	       整数 (*) (常量 空 *, 常量 空 *));
+空 insque (空 *, 空 *);
+空 remque (空 *);
 __END_DECLS
 
 #endif /* !_SEARCH_H_ */

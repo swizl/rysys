@@ -15,27 +15,27 @@ details. */
 
 __BEGIN_DECLS
 
-struct sysinfo {
-  long uptime;                /* Seconds since boot */
-  unsigned long loads[3];     /* 1, 5, and 15 minute load averages */
-  unsigned long totalram;     /* Total usable main memory size */
-  unsigned long freeram;      /* Available memory size */
-  unsigned long sharedram;    /* Amount of shared memory */
-  unsigned long bufferram;    /* Memory used by buffers */
-  unsigned long totalswap;    /* Total swap space size */
-  unsigned long freeswap;     /* swap space still available */
-  unsigned short procs;       /* Number of current processes */
-  unsigned long totalhigh;    /* Total high memory size */
-  unsigned long freehigh;     /* Available high memory size */
-  unsigned int mem_unit;      /* Memory unit size in bytes */
-  char __f[10];               /* Pads structure to 64 bytes */
+结构体 sysinfo {
+  长整型 uptime;                /* Seconds since boot */
+  无符号 长整型 loads[3];     /* 1, 5, and 15 minute load averages */
+  无符号 长整型 totalram;     /* Total usable main memory size */
+  无符号 长整型 freeram;      /* Available memory size */
+  无符号 长整型 sharedram;    /* Amount of shared memory */
+  无符号 长整型 bufferram;    /* Memory used by buffers */
+  无符号 长整型 totalswap;    /* Total swap space size */
+  无符号 长整型 freeswap;     /* swap space still available */
+  无符号 短整型 procs;       /* Number of current processes */
+  无符号 长整型 totalhigh;    /* Total high memory size */
+  无符号 长整型 freehigh;     /* Available high memory size */
+  无符号 整数 mem_unit;      /* Memory unit size in bytes */
+  字符 __f[10];               /* Pads structure to 64 bytes */
 };
 
-extern int sysinfo (struct sysinfo *);
-extern int get_nprocs_conf (void);
-extern int get_nprocs (void);
-extern long get_phys_pages (void);
-extern long get_avphys_pages (void);
+外部 整数 sysinfo (结构体 sysinfo *);
+外部 整数 get_nprocs_conf (空);
+外部 整数 get_nprocs (空);
+外部 长整型 get_phys_pages (空);
+外部 长整型 get_avphys_pages (空);
 
 __END_DECLS
 

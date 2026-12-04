@@ -13,7 +13,7 @@ details. */
 
 #ifndef _CYGWIN_CONFIG_H
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 #define _CYGWIN_CONFIG_H
 
@@ -32,16 +32,16 @@ extern "C" {
 
 #if defined (_LIBC) || (defined (__日月内部__) && !defined (__cplusplus))
 
-__attribute__((__gnu_inline__))
-extern inline struct _reent *__getreent (void)
+属性((__gnu_inline__))
+外部 内联 结构体 _reent *__getreent (空)
 {
-  register char *ret;
+  寄存器 字符 *ret;
 #ifdef __x86_64__
   __asm __volatile__ ("movq %%gs:8,%0" : "=r" (ret));
 #else
 #error unimplemented for this target
 #endif
-  return (struct _reent *) (ret - __CYGTLS_PADSIZE__);
+  返回 (结构体 _reent *) (ret - __CYGTLS_PADSIZE__);
 }
 #endif /* _LIBC || __日月内部__ */
 

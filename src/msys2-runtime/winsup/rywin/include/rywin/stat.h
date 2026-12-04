@@ -11,10 +11,10 @@ details. */
 #define _CYGWIN_STAT_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-struct stat
+结构体 stat
 {
   dev_t         st_dev;
   ino_t         st_ino;

@@ -70,9 +70,9 @@ details. */
 	(IN6_IS_ADDR_MULTICAST(addr) \
 	 && (((const uint8_t *)(addr))[1] & 0xf) == 0xe)
 
-struct in6_addr
+结构体 in6_addr
 {
-  union
+  联合体
     {
       uint8_t	  __s6_addr[16];
       uint16_t	  __s6_addr16[8];
@@ -83,13 +83,13 @@ struct in6_addr
 #define s6_addr32	__u6.__s6_addr32
 };
 
-struct ipv6_mreq
+结构体 ipv6_mreq
 {
-  struct in6_addr ipv6mr_multiaddr;
+  结构体 in6_addr ipv6mr_multiaddr;
   uint32_t        ipv6mr_interface;
 };
 
-struct ipv6_rt_hdr {
+结构体 ipv6_rt_hdr {
   uint8_t	  nexthdr;
   uint8_t	  hdrlen;
   uint8_t	  type;
@@ -97,29 +97,29 @@ struct ipv6_rt_hdr {
   /* type specific data, variable length */
 };
 
-struct in6_pktinfo
+结构体 in6_pktinfo
 {
-  struct in6_addr ipi6_addr;
+  结构体 in6_addr ipi6_addr;
   uint32_t        ipi6_ifindex;
 };
 
 #if defined (__日月内部__) && !defined (_CYGWIN_IN_H)
-typedef uint16_t in_port_t;
+类型定义 uint16_t in_port_t;
 #endif
 
-struct sockaddr_in6
+结构体 sockaddr_in6
 {
   sa_family_t	  sin6_family;		/* AF_INET6 */
   in_port_t	  sin6_port;		/* Port number. */
   uint32_t	  sin6_flowinfo;	/* Traffic class and flow inf. */
-  struct in6_addr sin6_addr;		/* IPv6 address. */
+  结构体 in6_addr sin6_addr;		/* IPv6 address. */
   uint32_t	  sin6_scope_id;	/* Set of interfaces for a scope. */
 };
 
 #define IN6ADDR_ANY_INIT	{ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 }
 #define IN6ADDR_LOOPBACK_INIT	{ 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1 }
 
-extern const struct in6_addr in6addr_any;
-extern const struct in6_addr in6addr_loopback;
+外部 常量 结构体 in6_addr in6addr_any;
+外部 常量 结构体 in6_addr in6addr_loopback;
 
 #endif	/* _CYGWIN_IN6_H */

@@ -69,9 +69,9 @@
  * RFC 2460
  */
 
-struct ip6_hdr {
-	union {
-		struct ip6_hdrctl {
+结构体 ip6_hdr {
+	联合体 {
+		结构体 ip6_hdrctl {
 			u_int32_t ip6_un1_flow;	/* 20 bits of flow-ID */
 			u_int16_t ip6_un1_plen;	/* payload length */
 			u_int8_t  ip6_un1_nxt;	/* next header */
@@ -79,8 +79,8 @@ struct ip6_hdr {
 		} ip6_un1;
 		u_int8_t ip6_un2_vfc;	/* 4 bits version, top 4 bits class */
 	} ip6_ctlun;
-	struct in6_addr ip6_src;	/* source address */
-	struct in6_addr ip6_dst;	/* destination address */
+	结构体 in6_addr ip6_src;	/* source address */
+	结构体 in6_addr ip6_dst;	/* destination address */
 } __packed;
 
 #define ip6_vfc		ip6_ctlun.ip6_un2_vfc
@@ -112,14 +112,14 @@ struct ip6_hdr {
  * Extension Headers
  */
 
-struct	ip6_ext {
+结构体	ip6_ext {
 	u_int8_t ip6e_nxt;
 	u_int8_t ip6e_len;
 } __packed;
 
 /* Hop-by-Hop options header */
 /* XXX should we pad it to force alignment on an 8-byte boundary? */
-struct ip6_hbh {
+结构体 ip6_hbh {
 	u_int8_t ip6h_nxt;	/* next header */
 	u_int8_t ip6h_len;	/* length in units of 8 octets */
 	/* followed by options */
@@ -127,7 +127,7 @@ struct ip6_hbh {
 
 /* Destination options header */
 /* XXX should we pad it to force alignment on an 8-byte boundary? */
-struct ip6_dest {
+结构体 ip6_dest {
 	u_int8_t ip6d_nxt;	/* next header */
 	u_int8_t ip6d_len;	/* length in units of 8 octets */
 	/* followed by options */
@@ -161,13 +161,13 @@ struct ip6_dest {
 #define IP6OPT_MUTABLE		0x20
 
 /* IPv6 options: common part */
-struct ip6_opt {
+结构体 ip6_opt {
 	u_int8_t ip6o_type;
 	u_int8_t ip6o_len;
 } __packed;
 
 /* Jumbo Payload Option */
-struct ip6_opt_jumbo {
+结构体 ip6_opt_jumbo {
 	u_int8_t ip6oj_type;
 	u_int8_t ip6oj_len;
 	u_int8_t ip6oj_jumbo_len[4];
@@ -175,7 +175,7 @@ struct ip6_opt_jumbo {
 #define IP6OPT_JUMBO_LEN	6
 
 /* NSAP Address Option */
-struct ip6_opt_nsap {
+结构体 ip6_opt_nsap {
 	u_int8_t ip6on_type;
 	u_int8_t ip6on_len;
 	u_int8_t ip6on_src_nsap_len;
@@ -185,14 +185,14 @@ struct ip6_opt_nsap {
 } __packed;
 
 /* Tunnel Limit Option */
-struct ip6_opt_tunnel {
+结构体 ip6_opt_tunnel {
 	u_int8_t ip6ot_type;
 	u_int8_t ip6ot_len;
 	u_int8_t ip6ot_encap_limit;
 } __packed;
 
 /* Router Alert Option */
-struct ip6_opt_router {
+结构体 ip6_opt_router {
 	u_int8_t ip6or_type;
 	u_int8_t ip6or_len;
 	u_int8_t ip6or_value[2];
@@ -211,7 +211,7 @@ struct ip6_opt_router {
 #endif
 
 /* Routing header */
-struct ip6_rthdr {
+结构体 ip6_rthdr {
 	u_int8_t  ip6r_nxt;	/* next header */
 	u_int8_t  ip6r_len;	/* length in units of 8 octets */
 	u_int8_t  ip6r_type;	/* routing type */
@@ -220,7 +220,7 @@ struct ip6_rthdr {
 } __packed;
 
 /* Type 0 Routing header, deprecated by RFC 5095. */
-struct ip6_rthdr0 {
+结构体 ip6_rthdr0 {
 	u_int8_t  ip6r0_nxt;		/* next header */
 	u_int8_t  ip6r0_len;		/* length in units of 8 octets */
 	u_int8_t  ip6r0_type;		/* always zero */
@@ -230,7 +230,7 @@ struct ip6_rthdr0 {
 } __packed;
 
 /* Fragment header */
-struct ip6_frag {
+结构体 ip6_frag {
 	u_int8_t  ip6f_nxt;		/* next header */
 	u_int8_t  ip6f_reserved;	/* reserved field */
 	u_int16_t ip6f_offlg;		/* offset, reserved, and flag */

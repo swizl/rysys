@@ -43,21 +43,21 @@
 #include <sys/_types.h>
 
 /* types */
-typedef	__off_t		regoff_t;
+类型定义	__off_t		regoff_t;
 
 #ifndef _SIZE_T_DECLARED
-typedef	__size_t	size_t;
+类型定义	__size_t	size_t;
 #define	_SIZE_T_DECLARED
 #endif
 
-typedef struct {
-	int re_magic;
+类型定义 结构体 {
+	整数 re_magic;
 	size_t re_nsub;		/* number of parenthesized subexpressions */
-	const char *re_endp;	/* end pointer for REG_PEND */
-	struct re_guts *re_g;	/* none of your business :-) */
+	常量 字符 *re_endp;	/* end pointer for REG_PEND */
+	结构体 re_guts *re_g;	/* none of your business :-) */
 } regex_t;
 
-typedef struct {
+类型定义 结构体 {
 	regoff_t rm_so;		/* start of match */
 	regoff_t rm_eo;		/* end of match */
 } regmatch_t;
@@ -104,16 +104,16 @@ typedef struct {
 #define	REG_BACKR	02000	/* force use of backref code */
 
 __BEGIN_DECLS
-int	regcomp(regex_t * __restrict, const char * __restrict, int);
-size_t	regerror(int, const regex_t * __restrict, char * __restrict, size_t);
+整数	regcomp(regex_t * __restrict, 常量 字符 * __restrict, 整数);
+size_t	regerror(整数, 常量 regex_t * __restrict, 字符 * __restrict, size_t);
 /*
  * XXX forth parameter should be `regmatch_t [__restrict]', but isn't because
  * of a bug in GCC 3.2 (when -std=c99 is specified) which perceives this as a
  * syntax error.
  */
-int	regexec(const regex_t * __restrict, const char * __restrict, size_t,
-	    regmatch_t * __restrict, int);
-void	regfree(regex_t *);
+整数	regexec(常量 regex_t * __restrict, 常量 字符 * __restrict, size_t,
+	    regmatch_t * __restrict, 整数);
+空	regfree(regex_t *);
 __END_DECLS
 
 #endif /* !_REGEX_H_ */

@@ -33,17 +33,17 @@
 #ifndef	_FTS_H_
 #define	_FTS_H_
 
-typedef struct {
-	struct _ftsent *fts_cur;	/* current node */
-	struct _ftsent *fts_child;	/* linked list of children */
-	struct _ftsent **fts_array;	/* sort array */
+类型定义 结构体 {
+	结构体 _ftsent *fts_cur;	/* current node */
+	结构体 _ftsent *fts_child;	/* linked list of children */
+	结构体 _ftsent **fts_array;	/* sort array */
 	dev_t fts_dev;			/* starting device # */
-	char *fts_path;			/* path for this descent */
-	int fts_rfd;			/* fd for root */
-	int fts_pathlen;		/* sizeof(path) */
-	int fts_nitems;			/* elements in the sort array */
-	int (*fts_compar)		/* compare function */
-	    (const struct _ftsent * const *, const struct _ftsent * const *);
+	字符 *fts_path;			/* path for this descent */
+	整数 fts_rfd;			/* fd for root */
+	整数 fts_pathlen;		/* sizeof(path) */
+	整数 fts_nitems;			/* elements in the sort array */
+	整数 (*fts_compar)		/* compare function */
+	    (常量 结构体 _ftsent * 常量 *, 常量 结构体 _ftsent * 常量 *);
 
 #define	FTS_COMFOLLOW	0x001		/* follow command line symlinks */
 #define	FTS_LOGICAL	0x002		/* logical walk */
@@ -59,28 +59,28 @@ typedef struct {
 
 #define	FTS_NAMEONLY	0x100		/* (private) child names only */
 #define	FTS_STOP	0x200		/* (private) unrecoverable error */
-	int fts_options;		/* fts_open options, global flags */
-	void *fts_clientptr;		/* thunk for sort function */
+	整数 fts_options;		/* fts_open options, global flags */
+	空 *fts_clientptr;		/* thunk for sort function */
 } FTS;
 
-typedef struct _ftsent {
-	struct _ftsent *fts_cycle;	/* cycle node */
-	struct _ftsent *fts_parent;	/* parent directory */
-	struct _ftsent *fts_link;	/* next file in directory */
-	union {
-		struct {
-			long __fts_number;	/* local numeric value */
-			void *__fts_pointer;	/* local address value */
+类型定义 结构体 _ftsent {
+	结构体 _ftsent *fts_cycle;	/* cycle node */
+	结构体 _ftsent *fts_parent;	/* parent directory */
+	结构体 _ftsent *fts_link;	/* next file in directory */
+	联合体 {
+		结构体 {
+			长整型 __fts_number;	/* local numeric value */
+			空 *__fts_pointer;	/* local address value */
 		} __struct_ftsent;
 		int64_t __fts_bignum;
 	} __union_ftsent;
 #define	fts_number	__union_ftsent.__struct_ftsent.__fts_number
 #define	fts_pointer	__union_ftsent.__struct_ftsent.__fts_pointer
 #define	fts_bignum	__union_ftsent.__fts_bignum
-	char *fts_accpath;		/* access path */
-	char *fts_path;			/* root path */
-	int fts_errno;			/* errno for this node */
-	int fts_symfd;			/* fd for symlink */
+	字符 *fts_accpath;		/* access path */
+	字符 *fts_path;			/* root path */
+	整数 fts_errno;			/* errno for this node */
+	整数 fts_symfd;			/* fd for symlink */
 	u_short fts_pathlen;		/* strlen(fts_path) */
 	u_short fts_namelen;		/* strlen(fts_name) */
 
@@ -90,7 +90,7 @@ typedef struct _ftsent {
 
 #define	FTS_ROOTPARENTLEVEL	-1
 #define	FTS_ROOTLEVEL		 0
-	short fts_level;		/* depth (-1 to N) */
+	短整型 fts_level;		/* depth (-1 to N) */
 
 #define	FTS_D		 1		/* preorder directory */
 #define	FTS_DC		 2		/* directory that causes cycles */
@@ -119,25 +119,25 @@ typedef struct _ftsent {
 #define	FTS_SKIP	 4		/* discard node */
 	u_short fts_instr;		/* fts_set() instructions */
 
-	struct stat *fts_statp;		/* stat(2) information */
-	char *fts_name;			/* file name */
+	结构体 stat *fts_statp;		/* stat(2) information */
+	字符 *fts_name;			/* file name */
 	FTS *fts_fts;			/* back pointer to main FTS */
 } FTSENT;
 
 #include <sys/cdefs.h>
 
 __BEGIN_DECLS
-FTSENT	*fts_children(FTS *, int);
-int	 fts_close(FTS *);
-void	*fts_get_clientptr(FTS *);
+FTSENT	*fts_children(FTS *, 整数);
+整数	 fts_close(FTS *);
+空	*fts_get_clientptr(FTS *);
 #define	 fts_get_clientptr(fts)	((fts)->fts_clientptr)
 FTS	*fts_get_stream(FTSENT *);
 #define	 fts_get_stream(ftsent)	((ftsent)->fts_fts)
-FTS	*fts_open(char * const *, int,
-	    int (*)(const FTSENT * const *, const FTSENT * const *));
+FTS	*fts_open(字符 * 常量 *, 整数,
+	    整数 (*)(常量 FTSENT * 常量 *, 常量 FTSENT * 常量 *));
 FTSENT	*fts_read(FTS *);
-int	 fts_set(FTS *, FTSENT *, int);
-void	 fts_set_clientptr(FTS *, void *);
+整数	 fts_set(FTS *, FTSENT *, 整数);
+空	 fts_set_clientptr(FTS *, 空 *);
 __END_DECLS
 
 #endif /* !_FTS_H_ */

@@ -10,25 +10,25 @@ details. */
 #define _MNTENT_H
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-struct mntent
+结构体 mntent
 {
-  char *mnt_fsname;
-  char *mnt_dir;
-  char *mnt_type;
-  char *mnt_opts;
-  int mnt_freq;
-  int mnt_passno;
+  字符 *mnt_fsname;
+  字符 *mnt_dir;
+  字符 *mnt_type;
+  字符 *mnt_opts;
+  整数 mnt_freq;
+  整数 mnt_passno;
 };
 
 #ifndef _NOMNTENT_FUNCS
 #include <stdio.h>
-FILE *setmntent (const char *__filep, const char *__type);
-struct mntent *getmntent (FILE *__filep);
-struct mntent *getmntent_r (FILE *, struct mntent *, char *, int);
-int endmntent (FILE *__filep);
+FILE *setmntent (常量 字符 *__filep, 常量 字符 *__type);
+结构体 mntent *getmntent (FILE *__filep);
+结构体 mntent *getmntent_r (FILE *, 结构体 mntent *, 字符 *, 整数);
+整数 endmntent (FILE *__filep);
 #endif
 
 #ifndef _NOMNTENT_MACROS

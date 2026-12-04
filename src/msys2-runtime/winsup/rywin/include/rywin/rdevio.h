@@ -18,17 +18,17 @@ details. */
 #define _CYGWIN_RDEVIO_H
 
 /* structure for RDIOCDOP - raw device operation */
-struct rdop {
-	short		rd_op;
-	unsigned long	rd_parm;
+结构体 rdop {
+	短整型		rd_op;
+	无符号 长整型	rd_parm;
 };
 
 /* Raw device operations */
 #define RDSETBLK	1	/* set buffer for driver */
 
 /* structure for RDIOCGET - get raw device */
-struct rdget {
-	unsigned long	bufsiz;
+结构体 rdget {
+	无符号 长整型	bufsiz;
 };
 
 /*
