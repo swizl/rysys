@@ -84,7 +84,6 @@ case "${1:-}" in
       exit 1
     fi
     leaf=$(basename "$BUILD_ROOT")
-    BUILD_ROOT=$(realpath -m -- "$BUILD_ROOT")
     if [ -z "$leaf" ] || [ "$leaf" = "." ] || [ "$leaf" = ".." ]; then
       echo "拒绝清理无效构建目录：$BUILD_ROOT" >&2
       exit 1
