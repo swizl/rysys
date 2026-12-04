@@ -8,10 +8,10 @@ details. */
 
 #ifdef __cplusplus
 
-struct allocator_interface
+结构体 allocator_interface
 {
-  virtual void * alloc (size_t) = 0;
-  virtual void free (void *) = 0;
+  虚函数 空 * alloc (size_t) = 0;
+  虚函数 空 free (空 *) = 0;
 };
 
 
@@ -20,31 +20,31 @@ struct allocator_interface
 
    Stores the allocator_interface address before the real object,
    to hide it from (construction & destruction of) real object.  */
-class allocated_type
+类 allocated_type
 {
-  union allocator_store
+  联合体 allocator_store
   {
     allocator_interface * allocator_;
-    char alignment_[8];
+    字符 alignment_[8];
 
-    union pointer
+    联合体 pointer
     {
-      void            * vptr;
+      空            * vptr;
       allocator_store * real;
     };
   };
 
-public:
-  void * operator new (size_t class_size, allocator_interface & allocator)
+公开:
+  空 * 运算符 新建 (size_t class_size, allocator_interface & allocator)
   {
     allocator_store::pointer astore;
-    astore.vptr = allocator.alloc (sizeof (allocator_store) + class_size);
+    astore.vptr = allocator.alloc (大小 (allocator_store) + class_size);
     astore.real->allocator_ = &allocator;
     ++ astore.real;
-    return astore.vptr;
+    返回 astore.vptr;
   }
 
-  void operator delete (void * p)
+  空 运算符 删除 (空 * p)
   {
     allocator_store::pointer astore;
     astore.vptr = p;
@@ -86,63 +86,63 @@ public:
      strcpy (it->buffer () + it->stringlength (), "ts");
      printf ("Sample result is: '%s'", it->string ());
    Sample result is: 'snippets' */
-class vstrlist
+类 vstrlist
 {
-public:
-  class member
-    : public allocated_type
+公开:
+  类 member
+    : 公开 allocated_type
   {
-    friend class vstrlist;
-    friend class string_iterator;
+    友元 类 vstrlist;
+    友元 类 string_iterator;
 
     member * prev_;
     member * next_;
     size_t   bufferlength_;
     size_t   stringlength_;
-    char     buffer_[1]; /* we always have space for the trailing zero */
+    字符     buffer_[1]; /* we always have space for the trailing zero */
 
     /* no copy, just swap */
-    member (member const &);
-    member & operator = (member const &);
+    member (member 常量 &);
+    member & 运算符 = (member 常量 &);
 
     /* anchor */
-    void * operator new (size_t class_size, allocator_interface & allocator)
+    空 * 运算符 新建 (size_t class_size, allocator_interface & allocator)
     {
-      return allocated_type::operator new (class_size, allocator);
+      返回 allocated_type::运算符 新建 (class_size, allocator);
     }
 
     /* anchor */
     member ()
       : allocated_type ()
-      , prev_ (this)
-      , next_ (this)
+      , prev_ (这个)
+      , next_ (这个)
       , bufferlength_ (0)
       , stringlength_ (0)
       , buffer_ ()
     {}
 
     /* entry: determine memory size from args */
-    void * operator new (size_t class_size, allocator_interface & allocator,
-			 char const * part0, va_list parts)
+    空 * 运算符 新建 (size_t class_size, allocator_interface & allocator,
+			 字符 常量 * part0, va_list parts)
     {
-      char const * part = part0;
+      字符 常量 * part = part0;
       va_list partsdup;
       va_copy (partsdup, parts);
-      while (part)
+      当 (part)
 	{
-	  int partlen = va_arg (partsdup, int);
-	  if (partlen < 0)
+	  整数 partlen = va_arg (partsdup, 整数);
+	  如果 (partlen < 0)
 	    partlen = strlen (part);
 	  class_size += partlen;
-	  part = va_arg (partsdup, char const *);
+	  part = va_arg (partsdup, 字符 常量 *);
 	}
       va_end (partsdup);
 
-      return allocated_type::operator new (class_size, allocator);
+      返回 allocated_type::运算符 新建 (class_size, allocator);
     }
 
     /* entry: instantly insert into list */
-    member (member * before, char const * part0, va_list parts)
+    member (member * before, 字符 常量 * part0, va_list parts)
       : allocated_type ()
       , prev_ (NULL)
       , next_ (NULL)
@@ -153,31 +153,31 @@ public:
       prev_ = before->prev_;
       next_ = before;
 
-      prev_->next_ = this;
-      next_->prev_ = this;
+      prev_->next_ = 这个;
+      next_->prev_ = 这个;
 
-      char * dest = buffer_;
-      char const * part = part0;
+      字符 * dest = buffer_;
+      字符 常量 * part = part0;
       va_list partsdup;
       va_copy (partsdup, parts);
-      while (part)
+      当 (part)
 	{
-	  int partlen = va_arg (partsdup, int);
-	  if (partlen < 0)
+	  整数 partlen = va_arg (partsdup, 整数);
+	  如果 (partlen < 0)
 	    {
-	      char * old = dest;
+	      字符 * old = dest;
 	      dest = stpcpy (old, part);
 	      partlen = dest - old;
 	    }
-	  else
+	  否则
 	    dest = stpncpy (dest, part, partlen);
 	  bufferlength_ += partlen;
-	  part = va_arg (partsdup, const char *);
+	  part = va_arg (partsdup, 常量 字符 *);
 	}
       va_end (partsdup);
-      *dest = (char)0;
+      *dest = (字符)0;
       stringlength_ = dest - buffer_;
-      if (bufferlength_ > stringlength_)
+      如果 (bufferlength_ > stringlength_)
 	memset (++dest, 0, bufferlength_ - stringlength_);
     }
 
@@ -186,34 +186,34 @@ public:
     {
       member * next = next_;
       member * prev = prev_;
-      if (next)
+      如果 (next)
 	next->prev_ = prev;
-      if (prev)
+      如果 (prev)
 	prev->next_ = next;
       prev_ = NULL;
       next_ = NULL;
     }
 
-  public:
-    member const * next () const { return next_; }
-    member       * next ()       { return next_; }
-    member const * prev () const { return next_; }
-    member       * prev ()       { return next_; }
+  公开:
+    member 常量 * next () 常量 { 返回 next_; }
+    member       * next ()       { 返回 next_; }
+    member 常量 * prev () 常量 { 返回 next_; }
+    member       * prev ()       { 返回 next_; }
 
     /* readonly access */
-    char const * string () const { return buffer_; }
-    size_t stringlength () const { return stringlength_; }
+    字符 常量 * string () 常量 { 返回 buffer_; }
+    size_t stringlength () 常量 { 返回 stringlength_; }
 
     /* writeable access */
-    char       * buffer ()       { return buffer_; }
-    size_t bufferlength ()       { return bufferlength_; }
+    字符       * buffer ()       { 返回 buffer_; }
+    size_t bufferlength ()       { 返回 bufferlength_; }
   };
 
   /* readonly access */
-  class string_iterator
+  类 string_iterator
   {
-    friend class vstrlist;
-    friend class buffer_iterator;
+    友元 类 vstrlist;
+    友元 类 buffer_iterator;
 
     member * current_;
 
@@ -223,91 +223,91 @@ public:
       : current_ (current)
     {}
 
-  public:
-    string_iterator (string_iterator const & rhs)
+  公开:
+    string_iterator (string_iterator 常量 & rhs)
       : current_ (rhs.current_)
     {}
 
-    string_iterator & operator = (string_iterator const & rhs)
+    string_iterator & 运算符 = (string_iterator 常量 & rhs)
     {
       current_ = rhs.current_;
-      return *this;
+      返回 *这个;
     }
 
-    string_iterator & operator ++ ()
+    string_iterator & 运算符 ++ ()
     {
       current_ = current_->next ();
-      return *this;
+      返回 *这个;
     }
 
-    string_iterator operator ++ (int)
+    string_iterator 运算符 ++ (整数)
     {
-      string_iterator ret (*this);
+      string_iterator ret (*这个);
       current_ = current_->next ();
-      return ret;
+      返回 ret;
     }
 
-    string_iterator & operator -- ()
+    string_iterator & 运算符 -- ()
     {
       current_ = current_->prev ();
-      return *this;
+      返回 *这个;
     }
 
-    string_iterator operator -- (int)
+    string_iterator 运算符 -- (整数)
     {
-      string_iterator ret (*this);
+      string_iterator ret (*这个);
       current_ = current_->prev ();
-      return ret;
+      返回 ret;
     }
 
-    bool operator == (string_iterator const & rhs) const
+    布尔类型 运算符 == (string_iterator 常量 & rhs) 常量
     {
-      return current_ == rhs.current_;
+      返回 current_ == rhs.current_;
     }
 
-    bool operator != (string_iterator const & rhs) const
+    布尔类型 运算符 != (string_iterator 常量 & rhs) 常量
     {
-      return current_ != rhs.current_;
+      返回 current_ != rhs.current_;
     }
 
     /* readonly member access */
-    member const & operator *  () const { return *current_; }
-    member const * operator -> () const { return  current_; }
+    member 常量 & 运算符 *  () 常量 { 返回 *current_; }
+    member 常量 * 运算符 -> () 常量 { 返回  current_; }
 
-    void remove ()
+    空 remove ()
     {
       member * old = current_;
-      ++ *this;
-      delete old;
+      ++ *这个;
+      删除 old;
     }
   };
 
   /* writeable access */
-  class buffer_iterator
-    : public string_iterator
+  类 buffer_iterator
+    : 公开 string_iterator
   {
-  public:
-    explicit /* can be used with vstrlist.begin () */
-    buffer_iterator (string_iterator const & begin)
+  公开:
+    显式 /* can be used with vstrlist.begin () */
+    buffer_iterator (string_iterator 常量 & begin)
       : string_iterator (begin)
     {}
 
-    buffer_iterator (buffer_iterator const & rhs)
+    buffer_iterator (buffer_iterator 常量 & rhs)
       : string_iterator (rhs)
     {}
 
-    buffer_iterator & operator = (buffer_iterator const & rhs)
+    buffer_iterator & 运算符 = (buffer_iterator 常量 & rhs)
     {
-      string_iterator::operator = (rhs);
-      return *this;
+      string_iterator::运算符 = (rhs);
+      返回 *这个;
     }
 
     /* writeable member access */
-    member & operator *  () const { return *current_; }
-    member * operator -> () const { return  current_; }
+    member & 运算符 *  () 常量 { 返回 *current_; }
+    member * 运算符 -> () 常量 { 返回  current_; }
   };
 
-private:
+私有:
   allocator_interface & allocator_;
   member              * anchor_;
 
@@ -315,35 +315,35 @@ private:
   vstrlist ();
 
   /* no copy, just swap () */
-  vstrlist (vstrlist const &);
-  vstrlist & operator = (vstrlist const &);
+  vstrlist (vstrlist 常量 &);
+  vstrlist & 运算符 = (vstrlist 常量 &);
 
-public:
+公开:
   /* iterator is the string_iterator */
-  typedef class string_iterator iterator;
+  类型定义 类 string_iterator iterator;
 
-  iterator  begin () { return iterator (anchor_->next ()); }
-  iterator  end   () { return iterator (anchor_         ); }
-  iterator rbegin () { return iterator (anchor_->prev ()); }
-  iterator rend   () { return iterator (anchor_         ); }
+  iterator  begin () { 返回 iterator (anchor_->next ()); }
+  iterator  end   () { 返回 iterator (anchor_         ); }
+  iterator rbegin () { 返回 iterator (anchor_->prev ()); }
+  iterator rend   () { 返回 iterator (anchor_         ); }
 
   vstrlist (allocator_interface & a)
     : allocator_ (a)
     , anchor_ (NULL) /* exception safety */
   {
-    anchor_ = new (allocator_) member ();
+    anchor_ = 新建 (allocator_) member ();
   }
 
   ~vstrlist ()
   {
-    if (anchor_ != NULL)
+    如果 (anchor_ != NULL)
       {
-	for (iterator it = begin (); it != end (); it.remove ());
-	delete anchor_;
+	循环 (iterator it = begin (); it != end (); it.remove ());
+	删除 anchor_;
       }
   }
 
-  void swap (vstrlist & that)
+  空 swap (vstrlist & that)
   {
     allocator_interface & a = allocator_;
     member              * m = anchor_;
@@ -353,20 +353,20 @@ public:
     that.anchor_    = m;
   }
 
-  string_iterator appendv (char const * part0, va_list parts)
+  string_iterator appendv (字符 常量 * part0, va_list parts)
   {
-    member * ret = new (allocator_, part0, parts)
+    member * ret = 新建 (allocator_, part0, parts)
 		       member (anchor_, part0, parts);
-    return string_iterator (ret);
+    返回 string_iterator (ret);
   }
 
-  string_iterator appendv (char const * part0, ...)
+  string_iterator appendv (字符 常量 * part0, ...)
   {
     va_list parts;
     va_start (parts, part0);
     string_iterator ret = appendv (part0, parts);
     va_end (parts);
-    return ret;
+    返回 ret;
   }
 };
 

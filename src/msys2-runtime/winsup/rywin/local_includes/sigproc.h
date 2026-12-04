@@ -11,7 +11,7 @@ details. */
 #include "sync.h"
 
 #ifdef _NSIG
-enum
+枚举
 {
   __SIGFLUSH	    = -(_NSIG + 1),
   __SIGSTRACE	    = -(_NSIG + 2),
@@ -29,7 +29,7 @@ enum
 
 #define SIG_BAD_MASK (1 << (SIGKILL - 1))
 
-enum procstuff
+枚举 procstuff
 {
   PROC_ADD_CHILD	  = 1,	// set up a new child
   PROC_ATTACH_CHILD	  = 2,	// attach child or reattach after exec
@@ -40,115 +40,115 @@ enum procstuff
   PROC_NOTHING		  = 7	// nothing, really
 };
 
-struct sigpacket
+结构体 sigpacket
 {
   siginfo_t si;
   pid_t pid;
-  class _cygtls *sigtls;
+  类 _cygtls *sigtls;
   sigset_t *mask;
-  union
+  联合体
   {
     HANDLE wakeup;
     HANDLE thread_handle;
   };
-  struct sigpacket *next;
-  struct sigpacket *prev;
-  int process ();
-  int setup_handler (void *, struct sigaction&, _cygtls *);
+  结构体 sigpacket *next;
+  结构体 sigpacket *prev;
+  整数 process ();
+  整数 setup_handler (空 *, 结构体 sigaction&, _cygtls *);
 };
 
-void sig_dispatch_pending (bool fast = false);
-void set_signal_mask (sigset_t&, sigset_t);
-int handle_sigprocmask (int sig, const sigset_t *set,
+空 sig_dispatch_pending (布尔类型 fast = 假);
+空 set_signal_mask (sigset_t&, sigset_t);
+整数 handle_sigprocmask (整数 sig, 常量 sigset_t *set,
 				  sigset_t *oldset, sigset_t& opmask);
 
-void sig_clear (int, bool);
-void sig_set_pending (int);
-int handle_sigsuspend (sigset_t);
+空 sig_clear (整数, 布尔类型);
+空 sig_set_pending (整数);
+整数 handle_sigsuspend (sigset_t);
 
-int proc_subproc (DWORD, uintptr_t);
+整数 proc_subproc (DWORD, uintptr_t);
 
-class _pinfo;
-void proc_terminate ();
-void sigproc_init ();
-bool pid_exists (pid_t);
-sigset_t sig_send (_pinfo *, siginfo_t&, class _cygtls * = NULL);
-sigset_t sig_send (_pinfo *, int, class _cygtls * = NULL);
-void signal_fixup_after_exec ();
-void sigalloc ();
+类 _pinfo;
+空 proc_terminate ();
+空 sigproc_init ();
+布尔类型 pid_exists (pid_t);
+sigset_t sig_send (_pinfo *, siginfo_t&, 类 _cygtls * = NULL);
+sigset_t sig_send (_pinfo *, 整数, 类 _cygtls * = NULL);
+空 signal_fixup_after_exec ();
+空 sigalloc ();
 
-int kill_pgrp (pid_t, siginfo_t&);
-void exit_thread (DWORD) __attribute__ ((noreturn));
-void setup_signal_exit (int);
-int sigwait_common (const sigset_t *, siginfo_t *, PLARGE_INTEGER);
+整数 kill_pgrp (pid_t, siginfo_t&);
+空 exit_thread (DWORD) 属性 ((noreturn));
+空 setup_signal_exit (整数);
+整数 sigwait_common (常量 sigset_t *, siginfo_t *, PLARGE_INTEGER);
 
-class no_thread_exit_protect
+类 no_thread_exit_protect
 {
-  static bool flag;
-  bool modify;
-public:
-  no_thread_exit_protect (int) {flag = true; modify = true;}
+  静态 布尔类型 flag;
+  布尔类型 modify;
+公开:
+  no_thread_exit_protect (整数) {flag = 真; modify = 真;}
   ~no_thread_exit_protect ()
   {
-    if (modify)
-      flag = false;
+    如果 (modify)
+      flag = 假;
   }
-  no_thread_exit_protect () {modify = false;}
-  operator int () {return flag;}
+  no_thread_exit_protect () {modify = 假;}
+  运算符 整数 () {返回 flag;}
 };
 
 
-extern "C" void sigdelayed ();
+外部 "C" 空 sigdelayed ();
 
-extern char myself_nowait_dummy[];
+外部 字符 myself_nowait_dummy[];
 
-extern struct sigaction *global_sigs;
+外部 结构体 sigaction *global_sigs;
 
-class lock_signals
+类 lock_signals
 {
-  bool worked;
-public:
+  布尔类型 worked;
+公开:
   lock_signals ()
   {
-    worked = (bool) sig_send (NULL, __SIGHOLD) == 0;
+    worked = (布尔类型) sig_send (NULL, __SIGHOLD) == 0;
   }
-  operator int () const
+  运算符 整数 () 常量
   {
-    return worked;
+    返回 worked;
   }
-  void dont_bother ()
+  空 dont_bother ()
   {
-    worked = false;
+    worked = 假;
   }
   ~lock_signals ()
   {
-    if (worked)
+    如果 (worked)
       sig_send (NULL, __SIGNOHOLD);
   }
 };
 
-class lock_pthread
+类 lock_pthread
 {
-  bool bother;
-public:
+  布尔类型 bother;
+公开:
   lock_pthread (): bother (1)
   {
     pthread::atforkprepare ();
   }
-  void dont_bother ()
+  空 dont_bother ()
   {
-    bother = false;
+    bother = 假;
   }
   ~lock_pthread ()
   {
-    if (bother)
+    如果 (bother)
       pthread::atforkparent ();
   }
 };
 
-class hold_everything
+类 hold_everything
 {
-  bool& ischild;
+  布尔类型& ischild;
   /* Note the order of the locks below.  It is important,
      to avoid races, that the lock order be preserved.
 
@@ -164,13 +164,13 @@ class hold_everything
   lock_signals signals;
   lock_process process;
 
-public:
-  hold_everything (bool& x): ischild (x) {}
-  operator int () const {return signals;}
+公开:
+  hold_everything (布尔类型& x): ischild (x) {}
+  运算符 整数 () 常量 {返回 signals;}
 
   ~hold_everything()
   {
-    if (ischild)
+    如果 (ischild)
       {
 	pthread.dont_bother ();
 	process.dont_bother ();

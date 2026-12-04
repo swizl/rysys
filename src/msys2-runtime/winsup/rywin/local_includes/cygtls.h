@@ -42,14 +42,14 @@ details. */
 #pragma pack(push,8)
 
 /* Defined here to support auto rebuild of tlsoffsets.h. */
-class tls_pathbuf
+类 tls_pathbuf
 {
   /* Make sure that c_cnt and w_cnt are always the first two members of this
      class, and never change the size (32 bit), unless you also change the
      mov statements in sigbe! */
-  union
+  联合体
     {
-      struct
+      结构体
 	{
 	  uint32_t c_cnt;
 	  uint32_t w_cnt;
@@ -57,134 +57,134 @@ class tls_pathbuf
       uint64_t _counters;
     };
   HANDLE tls_heap;
-  char  *c_buf[TP_NUM_C_BUFS];
+  字符  *c_buf[TP_NUM_C_BUFS];
   WCHAR *w_buf[TP_NUM_W_BUFS];
 
-public:
-  void clear () { memset (this, 0, sizeof *this); }
-  void create ();
-  void destroy ();
-  friend class tmp_pathbuf;
-  friend class san;
+公开:
+  空 clear () { memset (这个, 0, 大小 *这个); }
+  空 create ();
+  空 destroy ();
+  友元 类 tmp_pathbuf;
+  友元 类 san;
 };
 
-class unionent
+类 unionent
 {
-public:
-  char *name;
-  char **list;
-  short port_proto_addrtype;
-  short h_len;
-  union
+公开:
+  字符 *name;
+  字符 **list;
+  短整型 port_proto_addrtype;
+  短整型 h_len;
+  联合体
   {
-    char *s_proto;
-    char **h_addr_list;
+    字符 *s_proto;
+    字符 **h_addr_list;
   };
-  enum struct_type
+  枚举 struct_type
   {
     t_hostent, t_protoent, t_servent
   };
 };
 
-struct _local_storage
+结构体 _local_storage
 {
   /* passwd.cc */
-  char pass[_PASSWORD_LEN];
+  字符 pass[_PASSWORD_LEN];
 
   /* dlfcn.cc */
-  int dl_error;
-  char dl_buffer[256];
+  整数 dl_error;
+  字符 dl_buffer[256];
 
   /* mount.cc */
-  struct mntent mntbuf;
-  int iteration;
-  class dos_drive_mappings *drivemappings;
-  char mnt_type[80];
-  char mnt_opts[80];
-  char mnt_fsname[CYG_MAX_PATH];
-  char mnt_dir[CYG_MAX_PATH];
+  结构体 mntent mntbuf;
+  整数 iteration;
+  类 dos_drive_mappings *drivemappings;
+  字符 mnt_type[80];
+  字符 mnt_opts[80];
+  字符 mnt_fsname[CYG_MAX_PATH];
+  字符 mnt_dir[CYG_MAX_PATH];
 
   /* select.cc */
-  struct {
+  结构体 {
     HANDLE  sockevt;
-    int     max_w4;
+    整数     max_w4;
     LONG   *ser_num;			// note: malloced
     HANDLE *w4;				// note: malloced
   } select;
 
   /* strerror errno.cc */
-  char strerror_buf[sizeof ("Unknown error -2147483648")];
-  char strerror_r_buf[sizeof ("Unknown error -2147483648")];
+  字符 strerror_buf[大小 ("Unknown error -2147483648")];
+  字符 strerror_r_buf[大小 ("Unknown error -2147483648")];
 
   /* times.cc */
-  char timezone_buf[20];
+  字符 timezone_buf[20];
 
   /* strsig.cc */
-  char signamebuf[sizeof ("Unknown signal 4294967295   ")];
+  字符 signamebuf[大小 ("Unknown signal 4294967295   ")];
 
   /* net.cc */
-  char *ntoa_buf;			// note: malloced
+  字符 *ntoa_buf;			// note: malloced
   unionent *hostent_buf;		// note: malloced
   unionent *protoent_buf;		// note: malloced
   unionent *servent_buf;		// note: malloced
 
   /* cygthread.cc */
-  char unknown_thread_name[30];
+  字符 unknown_thread_name[30];
 
   /* syscalls.cc */
-  int setmode_file;
-  int setmode_mode;
+  整数 setmode_file;
+  整数 setmode_mode;
 
   /* thread.cc */
   HANDLE cw_timer;
-  bool cw_timer_inuse;
+  布尔类型 cw_timer_inuse;
 
   tls_pathbuf pathbufs;
-  char ttybuf[32];
+  字符 ttybuf[32];
 };
 
-typedef struct struct_waitq
+类型定义 结构体 struct_waitq
 {
-  int pid;
-  int options;
-  int status;
+  整数 pid;
+  整数 options;
+  整数 status;
   HANDLE ev;
-  void *rusage;			/* pointer to potential rusage */
-  struct struct_waitq *next;
+  空 *rusage;			/* pointer to potential rusage */
+  结构体 struct_waitq *next;
   HANDLE thread_ev;
 } waitq;
 
 /* Changes to the below structure may require acompanying changes to the
    gawk parser in the shell script 'gentls_offsets' */
 
-extern "C" int __sjfault (jmp_buf);
-extern "C" int __ljfault (jmp_buf, int);
+外部 "C" 整数 __sjfault (jmp_buf);
+外部 "C" 整数 __ljfault (jmp_buf, 整数);
 
-typedef uintptr_t __tlsstack_t;
+类型定义 uintptr_t __tlsstack_t;
 
-struct threadlist_t;
+结构体 threadlist_t;
 
-class _cygtls
+类 _cygtls
 {
-public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
+公开: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   /* offsetoff (class _cygtls, local_clib) *must* be 0. */
-  struct _reent local_clib;
-  struct _local_storage locals;
+  结构体 _reent local_clib;
+  结构体 _local_storage locals;
   /**/
-  void (*func) (int, siginfo_t *, void *);
-  int saved_errno;
-  int sa_flags;
+  空 (*func) (整数, siginfo_t *, 空 *);
+  整数 saved_errno;
+  整数 sa_flags;
   sigset_t oldmask;
   sigset_t deltamask;
-  int *errno_addr;
+  整数 *errno_addr;
   sigset_t sigmask;
   sigset_t sigwait_mask;
   stack_t altstack;
   siginfo_t *sigwait_info;
   HANDLE signal_arrived;
-  bool will_wait_for_signal;
+  布尔类型 will_wait_for_signal;
 #if 0
-  long __align;			/* Needed to align context to 16 byte. */
+  长整型 __align;			/* Needed to align context to 16 byte. */
 #endif
   /* context MUST be aligned to 16 byte, otherwise RtlCaptureContext fails.
      If you prepend cygtls members here, make sure context stays 16 byte
@@ -193,56 +193,56 @@ public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
   ucontext_t context;
   DWORD thread_id;
   siginfo_t infodata;
-  struct pthread *tid;
-  class cygthread *_ctinfo;
-  class san *andreas;
+  结构体 pthread *tid;
+  类 cygthread *_ctinfo;
+  类 san *andreas;
   waitq wq;
-  volatile int current_sig;
-  volatile unsigned incyg;
-  volatile unsigned stacklock;
+  易变 整数 current_sig;
+  易变 无符号 incyg;
+  易变 无符号 stacklock;
   __tlsstack_t *stackptr;
   __tlsstack_t stack[TLS_STACK_SIZE];
-  unsigned initialized;
-  volatile bool suspend_on_exception;
-  volatile bool in_singlestep_handler;
+  无符号 initialized;
+  易变 布尔类型 suspend_on_exception;
+  易变 布尔类型 in_singlestep_handler;
 
-public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
-  void init_thread (void *, DWORD (*) (void *, void *));
-  static void call (DWORD (*) (void *, void *), void *);
-  void remove (DWORD);
-  void push (__tlsstack_t addr)
+公开: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
+  空 init_thread (空 *, DWORD (*) (空 *, 空 *));
+  静态 空 call (DWORD (*) (空 *, 空 *), 空 *);
+  空 remove (DWORD);
+  空 push (__tlsstack_t addr)
   {
     /* Make sure stackptr never points beyond stack (to initialized). */
-    if (stackptr < (__tlsstack_t *) stack + TLS_STACK_SIZE - 1)
+    如果 (stackptr < (__tlsstack_t *) stack + TLS_STACK_SIZE - 1)
       *stackptr++ = (__tlsstack_t) addr;
   }
   __tlsstack_t pop ()
   {
     /* Make sure stackptr never points below stack (to itself). */
-    if (stackptr > stack)
+    如果 (stackptr > stack)
       --stackptr;
-    return *stackptr;
+    返回 *stackptr;
   }
-  __tlsstack_t retaddr () {return stackptr[-1];}
-  bool isinitialized () const
+  __tlsstack_t retaddr () {返回 stackptr[-1];}
+  布尔类型 isinitialized () 常量
   {
-    return initialized == CYGTLS_INITIALIZED;
+    返回 initialized == CYGTLS_INITIALIZED;
   }
-  bool interrupt_now (CONTEXT *, siginfo_t&, void *, struct sigaction&);
-  void interrupt_setup (siginfo_t&, void *, struct sigaction&);
+  布尔类型 interrupt_now (CONTEXT *, siginfo_t&, 空 *, 结构体 sigaction&);
+  空 interrupt_setup (siginfo_t&, 空 *, 结构体 sigaction&);
 
-  bool inside_kernel (CONTEXT *, bool inside_cygwin = false);
-  void signal_debugger (siginfo_t&);
+  布尔类型 inside_kernel (CONTEXT *, 布尔类型 inside_cygwin = 假);
+  空 signal_debugger (siginfo_t&);
 
 #ifdef CYGTLS_HANDLE
-  operator HANDLE () const {return tid ? tid->win32_obj_id : NULL;}
+  运算符 HANDLE () 常量 {返回 tid ? tid->win32_obj_id : NULL;}
 #endif
-  int call_signal_handler ();
-  void remove_wq (DWORD);
-  void fixup_after_fork ();
-  void lock ()
+  整数 call_signal_handler ();
+  空 remove_wq (DWORD);
+  空 fixup_after_fork ();
+  空 lock ()
   {
-    while (InterlockedExchange (&stacklock, 1))
+    当 (InterlockedExchange (&stacklock, 1))
       {
 #ifdef __x86_64__
 	__asm__ ("pause");
@@ -252,49 +252,49 @@ public: /* Do NOT remove this public: line, it's a marker for gentls_offsets. */
 	Sleep (0);
       }
   }
-  void unlock () { stacklock = 0; }
-  bool locked () { return !!stacklock; }
-  HANDLE get_signal_arrived (bool wait_for_lock = true)
+  空 unlock () { stacklock = 0; }
+  布尔类型 locked () { 返回 !!stacklock; }
+  HANDLE get_signal_arrived (布尔类型 wait_for_lock = 真)
   {
-    if (!signal_arrived)
+    如果 (!signal_arrived)
       {
-	if (wait_for_lock)
+	如果 (wait_for_lock)
 	  lock ();
-	if (!signal_arrived)
-	  signal_arrived = CreateEvent (NULL, false, false, NULL);
-	if (wait_for_lock)
+	如果 (!signal_arrived)
+	  signal_arrived = CreateEvent (NULL, 假, 假, NULL);
+	如果 (wait_for_lock)
 	  unlock ();
       }
-    return signal_arrived;
+    返回 signal_arrived;
   }
-  void wait_signal_arrived (bool setit, HANDLE& h)
+  空 wait_signal_arrived (布尔类型 setit, HANDLE& h)
   {
-    if (!setit)
-      will_wait_for_signal = false;
-    else
+    如果 (!setit)
+      will_wait_for_signal = 假;
+    否则
       {
 	h = get_signal_arrived ();
-	will_wait_for_signal = true;
+	will_wait_for_signal = 真;
       }
   }
-  void set_signal_arrived ()
+  空 set_signal_arrived ()
   {
-    SetEvent (get_signal_arrived (false));
+    SetEvent (get_signal_arrived (假));
   }
-  void reset_signal_arrived ()
+  空 reset_signal_arrived ()
   {
-    if (signal_arrived)
+    如果 (signal_arrived)
       ResetEvent (signal_arrived);
   }
-  void unwait_signal_arrived ()
+  空 unwait_signal_arrived ()
   {
-    will_wait_for_signal = false;
+    will_wait_for_signal = 假;
   }
-  void handle_SIGCONT ();
-  static void cleanup_early(struct _reent *);
-private:
-  void call2 (DWORD (*) (void *, void *), void *, void *);
-  void remove_pending_sigs ();
+  空 handle_SIGCONT ();
+  静态 空 cleanup_early(结构体 _reent *);
+私有:
+  空 call2 (DWORD (*) (空 *, 空 *), 空 *, 空 *);
+  空 remove_pending_sigs ();
 };
 #pragma pack(pop)
 
@@ -303,36 +303,36 @@ private:
 
 #define _my_tls (*((_cygtls *) ((PBYTE) NtCurrentTeb()->Tib.StackBase \
 		                - __CYGTLS_PADSIZE__)))
-extern _cygtls *_main_tls;
-extern _cygtls *_sig_tls;
+外部 _cygtls *_main_tls;
+外部 _cygtls *_sig_tls;
 
-class san
+类 san
 {
   san *_clemente;
   uint64_t _cnt;
-public:
+公开:
   DWORD64 ret;
   DWORD64 frame;
 
-  san (PVOID _ret) __attribute__ ((always_inline))
+  san (PVOID _ret) 属性 ((always_inline))
   {
     _clemente = _my_tls.andreas;
-    _my_tls.andreas = this;
+    _my_tls.andreas = 这个;
     _cnt = _my_tls.locals.pathbufs._counters;
     /* myfault_altstack_handler needs the current stack pointer and the
        address of the _except block to restore the context correctly.
        See comment preceeding myfault_altstack_handler in exception.cc. */
     ret = (DWORD64) _ret;
-    __asm__ volatile ("movq %%rsp,%0": "=o" (frame));
+    __asm__ 易变 ("movq %%rsp,%0": "=o" (frame));
   }
-  ~san () __attribute__ ((always_inline))
+  ~san () 属性 ((always_inline))
   {
     _my_tls.andreas = _clemente;
   }
   /* This is the first thing called in the __except handler.  The attribute
      "returns_twice" makes sure that GCC disregards any register value set
      earlier in the function, so this call serves as a register barrier. */
-  void leave () __attribute__ ((returns_twice));
+  空 leave () 属性 ((returns_twice));
 };
 
 /* Exception handling macros. This is a handmade SEH try/except. */
@@ -372,13 +372,13 @@ public:
       __mem_barrier; \
   }
 
-class wait_signal_arrived
+类 wait_signal_arrived
 {
-public:
-  wait_signal_arrived (bool setit, HANDLE& h) { _my_tls.wait_signal_arrived (setit, h); }
-  wait_signal_arrived (HANDLE& h) { _my_tls.wait_signal_arrived (true, h); }
+公开:
+  wait_signal_arrived (布尔类型 setit, HANDLE& h) { _my_tls.wait_signal_arrived (setit, h); }
+  wait_signal_arrived (HANDLE& h) { _my_tls.wait_signal_arrived (真, h); }
 
-  operator int () const {return _my_tls.will_wait_for_signal;}
+  运算符 整数 () 常量 {返回 _my_tls.will_wait_for_signal;}
   /* Do not reset the signal_arrived event just because we leave the scope of
      this wait_signal_arrived object.  This may lead to all sorts of races.
      The only method actually resetting the signal_arrived event is

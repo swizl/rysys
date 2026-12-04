@@ -8,14 +8,14 @@ details. */
 #ifndef _CYGXDR_H
 #define _CYGXDR_H
 
-extern "C"
+外部 "C"
 {
 
-typedef void (*xdr_vprintf_t)(const char *, va_list);
+类型定义 空 (*xdr_vprintf_t)(常量 字符 *, va_list);
 
 xdr_vprintf_t xdr_set_vprintf (xdr_vprintf_t);
 
-void cygxdr_vwarnx (const char *, va_list);
+空 cygxdr_vwarnx (常量 字符 *, va_list);
 
 }
 

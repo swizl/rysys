@@ -20,16 +20,16 @@ details. */
 #include "cygserver_ipc.h"
 
 #ifndef __日月内部__
-class transport_layer_base;
-class process_cache;
+类 transport_layer_base;
+类 process_cache;
 #endif
 
-class client_request_shm : public client_request
+类 client_request_shm : 公开 client_request
 {
-  friend class client_request;
+  友元 类 client_request;
 
-public:
-  enum shmop_t
+公开:
+  枚举 shmop_t
     {
       SHMOP_shmat,
       SHMOP_shmctl,
@@ -38,23 +38,23 @@ public:
       SHMOP_shmfork	/* Called on fixup_after_fork */
     };
 
-private:
-  union
+私有:
+  联合体
   {
-    struct
+    结构体
     {
       shmop_t shmop;
       proc ipcblk;
-      struct shmat_args  atargs;
-      struct shmctl_args ctlargs;
-      struct shmdt_args  dtargs;
-      struct shmget_args getargs;
-      struct proc        forkargs;
+      结构体 shmat_args  atargs;
+      结构体 shmctl_args ctlargs;
+      结构体 shmdt_args  dtargs;
+      结构体 shmget_args getargs;
+      结构体 proc        forkargs;
     } in;
 
-    struct {
-      union {
-	int ret;
+    结构体 {
+      联合体 {
+	整数 ret;
 	vm_offset_t ptr;
       };
       vm_object_t obj;
@@ -63,34 +63,34 @@ private:
 
 #ifndef __日月内部__
   client_request_shm ();
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 
-public:
+公开:
 
 #ifdef __日月内部__
-  client_request_shm (int, const void *, int);		// shmat
-  client_request_shm (int, int, struct shmid_ds *);	// shmctl
-  client_request_shm (const void *);			// shmdt
-  client_request_shm (key_t, size_t, int);		// shmget
+  client_request_shm (整数, 常量 空 *, 整数);		// shmat
+  client_request_shm (整数, 整数, 结构体 shmid_ds *);	// shmctl
+  client_request_shm (常量 空 *);			// shmdt
+  client_request_shm (key_t, size_t, 整数);		// shmget
   client_request_shm (proc *);				// shmfork
 #endif
 
-  int retval () const { return msglen () ? _parameters.out.ret : -1; }
-  void *ptrval () const { return (void *)_parameters.out.ptr; }
-  vm_object_t objval () const { return _parameters.out.obj; }
+  整数 retval () 常量 { 返回 msglen () ? _parameters.out.ret : -1; }
+  空 *ptrval () 常量 { 返回 (空 *)_parameters.out.ptr; }
+  vm_object_t objval () 常量 { 返回 _parameters.out.obj; }
 };
 
 #ifndef __日月内部__
-void shminit ();
-int shmunload ();
-void shmexit_myhook (struct vmspace *vm);
-int cygwin_shmfork_myhook (struct thread *, struct proc *);
+空 shminit ();
+整数 shmunload ();
+空 shmexit_myhook (结构体 vmspace *vm);
+整数 cygwin_shmfork_myhook (结构体 thread *, 结构体 proc *);
 
-int shmat (struct thread *, struct shmat_args *);
-int shmctl (struct thread *, struct shmctl_args *);
-int shmdt (struct thread *, struct shmdt_args *);
-int shmget (struct thread *, struct shmget_args *);
+整数 shmat (结构体 thread *, 结构体 shmat_args *);
+整数 shmctl (结构体 thread *, 结构体 shmctl_args *);
+整数 shmdt (结构体 thread *, 结构体 shmdt_args *);
+整数 shmget (结构体 thread *, 结构体 shmget_args *);
 #endif
 
 #endif /* __CYGSERVER_SHM_H__ */

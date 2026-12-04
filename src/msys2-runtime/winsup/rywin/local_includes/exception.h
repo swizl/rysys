@@ -7,19 +7,19 @@ details. */
 #pragma once
 
 #define exception_list void
-typedef struct _DISPATCHER_CONTEXT *PDISPATCHER_CONTEXT;
+类型定义 结构体 _DISPATCHER_CONTEXT *PDISPATCHER_CONTEXT;
 
-class exception
+类 exception
 {
-  static EXCEPTION_DISPOSITION myfault (EXCEPTION_RECORD *, exception_list *,
+  静态 EXCEPTION_DISPOSITION myfault (EXCEPTION_RECORD *, exception_list *,
 					CONTEXT *, PDISPATCHER_CONTEXT);
-  static EXCEPTION_DISPOSITION handle (EXCEPTION_RECORD *, exception_list *,
+  静态 EXCEPTION_DISPOSITION handle (EXCEPTION_RECORD *, exception_list *,
 				       CONTEXT *, PDISPATCHER_CONTEXT);
-public:
-  exception () __attribute__ ((always_inline))
+公开:
+  exception () 属性 ((always_inline))
   {
     /* Install SEH handler. */
-    asm volatile ("\n\
+    汇编 易变 ("\n\
     1:									\n\
       .seh_handler							  \
 	_ZN9exception6handleEP17_EXCEPTION_RECORDPvP8_CONTEXTP19_DISPATCHER_CONTEXT,	  \
@@ -29,9 +29,9 @@ public:
       .rva 1b, 1b, 1b, 1b						\n\
       .text								\n");
   };
-  ~exception () __attribute__ ((always_inline))
+  ~exception () 属性 ((always_inline))
   {
-    asm volatile ("\n\
+    汇编 易变 ("\n\
       nop								\n\
     2:									\n\
       nop								\n");
@@ -40,18 +40,18 @@ public:
 
 LONG CALLBACK myfault_altstack_handler (EXCEPTION_POINTERS *);
 
-class cygwin_exception
+类 cygwin_exception
 {
   PUINT_PTR framep;
   PCONTEXT ctx;
   EXCEPTION_RECORD *e;
   HANDLE h;
-  void dump_exception ();
-  void open_stackdumpfile ();
-public:
+  空 dump_exception ();
+  空 open_stackdumpfile ();
+公开:
   cygwin_exception (PUINT_PTR in_framep, PCONTEXT in_ctx = NULL, EXCEPTION_RECORD *in_e = NULL):
     framep (in_framep), ctx (in_ctx), e (in_e), h (NULL) {}
-  void dumpstack ();
-  PCONTEXT context () const {return ctx;}
-  EXCEPTION_RECORD *exception_record () const {return e;}
+  空 dumpstack ();
+  PCONTEXT context () 常量 {返回 ctx;}
+  EXCEPTION_RECORD *exception_record () 常量 {返回 e;}
 };

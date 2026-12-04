@@ -9,11 +9,11 @@ details. */
 #include <sys/cygwin.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 /* Pointer into application's static data */
-extern struct per_process __cygwin_user_data;
+外部 结构体 per_process __cygwin_user_data;
 #define user_data (&__cygwin_user_data)
 
 /* We use the following to test that sizeof hasn't changed.  When adding

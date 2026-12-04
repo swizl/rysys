@@ -51,24 +51,24 @@ details. */
 # define ProtectHandle2INH(h, n) add_handle (__PRETTY_FUNCTION__, __LINE__, (h), n, 1)
 # define VerifyHandle(h) verify_handle (__PRETTY_FUNCTION__, __LINE__, (h))
 
-void add_handle (const char *, int, HANDLE, const char *, bool = false);
-void verify_handle (const char *, int, HANDLE);
-bool close_handle (const char *, int, HANDLE, const char *, bool);
-extern "C" void console_printf (const char *fmt,...);
-void cygbench (const char *s);
-void modify_handle (const char *, int, HANDLE, const char *, bool);
-void setclexec (HANDLE, HANDLE, bool);
-void debug_fixup_after_fork_exec ();
+空 add_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool = false);
+空 verify_handle (常量 字符 *, 整数, HANDLE);
+bool close_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool);
+外部 "C" 空 console_printf (常量 字符 *fmt,...);
+空 cygbench (常量 字符 *s);
+空 modify_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool);
+空 setclexec (HANDLE, HANDLE, bool);
+空 debug_fixup_after_fork_exec ();
 
-struct handle_list
+结构体 handle_list
   {
     HANDLE h;
-    const char *name;
-    const char *func;
-    int ln;
+    常量 字符 *name;
+    常量 字符 *func;
+    整数 ln;
     bool inherited;
     DWORD pid;
-    struct handle_list *next;
+    结构体 handle_list *next;
   };
 
 #endif /*DEBUGGING*/

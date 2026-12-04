@@ -10,10 +10,10 @@ details. */
 #define _MOUNT_H
 
 #define __CCP_APP_SLASH	0x10000000	/* Internal flag for conv_to_posix_path.
-					   always append slash, even if path
+					   always append slash, even 如果 path
 					   is "X:\\" only. */
 
-enum disk_type
+枚举 disk_type
 {
   DT_NODISK,
   DT_CDROM,
@@ -28,7 +28,7 @@ disk_type get_disk_type (LPCWSTR);
 
 /* Don't add new fs types without adding them to fs_names in mount.cc!
    Don't reorder without reordering fs_names in mount.cc! */
-enum fs_info_type
+枚举 fs_info_type
 {
   none = 0,
   fat,
@@ -52,40 +52,40 @@ enum fs_info_type
   max_fs_type
 };
 
-extern struct fs_names_t {
-    const char *name;
-    bool block_device;
+外部 结构体 fs_names_t {
+    常量 字符 *name;
+    布尔类型 block_device;
 } fs_names[];
 
 #define IMPLEMENT_FS_FLAG(type) \
   bool is_##type (bool val) { if (val) status.fs_type = type; return val; } \
   bool is_##type () const   { return status.fs_type == type; }
 
-class fs_info
+类 fs_info
 {
-  struct status_flags
+  结构体 status_flags
   {
     ULONG flags;		/* Volume flags */
     ULONG samba_version;	/* Samba version if available */
     ULONG name_len;		/* MaximumComponentNameLength */
     fs_info_type fs_type;	/* Filesystem type */
-    unsigned is_remote_drive		: 1;
-    unsigned is_ssd			: 1;
-    unsigned has_acls			: 1;
-    unsigned hasgood_inode		: 1;
-    unsigned caseinsensitive		: 1;
-    unsigned has_buggy_reopen		: 1;
-    unsigned has_buggy_fileid_dirinfo	: 1;
-    unsigned has_buggy_basic_info	: 1;
-    unsigned has_dos_filenames_only	: 1;
+    无符号 is_remote_drive		: 1;
+    无符号 is_ssd			: 1;
+    无符号 has_acls			: 1;
+    无符号 hasgood_inode		: 1;
+    无符号 caseinsensitive		: 1;
+    无符号 has_buggy_reopen		: 1;
+    无符号 has_buggy_fileid_dirinfo	: 1;
+    无符号 has_buggy_basic_info	: 1;
+    无符号 has_dos_filenames_only	: 1;
   } status;
   ULONG sernum;			/* Volume Serial Number */
-  char fsn[80];			/* Windows filesystem name */
+  字符 fsn[80];			/* Windows filesystem name */
 
- public:
-  void clear ()
+ 公开:
+  空 clear ()
   {
-    memset (&status, 0 , sizeof status);
+    memset (&status, 0 , 大小 status);
     sernum = 0UL;
     fsn[0] = '\0';
   }
@@ -94,15 +94,15 @@ class fs_info
   IMPLEMENT_STATUS_FLAG (ULONG, flags)
   IMPLEMENT_STATUS_FLAG (ULONG, samba_version)
   IMPLEMENT_STATUS_FLAG (ULONG, name_len)
-  IMPLEMENT_STATUS_FLAG (bool, is_remote_drive)
-  IMPLEMENT_STATUS_FLAG (bool, is_ssd)
-  IMPLEMENT_STATUS_FLAG (bool, has_acls)
-  IMPLEMENT_STATUS_FLAG (bool, hasgood_inode)
-  IMPLEMENT_STATUS_FLAG (bool, caseinsensitive)
-  IMPLEMENT_STATUS_FLAG (bool, has_buggy_reopen)
-  IMPLEMENT_STATUS_FLAG (bool, has_buggy_fileid_dirinfo)
-  IMPLEMENT_STATUS_FLAG (bool, has_buggy_basic_info)
-  IMPLEMENT_STATUS_FLAG (bool, has_dos_filenames_only)
+  IMPLEMENT_STATUS_FLAG (布尔类型, is_remote_drive)
+  IMPLEMENT_STATUS_FLAG (布尔类型, is_ssd)
+  IMPLEMENT_STATUS_FLAG (布尔类型, has_acls)
+  IMPLEMENT_STATUS_FLAG (布尔类型, hasgood_inode)
+  IMPLEMENT_STATUS_FLAG (布尔类型, caseinsensitive)
+  IMPLEMENT_STATUS_FLAG (布尔类型, has_buggy_reopen)
+  IMPLEMENT_STATUS_FLAG (布尔类型, has_buggy_fileid_dirinfo)
+  IMPLEMENT_STATUS_FLAG (布尔类型, has_buggy_basic_info)
+  IMPLEMENT_STATUS_FLAG (布尔类型, has_dos_filenames_only)
   IMPLEMENT_FS_FLAG (fat)
   IMPLEMENT_FS_FLAG (exfat)
   IMPLEMENT_FS_FLAG (ntfs)
@@ -120,39 +120,39 @@ class fs_info
   IMPLEMENT_FS_FLAG (ncfsd)
   IMPLEMENT_FS_FLAG (afs)
   IMPLEMENT_FS_FLAG (prlfs)
-  fs_info_type what_fs () const { return status.fs_type; }
-  bool got_fs () const { return status.fs_type != none; }
+  fs_info_type what_fs () 常量 { 返回 status.fs_type; }
+  布尔类型 got_fs () 常量 { 返回 status.fs_type != none; }
 
-  ULONG serial_number () const { return sernum; }
+  ULONG serial_number () 常量 { 返回 sernum; }
 
-  const char *fsname () const { return fsn[0] ? fsn : "unknown"; }
+  常量 字符 *fsname () 常量 { 返回 fsn[0] ? fsn : "unknown"; }
 
-  bool update (PUNICODE_STRING, HANDLE);
-  bool inited () const { return !!status.flags; }
+  布尔类型 update (PUNICODE_STRING, HANDLE);
+  布尔类型 inited () 常量 { 返回 !!status.flags; }
 };
 
 /* Mount table entry */
 
-class mount_item
+类 mount_item
 {
- public:
+ 公开:
   /* FIXME: Nasty static allocation.  Need to have a heap in the shared
      area [with the user being able to configure at runtime the max size].  */
   /* Win32-style mounted partition source ("C:\foo\bar").
      native_path[0] == 0 for unused entries.  */
-  char native_path[CYG_MAX_PATH];
-  int native_pathlen;
+  字符 native_path[CYG_MAX_PATH];
+  整数 native_pathlen;
 
   /* POSIX-style mount point ("/foo/bar") */
-  char posix_path[CYG_MAX_PATH];
-  int posix_pathlen;
+  字符 posix_path[CYG_MAX_PATH];
+  整数 posix_pathlen;
 
-  unsigned flags;
+  无符号 flags;
 
-  void init (const char *dev, const char *path, unsigned flags);
+  空 init (常量 字符 *dev, 常量 字符 *path, 无符号 flags);
 
-  struct mntent *getmntent ();
-  int build_win32 (char *, const char *, unsigned *, unsigned);
+  结构体 mntent *getmntent ();
+  整数 build_win32 (字符 *, 常量 字符 *, 无符号 *, 无符号);
 };
 
 /* Don't change this number willy-nilly.  What we need is to have a more
@@ -160,92 +160,92 @@ class mount_item
    for a long while yet.  */
 #define MAX_MOUNTS 64
 
-class reg_key;
-struct device;
+类 reg_key;
+结构体 device;
 
 /* NOTE: Do not make gratuitous changes to the names or organization of the
    below class.  The layout is checksummed to determine compatibility between
    different cygwin versions. */
-class mount_info
+类 mount_info
 {
- public:
-  int nmounts;
+ 公开:
+  整数 nmounts;
   mount_item mount[MAX_MOUNTS];
 
-  static bool got_usr_bin;
-  static int root_idx;
+  静态 布尔类型 got_usr_bin;
+  静态 整数 root_idx;
 
   /* cygdrive_prefix is used as the root of the path automatically
      prepended to a path when the path has no associated mount.
      cygdrive_flags are the default flags for the cygdrives. */
-  char cygdrive[CYG_MAX_PATH];
+  字符 cygdrive[CYG_MAX_PATH];
   size_t cygdrive_len;
-  unsigned cygdrive_flags;
- private:
-  int posix_sorted[MAX_MOUNTS];
-  int native_sorted[MAX_MOUNTS];
-  int longest_posix_sorted[MAX_MOUNTS];
-  int shortest_native_sorted[MAX_MOUNTS];
+  无符号 cygdrive_flags;
+ 私有:
+  整数 posix_sorted[MAX_MOUNTS];
+  整数 native_sorted[MAX_MOUNTS];
+  整数 longest_posix_sorted[MAX_MOUNTS];
+  整数 shortest_native_sorted[MAX_MOUNTS];
 
- public:
-  void init (bool);
-  int add_item (const char *dev, const char *path, unsigned flags);
-  int del_item (const char *path, unsigned flags);
+ 公开:
+  空 init (布尔类型);
+  整数 add_item (常量 字符 *dev, 常量 字符 *path, 无符号 flags);
+  整数 del_item (常量 字符 *path, 无符号 flags);
 
-  int conv_to_win32_path (const char *src_path, char *dst, device&,
-			  unsigned *flags = NULL);
-  int conv_to_posix_path (PWCHAR src_path, char *posix_path, int ccp_flags);
-  int conv_to_posix_path (const char *src_path, char *posix_path,
-			  int ccp_flags);
-  struct mntent *getmntent (int x);
+  整数 conv_to_win32_path (常量 字符 *src_path, 字符 *dst, device&,
+			  无符号 *flags = NULL);
+  整数 conv_to_posix_path (PWCHAR src_path, 字符 *posix_path, 整数 ccp_flags);
+  整数 conv_to_posix_path (常量 字符 *src_path, 字符 *posix_path,
+			  整数 ccp_flags);
+  结构体 mntent *getmntent (整数 x);
 
-  int write_cygdrive_info (const char *cygdrive_prefix, unsigned flags);
-  int get_cygdrive_info (char *user, char *system, char* user_flags,
-			 char* system_flags);
-  void cygdrive_posix_path (const char *src, char *dst, int flags);
-  size_t get_mounts_here (const char *parent_dir, size_t,
+  整数 write_cygdrive_info (常量 字符 *cygdrive_prefix, 无符号 flags);
+  整数 get_cygdrive_info (字符 *user, 字符 *system, 字符* user_flags,
+			 字符* system_flags);
+  空 cygdrive_posix_path (常量 字符 *src, 字符 *dst, 整数 flags);
+  size_t get_mounts_here (常量 字符 *parent_dir, size_t,
 			  PUNICODE_STRING mount_points,
 			  PUNICODE_STRING cygd);
-  void free_mounts_here (PUNICODE_STRING, int, PUNICODE_STRING);
+  空 free_mounts_here (PUNICODE_STRING, 整数, PUNICODE_STRING);
 
 
- private:
-  void sort ();
-  void mount_slash ();
-  void create_root_entry (const PWCHAR root);
+ 私有:
+  空 sort ();
+  空 mount_slash ();
+  空 create_root_entry (常量 PWCHAR root);
 
-  bool from_fstab_line (char *line, bool user);
-  bool from_fstab (bool user, WCHAR [], PWCHAR);
+  布尔类型 from_fstab_line (字符 *line, 布尔类型 user);
+  布尔类型 from_fstab (布尔类型 user, WCHAR [], PWCHAR);
 
-  int cygdrive_win32_path (const char *src, char *dst, int& unit);
-  struct mntent *cygdrive_getmntent ();
+  整数 cygdrive_win32_path (常量 字符 *src, 字符 *dst, 整数& unit);
+  结构体 mntent *cygdrive_getmntent ();
 };
 
-enum {
-  NO_FLOPPIES = false,
-  WITH_FLOPPIES = true
+枚举 {
+  NO_FLOPPIES = 假,
+  WITH_FLOPPIES = 真
 };
 
-class dos_drive_mappings
+类 dos_drive_mappings
 {
-  struct mapping
+  结构体 mapping
   {
     mapping *next;
     size_t ntlen;
-    wchar_t *ntdevpath;
-    struct dosmount
+    宽字符 *ntdevpath;
+    结构体 dosmount
     {
       dosmount *next;
-      wchar_t *path;
+      宽字符 *path;
       size_t len;
     } dos;
   } *mappings, *cur_mapping;
   mapping::dosmount *cur_dos;
 
-public:
-  dos_drive_mappings (bool with_floppies);
+公开:
+  dos_drive_mappings (布尔类型 with_floppies);
   ~dos_drive_mappings ();
-  wchar_t *fixup_if_match (wchar_t *path);
-  const wchar_t *next_dos_mount ();
+  宽字符 *fixup_if_match (宽字符 *path);
+  常量 宽字符 *next_dos_mount ();
 };
 #endif

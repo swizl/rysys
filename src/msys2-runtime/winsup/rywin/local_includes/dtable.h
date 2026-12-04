@@ -14,105 +14,105 @@ details. */
 #include "thread.h"
 #include "sync.h"
 
-class suffix_info;
+类 suffix_info;
 
 #define BFH_OPTS (PC_NULLEMPTY | PC_FULL | PC_POSIX)
 #define FDTAB_RESERVED ((fhandler_base *) -1)
-class dtable
+类 dtable
 {
-  class dtable_fds
+  类 dtable_fds
   {
     fhandler_base **fds;
-  public:
-    inline void set_fhandler (int fd, fhandler_base *fh) {fds[fd] = fh;}
-    inline fhandler_base *operator [](int fd) const
+  公开:
+    内联 空 set_fhandler (整数 fd, fhandler_base *fh) {fds[fd] = fh;}
+    内联 fhandler_base *运算符 [](整数 fd) 常量
     {
       fhandler_base *fh = fds[fd];
-      return (fh == FDTAB_RESERVED) ? NULL : fh;
+      返回 (fh == FDTAB_RESERVED) ? NULL : fh;
     }
-    operator fhandler_base **() {return fds;}
-    void operator = (fhandler_base **ptr) {fds = ptr;}
-    inline void reserve (int fd) { fds[fd] = FDTAB_RESERVED; }
-    inline void unreserve (int fd)
+    运算符 fhandler_base **() {返回 fds;}
+    空 运算符 = (fhandler_base **ptr) {fds = ptr;}
+    内联 空 reserve (整数 fd) { fds[fd] = FDTAB_RESERVED; }
+    内联 空 unreserve (整数 fd)
     {
-      if (fds[fd] == FDTAB_RESERVED)
+      如果 (fds[fd] == FDTAB_RESERVED)
 	fds[fd] = NULL;
     }
-    inline bool reserved (int fd) { return fds[fd] == FDTAB_RESERVED; }
+    内联 布尔类型 reserved (整数 fd) { 返回 fds[fd] == FDTAB_RESERVED; }
   };
   dtable_fds fds;
   fhandler_base **archetypes;
-  unsigned narchetypes;
-  unsigned farchetype;
-  static const int initial_archetype_size = 8;
+  无符号 narchetypes;
+  无符号 farchetype;
+  静态 常量 整数 initial_archetype_size = 8;
   size_t first_fd_for_open;
-  int cnt_need_fixup_before;
-public:
+  整数 cnt_need_fixup_before;
+公开:
   size_t size;
 
   dtable () : archetypes (NULL), narchetypes (0), farchetype (0), first_fd_for_open(3), cnt_need_fixup_before(0) {}
-  void init () {first_fd_for_open = 3;}
+  空 init () {first_fd_for_open = 3;}
 
-  void dec_need_fixup_before ()
-    { if (cnt_need_fixup_before > 0) --cnt_need_fixup_before; }
-  void inc_need_fixup_before ()
+  空 dec_need_fixup_before ()
+    { 如果 (cnt_need_fixup_before > 0) --cnt_need_fixup_before; }
+  空 inc_need_fixup_before ()
     { cnt_need_fixup_before++; }
-  bool need_fixup_before ()
-    { return cnt_need_fixup_before > 0; }
+  布尔类型 need_fixup_before ()
+    { 返回 cnt_need_fixup_before > 0; }
 
-  void move_fd (int, int);
-  int vfork_child_dup ();
-  void vfork_parent_restore ();
-  void vfork_child_fixup ();
-  fhandler_base *dup_worker (fhandler_base *oldfh, int flags);
-  int extend (size_t, size_t);
-  void fixup_after_fork (HANDLE);
-  void fixup_close (size_t, fhandler_base *);
+  空 move_fd (整数, 整数);
+  整数 vfork_child_dup ();
+  空 vfork_parent_restore ();
+  空 vfork_child_fixup ();
+  fhandler_base *dup_worker (fhandler_base *oldfh, 整数 flags);
+  整数 extend (size_t, size_t);
+  空 fixup_after_fork (HANDLE);
+  空 fixup_close (size_t, fhandler_base *);
 
-  inline int not_open (int fd)
+  内联 整数 not_open (整数 fd)
   {
     lock ();
-    int res = fd < 0 || fd >= (int) size || fds[fd] == NULL;
+    整数 res = fd < 0 || fd >= (整数) size || fds[fd] == NULL;
     unlock ();
-    return res;
+    返回 res;
   }
-  int find_unused_handle (size_t start);
-  int find_unused_handle () { return find_unused_handle (first_fd_for_open);}
-  void release (int fd);
-  void init_std_file_from_handle (int fd, HANDLE handle);
-  int dup3 (int oldfd, int newfd, int flags);
-  void fixup_after_exec ();
-  inline void set_fhandler (int fd, fhandler_base *fh)
+  整数 find_unused_handle (size_t start);
+  整数 find_unused_handle () { 返回 find_unused_handle (first_fd_for_open);}
+  空 release (整数 fd);
+  空 init_std_file_from_handle (整数 fd, HANDLE handle);
+  整数 dup3 (整数 oldfd, 整数 newfd, 整数 flags);
+  空 fixup_after_exec ();
+  内联 空 set_fhandler (整数 fd, fhandler_base *fh)
   {
     fds.set_fhandler (fd, fh);
   }
-  inline fhandler_base *operator [](int fd) const { return fds[fd]; }
-  bool select_read (int fd, select_stuff *);
-  bool select_write (int fd, select_stuff *);
-  bool select_except (int fd, select_stuff *);
-  operator fhandler_base **() {return fds;}
-  void stdio_init ();
-  void get_debugger_info ();
-  void set_file_pointers_for_exec ();
+  内联 fhandler_base *运算符 [](整数 fd) 常量 { 返回 fds[fd]; }
+  布尔类型 select_read (整数 fd, select_stuff *);
+  布尔类型 select_write (整数 fd, select_stuff *);
+  布尔类型 select_except (整数 fd, select_stuff *);
+  运算符 fhandler_base **() {返回 fds;}
+  空 stdio_init ();
+  空 get_debugger_info ();
+  空 set_file_pointers_for_exec ();
   fhandler_base *find_archetype (device& dev);
   fhandler_base **add_archetype ();
-  void delete_archetype (fhandler_base *);
-  void fixup_before_exec (DWORD win_proc_id);
-  void fixup_before_fork (DWORD win_proc_id);
-  void lock () {lock_process::locker.acquire ();}
-  void unlock () {lock_process::locker.release ();}
-  inline void reserve (int fd) { fds.reserve (fd); }
-  inline void unreserve (int fd) { fds.unreserve (fd); }
-  inline bool reserved (int fd) { return fds.reserved (fd); }
+  空 delete_archetype (fhandler_base *);
+  空 fixup_before_exec (DWORD win_proc_id);
+  空 fixup_before_fork (DWORD win_proc_id);
+  空 lock () {lock_process::locker.acquire ();}
+  空 unlock () {lock_process::locker.release ();}
+  内联 空 reserve (整数 fd) { fds.reserve (fd); }
+  内联 空 unreserve (整数 fd) { fds.unreserve (fd); }
+  内联 布尔类型 reserved (整数 fd) { 返回 fds.reserved (fd); }
 };
 
-fhandler_base *build_fh_dev (const device&, const char * = NULL);
-fhandler_base *build_fh_name (const char *, unsigned = 0, suffix_info * = NULL);
+fhandler_base *build_fh_dev (常量 device&, 常量 字符 * = NULL);
+fhandler_base *build_fh_name (常量 字符 *, 无符号 = 0, suffix_info * = NULL);
 fhandler_base *build_fh_pc (path_conv& pc);
 
-void dtable_init ();
-void stdio_init ();
-extern dtable fdtab;
+空 dtable_init ();
+空 stdio_init ();
+外部 dtable fdtab;
 
-extern "C" int getfdtabsize ();
-extern "C" void setfdtabsize (int);
+外部 "C" 整数 getfdtabsize ();
+外部 "C" 空 setfdtabsize (整数);

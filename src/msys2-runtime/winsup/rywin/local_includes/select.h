@@ -9,93 +9,93 @@ details. */
 #ifndef _SELECT_H_
 #define _SELECT_H_
 
-struct fh_select_data_serial
+结构体 fh_select_data_serial
 {
   DWORD event;
   OVERLAPPED ov;
 
-  fh_select_data_serial () : event (0) { memset (&ov, 0, sizeof ov); }
+  fh_select_data_serial () : event (0) { memset (&ov, 0, 大小 ov); }
 };
 
-struct select_record
+结构体 select_record
 {
-  int fd;
+  整数 fd;
   HANDLE h;
   fhandler_base *fh;
   _cygtls *tls;
-  int thread_errno;
-  bool windows_handle;
-  bool read_ready, write_ready, except_ready;
-  bool read_selected, write_selected, except_selected;
-  bool except_on_write;
-  int (*startup) (select_record *, class select_stuff *);
-  int (*peek) (select_record *, bool);
-  int (*verify) (select_record *, fd_set *, fd_set *, fd_set *);
-  void (*cleanup) (select_record *, class select_stuff *);
-  struct select_record *next;
+  整数 thread_errno;
+  布尔类型 windows_handle;
+  布尔类型 read_ready, write_ready, except_ready;
+  布尔类型 read_selected, write_selected, except_selected;
+  布尔类型 except_on_write;
+  整数 (*startup) (select_record *, 类 select_stuff *);
+  整数 (*peek) (select_record *, 布尔类型);
+  整数 (*verify) (select_record *, fd_set *, fd_set *, fd_set *);
+  空 (*cleanup) (select_record *, 类 select_stuff *);
+  结构体 select_record *next;
   /* If an fhandler type needs per-fhandler, per-select data, this union
      is the place to add it.  First candidate: fhandler_serial. */
-  union
+  联合体
   {
     fh_select_data_serial *fh_data_serial;
-    void *fh_data_union; /* type-agnostic placeholder for constructor */
+    空 *fh_data_union; /* type-agnostic placeholder for constructor */
   };
-  void set_select_errno () {__seterrno (); thread_errno = errno;}
-  int saw_error () {return thread_errno;}
-  select_record (int): next (NULL) {}
+  空 set_select_errno () {__seterrno (); thread_errno = errno;}
+  整数 saw_error () {返回 thread_errno;}
+  select_record (整数): next (NULL) {}
   select_record () :
     fd (0), h (NULL), fh (NULL), tls (&_my_tls), thread_errno (0),
-    windows_handle (false), read_ready (false), write_ready (false),
-    except_ready (false), read_selected (false), write_selected (false),
-    except_selected (false), except_on_write (false),
+    windows_handle (假), read_ready (假), write_ready (假),
+    except_ready (假), read_selected (假), write_selected (假),
+    except_selected (假), except_on_write (假),
     startup (NULL), peek (NULL), verify (NULL), cleanup (NULL),
     next (NULL), fh_data_union (NULL) {}
 #ifdef DEBUGGING
-  void dump_select_record ();
+  空 dump_select_record ();
 #endif
 };
 
-struct select_info
+结构体 select_info
 {
   cygthread *thread;
-  bool stop_thread;
+  布尔类型 stop_thread;
   HANDLE bye;
   select_record *start;
   select_info (): thread (NULL), stop_thread (0), start (NULL) {}
 };
 
-struct select_console_info: public select_info
+结构体 select_console_info: 公开 select_info
 {
   select_console_info (): select_info () {}
 };
 
-struct select_pipe_info: public select_info
+结构体 select_pipe_info: 公开 select_info
 {
   select_pipe_info (): select_info () {}
 };
 
-struct select_fifo_info: public select_info
+结构体 select_fifo_info: 公开 select_info
 {
   select_fifo_info (): select_info () {}
 };
 
-struct select_socket_info: public select_info
+结构体 select_socket_info: 公开 select_info
 {
-  int num_w4;
+  整数 num_w4;
   LONG *ser_num;
   HANDLE *w4;
   select_socket_info (): select_info (), num_w4 (0), ser_num (0), w4 (NULL) {}
 };
 
-struct select_dsp_info: public select_info
+结构体 select_dsp_info: 公开 select_info
 {
   select_dsp_info (): select_info () {}
 };
 
-class select_stuff
+类 select_stuff
 {
-public:
-  enum wait_states
+公开:
+  枚举 wait_states
   {
     select_signalled = -3,
     select_error = -1,
@@ -104,8 +104,8 @@ public:
   };
 
   ~select_stuff ();
-  bool return_on_signal;
-  bool always_ready, windows_used;
+  布尔类型 return_on_signal;
+  布尔类型 always_ready, windows_used;
   select_record start;
 
   /* If an fhandler type needs a singleton per-select datastructure for all
@@ -119,14 +119,14 @@ public:
   select_socket_info *device_specific_socket;
   select_dsp_info *device_specific_dsp;
 
-  bool test_and_set (int, fd_set *, fd_set *, fd_set *);
-  int poll (fd_set *, fd_set *, fd_set *);
+  布尔类型 test_and_set (整数, fd_set *, fd_set *, fd_set *);
+  整数 poll (fd_set *, fd_set *, fd_set *);
   wait_states wait (fd_set *, fd_set *, fd_set *, LONGLONG);
-  void cleanup ();
-  void destroy ();
+  空 cleanup ();
+  空 destroy ();
 
-  select_stuff (): return_on_signal (false), always_ready (false),
-		   windows_used (false), start (),
+  select_stuff (): return_on_signal (假), always_ready (假),
+		   windows_used (假), start (),
 		   device_specific_console (NULL),
 		   device_specific_pipe (NULL),
 		   device_specific_ptys (NULL),
@@ -136,10 +136,10 @@ public:
 		   {}
 };
 
-extern "C" int cygwin_select (int , fd_set *, fd_set *, fd_set *,
-			      struct timeval *to);
+外部 "C" 整数 cygwin_select (整数 , fd_set *, fd_set *, fd_set *,
+			      结构体 timeval *to);
 
-ssize_t pipe_data_available (int, fhandler_base *, HANDLE, int);
+ssize_t pipe_data_available (整数, fhandler_base *, HANDLE, 整数);
 
 #define PDA_READ	0x00
 #define PDA_WRITE	0x01

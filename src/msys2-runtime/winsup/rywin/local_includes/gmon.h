@@ -51,7 +51,7 @@
 #include <profile.h>
 #else
 #define _MCOUNT_CALL
-extern void mcount(void);
+外部 空 mcount(空);
 #define _MCOUNT_DECL __attribute__((gnu_inline)) __inline__ \
    void _MCOUNT_CALL _mcount_private
 #define MCOUNT
@@ -67,13 +67,13 @@ extern void mcount(void);
 /*
  * Structure prepended to gmon.out profiling data file.
  */
-struct gmonhdr {
+结构体 gmonhdr {
 	size_t	lpc;		/* base pc address of sample buffer */
 	size_t	hpc;		/* max pc address of sampled buffer */
-	int	ncnt;		/* size of sample buffer (plus this header) */
-	int	version;	/* version number */
-	int	profrate;	/* profiling clock rate */
-	int	spare[3];	/* reserved */
+	整数	ncnt;		/* size of sample buffer (plus this header) */
+	整数	version;	/* version number */
+	整数	profrate;	/* profiling clock rate */
+	整数	spare[3];	/* reserved */
 };
 #define GMONVERSION	0x00051879
 
@@ -124,9 +124,9 @@ struct gmonhdr {
 #define MINARCS		50
 #define MAXARCS		((1 << (8 * sizeof(HISTCOUNTER))) - 2)
 
-struct tostruct {
+结构体 tostruct {
 	size_t		selfpc;
-	long		count;
+	长整型		count;
 	u_int16_t	link;
 	u_int16_t	pad;
 };
@@ -135,10 +135,10 @@ struct tostruct {
  * a raw arc, with pointers to the calling site and
  * the called site and a count.
  */
-struct rawarc {
+结构体 rawarc {
 	size_t	raw_frompc;
 	size_t	raw_selfpc;
-	long	raw_count;
+	长整型	raw_count;
 };
 
 /*
@@ -150,21 +150,21 @@ struct rawarc {
 /*
  * The profiling data structures are housed in this structure.
  */
-struct gmonparam {
-	volatile LONG	state;
+结构体 gmonparam {
+	易变 LONG	state;
 	u_int16_t	*kcount;
 	size_t		kcountsize;
 	u_int16_t	*froms;
 	size_t		fromssize;
-	struct tostruct	*tos;
+	结构体 tostruct	*tos;
 	size_t		tossize;
-	long		tolimit;
+	长整型		tolimit;
 	size_t		lowpc;
 	size_t		highpc;
 	size_t		textsize;
 	size_t		hashfraction;
 };
-extern struct gmonparam _gmonparam;
+外部 结构体 gmonparam _gmonparam;
 
 /*
  * Possible states of profiling.

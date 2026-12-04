@@ -11,7 +11,7 @@ details. */
 
 #undef cfree
 
-enum cygheap_types
+枚举 cygheap_types
 {
   HEAP_FHANDLER,
   HEAP_STR,
@@ -37,19 +37,19 @@ enum cygheap_types
   HEAP_3_FHANDLER
 };
 
-extern "C" {
-void cfree (void *);
-void *cmalloc (cygheap_types, size_t);
-void *crealloc (void *, size_t);
-void *ccalloc (cygheap_types, size_t, size_t);
-void *cmalloc_abort (cygheap_types, size_t);
-void *crealloc_abort (void *, size_t);
-void *ccalloc_abort (cygheap_types, size_t, size_t);
+外部 "C" {
+空 cfree (空 *);
+空 *cmalloc (cygheap_types, size_t);
+空 *crealloc (空 *, size_t);
+空 *ccalloc (cygheap_types, size_t, size_t);
+空 *cmalloc_abort (cygheap_types, size_t);
+空 *crealloc_abort (空 *, size_t);
+空 *ccalloc_abort (cygheap_types, size_t, size_t);
 PWCHAR cwcsdup (PCWSTR);
 PWCHAR cwcsdup1 (PCWSTR);
-char *cstrdup (const char *);
-char *cstrdup1 (const char *);
-void cfree_and_set (char *&, char * = NULL);
+字符 *cstrdup (常量 字符 *);
+字符 *cstrdup1 (常量 字符 *);
+空 cfree_and_set (字符 *&, 字符 * = NULL);
 }
 
 #endif /*_CYGHEAP_MALLOC_H*/

@@ -11,7 +11,7 @@
 #define WAIT_CANCELED   (WAIT_OBJECT_0 + 2)
 #define WAIT_SIGNALED  (WAIT_OBJECT_0 + 1)
 
-enum cw_wait_mask
+枚举 cw_wait_mask
 {
   cw_cancel =		0x0001,	/* Cancellation point.  Return to caller. */
   cw_cancel_self =	0x0002,	/* Cancellation point.  Cancel self. */
@@ -21,38 +21,38 @@ enum cw_wait_mask
   cw_sig_restart =	0x0020	/* Restart even if SA_RESTART isn't set. */
 };
 
-extern LARGE_INTEGER cw_nowait_storage;
+外部 LARGE_INTEGER cw_nowait_storage;
 #define cw_nowait (&cw_nowait_storage)
 #define cw_infinite ((PLARGE_INTEGER) NULL)
 
-const unsigned cw_std_mask = cw_cancel | cw_cancel_self | cw_sig;
+常量 无符号 cw_std_mask = cw_cancel | cw_cancel_self | cw_sig;
 
 DWORD cygwait (HANDLE, PLARGE_INTEGER timeout,
-		       unsigned = cw_std_mask);
+		       无符号 = cw_std_mask);
 
-extern inline DWORD __attribute__ ((always_inline))
-cygwait (HANDLE h, DWORD howlong, unsigned mask)
+外部 内联 DWORD 属性 ((always_inline))
+cygwait (HANDLE h, DWORD howlong, 无符号 mask)
 {
   LARGE_INTEGER li_howlong;
   PLARGE_INTEGER pli_howlong;
-  if (howlong == INFINITE)
+  如果 (howlong == INFINITE)
     pli_howlong = NULL;
-  else
+  否则
     {
       li_howlong.QuadPart = -(10000ULL * howlong);
       pli_howlong = &li_howlong;
     }
-  return cygwait (h, pli_howlong, mask);
+  返回 cygwait (h, pli_howlong, mask);
 }
 
-static inline DWORD __attribute__ ((always_inline))
+静态 内联 DWORD 属性 ((always_inline))
 cygwait (HANDLE h, DWORD howlong = INFINITE)
 {
-  return cygwait (h, howlong, cw_cancel | cw_sig);
+  返回 cygwait (h, howlong, cw_cancel | cw_sig);
 }
 
-static inline DWORD __attribute__ ((always_inline))
+静态 内联 DWORD 属性 ((always_inline))
 cygwait (DWORD howlong)
 {
-  return cygwait (NULL, howlong);
+  返回 cygwait (NULL, howlong);
 }

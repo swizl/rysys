@@ -12,78 +12,78 @@ details. */
 #include_next <string.h>
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
 #undef strchrnul
 #define strchrnul cygwin_strchrnul
-static inline char *
-strchrnul (const char *s, int c)
+静态 内联 字符 *
+strchrnul (常量 字符 *s, 整数 c)
 {
-  while (*s != (char) c && *s != 0)
+  当 (*s != (字符) c && *s != 0)
     ++s;
-  return (char *) s;
+  返回 (字符 *) s;
 }
 
 #ifdef __日月内部__
 
-extern const char isalpha_array[];
+外部 常量 字符 isalpha_array[];
 
-static inline int
-ascii_strcasematch (const char *cs, const char *ct)
+静态 内联 整数
+ascii_strcasematch (常量 字符 *cs, 常量 字符 *ct)
 {
-  const unsigned char *us, *ut;
+  常量 无符号 字符 *us, *ut;
 
-  us = (const unsigned char *) cs;
-  ut = (const unsigned char *) ct;
+  us = (常量 无符号 字符 *) cs;
+  ut = (常量 无符号 字符 *) ct;
 
-  while (us[0] == ut[0] || (us[0] ^ isalpha_array[us[0]]) == ut[0])
+  当 (us[0] == ut[0] || (us[0] ^ isalpha_array[us[0]]) == ut[0])
     {
-      if (us[0] == 0)
-	return 1;
+      如果 (us[0] == 0)
+	返回 1;
       ++us, ++ut;
     }
-  return 0;
+  返回 0;
 }
 
-static inline int
-ascii_strncasematch (const char *cs, const char *ct, size_t n)
+静态 内联 整数
+ascii_strncasematch (常量 字符 *cs, 常量 字符 *ct, size_t n)
 {
-  const unsigned char *us, *ut;
+  常量 无符号 字符 *us, *ut;
 
-  if (!n)
-   return 1;
-  us = (const unsigned char *) cs;
-  ut = (const unsigned char *) ct;
+  如果 (!n)
+   返回 1;
+  us = (常量 无符号 字符 *) cs;
+  ut = (常量 无符号 字符 *) ct;
 
-  while (us[0] == ut[0] || (us[0] ^ isalpha_array[us[0]]) == ut[0])
+  当 (us[0] == ut[0] || (us[0] ^ isalpha_array[us[0]]) == ut[0])
     {
       --n;
-      if (!n || us[0] == 0)
-        return 1;
+      如果 (!n || us[0] == 0)
+        返回 1;
       ++us, ++ut;
     }
-  return 0;
+  返回 0;
 }
 
 #undef strcasecmp
 #define strcasecmp cygwin_strcasecmp
-int cygwin_strcasecmp (const char *, const char *);
+整数 cygwin_strcasecmp (常量 字符 *, 常量 字符 *);
 
 #undef strncasecmp
 #define strncasecmp cygwin_strncasecmp
-int cygwin_strncasecmp (const char *, const char *, size_t);
+整数 cygwin_strncasecmp (常量 字符 *, 常量 字符 *, size_t);
 
 #define strcasematch(s1,s2)	(!cygwin_strcasecmp ((s1),(s2)))
 #define strncasematch(s1,s2,n)	(!cygwin_strncasecmp ((s1),(s2),(n)))
 
-char *strlwr (char *);
-char *strupr (char *);
+字符 *strlwr (字符 *);
+字符 *strupr (字符 *);
 
 #endif /* __日月内部__ */
 
-char *strccpy (char *__restrict s1, const char **__restrict s2,
-			 char c);
+字符 *strccpy (字符 *__restrict s1, 常量 字符 **__restrict s2,
+			 字符 c);
 
 #ifdef __cplusplus
 }

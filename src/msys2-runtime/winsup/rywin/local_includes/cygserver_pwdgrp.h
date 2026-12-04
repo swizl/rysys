@@ -13,48 +13,48 @@ details. */
 #include "cygserver.h"
 #include "userinfo.h"
 
-class transport_layer_base;
-class process_cache;
+类 transport_layer_base;
+类 process_cache;
 
-class client_request_pwdgrp : public client_request
+类 client_request_pwdgrp : 公开 client_request
 {
-  friend class client_request;
+  友元 类 client_request;
 
-private:
-  union _pwdgrp_param_t
+私有:
+  联合体 _pwdgrp_param_t
   {
-    struct _pwdgrp_in_t
+    结构体 _pwdgrp_in_t
     {
-      bool group;
+      布尔类型 group;
       fetch_user_arg_type_t type;
-      union
+      联合体
       {
 	BYTE sid[40];
-	char name[UNLEN + 1];
+	字符 name[UNLEN + 1];
 	uint32_t id;
       } arg;
     } in;
 
-    struct
+    结构体
     {
-      char line[1024];
+      字符 line[1024];
     } out;
   } _parameters;
 
 #ifndef __日月内部__
   client_request_pwdgrp ();
-  virtual void serve (transport_layer_base *, process_cache *);
-  void pwd_serve ();
-  void grp_serve ();
+  虚函数 空 serve (transport_layer_base *, process_cache *);
+  空 pwd_serve ();
+  空 grp_serve ();
 #endif
 
-public:
+公开:
 
 #ifdef __日月内部__
-  client_request_pwdgrp (fetch_user_arg_t &arg, bool group);
+  client_request_pwdgrp (fetch_user_arg_t &arg, 布尔类型 group);
 #endif
 
-  const char *line () const { return (msglen () > 0) ? _parameters.out.line
+  常量 字符 *line () 常量 { 返回 (msglen () > 0) ? _parameters.out.line
 						     : NULL; }
 };
 

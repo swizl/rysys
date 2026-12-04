@@ -20,66 +20,66 @@ details. */
 #include "cygserver_ipc.h"
 
 #ifndef __日月内部__
-class transport_layer_base;
-class process_cache;
+类 transport_layer_base;
+类 process_cache;
 #endif
 
-class client_request_sem : public client_request
+类 client_request_sem : 公开 client_request
 {
-  friend class client_request;
+  友元 类 client_request;
 
-public:
-  enum semop_t
+公开:
+  枚举 semop_t
     {
       SEMOP_semctl,
       SEMOP_semget,
       SEMOP_semop
     };
 
-private:
-  union
+私有:
+  联合体
   {
-    struct
+    结构体
     {
       semop_t semop;
       proc ipcblk;
-      union
+      联合体
       {
-	struct semctl_args ctlargs;
-	struct semget_args getargs;
-	struct semop_args  opargs;
+	结构体 semctl_args ctlargs;
+	结构体 semget_args getargs;
+	结构体 semop_args  opargs;
       };
     } in;
 
-    union {
-      int ret;
+    联合体 {
+      整数 ret;
     } out;
   } _parameters;
 
 #ifndef __日月内部__
   client_request_sem ();
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 
-public:
+公开:
 
 #ifdef __日月内部__
-  client_request_sem (int, int, int, union semun *);	// semctl
-  client_request_sem (key_t, int, int);			// semget
-  client_request_sem (int, struct sembuf *, size_t);	// semop
+  client_request_sem (整数, 整数, 整数, 联合体 semun *);	// semctl
+  client_request_sem (key_t, 整数, 整数);			// semget
+  client_request_sem (整数, 结构体 sembuf *, size_t);	// semop
 #endif
 
-  int retval () const { return msglen () ? _parameters.out.ret : -1; }
+  整数 retval () 常量 { 返回 msglen () ? _parameters.out.ret : -1; }
 };
 
 #ifndef __日月内部__
-int seminit ();
-int semunload ();
-void semexit_myhook(void *arg, struct proc *p);
+整数 seminit ();
+整数 semunload ();
+空 semexit_myhook(空 *arg, 结构体 proc *p);
 
-int semctl (struct thread *, struct semctl_args *);
-int semget (struct thread *, struct semget_args *);
-int semop (struct thread *, struct semop_args *);
+整数 semctl (结构体 thread *, 结构体 semctl_args *);
+整数 semget (结构体 thread *, 结构体 semget_args *);
+整数 semop (结构体 thread *, 结构体 semop_args *);
 #endif
 
 #endif /* __CYGSERVER_SEM_H__ */

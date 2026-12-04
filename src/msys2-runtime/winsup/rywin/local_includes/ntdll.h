@@ -12,7 +12,7 @@
 
 /* Values for Cygwin AF_UNIX socket reparse points. */
 #define IO_REPARSE_TAG_CYGUNIX	(0x00006375)
-extern GUID __cygwin_socket_guid;
+外部 GUID __cygwin_socket_guid;
 #define CYGWIN_SOCKET_GUID (&__cygwin_socket_guid)
 
 /* Status codes not known to Mingw-w64 yet.  The error code needs to
@@ -191,7 +191,7 @@ extern GUID __cygwin_socket_guid;
 #define FSCTL_PIPE_FLUSH	CTL_CODE(FILE_DEVICE_NAMED_PIPE, 16, \
 					 METHOD_BUFFERED, FILE_WRITE_DATA)
 
-typedef enum _FILE_INFORMATION_CLASS
+类型定义 枚举 _FILE_INFORMATION_CLASS
 {
   FileDirectoryInformation = 1,			//  1
   FileFullDirectoryInformation,			//  2
@@ -271,7 +271,7 @@ typedef enum _FILE_INFORMATION_CLASS
   FileMaximumInformation
 } FILE_INFORMATION_CLASS, *PFILE_INFORMATION_CLASS;
 
-typedef struct _FILE_DIRECTORY_INFORMATION	//  1
+类型定义 结构体 _FILE_DIRECTORY_INFORMATION	//  1
 {
   ULONG  NextEntryOffset;
   ULONG  FileIndex;
@@ -286,7 +286,7 @@ typedef struct _FILE_DIRECTORY_INFORMATION	//  1
   WCHAR  FileName[1];
 } FILE_DIRECTORY_INFORMATION, *PFILE_DIRECTORY_INFORMATION;
 
-typedef struct _FILE_BOTH_DIR_INFORMATION	//  3
+类型定义 结构体 _FILE_BOTH_DIR_INFORMATION	//  3
 {
   ULONG  NextEntryOffset;
   ULONG  FileIndex;
@@ -304,7 +304,7 @@ typedef struct _FILE_BOTH_DIR_INFORMATION	//  3
   WCHAR  FileName[1];
 } FILE_BOTH_DIR_INFORMATION, *PFILE_BOTH_DIR_INFORMATION;
 
-typedef struct _FILE_BASIC_INFORMATION		//  4
+类型定义 结构体 _FILE_BASIC_INFORMATION		//  4
 {
   LARGE_INTEGER CreationTime;
   LARGE_INTEGER LastAccessTime;
@@ -313,7 +313,7 @@ typedef struct _FILE_BASIC_INFORMATION		//  4
   ULONG FileAttributes;
 } FILE_BASIC_INFORMATION, *PFILE_BASIC_INFORMATION;
 
-typedef struct _FILE_STANDARD_INFORMATION	//  5
+类型定义 结构体 _FILE_STANDARD_INFORMATION	//  5
 {
   LARGE_INTEGER AllocationSize;
   LARGE_INTEGER EndOfFile;
@@ -322,30 +322,30 @@ typedef struct _FILE_STANDARD_INFORMATION	//  5
   BOOLEAN Directory;
 } FILE_STANDARD_INFORMATION, *PFILE_STANDARD_INFORMATION;
 
-typedef struct _FILE_INTERNAL_INFORMATION	//  6
+类型定义 结构体 _FILE_INTERNAL_INFORMATION	//  6
 {
   LARGE_INTEGER IndexNumber;
 } FILE_INTERNAL_INFORMATION, *PFILE_INTERNAL_INFORMATION;
 
-typedef struct _FILE_EA_INFORMATION		//  7
+类型定义 结构体 _FILE_EA_INFORMATION		//  7
 {
   ULONG EaSize;
 } FILE_EA_INFORMATION, *PFILE_EA_INFORMATION;
 
-typedef struct _FILE_ACCESS_INFORMATION		//  8
+类型定义 结构体 _FILE_ACCESS_INFORMATION		//  8
 {
   ACCESS_MASK AccessFlags;
 } FILE_ACCESS_INFORMATION, *PFILE_ACCESS_INFORMATION;
 
-typedef struct _FILE_NAME_INFORMATION		//  9, 21, 40
+类型定义 结构体 _FILE_NAME_INFORMATION		//  9, 21, 40
 {
   ULONG FileNameLength;
   WCHAR FileName[1];
 } FILE_NAME_INFORMATION, *PFILE_NAME_INFORMATION;
 
-typedef struct _FILE_RENAME_INFORMATION		// 10, 56, 65, 66
+类型定义 结构体 _FILE_RENAME_INFORMATION		// 10, 56, 65, 66
 {
-  union
+  联合体
   {
     BOOLEAN ReplaceIfExists;	// FileRenameInformation
     ULONG Flags;		// FileRenameInformationEx
@@ -355,9 +355,9 @@ typedef struct _FILE_RENAME_INFORMATION		// 10, 56, 65, 66
   WCHAR FileName[1];
 } FILE_RENAME_INFORMATION, *PFILE_RENAME_INFORMATION;
 
-typedef struct _FILE_LINK_INFORMATION		// 11, 57, 72, 73
+类型定义 结构体 _FILE_LINK_INFORMATION		// 11, 57, 72, 73
 {
-  union
+  联合体
   {
     BOOLEAN ReplaceIfExists;	// FileLinkInformation
     ULONG Flags;		// FileLinkInformationEx
@@ -367,7 +367,7 @@ typedef struct _FILE_LINK_INFORMATION		// 11, 57, 72, 73
   WCHAR FileName[1];
 } FILE_LINK_INFORMATION, *PFILE_LINK_INFORMATION;
 
-typedef struct _FILE_NAMES_INFORMATION		// 12
+类型定义 结构体 _FILE_NAMES_INFORMATION		// 12
 {
   ULONG  NextEntryOffset;
   ULONG  FileIndex;
@@ -375,27 +375,27 @@ typedef struct _FILE_NAMES_INFORMATION		// 12
   WCHAR  FileName[1];
 } FILE_NAMES_INFORMATION, *PFILE_NAMES_INFORMATION;
 
-typedef struct _FILE_DISPOSITION_INFORMATION	// 13
+类型定义 结构体 _FILE_DISPOSITION_INFORMATION	// 13
 {
   BOOLEAN DeleteFile;
 } FILE_DISPOSITION_INFORMATION, *PFILE_DISPOSITION_INFORMATION;
 
-typedef struct _FILE_POSITION_INFORMATION	// 14
+类型定义 结构体 _FILE_POSITION_INFORMATION	// 14
 {
   LARGE_INTEGER CurrentByteOffset;
 } FILE_POSITION_INFORMATION, *PFILE_POSITION_INFORMATION;
 
-typedef struct _FILE_MODE_INFORMATION		// 16
+类型定义 结构体 _FILE_MODE_INFORMATION		// 16
 {
   ULONG Mode;
 } FILE_MODE_INFORMATION, *PFILE_MODE_INFORMATION;
 
-typedef struct _FILE_ALIGNMENT_INFORMATION	// 17
+类型定义 结构体 _FILE_ALIGNMENT_INFORMATION	// 17
 {
   ULONG AlignmentRequirement;
 } FILE_ALIGNMENT_INFORMATION;
 
-typedef struct _FILE_ALL_INFORMATION {		// 18
+类型定义 结构体 _FILE_ALL_INFORMATION {		// 18
   FILE_BASIC_INFORMATION     BasicInformation;
   FILE_STANDARD_INFORMATION  StandardInformation;
   FILE_INTERNAL_INFORMATION  InternalInformation;
@@ -407,23 +407,23 @@ typedef struct _FILE_ALL_INFORMATION {		// 18
   FILE_NAME_INFORMATION      NameInformation;
 } FILE_ALL_INFORMATION, *PFILE_ALL_INFORMATION;
 
-typedef struct _FILE_ALLOCATION_INFORMATION	// 19
+类型定义 结构体 _FILE_ALLOCATION_INFORMATION	// 19
 {
   LARGE_INTEGER AllocationSize;
 } FILE_ALLOCATION_INFORMATION, *PFILE_ALLOCATION_INFORMATION;
 
-typedef struct _FILE_END_OF_FILE_INFORMATION	// 20
+类型定义 结构体 _FILE_END_OF_FILE_INFORMATION	// 20
 {
   LARGE_INTEGER EndOfFile;
 } FILE_END_OF_FILE_INFORMATION, *PFILE_END_OF_FILE_INFORMATION;
 
-typedef struct _FILE_PIPE_INFORMATION		// 23
+类型定义 结构体 _FILE_PIPE_INFORMATION		// 23
 {
   ULONG ReadMode;
   ULONG CompletionMode;
 } FILE_PIPE_INFORMATION, *PFILE_PIPE_INFORMATION;
 
-typedef struct _FILE_PIPE_LOCAL_INFORMATION	// 24
+类型定义 结构体 _FILE_PIPE_LOCAL_INFORMATION	// 24
 {
   ULONG NamedPipeType;
   ULONG NamedPipeConfiguration;
@@ -437,7 +437,7 @@ typedef struct _FILE_PIPE_LOCAL_INFORMATION	// 24
   ULONG NamedPipeEnd;
 } FILE_PIPE_LOCAL_INFORMATION, *PFILE_PIPE_LOCAL_INFORMATION;
 
-typedef struct _FILE_COMPRESSION_INFORMATION	// 28
+类型定义 结构体 _FILE_COMPRESSION_INFORMATION	// 28
 {
   LARGE_INTEGER CompressedFileSize;
   USHORT CompressionFormat;
@@ -447,7 +447,7 @@ typedef struct _FILE_COMPRESSION_INFORMATION	// 28
   UCHAR Reserved[3];
 } FILE_COMPRESSION_INFORMATION, *PFILE_COMPRESSION_INFORMATION;
 
-typedef struct _FILE_NETWORK_OPEN_INFORMATION	// 34
+类型定义 结构体 _FILE_NETWORK_OPEN_INFORMATION	// 34
 {
   LARGE_INTEGER CreationTime;
   LARGE_INTEGER LastAccessTime;
@@ -458,7 +458,7 @@ typedef struct _FILE_NETWORK_OPEN_INFORMATION	// 34
   ULONG FileAttributes;
 } FILE_NETWORK_OPEN_INFORMATION, *PFILE_NETWORK_OPEN_INFORMATION;
 
-typedef struct _FILE_ID_BOTH_DIR_INFORMATION	// 37
+类型定义 结构体 _FILE_ID_BOTH_DIR_INFORMATION	// 37
 {
   ULONG  NextEntryOffset;
   ULONG  FileIndex;
@@ -477,21 +477,21 @@ typedef struct _FILE_ID_BOTH_DIR_INFORMATION	// 37
   WCHAR  FileName[1];
 } FILE_ID_BOTH_DIR_INFORMATION, *PFILE_ID_BOTH_DIR_INFORMATION;
 
-typedef struct _FILE_PROCESS_IDS_USING_FILE_INFORMATION	// 47
+类型定义 结构体 _FILE_PROCESS_IDS_USING_FILE_INFORMATION	// 47
 {
   ULONG NumberOfProcessIdsInList;
   ULONG_PTR ProcessIdList[1];
 } FILE_PROCESS_IDS_USING_FILE_INFORMATION,
   *PFILE_PROCESS_IDS_USING_FILE_INFORMATION;
 
-typedef struct _FILE_DISPOSITION_INFORMATION_EX	// 64
+类型定义 结构体 _FILE_DISPOSITION_INFORMATION_EX	// 64
 {
   ULONG Flags;
 } FILE_DISPOSITION_INFORMATION_EX, *PFILE_DISPOSITION_INFORMATION_EX;
 
 #if __MINGW64_VERSION_MAJOR < 13
 
-typedef struct _FILE_STAT_INFORMATION		// 68
+类型定义 结构体 _FILE_STAT_INFORMATION		// 68
 {
   LARGE_INTEGER FileId;
   LARGE_INTEGER CreationTime;
@@ -506,14 +506,14 @@ typedef struct _FILE_STAT_INFORMATION		// 68
   ACCESS_MASK EffectiveAccess;
 } FILE_STAT_INFORMATION, *PFILE_STAT_INFORMATION;
 
-typedef struct _FILE_CASE_SENSITIVE_INFORMATION	// 71
+类型定义 结构体 _FILE_CASE_SENSITIVE_INFORMATION	// 71
 {
   ULONG Flags;
 } FILE_CASE_SENSITIVE_INFORMATION, *PFILE_CASE_SENSITIVE_INFORMATION;
 
 #endif
 
-enum {
+枚举 {
   FILE_LINK_REPLACE_IF_EXISTS				= 0x01,
   FILE_LINK_POSIX_SEMANTICS				= 0x02,
   FILE_LINK_SUPPRESS_STORAGE_RESERVE_INHERITANCE	= 0x08,
@@ -523,7 +523,7 @@ enum {
   FILE_LINK_IGNORE_READONLY_ATTRIBUTE			= 0x40
 };
 
-enum {
+枚举 {
   FILE_DISPOSITION_DO_NOT_DELETE			= 0x00,
   FILE_DISPOSITION_DELETE				= 0x01,
   FILE_DISPOSITION_POSIX_SEMANTICS			= 0x02,
@@ -532,7 +532,7 @@ enum {
   FILE_DISPOSITION_IGNORE_READONLY_ATTRIBUTE		= 0x10,
 };
 
-enum
+枚举
 {
   FILE_RENAME_REPLACE_IF_EXISTS				= 0x01,
   FILE_RENAME_POSIX_SEMANTICS				= 0x02,
@@ -545,25 +545,25 @@ enum
 };
 
 #if (__MINGW64_VERSION_MAJOR < 11)
-enum
+枚举
 {
   FILE_CS_FLAG_CASE_SENSITIVE_DIR			= 0x01
 };
 #endif
 
-enum
+枚举
 {
   FILE_PIPE_QUEUE_OPERATION = 0,
   FILE_PIPE_COMPLETE_OPERATION = 1
 };
 
-enum
+枚举
 {
   FILE_PIPE_BYTE_STREAM_MODE = 0,
   FILE_PIPE_MESSAGE_MODE = 1
 };
 
-enum
+枚举
 {
   FILE_PIPE_DISCONNECTED_STATE = 1,
   FILE_PIPE_LISTENING_STATE = 2,
@@ -571,27 +571,27 @@ enum
   FILE_PIPE_CLOSING_STATE = 4
 };
 
-enum
+枚举
 {
   FILE_PIPE_INBOUND = 0,
   FILE_PIPE_OUTBOUND = 1,
   FILE_PIPE_FULL_DUPLEX = 2
 };
 
-enum
+枚举
 {
   FILE_PIPE_CLIENT_END = 0,
   FILE_PIPE_SERVER_END = 1
 };
 
-enum
+枚举
 {
   FILE_PIPE_BYTE_STREAM_TYPE = 0,
   FILE_PIPE_MESSAGE_TYPE = 1,
   FILE_PIPE_REJECT_REMOTE_CLIENTS = 2
 };
 
-typedef struct _FILE_PIPE_PEEK_BUFFER {
+类型定义 结构体 _FILE_PIPE_PEEK_BUFFER {
   ULONG NamedPipeState;
   ULONG ReadDataAvailable;
   ULONG NumberOfMessages;
@@ -599,14 +599,14 @@ typedef struct _FILE_PIPE_PEEK_BUFFER {
   CHAR Data[1];
 } FILE_PIPE_PEEK_BUFFER, *PFILE_PIPE_PEEK_BUFFER;
 
-typedef struct _FILE_PIPE_WAIT_FOR_BUFFER {
+类型定义 结构体 _FILE_PIPE_WAIT_FOR_BUFFER {
   LARGE_INTEGER Timeout;
   ULONG NameLength;
   BOOLEAN TimeoutSpecified;
   WCHAR Name[1];
 } FILE_PIPE_WAIT_FOR_BUFFER, *PFILE_PIPE_WAIT_FOR_BUFFER;
 
-typedef enum _SYSTEM_INFORMATION_CLASS
+类型定义 枚举 _SYSTEM_INFORMATION_CLASS
 {
   SystemBasicInformation = 0,
   SystemPerformanceInformation = 2,
@@ -619,7 +619,7 @@ typedef enum _SYSTEM_INFORMATION_CLASS
   /* There are a lot more of these... */
 } SYSTEM_INFORMATION_CLASS;
 
-typedef struct _SYSTEM_BASIC_INFORMATION
+类型定义 结构体 _SYSTEM_BASIC_INFORMATION
 {
   ULONG Unknown;
   ULONG MaximumIncrement;
@@ -634,7 +634,7 @@ typedef struct _SYSTEM_BASIC_INFORMATION
   UCHAR NumberProcessors;
 } SYSTEM_BASIC_INFORMATION, *PSYSTEM_BASIC_INFORMATION;
 
-typedef struct _SYSTEM_PAGEFILE_INFORMATION
+类型定义 结构体 _SYSTEM_PAGEFILE_INFORMATION
 {
   ULONG NextEntryOffset;
   ULONG CurrentSize;
@@ -643,7 +643,7 @@ typedef struct _SYSTEM_PAGEFILE_INFORMATION
   UNICODE_STRING FileName;
 } SYSTEM_PAGEFILE_INFORMATION, *PSYSTEM_PAGEFILE_INFORMATION;
 
-typedef struct _SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION
+类型定义 结构体 _SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION
 {
   LARGE_INTEGER IdleTime;
   LARGE_INTEGER KernelTime;
@@ -653,7 +653,7 @@ typedef struct _SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION
   ULONG InterruptCount;
 } SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION, *PSYSTEM_PROCESSOR_PERFORMANCE_INFORMATION;
 
-typedef struct _SYSTEM_HANDLE_TABLE_ENTRY_INFO
+类型定义 结构体 _SYSTEM_HANDLE_TABLE_ENTRY_INFO
 {
   USHORT UniqueProcessId;
   USHORT CreatorBackTraceIndex;
@@ -664,15 +664,15 @@ typedef struct _SYSTEM_HANDLE_TABLE_ENTRY_INFO
   ULONG GrantedAccess;
 } SYSTEM_HANDLE_TABLE_ENTRY_INFO, *PSYSTEM_HANDLE_TABLE_ENTRY_INFO;
 
-typedef struct _SYSTEM_HANDLE_INFORMATION
+类型定义 结构体 _SYSTEM_HANDLE_INFORMATION
 {
   ULONG NumberOfHandles;
   SYSTEM_HANDLE_TABLE_ENTRY_INFO Handles[1];
 } SYSTEM_HANDLE_INFORMATION, *PSYSTEM_HANDLE_INFORMATION;
 
-typedef LONG KPRIORITY;
+类型定义 LONG KPRIORITY;
 
-typedef struct _VM_COUNTERS
+类型定义 结构体 _VM_COUNTERS
 {
   SIZE_T PeakVirtualSize;
   SIZE_T VirtualSize;
@@ -687,13 +687,13 @@ typedef struct _VM_COUNTERS
   SIZE_T PeakPagefileUsage;
 } VM_COUNTERS, *PVM_COUNTERS;
 
-typedef struct _CLIENT_ID
+类型定义 结构体 _CLIENT_ID
 {
   HANDLE UniqueProcess;
   HANDLE UniqueThread;
 } CLIENT_ID, *PCLIENT_ID;
 
-typedef enum
+类型定义 枚举
 {
   StateInitialized,
   StateReady,
@@ -705,7 +705,7 @@ typedef enum
   StateUnknown,
 } THREAD_STATE;
 
-typedef enum
+类型定义 枚举
 {
   Executive,
   FreePage,
@@ -737,7 +737,7 @@ typedef enum
   MaximumWaitReason
 } KWAIT_REASON;
 
-typedef struct _SYSTEM_THREADS
+类型定义 结构体 _SYSTEM_THREADS
 {
   LARGE_INTEGER KernelTime;
   LARGE_INTEGER UserTime;
@@ -753,7 +753,7 @@ typedef struct _SYSTEM_THREADS
   DWORD Reserved;
 } SYSTEM_THREADS, *PSYSTEM_THREADS;
 
-typedef struct _SYSTEM_PROCESS_INFORMATION
+类型定义 结构体 _SYSTEM_PROCESS_INFORMATION
 {
   ULONG NextEntryOffset;
   ULONG NumberOfThreads;
@@ -774,7 +774,7 @@ typedef struct _SYSTEM_PROCESS_INFORMATION
   SYSTEM_THREADS Threads[1];
 } SYSTEM_PROCESS_INFORMATION, *PSYSTEM_PROCESS_INFORMATION;
 
-typedef struct _SYSTEM_PERFORMANCE_INFORMATION
+类型定义 结构体 _SYSTEM_PERFORMANCE_INFORMATION
 {
   LARGE_INTEGER IdleTime;
   LARGE_INTEGER ReadTransferCount;
@@ -851,7 +851,7 @@ typedef struct _SYSTEM_PERFORMANCE_INFORMATION
   ULONG SystemCalls;
 } SYSTEM_PERFORMANCE_INFORMATION, *PSYSTEM_PERFORMANCE_INFORMATION;
 
-typedef struct _SYSTEM_TIMEOFDAY_INFORMATION
+类型定义 结构体 _SYSTEM_TIMEOFDAY_INFORMATION
 {
   LARGE_INTEGER BootTime;
   LARGE_INTEGER CurrentTime;
@@ -860,13 +860,13 @@ typedef struct _SYSTEM_TIMEOFDAY_INFORMATION
   BYTE Reserved1[20];		/* Per MSDN.  Always 0. */
 } SYSTEM_TIMEOFDAY_INFORMATION, *PSYSTEM_TIMEOFDAY_INFORMATION;
 
-typedef struct _SYSTEM_PROCESS_ID_INFORMATION
+类型定义 结构体 _SYSTEM_PROCESS_ID_INFORMATION
 {
   PVOID ProcessId;
   UNICODE_STRING ImageName;
 } SYSTEM_PROCESS_ID_INFORMATION, *PSYSTEM_PROCESS_ID_INFORMATION;
 
-typedef enum _PROCESSINFOCLASS
+类型定义 枚举 _PROCESSINFOCLASS
 {
   ProcessBasicInformation = 0,
   ProcessQuotaLimits = 1,
@@ -879,7 +879,7 @@ typedef enum _PROCESSINFOCLASS
   ProcessHandleInformation = 51 /* Since Win8 */
 } PROCESSINFOCLASS;
 
-typedef struct _PROCESS_HANDLE_TABLE_ENTRY_INFO
+类型定义 结构体 _PROCESS_HANDLE_TABLE_ENTRY_INFO
 {
   HANDLE HandleValue;
   ULONG_PTR HandleCount;
@@ -890,14 +890,14 @@ typedef struct _PROCESS_HANDLE_TABLE_ENTRY_INFO
   ULONG Reserved;
 } PROCESS_HANDLE_TABLE_ENTRY_INFO, *PPROCESS_HANDLE_TABLE_ENTRY_INFO;
 
-typedef struct _PROCESS_HANDLE_SNAPSHOT_INFORMATION
+类型定义 结构体 _PROCESS_HANDLE_SNAPSHOT_INFORMATION
 {
   ULONG_PTR NumberOfHandles;
   ULONG_PTR Reserved;
   PROCESS_HANDLE_TABLE_ENTRY_INFO Handles[1];
 } PROCESS_HANDLE_SNAPSHOT_INFORMATION, *PPROCESS_HANDLE_SNAPSHOT_INFORMATION;
 
-typedef struct _DEBUG_BUFFER
+类型定义 结构体 _DEBUG_BUFFER
 {
   HANDLE SectionHandle;
   PVOID SectionBase;
@@ -917,7 +917,7 @@ typedef struct _DEBUG_BUFFER
   PVOID Reserved[8];
 } DEBUG_BUFFER, *PDEBUG_BUFFER;
 
-typedef struct _DEBUG_HEAP_INFORMATION
+类型定义 结构体 _DEBUG_HEAP_INFORMATION
 {
   ULONG_PTR Base;
   ULONG Flags;
@@ -932,13 +932,13 @@ typedef struct _DEBUG_HEAP_INFORMATION
   PVOID Blocks;
 } DEBUG_HEAP_INFORMATION, *PDEBUG_HEAP_INFORMATION;
 
-typedef struct _DEBUG_HEAP_ARRAY
+类型定义 结构体 _DEBUG_HEAP_ARRAY
 {
   ULONG Count;
   DEBUG_HEAP_INFORMATION Heaps[1];
 } DEBUG_HEAP_ARRAY, *PDEBUG_HEAP_ARRAY;
 
-typedef struct _DEBUG_HEAP_BLOCK
+类型定义 结构体 _DEBUG_HEAP_BLOCK
 {
   ULONG_PTR Size;
   ULONG Flags;
@@ -946,7 +946,7 @@ typedef struct _DEBUG_HEAP_BLOCK
   ULONG_PTR Address;
 } DEBUG_HEAP_BLOCK, *PDEBUG_HEAP_BLOCK;
 
-typedef struct _DEBUG_MODULE_INFORMATION
+类型定义 结构体 _DEBUG_MODULE_INFORMATION
 {
   ULONG_PTR Reserved[2];
   ULONG_PTR Base;
@@ -959,13 +959,13 @@ typedef struct _DEBUG_MODULE_INFORMATION
   CHAR ImageName[256];
 } DEBUG_MODULE_INFORMATION, *PDEBUG_MODULE_INFORMATION;
 
-typedef struct _DEBUG_MODULE_ARRAY
+类型定义 结构体 _DEBUG_MODULE_ARRAY
 {
   ULONG Count;
   DEBUG_MODULE_INFORMATION Modules[1];
 } DEBUG_MODULE_ARRAY, *PDEBUG_MODULE_ARRAY;
 
-typedef struct _KERNEL_USER_TIMES
+类型定义 结构体 _KERNEL_USER_TIMES
 {
   LARGE_INTEGER CreateTime;
   LARGE_INTEGER ExitTime;
@@ -973,7 +973,7 @@ typedef struct _KERNEL_USER_TIMES
   LARGE_INTEGER UserTime;
 } KERNEL_USER_TIMES, *PKERNEL_USER_TIMES;
 
-typedef struct _LDR_DATA_TABLE_ENTRY
+类型定义 结构体 _LDR_DATA_TABLE_ENTRY
 {
   /* Heads up!  The pointers within the LIST_ENTRYs don't point to the
      start of the next LDR_DATA_TABLE_ENTRY, but rather they point to the
@@ -992,7 +992,7 @@ typedef struct _LDR_DATA_TABLE_ENTRY
      part of the structure is stable from at least NT4 up to Windows 11. */
 } LDR_DATA_TABLE_ENTRY, *PLDR_DATA_TABLE_ENTRY;
 
-typedef struct _PEB_LDR_DATA
+类型定义 结构体 _PEB_LDR_DATA
 {
   ULONG Length;
   BOOLEAN Initialized;
@@ -1006,7 +1006,7 @@ typedef struct _PEB_LDR_DATA
   PVOID EntryInProgress;
 } PEB_LDR_DATA, *PPEB_LDR_DATA;
 
-typedef struct _RTL_USER_PROCESS_PARAMETERS
+类型定义 结构体 _RTL_USER_PROCESS_PARAMETERS
 {
   ULONG AllocationSize;
   ULONG Size;
@@ -1038,7 +1038,7 @@ typedef struct _RTL_USER_PROCESS_PARAMETERS
   UNICODE_STRING RuntimeInfo;
 } RTL_USER_PROCESS_PARAMETERS, *PRTL_USER_PROCESS_PARAMETERS;
 
-typedef struct _PEB
+类型定义 结构体 _PEB
 {
   BYTE Reserved1[2];
   BYTE BeingDebugged;
@@ -1057,14 +1057,14 @@ typedef struct _PEB
   /* A lot more follows... */
 } PEB, *PPEB;
 
-typedef struct _GDI_TEB_BATCH
+类型定义 结构体 _GDI_TEB_BATCH
 {
   ULONG Offset;
   HANDLE HDC;
   ULONG Buffer[0x136];
 } GDI_TEB_BATCH, *PGDI_TEB_BATCH;
 
-typedef struct _TEB
+类型定义 结构体 _TEB
 {
   NT_TIB Tib;
   PVOID EnvironmentPointer;
@@ -1084,7 +1084,7 @@ typedef struct _TEB
   PVOID SystemReserved1[54];
   LONG ExceptionCode;
   PVOID ActivationContextStackPointer;
-  UCHAR SpareBytes1[0x30 - 3 * sizeof(PVOID)];
+  UCHAR SpareBytes1[0x30 - 3 * 大小(PVOID)];
   ULONG TxFsContext;
   GDI_TEB_BATCH GdiTebBatch;
   CLIENT_ID RealClientId;
@@ -1114,14 +1114,14 @@ typedef struct _TEB
   /* A lot more follows... */
 } TEB, *PTEB;
 
-typedef struct _KSYSTEM_TIME
+类型定义 结构体 _KSYSTEM_TIME
 {
   ULONG LowPart;
   LONG High1Time;
   LONG High2Time;
 } KSYSTEM_TIME, *PKSYSTEM_TIME;
 
-typedef struct _KUSER_SHARED_DATA
+类型定义 结构体 _KUSER_SHARED_DATA
 {
   BYTE Reserved1[0x08];
   KSYSTEM_TIME InterruptTime;
@@ -1131,7 +1131,7 @@ typedef struct _KUSER_SHARED_DATA
   UINT64 InterruptTimeBias;
 } KUSER_SHARED_DATA, *PKUSER_SHARED_DATA;
 
-typedef struct _PROCESS_BASIC_INFORMATION
+类型定义 结构体 _PROCESS_BASIC_INFORMATION
 {
   NTSTATUS ExitStatus;
   PPEB PebBaseAddress;
@@ -1141,12 +1141,12 @@ typedef struct _PROCESS_BASIC_INFORMATION
   ULONG_PTR InheritedFromUniqueProcessId;
 } PROCESS_BASIC_INFORMATION, *PPROCESS_BASIC_INFORMATION;
 
-typedef struct _PROCESS_SESSION_INFORMATION
+类型定义 结构体 _PROCESS_SESSION_INFORMATION
 {
   ULONG  SessionId;
 } PROCESS_SESSION_INFORMATION, *PPROCESS_SESSION_INFORMATION;
 
-typedef enum _MEMORY_INFORMATION_CLASS
+类型定义 枚举 _MEMORY_INFORMATION_CLASS
 {
   MemoryBasicInformation,
   MemoryWorkingSetList,
@@ -1154,24 +1154,24 @@ typedef enum _MEMORY_INFORMATION_CLASS
   MemoryBasicVlmInformation
 } MEMORY_INFORMATION_CLASS;
 
-typedef struct _MEMORY_WORKING_SET_LIST
+类型定义 结构体 _MEMORY_WORKING_SET_LIST
 {
   ULONG NumberOfPages;
   ULONG_PTR WorkingSetList[1];
 } MEMORY_WORKING_SET_LIST, *PMEMORY_WORKING_SET_LIST;
 
-typedef struct _MEMORY_SECTION_NAME
+类型定义 结构体 _MEMORY_SECTION_NAME
 {
   UNICODE_STRING SectionFileName;
 } MEMORY_SECTION_NAME, *PMEMORY_SECTION_NAME;
 
-typedef struct _FILE_FS_DEVICE_INFORMATION
+类型定义 结构体 _FILE_FS_DEVICE_INFORMATION
 {
   ULONG DeviceType;
   ULONG Characteristics;
 } FILE_FS_DEVICE_INFORMATION, *PFILE_FS_DEVICE_INFORMATION;
 
-typedef struct _FILE_FS_ATTRIBUTE_INFORMATION
+类型定义 结构体 _FILE_FS_ATTRIBUTE_INFORMATION
 {
   ULONG FileSystemAttributes;
   ULONG MaximumComponentNameLength;
@@ -1180,7 +1180,7 @@ typedef struct _FILE_FS_ATTRIBUTE_INFORMATION
 } FILE_FS_ATTRIBUTE_INFORMATION, *PFILE_FS_ATTRIBUTE_INFORMATION;
 
 #pragma pack(push,4)
-typedef struct _FILE_FS_VOLUME_INFORMATION
+类型定义 结构体 _FILE_FS_VOLUME_INFORMATION
 {
   LARGE_INTEGER VolumeCreationTime;
   ULONG VolumeSerialNumber;
@@ -1191,7 +1191,7 @@ typedef struct _FILE_FS_VOLUME_INFORMATION
 } FILE_FS_VOLUME_INFORMATION, *PFILE_FS_VOLUME_INFORMATION;
 #pragma pack(pop)
 
-typedef struct _FILE_FS_SIZE_INFORMATION
+类型定义 结构体 _FILE_FS_SIZE_INFORMATION
 {
   LARGE_INTEGER TotalAllocationUnits;
   LARGE_INTEGER AvailableAllocationUnits;
@@ -1199,7 +1199,7 @@ typedef struct _FILE_FS_SIZE_INFORMATION
   ULONG BytesPerSector;
 } FILE_FS_SIZE_INFORMATION, *PFILE_FS_SIZE_INFORMATION;
 
-typedef struct _FILE_FS_CONTROL_INFORMATION {
+类型定义 结构体 _FILE_FS_CONTROL_INFORMATION {
   LARGE_INTEGER FreeSpaceStartFiltering;
   LARGE_INTEGER FreeSpaceThreshold;
   LARGE_INTEGER FreeSpaceStopFiltering;
@@ -1208,7 +1208,7 @@ typedef struct _FILE_FS_CONTROL_INFORMATION {
   ULONG FileSystemControlFlags;
 } FILE_FS_CONTROL_INFORMATION, *PFILE_FS_CONTROL_INFORMATION;
 
-typedef struct _FILE_FS_FULL_SIZE_INFORMATION
+类型定义 结构体 _FILE_FS_FULL_SIZE_INFORMATION
 {
   LARGE_INTEGER TotalAllocationUnits;
   LARGE_INTEGER CallerAvailableAllocationUnits;
@@ -1217,13 +1217,13 @@ typedef struct _FILE_FS_FULL_SIZE_INFORMATION
   ULONG BytesPerSector;
 } FILE_FS_FULL_SIZE_INFORMATION, *PFILE_FS_FULL_SIZE_INFORMATION;
 
-typedef struct _FILE_FS_OBJECTID_INFORMATION
+类型定义 结构体 _FILE_FS_OBJECTID_INFORMATION
 {
   UCHAR ObjectId[16];
   UCHAR ExtendedInfo[48];
 } FILE_FS_OBJECTID_INFORMATION, *PFILE_FS_OBJECTID_INFORMATION;
 
-typedef struct _FILE_FS_SECTOR_SIZE_INFORMATION
+类型定义 结构体 _FILE_FS_SECTOR_SIZE_INFORMATION
 {
   ULONG LogicalBytesPerSector;
   ULONG PhysicalBytesPerSectorForAtomicity;
@@ -1234,11 +1234,11 @@ typedef struct _FILE_FS_SECTOR_SIZE_INFORMATION
   ULONG ByteOffsetForPartitionAlignment;
 } FILE_FS_SECTOR_SIZE_INFORMATION, *PFILE_FS_SECTOR_SIZE_INFORMATION;
 
-typedef struct _FILE_FS_VOLUME_FLAGS_INFORMATION {
+类型定义 结构体 _FILE_FS_VOLUME_FLAGS_INFORMATION {
     ULONG Flags;
 } FILE_FS_VOLUME_FLAGS_INFORMATION, *PFILE_FS_VOLUME_FLAGS_INFORMATION;
 
-typedef enum _FSINFOCLASS {
+类型定义 枚举 _FSINFOCLASS {
   FileFsVolumeInformation = 1,
   FileFsLabelInformation,
   FileFsSizeInformation,
@@ -1256,7 +1256,7 @@ typedef enum _FSINFOCLASS {
   FileFsMaximumInformation
 } FS_INFORMATION_CLASS, *PFS_INFORMATION_CLASS;
 
-typedef enum _OBJECT_INFORMATION_CLASS
+类型定义 枚举 _OBJECT_INFORMATION_CLASS
 {
   ObjectBasicInformation = 0,
   ObjectNameInformation = 1,
@@ -1264,7 +1264,7 @@ typedef enum _OBJECT_INFORMATION_CLASS
    // and many more
 } OBJECT_INFORMATION_CLASS;
 
-typedef struct _OBJECT_BASIC_INFORMATION
+类型定义 结构体 _OBJECT_BASIC_INFORMATION
 {
   ULONG Attributes;
   ACCESS_MASK GrantedAccess;
@@ -1279,24 +1279,24 @@ typedef struct _OBJECT_BASIC_INFORMATION
   LARGE_INTEGER CreateTime;
 } OBJECT_BASIC_INFORMATION, *POBJECT_BASIC_INFORMATION;
 
-typedef struct _OBJECT_NAME_INFORMATION
+类型定义 结构体 _OBJECT_NAME_INFORMATION
 {
   UNICODE_STRING Name;
 } OBJECT_NAME_INFORMATION, *POBJECT_NAME_INFORMATION;
 
-typedef struct _DIRECTORY_BASIC_INFORMATION
+类型定义 结构体 _DIRECTORY_BASIC_INFORMATION
 {
   UNICODE_STRING ObjectName;
   UNICODE_STRING ObjectTypeName;
 } DIRECTORY_BASIC_INFORMATION, *PDIRECTORY_BASIC_INFORMATION;
 
-typedef struct _FILE_GET_QUOTA_INFORMATION {
+类型定义 结构体 _FILE_GET_QUOTA_INFORMATION {
   ULONG NextEntryOffset;
   ULONG SidLength;
   SID Sid;
 } FILE_GET_QUOTA_INFORMATION, *PFILE_GET_QUOTA_INFORMATION;
 
-typedef struct _FILE_QUOTA_INFORMATION {
+类型定义 结构体 _FILE_QUOTA_INFORMATION {
   ULONG NextEntryOffset;
   ULONG SidLength;
   LARGE_INTEGER ChangeTime;
@@ -1306,14 +1306,14 @@ typedef struct _FILE_QUOTA_INFORMATION {
   SID Sid;
 } FILE_QUOTA_INFORMATION, *PFILE_QUOTA_INFORMATION;
 
-typedef struct _FILE_GET_EA_INFORMATION
+类型定义 结构体 _FILE_GET_EA_INFORMATION
 {
   ULONG NextEntryOffset;
   UCHAR EaNameLength;
   CHAR EaName[1];
 } FILE_GET_EA_INFORMATION, *PFILE_GET_EA_INFORMATION;
 
-typedef struct _FILE_FULL_EA_INFORMATION
+类型定义 结构体 _FILE_FULL_EA_INFORMATION
 {
   ULONG NextEntryOffset;
   UCHAR Flags;
@@ -1322,45 +1322,45 @@ typedef struct _FILE_FULL_EA_INFORMATION
   CHAR EaName[1];
 } FILE_FULL_EA_INFORMATION, *PFILE_FULL_EA_INFORMATION;
 
-typedef struct _FILE_MAILSLOT_SET_INFORMATION
+类型定义 结构体 _FILE_MAILSLOT_SET_INFORMATION
 {
   LARGE_INTEGER ReadTimeout;
 } FILE_MAILSLOT_SET_INFORMATION, *PFILE_MAILSLOT_SET_INFORMATION;
 
-typedef struct _IO_STATUS_BLOCK
+类型定义 结构体 _IO_STATUS_BLOCK
 {
-  union {
+  联合体 {
     NTSTATUS Status;
     PVOID Pointer;
   };
   ULONG_PTR Information;
 } IO_STATUS_BLOCK, *PIO_STATUS_BLOCK;
 
-typedef VOID (*PIO_APC_ROUTINE)(PVOID, PIO_STATUS_BLOCK, ULONG);
+类型定义 VOID (*PIO_APC_ROUTINE)(PVOID, PIO_STATUS_BLOCK, ULONG);
 
-typedef struct _EVENT_BASIC_INFORMATION
+类型定义 结构体 _EVENT_BASIC_INFORMATION
 {
   EVENT_TYPE EventType;
   LONG SignalState;
 } EVENT_BASIC_INFORMATION, *PEVENT_BASIC_INFORMATION;
 
-typedef enum _EVENT_INFORMATION_CLASS
+类型定义 枚举 _EVENT_INFORMATION_CLASS
 {
   EventBasicInformation = 0
 } EVENT_INFORMATION_CLASS, *PEVENT_INFORMATION_CLASS;
 
-typedef struct _SEMAPHORE_BASIC_INFORMATION
+类型定义 结构体 _SEMAPHORE_BASIC_INFORMATION
 {
   LONG CurrentCount;
   LONG MaximumCount;
 } SEMAPHORE_BASIC_INFORMATION, *PSEMAPHORE_BASIC_INFORMATION;
 
-typedef enum _SEMAPHORE_INFORMATION_CLASS
+类型定义 枚举 _SEMAPHORE_INFORMATION_CLASS
 {
   SemaphoreBasicInformation = 0
 } SEMAPHORE_INFORMATION_CLASS, *PSEMAPHORE_INFORMATION_CLASS;
 
-typedef enum _THREADINFOCLASS
+类型定义 枚举 _THREADINFOCLASS
 {
   ThreadBasicInformation = 0,
   ThreadTimes = 1,
@@ -1369,7 +1369,7 @@ typedef enum _THREADINFOCLASS
   ThreadSuspendCount = 35
 } THREADINFOCLASS, *PTHREADINFOCLASS;
 
-typedef struct _THREAD_BASIC_INFORMATION
+类型定义 结构体 _THREAD_BASIC_INFORMATION
 {
   NTSTATUS ExitStatus;
   PNT_TIB TebBaseAddress;
@@ -1379,19 +1379,19 @@ typedef struct _THREAD_BASIC_INFORMATION
   KPRIORITY BasePriority;
 } THREAD_BASIC_INFORMATION, *PTHREAD_BASIC_INFORMATION;
 
-typedef enum _TIMER_INFORMATION_CLASS {
+类型定义 枚举 _TIMER_INFORMATION_CLASS {
   TimerBasicInformation = 0
 } TIMER_INFORMATION_CLASS, *PTIMER_INFORMATION_CLASS;
 
-typedef struct _TIMER_BASIC_INFORMATION {
+类型定义 结构体 _TIMER_BASIC_INFORMATION {
   LARGE_INTEGER TimeRemaining;
   BOOLEAN SignalState;
 } TIMER_BASIC_INFORMATION, *PTIMER_BASIC_INFORMATION;
 
-typedef NTSTATUS (*PRTL_QUERY_REGISTRY_ROUTINE)
+类型定义 NTSTATUS (*PRTL_QUERY_REGISTRY_ROUTINE)
 		 (PWSTR, ULONG, PVOID, ULONG, PVOID, PVOID);
 
-typedef struct _RTL_QUERY_REGISTRY_TABLE
+类型定义 结构体 _RTL_QUERY_REGISTRY_TABLE
 {
   PRTL_QUERY_REGISTRY_ROUTINE QueryRoutine;
   ULONG Flags;
@@ -1402,14 +1402,14 @@ typedef struct _RTL_QUERY_REGISTRY_TABLE
   ULONG DefaultLength;
 } RTL_QUERY_REGISTRY_TABLE, *PRTL_QUERY_REGISTRY_TABLE;
 
-typedef enum _KEY_VALUE_INFORMATION_CLASS
+类型定义 枚举 _KEY_VALUE_INFORMATION_CLASS
 {
   KeyValueBasicInformation = 0,
   KeyValueFullInformation,
   KeyValuePartialInformation
 } KEY_VALUE_INFORMATION_CLASS, *PKEY_VALUE_INFORMATION_CLASS;
 
-typedef struct _KEY_VALUE_PARTIAL_INFORMATION
+类型定义 结构体 _KEY_VALUE_PARTIAL_INFORMATION
 {
   ULONG TitleIndex;
   ULONG Type;
@@ -1417,18 +1417,18 @@ typedef struct _KEY_VALUE_PARTIAL_INFORMATION
   UCHAR Data[1];
 } KEY_VALUE_PARTIAL_INFORMATION, *PKEY_VALUE_PARTIAL_INFORMATION;
 
-typedef enum _SECTION_INHERIT
+类型定义 枚举 _SECTION_INHERIT
 {
   ViewShare = 1,
   ViewUnmap = 2
 } SECTION_INHERIT;
 
-typedef VOID (APIENTRY *PTIMER_APC_ROUTINE)(PVOID, ULONG, ULONG);
+类型定义 VOID (APIENTRY *PTIMER_APC_ROUTINE)(PVOID, ULONG, ULONG);
 
-typedef struct _SCOPE_TABLE
+类型定义 结构体 _SCOPE_TABLE
 {
   ULONG Count;
-  struct
+  结构体
   {
     ULONG BeginAddress;
     ULONG EndAddress;
@@ -1441,13 +1441,13 @@ typedef struct _SCOPE_TABLE
 /* This is the mapping of the KUSER_SHARED_DATA structure into the user
    address space on BOTH architectures, 32 and 64 bit!
    We need it here to access the current DismountCount and InterruptTime.  */
-static volatile KUSER_SHARED_DATA &SharedUserData
-	= *(volatile KUSER_SHARED_DATA *) 0x7ffe0000;
+静态 易变 KUSER_SHARED_DATA &SharedUserData
+	= *(易变 KUSER_SHARED_DATA *) 0x7ffe0000;
 
 /* Function declarations for ntdll.dll.  These don't appear in any
    standard Win32 header.  */
 
-extern "C"
+外部 "C"
 {
 #endif
   NTSTATUS NtAccessCheck (PSECURITY_DESCRIPTOR, HANDLE, ACCESS_MASK,
@@ -1660,7 +1660,7 @@ extern "C"
   WCHAR RtlUpcaseUnicodeChar (WCHAR);
   NTSTATUS RtlUpcaseUnicodeString (PUNICODE_STRING, PUNICODE_STRING, BOOLEAN);
   VOID RtlWakeAddressSingle (PVOID);
-  NTSTATUS RtlWaitOnAddress (volatile void *, PVOID, SIZE_T, PLARGE_INTEGER);
+  NTSTATUS RtlWaitOnAddress (易变 空 *, PVOID, SIZE_T, PLARGE_INTEGER);
   NTSTATUS RtlWriteRegistryValue (ULONG, PCWSTR, PCWSTR, ULONG, PVOID, ULONG);
 
 #ifdef __cplusplus
@@ -1671,7 +1671,7 @@ extern "C"
   /* RtlInitEmptyUnicodeString is defined as a macro in wdm.h, but that file
      is missing entirely in w32api. */
 
-  inline
+  内联
   VOID RtlInitEmptyUnicodeString(PUNICODE_STRING dest, PWSTR buf, USHORT len)
   {
     dest->Length = 0;
@@ -1683,7 +1683,7 @@ extern "C"
      NtQueryInformationFile info buffer, where the length of the filename
      is known, but you can't rely on the string being 0-terminated.
      If you know it's 0-terminated, just use RtlInitUnicodeString(). */
-  inline
+  内联
   VOID RtlInitCountedUnicodeString (PUNICODE_STRING dest, PCWSTR buf,
 				    USHORT len)
   {
@@ -1698,22 +1698,22 @@ extern "C"
      Note that dirname's Length is set so that it also includes the trailing
      backslash.  If you don't need it, just subtract sizeof(WCHAR) from
      dirname.Length. */
-  inline
+  内联
   VOID RtlSplitUnicodePath (PUNICODE_STRING path, PUNICODE_STRING dirname,
 			    PUNICODE_STRING basename)
   {
-    USHORT len = path->Length / sizeof (WCHAR);
-    while (len > 0 && path->Buffer[--len] != L'\\')
+    USHORT len = path->Length / 大小 (WCHAR);
+    当 (len > 0 && path->Buffer[--len] != L'\\')
       ;
     ++len;
-    if (dirname)
-      RtlInitCountedUnicodeString (dirname, path->Buffer, len * sizeof (WCHAR));
-    if (basename)
+    如果 (dirname)
+      RtlInitCountedUnicodeString (dirname, path->Buffer, len * 大小 (WCHAR));
+    如果 (basename)
       RtlInitCountedUnicodeString (basename, &path->Buffer[len],
-				   path->Length - len * sizeof (WCHAR));
+				   path->Length - len * 大小 (WCHAR));
   }
   /* Check if prefix is a prefix of path. */
-  inline
+  内联
   BOOLEAN RtlEqualUnicodePathPrefix (PUNICODE_STRING path,
 				     PUNICODE_STRING prefix,
 				     BOOLEAN caseinsensitive)
@@ -1723,23 +1723,23 @@ extern "C"
     RtlInitCountedUnicodeString (&p, path->Buffer,
 				 prefix->Length < path->Length
 				 ? prefix->Length : path->Length);
-    return RtlEqualUnicodeString (&p, prefix, caseinsensitive);
+    返回 RtlEqualUnicodeString (&p, prefix, caseinsensitive);
   }
   /* Check if suffix is a suffix of path. */
-  inline
+  内联
   BOOL RtlEqualUnicodePathSuffix (PUNICODE_STRING path,
 				  PUNICODE_STRING suffix,
 				  BOOLEAN caseinsensitive)
   {
     UNICODE_STRING p;
 
-    if (suffix->Length < path->Length)
+    如果 (suffix->Length < path->Length)
       RtlInitCountedUnicodeString (&p, (PWCHAR) ((PBYTE) path->Buffer
 				       + path->Length - suffix->Length),
 				   suffix->Length);
-    else
+    否则
       RtlInitCountedUnicodeString (&p, path->Buffer, path->Length);
-    return RtlEqualUnicodeString (&p, suffix, caseinsensitive);
+    返回 RtlEqualUnicodeString (&p, suffix, caseinsensitive);
   }
   /* Implemented in strfuncs.cc.  Create a Hex UNICODE_STRING from a given
      64 bit integer value.  If append is TRUE, append the hex string,
@@ -1749,7 +1749,7 @@ extern "C"
   NTSTATUS RtlInt64ToHexUnicodeString (ULONGLONG value, PUNICODE_STRING dest,
 				       BOOLEAN append);
   /* Set file attributes.  Don't change file times. */
-  inline
+  内联
   NTSTATUS NtSetAttributesFile (HANDLE h, ULONG attr)
   {
     IO_STATUS_BLOCK io;
@@ -1757,47 +1757,47 @@ extern "C"
     fbi.CreationTime.QuadPart = fbi.LastAccessTime.QuadPart =
     fbi.LastWriteTime.QuadPart = fbi.ChangeTime.QuadPart = 0LL;
     fbi.FileAttributes = attr ?: FILE_ATTRIBUTE_NORMAL;
-    return NtSetInformationFile(h, &io, &fbi, sizeof fbi, FileBasicInformation);
+    返回 NtSetInformationFile(h, &io, &fbi, 大小 fbi, FileBasicInformation);
   }
 
   /* This test for a signalled event is twice as fast as calling
      WaitForSingleObject (event, 0). */
-  inline
+  内联
   BOOL IsEventSignalled (HANDLE event)
   {
     EVENT_BASIC_INFORMATION ebi;
-    return NT_SUCCESS (NtQueryEvent (event, EventBasicInformation,
-				     &ebi, sizeof ebi, NULL))
+    返回 NT_SUCCESS (NtQueryEvent (event, EventBasicInformation,
+				     &ebi, 大小 ebi, NULL))
 	   && ebi.SignalState != 0;
 
   }
 
-  static inline void
+  静态 内联 空
   start_transaction (HANDLE &old_trans, HANDLE &trans)
   {
     NTSTATUS status = NtCreateTransaction (&trans,
 				  SYNCHRONIZE | TRANSACTION_ALL_ACCESS,
 				  NULL, NULL, NULL, 0, 0, 0, NULL, NULL);
-    if (NT_SUCCESS (status))
+    如果 (NT_SUCCESS (status))
       {
 	old_trans = RtlGetCurrentTransaction ();
 	RtlSetCurrentTransaction (trans);
       }
-    else
+    否则
       old_trans = trans = NULL;
   }
 
-  static inline NTSTATUS
+  静态 内联 NTSTATUS
   stop_transaction (NTSTATUS status, HANDLE old_trans, HANDLE &trans)
   {
     RtlSetCurrentTransaction (old_trans);
-    if (NT_SUCCESS (status))
+    如果 (NT_SUCCESS (status))
       status = NtCommitTransaction (trans, TRUE);
-    else
+    否则
       status = NtRollbackTransaction (trans, TRUE);
     NtClose (trans);
     trans = NULL;
-    return status;
+    返回 status;
   }
 }
 
@@ -1807,7 +1807,7 @@ extern "C"
    to access internal of HPCON. HPCON_INTERNAL is defined for
    this purpose. The structure of internal of HPCON is not
    documented. Refer to: https://github.com/Biswa96/XConPty */
-typedef struct _HPCON_INTERNAL
+类型定义 结构体 _HPCON_INTERNAL
 {
   HANDLE hWritePipe;
   HANDLE hConDrvReference;

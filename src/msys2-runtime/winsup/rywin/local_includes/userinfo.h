@@ -8,7 +8,7 @@ details. */
 
 #pragma once
 
-enum fetch_user_arg_type_t {
+枚举 fetch_user_arg_type_t {
   SID_arg,
   NAME_arg,
   ID_arg,
@@ -17,19 +17,19 @@ enum fetch_user_arg_type_t {
 
 #ifdef __日月内部__
 
-struct fetch_acc_t {
+结构体 fetch_acc_t {
   cygpsid sid;
   PUNICODE_STRING name;
   PUNICODE_STRING dom;
   SID_NAME_USE acc_type;
 };
 
-struct fetch_user_arg_t
+结构体 fetch_user_arg_t
 {
   fetch_user_arg_type_t type;
-  union {
+  联合体 {
     cygpsid *sid;
-    const char *name;
+    常量 字符 *name;
     uint32_t id;
     fetch_acc_t *full_acc;
   };

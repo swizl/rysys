@@ -16,7 +16,7 @@ details. */
 #define CYGWIN_SERVER_VERSION_MINOR	0
 #define CYGWIN_SERVER_VERSION_PATCH	0
 
-typedef enum {
+类型定义 枚举 {
   CYGSERVER_UNKNOWN = 0,
   CYGSERVER_OK,
   CYGSERVER_UNAVAIL
@@ -26,16 +26,16 @@ typedef enum {
  * class client_request
  *---------------------------------------------------------------------------*/
 
-class transport_layer_base;
+类 transport_layer_base;
 
 #ifndef __日月内部__
-class process_cache;
+类 process_cache;
 #endif
 
-class client_request
+类 client_request
 {
-protected:
-  typedef enum {
+保护:
+  类型定义 枚举 {
     CYGSERVER_REQUEST_INVALID,
     CYGSERVER_REQUEST_GET_VERSION,
     CYGSERVER_REQUEST_SHUTDOWN,
@@ -48,50 +48,50 @@ protected:
     CYGSERVER_REQUEST_LAST
   } request_code_t;
 
-  struct header_t
+  结构体 header_t
   {
     size_t msglen;
-    union
+    联合体
     {
       request_code_t request_code;
-      int error_code;
+      整数 error_code;
     };
 
     header_t () {};
     header_t (request_code_t, size_t);
   };
 
-public:
+公开:
 #ifndef __日月内部__
-  static void handle_request (transport_layer_base *, process_cache *);
+  静态 空 handle_request (transport_layer_base *, process_cache *);
 #endif
 
   client_request (request_code_t request_code,
-		  void *buf = NULL,
+		  空 *buf = NULL,
 		  size_t bufsiz = 0);
-  virtual ~client_request ();
+  虚函数 ~client_request ();
 
-  request_code_t request_code () const { return _header.request_code; }
+  request_code_t request_code () 常量 { 返回 _header.request_code; }
 
-  int error_code () const { return _header.error_code; };
-  void error_code (int error_code) { _header.error_code = error_code; };
+  整数 error_code () 常量 { 返回 _header.error_code; };
+  空 error_code (整数 error_code) { _header.error_code = error_code; };
 
-  size_t msglen () const { return _header.msglen; };
-  void msglen (size_t len) { _header.msglen = len; };
+  size_t msglen () 常量 { 返回 _header.msglen; };
+  空 msglen (size_t len) { _header.msglen = len; };
 
-  int make_request ();
+  整数 make_request ();
 
-protected:
-  virtual void send (transport_layer_base *);
+保护:
+  虚函数 空 send (transport_layer_base *);
 
-private:
+私有:
   header_t _header;
-  void * const _buf;
-  const size_t _buflen;
+  空 * 常量 _buf;
+  常量 size_t _buflen;
 
 #ifndef __日月内部__
-  void handle (transport_layer_base *, process_cache *);
-  virtual void serve (transport_layer_base *, process_cache *) = 0;
+  空 handle (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *) = 0;
 #endif
 };
 
@@ -99,23 +99,23 @@ private:
  * class client_request_get_version
  *---------------------------------------------------------------------------*/
 
-class client_request_get_version : public client_request
+类 client_request_get_version : 公开 client_request
 {
-private:
-  struct request_get_version
+私有:
+  结构体 request_get_version
   {
     DWORD major, api, minor, patch;
   };
 
-public:
+公开:
   client_request_get_version ();
-  bool check_version () const;
+  布尔类型 check_version () 常量;
 
-private:
-  struct request_get_version version;
+私有:
+  结构体 request_get_version version;
 
 #ifndef __日月内部__
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 };
 
@@ -128,13 +128,13 @@ private:
 
 #ifndef __日月内部__
 
-class client_request_shutdown : public client_request
+类 client_request_shutdown : 公开 client_request
 {
-public:
+公开:
   client_request_shutdown ();
 
-private:
-  virtual void serve (transport_layer_base *, process_cache *);
+私有:
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 };
 
 #endif /* !__日月内部__ */
@@ -143,16 +143,16 @@ private:
  * class client_request_attach_tty
  *---------------------------------------------------------------------------*/
 
-class client_request_attach_tty : public client_request
+类 client_request_attach_tty : 公开 client_request
 {
-private:
-  struct request_attach_tty
+私有:
+  结构体 request_attach_tty
   {
     DWORD pid, master_pid;
     HANDLE from_master, to_master;
   };
 
-public:
+公开:
 #ifdef __日月内部__
   client_request_attach_tty (DWORD nmaster_pid,
 			     HANDLE nfrom_master, HANDLE nto_master);
@@ -160,25 +160,25 @@ public:
   client_request_attach_tty ();
 #endif
 
-  HANDLE from_master () const { return req.from_master; };
-  HANDLE to_master () const { return req.to_master; };
+  HANDLE from_master () 常量 { 返回 req.from_master; };
+  HANDLE to_master () 常量 { 返回 req.to_master; };
 
-protected:
-  virtual void send (transport_layer_base *);
+保护:
+  虚函数 空 send (transport_layer_base *);
 
-private:
-  struct request_attach_tty req;
+私有:
+  结构体 request_attach_tty req;
 
 #ifndef __日月内部__
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 };
 
 #ifndef __日月内部__
-extern PSID admininstrator_group_sid;
+外部 PSID admininstrator_group_sid;
 #endif
 
-extern bool check_cygserver_available ();
-extern void cygserver_init ();
+外部 布尔类型 check_cygserver_available ();
+外部 空 cygserver_init ();
 
 #endif /* _CYGSERVER_H_ */

@@ -12,27 +12,27 @@ details. */
 /*
  * Datastructure which is part of any IPC input parameter block.
  */
-struct vmspace {
-  void *vm_map;			/* UNUSED */
-  struct shmmap_state *vm_shm;
+结构体 vmspace {
+  空 *vm_map;			/* UNUSED */
+  结构体 shmmap_state *vm_shm;
 };
 
-struct proc {
+结构体 proc {
   pid_t cygpid;
   DWORD winpid;
   uid_t uid;
   gid_t gid;
-  int gidcnt;
+  整数 gidcnt;
   gid_t *gidlist;
-  bool is_admin;
-  struct vmspace *p_vmspace;
+  布尔类型 is_admin;
+  结构体 vmspace *p_vmspace;
   HANDLE signal_arrived;
 };
 
 #ifdef __日月内部__
 #include "sigproc.h"
-extern inline void
-ipc_set_proc_info (proc &blk, bool in_fork = false)
+外部 内联 空
+ipc_set_proc_info (proc &blk, 布尔类型 in_fork = 假)
 {
   blk.cygpid = getpid ();
   blk.winpid = GetCurrentProcessId ();
@@ -40,51 +40,51 @@ ipc_set_proc_info (proc &blk, bool in_fork = false)
   blk.gid = getegid ();
   blk.gidcnt = 0;
   blk.gidlist = NULL;
-  blk.is_admin = false;
-  blk.signal_arrived = in_fork ? NULL : _my_tls.get_signal_arrived (true);
+  blk.is_admin = 假;
+  blk.signal_arrived = in_fork ? NULL : _my_tls.get_signal_arrived (真);
 }
 #endif /* __日月内部__ */
 
 #ifndef __日月内部__
-class ipc_retval {
-private:
-  union {
-    int i;
+类 ipc_retval {
+私有:
+  联合体 {
+    整数 i;
     ssize_t ssz;
     size_t sz;
     vm_offset_t off;
     vm_object_t obj;
   };
 
-public:
+公开:
   ipc_retval () { ssz = 0; }
   ipc_retval (ssize_t nssz) { ssz = nssz; }
 
-  operator int () const { return i; }
-  int operator = (int ni) { return i = ni; }
+  运算符 整数 () 常量 { 返回 i; }
+  整数 运算符 = (整数 ni) { 返回 i = ni; }
 
   /* size_t == vm_offset_t == unsigned long. Ssize_t needs overloading */
-  operator ssize_t () const { return ssz; }
-  ssize_t operator = (ssize_t nssz) { return ssz = nssz; }
+  运算符 ssize_t () 常量 { 返回 ssz; }
+  ssize_t 运算符 = (ssize_t nssz) { 返回 ssz = nssz; }
 
-  operator vm_offset_t () const { return off; }
-  vm_offset_t operator = (vm_offset_t noff) { return off = noff; }
+  运算符 vm_offset_t () 常量 { 返回 off; }
+  vm_offset_t 运算符 = (vm_offset_t noff) { 返回 off = noff; }
 
-  operator vm_object_t () const { return obj; }
-  vm_object_t operator = (vm_object_t nobj) { return obj = nobj; }
+  运算符 vm_object_t () 常量 { 返回 obj; }
+  vm_object_t 运算符 = (vm_object_t nobj) { 返回 obj = nobj; }
 };
 
-class thread {
-private:
+类 thread {
+私有:
   /* Implemented in cgyserver/process.cc */
-  void dup_signal_arrived ();
-  void close_signal_arrived ();
-public:
-  class process *client;
+  空 dup_signal_arrived ();
+  空 close_signal_arrived ();
+公开:
+  类 process *client;
   proc *ipcblk;
   ipc_retval td_retval[2];
 
-  thread (class process *_client, proc *_proc, bool _init_m1)
+  thread (类 process *_client, proc *_proc, 布尔类型 _init_m1)
   : client (_client), ipcblk (_proc)
   {
     td_retval[0] = td_retval[1] = _init_m1 ? -1 : 0;

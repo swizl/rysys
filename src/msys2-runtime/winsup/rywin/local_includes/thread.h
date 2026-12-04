@@ -15,10 +15,10 @@ details. */
 #define READ_LOCK  2
 
 /* resource.cc */
-extern size_t get_rlimit_stack (void);
+外部 size_t get_rlimit_stack (空);
 
 /* thread.cc */
-char *mythreadname (void);
+字符 *mythreadname (空);
 
 #include <pthread.h>
 #include <limits.h>
@@ -27,9 +27,9 @@ char *mythreadname (void);
 #include "cygerrno.h"
 #include "cygwait.h"
 
-class fast_mutex
+类 fast_mutex
 {
-public:
+公开:
   fast_mutex () :
     tid (0), counter_self (0), lock_counter (0), win32_obj_id (0)
   {
@@ -37,53 +37,53 @@ public:
 
   ~fast_mutex ()
   {
-    if(win32_obj_id)
+    如果(win32_obj_id)
       CloseHandle (win32_obj_id);
   }
 
-  bool init ()
+  布尔类型 init ()
   {
     lock_counter = 0;
-    win32_obj_id = ::CreateEvent (&sec_none_nih, false, false, NULL);
-    if (!win32_obj_id)
+    win32_obj_id = ::CreateEvent (&sec_none_nih, 假, 假, NULL);
+    如果 (!win32_obj_id)
       {
 	debug_printf ("CreateEvent failed. %E");
-	return false;
+	返回 假;
       }
-    return true;
+    返回 真;
   }
 
-  void lock ()
+  空 lock ()
   {
-    if (!locked () && InterlockedIncrement (&lock_counter) != 1)
+    如果 (!locked () && InterlockedIncrement (&lock_counter) != 1)
       cygwait (win32_obj_id, cw_infinite, cw_sig | cw_sig_restart);
     tid = GetCurrentThreadId ();
     counter_self++;
   }
 
-  void unlock ()
+  空 unlock ()
   {
-    if (!locked () || --counter_self > 0)
-      return;
+    如果 (!locked () || --counter_self > 0)
+      返回;
     tid = 0;
-    if (InterlockedDecrement (&lock_counter))
+    如果 (InterlockedDecrement (&lock_counter))
       ::SetEvent (win32_obj_id);
   }
 
-  bool locked ()
+  布尔类型 locked ()
   {
-    return tid == GetCurrentThreadId ();
+    返回 tid == GetCurrentThreadId ();
   }
 
-private:
+私有:
   DWORD tid;
-  int counter_self;
+  整数 counter_self;
   LONG lock_counter;
   HANDLE win32_obj_id;
 };
 
-class per_process;
-class pinfo;
+类 per_process;
+类 pinfo;
 
 #define PTHREAD_MAGIC 0xdf0df045
 #define PTHREAD_MUTEX_MAGIC PTHREAD_MAGIC+1
@@ -102,66 +102,66 @@ class pinfo;
 
 #define MUTEX_OWNER_ANONYMOUS ((pthread_t) -1)
 
-typedef uint32_t thread_magic_t;
+类型定义 uint32_t thread_magic_t;
 
 /* verifyable_object should not be defined here - it's a general purpose class */
 
-class verifyable_object
+类 verifyable_object
 {
-public:
+公开:
   thread_magic_t magic;
 
   verifyable_object (thread_magic_t verifyer): magic (verifyer) {}
-  virtual ~verifyable_object () { magic = 0; }
+  虚函数 ~verifyable_object () { magic = 0; }
 };
 
-typedef enum
+类型定义 枚举
 {
   VALID_OBJECT,
   INVALID_OBJECT,
   VALID_STATIC_OBJECT
 } verifyable_object_state;
 
-template <class list_node> inline void
+模板 <类 list_node> 内联 空
 List_insert (fast_mutex &mx, list_node *&head, list_node *node)
 {
-  if (!node)
-    return;
+  如果 (!node)
+    返回;
   mx.lock ();
-  do
+  做
     node->next = head;
-  while (InterlockedCompareExchangePointer ((PVOID volatile *) &head,
+  当 (InterlockedCompareExchangePointer ((PVOID 易变 *) &head,
 					    node, node->next) != node->next);
   mx.unlock ();
 }
 
-template <class list_node> inline void
+模板 <类 list_node> 内联 空
 List_insert_nolock (list_node *&head, list_node *node)
 {
-  if (!node)
-    return;
-  do
+  如果 (!node)
+    返回;
+  做
     node->next = head;
-  while (InterlockedCompareExchangePointer ((PVOID volatile *) &head,
+  当 (InterlockedCompareExchangePointer ((PVOID 易变 *) &head,
 					    node, node->next) != node->next);
 }
 
-template <class list_node> inline void
+模板 <类 list_node> 内联 空
 List_remove (fast_mutex &mx, list_node *&head, list_node *node)
 {
-  if (!node)
-    return;
+  如果 (!node)
+    返回;
   mx.lock ();
-  if (head)
+  如果 (head)
     {
-      if (InterlockedCompareExchangePointer ((PVOID volatile *) &head,
+      如果 (InterlockedCompareExchangePointer ((PVOID 易变 *) &head,
 					     node->next, node) != node)
 	{
 	  list_node *cur = head;
 
-	  while (cur->next && node != cur->next)
+	  当 (cur->next && node != cur->next)
 	    cur = cur->next;
-	  if (node == cur->next)
+	  如果 (node == cur->next)
 	    cur->next = cur->next->next;
 	}
     }
@@ -169,9 +169,9 @@ List_remove (fast_mutex &mx, list_node *&head, list_node *node)
 }
 
 
-template <class list_node> class List
+模板 <类 list_node> 类 List
 {
- public:
+ 公开:
   List() : head(NULL)
   {
     mx_init ();
@@ -181,26 +181,26 @@ template <class list_node> class List
   {
   }
 
-  void fixup_after_fork ()
+  空 fixup_after_fork ()
   {
     mx_init ();
   }
 
-  void insert (list_node *node)
+  空 insert (list_node *node)
   {
     List_insert (mx, head, node);
   }
 
-  void remove (list_node *node)
+  空 remove (list_node *node)
   {
     List_remove (mx, head, node);
   }
 
-  void for_each (void (list_node::*callback) ())
+  空 for_each (空 (list_node::*callback) ())
   {
     mx.lock ();
     list_node *cur = head;
-    while (cur)
+    当 (cur)
       {
 	(cur->*callback) ();
 	cur = cur->next;
@@ -211,38 +211,38 @@ template <class list_node> class List
   fast_mutex mx;
   list_node *head;
 
-protected:
-  void mx_init ()
+保护:
+  空 mx_init ()
   {
-    if (!mx.init ())
+    如果 (!mx.init ())
       api_fatal ("Could not create mutex for list synchronisation.");
   }
 };
 
-class pthread_key: public verifyable_object
+类 pthread_key: 公开 verifyable_object
 {
   DWORD tls_index;
-  static bool iterate_dtors_once_more;
-public:
-  static bool is_good_object (pthread_key_t const *);
+  静态 布尔类型 iterate_dtors_once_more;
+公开:
+  静态 布尔类型 is_good_object (pthread_key_t 常量 *);
 
-  int set (const void *value) {TlsSetValue (tls_index, (void *) value); return 0;}
-  void *get () const {return TlsGetValue (tls_index);}
+  整数 set (常量 空 *value) {TlsSetValue (tls_index, (空 *) value); 返回 0;}
+  空 *get () 常量 {返回 TlsGetValue (tls_index);}
 
-  pthread_key (void (*)(void *));
+  pthread_key (空 (*)(空 *));
   ~pthread_key ();
-  static void fixup_before_fork ()
+  静态 空 fixup_before_fork ()
   {
     keys.for_each (&pthread_key::_fixup_before_fork);
   }
 
-  static void fixup_after_fork ()
+  静态 空 fixup_after_fork ()
   {
     keys.fixup_after_fork ();
     keys.for_each (&pthread_key::_fixup_after_fork);
   }
 
-  static void run_all_destructors ()
+  静态 空 run_all_destructors ()
   {
     /* POSIX requires at least four iterations of running destructors:
 
@@ -255,92 +255,92 @@ public:
        may stop calling destructors, or they may continue calling
        destructors until no non-NULL values with associated destructors
        exist, even though this might result in an infinite loop. */
-    for (int i = 0; i < PTHREAD_DESTRUCTOR_ITERATIONS; ++i)
+    循环 (整数 i = 0; i < PTHREAD_DESTRUCTOR_ITERATIONS; ++i)
       {
-	iterate_dtors_once_more = false;
+	iterate_dtors_once_more = 假;
 	keys.for_each (&pthread_key::run_destructor);
-	if (!iterate_dtors_once_more)
-	  break;
+	如果 (!iterate_dtors_once_more)
+	  中断;
       }
   }
 
   /* List support calls */
-  class pthread_key *next;
-private:
-  static List<pthread_key> keys;
-  void _fixup_before_fork ();
-  void _fixup_after_fork ();
-  void (*destructor) (void *);
-  void run_destructor ();
-  void *fork_buf;
+  类 pthread_key *next;
+私有:
+  静态 List<pthread_key> keys;
+  空 _fixup_before_fork ();
+  空 _fixup_after_fork ();
+  空 (*destructor) (空 *);
+  空 run_destructor ();
+  空 *fork_buf;
 };
 
-class pthread_attr: public verifyable_object
+类 pthread_attr: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_attr_t const *);
-  int joinable;
-  int contentionscope;
-  int inheritsched;
-  struct sched_param schedparam;
-  void *stackaddr;
+公开:
+  静态 布尔类型 is_good_object(pthread_attr_t 常量 *);
+  整数 joinable;
+  整数 contentionscope;
+  整数 inheritsched;
+  结构体 sched_param schedparam;
+  空 *stackaddr;
   size_t stacksize;
   size_t guardsize;
-  char *name;
+  字符 *name;
 
   pthread_attr ();
   ~pthread_attr ();
 };
 
-class pthread_mutexattr: public verifyable_object
+类 pthread_mutexattr: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_mutexattr_t const *);
-  int pshared;
-  int mutextype;
+公开:
+  静态 布尔类型 is_good_object(pthread_mutexattr_t 常量 *);
+  整数 pshared;
+  整数 mutextype;
   pthread_mutexattr ();
   ~pthread_mutexattr ();
 };
 
-class pthread_mutex: public verifyable_object
+类 pthread_mutex: 公开 verifyable_object
 {
-public:
-  static void init_mutex ();
-  static int init (pthread_mutex_t *, const pthread_mutexattr_t *attr,
-		   const pthread_mutex_t);
-  static bool is_good_object (pthread_mutex_t const *);
-  static bool is_initializer (pthread_mutex_t const *);
-  static bool is_initializer_or_object (pthread_mutex_t const *);
-  static bool is_initializer_or_bad_object (pthread_mutex_t const *);
+公开:
+  静态 空 init_mutex ();
+  静态 整数 init (pthread_mutex_t *, 常量 pthread_mutexattr_t *attr,
+		   常量 pthread_mutex_t);
+  静态 布尔类型 is_good_object (pthread_mutex_t 常量 *);
+  静态 布尔类型 is_initializer (pthread_mutex_t 常量 *);
+  静态 布尔类型 is_initializer_or_object (pthread_mutex_t 常量 *);
+  静态 布尔类型 is_initializer_or_bad_object (pthread_mutex_t 常量 *);
 
-  int lock (PLARGE_INTEGER timeout = NULL);
-  int trylock ();
-  int unlock ();
-  int destroy ();
-  void set_type (int in_type) {type = in_type;}
+  整数 lock (PLARGE_INTEGER timeout = NULL);
+  整数 trylock ();
+  整数 unlock ();
+  整数 destroy ();
+  空 set_type (整数 in_type) {type = in_type;}
 
-  int lock_recursive ()
+  整数 lock_recursive ()
   {
-    if (recursion_counter == UINT_MAX)
-      return EAGAIN;
+    如果 (recursion_counter == UINT_MAX)
+      返回 EAGAIN;
     recursion_counter++;
-    return 0;
+    返回 0;
   }
 
-  bool can_be_unlocked ();
+  布尔类型 can_be_unlocked ();
 
   pthread_mutex (pthread_mutexattr * = NULL);
   pthread_mutex (pthread_mutex_t *, pthread_mutexattr *);
   ~pthread_mutex ();
 
-  class pthread_mutex *next;
-  static void fixup_after_fork ()
+  类 pthread_mutex *next;
+  静态 空 fixup_after_fork ()
   {
     mutexes.fixup_after_fork ();
     mutexes.for_each (&pthread_mutex::_fixup_after_fork);
   }
 
-protected:
+保护:
   LONG lock_counter;
   HANDLE win32_obj_id;
   pthread_t owner;
@@ -348,8 +348,8 @@ protected:
   DWORD tid;		/* the thread id of the owner */
 #endif
 
-  void set_shared (int in_shared) { pshared = in_shared; }
-  void set_owner (pthread_t self)
+  空 set_shared (整数 in_shared) { pshared = in_shared; }
+  空 set_owner (pthread_t self)
   {
     recursion_counter = 1;
     owner = self;
@@ -358,184 +358,184 @@ protected:
 #endif
   }
 
-  static const pthread_t _new_mutex;
-  static const pthread_t _unlocked_mutex;
-  static const pthread_t _destroyed_mutex;
+  静态 常量 pthread_t _new_mutex;
+  静态 常量 pthread_t _unlocked_mutex;
+  静态 常量 pthread_t _destroyed_mutex;
 
-private:
-  unsigned int recursion_counter;
+私有:
+  无符号 整数 recursion_counter;
   LONG condwaits;
-  int type;
-  int pshared;
+  整数 type;
+  整数 pshared;
 
-  bool no_owner ();
-  void _fixup_after_fork ();
+  布尔类型 no_owner ();
+  空 _fixup_after_fork ();
 
-  static List<pthread_mutex> mutexes;
-  static fast_mutex mutex_initialization_lock;
-  friend class pthread_cond;
+  静态 List<pthread_mutex> mutexes;
+  静态 fast_mutex mutex_initialization_lock;
+  友元 类 pthread_cond;
 };
 
-class pthread_spinlock: public pthread_mutex
+类 pthread_spinlock: 公开 pthread_mutex
 {
-public:
-  static bool is_good_object (pthread_spinlock_t const *);
-  static int init (pthread_spinlock_t *, int);
+公开:
+  静态 布尔类型 is_good_object (pthread_spinlock_t 常量 *);
+  静态 整数 init (pthread_spinlock_t *, 整数);
 
-  int lock ();
-  int unlock ();
+  整数 lock ();
+  整数 unlock ();
 
-  pthread_spinlock (int);
+  pthread_spinlock (整数);
 };
 
-class _cygtls;
-class pthread: public verifyable_object
+类 _cygtls;
+类 pthread: 公开 verifyable_object
 {
-public:
+公开:
   HANDLE win32_obj_id;
-  class pthread_attr attr;
-  void *(*function) (void *);
-  void *arg;
-  void *return_ptr;
-  bool valid;
-  bool suspended;
-  bool canceled;
-  int cancelstate, canceltype;
+  类 pthread_attr attr;
+  空 *(*function) (空 *);
+  空 *arg;
+  空 *return_ptr;
+  布尔类型 valid;
+  布尔类型 suspended;
+  布尔类型 canceled;
+  整数 cancelstate, canceltype;
   _cygtls *cygtls;
   HANDLE cancel_event;
   pthread_t joiner;
 
-  virtual bool create (void *(*)(void *), pthread_attr *, void *);
+  虚函数 布尔类型 create (空 *(*)(空 *), pthread_attr *, 空 *);
 
   pthread ();
-  virtual ~pthread ();
+  虚函数 ~pthread ();
 
-  static void init_mainthread ();
-  static bool is_good_object(pthread_t const *);
-  static void atforkprepare();
-  static void atforkparent();
-  static void atforkchild();
+  静态 空 init_mainthread ();
+  静态 布尔类型 is_good_object(pthread_t 常量 *);
+  静态 空 atforkprepare();
+  静态 空 atforkparent();
+  静态 空 atforkchild();
 
   /* API calls */
-  static int cancel (pthread_t);
-  static int join (pthread_t * thread, void **return_val, PLARGE_INTEGER);
-  static int detach (pthread_t * thread);
-  static int create (pthread_t * thread, const pthread_attr_t * attr,
-			      void *(*start_routine) (void *), void *arg);
-  static int once (pthread_once_t *, void (*)(void));
-  static int atfork(void (*)(void), void (*)(void), void (*)(void));
-  static int suspend (pthread_t * thread);
-  static int resume (pthread_t * thread);
+  静态 整数 cancel (pthread_t);
+  静态 整数 join (pthread_t * thread, 空 **return_val, PLARGE_INTEGER);
+  静态 整数 detach (pthread_t * thread);
+  静态 整数 create (pthread_t * thread, 常量 pthread_attr_t * attr,
+			      空 *(*start_routine) (空 *), 空 *arg);
+  静态 整数 once (pthread_once_t *, 空 (*)(空));
+  静态 整数 atfork(空 (*)(空), 空 (*)(空), 空 (*)(空));
+  静态 整数 suspend (pthread_t * thread);
+  静态 整数 resume (pthread_t * thread);
 
-  virtual void exit (void *value_ptr) __attribute__ ((noreturn));
+  虚函数 空 exit (空 *value_ptr) 属性 ((noreturn));
 
-  virtual int cancel ();
+  虚函数 整数 cancel ();
 
-  virtual void testcancel ();
-  static HANDLE get_cancel_event ();
-  static void static_cancel_self () __attribute__ ((noreturn));
+  虚函数 空 testcancel ();
+  静态 HANDLE get_cancel_event ();
+  静态 空 static_cancel_self () 属性 ((noreturn));
 
-  virtual int setcancelstate (int state, int *oldstate);
-  virtual int setcanceltype (int type, int *oldtype);
+  虚函数 整数 setcancelstate (整数 state, 整数 *oldstate);
+  虚函数 整数 setcanceltype (整数 type, 整数 *oldtype);
 
-  virtual void push_cleanup_handler (__pthread_cleanup_handler *handler);
-  virtual void pop_cleanup_handler (int const execute);
+  虚函数 空 push_cleanup_handler (__pthread_cleanup_handler *handler);
+  虚函数 空 pop_cleanup_handler (整数 常量 execute);
 
-  static pthread* self ();
-  static DWORD thread_init_wrapper (void *);
+  静态 pthread* self ();
+  静态 DWORD thread_init_wrapper (空 *);
 
-  virtual unsigned long getsequence_np();
+  虚函数 无符号 长整型 getsequence_np();
 
-  static int equal (pthread_t t1, pthread_t t2)
+  静态 整数 equal (pthread_t t1, pthread_t t2)
   {
-    return t1 == t2;
+    返回 t1 == t2;
   }
 
   /* List support calls */
-  class pthread *next;
-  static void fixup_after_fork ()
+  类 pthread *next;
+  静态 空 fixup_after_fork ()
   {
     threads.fixup_after_fork ();
     threads.for_each (&pthread::_fixup_after_fork);
   }
 
-  static void suspend_all_except_self ()
+  静态 空 suspend_all_except_self ()
   {
     threads.for_each (&pthread::suspend_except_self);
   }
 
-  static void resume_all ()
+  静态 空 resume_all ()
   {
     threads.for_each (&pthread::resume);
   }
 
-private:
-  static List<pthread> threads;
+私有:
+  静态 List<pthread> threads;
   DWORD thread_id;
   __pthread_cleanup_handler *cleanup_stack;
   pthread_mutex mutex;
   sigset_t parent_sigmask;
 
-  void suspend_except_self ();
-  void resume ();
+  空 suspend_except_self ();
+  空 resume ();
 
-  void _fixup_after_fork ();
+  空 _fixup_after_fork ();
 
-  void pop_all_cleanup_handlers ();
-  void precreate (pthread_attr *);
-  void postcreate ();
-  bool create_cancel_event ();
-  void set_tls_self_pointer ();
-  void cancel_self () __attribute__ ((noreturn));
+  空 pop_all_cleanup_handlers ();
+  空 precreate (pthread_attr *);
+  空 postcreate ();
+  布尔类型 create_cancel_event ();
+  空 set_tls_self_pointer ();
+  空 cancel_self () 属性 ((noreturn));
   DWORD get_thread_id ();
 };
 
-class pthread_null : public pthread
+类 pthread_null : 公开 pthread
 {
-  public:
-  static pthread *get_null_pthread();
+  公开:
+  静态 pthread *get_null_pthread();
   ~pthread_null();
 
   /* From pthread These should never get called
   * as the ojbect is not verifyable
   */
-  bool create (void *(*)(void *), pthread_attr *, void *);
-  void exit (void *value_ptr) __attribute__ ((noreturn));
-  int cancel ();
-  void testcancel ();
-  int setcancelstate (int state, int *oldstate);
-  int setcanceltype (int type, int *oldtype);
-  void push_cleanup_handler (__pthread_cleanup_handler *handler);
-  void pop_cleanup_handler (int const execute);
-  unsigned long getsequence_np();
+  布尔类型 create (空 *(*)(空 *), pthread_attr *, 空 *);
+  空 exit (空 *value_ptr) 属性 ((noreturn));
+  整数 cancel ();
+  空 testcancel ();
+  整数 setcancelstate (整数 state, 整数 *oldstate);
+  整数 setcanceltype (整数 type, 整数 *oldtype);
+  空 push_cleanup_handler (__pthread_cleanup_handler *handler);
+  空 pop_cleanup_handler (整数 常量 execute);
+  无符号 长整型 getsequence_np();
 
-  private:
+  私有:
   pthread_null ();
-  static pthread_null _instance;
+  静态 pthread_null _instance;
 };
 
-class pthread_condattr: public verifyable_object
+类 pthread_condattr: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_condattr_t const *);
-  int shared;
+公开:
+  静态 布尔类型 is_good_object(pthread_condattr_t 常量 *);
+  整数 shared;
   clockid_t clock_id;
 
   pthread_condattr ();
   ~pthread_condattr ();
 };
 
-class pthread_cond: public verifyable_object
+类 pthread_cond: 公开 verifyable_object
 {
-public:
-  static bool is_good_object (pthread_cond_t const *);
-  static bool is_initializer (pthread_cond_t const *);
-  static bool is_initializer_or_object (pthread_cond_t const *);
-  static bool is_initializer_or_bad_object (pthread_cond_t const *);
-  static void init_mutex ();
-  static int init (pthread_cond_t *, const pthread_condattr_t *);
+公开:
+  静态 布尔类型 is_good_object (pthread_cond_t 常量 *);
+  静态 布尔类型 is_initializer (pthread_cond_t 常量 *);
+  静态 布尔类型 is_initializer_or_object (pthread_cond_t 常量 *);
+  静态 布尔类型 is_initializer_or_bad_object (pthread_cond_t 常量 *);
+  静态 空 init_mutex ();
+  静态 整数 init (pthread_cond_t *, 常量 pthread_condattr_t *);
 
-  int shared;
+  整数 shared;
   clockid_t clock_id;
 
   LONG waiting;
@@ -547,99 +547,99 @@ public:
 
   pthread_mutex_t mtx_cond;
 
-  void unblock (const bool all);
-  int wait (pthread_mutex_t mutex, PLARGE_INTEGER timeout = NULL);
+  空 unblock (常量 布尔类型 all);
+  整数 wait (pthread_mutex_t mutex, PLARGE_INTEGER timeout = NULL);
 
   pthread_cond (pthread_condattr *);
   ~pthread_cond ();
 
-  class pthread_cond * next;
-  static void fixup_after_fork ()
+  类 pthread_cond * next;
+  静态 空 fixup_after_fork ()
   {
     conds.fixup_after_fork ();
     conds.for_each (&pthread_cond::_fixup_after_fork);
   }
 
-private:
-  void _fixup_after_fork ();
+私有:
+  空 _fixup_after_fork ();
 
-  static List<pthread_cond> conds;
-  static fast_mutex cond_initialization_lock;
+  静态 List<pthread_cond> conds;
+  静态 fast_mutex cond_initialization_lock;
 };
 
 
-class pthread_barrierattr: public verifyable_object
+类 pthread_barrierattr: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_barrierattr_t const *);
-  int shared;
+公开:
+  静态 布尔类型 is_good_object(pthread_barrierattr_t 常量 *);
+  整数 shared;
 
   pthread_barrierattr ();
   ~pthread_barrierattr ();
 };
 
 
-class pthread_barrier: public verifyable_object
+类 pthread_barrier: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_barrier_t const *);
+公开:
+  静态 布尔类型 is_good_object(pthread_barrier_t 常量 *);
 
   pthread_mutex_t mtx; /* Mutex protecting everything below. */
   pthread_cond_t cond; /* Conditional variable to wait on. */
-  unsigned cnt; /* Barrier count. Threads to wait for. */
+  无符号 cnt; /* Barrier count. Threads to wait for. */
   uint64_t cyc; /* Cycle count. */
-  unsigned wt; /* Already waiting threads count. */
+  无符号 wt; /* Already waiting threads count. */
 
-  int init (const pthread_barrierattr_t *, unsigned);
-  int wait();
-  int destroy ();
+  整数 init (常量 pthread_barrierattr_t *, 无符号);
+  整数 wait();
+  整数 destroy ();
 
   pthread_barrier ();
   ~pthread_barrier ();
 };
 
 
-class pthread_rwlockattr: public verifyable_object
+类 pthread_rwlockattr: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(pthread_rwlockattr_t const *);
-  int shared;
+公开:
+  静态 布尔类型 is_good_object(pthread_rwlockattr_t 常量 *);
+  整数 shared;
 
   pthread_rwlockattr ();
   ~pthread_rwlockattr ();
 };
 
-class pthread_rwlock: public verifyable_object
+类 pthread_rwlock: 公开 verifyable_object
 {
-public:
-  static bool is_good_object (pthread_rwlock_t const *);
-  static bool is_initializer (pthread_rwlock_t const *);
-  static bool is_initializer_or_object (pthread_rwlock_t const *);
-  static bool is_initializer_or_bad_object (pthread_rwlock_t const *);
-  static void init_mutex ();
-  static int init (pthread_rwlock_t *, const pthread_rwlockattr_t *);
+公开:
+  静态 布尔类型 is_good_object (pthread_rwlock_t 常量 *);
+  静态 布尔类型 is_initializer (pthread_rwlock_t 常量 *);
+  静态 布尔类型 is_initializer_or_object (pthread_rwlock_t 常量 *);
+  静态 布尔类型 is_initializer_or_bad_object (pthread_rwlock_t 常量 *);
+  静态 空 init_mutex ();
+  静态 整数 init (pthread_rwlock_t *, 常量 pthread_rwlockattr_t *);
 
-  int shared;
+  整数 shared;
 
   uint32_t waiting_readers;
   uint32_t waiting_writers;
   pthread_t writer;
-  struct RWLOCK_READER
+  结构体 RWLOCK_READER
   {
-    struct RWLOCK_READER *next;
+    结构体 RWLOCK_READER *next;
     pthread_t thread;
     uint32_t n;
     RWLOCK_READER (): next (NULL), thread (pthread::self ()), n (0) {}
   } *readers;
   fast_mutex readers_mx;
 
-  int rdlock (PLARGE_INTEGER timeout = NULL);
-  int tryrdlock ();
+  整数 rdlock (PLARGE_INTEGER timeout = NULL);
+  整数 tryrdlock ();
 
-  int wrlock (PLARGE_INTEGER timeout = NULL);
-  int trywrlock ();
+  整数 wrlock (PLARGE_INTEGER timeout = NULL);
+  整数 trywrlock ();
 
-  int unlock ();
+  整数 unlock ();
 
   pthread_mutex mtx;
   pthread_cond cond_readers;
@@ -648,130 +648,130 @@ public:
   pthread_rwlock (pthread_rwlockattr *);
   ~pthread_rwlock ();
 
-  class pthread_rwlock * next;
-  static void fixup_after_fork ()
+  类 pthread_rwlock * next;
+  静态 空 fixup_after_fork ()
   {
     rwlocks.fixup_after_fork ();
     rwlocks.for_each (&pthread_rwlock::_fixup_after_fork);
   }
 
-private:
-  static List<pthread_rwlock> rwlocks;
+私有:
+  静态 List<pthread_rwlock> rwlocks;
 
   RWLOCK_READER *add_reader ();
-  void remove_reader (struct RWLOCK_READER *rd);
-  struct RWLOCK_READER *lookup_reader ();
+  空 remove_reader (结构体 RWLOCK_READER *rd);
+  结构体 RWLOCK_READER *lookup_reader ();
 
-  void release ()
+  空 release ()
   {
-    if (waiting_writers)
+    如果 (waiting_writers)
       {
-	if (!readers)
-	  cond_writers.unblock (false);
+	如果 (!readers)
+	  cond_writers.unblock (假);
       }
-    else if (waiting_readers)
-      cond_readers.unblock (true);
+    否则 如果 (waiting_readers)
+      cond_readers.unblock (真);
   }
 
 
-  static void rdlock_cleanup (void *arg);
-  static void wrlock_cleanup (void *arg);
+  静态 空 rdlock_cleanup (空 *arg);
+  静态 空 wrlock_cleanup (空 *arg);
 
-  void _fixup_after_fork ();
+  空 _fixup_after_fork ();
 
-  static fast_mutex rwlock_initialization_lock;
+  静态 fast_mutex rwlock_initialization_lock;
 };
 
-class pthread_once
+类 pthread_once
 {
-public:
+公开:
   pthread_mutex_t mutex;
-  volatile int state;
+  易变 整数 state;
 };
 
 /* shouldn't be here */
-class semaphore: public verifyable_object
+类 semaphore: 公开 verifyable_object
 {
-public:
-  static bool is_good_object(sem_t const *);
+公开:
+  静态 布尔类型 is_good_object(sem_t 常量 *);
   /* API calls */
-  static int init (sem_t *sem, int pshared, unsigned int value);
-  static int destroy (sem_t *sem);
-  static sem_t *open (unsigned long long hash, LUID luid, int fd, int oflag,
-		      mode_t mode, unsigned int value, bool &wasopen);
-  static int close (sem_t *sem);
-  static int wait (sem_t *sem);
-  static int post (sem_t *sem);
-  static int getvalue (sem_t *sem, int *sval);
-  static int trywait (sem_t *sem);
-  static int clockwait (sem_t *sem, clockid_t clock_id,
-			const struct timespec *abstime);
+  静态 整数 init (sem_t *sem, 整数 pshared, 无符号 整数 value);
+  静态 整数 destroy (sem_t *sem);
+  静态 sem_t *open (无符号 长整型 长整型 hash, LUID luid, 整数 fd, 整数 oflag,
+		      mode_t mode, 无符号 整数 value, 布尔类型 &wasopen);
+  静态 整数 close (sem_t *sem);
+  静态 整数 wait (sem_t *sem);
+  静态 整数 post (sem_t *sem);
+  静态 整数 getvalue (sem_t *sem, 整数 *sval);
+  静态 整数 trywait (sem_t *sem);
+  静态 整数 clockwait (sem_t *sem, clockid_t clock_id,
+			常量 结构体 timespec *abstime);
 
-  static int getinternal (sem_t *sem, int *sfd, unsigned long long *shash,
-			  LUID *sluid, unsigned int *sval);
+  静态 整数 getinternal (sem_t *sem, 整数 *sfd, 无符号 长整型 长整型 *shash,
+			  LUID *sluid, 无符号 整数 *sval);
 
   HANDLE win32_obj_id;
-  int shared;
+  整数 shared;
   LONG currentvalue;
   LONG startvalue;
-  int fd;
-  unsigned long long hash;
+  整数 fd;
+  无符号 长整型 长整型 hash;
   LUID luid;
   sem_t *sem;
 
-  semaphore (int, unsigned int);
-  semaphore (unsigned long long, LUID, int, sem_t *, int, mode_t, unsigned int);
+  semaphore (整数, 无符号 整数);
+  semaphore (无符号 长整型 长整型, LUID, 整数, sem_t *, 整数, mode_t, 无符号 整数);
   ~semaphore ();
 
-  class semaphore * next;
-  static void fixup_before_fork ()
+  类 semaphore * next;
+  静态 空 fixup_before_fork ()
   {
     semaphores.for_each (&semaphore::_fixup_before_fork);
   }
-  static void fixup_after_fork ()
+  静态 空 fixup_after_fork ()
   {
     semaphores.fixup_after_fork ();
     semaphores.for_each (&semaphore::_fixup_after_fork);
   }
-  static void terminate ()
+  静态 空 terminate ()
   {
     save_errno save;
     semaphores.for_each (&semaphore::_terminate);
   }
 
-private:
-  void _post ();
-  int _getvalue (int *sval);
-  int _trywait ();
-  int _wait (PLARGE_INTEGER timeout = NULL);
+私有:
+  空 _post ();
+  整数 _getvalue (整数 *sval);
+  整数 _trywait ();
+  整数 _wait (PLARGE_INTEGER timeout = NULL);
 
-  void _fixup_before_fork ();
-  void _fixup_after_fork ();
-  void _terminate ();
+  空 _fixup_before_fork ();
+  空 _fixup_after_fork ();
+  空 _terminate ();
 
-  static List<semaphore> semaphores;
+  静态 List<semaphore> semaphores;
 };
 
-class callback
+类 callback
 {
-public:
-  void (*cb)(void);
-  class callback * next;
+公开:
+  空 (*cb)(空);
+  类 callback * next;
 };
 
-struct MTinterface
+结构体 MTinterface
 {
   // General
-  int concurrency;
+  整数 concurrency;
   LONG threadcount;
 
   callback *pthread_prepare;
   callback *pthread_child;
   callback *pthread_parent;
 
-  void Init ();
-  void fixup_before_fork ();
-  void fixup_after_fork ();
+  空 Init ();
+  空 fixup_before_fork ();
+  空 fixup_after_fork ();
 
 #if 0 // avoid initialization since zero is implied and
   MTinterface () :

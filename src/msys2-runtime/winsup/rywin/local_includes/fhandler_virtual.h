@@ -6,38 +6,38 @@ This software is a copyrighted work licensed under the terms of the
 Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
-struct virt_tab_t {
-  const char *name;
+结构体 virt_tab_t {
+  常量 字符 *name;
   size_t name_len;
   fh_devices fhandler;
   virtual_ftype_t type;
-  off_t (*format_func)(void *data, char *&);
+  off_t (*format_func)(空 *data, 字符 *&);
 };
 
 #define _VN(s)	s, sizeof (s) - 1
 
-extern virt_tab_t *virt_tab_search (const char *, bool, const virt_tab_t *,
+外部 virt_tab_t *virt_tab_search (常量 字符 *, 布尔类型, 常量 virt_tab_t *,
 				    size_t);
 
-static inline unsigned char
+静态 内联 无符号 字符
 virt_ftype_to_dtype (virtual_ftype_t type)
 {
-  unsigned char d_type;
+  无符号 字符 d_type;
 
-  switch (type)
+  开关 (type)
     {
-    case virt_directory:
+    情况 virt_directory:
       d_type = DT_DIR;
-      break;
-    case virt_symlink:
+      中断;
+    情况 virt_symlink:
       d_type = DT_LNK;
-      break;
-    case virt_file:
+      中断;
+    情况 virt_file:
       d_type = DT_REG;
-      break;
-    default:
+      中断;
+    默认:
       d_type = DT_UNKNOWN;
-      break;
+      中断;
     }
-  return d_type;
+  返回 d_type;
 }

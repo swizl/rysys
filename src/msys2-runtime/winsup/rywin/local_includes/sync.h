@@ -10,58 +10,58 @@ details. */
 
 /* FIXME: Note that currently this class cannot be allocated via `new' since
    there are issues with malloc and fork. */
-class muto
+类 muto
 {
-public:
-  char *name;
-private:
+公开:
+  字符 *name;
+私有:
   LONG sync;	/* Used to serialize access to this class. */
   LONG waiters;	/* Number of threads waiting for lock. */
   HANDLE bruteforce; /* event handle used to control waiting for lock. */
-public:
+公开:
   LONG visits;	/* Count of number of times a thread has called acquire. */
-  void *tls;	/* Tls of lock owner. */
+  空 *tls;	/* Tls of lock owner. */
   // class muto *next;
 
   /* The real constructor. */
-  muto *init (const char *);
+  muto *init (常量 字符 *);
 
 #if 0	/* FIXME: See comment in sync.cc */
   ~muto ()
 #endif
-  int acquire (DWORD ms = INFINITE); /* Acquire the lock. */
-  int release (_cygtls * = &_my_tls); /* Release the lock. */
+  整数 acquire (DWORD ms = INFINITE); /* Acquire the lock. */
+  整数 release (_cygtls * = &_my_tls); /* Release the lock. */
 
-  bool acquired ();
-  void upforgrabs () {tls = this;}  // just set to an invalid address
-  void grab ();
-  operator int () const {return !!name;}
+  布尔类型 acquired ();
+  空 upforgrabs () {tls = 这个;}  // just set to an invalid address
+  空 grab ();
+  运算符 整数 () 常量 {返回 !!name;}
 };
 
-class lock_process
+类 lock_process
 {
-  bool skip_unlock;
-  static muto locker;
-public:
-  static void init () {locker.init ("lock_process");}
-  void dont_bother () {skip_unlock = true;}
-  lock_process (bool exiting = false)
+  布尔类型 skip_unlock;
+  静态 muto locker;
+公开:
+  静态 空 init () {locker.init ("lock_process");}
+  空 dont_bother () {skip_unlock = 真;}
+  lock_process (布尔类型 exiting = 假)
   {
     locker.acquire ();
     skip_unlock = exiting;
   }
-  void release ()
+  空 release ()
   {
     locker.release ();
-    skip_unlock = true;
+    skip_unlock = 真;
   }
   ~lock_process ()
   {
-    if (!skip_unlock)
+    如果 (!skip_unlock)
       release ();
   }
-  operator LONG () const {return locker.visits; }
-  static void force_release (_cygtls *tid) {locker.release (tid);}
-  friend class dtable;
-  friend class fhandler_fifo;
+  运算符 LONG () 常量 {返回 locker.visits; }
+  静态 空 force_release (_cygtls *tid) {locker.release (tid);}
+  友元 类 dtable;
+  友元 类 fhandler_fifo;
 };

@@ -6,17 +6,17 @@ This software is a copyrighted work licensed under the terms of the
 Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
-class muto;
-class wininfo
+类 muto;
+类 wininfo
 {
   HWND hwnd;
-  static muto _lock;
-public:
-  operator HWND ();
-  int process (HWND, UINT, WPARAM, LPARAM);
-  void lock ();
-  void release ();
+  静态 muto _lock;
+公开:
+  运算符 HWND ();
+  整数 process (HWND, UINT, WPARAM, LPARAM);
+  空 lock ();
+  空 release ();
   DWORD winthread ();
 };
 
-extern wininfo winmsg;
+外部 wininfo winmsg;

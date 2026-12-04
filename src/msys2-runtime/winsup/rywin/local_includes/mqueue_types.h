@@ -18,7 +18,7 @@ details. */
    Originally created this way for 32/64 bit interoperability, this
    is of no concern anymore. */
 #pragma pack (push, 4)
-struct mq_fattr
+结构体 mq_fattr
 {
   uint32_t mq_flags;
   uint32_t mq_maxmsg;
@@ -26,16 +26,16 @@ struct mq_fattr
   uint32_t mq_curmsgs;
 };
 
-struct mq_hdr
+结构体 mq_hdr
 {
-  struct mq_fattr   mqh_attr;	 /* the queue's attributes */
+  结构体 mq_fattr   mqh_attr;	 /* the queue's attributes */
   int32_t           mqh_head;	 /* index of first message */
   int32_t           mqh_free;	 /* index of first free message */
   int32_t           mqh_nwait;	 /* #threads blocked in mq_receive() */
   pid_t             mqh_pid;	 /* nonzero PID if mqh_event set */
   uint32_t        __mqh_ext[36]; /* free for extensions */
-  union {
-    struct sigevent mqh_event;	 /* for mq_notify() */
+  联合体 {
+    结构体 sigevent mqh_event;	 /* for mq_notify() */
     uint64_t      __mqh_dummy[4];
   };
   uint64_t        __mqh_ext2[4]; /* free for extensions */
@@ -43,17 +43,17 @@ struct mq_hdr
 				    an old-style message queue. */
 };
 
-struct msg_hdr
+结构体 msg_hdr
 {
   int32_t         msg_next;	 /* index of next on linked list */
   int32_t         msg_len;	 /* actual length */
-  unsigned int    msg_prio;	 /* priority */
+  无符号 整数    msg_prio;	 /* priority */
 };
 #pragma pack (pop)
 
-struct mq_info
+结构体 mq_info
 {
-  struct mq_hdr  *mqi_hdr;	 /* start of mmap'ed region */
+  结构体 mq_hdr  *mqi_hdr;	 /* start of mmap'ed region */
   HANDLE          mqi_sect;      /* file mapping section handle */
   SIZE_T          mqi_sectsize;  /* file mapping section size */
   mode_t          mqi_mode;      /* st_mode of the mapped file */

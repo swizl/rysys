@@ -8,8 +8,8 @@ details. */
 
 #pragma once
 
-typedef unsigned short _major_t;
-typedef unsigned short _minor_t;
+类型定义 无符号 短整型 _major_t;
+类型定义 无符号 短整型 _minor_t;
 
 #define FHDEV(maj, min) ((((unsigned) (maj)) << (sizeof (_major_t) * 8)) | (unsigned) (min))
 #define _minor(dev) ((dev) & ((1 << (sizeof (_minor_t) * 8)) - 1))
@@ -18,7 +18,7 @@ typedef unsigned short _minor_t;
 #include <dirent.h>
 #include "cygheap_malloc.h"
 
-enum fh_devices
+枚举 fh_devices
 {
   DEV_TTY_MAJOR = 5,
   FH_TTY     = FHDEV (DEV_TTY_MAJOR, 0),
@@ -262,171 +262,171 @@ enum fh_devices
 
    Do not add members to device.  Always add it to _device. */
 
-class device;
+类 device;
 
-struct _device
+结构体 _device
 {
-  const char *_name;
-  union __cygwin_dev
+  常量 字符 *_name;
+  联合体 __cygwin_dev
   {
     dev_t devn;
     fh_devices devn_fh_devices;
-    struct
+    结构体
     {
       _minor_t minor;
       _major_t major;
     };
   } d;
-  const char *_native;
-  int (*exists_func) (const device&);
+  常量 字符 *_native;
+  整数 (*exists_func) (常量 device&);
   __mode_t _mode;
-  bool lives_in_dev;
-  bool dev_on_fs;
-  bool name_allocated;
-  bool native_allocated;
+  布尔类型 lives_in_dev;
+  布尔类型 dev_on_fs;
+  布尔类型 name_allocated;
+  布尔类型 native_allocated;
 };
 
-class device : private _device
+类 device : 私有 _device
 {
-  void parsedisk (int, int);
-  void name (const char *n, bool a)
+  空 parsedisk (整数, 整数);
+  空 name (常量 字符 *n, 布尔类型 a)
   {
     _name = (!(name_allocated = a)) ? n : cstrdup (n);
   }
-  void native (const char *n, bool a)
+  空 native (常量 字符 *n, 布尔类型 a)
   {
     _native = (!(native_allocated = a)) ? n : cstrdup (n);
   }
 
-public:
-  device () { memset (this, 0, sizeof *this); }
-  device (int drive, int part)
+公开:
+  device () { memset (这个, 0, 大小 *这个); }
+  device (整数 drive, 整数 part)
   {
-    memset (this, 0, sizeof *this);
+    memset (这个, 0, 大小 *这个);
     parsedisk (drive, part);
   }
   ~device ()
   {
-    if (name_allocated)
-      cfree ((void *) _name);
-    if (native_allocated)
-      cfree ((void *) _native);
+    如果 (name_allocated)
+      cfree ((空 *) _name);
+    如果 (native_allocated)
+      cfree ((空 *) _native);
   }
 
-  const char *name () const { return _name; }
-  const char *native () const { return _native; }
-  __mode_t mode () const { return _mode; }
-  void mode (__mode_t m) { _mode = m; }
+  常量 字符 *name () 常量 { 返回 _name; }
+  常量 字符 *native () 常量 { 返回 _native; }
+  __mode_t mode () 常量 { 返回 _mode; }
+  空 mode (__mode_t m) { _mode = m; }
 
-  void name (const char *n) { name (n, false); }
-  void native (const char *n) { native (n, false); }
-  void dup ()
+  空 name (常量 字符 *n) { name (n, 假); }
+  空 native (常量 字符 *n) { native (n, 假); }
+  空 dup ()
   {
     name (_name, name_allocated);
     native (_native, native_allocated);
   }
 
-  void parse (const char *);
-  void parse (_major_t major, _minor_t minor);
-  void parse (dev_t dev);
-  inline bool setunit (unsigned n)
+  空 parse (常量 字符 *);
+  空 parse (_major_t major, _minor_t minor);
+  空 parse (dev_t dev);
+  内联 布尔类型 setunit (无符号 n)
   {
     d.minor = n;
-    return true;
+    返回 真;
   }
-  static void init ();
+  静态 空 init ();
 
-  static _major_t major (dev_t n)
+  静态 _major_t major (dev_t n)
   {
     __cygwin_dev d;
     d.devn = n;
-    return d.major;
+    返回 d.major;
   }
-  static _minor_t minor (dev_t n)
+  静态 _minor_t minor (dev_t n)
   {
     __cygwin_dev d;
     d.devn = n;
-    return d.minor;
+    返回 d.minor;
   }
-  static _major_t major (int n) {return major ((dev_t) n);}
-  static _minor_t minor (int n) {return minor ((dev_t) n);}
+  静态 _major_t major (整数 n) {返回 major ((dev_t) n);}
+  静态 _minor_t minor (整数 n) {返回 minor ((dev_t) n);}
 
-  bool is_device (dev_t n) const {return n == d.devn; }
-  bool not_device (dev_t n) const {return d.devn && n != d.devn; }
+  布尔类型 is_device (dev_t n) 常量 {返回 n == d.devn; }
+  布尔类型 not_device (dev_t n) 常量 {返回 d.devn && n != d.devn; }
 
-  _minor_t get_minor () const {return d.minor;}
-  _major_t get_major () const {return d.major;}
-  dev_t   get_device () const {return d.devn;}
+  _minor_t get_minor () 常量 {返回 d.minor;}
+  _major_t get_major () 常量 {返回 d.major;}
+  dev_t   get_device () 常量 {返回 d.devn;}
 
-  inline operator fh_devices () {return d.devn_fh_devices;}
-  inline operator bool () {return !!d.devn;}
-  inline operator dev_t& () {return d.devn;}
-  device &operator = (_device _d)
+  内联 运算符 fh_devices () {返回 d.devn_fh_devices;}
+  内联 运算符 布尔类型 () {返回 !!d.devn;}
+  内联 运算符 dev_t& () {返回 d.devn;}
+  device &运算符 = (_device _d)
   {
-    memcpy (this, &_d, sizeof _d);
-    dev_on_fs = name_allocated = native_allocated = false;
-    return *this;
+    memcpy (这个, &_d, 大小 _d);
+    dev_on_fs = name_allocated = native_allocated = 假;
+    返回 *这个;
   }
-  device &operator = (device &_d)
+  device &运算符 = (device &_d)
   {
-    memcpy (this, &_d, sizeof _d);
+    memcpy (这个, &_d, 大小 _d);
     name (_d.name (), _d.name_allocated);
     native (_d.native (), _d.native_allocated);
-    return *this;
+    返回 *这个;
   }
-  fh_devices operator = (fh_devices n) {return d.devn_fh_devices = n;}
-  inline void setfs (bool x) {dev_on_fs = x;}
-  inline bool isfs () const {return dev_on_fs || d.devn == FH_FS
+  fh_devices 运算符 = (fh_devices n) {返回 d.devn_fh_devices = n;}
+  内联 空 setfs (布尔类型 x) {dev_on_fs = x;}
+  内联 布尔类型 isfs () 常量 {返回 dev_on_fs || d.devn == FH_FS
 				    || d.devn == FH_MQUEUE;}
-  inline bool is_fs_special () const {return dev_on_fs && d.devn != FH_FS;}
-  inline bool is_dev_resident () const {return lives_in_dev;}
-  inline int exists () const {return exists_func (*this);}
-  unsigned char type () const
+  内联 布尔类型 is_fs_special () 常量 {返回 dev_on_fs && d.devn != FH_FS;}
+  内联 布尔类型 is_dev_resident () 常量 {返回 lives_in_dev;}
+  内联 整数 exists () 常量 {返回 exists_func (*这个);}
+  无符号 字符 type () 常量
   {
-    return IFTODT (_mode);
+    返回 IFTODT (_mode);
   }
 };
 
-extern const _device dev_storage[];
-extern const _device *dev_storage_end;
+外部 常量 _device dev_storage[];
+外部 常量 _device *dev_storage_end;
 
-extern const _device *console_dev;
-extern const _device *ptmx_dev;
-extern const _device *ptys_dev;
-extern const _device *urandom_dev;
+外部 常量 _device *console_dev;
+外部 常量 _device *ptmx_dev;
+外部 常量 _device *ptys_dev;
+外部 常量 _device *urandom_dev;
 
-extern const _device dev_socket_storage;
+外部 常量 _device dev_socket_storage;
 #define socket_dev ((device *) &dev_socket_storage)
-extern const _device dev_af_inet_storage;
+外部 常量 _device dev_af_inet_storage;
 #define af_inet_dev ((device *) &dev_af_inet_storage)
-extern const _device dev_af_local_storage;
+外部 常量 _device dev_af_local_storage;
 #define af_local_dev ((device *) &dev_af_local_storage)
-extern const _device dev_af_unix_storage;
+外部 常量 _device dev_af_unix_storage;
 #define af_unix_dev ((device *) &dev_af_unix_storage)
 
-extern const _device dev_signalfd_storage;
+外部 常量 _device dev_signalfd_storage;
 #define signalfd_dev ((device *) &dev_signalfd_storage)
-extern const _device dev_timerfd_storage;
+外部 常量 _device dev_timerfd_storage;
 #define timerfd_dev ((device *) &dev_timerfd_storage)
-extern const _device dev_mqueue_storage;
+外部 常量 _device dev_mqueue_storage;
 #define mqueue_dev ((device *) &dev_mqueue_storage)
-extern const _device dev_piper_storage;
+外部 常量 _device dev_piper_storage;
 #define piper_dev ((device *) &dev_piper_storage)
-extern const _device dev_pipew_storage;
+外部 常量 _device dev_pipew_storage;
 #define pipew_dev ((device *) &dev_pipew_storage)
-extern const _device dev_dev_disk_storage;
+外部 常量 _device dev_dev_disk_storage;
 #define dev_disk_dev ((device *) &dev_dev_disk_storage)
-extern const _device dev_proc_storage;
+外部 常量 _device dev_proc_storage;
 #define proc_dev ((device *) &dev_proc_storage)
-extern const _device dev_dev_storage;
+外部 常量 _device dev_dev_storage;
 #define dev_dev ((device *) &dev_dev_storage)
-extern const _device dev_netdrive_storage;
+外部 常量 _device dev_netdrive_storage;
 #define netdrive_dev ((device *) &dev_netdrive_storage)
-extern const _device dev_cygdrive_storage;
+外部 常量 _device dev_cygdrive_storage;
 #define cygdrive_dev ((device *) &dev_cygdrive_storage)
-extern const _device dev_fh_storage;
+外部 常量 _device dev_fh_storage;
 #define fh_dev ((device *) &dev_fh_storage)
-extern const _device dev_fs_storage;
+外部 常量 _device dev_fs_storage;
 #define fs_dev ((device *) &dev_fs_storage)
 
 #define isproc_dev(devn) \

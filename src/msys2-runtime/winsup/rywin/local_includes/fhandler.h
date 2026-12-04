@@ -40,34 +40,34 @@ details. */
 
 /* Helper function to allow checking if some offset in a file is so far
    beyond EOF, that at least one sparse chunk fits into the span. */
-inline bool
+内联 布尔类型
 span_sparse_chunk (off_t new_pos, off_t old_eof)
 {
-  return roundup2 (old_eof, FILE_SPARSE_GRANULARITY) + FILE_SPARSE_GRANULARITY
+  返回 roundup2 (old_eof, FILE_SPARSE_GRANULARITY) + FILE_SPARSE_GRANULARITY
 	 <= rounddown (new_pos, FILE_SPARSE_GRANULARITY);
 }
 
-extern const char *windows_device_names[];
-extern struct __cygwin_perfile *perfile_table;
+外部 常量 字符 *windows_device_names[];
+外部 结构体 __cygwin_perfile *perfile_table;
 #define __fmode (*(user_data->fmode_ptr))
-extern const char dev_disk[];
-extern const size_t dev_disk_len;
-extern const char proc[];
-extern const size_t proc_len;
-extern const char procsys[];
-extern const size_t procsys_len;
+外部 常量 字符 dev_disk[];
+外部 常量 size_t dev_disk_len;
+外部 常量 字符 proc[];
+外部 常量 size_t proc_len;
+外部 常量 字符 procsys[];
+外部 常量 size_t procsys_len;
 
-class select_record;
-class select_stuff;
-class fhandler_disk_file;
-class inode_t;
-typedef struct __DIR DIR;
-struct dirent;
-struct iovec;
-struct acl;
-struct __acl_t;
+类 select_record;
+类 select_stuff;
+类 fhandler_disk_file;
+类 inode_t;
+类型定义 结构体 __DIR DIR;
+结构体 dirent;
+结构体 iovec;
+结构体 acl;
+结构体 __acl_t;
 
-enum dirent_states
+枚举 dirent_states
 {
   dirent_ok		= 0x0000,
   dirent_saw_dot	= 0x0001,
@@ -82,14 +82,14 @@ enum dirent_states
   dirent_info_mask	= 0x0078
 };
 
-enum bind_state
+枚举 bind_state
 {
   unbound = 0,
   bind_pending = 1,
   bound = 2
 };
 
-enum conn_state
+枚举 conn_state
 {
   unconnected = 0,
   connect_pending = 1,
@@ -99,7 +99,7 @@ enum conn_state
 				  the same thing as unconnected. */
 };
 
-enum line_edit_status
+枚举 line_edit_status
 {
   line_edit_ok = 0,
   line_edit_input_done = 1,
@@ -108,7 +108,7 @@ enum line_edit_status
   line_edit_pipe_full = 4
 };
 
-enum bg_check_types
+枚举 bg_check_types
 {
   bg_error = -1,
   bg_eof = 0,
@@ -116,7 +116,7 @@ enum bg_check_types
   bg_signalled = 2
 };
 
-enum query_state {
+枚举 query_state {
   no_query = 0,
   query_read_control = 1,
   query_read_attributes = 2,
@@ -125,13 +125,13 @@ enum query_state {
   query_write_attributes = 5
 };
 
-enum del_lock_called_from {
+枚举 del_lock_called_from {
   on_close,
   after_fork,
   after_exec
 };
 
-enum virtual_ftype_t {
+枚举 virtual_ftype_t {
   virt_none	 = 0x0000,	/* Invalid, Error */
   virt_file	 = 0x0001,	/* Regular file */
   virt_symlink	 = 0x0002,	/* Symlink */
@@ -147,41 +147,41 @@ enum virtual_ftype_t {
   virt_fsdir	 = 0x1003,	/* FS-based directory via /proc/sys */
 };
 
-static inline bool
+静态 内联 布尔类型
 virt_ftype_isfile (virtual_ftype_t _f)
 {
-  return _f != virt_none && !(_f & virt_dir_type);
+  返回 _f != virt_none && !(_f & virt_dir_type);
 }
 
-static inline bool
+静态 内联 布尔类型
 virt_ftype_isdir (virtual_ftype_t _f)
 {
-  return _f & virt_dir_type;
+  返回 _f & virt_dir_type;
 }
 
-class fhandler_base
+类 fhandler_base
 {
-  friend class dtable;
-  friend void close_all_files (bool);
+  友元 类 dtable;
+  友元 空 close_all_files (布尔类型);
 
-  struct status_flags
+  结构体 status_flags
   {
-    unsigned rbinary		: 1; /* binary read mode */
-    unsigned rbinset		: 1; /* binary read mode explicitly set */
-    unsigned wbinary		: 1; /* binary write mode */
-    unsigned wbinset		: 1; /* binary write mode explicitly set */
-    unsigned nohandle		: 1; /* No handle associated with fhandler. */
-    unsigned did_lseek		: 1; /* set when lseek is called as a flag that
+    无符号 rbinary		: 1; /* binary read mode */
+    无符号 rbinset		: 1; /* binary read mode explicitly set */
+    无符号 wbinary		: 1; /* binary write mode */
+    无符号 wbinset		: 1; /* binary write mode explicitly set */
+    无符号 nohandle		: 1; /* No handle associated with fhandler. */
+    无符号 did_lseek		: 1; /* set when lseek is called as a flag that
 					_write should check if we've moved
 					beyond EOF, zero filling or making
 					file sparse if so. */
-    unsigned query_open		: 3; /* open file without requesting either
+    无符号 query_open		: 3; /* open file without requesting either
 					read or write access */
-    unsigned close_on_exec      : 1; /* close-on-exec */
-    unsigned need_fork_fixup    : 1; /* Set if need to fixup after fork. */
-    unsigned mandatory_locking	: 1; /* Windows mandatory locking */
+    无符号 close_on_exec      : 1; /* close-on-exec */
+    无符号 need_fork_fixup    : 1; /* Set if need to fixup after fork. */
+    无符号 mandatory_locking	: 1; /* Windows mandatory locking */
 
-   public:
+   公开:
     status_flags () :
       rbinary (0), rbinset (0), wbinary (0), wbinset (0), nohandle (0),
       did_lseek (0), query_open (no_query), close_on_exec (0),
@@ -189,7 +189,7 @@ class fhandler_base
       {}
   } status, open_status;
 
- private:
+ 私有:
   ACCESS_MASK access;
   ULONG options;
 
@@ -197,84 +197,84 @@ class fhandler_base
 
   ino_t ino;	/* file ID or hashed filename, depends on FS. */
   LONG _refcnt;
- public:
-  struct rabuf_t
+ 公开:
+  结构体 rabuf_t
   {
-    char *rabuf;		/* used for crlf conversion in text files */
+    字符 *rabuf;		/* used for crlf conversion in text files */
     size_t ralen;
     size_t raixget;
     size_t raixput;
     size_t rabuflen;
   };
 
- protected:
+ 保护:
   /* File open flags from open () and fcntl () calls */
-  int openflags;
+  整数 openflags;
 
-  struct rabuf_t ra;
+  结构体 rabuf_t ra;
 
   /* Used for posix_getdents () */
   DIR *_getdents_dir;
 
   /* Used for advisory file locking.  See flock.cc.  */
   int64_t unique_id;
-  void del_my_locks (del_lock_called_from);
-  void set_ino (ino_t i) { ino = i; }
+  空 del_my_locks (del_lock_called_from);
+  空 set_ino (ino_t i) { ino = i; }
 
   HANDLE read_state;
   HANDLE select_sem;
 
- public:
-  LONG inc_refcnt () {return InterlockedIncrement (&_refcnt);}
-  LONG dec_refcnt () {return InterlockedDecrement (&_refcnt);}
-  class fhandler_base *archetype;
-  int usecount;
+ 公开:
+  LONG inc_refcnt () {返回 InterlockedIncrement (&_refcnt);}
+  LONG dec_refcnt () {返回 InterlockedDecrement (&_refcnt);}
+  类 fhandler_base *archetype;
+  整数 usecount;
 
   path_conv pc;
 
-  virtual bool use_archetype () const {return false;}
-  virtual void set_name (path_conv &pc);
-  virtual void set_name (const char *s)
+  虚函数 布尔类型 use_archetype () 常量 {返回 假;}
+  虚函数 空 set_name (path_conv &pc);
+  虚函数 空 set_name (常量 字符 *s)
   {
     pc.set_posix (s);
     pc.set_path (s);
   }
-  int error () const {return pc.error;}
-  void set_error (int error) {pc.error = error;}
-  bool exists () const {return pc.exists ();}
-  int pc_binmode () const {return pc.binmode ();}
-  device& dev () {return pc.dev;}
-  operator DWORD& () {return (DWORD&) pc;}
+  整数 error () 常量 {返回 pc.error;}
+  空 set_error (整数 error) {pc.error = error;}
+  布尔类型 exists () 常量 {返回 pc.exists ();}
+  整数 pc_binmode () 常量 {返回 pc.binmode ();}
+  device& dev () {返回 pc.dev;}
+  运算符 DWORD& () {返回 (DWORD&) pc;}
   fhandler_base ();
-  virtual ~fhandler_base ();
+  虚函数 ~fhandler_base ();
 
   /* Non-virtual simple accessor functions. */
-  void set_handle (HANDLE x) { io_handle = x; }
+  空 set_handle (HANDLE x) { io_handle = x; }
 
-  dev_t& get_device () { return dev (); }
-  _major_t get_major () { return dev ().get_major (); }
-  _minor_t get_minor () { return dev ().get_minor (); }
+  dev_t& get_device () { 返回 dev (); }
+  _major_t get_major () { 返回 dev ().get_major (); }
+  _minor_t get_minor () { 返回 dev ().get_minor (); }
 
-  ACCESS_MASK get_access () const { return access; }
-  void set_access (ACCESS_MASK x) { access = x; }
+  ACCESS_MASK get_access () 常量 { 返回 access; }
+  空 set_access (ACCESS_MASK x) { access = x; }
 
-  ULONG get_options () const { return options; }
-  void set_options (ULONG x) { options = x; }
+  ULONG get_options () 常量 { 返回 options; }
+  空 set_options (ULONG x) { options = x; }
 
-  int get_flags () { return openflags; }
-  void set_flags (int x, int supplied_bin = 0);
+  整数 get_flags () { 返回 openflags; }
+  空 set_flags (整数 x, 整数 supplied_bin = 0);
 
-  bool is_nonblocking ();
-  void set_nonblocking (int);
+  布尔类型 is_nonblocking ();
+  空 set_nonblocking (整数);
 
-  bool wbinary () const { return status.wbinset ? status.wbinary : 1; }
-  bool rbinary () const { return status.rbinset ? status.rbinary : 1; }
+  布尔类型 wbinary () 常量 { 返回 status.wbinset ? status.wbinary : 1; }
+  布尔类型 rbinary () 常量 { 返回 status.rbinset ? status.rbinary : 1; }
 
-  void wbinary (bool b) {status.wbinary = b; status.wbinset = 1;}
-  void rbinary (bool b) {status.rbinary = b; status.rbinset = 1;}
+  空 wbinary (布尔类型 b) {status.wbinary = b; status.wbinset = 1;}
+  空 rbinary (布尔类型 b) {status.rbinary = b; status.rbinset = 1;}
 
-  void set_open_status () {open_status = status;}
-  void reset_to_open_binmode ()
+  空 set_open_status () {open_status = status;}
+  空 reset_to_open_binmode ()
   {
     set_flags ((get_flags () & ~(O_TEXT | O_BINARY))
 	       | (((open_status.wbinset ? open_status.wbinary : 1)
@@ -282,225 +282,225 @@ class fhandler_base
 		   ? O_BINARY : O_TEXT));
   }
 
-  IMPLEMENT_STATUS_FLAG (bool, wbinset)
-  IMPLEMENT_STATUS_FLAG (bool, rbinset)
-  IMPLEMENT_STATUS_FLAG (bool, nohandle)
-  IMPLEMENT_STATUS_FLAG (bool, did_lseek)
+  IMPLEMENT_STATUS_FLAG (布尔类型, wbinset)
+  IMPLEMENT_STATUS_FLAG (布尔类型, rbinset)
+  IMPLEMENT_STATUS_FLAG (布尔类型, nohandle)
+  IMPLEMENT_STATUS_FLAG (布尔类型, did_lseek)
   IMPLEMENT_STATUS_FLAG (query_state, query_open)
-  IMPLEMENT_STATUS_FLAG (bool, close_on_exec)
-  IMPLEMENT_STATUS_FLAG (bool, need_fork_fixup)
-  IMPLEMENT_STATUS_FLAG (bool, mandatory_locking)
+  IMPLEMENT_STATUS_FLAG (布尔类型, close_on_exec)
+  IMPLEMENT_STATUS_FLAG (布尔类型, need_fork_fixup)
+  IMPLEMENT_STATUS_FLAG (布尔类型, mandatory_locking)
 
-  int get_default_fmode (int flags);
+  整数 get_default_fmode (整数 flags);
 
-  virtual void set_close_on_exec (bool val);
+  虚函数 空 set_close_on_exec (布尔类型 val);
 
-  LPSECURITY_ATTRIBUTES get_inheritance (bool all = 0)
+  LPSECURITY_ATTRIBUTES get_inheritance (布尔类型 all = 0)
   {
-    if (all)
-      return close_on_exec () ? &sec_all_nih : &sec_all;
-    else
-      return close_on_exec () ? &sec_none_nih : &sec_none;
+    如果 (all)
+      返回 close_on_exec () ? &sec_all_nih : &sec_all;
+    否则
+      返回 close_on_exec () ? &sec_none_nih : &sec_none;
   }
 
-  virtual int fixup_before_fork_exec (DWORD) { return 0; }
-  virtual void fixup_after_fork (HANDLE);
-  virtual void fixup_after_exec ();
-  void create_read_state (LONG n)
+  虚函数 整数 fixup_before_fork_exec (DWORD) { 返回 0; }
+  虚函数 空 fixup_after_fork (HANDLE);
+  虚函数 空 fixup_after_exec ();
+  空 create_read_state (LONG n)
   {
     read_state = CreateSemaphore (&sec_none_nih, 0, n, NULL);
     ProtectHandle (read_state);
   }
 
-  void signal_read_state (LONG n)
+  空 signal_read_state (LONG n)
   {
     ReleaseSemaphore (read_state, n, NULL);
   }
 
-  virtual char *&rabuf () { return ra.rabuf; };
-  virtual size_t &ralen () { return ra.ralen; };
-  virtual size_t &raixget () { return ra.raixget; };
-  virtual size_t &raixput () { return ra.raixput; };
-  virtual size_t &rabuflen () { return ra.rabuflen; };
+  虚函数 字符 *&rabuf () { 返回 ra.rabuf; };
+  虚函数 size_t &ralen () { 返回 ra.ralen; };
+  虚函数 size_t &raixget () { 返回 ra.raixget; };
+  虚函数 size_t &raixput () { 返回 ra.raixput; };
+  虚函数 size_t &rabuflen () { 返回 ra.rabuflen; };
 
-  bool get_readahead_valid () { return raixget () < ralen (); }
-  int puts_readahead (const char *s, size_t len = (size_t) -1);
-  int put_readahead (char value);
+  布尔类型 get_readahead_valid () { 返回 raixget () < ralen (); }
+  整数 puts_readahead (常量 字符 *s, size_t len = (size_t) -1);
+  整数 put_readahead (字符 value);
 
-  int get_readahead ();
-  int peek_readahead (int queryput = 0);
+  整数 get_readahead ();
+  整数 peek_readahead (整数 queryput = 0);
 
-  void set_readahead_valid (int val, int ch = -1);
+  空 set_readahead_valid (整数 val, 整数 ch = -1);
 
-  int get_readahead_into_buffer (char *buf, size_t buflen);
+  整数 get_readahead_into_buffer (字符 *buf, size_t buflen);
 
-  bool has_acls () const { return pc.has_acls (); }
+  布尔类型 has_acls () 常量 { 返回 pc.has_acls (); }
 
-  bool isremote () { return pc.isremote (); }
+  布尔类型 isremote () { 返回 pc.isremote (); }
 
-  bool has_attribute (DWORD x) const {return pc.has_attribute (x);}
-  const char *get_name () const { return pc.get_posix (); }
-  const char *get_win32_name () { return pc.get_win32 (); }
-  virtual dev_t get_dev () { return get_device (); }
+  布尔类型 has_attribute (DWORD x) 常量 {返回 pc.has_attribute (x);}
+  常量 字符 *get_name () 常量 { 返回 pc.get_posix (); }
+  常量 字符 *get_win32_name () { 返回 pc.get_win32 (); }
+  虚函数 dev_t get_dev () { 返回 get_device (); }
   /* Use get_plain_ino if the caller needs to avoid hashing if ino is 0. */
-  ino_t get_plain_ino () { return ino; }
-  ino_t get_ino () { return ino ?: ino = hash_path_name (0, pc.get_nt_native_path ()); }
-  int64_t get_unique_id () const { return unique_id; }
+  ino_t get_plain_ino () { 返回 ino; }
+  ino_t get_ino () { 返回 ino ?: ino = hash_path_name (0, pc.get_nt_native_path ()); }
+  int64_t get_unique_id () 常量 { 返回 unique_id; }
   /* Returns name used for /proc/<pid>/fd in buf. */
-  virtual char *get_proc_fd_name (char *buf);
+  虚函数 字符 *get_proc_fd_name (字符 *buf);
 
-  virtual void set_no_inheritance (HANDLE &, bool);
+  虚函数 空 set_no_inheritance (HANDLE &, 布尔类型);
 
   /* fixup fd possibly non-inherited handles after fork */
-  bool fork_fixup (HANDLE, HANDLE &, const char *);
-  virtual bool need_fixup_before () const {return false;}
+  布尔类型 fork_fixup (HANDLE, HANDLE &, 常量 字符 *);
+  虚函数 布尔类型 need_fixup_before () 常量 {返回 假;}
 
-  int open_with_arch (int, mode_t = 0);
-  int open_null (int flags);
-  virtual int open (int, mode_t);
-  virtual fhandler_base *fd_reopen (int, mode_t);
-  virtual bool open_setup (int flags);
-  virtual void post_open_setup (int fd) {}
-  void set_unique_id (int64_t u) { unique_id = u; }
-  void set_unique_id () { NtAllocateLocallyUniqueId ((PLUID) &unique_id); }
+  整数 open_with_arch (整数, mode_t = 0);
+  整数 open_null (整数 flags);
+  虚函数 整数 open (整数, mode_t);
+  虚函数 fhandler_base *fd_reopen (整数, mode_t);
+  虚函数 布尔类型 open_setup (整数 flags);
+  虚函数 空 post_open_setup (整数 fd) {}
+  空 set_unique_id (int64_t u) { unique_id = u; }
+  空 set_unique_id () { NtAllocateLocallyUniqueId ((PLUID) &unique_id); }
 
-  int close_with_arch (int flag = -1);
-  virtual int close (int flag = -1);
-  virtual void cleanup ();
-  int _archetype_usecount (const char *fn, int ln, int n)
+  整数 close_with_arch (整数 flag = -1);
+  虚函数 整数 close (整数 flag = -1);
+  虚函数 空 cleanup ();
+  整数 _archetype_usecount (常量 字符 *fn, 整数 ln, 整数 n)
   {
-    if (!archetype)
-      return 0;
+    如果 (!archetype)
+      返回 0;
     archetype->usecount += n;
-    if (strace.active ())
+    如果 (strace.active ())
       strace.prntf (_STRACE_ALL, fn, "line %d:  %s<%p> usecount + %d = %d", ln, get_name (), archetype, n, archetype->usecount);
-    return archetype->usecount;
+    返回 archetype->usecount;
   }
 
-  int open_fs (int, mode_t = 0);
+  整数 open_fs (整数, mode_t = 0);
 # define archetype_usecount(n) _archetype_usecount (__PRETTY_FUNCTION__, __LINE__, (n))
-  int close_fs () { return fhandler_base::close (); }
-  virtual int fstat (struct stat *buf);
-  void stat_fixup (struct stat *buf);
-  int fstat_fs (struct stat *buf);
-private:
-  int fstat_helper (struct stat *buf);
-  int fstat_by_nfs_ea (struct stat *buf);
-  int fstat_by_handle (struct stat *buf);
-  int fstat_by_name (struct stat *buf);
-public:
-  virtual int fstatvfs (struct statvfs *buf);
-  int fstatvfs_by_handle (HANDLE h, struct statvfs *buf);
-  int utimens_fs (const struct timespec *);
-  virtual int fchmod (mode_t mode);
-  virtual int fchown (uid_t uid, gid_t gid);
-  virtual int facl (int, int, struct acl *);
-  virtual struct __acl_t *acl_get (uint32_t);
-  virtual int acl_set (struct __acl_t *, uint32_t);
-  virtual ssize_t fgetxattr (const char *, void *, size_t);
-  virtual int fsetxattr (const char *, const void *, size_t, int);
-  virtual int fadvise (off_t, off_t, int);
-  virtual int fallocate (int, off_t, off_t);
-  virtual int link (const char *);
-  virtual int utimens (const struct timespec *);
-  virtual int fsync ();
-  virtual int ioctl (unsigned int cmd, void *);
-  virtual int fcntl (int cmd, intptr_t);
-  virtual char const *ttyname () { return get_name (); }
-  virtual void read (void *ptr, size_t& len);
-  virtual ssize_t write (const void *ptr, size_t len);
-  virtual ssize_t readv (const struct iovec *, int iovcnt, ssize_t tot = -1);
-  virtual ssize_t writev (const struct iovec *, int iovcnt, ssize_t tot = -1);
-  virtual ssize_t pread (void *, size_t, off_t, void *aio = NULL);
-  virtual ssize_t pwrite (void *, size_t, off_t, void *aio = NULL);
-  virtual off_t lseek (off_t offset, int whence);
-  virtual int lock (int, struct flock *);
-  virtual int mand_lock (int, struct flock *);
-  virtual int dup (fhandler_base *child, int flags);
-  virtual int fpathconf (int);
+  整数 close_fs () { 返回 fhandler_base::close (); }
+  虚函数 整数 fstat (结构体 stat *buf);
+  空 stat_fixup (结构体 stat *buf);
+  整数 fstat_fs (结构体 stat *buf);
+私有:
+  整数 fstat_helper (结构体 stat *buf);
+  整数 fstat_by_nfs_ea (结构体 stat *buf);
+  整数 fstat_by_handle (结构体 stat *buf);
+  整数 fstat_by_name (结构体 stat *buf);
+公开:
+  虚函数 整数 fstatvfs (结构体 statvfs *buf);
+  整数 fstatvfs_by_handle (HANDLE h, 结构体 statvfs *buf);
+  整数 utimens_fs (常量 结构体 timespec *);
+  虚函数 整数 fchmod (mode_t mode);
+  虚函数 整数 fchown (uid_t uid, gid_t gid);
+  虚函数 整数 facl (整数, 整数, 结构体 acl *);
+  虚函数 结构体 __acl_t *acl_get (uint32_t);
+  虚函数 整数 acl_set (结构体 __acl_t *, uint32_t);
+  虚函数 ssize_t fgetxattr (常量 字符 *, 空 *, size_t);
+  虚函数 整数 fsetxattr (常量 字符 *, 常量 空 *, size_t, 整数);
+  虚函数 整数 fadvise (off_t, off_t, 整数);
+  虚函数 整数 fallocate (整数, off_t, off_t);
+  虚函数 整数 link (常量 字符 *);
+  虚函数 整数 utimens (常量 结构体 timespec *);
+  虚函数 整数 fsync ();
+  虚函数 整数 ioctl (无符号 整数 cmd, 空 *);
+  虚函数 整数 fcntl (整数 cmd, intptr_t);
+  虚函数 字符 常量 *ttyname () { 返回 get_name (); }
+  虚函数 空 read (空 *ptr, size_t& len);
+  虚函数 ssize_t write (常量 空 *ptr, size_t len);
+  虚函数 ssize_t readv (常量 结构体 iovec *, 整数 iovcnt, ssize_t tot = -1);
+  虚函数 ssize_t writev (常量 结构体 iovec *, 整数 iovcnt, ssize_t tot = -1);
+  虚函数 ssize_t pread (空 *, size_t, off_t, 空 *aio = NULL);
+  虚函数 ssize_t pwrite (空 *, size_t, off_t, 空 *aio = NULL);
+  虚函数 off_t lseek (off_t offset, 整数 whence);
+  虚函数 整数 lock (整数, 结构体 flock *);
+  虚函数 整数 mand_lock (整数, 结构体 flock *);
+  虚函数 整数 dup (fhandler_base *child, 整数 flags);
+  虚函数 整数 fpathconf (整数);
 
   /* Get a handle to the named pipe file system directory.  Used by
      fhandler_pipe, fhandler_fifo, and fhandler_socket_unix. */
-  static NTSTATUS npfs_handle (HANDLE &);
+  静态 NTSTATUS npfs_handle (HANDLE &);
 
-  virtual HANDLE mmap (caddr_t *addr, size_t len, int prot,
-		       int flags, off_t off);
-  virtual int munmap (HANDLE h, caddr_t addr, size_t len);
-  virtual int msync (HANDLE h, caddr_t addr, size_t len, int flags);
-  virtual bool fixup_mmap_after_fork (HANDLE h, int prot, int flags,
+  虚函数 HANDLE mmap (caddr_t *addr, size_t len, 整数 prot,
+		       整数 flags, off_t off);
+  虚函数 整数 munmap (HANDLE h, caddr_t addr, size_t len);
+  虚函数 整数 msync (HANDLE h, caddr_t addr, size_t len, 整数 flags);
+  虚函数 布尔类型 fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
 				      off_t offset, SIZE_T size,
-				      void *address);
+				      空 *address);
 
-  void *operator new (size_t, void *p) __attribute__ ((nothrow)) {return p;}
+  空 *运算符 新建 (size_t, 空 *p) 属性 ((nothrow)) {返回 p;}
 
-  virtual int init (HANDLE, DWORD, mode_t, int64_t = 0);
+  虚函数 整数 init (HANDLE, DWORD, mode_t, int64_t = 0);
 
-  virtual int tcflush (int);
-  virtual int tcsendbreak (int);
-  virtual int tcdrain ();
-  virtual int tcflow (int);
-  virtual int tcsetattr (int a, const struct termios *t);
-  virtual int tcgetattr (struct termios *t);
-  virtual int tcsetpgrp (const pid_t pid);
-  virtual int tcgetpgrp ();
-  virtual pid_t tcgetsid ();
-  virtual bool is_tty () const { return false; }
-  virtual bool ispipe () const { return false; }
-  virtual pid_t get_popen_pid () const {return 0;}
-  virtual bool isfifo () const { return false; }
-  virtual int ptsname_r (char *, size_t);
-  virtual class fhandler_socket *is_socket () { return NULL; }
-  virtual class fhandler_socket_wsock *is_wsock_socket () { return NULL; }
-  virtual class fhandler_console *is_console () { return 0; }
-  virtual class fhandler_signalfd *is_signalfd () { return NULL; }
-  virtual class fhandler_timerfd *is_timerfd () { return NULL; }
-  virtual class fhandler_mqueue *is_mqueue () { return NULL; }
-  virtual int is_windows () {return 0; }
+  虚函数 整数 tcflush (整数);
+  虚函数 整数 tcsendbreak (整数);
+  虚函数 整数 tcdrain ();
+  虚函数 整数 tcflow (整数);
+  虚函数 整数 tcsetattr (整数 a, 常量 结构体 termios *t);
+  虚函数 整数 tcgetattr (结构体 termios *t);
+  虚函数 整数 tcsetpgrp (常量 pid_t pid);
+  虚函数 整数 tcgetpgrp ();
+  虚函数 pid_t tcgetsid ();
+  虚函数 布尔类型 is_tty () 常量 { 返回 假; }
+  虚函数 布尔类型 ispipe () 常量 { 返回 假; }
+  虚函数 pid_t get_popen_pid () 常量 {返回 0;}
+  虚函数 布尔类型 isfifo () 常量 { 返回 假; }
+  虚函数 整数 ptsname_r (字符 *, size_t);
+  虚函数 类 fhandler_socket *is_socket () { 返回 NULL; }
+  虚函数 类 fhandler_socket_wsock *is_wsock_socket () { 返回 NULL; }
+  虚函数 类 fhandler_console *is_console () { 返回 0; }
+  虚函数 类 fhandler_signalfd *is_signalfd () { 返回 NULL; }
+  虚函数 类 fhandler_timerfd *is_timerfd () { 返回 NULL; }
+  虚函数 类 fhandler_mqueue *is_mqueue () { 返回 NULL; }
+  虚函数 整数 is_windows () {返回 0; }
 
-  virtual void raw_read (void *ptr, size_t& ulen);
-  virtual ssize_t raw_write (const void *ptr, size_t ulen);
+  虚函数 空 raw_read (空 *ptr, size_t& ulen);
+  虚函数 ssize_t raw_write (常量 空 *ptr, size_t ulen);
 
   /* Virtual accessor functions to hide the fact
      that some fd's have two handles. */
-  virtual HANDLE& get_handle () { return io_handle; }
-  virtual HANDLE& get_handle_nat () { return io_handle; }
-  virtual HANDLE& get_output_handle () { return io_handle; }
-  virtual HANDLE& get_output_handle_nat () { return io_handle; }
-  virtual HANDLE get_stat_handle () { return pc.handle () ?: io_handle; }
-  virtual HANDLE get_echo_handle () const { return NULL; }
-  virtual bool hit_eof () {return false;}
-  virtual select_record *select_read (select_stuff *);
-  virtual select_record *select_write (select_stuff *);
-  virtual select_record *select_except (select_stuff *);
-  virtual const char *get_native_name ()
+  虚函数 HANDLE& get_handle () { 返回 io_handle; }
+  虚函数 HANDLE& get_handle_nat () { 返回 io_handle; }
+  虚函数 HANDLE& get_output_handle () { 返回 io_handle; }
+  虚函数 HANDLE& get_output_handle_nat () { 返回 io_handle; }
+  虚函数 HANDLE get_stat_handle () { 返回 pc.handle () ?: io_handle; }
+  虚函数 HANDLE get_echo_handle () 常量 { 返回 NULL; }
+  虚函数 布尔类型 hit_eof () {返回 假;}
+  虚函数 select_record *select_read (select_stuff *);
+  虚函数 select_record *select_write (select_stuff *);
+  虚函数 select_record *select_except (select_stuff *);
+  虚函数 常量 字符 *get_native_name ()
   {
-    return dev ().native ();
+    返回 dev ().native ();
   }
-  virtual bg_check_types bg_check (int, bool = false) {return bg_ok;}
-  virtual void clear_readahead ()
+  虚函数 bg_check_types bg_check (整数, 布尔类型 = 假) {返回 bg_ok;}
+  虚函数 空 clear_readahead ()
   {
     raixput () = raixget () = ralen () = rabuflen () = 0;
     rabuf () = NULL;
   }
-  void operator delete (void *p) {cfree (p);}
-  virtual void set_eof () {}
-  virtual int mkdir (mode_t mode);
-  virtual int rmdir ();
-  virtual DIR *opendir (int fd);
-  virtual int readdir (DIR *, dirent *);
-  virtual long telldir (DIR *);
-  virtual void seekdir (DIR *, long);
-  virtual void rewinddir (DIR *);
-  virtual int closedir (DIR *);
-  bool is_fs_special () {return pc.is_fs_special ();}
-  bool issymlink () {return pc.issymlink ();}
-  bool device_access_denied (int);
-  int fhaccess (int flags, bool);
+  空 运算符 删除 (空 *p) {cfree (p);}
+  虚函数 空 set_eof () {}
+  虚函数 整数 mkdir (mode_t mode);
+  虚函数 整数 rmdir ();
+  虚函数 DIR *opendir (整数 fd);
+  虚函数 整数 readdir (DIR *, dirent *);
+  虚函数 长整型 telldir (DIR *);
+  虚函数 空 seekdir (DIR *, 长整型);
+  虚函数 空 rewinddir (DIR *);
+  虚函数 整数 closedir (DIR *);
+  布尔类型 is_fs_special () {返回 pc.is_fs_special ();}
+  布尔类型 issymlink () {返回 pc.issymlink ();}
+  布尔类型 device_access_denied (整数);
+  整数 fhaccess (整数 flags, 布尔类型);
 
-  fhandler_base (void *) {}
+  fhandler_base (空 *) {}
 
- protected:
-  void _copy_from_reset_helper ()
+ 保护:
+  空 _copy_from_reset_helper ()
   {
     ra.rabuf = NULL;
     ra.ralen = 0;
@@ -510,29 +510,29 @@ public:
     _refcnt = 0;
   }
 
- public:
-  virtual void copy_from (fhandler_base *x)
+ 公开:
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_base *> (x);
+    *这个 = *重新解释转换<fhandler_base *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_base *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_base *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_base));
-    fhandler_base *fh = new (ptr) fhandler_base (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_base));
+    fhandler_base *fh = 新建 (ptr) fhandler_base (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 
-  HANDLE get_select_sem () { return select_sem; }
+  HANDLE get_select_sem () { 返回 select_sem; }
 
-  DIR *getdents_dir () const { return _getdents_dir; }
-  DIR *getdents_dir (DIR *_nd) { return _getdents_dir = _nd; }
-  void clear_getdents ()
+  DIR *getdents_dir () 常量 { 返回 _getdents_dir; }
+  DIR *getdents_dir (DIR *_nd) { 返回 _getdents_dir = _nd; }
+  空 clear_getdents ()
   {
-    if (getdents_dir ())
+    如果 (getdents_dir ())
       {
 	fdclosedir (getdents_dir ());
 	getdents_dir (NULL);
@@ -540,201 +540,201 @@ public:
   }
 };
 
-struct wsa_event
+结构体 wsa_event
 {
   LONG serial_number;
-  long events;
-  int  connect_errorcode;
+  长整型 events;
+  整数  connect_errorcode;
   pid_t owner;
 };
 
-class fhandler_socket: public fhandler_base
+类 fhandler_socket: 公开 fhandler_base
 {
- private:
+ 私有:
    /* permission fake following Linux rules */
    uid_t uid;
    uid_t gid;
    mode_t mode;
 
- protected:
-  int addr_family;
-  int type;
-  inline int get_socket_flags ()
+ 保护:
+  整数 addr_family;
+  整数 type;
+  内联 整数 get_socket_flags ()
   {
-    int ret = 0;
-    if (is_nonblocking ())
+    整数 ret = 0;
+    如果 (is_nonblocking ())
       ret |= SOCK_NONBLOCK;
-    if (close_on_exec ())
+    如果 (close_on_exec ())
       ret |= SOCK_CLOEXEC;
-    return ret;
+    返回 ret;
   }
 
- protected:
-  int	    _rmem;
-  int	    _wmem;
- public:
-  int &rmem () { return _rmem; }
-  int &wmem () { return _wmem; }
-  void rmem (int nrmem) { _rmem = nrmem; }
-  void wmem (int nwmem) { _wmem = nwmem; }
+ 保护:
+  整数	    _rmem;
+  整数	    _wmem;
+ 公开:
+  整数 &rmem () { 返回 _rmem; }
+  整数 &wmem () { 返回 _wmem; }
+  空 rmem (整数 nrmem) { _rmem = nrmem; }
+  空 wmem (整数 nwmem) { _wmem = nwmem; }
 
- protected:
+ 保护:
   DWORD _rcvtimeo; /* msecs */
   DWORD _sndtimeo; /* msecs */
- public:
-  DWORD &rcvtimeo () { return _rcvtimeo; }
-  DWORD &sndtimeo () { return _sndtimeo; }
+ 公开:
+  DWORD &rcvtimeo () { 返回 _rcvtimeo; }
+  DWORD &sndtimeo () { 返回 _sndtimeo; }
 
- public:
+ 公开:
   fhandler_socket ();
   ~fhandler_socket ();
-  fhandler_socket *is_socket () { return this; }
+  fhandler_socket *is_socket () { 返回 这个; }
 
-  char *get_proc_fd_name (char *buf);
+  字符 *get_proc_fd_name (字符 *buf);
 
-  virtual int socket (int af, int type, int protocol, int flags) = 0;
-  virtual int socketpair (int af, int type, int protocol, int flags,
+  虚函数 整数 socket (整数 af, 整数 type, 整数 protocol, 整数 flags) = 0;
+  虚函数 整数 socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 			  fhandler_socket *fh_out) = 0;
-  virtual int bind (const struct sockaddr *name, int namelen) = 0;
-  virtual int listen (int backlog) = 0;
-  virtual int accept4 (struct sockaddr *peer, int *len, int flags) = 0;
-  virtual int connect (const struct sockaddr *name, int namelen) = 0;
-  virtual int getsockname (struct sockaddr *name, int *namelen) = 0;
-  virtual int getpeername (struct sockaddr *name, int *namelen) = 0;
-  virtual int shutdown (int how) = 0;
-  virtual int close (int flag = -1) = 0;
-  virtual int getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
-  virtual ssize_t recvfrom (void *ptr, size_t len, int flags,
-			    struct sockaddr *from, int *fromlen) = 0;
-  virtual ssize_t recvmsg (struct msghdr *msg, int flags) = 0;
-  virtual void read (void *ptr, size_t& len) = 0;
-  virtual ssize_t readv (const struct iovec *, int iovcnt,
+  虚函数 整数 bind (常量 结构体 sockaddr *name, 整数 namelen) = 0;
+  虚函数 整数 listen (整数 backlog) = 0;
+  虚函数 整数 accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags) = 0;
+  虚函数 整数 connect (常量 结构体 sockaddr *name, 整数 namelen) = 0;
+  虚函数 整数 getsockname (结构体 sockaddr *name, 整数 *namelen) = 0;
+  虚函数 整数 getpeername (结构体 sockaddr *name, 整数 *namelen) = 0;
+  虚函数 整数 shutdown (整数 how) = 0;
+  虚函数 整数 close (整数 flag = -1) = 0;
+  虚函数 整数 getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
+  虚函数 ssize_t recvfrom (空 *ptr, size_t len, 整数 flags,
+			    结构体 sockaddr *from, 整数 *fromlen) = 0;
+  虚函数 ssize_t recvmsg (结构体 msghdr *msg, 整数 flags) = 0;
+  虚函数 空 read (空 *ptr, size_t& len) = 0;
+  虚函数 ssize_t readv (常量 结构体 iovec *, 整数 iovcnt,
 				   ssize_t tot = -1) = 0;
 
-  virtual ssize_t sendto (const void *ptr, size_t len, int flags,
-	      const struct sockaddr *to, int tolen) = 0;
-  virtual ssize_t sendmsg (const struct msghdr *msg, int flags) = 0;
-  virtual ssize_t write (const void *ptr, size_t len) = 0;
-  virtual ssize_t writev (const struct iovec *, int iovcnt, ssize_t tot = -1) = 0;
-  virtual int setsockopt (int level, int optname, const void *optval,
+  虚函数 ssize_t sendto (常量 空 *ptr, size_t len, 整数 flags,
+	      常量 结构体 sockaddr *to, 整数 tolen) = 0;
+  虚函数 ssize_t sendmsg (常量 结构体 msghdr *msg, 整数 flags) = 0;
+  虚函数 ssize_t write (常量 空 *ptr, size_t len) = 0;
+  虚函数 ssize_t writev (常量 结构体 iovec *, 整数 iovcnt, ssize_t tot = -1) = 0;
+  虚函数 整数 setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 			  __socklen_t optlen) = 0;
-  virtual int getsockopt (int level, int optname, const void *optval,
+  虚函数 整数 getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 			  __socklen_t *optlen) = 0;
 
-  virtual int ioctl (unsigned int cmd, void *);
-  virtual int fcntl (int cmd, intptr_t);
+  虚函数 整数 ioctl (无符号 整数 cmd, 空 *);
+  虚函数 整数 fcntl (整数 cmd, intptr_t);
 
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
-  int fchmod (mode_t newmode);
-  int fchown (uid_t newuid, gid_t newgid);
-  int facl (int, int, struct acl *);
-  int link (const char *);
-  off_t lseek (off_t, int)
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 fchmod (mode_t newmode);
+  整数 fchown (uid_t newuid, gid_t newgid);
+  整数 facl (整数, 整数, 结构体 acl *);
+  整数 link (常量 字符 *);
+  off_t lseek (off_t, 整数)
   {
     set_errno (ESPIPE);
-    return -1;
+    返回 -1;
   }
 
-  void set_addr_family (int af) {addr_family = af;}
-  int get_addr_family () {return addr_family;}
-  virtual void set_socket_type (int st) { type = st;}
-  virtual int get_socket_type () const {return type;}
+  空 set_addr_family (整数 af) {addr_family = af;}
+  整数 get_addr_family () {返回 addr_family;}
+  虚函数 空 set_socket_type (整数 st) { type = st;}
+  虚函数 整数 get_socket_type () 常量 {返回 type;}
 
   /* select.cc */
-  virtual select_record *select_read (select_stuff *) = 0;
-  virtual select_record *select_write (select_stuff *) = 0;
-  virtual select_record *select_except (select_stuff *) = 0;
+  虚函数 select_record *select_read (select_stuff *) = 0;
+  虚函数 select_record *select_write (select_stuff *) = 0;
+  虚函数 select_record *select_except (select_stuff *) = 0;
 };
 
 /* Encapsulate wsock-based socket classes fhandler_socket_inet and
    fhandler_socket_local during development of fhandler_socket_unix.
    TODO: Perhaps we should keep it that way, under the assumption that
    the Windows 10 AF_UNIX class will eventually get useful at one point. */
-class fhandler_socket_wsock: public fhandler_socket
+类 fhandler_socket_wsock: 公开 fhandler_socket
 {
- protected:
-  virtual int af_local_connect () = 0;
+ 保护:
+  虚函数 整数 af_local_connect () = 0;
 
- protected:
+ 保护:
   wsa_event *wsock_events;
   HANDLE wsock_mtx;
   HANDLE wsock_evt;
-  bool init_events ();
-  int wait_for_events (const long event_mask, const DWORD flags);
-  void release_events ();
- public:
-  const HANDLE wsock_event () const { return wsock_evt; }
-  int evaluate_events (const long event_mask, long &events, const bool erase);
-  const LONG serial_number () const { return wsock_events->serial_number; }
+  布尔类型 init_events ();
+  整数 wait_for_events (常量 长整型 event_mask, 常量 DWORD flags);
+  空 release_events ();
+ 公开:
+  常量 HANDLE wsock_event () 常量 { 返回 wsock_evt; }
+  整数 evaluate_events (常量 长整型 event_mask, 长整型 &events, 常量 布尔类型 erase);
+  常量 LONG serial_number () 常量 { 返回 wsock_events->serial_number; }
 
- protected:
-  struct status_flags
+ 保护:
+  结构体 status_flags
   {
-    unsigned async_io		   : 1; /* async I/O */
-    unsigned saw_shutdown_read     : 1; /* Socket saw a SHUT_RD */
-    unsigned saw_shutdown_write    : 1; /* Socket saw a SHUT_WR */
-    unsigned saw_reuseaddr	   : 1; /* Socket saw SO_REUSEADDR call */
-    unsigned connect_state	   : 3;
-   public:
+    无符号 async_io		   : 1; /* async I/O */
+    无符号 saw_shutdown_read     : 1; /* Socket saw a SHUT_RD */
+    无符号 saw_shutdown_write    : 1; /* Socket saw a SHUT_WR */
+    无符号 saw_reuseaddr	   : 1; /* Socket saw SO_REUSEADDR call */
+    无符号 connect_state	   : 3;
+   公开:
     status_flags () :
       async_io (0), saw_shutdown_read (0), saw_shutdown_write (0),
       saw_reuseaddr (0), connect_state (unconnected)
       {}
   } status;
- public:
-  IMPLEMENT_STATUS_FLAG (bool, async_io)
-  IMPLEMENT_STATUS_FLAG (bool, saw_shutdown_read)
-  IMPLEMENT_STATUS_FLAG (bool, saw_shutdown_write)
-  IMPLEMENT_STATUS_FLAG (bool, saw_reuseaddr)
+ 公开:
+  IMPLEMENT_STATUS_FLAG (布尔类型, async_io)
+  IMPLEMENT_STATUS_FLAG (布尔类型, saw_shutdown_read)
+  IMPLEMENT_STATUS_FLAG (布尔类型, saw_shutdown_write)
+  IMPLEMENT_STATUS_FLAG (布尔类型, saw_reuseaddr)
   IMPLEMENT_STATUS_FLAG (conn_state, connect_state)
 
- protected:
-  struct _WSAPROTOCOL_INFOW *prot_info_ptr;
- public:
-  bool need_fixup_before () const {return prot_info_ptr != NULL;}
-  void set_close_on_exec (bool val);
-  void init_fixup_before ();
-  int fixup_before_fork_exec (DWORD);
-  void fixup_after_fork (HANDLE);
-  void fixup_after_exec ();
-  int dup (fhandler_base *child, int);
+ 保护:
+  结构体 _WSAPROTOCOL_INFOW *prot_info_ptr;
+ 公开:
+  布尔类型 need_fixup_before () 常量 {返回 prot_info_ptr != NULL;}
+  空 set_close_on_exec (布尔类型 val);
+  空 init_fixup_before ();
+  整数 fixup_before_fork_exec (DWORD);
+  空 fixup_after_fork (HANDLE);
+  空 fixup_after_exec ();
+  整数 dup (fhandler_base *child, 整数);
 
 #ifdef __INSIDE_CYGWIN_NET__
- protected:
-  int set_socket_handle (SOCKET sock, int af, int type, int flags);
- public:
+ 保护:
+  整数 set_socket_handle (SOCKET sock, 整数 af, 整数 type, 整数 flags);
+ 公开:
   /* Originally get_socket returned an int, which is not a good idea
      to cast a handle to on 64 bit.  The right type here is very certainly
      SOCKET instead.  On the other hand, we don't want to have to include
      winsock.h just to build fhandler.h.  Therefore we define get_socket
      now only when building network related code. */
-  SOCKET get_socket () { return (SOCKET) get_handle(); }
+  SOCKET get_socket () { 返回 (SOCKET) get_handle(); }
 #endif
 
- protected:
-  virtual ssize_t recv_internal (struct _WSAMSG *wsamsg, bool use_recvmsg) = 0;
-  ssize_t send_internal (struct _WSAMSG *wsamsg, int flags);
+ 保护:
+  虚函数 ssize_t recv_internal (结构体 _WSAMSG *wsamsg, 布尔类型 use_recvmsg) = 0;
+  ssize_t send_internal (结构体 _WSAMSG *wsamsg, 整数 flags);
 
- public:
+ 公开:
   fhandler_socket_wsock ();
   ~fhandler_socket_wsock ();
 
-  fhandler_socket_wsock *is_wsock_socket () { return this; }
+  fhandler_socket_wsock *is_wsock_socket () { 返回 这个; }
 
-  ssize_t recvfrom (void *ptr, size_t len, int flags,
-		    struct sockaddr *from, int *fromlen);
-  ssize_t recvmsg (struct msghdr *msg, int flags);
-  void read (void *ptr, size_t& len);
-  ssize_t readv (const struct iovec *, int iovcnt, ssize_t tot = -1);
-  ssize_t write (const void *ptr, size_t len);
-  ssize_t writev (const struct iovec *, int iovcnt, ssize_t tot = -1);
-  int shutdown (int how);
-  int close (int flag = -1);
+  ssize_t recvfrom (空 *ptr, size_t len, 整数 flags,
+		    结构体 sockaddr *from, 整数 *fromlen);
+  ssize_t recvmsg (结构体 msghdr *msg, 整数 flags);
+  空 read (空 *ptr, size_t& len);
+  ssize_t readv (常量 结构体 iovec *, 整数 iovcnt, ssize_t tot = -1);
+  ssize_t write (常量 空 *ptr, size_t len);
+  ssize_t writev (常量 结构体 iovec *, 整数 iovcnt, ssize_t tot = -1);
+  整数 shutdown (整数 how);
+  整数 close (整数 flag = -1);
 
-  int ioctl (unsigned int cmd, void *);
-  int fcntl (int cmd, intptr_t);
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  整数 fcntl (整数 cmd, intptr_t);
 
   /* select.cc */
   select_record *select_read (select_stuff *);
@@ -742,218 +742,218 @@ class fhandler_socket_wsock: public fhandler_socket
   select_record *select_except (select_stuff *);
 };
 
-class fhandler_socket_inet: public fhandler_socket_wsock
+类 fhandler_socket_inet: 公开 fhandler_socket_wsock
 {
- private:
-  bool oobinline;	/* True if option SO_OOBINLINE is set */
-  bool tcp_quickack;	/* True if quickack is enabled */
-  bool tcp_fastopen;	/* True if TCP_FASTOPEN is set on older systems */
-  int  tcp_keepidle;	/* TCP_KEEPIDLE value in secs on older systems */
-  int  tcp_keepcnt;	/* TCP_KEEPCNT value on older systems */
-  int  tcp_keepintvl;	/* TCP_KEEPINTVL value in secs on older systems */
+ 私有:
+  布尔类型 oobinline;	/* True if option SO_OOBINLINE is set */
+  布尔类型 tcp_quickack;	/* True if quickack is enabled */
+  布尔类型 tcp_fastopen;	/* True if TCP_FASTOPEN is set on older systems */
+  整数  tcp_keepidle;	/* TCP_KEEPIDLE value in secs on older systems */
+  整数  tcp_keepcnt;	/* TCP_KEEPCNT value on older systems */
+  整数  tcp_keepintvl;	/* TCP_KEEPINTVL value in secs on older systems */
 
-  int set_keepalive (int keepidle, int keepcnt, int keepintvl);
- protected:
-  int af_local_connect () { return 0; }
+  整数 set_keepalive (整数 keepidle, 整数 keepcnt, 整数 keepintvl);
+ 保护:
+  整数 af_local_connect () { 返回 0; }
 
- protected:
-  ssize_t recv_internal (struct _WSAMSG *wsamsg, bool use_recvmsg);
+ 保护:
+  ssize_t recv_internal (结构体 _WSAMSG *wsamsg, 布尔类型 use_recvmsg);
 
- public:
+ 公开:
   fhandler_socket_inet ();
   ~fhandler_socket_inet ();
 
-  int socket (int af, int type, int protocol, int flags);
-  int socketpair (int af, int type, int protocol, int flags,
+  整数 socket (整数 af, 整数 type, 整数 protocol, 整数 flags);
+  整数 socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 		  fhandler_socket *fh_out);
-  int bind (const struct sockaddr *name, int namelen);
-  int listen (int backlog);
-  int accept4 (struct sockaddr *peer, int *len, int flags);
-  int connect (const struct sockaddr *name, int namelen);
-  int getsockname (struct sockaddr *name, int *namelen);
-  int getpeername (struct sockaddr *name, int *namelen);
-  ssize_t sendto (const void *ptr, size_t len, int flags,
-	      const struct sockaddr *to, int tolen);
-  ssize_t sendmsg (const struct msghdr *msg, int flags);
-  int setsockopt (int level, int optname, const void *optval,
+  整数 bind (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 listen (整数 backlog);
+  整数 accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags);
+  整数 connect (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 getsockname (结构体 sockaddr *name, 整数 *namelen);
+  整数 getpeername (结构体 sockaddr *name, 整数 *namelen);
+  ssize_t sendto (常量 空 *ptr, size_t len, 整数 flags,
+	      常量 结构体 sockaddr *to, 整数 tolen);
+  ssize_t sendmsg (常量 结构体 msghdr *msg, 整数 flags);
+  整数 setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t optlen);
-  int getsockopt (int level, int optname, const void *optval,
+  整数 getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t *optlen);
 
   /* from here on: CLONING */
-  fhandler_socket_inet (void *) {}
+  fhandler_socket_inet (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_socket_inet *> (x);
+    *这个 = *重新解释转换<fhandler_socket_inet *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_socket_inet *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_socket_inet));
-    fhandler_socket_inet *fh = new (ptr) fhandler_socket_inet (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_socket_inet));
+    fhandler_socket_inet *fh = 新建 (ptr) fhandler_socket_inet (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_socket_local: public fhandler_socket_wsock
+类 fhandler_socket_local: 公开 fhandler_socket_wsock
 {
- protected:
-  char *sun_path;
-  char *peer_sun_path;
-  void set_sun_path (const char *path);
-  char *get_sun_path () {return sun_path;}
-  void set_peer_sun_path (const char *path);
-  char *get_peer_sun_path () {return peer_sun_path;}
+ 保护:
+  字符 *sun_path;
+  字符 *peer_sun_path;
+  空 set_sun_path (常量 字符 *path);
+  字符 *get_sun_path () {返回 sun_path;}
+  空 set_peer_sun_path (常量 字符 *path);
+  字符 *get_peer_sun_path () {返回 peer_sun_path;}
 
- protected:
-  int connect_secret[4];
+ 保护:
+  整数 connect_secret[4];
   pid_t sec_pid;
   uid_t sec_uid;
   gid_t sec_gid;
   pid_t sec_peer_pid;
   uid_t sec_peer_uid;
   gid_t sec_peer_gid;
-  void af_local_set_secret (char *);
-  void af_local_setblocking (bool &, bool &);
-  void af_local_unsetblocking (bool, bool);
-  void af_local_set_cred ();
-  void af_local_copy (fhandler_socket_local *);
-  bool af_local_recv_secret ();
-  bool af_local_send_secret ();
-  bool af_local_recv_cred ();
-  bool af_local_send_cred ();
-  int af_local_accept ();
-  int af_local_connect ();
-  int af_local_set_no_getpeereid ();
-  void af_local_set_sockpair_cred ();
+  空 af_local_set_secret (字符 *);
+  空 af_local_setblocking (布尔类型 &, 布尔类型 &);
+  空 af_local_unsetblocking (布尔类型, 布尔类型);
+  空 af_local_set_cred ();
+  空 af_local_copy (fhandler_socket_local *);
+  布尔类型 af_local_recv_secret ();
+  布尔类型 af_local_send_secret ();
+  布尔类型 af_local_recv_cred ();
+  布尔类型 af_local_send_cred ();
+  整数 af_local_accept ();
+  整数 af_local_connect ();
+  整数 af_local_set_no_getpeereid ();
+  空 af_local_set_sockpair_cred ();
 
- protected:
-  ssize_t recv_internal (struct _WSAMSG *wsamsg, bool use_recvmsg);
+ 保护:
+  ssize_t recv_internal (结构体 _WSAMSG *wsamsg, 布尔类型 use_recvmsg);
 
- protected:
-  struct status_flags
+ 保护:
+  结构体 status_flags
   {
-    unsigned no_getpeereid	   : 1;
-   public:
+    无符号 no_getpeereid	   : 1;
+   公开:
     status_flags () : no_getpeereid (0) {}
   } status;
- public:
-  IMPLEMENT_STATUS_FLAG (bool, no_getpeereid)
+ 公开:
+  IMPLEMENT_STATUS_FLAG (布尔类型, no_getpeereid)
 
- public:
+ 公开:
   fhandler_socket_local ();
   ~fhandler_socket_local ();
 
-  int dup (fhandler_base *child, int);
+  整数 dup (fhandler_base *child, 整数);
 
-  int socket (int af, int type, int protocol, int flags);
-  int socketpair (int af, int type, int protocol, int flags,
+  整数 socket (整数 af, 整数 type, 整数 protocol, 整数 flags);
+  整数 socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 		  fhandler_socket *fh_out);
-  int bind (const struct sockaddr *name, int namelen);
-  int listen (int backlog);
-  int accept4 (struct sockaddr *peer, int *len, int flags);
-  int connect (const struct sockaddr *name, int namelen);
-  int getsockname (struct sockaddr *name, int *namelen);
-  int getpeername (struct sockaddr *name, int *namelen);
-  int getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
-  ssize_t sendto (const void *ptr, size_t len, int flags,
-	      const struct sockaddr *to, int tolen);
-  ssize_t sendmsg (const struct msghdr *msg, int flags);
-  int setsockopt (int level, int optname, const void *optval,
+  整数 bind (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 listen (整数 backlog);
+  整数 accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags);
+  整数 connect (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 getsockname (结构体 sockaddr *name, 整数 *namelen);
+  整数 getpeername (结构体 sockaddr *name, 整数 *namelen);
+  整数 getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
+  ssize_t sendto (常量 空 *ptr, size_t len, 整数 flags,
+	      常量 结构体 sockaddr *to, 整数 tolen);
+  ssize_t sendmsg (常量 结构体 msghdr *msg, 整数 flags);
+  整数 setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t optlen);
-  int getsockopt (int level, int optname, const void *optval,
+  整数 getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t *optlen);
 
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  int fcntl (int cmd, intptr_t);
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
-  int fchmod (mode_t newmode);
-  int fchown (uid_t newuid, gid_t newgid);
-  int facl (int, int, struct acl *);
-  struct __acl_t *acl_get (uint32_t);
-  int acl_set (struct __acl_t *, uint32_t);
-  int link (const char *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  整数 fcntl (整数 cmd, intptr_t);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 fchmod (mode_t newmode);
+  整数 fchown (uid_t newuid, gid_t newgid);
+  整数 facl (整数, 整数, 结构体 acl *);
+  结构体 __acl_t *acl_get (uint32_t);
+  整数 acl_set (结构体 __acl_t *, uint32_t);
+  整数 link (常量 字符 *);
 
   /* from here on: CLONING */
-  fhandler_socket_local (void *) {}
+  fhandler_socket_local (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_socket_local *> (x);
+    *这个 = *重新解释转换<fhandler_socket_local *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_socket_local *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_socket_local));
-    fhandler_socket_local *fh = new (ptr) fhandler_socket_local (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_socket_local));
+    fhandler_socket_local *fh = 新建 (ptr) fhandler_socket_local (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
 /* Sharable spinlock with low CPU profile.  These locks are NOT recursive! */
-class af_unix_spinlock_t
+类 af_unix_spinlock_t
 {
   LONG  locked;          /* 0 or 1 */
 
-public:
+公开:
   af_unix_spinlock_t () : locked (0) {}
-  void lock ()
+  空 lock ()
   {
     LONG ret = InterlockedExchange (&locked, 1);
-    if (ret)
+    如果 (ret)
       {
 	/* This loop counts the ms Sleep up from 0 to 45 in loop, 15ms steps,
 	   with 256 iterations each, . */
-        for (uint16_t i = 0; ret; i += 64)
+        循环 (uint16_t i = 0; ret; i += 64)
           {
             Sleep (15 * (i >> 14));
             ret = InterlockedExchange (&locked, 1);
           }
       }
   }
-  void unlock ()
+  空 unlock ()
   {
     InterlockedExchange (&locked, 0);
   }
 };
 
 /* Internal representation of shutdown states */
-enum shut_state {
+枚举 shut_state {
   _SHUT_NONE	= 0,
   _SHUT_RECV	= 1,
   _SHUT_SEND	= 2,
   _SHUT_MASK	= 3
 };
 
-class sun_name_t
+类 sun_name_t
 {
- public:
+ 公开:
   __socklen_t un_len;
-  union
+  联合体
     {
-      struct sockaddr_un un;
+      结构体 sockaddr_un un;
       /* Allows 108 bytes sun_path plus trailing NUL */
-      char _nul[sizeof (struct sockaddr_un) + 1];
+      字符 _nul[大小 (结构体 sockaddr_un) + 1];
     };
   sun_name_t () { set (NULL, 0); }
-  sun_name_t (const struct sockaddr *name, __socklen_t namelen)
-    { set ((const struct sockaddr_un *) name, namelen); }
-  void set (const struct sockaddr_un *name, __socklen_t namelen);
+  sun_name_t (常量 结构体 sockaddr *name, __socklen_t namelen)
+    { set ((常量 结构体 sockaddr_un *) name, namelen); }
+  空 set (常量 结构体 sockaddr_un *name, __socklen_t namelen);
 };
 
 /* For each AF_UNIX socket, we need to maintain socket-wide data,
    regardless of the number of descriptors.  The shmem region gets created
    in socket, socketpair or accept4 and reopened by dup, fork or exec. */
-class af_unix_shmem_t
+类 af_unix_shmem_t
 {
   /* Don't use SRWLOCKs here.  They are not sharable.  If you must lock
      multiple locks at the same time, always lock in the order bind ->
@@ -969,66 +969,66 @@ class af_unix_shmem_t
   LONG _so_error;		/* SO_ERROR */
   LONG _so_passcred;		/* SO_PASSCRED */
   LONG _reuseaddr;		/* dummy */
-  int  _type;			/* socket type */
+  整数  _type;			/* socket type */
   sun_name_t _sun_path;
   sun_name_t _peer_sun_path;
-  struct ucred _sock_cred;	/* filled at listen time */
-  struct ucred _peer_cred;	/* filled at connect time */
+  结构体 ucred _sock_cred;	/* filled at listen time */
+  结构体 ucred _peer_cred;	/* filled at connect time */
 
- public:
-  void bind_lock () { _bind_lock.lock (); }
-  void bind_unlock () { _bind_lock.unlock (); }
-  void conn_lock () { _conn_lock.lock (); }
-  void conn_unlock () { _conn_lock.unlock (); }
-  void state_lock () { _state_lock.lock (); }
-  void state_unlock () { _state_lock.unlock (); }
-  void io_lock () { _io_lock.lock (); }
-  void io_unlock () { _io_lock.unlock (); }
+ 公开:
+  空 bind_lock () { _bind_lock.lock (); }
+  空 bind_unlock () { _bind_lock.unlock (); }
+  空 conn_lock () { _conn_lock.lock (); }
+  空 conn_unlock () { _conn_lock.unlock (); }
+  空 state_lock () { _state_lock.lock (); }
+  空 state_unlock () { _state_lock.unlock (); }
+  空 io_lock () { _io_lock.lock (); }
+  空 io_unlock () { _io_lock.unlock (); }
 
   conn_state connect_state (conn_state val)
-    { return (conn_state) InterlockedExchange (&_connection_state, val); }
-  conn_state connect_state () const { return (conn_state) _connection_state; }
+    { 返回 (conn_state) InterlockedExchange (&_connection_state, val); }
+  conn_state connect_state () 常量 { 返回 (conn_state) _connection_state; }
 
   bind_state binding_state (bind_state val)
-    { return (bind_state) InterlockedExchange (&_binding_state, val); }
-  bind_state binding_state () const { return (bind_state) _binding_state; }
+    { 返回 (bind_state) InterlockedExchange (&_binding_state, val); }
+  bind_state binding_state () 常量 { 返回 (bind_state) _binding_state; }
 
-  int shutdown (int shut)
-    { return (int) InterlockedExchange (&_shutdown, shut); }
-  int shutdown () const { return (int) _shutdown; }
+  整数 shutdown (整数 shut)
+    { 返回 (整数) InterlockedExchange (&_shutdown, shut); }
+  整数 shutdown () 常量 { 返回 (整数) _shutdown; }
 
-  int so_error (int err) { return (int) InterlockedExchange (&_so_error, err); }
-  int so_error () const { return _so_error; }
+  整数 so_error (整数 err) { 返回 (整数) InterlockedExchange (&_so_error, err); }
+  整数 so_error () 常量 { 返回 _so_error; }
 
-  bool so_passcred (bool pc)
-    { return (bool) InterlockedExchange (&_so_passcred, pc); }
-  bool so_passcred () const { return _so_passcred; }
+  布尔类型 so_passcred (布尔类型 pc)
+    { 返回 (布尔类型) InterlockedExchange (&_so_passcred, pc); }
+  布尔类型 so_passcred () 常量 { 返回 _so_passcred; }
 
-  int reuseaddr (int val)
-    { return (int) InterlockedExchange (&_reuseaddr, val); }
-  int reuseaddr () const { return _reuseaddr; }
+  整数 reuseaddr (整数 val)
+    { 返回 (整数) InterlockedExchange (&_reuseaddr, val); }
+  整数 reuseaddr () 常量 { 返回 _reuseaddr; }
 
-  void set_socket_type (int val) { _type = val; }
-  int get_socket_type () const { return _type; }
+  空 set_socket_type (整数 val) { _type = val; }
+  整数 get_socket_type () 常量 { 返回 _type; }
 
-  void sun_path (struct sockaddr_un *un, __socklen_t unlen)
+  空 sun_path (结构体 sockaddr_un *un, __socklen_t unlen)
     { _sun_path.set (un, unlen); }
-  void peer_sun_path (struct sockaddr_un *un, __socklen_t unlen)
+  空 peer_sun_path (结构体 sockaddr_un *un, __socklen_t unlen)
     { _peer_sun_path.set (un, unlen); }
-  sun_name_t *sun_path () {return &_sun_path;}
-  sun_name_t *peer_sun_path () {return &_peer_sun_path;}
+  sun_name_t *sun_path () {返回 &_sun_path;}
+  sun_name_t *peer_sun_path () {返回 &_peer_sun_path;}
 
-  void sock_cred (struct ucred *uc) { _sock_cred = *uc; }
-  struct ucred *sock_cred () { return &_sock_cred; }
-  void peer_cred (struct ucred *uc) { _peer_cred = *uc; }
-  struct ucred *peer_cred () { return &_peer_cred; }
+  空 sock_cred (结构体 ucred *uc) { _sock_cred = *uc; }
+  结构体 ucred *sock_cred () { 返回 &_sock_cred; }
+  空 peer_cred (结构体 ucred *uc) { _peer_cred = *uc; }
+  结构体 ucred *peer_cred () { 返回 &_peer_cred; }
 };
 
 #ifdef __WITH_AF_UNIX
 
-class fhandler_socket_unix : public fhandler_socket
+类 fhandler_socket_unix : 公开 fhandler_socket
 {
- protected:
+ 保护:
   HANDLE shmem_handle;		/* Shared memory region used to share
 				   socket-wide state. */
   af_unix_shmem_t *shmem;
@@ -1039,130 +1039,130 @@ class fhandler_socket_unix : public fhandler_socket
   HANDLE cwt_termination_evt;
   PVOID cwt_param;
 
-  void bind_lock () { shmem->bind_lock (); }
-  void bind_unlock () { shmem->bind_unlock (); }
-  void conn_lock () { shmem->conn_lock (); }
-  void conn_unlock () { shmem->conn_unlock (); }
-  void state_lock () { shmem->state_lock (); }
-  void state_unlock () { shmem->state_unlock (); }
-  void io_lock () { shmem->io_lock (); }
-  void io_unlock () { shmem->io_unlock (); }
+  空 bind_lock () { shmem->bind_lock (); }
+  空 bind_unlock () { shmem->bind_unlock (); }
+  空 conn_lock () { shmem->conn_lock (); }
+  空 conn_unlock () { shmem->conn_unlock (); }
+  空 state_lock () { shmem->state_lock (); }
+  空 state_unlock () { shmem->state_unlock (); }
+  空 io_lock () { shmem->io_lock (); }
+  空 io_unlock () { shmem->io_unlock (); }
   conn_state connect_state (conn_state val)
-    { return shmem->connect_state (val); }
-  conn_state connect_state () const { return shmem->connect_state (); }
+    { 返回 shmem->connect_state (val); }
+  conn_state connect_state () 常量 { 返回 shmem->connect_state (); }
   bind_state binding_state (bind_state val)
-    { return shmem->binding_state (val); }
-  bind_state binding_state () const { return shmem->binding_state (); }
-  int saw_shutdown (int shut) { return shmem->shutdown (shut); }
-  int saw_shutdown () const { return shmem->shutdown (); }
-  int so_error (int err) { return shmem->so_error (err); }
-  int so_error () const { return shmem->so_error (); }
-  bool so_passcred (bool pc) { return shmem->so_passcred (pc); }
-  bool so_passcred () const { return shmem->so_passcred (); }
-  int reuseaddr (int err) { return shmem->reuseaddr (err); }
-  int reuseaddr () const { return shmem->reuseaddr (); }
-  void set_socket_type (int val) { shmem->set_socket_type (val); }
-  int get_socket_type () const { return shmem->get_socket_type (); }
+    { 返回 shmem->binding_state (val); }
+  bind_state binding_state () 常量 { 返回 shmem->binding_state (); }
+  整数 saw_shutdown (整数 shut) { 返回 shmem->shutdown (shut); }
+  整数 saw_shutdown () 常量 { 返回 shmem->shutdown (); }
+  整数 so_error (整数 err) { 返回 shmem->so_error (err); }
+  整数 so_error () 常量 { 返回 shmem->so_error (); }
+  布尔类型 so_passcred (布尔类型 pc) { 返回 shmem->so_passcred (pc); }
+  布尔类型 so_passcred () 常量 { 返回 shmem->so_passcred (); }
+  整数 reuseaddr (整数 err) { 返回 shmem->reuseaddr (err); }
+  整数 reuseaddr () 常量 { 返回 shmem->reuseaddr (); }
+  空 set_socket_type (整数 val) { shmem->set_socket_type (val); }
+  整数 get_socket_type () 常量 { 返回 shmem->get_socket_type (); }
 
-  int create_shmem ();
-  int reopen_shmem ();
-  void gen_pipe_name ();
-  static HANDLE create_abstract_link (const sun_name_t *sun,
+  整数 create_shmem ();
+  整数 reopen_shmem ();
+  空 gen_pipe_name ();
+  静态 HANDLE create_abstract_link (常量 sun_name_t *sun,
 				      PUNICODE_STRING pipe_name);
-  static HANDLE create_reparse_point (const sun_name_t *sun,
+  静态 HANDLE create_reparse_point (常量 sun_name_t *sun,
 				      PUNICODE_STRING pipe_name);
-  HANDLE create_file (const sun_name_t *sun);
-  static int open_abstract_link (sun_name_t *sun, PUNICODE_STRING pipe_name);
-  static int open_reparse_point (sun_name_t *sun, PUNICODE_STRING pipe_name);
-  static int open_file (sun_name_t *sun, int &type, PUNICODE_STRING pipe_name);
+  HANDLE create_file (常量 sun_name_t *sun);
+  静态 整数 open_abstract_link (sun_name_t *sun, PUNICODE_STRING pipe_name);
+  静态 整数 open_reparse_point (sun_name_t *sun, PUNICODE_STRING pipe_name);
+  静态 整数 open_file (sun_name_t *sun, 整数 &type, PUNICODE_STRING pipe_name);
   HANDLE autobind (sun_name_t *sun);
-  wchar_t get_type_char ();
-  void set_pipe_non_blocking (bool nonblocking);
-  int send_sock_info (bool from_bind);
-  int grab_admin_pkg ();
-  int recv_peer_info ();
-  HANDLE create_pipe (bool single_instance);
+  宽字符 get_type_char ();
+  空 set_pipe_non_blocking (布尔类型 nonblocking);
+  整数 send_sock_info (布尔类型 from_bind);
+  整数 grab_admin_pkg ();
+  整数 recv_peer_info ();
+  HANDLE create_pipe (布尔类型 single_instance);
   HANDLE create_pipe_instance ();
-  NTSTATUS open_pipe (PUNICODE_STRING pipe_name, bool xchg_sock_info);
-  int wait_pipe (PUNICODE_STRING pipe_name);
-  int connect_pipe (PUNICODE_STRING pipe_name);
-  int listen_pipe ();
+  NTSTATUS open_pipe (PUNICODE_STRING pipe_name, 布尔类型 xchg_sock_info);
+  整数 wait_pipe (PUNICODE_STRING pipe_name);
+  整数 connect_pipe (PUNICODE_STRING pipe_name);
+  整数 listen_pipe ();
   ULONG peek_pipe (PFILE_PIPE_PEEK_BUFFER pbuf, ULONG psize, HANDLE evt);
-  int disconnect_pipe (HANDLE ph);
+  整数 disconnect_pipe (HANDLE ph);
   /* The NULL pointer check is required for FS methods like fstat.  When
      called via stat or lstat, there's no shared memory, just a path in pc. */
-  sun_name_t *sun_path () {return shmem ? shmem->sun_path () : NULL;}
-  sun_name_t *peer_sun_path () {return shmem->peer_sun_path ();}
-  void sun_path (struct sockaddr_un *un, __socklen_t unlen)
+  sun_name_t *sun_path () {返回 shmem ? shmem->sun_path () : NULL;}
+  sun_name_t *peer_sun_path () {返回 shmem->peer_sun_path ();}
+  空 sun_path (结构体 sockaddr_un *un, __socklen_t unlen)
     { shmem->sun_path (un, unlen); }
-  void sun_path (sun_name_t *snt)
+  空 sun_path (sun_name_t *snt)
     { snt ? sun_path (&snt->un, snt->un_len) : sun_path (NULL, 0); }
-  void peer_sun_path (struct sockaddr_un *un, __socklen_t unlen)
+  空 peer_sun_path (结构体 sockaddr_un *un, __socklen_t unlen)
     { shmem->peer_sun_path (un, unlen); }
-  void peer_sun_path (sun_name_t *snt)
+  空 peer_sun_path (sun_name_t *snt)
     { snt ? peer_sun_path (&snt->un, snt->un_len)
 	  : peer_sun_path (NULL, 0); }
-  void init_cred ();
-  void set_cred ();
-  void sock_cred (struct ucred *uc) { shmem->sock_cred (uc); }
-  struct ucred *sock_cred () { return shmem->sock_cred (); }
-  void peer_cred (struct ucred *uc) { shmem->peer_cred (uc); }
-  struct ucred *peer_cred () { return shmem->peer_cred (); }
-  void fixup_after_fork (HANDLE parent);
-  void fixup_after_exec ();
-  void set_close_on_exec (bool val);
-  void fixup_helper ();
+  空 init_cred ();
+  空 set_cred ();
+  空 sock_cred (结构体 ucred *uc) { shmem->sock_cred (uc); }
+  结构体 ucred *sock_cred () { 返回 shmem->sock_cred (); }
+  空 peer_cred (结构体 ucred *uc) { shmem->peer_cred (uc); }
+  结构体 ucred *peer_cred () { 返回 shmem->peer_cred (); }
+  空 fixup_after_fork (HANDLE parent);
+  空 fixup_after_exec ();
+  空 set_close_on_exec (布尔类型 val);
+  空 fixup_helper ();
 
- public:
+ 公开:
   fhandler_socket_unix ();
   ~fhandler_socket_unix ();
 
-  int dup (fhandler_base *child, int);
+  整数 dup (fhandler_base *child, 整数);
 
   DWORD wait_pipe_thread (PUNICODE_STRING pipe_name);
 
-  int socket (int af, int type, int protocol, int flags);
-  int socketpair (int af, int type, int protocol, int flags,
+  整数 socket (整数 af, 整数 type, 整数 protocol, 整数 flags);
+  整数 socketpair (整数 af, 整数 type, 整数 protocol, 整数 flags,
 		  fhandler_socket *fh_out);
-  int bind (const struct sockaddr *name, int namelen);
-  int listen (int backlog);
-  int accept4 (struct sockaddr *peer, int *len, int flags);
-  int connect (const struct sockaddr *name, int namelen);
-  int getsockname (struct sockaddr *name, int *namelen);
-  int getpeername (struct sockaddr *name, int *namelen);
-  int shutdown (int how);
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  int getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
-  ssize_t recvmsg (struct msghdr *msg, int flags);
-  ssize_t recvfrom (void *ptr, size_t len, int flags,
-		    struct sockaddr *from, int *fromlen);
-  void read (void *ptr, size_t& len);
-  ssize_t readv (const struct iovec *const iov, int iovcnt,
+  整数 bind (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 listen (整数 backlog);
+  整数 accept4 (结构体 sockaddr *peer, 整数 *len, 整数 flags);
+  整数 connect (常量 结构体 sockaddr *name, 整数 namelen);
+  整数 getsockname (结构体 sockaddr *name, 整数 *namelen);
+  整数 getpeername (结构体 sockaddr *name, 整数 *namelen);
+  整数 shutdown (整数 how);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  整数 getpeereid (pid_t *pid, uid_t *euid, gid_t *egid);
+  ssize_t recvmsg (结构体 msghdr *msg, 整数 flags);
+  ssize_t recvfrom (空 *ptr, size_t len, 整数 flags,
+		    结构体 sockaddr *from, 整数 *fromlen);
+  空 read (空 *ptr, size_t& len);
+  ssize_t readv (常量 结构体 iovec *常量 iov, 整数 iovcnt,
 			   ssize_t tot = -1);
 
-  ssize_t sendmsg (const struct msghdr *msg, int flags);
-  ssize_t sendto (const void *ptr, size_t len, int flags,
-		  const struct sockaddr *to, int tolen);
-  ssize_t write (const void *ptr, size_t len);
-  ssize_t writev (const struct iovec *const iov, int iovcnt,
+  ssize_t sendmsg (常量 结构体 msghdr *msg, 整数 flags);
+  ssize_t sendto (常量 空 *ptr, size_t len, 整数 flags,
+		  常量 结构体 sockaddr *to, 整数 tolen);
+  ssize_t write (常量 空 *ptr, size_t len);
+  ssize_t writev (常量 结构体 iovec *常量 iov, 整数 iovcnt,
 			    ssize_t tot = -1);
-  int setsockopt (int level, int optname, const void *optval,
+  整数 setsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t optlen);
-  int getsockopt (int level, int optname, const void *optval,
+  整数 getsockopt (整数 level, 整数 optname, 常量 空 *optval,
 		  __socklen_t *optlen);
 
-  virtual int ioctl (unsigned int cmd, void *);
-  virtual int fcntl (int cmd, intptr_t);
+  虚函数 整数 ioctl (无符号 整数 cmd, 空 *);
+  虚函数 整数 fcntl (整数 cmd, intptr_t);
 
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
-  int fchmod (mode_t newmode);
-  int fchown (uid_t newuid, gid_t newgid);
-  int facl (int, int, struct acl *);
-  struct __acl_t *acl_get (uint32_t);
-  int acl_set (struct __acl_t *, uint32_t);
-  int link (const char *);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 fchmod (mode_t newmode);
+  整数 fchown (uid_t newuid, gid_t newgid);
+  整数 facl (整数, 整数, 结构体 acl *);
+  结构体 __acl_t *acl_get (uint32_t);
+  整数 acl_set (结构体 __acl_t *, uint32_t);
+  整数 link (常量 字符 *);
 
   /* select.cc */
   select_record *select_read (select_stuff *);
@@ -1170,109 +1170,109 @@ class fhandler_socket_unix : public fhandler_socket
   select_record *select_except (select_stuff *);
 
   /* from here on: CLONING */
-  fhandler_socket_unix (void *) {}
+  fhandler_socket_unix (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_socket_unix *> (x);
+    *这个 = *重新解释转换<fhandler_socket_unix *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_socket_unix *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_socket_unix));
-    fhandler_socket_unix *fh = new (ptr) fhandler_socket_unix (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_socket_unix));
+    fhandler_socket_unix *fh = 新建 (ptr) fhandler_socket_unix (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
 #endif /* __WITH_AF_UNIX */
 
 /* A parent of fhandler_pipe and fhandler_fifo. */
-class fhandler_pipe_fifo: public fhandler_base
+类 fhandler_pipe_fifo: 公开 fhandler_base
 {
-  struct status_flags
+  结构体 status_flags
   {
-    unsigned isclosed		: 1; /* Set when pipe/FIFO fhandler is closed. */
-   public:
+    无符号 isclosed		: 1; /* Set when pipe/FIFO fhandler is closed. */
+   公开:
     status_flags () : isclosed (0) {}
   } status;
 
- protected:
+ 保护:
   size_t pipe_buf_size;
   HANDLE pipe_mtx; /* Used only in the pipe case */
-  bool real_non_blocking_mode; /* Used only in the pipe case */
-  virtual void release_select_sem (const char *) {};
+  布尔类型 real_non_blocking_mode; /* Used only in the pipe case */
+  虚函数 空 release_select_sem (常量 字符 *) {};
 
-  IMPLEMENT_STATUS_FLAG (bool, isclosed)
+  IMPLEMENT_STATUS_FLAG (布尔类型, isclosed)
 
- public:
+ 公开:
   fhandler_pipe_fifo ();
 
-  virtual bool reader_closed () { return false; };
-  ssize_t raw_write (const void *ptr, size_t len);
+  虚函数 布尔类型 reader_closed () { 返回 假; };
+  ssize_t raw_write (常量 空 *ptr, size_t len);
 
-  friend ssize_t pipe_data_available (int, fhandler_base *, HANDLE, int);
+  友元 ssize_t pipe_data_available (整数, fhandler_base *, HANDLE, 整数);
 };
 
-class fhandler_pipe: public fhandler_pipe_fifo
+类 fhandler_pipe: 公开 fhandler_pipe_fifo
 {
-private:
+私有:
   pid_t popen_pid;
-  void release_select_sem (const char *);
-public:
+  空 release_select_sem (常量 字符 *);
+公开:
   fhandler_pipe ();
 
-  bool ispipe() const { return true; }
-  void set_pipe_buf_size ();
+  布尔类型 ispipe() 常量 { 返回 真; }
+  空 set_pipe_buf_size ();
 
-  void set_popen_pid (pid_t pid) {popen_pid = pid;}
-  pid_t get_popen_pid () const {return popen_pid;}
-  off_t lseek (off_t offset, int whence);
+  空 set_popen_pid (pid_t pid) {popen_pid = pid;}
+  pid_t get_popen_pid () 常量 {返回 popen_pid;}
+  off_t lseek (off_t offset, 整数 whence);
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
-  char *get_proc_fd_name (char *buf);
-  int open (int flags, mode_t mode = 0);
-  bool open_setup (int flags);
-  void fixup_after_fork (HANDLE);
-  int dup (fhandler_base *child, int);
-  void set_close_on_exec (bool val);
-  int close (int flag = -1);
-  void raw_read (void *ptr, size_t& len);
-  int ioctl (unsigned int cmd, void *);
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
-  int fadvise (off_t, off_t, int);
-  int fallocate (int, off_t, off_t);
-  int init (HANDLE, DWORD, mode_t, int64_t = 0);
-  static int create (fhandler_pipe *[2], unsigned, int);
-  static DWORD create (LPSECURITY_ATTRIBUTES, HANDLE *, HANDLE *, DWORD,
-		       const char *, DWORD, int64_t *unique_id = NULL);
-  fhandler_pipe (void *) {}
+  字符 *get_proc_fd_name (字符 *buf);
+  整数 open (整数 flags, mode_t mode = 0);
+  布尔类型 open_setup (整数 flags);
+  空 fixup_after_fork (HANDLE);
+  整数 dup (fhandler_base *child, 整数);
+  空 set_close_on_exec (布尔类型 val);
+  整数 close (整数 flag = -1);
+  空 raw_read (空 *ptr, size_t& len);
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 fadvise (off_t, off_t, 整数);
+  整数 fallocate (整数, off_t, off_t);
+  整数 init (HANDLE, DWORD, mode_t, int64_t = 0);
+  静态 整数 create (fhandler_pipe *[2], 无符号, 整数);
+  静态 DWORD create (LPSECURITY_ATTRIBUTES, HANDLE *, HANDLE *, DWORD,
+		       常量 字符 *, DWORD, int64_t *unique_id = NULL);
+  fhandler_pipe (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_pipe *> (x);
+    *这个 = *重新解释转换<fhandler_pipe *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_pipe *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_pipe));
-    fhandler_pipe *fh = new (ptr) fhandler_pipe (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_pipe));
+    fhandler_pipe *fh = 新建 (ptr) fhandler_pipe (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
-  NTSTATUS set_pipe_non_blocking (bool nonblocking);
+  NTSTATUS set_pipe_non_blocking (布尔类型 nonblocking);
 };
 
 #define CYGWIN_FIFO_PIPE_NAME_LEN     47
 
-enum fifo_client_connect_state
+枚举 fifo_client_connect_state
 {
   fc_unknown,
   fc_error,
@@ -1283,43 +1283,43 @@ enum fifo_client_connect_state
   fc_input_avail,
 };
 
-struct fifo_client_handler
+结构体 fifo_client_handler
 {
   HANDLE h;
   fifo_client_connect_state _state;
-  bool last_read;  /* true if our last successful read was from this client. */
-  fifo_client_handler () : h (NULL), _state (fc_unknown), last_read (false) {}
-  void close (int flag = -1) { NtClose (h); }
-  fifo_client_connect_state get_state () const { return _state; }
-  void set_state (fifo_client_connect_state s) { _state = s; }
+  布尔类型 last_read;  /* true if our last successful read was from this client. */
+  fifo_client_handler () : h (NULL), _state (fc_unknown), last_read (假) {}
+  空 close (整数 flag = -1) { NtClose (h); }
+  fifo_client_connect_state get_state () 常量 { 返回 _state; }
+  空 set_state (fifo_client_connect_state s) { _state = s; }
   /* Query O/S.  Return previous state. */
   fifo_client_connect_state query_and_set_state ();
 };
 
-class fhandler_fifo;
+类 fhandler_fifo;
 
-struct fifo_reader_id_t
+结构体 fifo_reader_id_t
 {
   DWORD winpid;
   fhandler_fifo *fh;
 
-  operator bool () const { return winpid != 0 || fh != NULL; }
+  运算符 布尔类型 () 常量 { 返回 winpid != 0 || fh != NULL; }
 
-  friend bool operator == (const fifo_reader_id_t &l, const fifo_reader_id_t &r)
+  友元 布尔类型 运算符 == (常量 fifo_reader_id_t &l, 常量 fifo_reader_id_t &r)
   {
-    return l.winpid == r.winpid && l.fh == r.fh;
+    返回 l.winpid == r.winpid && l.fh == r.fh;
   }
 
-  friend bool operator != (const fifo_reader_id_t &l, const fifo_reader_id_t &r)
+  友元 布尔类型 运算符 != (常量 fifo_reader_id_t &l, 常量 fifo_reader_id_t &r)
   {
-    return l.winpid != r.winpid || l.fh != r.fh;
+    返回 l.winpid != r.winpid || l.fh != r.fh;
   }
 };
 
 /* Info needed by all fhandlers for a given FIFO, stored in named
    shared memory.  This is mostly for readers, but writers need access
    in order to update the count of open writers. */
-class fifo_shmem_t
+类 fifo_shmem_t
 {
   LONG _nreaders, _nwriters;
   /* Set to 1 the first time a writer opens. */
@@ -1332,47 +1332,47 @@ class fifo_shmem_t
   LONG _sh_nhandlers, _sh_shandlers, _sh_fc_handler_committed,
     _sh_fc_handler_updated;
 
-public:
-  int nreaders () const { return (int) _nreaders; }
-  int inc_nreaders () { return (int) InterlockedIncrement (&_nreaders); }
-  int dec_nreaders () { return (int) InterlockedDecrement (&_nreaders); }
-  int nwriters () const { return (int) _nwriters; }
-  int inc_nwriters () { return (int) InterlockedIncrement (&_nwriters); }
-  int dec_nwriters () { return (int) InterlockedDecrement (&_nwriters); }
+公开:
+  整数 nreaders () 常量 { 返回 (整数) _nreaders; }
+  整数 inc_nreaders () { 返回 (整数) InterlockedIncrement (&_nreaders); }
+  整数 dec_nreaders () { 返回 (整数) InterlockedDecrement (&_nreaders); }
+  整数 nwriters () 常量 { 返回 (整数) _nwriters; }
+  整数 inc_nwriters () { 返回 (整数) InterlockedIncrement (&_nwriters); }
+  整数 dec_nwriters () { 返回 (整数) InterlockedDecrement (&_nwriters); }
 
-  bool writer_opened () const { return (bool) _writer_opened; }
-  void set_writer_opened () { InterlockedExchange (&_writer_opened, 1); }
+  布尔类型 writer_opened () 常量 { 返回 (布尔类型) _writer_opened; }
+  空 set_writer_opened () { InterlockedExchange (&_writer_opened, 1); }
 
-  fifo_reader_id_t get_owner () const { return _owner; }
-  void set_owner (fifo_reader_id_t fr_id) { _owner = fr_id; }
-  fifo_reader_id_t get_prev_owner () const { return _prev_owner; }
-  void set_prev_owner (fifo_reader_id_t fr_id) { _prev_owner = fr_id; }
-  fifo_reader_id_t get_pending_owner () const { return _pending_owner; }
-  void set_pending_owner (fifo_reader_id_t fr_id) { _pending_owner = fr_id; }
+  fifo_reader_id_t get_owner () 常量 { 返回 _owner; }
+  空 set_owner (fifo_reader_id_t fr_id) { _owner = fr_id; }
+  fifo_reader_id_t get_prev_owner () 常量 { 返回 _prev_owner; }
+  空 set_prev_owner (fifo_reader_id_t fr_id) { _prev_owner = fr_id; }
+  fifo_reader_id_t get_pending_owner () 常量 { 返回 _pending_owner; }
+  空 set_pending_owner (fifo_reader_id_t fr_id) { _pending_owner = fr_id; }
 
-  void owner_lock () { _owner_lock.lock (); }
-  void owner_unlock () { _owner_lock.unlock (); }
-  void reading_lock () { _reading_lock.lock (); }
-  void reading_unlock () { _reading_lock.unlock (); }
-  void nreaders_lock () { _nreaders_lock.lock (); }
-  void nreaders_unlock () { _nreaders_lock.unlock (); }
-  void nwriters_lock () { _nwriters_lock.lock (); }
-  void nwriters_unlock () { _nwriters_lock.unlock (); }
+  空 owner_lock () { _owner_lock.lock (); }
+  空 owner_unlock () { _owner_lock.unlock (); }
+  空 reading_lock () { _reading_lock.lock (); }
+  空 reading_unlock () { _reading_lock.unlock (); }
+  空 nreaders_lock () { _nreaders_lock.lock (); }
+  空 nreaders_unlock () { _nreaders_lock.unlock (); }
+  空 nwriters_lock () { _nwriters_lock.lock (); }
+  空 nwriters_unlock () { _nwriters_lock.unlock (); }
 
-  int get_shared_nhandlers () const { return (int) _sh_nhandlers; }
-  void set_shared_nhandlers (int n) { InterlockedExchange (&_sh_nhandlers, n); }
-  int get_shared_shandlers () const { return (int) _sh_shandlers; }
-  void set_shared_shandlers (int n) { InterlockedExchange (&_sh_shandlers, n); }
-  size_t get_shared_fc_handler_committed () const
-  { return (size_t) _sh_fc_handler_committed; }
-  void set_shared_fc_handler_committed (size_t n)
+  整数 get_shared_nhandlers () 常量 { 返回 (整数) _sh_nhandlers; }
+  空 set_shared_nhandlers (整数 n) { InterlockedExchange (&_sh_nhandlers, n); }
+  整数 get_shared_shandlers () 常量 { 返回 (整数) _sh_shandlers; }
+  空 set_shared_shandlers (整数 n) { InterlockedExchange (&_sh_shandlers, n); }
+  size_t get_shared_fc_handler_committed () 常量
+  { 返回 (size_t) _sh_fc_handler_committed; }
+  空 set_shared_fc_handler_committed (size_t n)
   { InterlockedExchange (&_sh_fc_handler_committed, (LONG) n); }
-  bool shared_fc_handler_updated () const { return _sh_fc_handler_updated; }
-  void shared_fc_handler_updated (bool val)
+  布尔类型 shared_fc_handler_updated () 常量 { 返回 _sh_fc_handler_updated; }
+  空 shared_fc_handler_updated (布尔类型 val)
   { InterlockedExchange (&_sh_fc_handler_updated, val); }
 };
 
-class fhandler_fifo: public fhandler_pipe_fifo
+类 fhandler_fifo: 公开 fhandler_pipe_fifo
 {
   /* Handles to named events shared by all fhandlers for a given FIFO. */
   HANDLE read_ready;            /* A reader is open; OK for a writer to open. */
@@ -1391,10 +1391,10 @@ class fhandler_fifo: public fhandler_pipe_fifo
   UNICODE_STRING pipe_name;
   PWCHAR pipe_name_buf;
   fifo_client_handler *fc_handler;     /* Dynamically growing array. */
-  int shandlers;                       /* Size (capacity) of the array. */
-  int nhandlers;                       /* Number of elements in the array. */
+  整数 shandlers;                       /* Size (capacity) of the array. */
+  整数 nhandlers;                       /* Number of elements in the array. */
   af_unix_spinlock_t _fifo_client_lock;
-  bool reader, writer, duplexer;
+  布尔类型 reader, writer, duplexer;
   fifo_reader_id_t me;
 
   HANDLE shmem_handle;
@@ -1403,493 +1403,493 @@ class fhandler_fifo: public fhandler_pipe_fifo
   /* Dynamically growing array in shared memory. */
   fifo_client_handler *shared_fc_handler;
 
-  bool wait (HANDLE);
+  布尔类型 wait (HANDLE);
   HANDLE create_pipe_instance ();
   NTSTATUS open_pipe (HANDLE&);
   NTSTATUS wait_open_pipe (HANDLE&);
-  int add_client_handler (bool new_pipe_instance = true);
-  void delete_client_handler (int);
-  void cleanup_handlers ();
-  void close_all_handlers ();
-  void cancel_reader_thread ();
+  整数 add_client_handler (布尔类型 new_pipe_instance = 真);
+  空 delete_client_handler (整数);
+  空 cleanup_handlers ();
+  空 close_all_handlers ();
+  空 cancel_reader_thread ();
 
-  int create_shmem (bool only_open = false);
-  int reopen_shmem ();
-  int create_shared_fc_handler ();
-  int reopen_shared_fc_handler ();
-  int remap_shared_fc_handler (size_t);
+  整数 create_shmem (布尔类型 only_open = 假);
+  整数 reopen_shmem ();
+  整数 create_shared_fc_handler ();
+  整数 reopen_shared_fc_handler ();
+  整数 remap_shared_fc_handler (size_t);
 
-  int nreaders () const { return shmem->nreaders (); }
-  int inc_nreaders () { return shmem->inc_nreaders (); }
-  int dec_nreaders () { return shmem->dec_nreaders (); }
-  int nwriters () const { return shmem->nwriters (); }
-  int inc_nwriters () { return shmem->inc_nwriters (); }
-  int dec_nwriters () { return shmem->dec_nwriters (); }
-  bool writer_opened () const { return shmem->writer_opened (); }
-  void set_writer_opened () { shmem->set_writer_opened (); }
-  void nreaders_lock () { shmem->nreaders_lock (); }
-  void nreaders_unlock () { shmem->nreaders_unlock (); }
-  void nwriters_lock () { shmem->nwriters_lock (); }
-  void nwriters_unlock () { shmem->nwriters_unlock (); }
+  整数 nreaders () 常量 { 返回 shmem->nreaders (); }
+  整数 inc_nreaders () { 返回 shmem->inc_nreaders (); }
+  整数 dec_nreaders () { 返回 shmem->dec_nreaders (); }
+  整数 nwriters () 常量 { 返回 shmem->nwriters (); }
+  整数 inc_nwriters () { 返回 shmem->inc_nwriters (); }
+  整数 dec_nwriters () { 返回 shmem->dec_nwriters (); }
+  布尔类型 writer_opened () 常量 { 返回 shmem->writer_opened (); }
+  空 set_writer_opened () { shmem->set_writer_opened (); }
+  空 nreaders_lock () { shmem->nreaders_lock (); }
+  空 nreaders_unlock () { shmem->nreaders_unlock (); }
+  空 nwriters_lock () { shmem->nwriters_lock (); }
+  空 nwriters_unlock () { shmem->nwriters_unlock (); }
 
-  fifo_reader_id_t get_owner () const { return shmem->get_owner (); }
-  void set_owner (fifo_reader_id_t fr_id) { shmem->set_owner (fr_id); }
-  fifo_reader_id_t get_prev_owner () const { return shmem->get_prev_owner (); }
-  void set_prev_owner (fifo_reader_id_t fr_id)
+  fifo_reader_id_t get_owner () 常量 { 返回 shmem->get_owner (); }
+  空 set_owner (fifo_reader_id_t fr_id) { shmem->set_owner (fr_id); }
+  fifo_reader_id_t get_prev_owner () 常量 { 返回 shmem->get_prev_owner (); }
+  空 set_prev_owner (fifo_reader_id_t fr_id)
   { shmem->set_prev_owner (fr_id); }
-  fifo_reader_id_t get_pending_owner () const
-  { return shmem->get_pending_owner (); }
-  void set_pending_owner (fifo_reader_id_t fr_id)
+  fifo_reader_id_t get_pending_owner () 常量
+  { 返回 shmem->get_pending_owner (); }
+  空 set_pending_owner (fifo_reader_id_t fr_id)
   { shmem->set_pending_owner (fr_id); }
-  void owner_lock () { shmem->owner_lock (); }
-  void owner_unlock () { shmem->owner_unlock (); }
+  空 owner_lock () { shmem->owner_lock (); }
+  空 owner_unlock () { shmem->owner_unlock (); }
 
-  void owner_needed ()
+  空 owner_needed ()
   {
     ResetEvent (owner_found_evt);
     SetEvent (owner_needed_evt);
   }
-  void owner_found ()
+  空 owner_found ()
   {
     ResetEvent (owner_needed_evt);
     SetEvent (owner_found_evt);
   }
 
-  int get_shared_nhandlers () { return shmem->get_shared_nhandlers (); }
-  void set_shared_nhandlers (int n) { shmem->set_shared_nhandlers (n); }
-  int get_shared_shandlers () { return shmem->get_shared_shandlers (); }
-  void set_shared_shandlers (int n) { shmem->set_shared_shandlers (n); }
-  size_t get_shared_fc_handler_committed () const
-  { return shmem->get_shared_fc_handler_committed (); }
-  void set_shared_fc_handler_committed (size_t n)
+  整数 get_shared_nhandlers () { 返回 shmem->get_shared_nhandlers (); }
+  空 set_shared_nhandlers (整数 n) { shmem->set_shared_nhandlers (n); }
+  整数 get_shared_shandlers () { 返回 shmem->get_shared_shandlers (); }
+  空 set_shared_shandlers (整数 n) { shmem->set_shared_shandlers (n); }
+  size_t get_shared_fc_handler_committed () 常量
+  { 返回 shmem->get_shared_fc_handler_committed (); }
+  空 set_shared_fc_handler_committed (size_t n)
   { shmem->set_shared_fc_handler_committed (n); }
-  int update_my_handlers ();
-  int update_shared_handlers ();
-  bool shared_fc_handler_updated () const
-  { return shmem->shared_fc_handler_updated (); }
-  void shared_fc_handler_updated (bool val)
+  整数 update_my_handlers ();
+  整数 update_shared_handlers ();
+  布尔类型 shared_fc_handler_updated () 常量
+  { 返回 shmem->shared_fc_handler_updated (); }
+  空 shared_fc_handler_updated (布尔类型 val)
   { shmem->shared_fc_handler_updated (val); }
 
-  void release_select_sem (const char *);
+  空 release_select_sem (常量 字符 *);
 
-public:
+公开:
   fhandler_fifo ();
   ~fhandler_fifo ()
   {
-    if (pipe_name_buf)
+    如果 (pipe_name_buf)
       cfree (pipe_name_buf);
   }
   /* Called if we appear to be at EOF after polling fc_handlers. */
-  bool hit_eof ()
-  { return !nwriters () && !IsEventSignalled (writer_opening); }
+  布尔类型 hit_eof ()
+  { 返回 !nwriters () && !IsEventSignalled (writer_opening); }
   /* Special EOF test needed by select.cc:peek_fifo(). */
-  bool select_hit_eof () { return hit_eof () && writer_opened (); }
-  int get_nhandlers () const { return nhandlers; }
-  fifo_client_handler &get_fc_handler (int i) { return fc_handler[i]; }
+  布尔类型 select_hit_eof () { 返回 hit_eof () && writer_opened (); }
+  整数 get_nhandlers () 常量 { 返回 nhandlers; }
+  fifo_client_handler &get_fc_handler (整数 i) { 返回 fc_handler[i]; }
   PUNICODE_STRING get_pipe_name ();
   DWORD fifo_reader_thread_func ();
-  void fifo_client_lock () { _fifo_client_lock.lock (); }
-  void fifo_client_unlock () { _fifo_client_lock.unlock (); }
-  void record_connection (fifo_client_handler&, bool = true,
+  空 fifo_client_lock () { _fifo_client_lock.lock (); }
+  空 fifo_client_unlock () { _fifo_client_lock.unlock (); }
+  空 record_connection (fifo_client_handler&, 布尔类型 = 真,
 			  fifo_client_connect_state = fc_connected);
 
-  int take_ownership (DWORD timeout = INFINITE);
-  void reading_lock () { shmem->reading_lock (); }
-  void reading_unlock () { shmem->reading_unlock (); }
+  整数 take_ownership (DWORD timeout = INFINITE);
+  空 reading_lock () { shmem->reading_lock (); }
+  空 reading_unlock () { shmem->reading_unlock (); }
 
-  int open (int, mode_t);
-  off_t lseek (off_t offset, int whence);
-  int close (int flag = -1);
-  int fcntl (int cmd, intptr_t);
-  int dup (fhandler_base *child, int);
-  bool isfifo () const { return true; }
-  void set_close_on_exec (bool val);
-  void raw_read (void *ptr, size_t& ulen);
-  void fixup_after_fork (HANDLE);
-  void fixup_after_exec ();
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
+  整数 open (整数, mode_t);
+  off_t lseek (off_t offset, 整数 whence);
+  整数 close (整数 flag = -1);
+  整数 fcntl (整数 cmd, intptr_t);
+  整数 dup (fhandler_base *child, 整数);
+  布尔类型 isfifo () 常量 { 返回 真; }
+  空 set_close_on_exec (布尔类型 val);
+  空 raw_read (空 *ptr, size_t& ulen);
+  空 fixup_after_fork (HANDLE);
+  空 fixup_after_exec ();
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  fhandler_fifo (void *) {}
+  fhandler_fifo (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_fifo *> (x);
+    *这个 = *重新解释转换<fhandler_fifo *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_fifo *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_fifo));
-    fhandler_fifo *fhf = new (ptr) fhandler_fifo (ptr);
-    fhf->copy_from (this);
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_fifo));
+    fhandler_fifo *fhf = 新建 (ptr) fhandler_fifo (ptr);
+    fhf->copy_from (这个);
     fhf->pipe_name_buf = NULL;
-    return fhf;
+    返回 fhf;
   }
 };
 
-class fhandler_dev_raw: public fhandler_base
+类 fhandler_dev_raw: 公开 fhandler_base
 {
- protected:
-  char *devbufalloc;
-  char *devbuf;
+ 保护:
+  字符 *devbufalloc;
+  字符 *devbuf;
   DWORD devbufalign;
   DWORD devbufsiz;
   DWORD devbufstart;
   DWORD devbufend;
-  struct status_flags
+  结构体 status_flags
   {
-    unsigned lastblk_to_read : 1;
-   public:
+    无符号 lastblk_to_read : 1;
+   公开:
     status_flags () : lastblk_to_read (0) {}
   } status;
 
-  IMPLEMENT_STATUS_FLAG (bool, lastblk_to_read)
+  IMPLEMENT_STATUS_FLAG (布尔类型, lastblk_to_read)
 
   fhandler_dev_raw ();
 
- public:
+ 公开:
   ~fhandler_dev_raw ();
 
-  int open (int flags, mode_t mode = 0);
+  整数 open (整数 flags, mode_t mode = 0);
 
-  int fstat (struct stat *buf);
+  整数 fstat (结构体 stat *buf);
 
-  int dup (fhandler_base *child, int);
-  int ioctl (unsigned int cmd, void *buf);
+  整数 dup (fhandler_base *child, 整数);
+  整数 ioctl (无符号 整数 cmd, 空 *buf);
 
-  void fixup_after_fork (HANDLE);
-  void fixup_after_exec ();
+  空 fixup_after_fork (HANDLE);
+  空 fixup_after_exec ();
 
-  fhandler_dev_raw (void *) {}
+  fhandler_dev_raw (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_raw *> (x);
+    *这个 = *重新解释转换<fhandler_dev_raw *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_raw *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_raw));
-    fhandler_dev_raw *fh = new (ptr) fhandler_dev_raw (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_raw));
+    fhandler_dev_raw *fh = 新建 (ptr) fhandler_dev_raw (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
 #define MAX_PARTITIONS 15
 
-struct part_t
+结构体 part_t
 {
   LONG refcnt;
   HANDLE hdl[MAX_PARTITIONS];
 };
 
-class fhandler_dev_floppy: public fhandler_dev_raw
+类 fhandler_dev_floppy: 公开 fhandler_dev_raw
 {
- private:
+ 私有:
   off_t drive_size;
   part_t *partitions;
-  struct status_flags
+  结构体 status_flags
   {
-    unsigned eom_detected    : 1;
-   public:
+    无符号 eom_detected    : 1;
+   公开:
     status_flags () : eom_detected (0) {}
   } status;
 
-  IMPLEMENT_STATUS_FLAG (bool, eom_detected)
+  IMPLEMENT_STATUS_FLAG (布尔类型, eom_detected)
 
-  inline off_t get_current_position ();
-  int get_drive_info (struct hd_geometry *geo);
+  内联 off_t get_current_position ();
+  整数 get_drive_info (结构体 hd_geometry *geo);
 
-  int lock_partition (DWORD to_write);
+  整数 lock_partition (DWORD to_write);
 
-  BOOL write_file (const void *buf, DWORD to_write, DWORD *written, int *err);
-  BOOL read_file (void *buf, DWORD to_read, DWORD *read, int *err);
+  BOOL write_file (常量 空 *buf, DWORD to_write, DWORD *written, 整数 *err);
+  BOOL read_file (空 *buf, DWORD to_read, DWORD *read, 整数 *err);
 
- public:
+ 公开:
   fhandler_dev_floppy ();
 
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  int dup (fhandler_base *child, int);
-  void raw_read (void *ptr, size_t& ulen);
-  ssize_t raw_write (const void *ptr, size_t ulen);
-  off_t lseek (off_t offset, int whence);
-  int ioctl (unsigned int cmd, void *buf);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  整数 dup (fhandler_base *child, 整数);
+  空 raw_read (空 *ptr, size_t& ulen);
+  ssize_t raw_write (常量 空 *ptr, size_t ulen);
+  off_t lseek (off_t offset, 整数 whence);
+  整数 ioctl (无符号 整数 cmd, 空 *buf);
 
-  fhandler_dev_floppy (void *) {}
+  fhandler_dev_floppy (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_floppy *> (x);
+    *这个 = *重新解释转换<fhandler_dev_floppy *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_floppy *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_floppy));
-    fhandler_dev_floppy *fh = new (ptr) fhandler_dev_floppy (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_floppy));
+    fhandler_dev_floppy *fh = 新建 (ptr) fhandler_dev_floppy (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_tape: public fhandler_dev_raw
+类 fhandler_dev_tape: 公开 fhandler_dev_raw
 {
   HANDLE mt_mtx;
   OVERLAPPED ov;
 
-  bool is_rewind_device () { return get_minor () < 128; }
-  unsigned int driveno () { return (unsigned int) get_minor () & 0x7f; }
-  void drive_init ();
+  布尔类型 is_rewind_device () { 返回 get_minor () < 128; }
+  无符号 整数 driveno () { 返回 (无符号 整数) get_minor () & 0x7f; }
+  空 drive_init ();
 
-  inline bool _lock (bool);
-  inline int unlock (int ret = 0);
+  内联 布尔类型 _lock (布尔类型);
+  内联 整数 unlock (整数 ret = 0);
 
- public:
+ 公开:
   fhandler_dev_tape ();
 
-  int open (int flags, mode_t mode = 0);
-  virtual int close (int flag = -1);
+  整数 open (整数 flags, mode_t mode = 0);
+  虚函数 整数 close (整数 flag = -1);
 
-  void raw_read (void *ptr, size_t& ulen);
-  ssize_t raw_write (const void *ptr, size_t ulen);
+  空 raw_read (空 *ptr, size_t& ulen);
+  ssize_t raw_write (常量 空 *ptr, size_t ulen);
 
-  virtual off_t lseek (off_t offset, int whence);
+  虚函数 off_t lseek (off_t offset, 整数 whence);
 
-  virtual int fstat (struct stat *buf);
+  虚函数 整数 fstat (结构体 stat *buf);
 
-  virtual int dup (fhandler_base *child, int);
-  virtual void fixup_after_fork (HANDLE parent);
-  virtual void set_close_on_exec (bool val);
-  virtual int ioctl (unsigned int cmd, void *buf);
+  虚函数 整数 dup (fhandler_base *child, 整数);
+  虚函数 空 fixup_after_fork (HANDLE parent);
+  虚函数 空 set_close_on_exec (布尔类型 val);
+  虚函数 整数 ioctl (无符号 整数 cmd, 空 *buf);
 
-  fhandler_dev_tape (void *) {}
+  fhandler_dev_tape (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_tape *> (x);
+    *这个 = *重新解释转换<fhandler_dev_tape *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_tape *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_tape));
-    fhandler_dev_tape *fh = new (ptr) fhandler_dev_tape (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_tape));
+    fhandler_dev_tape *fh = 新建 (ptr) fhandler_dev_tape (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
 /* Standard disk file */
 
-class fhandler_disk_file: public fhandler_base
+类 fhandler_disk_file: 公开 fhandler_base
 {
   HANDLE prw_handle;
-  bool prw_handle_isasync;
-  int readdir_helper (DIR *, dirent *, DWORD, DWORD, PUNICODE_STRING fname);
+  布尔类型 prw_handle_isasync;
+  整数 readdir_helper (DIR *, dirent *, DWORD, DWORD, PUNICODE_STRING fname);
 
-  int prw_open (bool, void *);
+  整数 prw_open (布尔类型, 空 *);
   uint64_t fs_ioc_getflags ();
-  int fs_ioc_setflags (uint64_t);
+  整数 fs_ioc_setflags (uint64_t);
 
-  int falloc_allocate (int, off_t, off_t);
-  int falloc_punch_hole (off_t, off_t);
-  int falloc_zero_range (int, off_t, off_t);
+  整数 falloc_allocate (整数, off_t, off_t);
+  整数 falloc_punch_hole (off_t, off_t);
+  整数 falloc_zero_range (整数, off_t, off_t);
 
- public:
+ 公开:
   fhandler_disk_file ();
   fhandler_disk_file (path_conv &pc);
 
-  int open (int flags, mode_t mode);
-  int close (int flag = -1);
-  int fcntl (int cmd, intptr_t);
-  int dup (fhandler_base *child, int);
-  void fixup_after_fork (HANDLE parent);
-  int mand_lock (int, struct flock *);
-  int fstat (struct stat *buf);
-  int fchmod (mode_t mode);
-  int fchown (uid_t uid, gid_t gid);
-  int facl (int, int, struct acl *);
-  struct __acl_t *acl_get (uint32_t);
-  int acl_set (struct __acl_t *, uint32_t);
-  ssize_t fgetxattr (const char *, void *, size_t);
-  int fsetxattr (const char *, const void *, size_t, int);
-  int fadvise (off_t, off_t, int);
-  int fallocate (int, off_t, off_t);
-  int link (const char *);
-  int utimens (const struct timespec *);
-  int fstatvfs (struct statvfs *buf);
-  int ioctl (unsigned int cmd, void *buf);
+  整数 open (整数 flags, mode_t mode);
+  整数 close (整数 flag = -1);
+  整数 fcntl (整数 cmd, intptr_t);
+  整数 dup (fhandler_base *child, 整数);
+  空 fixup_after_fork (HANDLE parent);
+  整数 mand_lock (整数, 结构体 flock *);
+  整数 fstat (结构体 stat *buf);
+  整数 fchmod (mode_t mode);
+  整数 fchown (uid_t uid, gid_t gid);
+  整数 facl (整数, 整数, 结构体 acl *);
+  结构体 __acl_t *acl_get (uint32_t);
+  整数 acl_set (结构体 __acl_t *, uint32_t);
+  ssize_t fgetxattr (常量 字符 *, 空 *, size_t);
+  整数 fsetxattr (常量 字符 *, 常量 空 *, size_t, 整数);
+  整数 fadvise (off_t, off_t, 整数);
+  整数 fallocate (整数, off_t, off_t);
+  整数 link (常量 字符 *);
+  整数 utimens (常量 结构体 timespec *);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 ioctl (无符号 整数 cmd, 空 *buf);
 
-  HANDLE mmap (caddr_t *addr, size_t len, int prot, int flags, off_t off);
-  int munmap (HANDLE h, caddr_t addr, size_t len);
-  int msync (HANDLE h, caddr_t addr, size_t len, int flags);
-  bool fixup_mmap_after_fork (HANDLE h, int prot, int flags,
-			      off_t offset, SIZE_T size, void *address);
-  int mkdir (mode_t mode);
-  int rmdir ();
-  DIR *opendir (int fd);
-  int readdir (DIR *, dirent *);
-  long telldir (DIR *);
-  void seekdir (DIR *, long);
-  void rewinddir (DIR *);
-  int closedir (DIR *);
+  HANDLE mmap (caddr_t *addr, size_t len, 整数 prot, 整数 flags, off_t off);
+  整数 munmap (HANDLE h, caddr_t addr, size_t len);
+  整数 msync (HANDLE h, caddr_t addr, size_t len, 整数 flags);
+  布尔类型 fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
+			      off_t offset, SIZE_T size, 空 *address);
+  整数 mkdir (mode_t mode);
+  整数 rmdir ();
+  DIR *opendir (整数 fd);
+  整数 readdir (DIR *, dirent *);
+  长整型 telldir (DIR *);
+  空 seekdir (DIR *, 长整型);
+  空 rewinddir (DIR *);
+  整数 closedir (DIR *);
 
-  ssize_t pread (void *, size_t, off_t, void *aio = NULL);
-  ssize_t pwrite (void *, size_t, off_t, void *aio = NULL);
+  ssize_t pread (空 *, size_t, off_t, 空 *aio = NULL);
+  ssize_t pwrite (空 *, size_t, off_t, 空 *aio = NULL);
 
-  fhandler_disk_file (void *) {}
-  dev_t get_dev () { return pc.fs_serial_number (); }
+  fhandler_disk_file (空 *) {}
+  dev_t get_dev () { 返回 pc.fs_serial_number (); }
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_disk_file *> (x);
+    *这个 = *重新解释转换<fhandler_disk_file *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_disk_file *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_disk_file));
-    fhandler_disk_file *fh = new (ptr) fhandler_disk_file (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_disk_file));
+    fhandler_disk_file *fh = 新建 (ptr) fhandler_disk_file (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev: public fhandler_disk_file
+类 fhandler_dev: 公开 fhandler_disk_file
 {
-  const struct _device *devidx;
-  bool dir_exists;
-  int drive, part;
-public:
+  常量 结构体 _device *devidx;
+  布尔类型 dir_exists;
+  整数 drive, part;
+公开:
   fhandler_dev ();
-  int open (int flags, mode_t mode);
-  int close (int flag = -1);
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
-  int rmdir ();
-  DIR *opendir (int fd);
-  int readdir (DIR *, dirent *);
-  void rewinddir (DIR *);
+  整数 open (整数 flags, mode_t mode);
+  整数 close (整数 flag = -1);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 rmdir ();
+  DIR *opendir (整数 fd);
+  整数 readdir (DIR *, dirent *);
+  空 rewinddir (DIR *);
 
-  fhandler_dev (void *) {}
-  dev_t get_dev () { return dir_exists ? pc.fs_serial_number ()
+  fhandler_dev (空 *) {}
+  dev_t get_dev () { 返回 dir_exists ? pc.fs_serial_number ()
 				       : get_device (); }
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev *> (x);
+    *这个 = *重新解释转换<fhandler_dev *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev));
-    fhandler_dev *fh = new (ptr) fhandler_dev (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev));
+    fhandler_dev *fh = 新建 (ptr) fhandler_dev (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_cygdrive: public fhandler_disk_file
+类 fhandler_cygdrive: 公开 fhandler_disk_file
 {
- public:
+ 公开:
   fhandler_cygdrive ();
-  int open (int flags, mode_t mode);
-  DIR *opendir (int fd);
-  int readdir (DIR *, dirent *);
-  void rewinddir (DIR *);
-  int closedir (DIR *);
-  int fstat (struct stat *buf);
-  int fstatvfs (struct statvfs *buf);
+  整数 open (整数 flags, mode_t mode);
+  DIR *opendir (整数 fd);
+  整数 readdir (DIR *, dirent *);
+  空 rewinddir (DIR *);
+  整数 closedir (DIR *);
+  整数 fstat (结构体 stat *buf);
+  整数 fstatvfs (结构体 statvfs *buf);
 
-  fhandler_cygdrive (void *) {}
-  dev_t get_dev () { return get_device (); }
+  fhandler_cygdrive (空 *) {}
+  dev_t get_dev () { 返回 get_device (); }
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_cygdrive *> (x);
+    *这个 = *重新解释转换<fhandler_cygdrive *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_cygdrive *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_cygdrive));
-    fhandler_cygdrive *fh = new (ptr) fhandler_cygdrive (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_cygdrive));
+    fhandler_cygdrive *fh = 新建 (ptr) fhandler_cygdrive (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_serial: public fhandler_base
+类 fhandler_serial: 公开 fhandler_base
 {
- private:
+ 私有:
   cc_t vmin_;				/* from termios */
   cc_t vtime_;				/* from termios */
   pid_t pgrp_;
-  int rts;				/* for Windows 9x purposes only */
-  int dtr;				/* for Windows 9x purposes only */
+  整数 rts;				/* for Windows 9x purposes only */
+  整数 dtr;				/* for Windows 9x purposes only */
 
- public:
+ 公开:
   /* Constructor */
   fhandler_serial ();
 
-  int open (int flags, mode_t mode);
-  int init (HANDLE h, DWORD a, mode_t flags, int64_t = 0);
-  void raw_read (void *ptr, size_t& ulen);
-  ssize_t raw_write (const void *ptr, size_t ulen);
-  int tcsendbreak (int);
-  int tcdrain ();
-  int tcflow (int);
-  int ioctl (unsigned int cmd, void *);
-  int switch_modem_lines (int set, int clr);
-  int tcsetattr (int a, const struct termios *t);
-  int tcgetattr (struct termios *t);
-  off_t lseek (off_t, int)
+  整数 open (整数 flags, mode_t mode);
+  整数 init (HANDLE h, DWORD a, mode_t flags, int64_t = 0);
+  空 raw_read (空 *ptr, size_t& ulen);
+  ssize_t raw_write (常量 空 *ptr, size_t ulen);
+  整数 tcsendbreak (整数);
+  整数 tcdrain ();
+  整数 tcflow (整数);
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  整数 switch_modem_lines (整数 set, 整数 clr);
+  整数 tcsetattr (整数 a, 常量 结构体 termios *t);
+  整数 tcgetattr (结构体 termios *t);
+  off_t lseek (off_t, 整数)
   {
     set_errno (ESPIPE);
-    return -1;
+    返回 -1;
   }
-  int tcflush (int);
-  bool is_tty () const { return true; }
+  整数 tcflush (整数);
+  布尔类型 is_tty () 常量 { 返回 真; }
 
   /* We maintain a pgrp so that tcsetpgrp and tcgetpgrp work, but we
      don't use it for permissions checking.  fhandler_pty_slave does
      permission checking on pgrps.  */
-  virtual int tcgetpgrp () { return pgrp_; }
-  virtual int tcsetpgrp (const pid_t pid) { pgrp_ = pid; return 0; }
+  虚函数 整数 tcgetpgrp () { 返回 pgrp_; }
+  虚函数 整数 tcsetpgrp (常量 pid_t pid) { pgrp_ = pid; 返回 0; }
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  fhandler_serial (void *) {}
+  fhandler_serial (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_serial *> (x);
+    *这个 = *重新解释转换<fhandler_serial *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_serial *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_serial));
-    fhandler_serial *fh = new (ptr) fhandler_serial (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_serial));
+    fhandler_serial *fh = 新建 (ptr) fhandler_serial (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
@@ -1916,30 +1916,30 @@ class fhandler_serial: public fhandler_base
 #define CTTY_RELEASED -2
 #define CTTY_IS_VALID(c) ((c) > 0)
 
-extern DWORD mutex_timeout;
+外部 DWORD mutex_timeout;
 DWORD acquire_attach_mutex (DWORD t);
-void release_attach_mutex (void);
+空 release_attach_mutex (空);
 
-class tty;
-class tty_min;
-class fhandler_termios: public fhandler_base
+类 tty;
+类 tty_min;
+类 fhandler_termios: 公开 fhandler_base
 {
- private:
+ 私有:
   HANDLE output_handle;
- protected:
-  virtual void doecho (const void *, DWORD) {};
-  virtual int accept_input () {return 1;};
-  int ioctl (unsigned int, void *);
+ 保护:
+  虚函数 空 doecho (常量 空 *, DWORD) {};
+  虚函数 整数 accept_input () {返回 1;};
+  整数 ioctl (无符号 整数, 空 *);
   tty_min *_tc;
-  tty *get_ttyp () {return (tty *) tc ();}
-  int eat_readahead (int n);
-  virtual void acquire_input_mutex_if_necessary (DWORD ms) {};
-  virtual void release_input_mutex_if_necessary (void) {};
-  virtual void discard_input () {};
+  tty *get_ttyp () {返回 (tty *) tc ();}
+  整数 eat_readahead (整数 n);
+  虚函数 空 acquire_input_mutex_if_necessary (DWORD ms) {};
+  虚函数 空 release_input_mutex_if_necessary (空) {};
+  虚函数 空 discard_input () {};
   dev_t dev_referred_via;
 
   /* Result status of processing keys in process_sigs(). */
-  enum process_sig_state {
+  枚举 process_sig_state {
     signalled, /* Signalled normally */
     not_signalled, /* Not signalled at all */
     not_signalled_but_done, /* Not signalled, but CTRL_C_EVENT was sent. */
@@ -1948,67 +1948,67 @@ class fhandler_termios: public fhandler_base
     done_with_debugger /* The key was processed (CTRL_C_EVENT was sent)
 			  for inferior of GDB. */
   };
-  static bool process_alive (DWORD pid);
-  static DWORD get_console_process_id (DWORD pid, bool match,
-				       bool cygwin = false,
-				       bool stub_only = false,
-				       bool nat = false);
+  静态 布尔类型 process_alive (DWORD pid);
+  静态 DWORD get_console_process_id (DWORD pid, 布尔类型 match,
+				       布尔类型 cygwin = 假,
+				       布尔类型 stub_only = 假,
+				       布尔类型 nat = 假);
 
- public:
-  virtual pid_t tc_getpgid () { return 0; };
-  tty_min*& tc () {return _tc;}
+ 公开:
+  虚函数 pid_t tc_getpgid () { 返回 0; };
+  tty_min*& tc () {返回 _tc;}
   fhandler_termios () :
   fhandler_base ()
   {
-    need_fork_fixup (true);
+    need_fork_fixup (真);
   }
-  HANDLE& get_output_handle () { return output_handle; }
-  HANDLE& get_output_handle_nat () { return output_handle; }
-  static process_sig_state process_sigs (char c, tty *ttyp,
+  HANDLE& get_output_handle () { 返回 output_handle; }
+  HANDLE& get_output_handle_nat () { 返回 output_handle; }
+  静态 process_sig_state process_sigs (字符 c, tty *ttyp,
 					 fhandler_termios *fh);
-  static bool process_stop_start (char c, tty *ttyp);
-  line_edit_status line_edit (const char *rptr, size_t nread, termios&,
+  静态 布尔类型 process_stop_start (字符 c, tty *ttyp);
+  line_edit_status line_edit (常量 字符 *rptr, size_t nread, termios&,
 			      ssize_t *bytes_read = NULL);
-  void set_output_handle (HANDLE h) { output_handle = h; }
-  void tcinit (bool force);
-  bool is_tty () const { return true; }
-  void sigflush ();
-  int tcgetpgrp ();
-  int tcsetpgrp (int pid);
-  bg_check_types bg_check (int sig, bool dontsignal = false);
-  virtual DWORD __acquire_output_mutex (const char *fn, int ln, DWORD ms) {return 1;}
-  virtual void __release_output_mutex (const char *fn, int ln) {}
-  void echo_erase (int force = 0);
-  virtual off_t lseek (off_t, int);
+  空 set_output_handle (HANDLE h) { output_handle = h; }
+  空 tcinit (布尔类型 force);
+  布尔类型 is_tty () 常量 { 返回 真; }
+  空 sigflush ();
+  整数 tcgetpgrp ();
+  整数 tcsetpgrp (整数 pid);
+  bg_check_types bg_check (整数 sig, 布尔类型 dontsignal = 假);
+  虚函数 DWORD __acquire_output_mutex (常量 字符 *fn, 整数 ln, DWORD ms) {返回 1;}
+  虚函数 空 __release_output_mutex (常量 字符 *fn, 整数 ln) {}
+  空 echo_erase (整数 force = 0);
+  虚函数 off_t lseek (off_t, 整数);
   pid_t tcgetsid ();
-  virtual int fstat (struct stat *buf);
-  virtual void discard_key_events (size_t n) {}
+  虚函数 整数 fstat (结构体 stat *buf);
+  虚函数 空 discard_key_events (size_t n) {}
 
-  fhandler_termios (void *) {}
+  fhandler_termios (空 *) {}
 
-  virtual void copy_from (fhandler_base *x)
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_termios *> (x);
+    *这个 = *重新解释转换<fhandler_termios *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_termios *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_termios *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_termios));
-    fhandler_termios *fh = new (ptr) fhandler_termios (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_termios));
+    fhandler_termios *fh = 新建 (ptr) fhandler_termios (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
-  static bool path_iscygexec_a (LPCSTR n, LPSTR c);
-  static bool path_iscygexec_w (LPCWSTR n, LPWSTR c);
-  virtual void cleanup_before_exit () {}
-  virtual void setpgid_aux (pid_t pid) {}
-  virtual bool need_console_handler () { return false; }
-  virtual bool need_send_ctrl_c_event () { return true; }
-  static void atexit_func ();
+  静态 布尔类型 path_iscygexec_a (LPCSTR n, LPSTR c);
+  静态 布尔类型 path_iscygexec_w (LPCWSTR n, LPWSTR c);
+  虚函数 空 cleanup_before_exit () {}
+  虚函数 空 setpgid_aux (pid_t pid) {}
+  虚函数 布尔类型 need_console_handler () { 返回 假; }
+  虚函数 布尔类型 need_send_ctrl_c_event () { 返回 真; }
+  静态 空 atexit_func ();
 
-  struct ptys_handle_set_t
+  结构体 ptys_handle_set_t
   {
     HANDLE from_master_nat;
     HANDLE input_available_event;
@@ -2016,7 +2016,7 @@ class fhandler_termios: public fhandler_base
     HANDLE input_mutex;
     HANDLE pipe_sw_mutex;
   };
-  struct cons_handle_set_t
+  结构体 cons_handle_set_t
   {
     HANDLE input_handle;
     HANDLE output_handle;
@@ -2025,30 +2025,30 @@ class fhandler_termios: public fhandler_base
     HANDLE cons_mode_mutex;
     _minor_t unit;
   };
-  class spawn_worker
+  类 spawn_worker
   {
-  private:
+  私有:
     ptys_handle_set_t ptys_handle_set;
     cons_handle_set_t cons_handle_set;
-    bool ptys_need_cleanup;
-    bool cons_need_cleanup;
-    bool stdin_is_ptys;
-    bool console_app;
+    布尔类型 ptys_need_cleanup;
+    布尔类型 cons_need_cleanup;
+    布尔类型 stdin_is_ptys;
+    布尔类型 console_app;
     tty *ptys_ttyp;
-  public:
+  公开:
     spawn_worker () :
-      ptys_need_cleanup (false), cons_need_cleanup (false),
-      stdin_is_ptys (false), console_app (false), ptys_ttyp (NULL) {}
-    void setup (bool iscygwin, HANDLE h_stdin, path_conv &pc,
-		bool nopcon, bool reset_sendsig, const WCHAR *envblock);
-    bool need_cleanup () { return ptys_need_cleanup || cons_need_cleanup; }
-    void cleanup ();
-    bool is_attaching (DWORD pid);
-    void wait_for_resume_if_necessary (PROCESS_INFORMATION &);
+      ptys_need_cleanup (假), cons_need_cleanup (假),
+      stdin_is_ptys (假), console_app (假), ptys_ttyp (NULL) {}
+    空 setup (布尔类型 iscygwin, HANDLE h_stdin, path_conv &pc,
+		布尔类型 nopcon, 布尔类型 reset_sendsig, 常量 WCHAR *envblock);
+    布尔类型 need_cleanup () { 返回 ptys_need_cleanup || cons_need_cleanup; }
+    空 cleanup ();
+    布尔类型 is_attaching (DWORD pid);
+    空 wait_for_resume_if_necessary (PROCESS_INFORMATION &);
   };
 };
 
-enum ansi_intensity
+枚举 ansi_intensity
 {
   INTENSITY_INVISIBLE,
   INTENSITY_DIM,
@@ -2070,7 +2070,7 @@ enum ansi_intensity
 #define endpalette 11
 #define MAXARGS 16
 
-enum cltype
+枚举 cltype
 {
   cl_curr_pos = 1,
   cl_disp_beg,
@@ -2079,49 +2079,49 @@ enum cltype
   cl_buf_end
 };
 
-class dev_console
+类 dev_console
 {
   DWORD owner;
-  bool is_legacy;
-  bool orig_virtual_terminal_processing_mode;
+  布尔类型 is_legacy;
+  布尔类型 orig_virtual_terminal_processing_mode;
 
   WORD default_color, underline_color, dim_color;
 
   /* Used to determine if an input keystroke should be modified with META. */
-  int meta_mask;
+  整数 meta_mask;
 
 /* Output state */
-  int state;
-  int args[MAXARGS];
-  int nargs;
-  unsigned rarg;
-  bool saw_question_mark;
-  bool saw_greater_than_sign;
-  bool saw_space;
-  bool saw_exclamation_mark;
-  bool vt100_graphics_mode_G0;
-  bool vt100_graphics_mode_G1;
-  bool iso_2022_G1;
-  bool alternate_charset_active;
-  bool metabit;
-  char backspace_keycode;
-  bool screen_alternated; /* For xterm compatible mode only */
+  整数 state;
+  整数 args[MAXARGS];
+  整数 nargs;
+  无符号 rarg;
+  布尔类型 saw_question_mark;
+  布尔类型 saw_greater_than_sign;
+  布尔类型 saw_space;
+  布尔类型 saw_exclamation_mark;
+  布尔类型 vt100_graphics_mode_G0;
+  布尔类型 vt100_graphics_mode_G1;
+  布尔类型 iso_2022_G1;
+  布尔类型 alternate_charset_active;
+  布尔类型 metabit;
+  字符 backspace_keycode;
+  布尔类型 screen_alternated; /* For xterm compatible mode only */
 
-  char my_title_buf [TITLESIZE + 1];
+  字符 my_title_buf [TITLESIZE + 1];
 
   WORD current_win32_attr;
   ansi_intensity intensity;
-  bool underline, blink, reverse;
+  布尔类型 underline, blink, reverse;
   WORD fg, bg;
 
   /* saved cursor coordinates */
-  int savex, savey;
+  整数 savex, savey;
 
 
-  struct
+  结构体
     {
-      short Top;
-      short Bottom;
+      短整型 Top;
+      短整型 Bottom;
     } scroll_region;
 
   CONSOLE_SCREEN_BUFFER_INFO b;
@@ -2138,56 +2138,56 @@ class dev_console
   COORD dwMousePosition;	/* scroll-adjusted coord of mouse event */
   COORD dwLastMousePosition;	/* scroll-adjusted coord of previous mouse event */
   DWORD dwLastButtonState;	/* (not noting mouse wheel events) */
-  int last_button_code;		/* transformed mouse report button code */
-  int nModifiers;
+  整数 last_button_code;		/* transformed mouse report button code */
+  整数 nModifiers;
 
-  bool insert_mode;
-  int use_mouse;
-  bool ext_mouse_mode5;
-  bool ext_mouse_mode6;
-  bool ext_mouse_mode15;
-  bool use_focus;
-  bool raw_win32_keyboard_mode;
-  char cons_rabuf[40];  // cannot get longer than char buf[40] in char_command
-  char *cons_rapoi;
-  bool cursor_key_app_mode;
-  bool disable_master_thread;
+  布尔类型 insert_mode;
+  整数 use_mouse;
+  布尔类型 ext_mouse_mode5;
+  布尔类型 ext_mouse_mode6;
+  布尔类型 ext_mouse_mode15;
+  布尔类型 use_focus;
+  布尔类型 raw_win32_keyboard_mode;
+  字符 cons_rabuf[40];  // cannot get longer than char buf[40] in char_command
+  字符 *cons_rapoi;
+  布尔类型 cursor_key_app_mode;
+  布尔类型 disable_master_thread;
   tty::cons_mode curr_input_mode;
   tty::cons_mode curr_output_mode;
   DWORD prev_input_mode;
   DWORD prev_output_mode;
-  bool master_thread_suspended;
-  int num_processed; /* Number of input events in the current input buffer
+  布尔类型 master_thread_suspended;
+  整数 num_processed; /* Number of input events in the current input buffer
 			already processed by cons_master_thread(). */
-  bool need_win32_input_mode_fix;
-  volatile bool is_processed_input;
+  布尔类型 need_win32_input_mode_fix;
+  易变 布尔类型 is_processed_input;
 
-  inline UINT get_console_cp ();
-  DWORD con_to_str (char *d, int dlen, WCHAR w);
-  DWORD str_to_con (mbtowc_p, PWCHAR d, const char *s, DWORD sz);
-  void set_color (HANDLE);
-  void set_default_attr ();
-  int set_cl_x (cltype);
-  int set_cl_y (cltype);
-  bool fillin (HANDLE);
-  bool scroll_window (HANDLE, int, int, int, int);
-  void scroll_buffer (HANDLE, int, int, int, int, int, int);
-  void clear_screen (HANDLE, int, int, int, int);
-  void save_restore (HANDLE, char);
+  内联 UINT get_console_cp ();
+  DWORD con_to_str (字符 *d, 整数 dlen, WCHAR w);
+  DWORD str_to_con (mbtowc_p, PWCHAR d, 常量 字符 *s, DWORD sz);
+  空 set_color (HANDLE);
+  空 set_default_attr ();
+  整数 set_cl_x (cltype);
+  整数 set_cl_y (cltype);
+  布尔类型 fillin (HANDLE);
+  布尔类型 scroll_window (HANDLE, 整数, 整数, 整数, 整数);
+  空 scroll_buffer (HANDLE, 整数, 整数, 整数, 整数, 整数, 整数);
+  空 clear_screen (HANDLE, 整数, 整数, 整数, 整数);
+  空 save_restore (HANDLE, 字符);
 
-  friend class fhandler_console;
+  友元 类 fhandler_console;
 };
 
 /* This is a input and output console handle */
-class fhandler_console: public fhandler_termios
+类 fhandler_console: 公开 fhandler_termios
 {
-public:
-  struct console_state
+公开:
+  结构体 console_state
   {
     tty_min tty_min_state;
     dev_console con;
   };
-  enum input_states
+  枚举 input_states
   {
     input_error = -1,
     input_processing = 0,
@@ -2196,12 +2196,12 @@ public:
     input_winch = 3,
     input_empty = 4,
   };
-  typedef cons_handle_set_t handle_set_t;
+  类型定义 cons_handle_set_t handle_set_t;
   HANDLE thread_sync_event;
-private:
-  static const unsigned MAX_WRITE_CHARS;
-  static console_state *shared_console_info[MAX_CONS_DEV + 1];
-  static bool invisible_console;
+私有:
+  静态 常量 无符号 MAX_WRITE_CHARS;
+  静态 console_state *shared_console_info[MAX_CONS_DEV + 1];
+  静态 布尔类型 invisible_console;
   HANDLE input_mutex, output_mutex;
   HANDLE cons_mode_mutex;
   handle_set_t handle_set;
@@ -2210,190 +2210,190 @@ private:
 
   /* Used when we encounter a truncated multi-byte sequence.  The
      lead bytes are stored here and revisited in the next write call. */
-  struct {
-    int len;
-    unsigned char buf[4]; /* Max len of valid UTF-8 sequence. */
+  结构体 {
+    整数 len;
+    无符号 字符 buf[4]; /* Max len of valid UTF-8 sequence. */
   } trunc_buf;
   PWCHAR write_buf;
 
 /* Output calls */
-  void set_default_attr ();
+  空 set_default_attr ();
 
-  void scroll_buffer (int, int, int, int, int, int);
-  void scroll_buffer_screen (int, int, int, int, int, int);
-  void clear_screen (cltype, cltype, cltype, cltype);
-  void cursor_set (bool, int, int);
-  void cursor_get (int *, int *);
-  void cursor_rel (int, int);
-  inline void write_replacement_char ();
-  inline bool write_console (PWCHAR, DWORD, DWORD&);
-  const unsigned char *write_normal (unsigned const char*, unsigned const char *);
-  void char_command (char);
-  bool set_raw_win32_keyboard_mode (bool);
-  void set_console_title (char *);
+  空 scroll_buffer (整数, 整数, 整数, 整数, 整数, 整数);
+  空 scroll_buffer_screen (整数, 整数, 整数, 整数, 整数, 整数);
+  空 clear_screen (cltype, cltype, cltype, cltype);
+  空 cursor_set (布尔类型, 整数, 整数);
+  空 cursor_get (整数 *, 整数 *);
+  空 cursor_rel (整数, 整数);
+  内联 空 write_replacement_char ();
+  内联 布尔类型 write_console (PWCHAR, DWORD, DWORD&);
+  常量 无符号 字符 *write_normal (无符号 常量 字符*, 无符号 常量 字符 *);
+  空 char_command (字符);
+  布尔类型 set_raw_win32_keyboard_mode (布尔类型);
+  空 set_console_title (字符 *);
 
 /* Input calls */
-  int igncr_enabled ();
-  void set_cursor_maybe ();
-  static bool create_invisible_console_workaround (bool force);
-  static console_state *open_shared_console (HWND, HANDLE&, bool&);
-  static void fix_tab_position (HANDLE h, DWORD owner);
+  整数 igncr_enabled ();
+  空 set_cursor_maybe ();
+  静态 布尔类型 create_invisible_console_workaround (布尔类型 force);
+  静态 console_state *open_shared_console (HWND, HANDLE&, 布尔类型&);
+  静态 空 fix_tab_position (HANDLE h, DWORD owner);
 
 /* console mode calls */
-  const handle_set_t *get_handle_set (void) {return &handle_set;}
-  static void set_input_mode (tty::cons_mode m, const termios *t,
-			      const handle_set_t *p);
-  static void set_output_mode (tty::cons_mode m, const termios *t,
-			       const handle_set_t *p);
+  常量 handle_set_t *get_handle_set (空) {返回 &handle_set;}
+  静态 空 set_input_mode (tty::cons_mode m, 常量 termios *t,
+			      常量 handle_set_t *p);
+  静态 空 set_output_mode (tty::cons_mode m, 常量 termios *t,
+			       常量 handle_set_t *p);
 
-  static BOOL CALLBACK enum_windows (HWND hw, LPARAM lp);
+  静态 BOOL CALLBACK enum_windows (HWND hw, LPARAM lp);
 
- public:
+ 公开:
   pid_t tc_getpgid ()
   {
-    return shared_console_info[unit] ?
+    返回 shared_console_info[unit] ?
       shared_console_info[unit]->tty_min_state.getpgid () : 0;
   }
   fhandler_console (fh_devices);
-  static console_state *open_shared_console (HWND hw, HANDLE& h)
+  静态 console_state *open_shared_console (HWND hw, HANDLE& h)
   {
-    bool createit = false;
-    return open_shared_console (hw, h, createit);
+    布尔类型 createit = 假;
+    返回 open_shared_console (hw, h, createit);
   }
 
-  fhandler_console* is_console () { return this; }
+  fhandler_console* is_console () { 返回 这个; }
 
-  bool use_archetype () const {return true;}
+  布尔类型 use_archetype () 常量 {返回 真;}
 
-  int open (int flags, mode_t mode);
-  bool open_setup (int flags);
-  void post_open_setup (int fd);
-  int dup (fhandler_base *, int);
+  整数 open (整数 flags, mode_t mode);
+  布尔类型 open_setup (整数 flags);
+  空 post_open_setup (整数 fd);
+  整数 dup (fhandler_base *, 整数);
 
-  void read (void *ptr, size_t& len);
-  ssize_t write (const void *ptr, size_t len);
-  ssize_t raw_write (const void *ptr, size_t len);
-  void doecho (const void *str, DWORD len);
-  int close (int flag = -1);
-  static bool exists ()
+  空 read (空 *ptr, size_t& len);
+  ssize_t write (常量 空 *ptr, size_t len);
+  ssize_t raw_write (常量 空 *ptr, size_t len);
+  空 doecho (常量 空 *str, DWORD len);
+  整数 close (整数 flag = -1);
+  静态 布尔类型 exists ()
     {
       acquire_attach_mutex (mutex_timeout);
       UINT cp = GetConsoleCP ();
       release_attach_mutex ();
-      return !!cp;
+      返回 !!cp;
     }
 
-  int tcflush (int);
-  int tcsetattr (int a, const struct termios *t);
-  int tcgetattr (struct termios *t);
+  整数 tcflush (整数);
+  整数 tcsetattr (整数 a, 常量 结构体 termios *t);
+  整数 tcgetattr (结构体 termios *t);
 
-  int ioctl (unsigned int cmd, void *);
-  int init (HANDLE, DWORD, mode_t, int64_t = 0);
-  bool mouse_aware (MOUSE_EVENT_RECORD& mouse_event);
-  bool focus_aware () {return shared_console_info[unit]->con.use_focus;}
-  bool get_cons_readahead_valid ()
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  整数 init (HANDLE, DWORD, mode_t, int64_t = 0);
+  布尔类型 mouse_aware (MOUSE_EVENT_RECORD& mouse_event);
+  布尔类型 focus_aware () {返回 shared_console_info[unit]->con.use_focus;}
+  布尔类型 get_cons_readahead_valid ()
   {
     acquire_input_mutex (INFINITE);
-    bool ret = shared_console_info[unit]->con.cons_rapoi != NULL &&
+    布尔类型 ret = shared_console_info[unit]->con.cons_rapoi != NULL &&
       *shared_console_info[unit]->con.cons_rapoi;
     release_input_mutex ();
-    return ret;
+    返回 ret;
   }
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
-  void fixup_after_fork_exec (bool);
-  void fixup_after_exec () {fixup_after_fork_exec (true);}
-  void fixup_after_fork (HANDLE) {fixup_after_fork_exec (false);}
-  void set_close_on_exec (bool val);
-  bool send_winch_maybe ();
-  void setup ();
-  bool set_unit ();
-  static bool need_invisible (bool force = false);
-  static void free_console ();
-  static const char *get_nonascii_key (INPUT_RECORD& input_rec, char *);
+  空 fixup_after_fork_exec (布尔类型);
+  空 fixup_after_exec () {fixup_after_fork_exec (真);}
+  空 fixup_after_fork (HANDLE) {fixup_after_fork_exec (假);}
+  空 set_close_on_exec (布尔类型 val);
+  布尔类型 send_winch_maybe ();
+  空 setup ();
+  布尔类型 set_unit ();
+  静态 布尔类型 need_invisible (布尔类型 force = 假);
+  静态 空 free_console ();
+  静态 常量 字符 *get_nonascii_key (INPUT_RECORD& input_rec, 字符 *);
 
-  fhandler_console (void *) {}
+  fhandler_console (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    dev_t via = this->dev_referred_via; /* Do not copy dev_referred_via */
-    *this = *reinterpret_cast<fhandler_console *> (x);
-    this->dev_referred_via = via;
+    dev_t via = 这个->dev_referred_via; /* Do not copy dev_referred_via */
+    *这个 = *重新解释转换<fhandler_console *> (x);
+    这个->dev_referred_via = via;
     _copy_from_reset_helper ();
   }
 
   fhandler_console *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_console));
-    fhandler_console *fh = new (ptr) fhandler_console (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_console));
+    fhandler_console *fh = 新建 (ptr) fhandler_console (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
   input_states process_input_message (size_t len);
-  bg_check_types bg_check (int sig, bool dontsignal = false);
-  void setup_io_mutex (void);
-  DWORD __acquire_input_mutex (const char *fn, int ln, DWORD ms);
-  void __release_input_mutex (const char *fn, int ln);
-  DWORD __acquire_output_mutex (const char *fn, int ln, DWORD ms);
-  void __release_output_mutex (const char *fn, int ln);
-  void acquire_input_mutex_if_necessary (DWORD ms)
+  bg_check_types bg_check (整数 sig, 布尔类型 dontsignal = 假);
+  空 setup_io_mutex (空);
+  DWORD __acquire_input_mutex (常量 字符 *fn, 整数 ln, DWORD ms);
+  空 __release_input_mutex (常量 字符 *fn, 整数 ln);
+  DWORD __acquire_output_mutex (常量 字符 *fn, 整数 ln, DWORD ms);
+  空 __release_output_mutex (常量 字符 *fn, 整数 ln);
+  空 acquire_input_mutex_if_necessary (DWORD ms)
   {
     acquire_input_mutex (ms);
   }
-  void release_input_mutex_if_necessary (void)
+  空 release_input_mutex_if_necessary (空)
   {
     release_input_mutex ();
   }
 
-  char *&rabuf ();
+  字符 *&rabuf ();
   size_t &ralen ();
   size_t &raixget ();
   size_t &raixput ();
   size_t &rabuflen ();
 
-  void get_duplicated_handle_set (handle_set_t *p);
-  static void close_handle_set (handle_set_t *p);
+  空 get_duplicated_handle_set (handle_set_t *p);
+  静态 空 close_handle_set (handle_set_t *p);
 
-  static void cons_master_thread (handle_set_t *p, tty *ttyp);
-  void setup_for_non_cygwin_app ();
-  static void cleanup_for_non_cygwin_app (handle_set_t *p);
-  static void set_console_mode_to_native ();
-  bool need_console_handler ();
-  static bool master_thread_unavailable (_minor_t unit);
-  static void set_disable_master_thread (bool x, fhandler_console *cons = NULL);
-  static DWORD attach_console (DWORD, bool *err = NULL);
-  static void detach_console (DWORD, DWORD);
+  静态 空 cons_master_thread (handle_set_t *p, tty *ttyp);
+  空 setup_for_non_cygwin_app ();
+  静态 空 cleanup_for_non_cygwin_app (handle_set_t *p);
+  静态 空 set_console_mode_to_native ();
+  布尔类型 need_console_handler ();
+  静态 布尔类型 master_thread_unavailable (_minor_t unit);
+  静态 空 set_disable_master_thread (布尔类型 x, fhandler_console *cons = NULL);
+  静态 DWORD attach_console (DWORD, 布尔类型 *err = NULL);
+  静态 空 detach_console (DWORD, DWORD);
   DWORD get_owner ();
-  void wpbuf_put (char c);
-  void wpbuf_send ();
-  int fstat (struct stat *buf);
-  void discard_key_events (size_t n);
-  void fix_input_mode_if_necessary ();
-  bool input_ready ();
+  空 wpbuf_put (字符 c);
+  空 wpbuf_send ();
+  整数 fstat (结构体 stat *buf);
+  空 discard_key_events (size_t n);
+  空 fix_input_mode_if_necessary ();
+  布尔类型 input_ready ();
 
-  class console_unit
+  类 console_unit
   {
-    int n;
-  public:
-    operator console_state * () const;
-    operator int () const { return n; }
-    console_unit (int, HANDLE *input_mutex = NULL);
+    整数 n;
+  公开:
+    运算符 console_state * () 常量;
+    运算符 整数 () 常量 { 返回 n; }
+    console_unit (整数, HANDLE *input_mutex = NULL);
   };
 
-  void setup_pcon_hand_over ();
-  static void pcon_hand_over_proc ();
-  static tty::cons_mode cons_mode_on_close (handle_set_t *);
-  static int active_non_cygwin_apps_exist (pid_t pgid);
+  空 setup_pcon_hand_over ();
+  静态 空 pcon_hand_over_proc ();
+  静态 tty::cons_mode cons_mode_on_close (handle_set_t *);
+  静态 整数 active_non_cygwin_apps_exist (pid_t pgid);
 
-  friend tty_min * tty_list::get_cttyp ();
+  友元 tty_min * tty_list::get_cttyp ();
 };
 
-class fhandler_pty_common: public fhandler_termios
+类 fhandler_pty_common: 公开 fhandler_termios
 {
- public:
+ 公开:
   fhandler_pty_common ()
     : fhandler_termios (),
     output_mutex (NULL), input_mutex (NULL), pipe_sw_mutex (NULL),
@@ -2401,52 +2401,52 @@ class fhandler_pty_common: public fhandler_termios
   {
     pc.file_attributes (FILE_ATTRIBUTE_NORMAL);
   }
-  static const unsigned pipesize = 128 * 1024;
+  静态 常量 无符号 pipesize = 128 * 1024;
   HANDLE output_mutex, input_mutex, pipe_sw_mutex;
   HANDLE input_available_event;
   HANDLE input_transferred_to_cyg;
 
-  bool use_archetype () const {return true;}
-  DWORD __acquire_output_mutex (const char *fn, int ln, DWORD ms);
-  void __release_output_mutex (const char *fn, int ln);
+  布尔类型 use_archetype () 常量 {返回 真;}
+  DWORD __acquire_output_mutex (常量 字符 *fn, 整数 ln, DWORD ms);
+  空 __release_output_mutex (常量 字符 *fn, 整数 ln);
 
-  int close (int flag = -1);
-  off_t lseek (off_t, int);
-  bool bytes_available (DWORD& n);
-  void set_close_on_exec (bool val);
+  整数 close (整数 flag = -1);
+  off_t lseek (off_t, 整数);
+  布尔类型 bytes_available (DWORD& n);
+  空 set_close_on_exec (布尔类型 val);
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  fhandler_pty_common (void *) {}
+  fhandler_pty_common (空 *) {}
 
-  virtual void copy_from (fhandler_base *x)
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_pty_common *> (x);
+    *这个 = *重新解释转换<fhandler_pty_common *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_pty_common *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_pty_common *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_pty_common));
-    fhandler_pty_common *fh = new (ptr) fhandler_pty_common (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_pty_common));
+    fhandler_pty_common *fh = 新建 (ptr) fhandler_pty_common (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 
-  void resize_pseudo_console (struct winsize *);
-  bool to_be_read_from_nat_pipe (void);
-  static DWORD attach_console_temporarily (DWORD target_pid);
-  static void resume_from_temporarily_attach (DWORD resume_pid);
+  空 resize_pseudo_console (结构体 winsize *);
+  布尔类型 to_be_read_from_nat_pipe (空);
+  静态 DWORD attach_console_temporarily (DWORD target_pid);
+  静态 空 resume_from_temporarily_attach (DWORD resume_pid);
 
- protected:
-  static BOOL process_opost_output (HANDLE h, const void *ptr, ssize_t& len,
-				    bool is_echo, tty *ttyp,
-				    bool is_nonblocking);
+ 保护:
+  静态 BOOL process_opost_output (HANDLE h, 常量 空 *ptr, ssize_t& len,
+				    布尔类型 is_echo, tty *ttyp,
+				    布尔类型 is_nonblocking);
 };
 
-class fhandler_pty_slave: public fhandler_pty_common
+类 fhandler_pty_slave: 公开 fhandler_pty_common
 {
   HANDLE inuse;			// used to indicate that a tty is in use
   HANDLE output_handle_nat, io_handle_nat;
@@ -2454,103 +2454,103 @@ class fhandler_pty_slave: public fhandler_pty_common
   LONG num_reader;
 
   /* Helper functions for fchmod and fchown. */
-  bool fch_open_handles (bool chown);
-  int fch_set_sd (security_descriptor &sd, bool chown);
-  void fch_close_handles ();
+  布尔类型 fch_open_handles (布尔类型 chown);
+  整数 fch_set_sd (security_descriptor &sd, 布尔类型 chown);
+  空 fch_close_handles ();
 
- public:
-  pid_t tc_getpgid () { return _tc ? _tc->pgid : 0; }
+ 公开:
+  pid_t tc_getpgid () { 返回 _tc ? _tc->pgid : 0; }
 
-  typedef ptys_handle_set_t handle_set_t;
+  类型定义 ptys_handle_set_t handle_set_t;
 
   /* Constructor */
-  fhandler_pty_slave (int, dev_t via = 0);
+  fhandler_pty_slave (整数, dev_t via = 0);
 
-  void set_output_handle_nat (HANDLE h) { output_handle_nat = h; }
-  HANDLE& get_output_handle_nat () { return output_handle_nat; }
-  void set_handle_nat (HANDLE h) { io_handle_nat = h; }
-  HANDLE& get_handle_nat () { return io_handle_nat; }
+  空 set_output_handle_nat (HANDLE h) { output_handle_nat = h; }
+  HANDLE& get_output_handle_nat () { 返回 output_handle_nat; }
+  空 set_handle_nat (HANDLE h) { io_handle_nat = h; }
+  HANDLE& get_handle_nat () { 返回 io_handle_nat; }
 
-  int open (int flags, mode_t mode = 0);
-  bool open_setup (int flags);
-  void post_open_setup (int fd);
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  int init (HANDLE, DWORD, mode_t, int64_t = 0);
+  整数 open (整数 flags, mode_t mode = 0);
+  布尔类型 open_setup (整数 flags);
+  空 post_open_setup (整数 fd);
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  整数 init (HANDLE, DWORD, mode_t, int64_t = 0);
 
-  int tcsetattr (int a, const struct termios *t);
-  int tcgetattr (struct termios *t);
-  int tcflush (int);
-  int ioctl (unsigned int cmd, void *);
-  int close (int flag = -1);
-  void cleanup ();
-  int dup (fhandler_base *child, int);
-  void fixup_after_fork (HANDLE parent);
-  void fixup_after_exec ();
+  整数 tcsetattr (整数 a, 常量 结构体 termios *t);
+  整数 tcgetattr (结构体 termios *t);
+  整数 tcflush (整数);
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  整数 close (整数 flag = -1);
+  空 cleanup ();
+  整数 dup (fhandler_base *child, 整数);
+  空 fixup_after_fork (HANDLE parent);
+  空 fixup_after_exec ();
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
-  bg_check_types bg_check (int sig, bool dontsignal = false);
-  virtual char const *ttyname () { return pc.dev.name (); }
-  int fstat (struct stat *buf);
-  int facl (int, int, struct acl *);
-  int fchmod (mode_t mode);
-  int fchown (uid_t uid, gid_t gid);
+  bg_check_types bg_check (整数 sig, 布尔类型 dontsignal = 假);
+  虚函数 字符 常量 *ttyname () { 返回 pc.dev.name (); }
+  整数 fstat (结构体 stat *buf);
+  整数 facl (整数, 整数, 结构体 acl *);
+  整数 fchmod (mode_t mode);
+  整数 fchown (uid_t uid, gid_t gid);
 
-  fhandler_pty_slave (void *) {}
+  fhandler_pty_slave (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    dev_t via = this->dev_referred_via; /* Do not copy dev_referred_via */
-    *this = *reinterpret_cast<fhandler_pty_slave *> (x);
-    this->dev_referred_via = via;
+    dev_t via = 这个->dev_referred_via; /* Do not copy dev_referred_via */
+    *这个 = *重新解释转换<fhandler_pty_slave *> (x);
+    这个->dev_referred_via = via;
     _copy_from_reset_helper ();
   }
 
   fhandler_pty_slave *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_pty_slave));
-    fhandler_pty_slave *fh = new (ptr) fhandler_pty_slave (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_pty_slave));
+    fhandler_pty_slave *fh = 新建 (ptr) fhandler_pty_slave (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
-  bool setup_pseudoconsole ();
-  static DWORD get_winpid_to_hand_over (tty *ttyp, DWORD force_switch_to);
-  static void close_pseudoconsole (tty *ttyp, DWORD force_switch_to = 0);
-  static void hand_over_only (tty *ttyp, DWORD force_switch_to = 0);
-  bool term_has_pcon_cap (const WCHAR *env);
-  void set_switch_to_nat_pipe (void);
-  void reset_switch_to_nat_pipe (void);
-  void mask_switch_to_nat_pipe (bool mask, bool xfer);
-  void setup_locale (void);
-  void create_invisible_console (void);
-  static void transfer_input (tty::xfer_dir dir, HANDLE from, tty *ttyp,
+  布尔类型 setup_pseudoconsole ();
+  静态 DWORD get_winpid_to_hand_over (tty *ttyp, DWORD force_switch_to);
+  静态 空 close_pseudoconsole (tty *ttyp, DWORD force_switch_to = 0);
+  静态 空 hand_over_only (tty *ttyp, DWORD force_switch_to = 0);
+  布尔类型 term_has_pcon_cap (常量 WCHAR *env);
+  空 set_switch_to_nat_pipe (空);
+  空 reset_switch_to_nat_pipe (空);
+  空 mask_switch_to_nat_pipe (布尔类型 mask, 布尔类型 xfer);
+  空 setup_locale (空);
+  空 create_invisible_console (空);
+  静态 空 transfer_input (tty::xfer_dir dir, HANDLE from, tty *ttyp,
 			      HANDLE input_available_event,
 			      HANDLE input_transferred_to_cyg);
-  HANDLE get_input_available_event (void) { return input_available_event; }
-  bool pcon_activated (void) { return get_ttyp ()->pcon_activated; }
-  void cleanup_before_exit ();
-  void get_duplicated_handle_set (handle_set_t *p);
-  static void close_handle_set (handle_set_t *p);
-  void setup_for_non_cygwin_app (bool nopcon, const WCHAR *envblock,
-				 bool stdin_is_ptys);
-  static void cleanup_for_non_cygwin_app (handle_set_t *p, tty *ttyp,
-					  bool stdin_is_ptys,
+  HANDLE get_input_available_event (空) { 返回 input_available_event; }
+  布尔类型 pcon_activated (空) { 返回 get_ttyp ()->pcon_activated; }
+  空 cleanup_before_exit ();
+  空 get_duplicated_handle_set (handle_set_t *p);
+  静态 空 close_handle_set (handle_set_t *p);
+  空 setup_for_non_cygwin_app (布尔类型 nopcon, 常量 WCHAR *envblock,
+				 布尔类型 stdin_is_ptys);
+  静态 空 cleanup_for_non_cygwin_app (handle_set_t *p, tty *ttyp,
+					  布尔类型 stdin_is_ptys,
 					  DWORD force_switch_to = 0);
-  void setpgid_aux (pid_t pid);
-  static void release_ownership_of_nat_pipe (tty *ttyp, fhandler_termios *fh);
-  void replace_nat_handles (HANDLE new_input, HANDLE new_output);
-  void fixup_input_state_for_cygwin_app (void);
+  空 setpgid_aux (pid_t pid);
+  静态 空 release_ownership_of_nat_pipe (tty *ttyp, fhandler_termios *fh);
+  空 replace_nat_handles (HANDLE new_input, HANDLE new_output);
+  空 fixup_input_state_for_cygwin_app (空);
 };
 
 #define __ptsname(buf, unit) __small_sprintf ((buf), "/dev/pty%d", (unit))
-class fhandler_pty_master: public fhandler_pty_common
+类 fhandler_pty_master: 公开 fhandler_pty_common
 {
-public:
+公开:
   /* Parameter set for the static function pty_master_thread() */
-  struct master_thread_param_t {
+  结构体 master_thread_param_t {
     HANDLE from_master_nat;
     HANDLE from_master;
     HANDLE to_master_nat;
@@ -2562,7 +2562,7 @@ public:
     fhandler_pty_master *master;
   };
   /* Parameter set for the static function pty_master_fwd_thread() */
-  struct master_fwd_thread_param_t {
+  结构体 master_fwd_thread_param_t {
     HANDLE to_master;
     HANDLE from_slave_nat;
     HANDLE input_transferred_to_cyg;
@@ -2570,8 +2570,8 @@ public:
     tty *ttyp;
     fhandler_pty_master *master;
   };
-private:
-  int pktmode;			// non-zero if pty in a packet mode.
+私有:
+  整数 pktmode;			// non-zero if pty in a packet mode.
   HANDLE master_ctl;		// Control socket for handle duplication
   cygthread *master_thread;	// Master control thread
   HANDLE from_master_nat, to_master_nat, from_slave_nat, to_slave_nat;
@@ -2585,336 +2585,336 @@ private:
   HANDLE h_pcon_in_dupped;
   DWORD nat_pipe_owner_pid_dupped;
 
-public:
-  HANDLE get_echo_handle () const { return echo_r; }
+公开:
+  HANDLE get_echo_handle () 常量 { 返回 echo_r; }
   /* Constructor */
-  fhandler_pty_master (int, dev_t via = 0);
+  fhandler_pty_master (整数, dev_t via = 0);
 
-  static DWORD pty_master_thread (const master_thread_param_t *p);
-  static DWORD pty_master_fwd_thread (const master_fwd_thread_param_t *p);
-  int process_slave_output (char *buf, size_t len, int pktmode_on);
-  void doecho (const void *str, DWORD len);
-  int accept_input ();
-  int open (int flags, mode_t mode = 0);
-  bool open_setup (int flags);
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  int close (int flag = -1);
-  void cleanup ();
+  静态 DWORD pty_master_thread (常量 master_thread_param_t *p);
+  静态 DWORD pty_master_fwd_thread (常量 master_fwd_thread_param_t *p);
+  整数 process_slave_output (字符 *buf, size_t len, 整数 pktmode_on);
+  空 doecho (常量 空 *str, DWORD len);
+  整数 accept_input ();
+  整数 open (整数 flags, mode_t mode = 0);
+  布尔类型 open_setup (整数 flags);
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  整数 close (整数 flag = -1);
+  空 cleanup ();
 
-  int tcsetattr (int a, const struct termios *t);
-  int tcgetattr (struct termios *t);
-  int tcflush (int);
-  int ioctl (unsigned int cmd, void *);
+  整数 tcsetattr (整数 a, 常量 结构体 termios *t);
+  整数 tcgetattr (结构体 termios *t);
+  整数 tcflush (整数);
+  整数 ioctl (无符号 整数 cmd, 空 *);
 
-  int ptsname_r (char *, size_t);
+  整数 ptsname_r (字符 *, size_t);
 
-  bool hit_eof ();
-  bool setup ();
-  int dup (fhandler_base *, int);
-  void fixup_after_fork (HANDLE parent);
-  void fixup_after_exec ();
-  int tcgetpgrp ();
-  void flush_to_slave ();
-  void discard_input ();
-  void acquire_input_mutex_if_necessary (DWORD ms)
+  布尔类型 hit_eof ();
+  布尔类型 setup ();
+  整数 dup (fhandler_base *, 整数);
+  空 fixup_after_fork (HANDLE parent);
+  空 fixup_after_exec ();
+  整数 tcgetpgrp ();
+  空 flush_to_slave ();
+  空 discard_input ();
+  空 acquire_input_mutex_if_necessary (DWORD ms)
   {
     WaitForSingleObject (input_mutex, ms);
   }
-  void release_input_mutex_if_necessary (void)
+  空 release_input_mutex_if_necessary (空)
   {
     ReleaseMutex (input_mutex);
   }
 
-  fhandler_pty_master (void *) {}
+  fhandler_pty_master (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    dev_t via = this->dev_referred_via; /* Do not copy dev_referred_via */
-    *this = *reinterpret_cast<fhandler_pty_master *> (x);
-    this->dev_referred_via = via;
+    dev_t via = 这个->dev_referred_via; /* Do not copy dev_referred_via */
+    *这个 = *重新解释转换<fhandler_pty_master *> (x);
+    这个->dev_referred_via = via;
     _copy_from_reset_helper ();
   }
 
   fhandler_pty_master *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_pty_master));
-    fhandler_pty_master *fh = new (ptr) fhandler_pty_master (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_pty_master));
+    fhandler_pty_master *fh = 新建 (ptr) fhandler_pty_master (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
-  void get_master_thread_param (master_thread_param_t *p);
-  void get_master_fwd_thread_param (master_fwd_thread_param_t *p);
-  bool need_send_ctrl_c_event ();
-  void apply_line_edit_to_transferred_input ();
-  line_edit_status line_edit_maybe (const char *p, size_t len, termios&,
+  空 get_master_thread_param (master_thread_param_t *p);
+  空 get_master_fwd_thread_param (master_fwd_thread_param_t *p);
+  布尔类型 need_send_ctrl_c_event ();
+  空 apply_line_edit_to_transferred_input ();
+  line_edit_status line_edit_maybe (常量 字符 *p, size_t len, termios&,
 				    ssize_t *n);
 };
 
-class fhandler_dev_null: public fhandler_base
+类 fhandler_dev_null: 公开 fhandler_base
 {
- public:
+ 公开:
   fhandler_dev_null ();
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  fhandler_dev_null (void *) {}
+  fhandler_dev_null (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_null *> (x);
+    *这个 = *重新解释转换<fhandler_dev_null *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_null *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_null));
-    fhandler_dev_null *fh = new (ptr) fhandler_dev_null (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_null));
+    fhandler_dev_null *fh = 新建 (ptr) fhandler_dev_null (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 
-  ssize_t write (const void *ptr, size_t len);
+  ssize_t write (常量 空 *ptr, size_t len);
 };
 
-class fhandler_dev_zero: public fhandler_base
+类 fhandler_dev_zero: 公开 fhandler_base
 {
- public:
+ 公开:
   fhandler_dev_zero ();
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  off_t lseek (off_t, int) { return 0; }
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  off_t lseek (off_t, 整数) { 返回 0; }
 
-  virtual HANDLE mmap (caddr_t *addr, size_t len, int prot,
-		       int flags, off_t off);
-  virtual int munmap (HANDLE h, caddr_t addr, size_t len);
-  virtual int msync (HANDLE h, caddr_t addr, size_t len, int flags);
-  virtual bool fixup_mmap_after_fork (HANDLE h, int prot, int flags,
+  虚函数 HANDLE mmap (caddr_t *addr, size_t len, 整数 prot,
+		       整数 flags, off_t off);
+  虚函数 整数 munmap (HANDLE h, caddr_t addr, size_t len);
+  虚函数 整数 msync (HANDLE h, caddr_t addr, size_t len, 整数 flags);
+  虚函数 布尔类型 fixup_mmap_after_fork (HANDLE h, 整数 prot, 整数 flags,
 				      off_t offset, SIZE_T size,
-				      void *address);
+				      空 *address);
 
-  fhandler_dev_zero (void *) {}
+  fhandler_dev_zero (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_zero *> (x);
+    *这个 = *重新解释转换<fhandler_dev_zero *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_zero *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_zero));
-    fhandler_dev_zero *fh = new (ptr) fhandler_dev_zero (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_zero));
+    fhandler_dev_zero *fh = 新建 (ptr) fhandler_dev_zero (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_random: public fhandler_base
+类 fhandler_dev_random: 公开 fhandler_base
 {
- protected:
+ 保护:
   uint32_t pseudo;
 
-  int pseudo_write (const void *ptr, size_t len);
-  int pseudo_read (void *ptr, size_t len);
+  整数 pseudo_write (常量 空 *ptr, size_t len);
+  整数 pseudo_read (空 *ptr, size_t len);
 
- public:
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  off_t lseek (off_t, int) { return 0; }
+ 公开:
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  off_t lseek (off_t, 整数) { 返回 0; }
 
   fhandler_dev_random () : fhandler_base () {}
-  fhandler_dev_random (void *) {}
+  fhandler_dev_random (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_random *> (x);
+    *这个 = *重新解释转换<fhandler_dev_random *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_random *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_random));
-    fhandler_dev_random *fh = new (ptr) fhandler_dev_random (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_random));
+    fhandler_dev_random *fh = 新建 (ptr) fhandler_dev_random (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_clipboard: public fhandler_base
+类 fhandler_dev_clipboard: 公开 fhandler_base
 {
   UINT cygnativeformat;
   off_t pos;
-  void *membuffer;
+  空 *membuffer;
   size_t msize;
-  int set_clipboard (const void *buf, size_t len);
+  整数 set_clipboard (常量 空 *buf, size_t len);
 
- public:
+ 公开:
   fhandler_dev_clipboard ();
-  int is_windows () { return 1; }
-  int fstat (struct stat *buf);
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  off_t lseek (off_t offset, int whence);
-  int close (int flag = -1);
+  整数 is_windows () { 返回 1; }
+  整数 fstat (结构体 stat *buf);
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  off_t lseek (off_t offset, 整数 whence);
+  整数 close (整数 flag = -1);
 
-  int dup (fhandler_base *child, int);
-  void fixup_after_exec ();
+  整数 dup (fhandler_base *child, 整数);
+  空 fixup_after_exec ();
 
-  fhandler_dev_clipboard (void *) {}
+  fhandler_dev_clipboard (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_clipboard *> (x);
+    *这个 = *重新解释转换<fhandler_dev_clipboard *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_clipboard *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_clipboard));
-    fhandler_dev_clipboard *fh = new (ptr) fhandler_dev_clipboard (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_clipboard));
+    fhandler_dev_clipboard *fh = 新建 (ptr) fhandler_dev_clipboard (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_windows: public fhandler_base
+类 fhandler_windows: 公开 fhandler_base
 {
- private:
+ 私有:
   HWND hWnd_;	// the window whose messages are to be retrieved by read() call
-  int method_;  // write method (Post or Send)
- public:
+  整数 method_;  // write method (Post or Send)
+ 公开:
   fhandler_windows ();
-  int is_windows () { return 1; }
-  HWND get_hwnd () { return hWnd_; }
-  int open (int flags, mode_t mode = 0);
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  int ioctl (unsigned int cmd, void *);
-  off_t lseek (off_t, int) { return 0; }
-  int close (int flag = -1) { return 0; }
+  整数 is_windows () { 返回 1; }
+  HWND get_hwnd () { 返回 hWnd_; }
+  整数 open (整数 flags, mode_t mode = 0);
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  整数 ioctl (无符号 整数 cmd, 空 *);
+  off_t lseek (off_t, 整数) { 返回 0; }
+  整数 close (整数 flag = -1) { 返回 0; }
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  fhandler_windows (void *) {}
+  fhandler_windows (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_windows *> (x);
+    *这个 = *重新解释转换<fhandler_windows *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_windows *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_windows));
-    fhandler_windows *fh = new (ptr) fhandler_windows (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_windows));
+    fhandler_windows *fh = 新建 (ptr) fhandler_windows (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_mixer: public fhandler_base
+类 fhandler_dev_mixer: 公开 fhandler_base
 {
- private:
-  int rec_source;
- public:
+ 私有:
+  整数 rec_source;
+ 公开:
   fhandler_dev_mixer () {}
-  int open (int, mode_t mode = 0);
-  ssize_t write (const void *, size_t);
-  void read (void *, size_t&);
-  int ioctl (unsigned int, void *);
+  整数 open (整数, mode_t mode = 0);
+  ssize_t write (常量 空 *, size_t);
+  空 read (空 *, size_t&);
+  整数 ioctl (无符号 整数, 空 *);
 
-  fhandler_dev_mixer (void *) {}
+  fhandler_dev_mixer (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_mixer *> (x);
+    *这个 = *重新解释转换<fhandler_dev_mixer *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_mixer *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_mixer));
-    fhandler_dev_mixer *fh = new (ptr) fhandler_dev_mixer (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_mixer));
+    fhandler_dev_mixer *fh = 新建 (ptr) fhandler_dev_mixer (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_dsp: public fhandler_base
+类 fhandler_dev_dsp: 公开 fhandler_base
 {
- public:
-  class Audio;
-  class Audio_out;
-  class Audio_in;
- private:
-  int audioformat_;
-  int audiofreq_;
-  int audiobits_;
-  int audiochannels_;
+ 公开:
+  类 Audio;
+  类 Audio_out;
+  类 Audio_in;
+ 私有:
+  整数 audioformat_;
+  整数 audiofreq_;
+  整数 audiobits_;
+  整数 audiochannels_;
   Audio_out *audio_out_;
   Audio_in  *audio_in_;
-  bool being_closed;
-  bool fragment_has_been_set;
-  int fragstotal_;
-  int fragsize_;
- public:
+  布尔类型 being_closed;
+  布尔类型 fragment_has_been_set;
+  整数 fragstotal_;
+  整数 fragsize_;
+ 公开:
   fhandler_dev_dsp ();
-  fhandler_dev_dsp *base () const {return (fhandler_dev_dsp *)archetype;}
+  fhandler_dev_dsp *base () 常量 {返回 (fhandler_dev_dsp *)archetype;}
 
-  int open (int, mode_t mode = 0);
-  ssize_t write (const void *, size_t);
-  void read (void *, size_t&);
-  int ioctl (unsigned int, void *);
-  int fcntl (int cmd, intptr_t);
-  int close (int flag = -1);
-  void fixup_after_fork (HANDLE);
-  void fixup_after_exec ();
-  bool open_setup (int);
+  整数 open (整数, mode_t mode = 0);
+  ssize_t write (常量 空 *, size_t);
+  空 read (空 *, size_t&);
+  整数 ioctl (无符号 整数, 空 *);
+  整数 fcntl (整数 cmd, intptr_t);
+  整数 close (整数 flag = -1);
+  空 fixup_after_fork (HANDLE);
+  空 fixup_after_exec ();
+  布尔类型 open_setup (整数);
 
- private:
-  ssize_t _write (const void *, size_t, fhandler_dev_dsp *);
-  void _read (void *, size_t&, fhandler_dev_dsp *);
-  int _ioctl (unsigned int, void *, fhandler_dev_dsp *);
-  int _fcntl (int cmd, intptr_t);
-  void _fixup_after_fork (HANDLE);
-  void _fixup_after_exec ();
+ 私有:
+  ssize_t _write (常量 空 *, size_t, fhandler_dev_dsp *);
+  空 _read (空 *, size_t&, fhandler_dev_dsp *);
+  整数 _ioctl (无符号 整数, 空 *, fhandler_dev_dsp *);
+  整数 _fcntl (整数 cmd, intptr_t);
+  空 _fixup_after_fork (HANDLE);
+  空 _fixup_after_exec ();
 
-  void close_audio_in ();
-  void close_audio_out (bool = false);
+  空 close_audio_in ();
+  空 close_audio_out (布尔类型 = 假);
 
-  bool _read_ready();
-  bool _write_ready();
+  布尔类型 _read_ready();
+  布尔类型 _write_ready();
 
- public:
-  bool use_archetype () const {return true;}
+ 公开:
+  布尔类型 use_archetype () 常量 {返回 真;}
 
-  fhandler_dev_dsp (void *) {}
+  fhandler_dev_dsp (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_dsp *> (x);
+    *这个 = *重新解释转换<fhandler_dev_dsp *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_dsp *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_dsp));
-    fhandler_dev_dsp *fh = new (ptr) fhandler_dev_dsp (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_dsp));
+    fhandler_dev_dsp *fh = 新建 (ptr) fhandler_dev_dsp (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 
   /* select.cc */
@@ -2922,580 +2922,580 @@ class fhandler_dev_dsp: public fhandler_base
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  bool read_ready ();
-  bool write_ready ();
-  bool is_closed () { return being_closed; };
+  布尔类型 read_ready ();
+  布尔类型 write_ready ();
+  布尔类型 is_closed () { 返回 being_closed; };
 };
 
-class fhandler_virtual : public fhandler_base
+类 fhandler_virtual : 公开 fhandler_base
 {
- protected:
-  char *filebuf;
+ 保护:
+  字符 *filebuf;
   off_t filesize;
   off_t position;
-  bool diropen;
+  布尔类型 diropen;
 
- public:
+ 公开:
 
   fhandler_virtual ();
-  virtual ~fhandler_virtual();
+  虚函数 ~fhandler_virtual();
 
-  virtual virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  long telldir (DIR *);
-  void seekdir (DIR *, long);
-  void rewinddir (DIR *);
-  int closedir (DIR *);
-  ssize_t write (const void *ptr, size_t len);
-  void read (void *ptr, size_t& len);
-  off_t lseek (off_t, int);
-  int dup (fhandler_base *child, int);
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  int fstatvfs (struct statvfs *buf);
-  int fchmod (mode_t mode);
-  int fchown (uid_t uid, gid_t gid);
-  int facl (int, int, struct acl *);
-  virtual bool fill_filebuf ();
-  char *get_filebuf () { return filebuf; }
-  void fixup_after_exec ();
+  虚函数 virtual_ftype_t exists();
+  DIR *opendir (整数 fd);
+  长整型 telldir (DIR *);
+  空 seekdir (DIR *, 长整型);
+  空 rewinddir (DIR *);
+  整数 closedir (DIR *);
+  ssize_t write (常量 空 *ptr, size_t len);
+  空 read (空 *ptr, size_t& len);
+  off_t lseek (off_t, 整数);
+  整数 dup (fhandler_base *child, 整数);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  整数 fstatvfs (结构体 statvfs *buf);
+  整数 fchmod (mode_t mode);
+  整数 fchown (uid_t uid, gid_t gid);
+  整数 facl (整数, 整数, 结构体 acl *);
+  虚函数 布尔类型 fill_filebuf ();
+  字符 *get_filebuf () { 返回 filebuf; }
+  空 fixup_after_exec ();
 
-  fhandler_virtual (void *) {}
+  fhandler_virtual (空 *) {}
 
-  int &fileid () { return pc.virt_fileid (); }
+  整数 &fileid () { 返回 pc.virt_fileid (); }
 
-  virtual void copy_from (fhandler_base *x)
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_virtual *> (x);
+    *这个 = *重新解释转换<fhandler_virtual *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_virtual *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_virtual *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_virtual));
-    fhandler_virtual *fh = new (ptr) fhandler_virtual (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_virtual));
+    fhandler_virtual *fh = 新建 (ptr) fhandler_virtual (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_proc: public fhandler_virtual
+类 fhandler_proc: 公开 fhandler_virtual
 {
- public:
+ 公开:
   fhandler_proc ();
   virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  int closedir (DIR *);
-  int readdir (DIR *, dirent *);
-  static fh_devices get_proc_fhandler (const char *path);
+  DIR *opendir (整数 fd);
+  整数 closedir (DIR *);
+  整数 readdir (DIR *, dirent *);
+  静态 fh_devices get_proc_fhandler (常量 字符 *path);
 
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  fhandler_proc (void *) {}
+  fhandler_proc (空 *) {}
 
-  virtual void copy_from (fhandler_base *x)
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_proc *> (x);
+    *这个 = *重新解释转换<fhandler_proc *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_proc *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_proc *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_proc));
-    fhandler_proc *fh = new (ptr) fhandler_proc (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_proc));
+    fhandler_proc *fh = 新建 (ptr) fhandler_proc (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_procsys: public fhandler_virtual
+类 fhandler_procsys: 公开 fhandler_virtual
 {
- public:
+ 公开:
   fhandler_procsys ();
-  virtual_ftype_t exists(struct stat *buf);
+  virtual_ftype_t exists(结构体 stat *buf);
   virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  int readdir (DIR *, dirent *);
-  long telldir (DIR *);
-  void seekdir (DIR *, long);
-  int closedir (DIR *);
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  void read (void *ptr, size_t& len);
-  ssize_t write (const void *ptr, size_t len);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  DIR *opendir (整数 fd);
+  整数 readdir (DIR *, dirent *);
+  长整型 telldir (DIR *);
+  空 seekdir (DIR *, 长整型);
+  整数 closedir (DIR *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  空 read (空 *ptr, size_t& len);
+  ssize_t write (常量 空 *ptr, size_t len);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  fhandler_procsys (void *) {}
+  fhandler_procsys (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_procsys *> (x);
+    *这个 = *重新解释转换<fhandler_procsys *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_procsys *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_procsys));
-    fhandler_procsys *fh = new (ptr) fhandler_procsys (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_procsys));
+    fhandler_procsys *fh = 新建 (ptr) fhandler_procsys (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_procsysvipc: public fhandler_proc
+类 fhandler_procsysvipc: 公开 fhandler_proc
 {
   pid_t pid;
- public:
+ 公开:
   fhandler_procsysvipc ();
   virtual_ftype_t exists();
-  int readdir (DIR *, dirent *);
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  整数 readdir (DIR *, dirent *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  fhandler_procsysvipc (void *) {}
+  fhandler_procsysvipc (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_procsysvipc *> (x);
+    *这个 = *重新解释转换<fhandler_procsysvipc *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_procsysvipc *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_procsysvipc));
-    fhandler_procsysvipc *fh = new (ptr) fhandler_procsysvipc (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_procsysvipc));
+    fhandler_procsysvipc *fh = 新建 (ptr) fhandler_procsysvipc (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_netdrive: public fhandler_virtual
+类 fhandler_netdrive: 公开 fhandler_virtual
 {
- public:
+ 公开:
   fhandler_netdrive ();
   virtual_ftype_t exists();
-  DIR *opendir (int);
-  int readdir (DIR *, dirent *);
-  void seekdir (DIR *, long);
-  void rewinddir (DIR *);
-  int closedir (DIR *);
-  int open (int flags, mode_t mode = 0);
-  int close (int flag = -1);
-  int fstat (struct stat *buf);
+  DIR *opendir (整数);
+  整数 readdir (DIR *, dirent *);
+  空 seekdir (DIR *, 长整型);
+  空 rewinddir (DIR *);
+  整数 closedir (DIR *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 close (整数 flag = -1);
+  整数 fstat (结构体 stat *buf);
 
-  fhandler_netdrive (void *) {}
+  fhandler_netdrive (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_netdrive *> (x);
+    *这个 = *重新解释转换<fhandler_netdrive *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_netdrive *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_netdrive));
-    fhandler_netdrive *fh = new (ptr) fhandler_netdrive (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_netdrive));
+    fhandler_netdrive *fh = 新建 (ptr) fhandler_netdrive (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_registry: public fhandler_proc
+类 fhandler_registry: 公开 fhandler_proc
 {
- private:
-  wchar_t *value_name;
+ 私有:
+  宽字符 *value_name;
   DWORD wow64;
-  int prefix_len;
- public:
+  整数 prefix_len;
+ 公开:
   fhandler_registry ();
-  void set_name (path_conv &pc);
+  空 set_name (path_conv &pc);
   virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  int readdir (DIR *, dirent *);
-  long telldir (DIR *);
-  void seekdir (DIR *, long);
-  void rewinddir (DIR *);
-  int closedir (DIR *);
+  DIR *opendir (整数 fd);
+  整数 readdir (DIR *, dirent *);
+  长整型 telldir (DIR *);
+  空 seekdir (DIR *, 长整型);
+  空 rewinddir (DIR *);
+  整数 closedir (DIR *);
 
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
-  int close (int flag = -1);
-  int dup (fhandler_base *child, int);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
+  整数 close (整数 flag = -1);
+  整数 dup (fhandler_base *child, 整数);
 
-  fhandler_registry (void *) {}
+  fhandler_registry (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_registry *> (x);
+    *这个 = *重新解释转换<fhandler_registry *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_registry *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_registry));
-    fhandler_registry *fh = new (ptr) fhandler_registry (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_registry));
+    fhandler_registry *fh = 新建 (ptr) fhandler_registry (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class pinfo;
-class fhandler_process: public fhandler_proc
+类 pinfo;
+类 fhandler_process: 公开 fhandler_proc
 {
- protected:
+ 保护:
   pid_t pid;
   virtual_ftype_t fd_type;
- public:
+ 公开:
   fhandler_process ();
   virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  int closedir (DIR *);
-  int readdir (DIR *, dirent *);
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  DIR *opendir (整数 fd);
+  整数 closedir (DIR *);
+  整数 readdir (DIR *, dirent *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  fhandler_process (void *) {}
+  fhandler_process (空 *) {}
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_process *> (x);
+    *这个 = *重新解释转换<fhandler_process *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_process *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_process));
-    fhandler_process *fh = new (ptr) fhandler_process (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_process));
+    fhandler_process *fh = 新建 (ptr) fhandler_process (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_process_fd : public fhandler_process
+类 fhandler_process_fd : 公开 fhandler_process
 {
   fhandler_base *fetch_fh (HANDLE &, uint32_t);
 
- public:
+ 公开:
   fhandler_process_fd () : fhandler_process () {}
-  fhandler_process_fd (void *) {}
+  fhandler_process_fd (空 *) {}
 
-  virtual fhandler_base *fd_reopen (int, mode_t);
-  int fstat (struct stat *buf);
-  virtual int link (const char *);
+  虚函数 fhandler_base *fd_reopen (整数, mode_t);
+  整数 fstat (结构体 stat *buf);
+  虚函数 整数 link (常量 字符 *);
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_process_fd *> (x);
+    *这个 = *重新解释转换<fhandler_process_fd *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_process_fd *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_process_fd));
-    fhandler_process_fd *fh = new (ptr) fhandler_process_fd (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_process_fd));
+    fhandler_process_fd *fh = 新建 (ptr) fhandler_process_fd (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_procnet: public fhandler_proc
+类 fhandler_procnet: 公开 fhandler_proc
 {
   pid_t pid;
- public:
+ 公开:
   fhandler_procnet ();
-  fhandler_procnet (void *) {}
+  fhandler_procnet (空 *) {}
   virtual_ftype_t exists();
-  int readdir (DIR *, dirent *);
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  整数 readdir (DIR *, dirent *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_procnet *> (x);
+    *这个 = *重新解释转换<fhandler_procnet *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_procnet *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_procnet));
-    fhandler_procnet *fh = new (ptr) fhandler_procnet (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_procnet));
+    fhandler_procnet *fh = 新建 (ptr) fhandler_procnet (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_disk: public fhandler_virtual
+类 fhandler_dev_disk: 公开 fhandler_virtual
 {
-public:
-  enum dev_disk_location {
+公开:
+  枚举 dev_disk_location {
     unknown_loc, invalid_loc, disk_dir,
     /* Keep these in sync with dev_disk.cc:by_dir_names array: */
     disk_by_drive, disk_by_id, disk_by_label,
     disk_by_partuuid, disk_by_uuid, disk_by_voluuid
   };
 
-private:
+私有:
   dev_disk_location loc;
-  bool loc_is_link;
+  布尔类型 loc_is_link;
 
-  void init_dev_disk ();
-  void ensure_inited ()
+  空 init_dev_disk ();
+  空 ensure_inited ()
   {
-    if (loc == unknown_loc)
+    如果 (loc == unknown_loc)
       init_dev_disk ();
   }
 
-  int drive_from_id;
-  int part_from_id;
+  整数 drive_from_id;
+  整数 part_from_id;
 
- public:
+ 公开:
   fhandler_dev_disk ();
-  fhandler_dev_disk (void *) {}
+  fhandler_dev_disk (空 *) {}
   virtual_ftype_t exists();
-  DIR *opendir (int fd);
-  int closedir (DIR *);
-  int readdir (DIR *, dirent *);
-  int open (int flags, mode_t mode = 0);
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  DIR *opendir (整数 fd);
+  整数 closedir (DIR *);
+  整数 readdir (DIR *, dirent *);
+  整数 open (整数 flags, mode_t mode = 0);
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_disk *> (x);
+    *这个 = *重新解释转换<fhandler_dev_disk *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_dev_disk *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_disk));
-    fhandler_dev_disk *fh = new (ptr) fhandler_dev_disk (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_disk));
+    fhandler_dev_disk *fh = 新建 (ptr) fhandler_dev_disk (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_dev_fd: public fhandler_virtual
+类 fhandler_dev_fd: 公开 fhandler_virtual
 {
- public:
+ 公开:
   fhandler_dev_fd ();
   virtual_ftype_t exists();
 
-  int fstat (struct stat *buf);
-  bool fill_filebuf ();
+  整数 fstat (结构体 stat *buf);
+  布尔类型 fill_filebuf ();
 
-  fhandler_dev_fd (void *) {}
+  fhandler_dev_fd (空 *) {}
 
-  virtual void copy_from (fhandler_base *x)
+  虚函数 空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_dev_fd *> (x);
+    *这个 = *重新解释转换<fhandler_dev_fd *> (x);
     _copy_from_reset_helper ();
   }
 
-  virtual fhandler_dev_fd *clone (cygheap_types malloc_type = HEAP_FHANDLER)
+  虚函数 fhandler_dev_fd *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_dev_fd));
-    fhandler_dev_fd *fh = new (ptr) fhandler_dev_fd (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_dev_fd));
+    fhandler_dev_fd *fh = 新建 (ptr) fhandler_dev_fd (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_signalfd : public fhandler_base
+类 fhandler_signalfd : 公开 fhandler_base
 {
   sigset_t sigset;
 
- public:
+ 公开:
   fhandler_signalfd ();
-  fhandler_signalfd (void *) {}
+  fhandler_signalfd (空 *) {}
 
-  fhandler_signalfd *is_signalfd () { return this; }
+  fhandler_signalfd *is_signalfd () { 返回 这个; }
 
-  char *get_proc_fd_name (char *buf);
+  字符 *get_proc_fd_name (字符 *buf);
 
-  int signalfd (const sigset_t *mask, int flags);
-  int fstat (struct stat *buf);
-  void read (void *ptr, size_t& len);
-  ssize_t write (const void *, size_t);
+  整数 signalfd (常量 sigset_t *mask, 整数 flags);
+  整数 fstat (结构体 stat *buf);
+  空 read (空 *ptr, size_t& len);
+  ssize_t write (常量 空 *, size_t);
 
-  int poll ();
-  inline sigset_t get_sigset () const { return sigset; }
+  整数 poll ();
+  内联 sigset_t get_sigset () 常量 { 返回 sigset; }
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_signalfd *> (x);
+    *这个 = *重新解释转换<fhandler_signalfd *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_signalfd *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_signalfd));
-    fhandler_signalfd *fh = new (ptr) fhandler_signalfd (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_signalfd));
+    fhandler_signalfd *fh = 新建 (ptr) fhandler_signalfd (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_timerfd : public fhandler_base
+类 fhandler_timerfd : 公开 fhandler_base
 {
   timer_t timerid;
 
- public:
+ 公开:
   fhandler_timerfd ();
-  fhandler_timerfd (void *) {}
+  fhandler_timerfd (空 *) {}
   ~fhandler_timerfd () {}
 
-  fhandler_timerfd *is_timerfd () { return this; }
+  fhandler_timerfd *is_timerfd () { 返回 这个; }
 
-  char *get_proc_fd_name (char *buf);
+  字符 *get_proc_fd_name (字符 *buf);
 
-  int timerfd (clockid_t clock_id, int flags);
-  int settime (int flags, const struct itimerspec *value,
-	       struct itimerspec *ovalue);
-  int gettime (struct itimerspec *ovalue);
+  整数 timerfd (clockid_t clock_id, 整数 flags);
+  整数 settime (整数 flags, 常量 结构体 itimerspec *value,
+	       结构体 itimerspec *ovalue);
+  整数 gettime (结构体 itimerspec *ovalue);
 
-  int fstat (struct stat *buf);
-  void read (void *ptr, size_t& len);
-  ssize_t write (const void *, size_t);
-  int dup (fhandler_base *child, int);
-  int ioctl (unsigned int, void *);
-  int close (int flag = -1);
+  整数 fstat (结构体 stat *buf);
+  空 read (空 *ptr, size_t& len);
+  ssize_t write (常量 空 *, size_t);
+  整数 dup (fhandler_base *child, 整数);
+  整数 ioctl (无符号 整数, 空 *);
+  整数 close (整数 flag = -1);
 
   HANDLE get_timerfd_handle ();
 
-  void fixup_after_fork (HANDLE);
-  void fixup_after_exec ();
+  空 fixup_after_fork (HANDLE);
+  空 fixup_after_exec ();
 
   select_record *select_read (select_stuff *);
   select_record *select_write (select_stuff *);
   select_record *select_except (select_stuff *);
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_timerfd *> (x);
+    *这个 = *重新解释转换<fhandler_timerfd *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_timerfd *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_timerfd));
-    fhandler_timerfd *fh = new (ptr) fhandler_timerfd (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_timerfd));
+    fhandler_timerfd *fh = 新建 (ptr) fhandler_timerfd (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-class fhandler_mqueue: public fhandler_disk_file
+类 fhandler_mqueue: 公开 fhandler_disk_file
 {
-  struct mq_info mqi;
+  结构体 mq_info mqi;
   /* Duplicate filebuf usage of fhandler_virtual */
-  char *filebuf;
+  字符 *filebuf;
   off_t filesize;
   off_t position;
 
-  bool valid_path ();
+  布尔类型 valid_path ();
 
-  struct mq_info *_mqinfo (SIZE_T, mode_t, int, bool);
+  结构体 mq_info *_mqinfo (SIZE_T, mode_t, 整数, 布尔类型);
 
-  struct mq_info *mqinfo_create (struct mq_attr *, mode_t, int);
-  struct mq_info *mqinfo_open (int);
-  void mq_open_finish (bool, bool);
+  结构体 mq_info *mqinfo_create (结构体 mq_attr *, mode_t, 整数);
+  结构体 mq_info *mqinfo_open (整数);
+  空 mq_open_finish (布尔类型, 布尔类型);
 
-  int _dup (HANDLE, fhandler_mqueue *);
+  整数 _dup (HANDLE, fhandler_mqueue *);
 
-  bool fill_filebuf ();
+  布尔类型 fill_filebuf ();
 
-  int mutex_lock (HANDLE, bool);
-  int mutex_unlock (HANDLE);
-  int cond_timedwait (HANDLE, HANDLE, const struct timespec *);
-  void cond_signal (HANDLE);
+  整数 mutex_lock (HANDLE, 布尔类型);
+  整数 mutex_unlock (HANDLE);
+  整数 cond_timedwait (HANDLE, HANDLE, 常量 结构体 timespec *);
+  空 cond_signal (HANDLE);
 
-public:
+公开:
   fhandler_mqueue ();
-  fhandler_mqueue (void *) {}
+  fhandler_mqueue (空 *) {}
   ~fhandler_mqueue ();
 
-  fhandler_mqueue *is_mqueue () { return this; }
+  fhandler_mqueue *is_mqueue () { 返回 这个; }
 
-  char *get_proc_fd_name (char *);
+  字符 *get_proc_fd_name (字符 *);
 
-  int open (int, mode_t);
-  int mq_open (int, mode_t, struct mq_attr *);
-  int mq_getattr (struct mq_attr *);
-  int mq_setattr (const struct mq_attr *, struct mq_attr *);
-  int mq_notify (const struct sigevent *);
-  int mq_timedsend (const char *, size_t, unsigned int,
-		    const struct timespec *);
-  ssize_t mq_timedrecv (char *, size_t, unsigned int *,
-			const struct timespec *);
+  整数 open (整数, mode_t);
+  整数 mq_open (整数, mode_t, 结构体 mq_attr *);
+  整数 mq_getattr (结构体 mq_attr *);
+  整数 mq_setattr (常量 结构体 mq_attr *, 结构体 mq_attr *);
+  整数 mq_notify (常量 结构体 sigevent *);
+  整数 mq_timedsend (常量 字符 *, size_t, 无符号 整数,
+		    常量 结构体 timespec *);
+  ssize_t mq_timedrecv (字符 *, size_t, 无符号 整数 *,
+			常量 结构体 timespec *);
 
-  struct mq_info *mqinfo () { return &mqi; }
+  结构体 mq_info *mqinfo () { 返回 &mqi; }
 
-  void fixup_after_fork (HANDLE);
+  空 fixup_after_fork (HANDLE);
 
 #define NO_IMPL		{ set_errno (EPERM); return -1; }
 
-  ssize_t fgetxattr (const char *, void *, size_t) NO_IMPL;
-  int fsetxattr (const char *, const void *, size_t, int) NO_IMPL;
-  int fadvise (off_t, off_t, int) NO_IMPL;
-  int fallocate (int, off_t, off_t) NO_IMPL;
-  int link (const char *) NO_IMPL;
-  int mkdir (mode_t) NO_IMPL;
-  ssize_t pread (void *, size_t, off_t, void *aio = NULL) NO_IMPL;
-  ssize_t pwrite (void *, size_t, off_t, void *aio = NULL) NO_IMPL;
-  int lock (int, struct flock *) NO_IMPL;
-  int mand_lock (int, struct flock *) NO_IMPL;
-  void read (void *, size_t&);
-  off_t lseek (off_t, int);
-  int fstat (struct stat *);
-  int dup (fhandler_base *, int);
-  int fcntl (int cmd, intptr_t);
-  int ioctl (unsigned int, void *);
-  int close (int flag = -1);
+  ssize_t fgetxattr (常量 字符 *, 空 *, size_t) NO_IMPL;
+  整数 fsetxattr (常量 字符 *, 常量 空 *, size_t, 整数) NO_IMPL;
+  整数 fadvise (off_t, off_t, 整数) NO_IMPL;
+  整数 fallocate (整数, off_t, off_t) NO_IMPL;
+  整数 link (常量 字符 *) NO_IMPL;
+  整数 mkdir (mode_t) NO_IMPL;
+  ssize_t pread (空 *, size_t, off_t, 空 *aio = NULL) NO_IMPL;
+  ssize_t pwrite (空 *, size_t, off_t, 空 *aio = NULL) NO_IMPL;
+  整数 lock (整数, 结构体 flock *) NO_IMPL;
+  整数 mand_lock (整数, 结构体 flock *) NO_IMPL;
+  空 read (空 *, size_t&);
+  off_t lseek (off_t, 整数);
+  整数 fstat (结构体 stat *);
+  整数 dup (fhandler_base *, 整数);
+  整数 fcntl (整数 cmd, intptr_t);
+  整数 ioctl (无符号 整数, 空 *);
+  整数 close (整数 flag = -1);
 
-  void copy_from (fhandler_base *x)
+  空 copy_from (fhandler_base *x)
   {
     pc.free_strings ();
-    *this = *reinterpret_cast<fhandler_mqueue *> (x);
+    *这个 = *重新解释转换<fhandler_mqueue *> (x);
     _copy_from_reset_helper ();
   }
 
   fhandler_mqueue *clone (cygheap_types malloc_type = HEAP_FHANDLER)
   {
-    void *ptr = (void *) ccalloc (malloc_type, 1, sizeof (fhandler_mqueue));
-    fhandler_mqueue *fh = new (ptr) fhandler_mqueue (ptr);
-    fh->copy_from (this);
-    return fh;
+    空 *ptr = (空 *) ccalloc (malloc_type, 1, 大小 (fhandler_mqueue));
+    fhandler_mqueue *fh = 新建 (ptr) fhandler_mqueue (ptr);
+    fh->copy_from (这个);
+    返回 fh;
   }
 };
 
-struct fhandler_nodevice: public fhandler_base
+结构体 fhandler_nodevice: 公开 fhandler_base
 {
   fhandler_nodevice ();
-  int open (int flags, mode_t mode = 0);
+  整数 open (整数 flags, mode_t mode = 0);
 };
 
 #define report_tty_counts(fh, call, use_op) \
@@ -3503,47 +3503,47 @@ struct fhandler_nodevice: public fhandler_base
 		  fh->ttyname (), call,\
 		  use_op, ((fhandler_pty_slave *) (fh->archetype ?: fh))->usecount);
 
-typedef union
+类型定义 联合体
 {
-  char __base[sizeof (fhandler_base)];
-  char __console[sizeof (fhandler_console)];
-  char __dev[sizeof (fhandler_dev)];
-  char __cygdrive[sizeof (fhandler_cygdrive)];
-  char __dev_clipboard[sizeof (fhandler_dev_clipboard)];
-  char __dev_dsp[sizeof (fhandler_dev_dsp)];
-  char __dev_floppy[sizeof (fhandler_dev_floppy)];
-  char __dev_null[sizeof (fhandler_dev_null)];
-  char __dev_random[sizeof (fhandler_dev_random)];
-  char __dev_raw[sizeof (fhandler_dev_raw)];
-  char __dev_tape[sizeof (fhandler_dev_tape)];
-  char __dev_zero[sizeof (fhandler_dev_zero)];
-  char __dev_disk[sizeof (fhandler_dev_disk)];
-  char __dev_fd[sizeof (fhandler_dev_fd)];
-  char __disk_file[sizeof (fhandler_disk_file)];
-  char __fifo[sizeof (fhandler_fifo)];
-  char __netdrive[sizeof (fhandler_netdrive)];
-  char __nodevice[sizeof (fhandler_nodevice)];
-  char __pipe[sizeof (fhandler_pipe)];
-  char __proc[sizeof (fhandler_proc)];
-  char __process[sizeof (fhandler_process)];
-  char __process_fd[sizeof (fhandler_process_fd)];
-  char __procnet[sizeof (fhandler_procnet)];
-  char __procsys[sizeof (fhandler_procsys)];
-  char __procsysvipc[sizeof (fhandler_procsysvipc)];
-  char __pty_master[sizeof (fhandler_pty_master)];
-  char __registry[sizeof (fhandler_registry)];
-  char __serial[sizeof (fhandler_serial)];
-  char __signalfd[sizeof (fhandler_signalfd)];
-  char __timerfd[sizeof (fhandler_timerfd)];
-  char __mqueue[sizeof (fhandler_mqueue)];
-  char __socket_inet[sizeof (fhandler_socket_inet)];
-  char __socket_local[sizeof (fhandler_socket_local)];
+  字符 __base[大小 (fhandler_base)];
+  字符 __console[大小 (fhandler_console)];
+  字符 __dev[大小 (fhandler_dev)];
+  字符 __cygdrive[大小 (fhandler_cygdrive)];
+  字符 __dev_clipboard[大小 (fhandler_dev_clipboard)];
+  字符 __dev_dsp[大小 (fhandler_dev_dsp)];
+  字符 __dev_floppy[大小 (fhandler_dev_floppy)];
+  字符 __dev_null[大小 (fhandler_dev_null)];
+  字符 __dev_random[大小 (fhandler_dev_random)];
+  字符 __dev_raw[大小 (fhandler_dev_raw)];
+  字符 __dev_tape[大小 (fhandler_dev_tape)];
+  字符 __dev_zero[大小 (fhandler_dev_zero)];
+  字符 __dev_disk[大小 (fhandler_dev_disk)];
+  字符 __dev_fd[大小 (fhandler_dev_fd)];
+  字符 __disk_file[大小 (fhandler_disk_file)];
+  字符 __fifo[大小 (fhandler_fifo)];
+  字符 __netdrive[大小 (fhandler_netdrive)];
+  字符 __nodevice[大小 (fhandler_nodevice)];
+  字符 __pipe[大小 (fhandler_pipe)];
+  字符 __proc[大小 (fhandler_proc)];
+  字符 __process[大小 (fhandler_process)];
+  字符 __process_fd[大小 (fhandler_process_fd)];
+  字符 __procnet[大小 (fhandler_procnet)];
+  字符 __procsys[大小 (fhandler_procsys)];
+  字符 __procsysvipc[大小 (fhandler_procsysvipc)];
+  字符 __pty_master[大小 (fhandler_pty_master)];
+  字符 __registry[大小 (fhandler_registry)];
+  字符 __serial[大小 (fhandler_serial)];
+  字符 __signalfd[大小 (fhandler_signalfd)];
+  字符 __timerfd[大小 (fhandler_timerfd)];
+  字符 __mqueue[大小 (fhandler_mqueue)];
+  字符 __socket_inet[大小 (fhandler_socket_inet)];
+  字符 __socket_local[大小 (fhandler_socket_local)];
 #ifdef __WITH_AF_UNIX
-  char __socket_unix[sizeof (fhandler_socket_unix)];
+  字符 __socket_unix[大小 (fhandler_socket_unix)];
 #endif /* __WITH_AF_UNIX */
-  char __termios[sizeof (fhandler_termios)];
-  char __pty_common[sizeof (fhandler_pty_common)];
-  char __pty_slave[sizeof (fhandler_pty_slave)];
-  char __virtual[sizeof (fhandler_virtual)];
-  char __windows[sizeof (fhandler_windows)];
+  字符 __termios[大小 (fhandler_termios)];
+  字符 __pty_common[大小 (fhandler_pty_common)];
+  字符 __pty_slave[大小 (fhandler_pty_slave)];
+  字符 __virtual[大小 (fhandler_virtual)];
+  字符 __windows[大小 (fhandler_windows)];
 } fhandler_union;

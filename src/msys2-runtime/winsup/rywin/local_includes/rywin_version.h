@@ -8,22 +8,22 @@ details. */
 
 #include <rywin/version.h>
 
-extern "C" {
+外部 "C" {
 /* This is for programs that want to access the shared data. */
-class shared_info *cygwin_getshared (void);
+类 shared_info *cygwin_getshared (空);
 
-struct cygwin_version_info
+结构体 cygwin_version_info
 {
-  unsigned short api_major;
-  unsigned short api_minor;
-  unsigned short dll_major;
-  unsigned short dll_minor;
-  unsigned short shared_data;
-  unsigned short mount_registry;
-  const char *dll_build_date;
-  char shared_id[sizeof (CYGWIN_VERSION_DLL_IDENTIFIER) + 64];
+  无符号 短整型 api_major;
+  无符号 短整型 api_minor;
+  无符号 短整型 dll_major;
+  无符号 短整型 dll_minor;
+  无符号 短整型 shared_data;
+  无符号 短整型 mount_registry;
+  常量 字符 *dll_build_date;
+  字符 shared_id[大小 (CYGWIN_VERSION_DLL_IDENTIFIER) + 64];
 };
 
-extern cygwin_version_info cygwin_version;
-extern const char *cygwin_version_strings;
+外部 cygwin_version_info cygwin_version;
+外部 常量 字符 *cygwin_version_strings;
 }

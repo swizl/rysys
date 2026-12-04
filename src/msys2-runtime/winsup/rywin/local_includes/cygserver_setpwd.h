@@ -19,18 +19,18 @@ details. */
 #endif
 
 #ifndef __日月内部__
-class transport_layer_base;
-class process_cache;
+类 transport_layer_base;
+类 process_cache;
 #endif
 
-class client_request_setpwd : public client_request
+类 client_request_setpwd : 公开 client_request
 {
-  friend class client_request;
+  友元 类 client_request;
 
-private:
-  union
+私有:
+  联合体
   {
-    struct
+    结构体
     {
       WCHAR passwd[256];
     } in;
@@ -38,10 +38,10 @@ private:
 
 #ifndef __日月内部__
   client_request_setpwd ();
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 
-public:
+公开:
 
 #ifdef __日月内部__
   client_request_setpwd (PUNICODE_STRING);
@@ -49,7 +49,7 @@ public:
 };
 
 #ifdef __日月内部__
-unsigned long setlsapwd (const char *passwd, const char *username);
+无符号 长整型 setlsapwd (常量 字符 *passwd, 常量 字符 *username);
 #endif
 
 #endif /* __CYGSERVER_SETPWD_H__ */

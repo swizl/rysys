@@ -8,7 +8,7 @@ details. */
 
 #pragma once
 
-extern "C"
+外部 "C"
 {
 
   PVOID create_new_main_thread_stack (PVOID &allocationbase);

@@ -17,19 +17,19 @@ details. */
 #include <new>
 
 /* This is an optional struct pointed to by per_process if it exists.  */
-struct per_process_cxx_malloc
+结构体 per_process_cxx_malloc
 {
-  void *(*oper_new) (std::size_t);
-  void *(*oper_new__) (std::size_t);
-  void (*oper_delete) (void *);
-  void (*oper_delete__) (void *);
-  void *(*oper_new_nt) (std::size_t, const std::nothrow_t &);
-  void *(*oper_new___nt) (std::size_t, const std::nothrow_t &);
-  void (*oper_delete_nt) (void *, const std::nothrow_t &);
-  void (*oper_delete___nt) (void *, const std::nothrow_t &);
+  空 *(*oper_new) (std::size_t);
+  空 *(*oper_new__) (std::size_t);
+  空 (*oper_delete) (空 *);
+  空 (*oper_delete__) (空 *);
+  空 *(*oper_new_nt) (std::size_t, 常量 std::nothrow_t &);
+  空 *(*oper_new___nt) (std::size_t, 常量 std::nothrow_t &);
+  空 (*oper_delete_nt) (空 *, 常量 std::nothrow_t &);
+  空 (*oper_delete___nt) (空 *, 常量 std::nothrow_t &);
 };
 
 /* Defined in cxx.cc  */
-extern struct per_process_cxx_malloc default_cygwin_cxx_malloc;
+外部 结构体 per_process_cxx_malloc default_cygwin_cxx_malloc;
 
 #endif /* _CYGWIN_CXX_H */

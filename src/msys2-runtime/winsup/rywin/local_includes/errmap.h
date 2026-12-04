@@ -4,7 +4,7 @@
    be easily added to this new array manually on demand. */
 
 /* FIXME: Some of these choices are arbitrary! */
-constexpr uint8_t errmap[] =
+常量表达式 uint8_t errmap[] =
 {
   0,			/* 0: ERROR_SUCCESS */
   EBADRQC,		/* 1: ERROR_INVALID_FUNCTION */
@@ -9008,11 +9008,11 @@ constexpr uint8_t errmap[] =
   0,			/* 8999 */
 };
 
-constexpr unsigned errmap_size = sizeof (errmap) / sizeof (errmap[0]);
+常量表达式 无符号 errmap_size = 大小 (errmap) / 大小 (errmap[0]);
 
 /* Some consistency checks. */
-static_assert (errmap_size == 8999 + 1);
-static_assert (EINTR == errmap[/* 104 */ ERROR_INVALID_AT_INTERRUPT_TIME]);
-static_assert (ENXIO == errmap[/* 1006 */ ERROR_FILE_INVALID]);
-static_assert (EAGAIN == errmap[/* 2404 */ ERROR_DEVICE_IN_USE]);
-static_assert (EIO == errmap[/* 8341 */ ERROR_DS_GENERIC_ERROR]);
+断言 (errmap_size == 8999 + 1);
+断言 (EINTR == errmap[/* 104 */ ERROR_INVALID_AT_INTERRUPT_TIME]);
+断言 (ENXIO == errmap[/* 1006 */ ERROR_FILE_INVALID]);
+断言 (EAGAIN == errmap[/* 2404 */ ERROR_DEVICE_IN_USE]);
+断言 (EIO == errmap[/* 8341 */ ERROR_DS_GENERIC_ERROR]);

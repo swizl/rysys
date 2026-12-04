@@ -49,116 +49,116 @@ details. */
 /* # of millisecs per second. */
 #define MSPERSEC (1000L)
 
-class clk_t
+类 clk_t
 {
- protected:
+ 保护:
   /* Some values are returned as ticks/s, some as 100ns period of a
      single tick.  Store the original value and use a computation method
      making the most sense for the value given, to avoid rounding issues. */
-  union
+  联合体
     {
       LONGLONG ticks_per_sec;
       LONGLONG period;
     };
-  void init ();
-  virtual int now (clockid_t, struct timespec *) = 0;
+  空 init ();
+  虚函数 整数 now (clockid_t, 结构体 timespec *) = 0;
 
- public:
-  int nsecs (clockid_t _id, struct timespec *ts)
+ 公开:
+  整数 nsecs (clockid_t _id, 结构体 timespec *ts)
   {
-    return now (_id, ts);
+    返回 now (_id, ts);
   }
-  virtual void resolution (struct timespec *);
+  虚函数 空 resolution (结构体 timespec *);
 
   /* shortcuts for non-process/thread clocks */
-  void nsecs (struct timespec *ts)
+  空 nsecs (结构体 timespec *ts)
   {
     now (0, ts);
   }
   ULONGLONG nsecs ()
   {
-    struct timespec ts;
+    结构体 timespec ts;
     now (0, &ts);
-    return (ULONGLONG) ts.tv_sec * NSPERSEC + ts.tv_nsec;
+    返回 (ULONGLONG) ts.tv_sec * NSPERSEC + ts.tv_nsec;
   }
   LONGLONG n100secs ()
   {
-    struct timespec ts;
+    结构体 timespec ts;
     now (0, &ts);
-    return ts.tv_sec * NS100PERSEC + ts.tv_nsec / (NSPERSEC/NS100PERSEC);
+    返回 ts.tv_sec * NS100PERSEC + ts.tv_nsec / (NSPERSEC/NS100PERSEC);
   }
   LONGLONG usecs ()
   {
-    struct timespec ts;
+    结构体 timespec ts;
     now (0, &ts);
-    return ts.tv_sec * USPERSEC + ts.tv_nsec / (NSPERSEC/USPERSEC);
+    返回 ts.tv_sec * USPERSEC + ts.tv_nsec / (NSPERSEC/USPERSEC);
   }
   LONGLONG msecs ()
   {
-    struct timespec ts;
+    结构体 timespec ts;
     now (0, &ts);
-    return ts.tv_sec * MSPERSEC + ts.tv_nsec / (NSPERSEC/MSPERSEC);
+    返回 ts.tv_sec * MSPERSEC + ts.tv_nsec / (NSPERSEC/MSPERSEC);
   }
 };
 
-class clk_realtime_coarse_t : public clk_t
+类 clk_realtime_coarse_t : 公开 clk_t
 {
-  virtual int now (clockid_t, struct timespec *);
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
 };
 
-class clk_realtime_t : public clk_t
+类 clk_realtime_t : 公开 clk_t
 {
-  void init ();
-  virtual int now (clockid_t, struct timespec *);
- public:
-  virtual void resolution (struct timespec *);
+  空 init ();
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
+ 公开:
+  虚函数 空 resolution (结构体 timespec *);
 };
 
-class clk_process_t : public clk_t
+类 clk_process_t : 公开 clk_t
 {
-  virtual int now (clockid_t, struct timespec *);
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
 };
 
-class clk_thread_t : public clk_t
+类 clk_thread_t : 公开 clk_t
 {
-  virtual int now (clockid_t, struct timespec *);
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
 };
 
-class clk_monotonic_t : public clk_t
+类 clk_monotonic_t : 公开 clk_t
 {
- protected:
-  void init ();
- private:
-  virtual int now (clockid_t, struct timespec *);
- public:
-  virtual void resolution (struct timespec *);
+ 保护:
+  空 init ();
+ 私有:
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
+ 公开:
+  虚函数 空 resolution (结构体 timespec *);
   /* Under strace 1st call is so early that vtable is NULL. */
   LONGLONG strace_usecs ()
   {
-    struct timespec ts;
+    结构体 timespec ts;
     clk_monotonic_t::now (0, &ts);
-    return ts.tv_sec * USPERSEC + ts.tv_nsec / (NSPERSEC/USPERSEC);
+    返回 ts.tv_sec * USPERSEC + ts.tv_nsec / (NSPERSEC/USPERSEC);
   }
 };
 
-class clk_monotonic_coarse_t : public clk_t
+类 clk_monotonic_coarse_t : 公开 clk_t
 {
-  virtual int now (clockid_t, struct timespec *);
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
 };
 
-class clk_boottime_t : public clk_monotonic_t
+类 clk_boottime_t : 公开 clk_monotonic_t
 {
-  virtual int now (clockid_t, struct timespec *);
+  虚函数 整数 now (clockid_t, 结构体 timespec *);
 };
 
 clk_t *get_clock (clockid_t clk_id);
 
 /* Compute interval between two timespec timestamps: ts1  = ts1 - ts0. */
-static inline void
-ts_diff (const struct timespec &ts0, struct timespec &ts1)
+静态 内联 空
+ts_diff (常量 结构体 timespec &ts0, 结构体 timespec &ts1)
 {
   ts1.tv_nsec -= ts0.tv_nsec;
-  if (ts1.tv_nsec < 0)
+  如果 (ts1.tv_nsec < 0)
     {
       ts1.tv_nsec += NSPERSEC;
       --ts1.tv_sec;
@@ -166,12 +166,12 @@ ts_diff (const struct timespec &ts0, struct timespec &ts1)
   ts1.tv_sec -= ts0.tv_sec;
 }
 
-static inline bool
-valid_timespec (const timespec& ts)
+静态 内联 布尔类型
+valid_timespec (常量 timespec& ts)
 {
-  if (ts.tv_nsec < 0 || ts.tv_nsec >= NSPERSEC || ts.tv_sec < 0)
-    return false;
-  return true;
+  如果 (ts.tv_nsec < 0 || ts.tv_nsec >= NSPERSEC || ts.tv_sec < 0)
+    返回 假;
+  返回 真;
 }
 
 #endif /*__CLOCK_H__*/

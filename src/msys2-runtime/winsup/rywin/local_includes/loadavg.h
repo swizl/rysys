@@ -9,16 +9,16 @@
 #ifndef LOADAVG_H
 #define LOADAVG_H
 
-class loadavginfo
+类 loadavginfo
 {
-  double loadavg[3];
+  双精度 loadavg[3];
   time_t last_time;
 
- public:
-  void initialize ();
-  int fetch (double _loadavg[], int nelem);
-  void update_loadavg ();
-  void calc_load (int index, int delta_time, int decay_time, double n);
+ 公开:
+  空 initialize ();
+  整数 fetch (双精度 _loadavg[], 整数 nelem);
+  空 update_loadavg ();
+  空 calc_load (整数 index, 整数 delta_time, 整数 decay_time, 双精度 n);
 };
 
 #endif /* LOADAVG_H */

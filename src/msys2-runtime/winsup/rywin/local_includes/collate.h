@@ -8,17 +8,17 @@ details. */
 
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-extern const int __collate_load_error;
+外部 常量 整数 __collate_load_error;
 
-extern int __wcollate_range_cmp (wint_t, wint_t);
-extern int __wscollate_range_cmp (wint_t *, wint_t *, size_t, size_t);
+外部 整数 __wcollate_range_cmp (wint_t, wint_t);
+外部 整数 __wscollate_range_cmp (wint_t *, wint_t *, size_t, size_t);
 
-int is_unicode_equiv (wint_t, wint_t);
+整数 is_unicode_equiv (wint_t, wint_t);
 
-int is_unicode_coll_elem (const wint_t *);
+整数 is_unicode_coll_elem (常量 wint_t *);
 
 size_t next_unicode_char (wint_t *);
 

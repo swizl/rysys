@@ -21,7 +21,7 @@ details. */
 #define TEXT_IS_POSIX		(0x2000)
 
 /* Internal ACL representation. */
-struct __acl_t
+结构体 __acl_t
 {
   uint64_t magic;	/* Must be ACL_MAGIC.				*/
   uint16_t max_count;	/* Max. number of entries.			*/
@@ -31,38 +31,38 @@ struct __acl_t
   aclent_t *entry;	/* Pointer to variable array of ACL entries.	*/
 };
 
-inline acl_entry_t
+内联 acl_entry_t
 __to_entry (acl_t acl, uint16_t idx)
 {
-  return ((uint64_t) idx << 48) | (uint64_t) ((uintptr_t) acl);
+  返回 ((uint64_t) idx << 48) | (uint64_t) ((uintptr_t) acl);
 }
 #define __to_permset(a,i)	((acl_permset_t)__to_entry((a),(i)))
 
-inline acl_t
+内联 acl_t
 __from_entry (acl_entry_t entry_d, uint16_t &idx)
 {
   idx = entry_d >> 48;
   acl_t acl = (acl_t) (entry_d & ~((uint64_t) 0xffff << 48));
-  if (acl->magic != ACL_MAGIC)
-    return NULL;
-  if (idx >= acl->count)
-    return NULL;
-  if (acl->entry[idx].a_type == ACL_DELETED_TAG)
-    return NULL;
-  return acl;
+  如果 (acl->magic != ACL_MAGIC)
+    返回 NULL;
+  如果 (idx >= acl->count)
+    返回 NULL;
+  如果 (acl->entry[idx].a_type == ACL_DELETED_TAG)
+    返回 NULL;
+  返回 acl;
 }
 #define __from_permset(p,i)	__from_entry((acl_permset_t)(p),(i))
 
 /* External (but opaque) ACL representation. */
-struct __acl_ext_t
+结构体 __acl_ext_t
 {
   uint16_t count;	/* Number of used entries.			*/
   aclent_t entry[0];	/* Variable array of ACL entries.		*/
 };
 
 /* Shared functions defined in sec_acl.cc. */
-mode_t __aclcalcmask (aclent_t *, int);
-int __aclsort (int, aclent_t *);
-int __aclcheck (aclent_t *, int, int *, bool);
-char *__acltotext (aclent_t *, int, const char *, char, int);
-void *__aclfromtext (const char *, int *, bool);
+mode_t __aclcalcmask (aclent_t *, 整数);
+整数 __aclsort (整数, aclent_t *);
+整数 __aclcheck (aclent_t *, 整数, 整数 *, 布尔类型);
+字符 *__acltotext (aclent_t *, 整数, 常量 字符 *, 字符, 整数);
+空 *__aclfromtext (常量 字符 *, 整数 *, 布尔类型);

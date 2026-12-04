@@ -8,7 +8,7 @@ details. */
 
 #include <setjmp.h>
 
-enum child_info_types
+枚举 child_info_types
 {
   _CH_NADA = 0,
   _CH_EXEC = 1,
@@ -17,7 +17,7 @@ enum child_info_types
   _CH_WHOOPS = 4
 };
 
-enum child_status
+枚举 child_status
 {
   _CI_STRACED	 = 0x01,
   _CI_ISCYGWIN	 = 0x02,
@@ -36,7 +36,7 @@ enum child_status
 #define CURR_CHILD_INFO_MAGIC 0x3c5c4429U
 
 #include "pinfo.h"
-struct cchildren
+结构体 cchildren
 {
   pid_t pid;
   pinfo_minimal p;
@@ -45,18 +45,18 @@ struct cchildren
 /* NOTE: Do not make gratuitous changes to the names or organization of the
    below class.  The layout is checksummed to determine compatibility between
    different cygwin versions. */
-class child_info
+类 child_info
 {
-public:
+公开:
   DWORD msv_count;	// set to 0
   DWORD cb;		// size of this record
   DWORD intro;		// improbable string
   DWORD magic;		// magic number unique to child_info
-  unsigned short type;	// type of record, exec, spawn, fork
+  无符号 短整型 type;	// type of record, exec, spawn, fork
   init_cygheap *cygheap;
-  void *cygheap_max;
-  unsigned char flag;
-  int retry;		// number of times we've tried to start child process
+  空 *cygheap_max;
+  无符号 字符 flag;
+  整数 retry;		// number of times we've tried to start child process
   HANDLE rd_proc_pipe;
   HANDLE wr_proc_pipe;
   HANDLE subproc_ready;	// used for synchronization with parent
@@ -64,141 +64,141 @@ public:
   HANDLE parent;
   DWORD parent_winpid;
   DWORD cygheap_reserve_sz;
-  unsigned fhandler_union_cb;
+  无符号 fhandler_union_cb;
   DWORD exit_code;	// process exit code
-  static int retry_count;// retry count;
+  静态 整数 retry_count;// retry count;
   sigset_t sigmask;
 
-  child_info (unsigned, child_info_types, bool);
+  child_info (无符号, child_info_types, 布尔类型);
   child_info (): subproc_ready (NULL), parent (NULL) {}
   ~child_info ();
-  void refresh_cygheap () { cygheap_max = ::cygheap_max; }
-  void ready (bool);
-  bool sync (int, HANDLE&, DWORD);
+  空 refresh_cygheap () { cygheap_max = ::cygheap_max; }
+  空 ready (布尔类型);
+  布尔类型 sync (整数, HANDLE&, DWORD);
   DWORD proc_retry (HANDLE);
-  bool isstraced () const {return !!(flag & _CI_STRACED);}
-  bool iscygwin () const {return !!(flag & _CI_ISCYGWIN);}
-  bool saw_ctrl_c () const {return !!(flag & _CI_SAW_CTRL_C);}
-  bool silentfail () const {return !!(flag & _CI_SILENTFAIL);}
-  void prefork (bool = false);
-  void cleanup ();
-  void postfork (pinfo& child)
+  布尔类型 isstraced () 常量 {返回 !!(flag & _CI_STRACED);}
+  布尔类型 iscygwin () 常量 {返回 !!(flag & _CI_ISCYGWIN);}
+  布尔类型 saw_ctrl_c () 常量 {返回 !!(flag & _CI_SAW_CTRL_C);}
+  布尔类型 silentfail () 常量 {返回 !!(flag & _CI_SILENTFAIL);}
+  空 prefork (布尔类型 = 假);
+  空 cleanup ();
+  空 postfork (pinfo& child)
   {
     ForceCloseHandle (wr_proc_pipe);
     wr_proc_pipe = NULL;
     child.set_rd_proc_pipe (rd_proc_pipe);
     rd_proc_pipe = NULL;
   }
-  void silentfail (bool f)
+  空 silentfail (布尔类型 f)
   {
-    if (f)
+    如果 (f)
       flag |= _CI_SILENTFAIL;
-    else
+    否则
       flag &= ~_CI_SILENTFAIL;
   }
 };
 
-class mount_info;
+类 mount_info;
 
-class child_info_fork: public child_info
+类 child_info_fork: 公开 child_info
 {
-public:
+公开:
   HANDLE forker_finished;// for synchronization with child
   jmp_buf jmp;		// where child will jump to
-  void *stackaddr;	// DeallocationStack or user-provided allocation address
+  空 *stackaddr;	// DeallocationStack or user-provided allocation address
 			// of parent thread
-  void *stacklimit;	// StackLimit of parent thread
-  void *stackbase;	// StackBase of parent thread
+  空 *stacklimit;	// StackLimit of parent thread
+  空 *stackbase;	// StackBase of parent thread
   size_t guardsize;     // size of POSIX guard region or (size_t) -1 if
 			// user stack
   child_info_fork ();
-  void handle_fork ();
-  bool abort (const char *fmt = NULL, ...);
-  void alloc_stack ();
+  空 handle_fork ();
+  布尔类型 abort (常量 字符 *fmt = NULL, ...);
+  空 alloc_stack ();
 };
 
-class fhandler_base;
+类 fhandler_base;
 
-class cygheap_exec_info
+类 cygheap_exec_info
 {
-public:
-  int argc;
-  char **argv;
-  int envc;
-  char **envp;
+公开:
+  整数 argc;
+  字符 **argv;
+  整数 envc;
+  字符 **envp;
   HANDLE myself_pinfo;
-  int nchildren;
+  整数 nchildren;
   cchildren children[0];
-  static cygheap_exec_info *alloc ();
-  void record_children ();
-  void reattach_children (HANDLE);
+  静态 cygheap_exec_info *alloc ();
+  空 record_children ();
+  空 reattach_children (HANDLE);
 };
 
-class child_info_spawn: public child_info
+类 child_info_spawn: 公开 child_info
 {
   HANDLE hExeced;
   HANDLE ev;
   HANDLE sem;
   pid_t cygpid;
-public:
+公开:
   cygheap_exec_info *moreinfo;
-  int __stdin;
-  int __stdout;
+  整数 __stdin;
+  整数 __stdout;
 
-  void cleanup ();
+  空 cleanup ();
   child_info_spawn () {};
   child_info_spawn (child_info_types);
-  child_info_spawn (child_info_types, bool);
-  void record_children ();
-  void reattach_children ();
-  void *operator new (size_t, void *p) __attribute__ ((nothrow)) {return p;}
-  void set (child_info_types ci, bool b) { new (this) child_info_spawn (ci, b);}
-  void handle_spawn ();
-  void set_sem (HANDLE _sem)
+  child_info_spawn (child_info_types, 布尔类型);
+  空 record_children ();
+  空 reattach_children ();
+  空 *运算符 新建 (size_t, 空 *p) 属性 ((nothrow)) {返回 p;}
+  空 set (child_info_types ci, 布尔类型 b) { 新建 (这个) child_info_spawn (ci, b);}
+  空 handle_spawn ();
+  空 set_sem (HANDLE _sem)
   {
     /* Don't leak semaphore handle into exec'ed process. */
     SetHandleInformation (sem = _sem, HANDLE_FLAG_INHERIT, 0);
   }
-  bool set_saw_ctrl_c ()
+  布尔类型 set_saw_ctrl_c ()
   {
-    if (!has_execed ())
-      return false;
+    如果 (!has_execed ())
+      返回 假;
     flag |= _CI_SAW_CTRL_C;
-    return true;
+    返回 真;
   }
-  bool signal_myself_exited ()
+  布尔类型 signal_myself_exited ()
   {
-    if (!ev)
-      return false;
-    else
+    如果 (!ev)
+      返回 假;
+    否则
       {
 	SetEvent (ev);
-	return true;
+	返回 真;
       }
   }
-  void wait_for_myself ();
-  bool has_execed () const
+  空 wait_for_myself ();
+  布尔类型 has_execed () 常量
   {
-    if (hExeced)
-      return true;
-    if (type != _CH_EXEC)
-      return false;
-    return !!hExeced;
+    如果 (hExeced)
+      返回 真;
+    如果 (type != _CH_EXEC)
+      返回 假;
+    返回 !!hExeced;
   }
-  bool get_parent_handle ();
-  bool has_execed_cygwin () const { return iscygwin () && has_execed (); }
-  operator HANDLE& () {return hExeced;}
-  int worker (const char *, const char *const *, const char *const [],
-		     int, int = -1, int = -1);
+  布尔类型 get_parent_handle ();
+  布尔类型 has_execed_cygwin () 常量 { 返回 iscygwin () && has_execed (); }
+  运算符 HANDLE& () {返回 hExeced;}
+  整数 worker (常量 字符 *, 常量 字符 *常量 *, 常量 字符 *常量 [],
+		     整数, 整数 = -1, 整数 = -1);
 };
 
-extern child_info_spawn ch_spawn;
+外部 child_info_spawn ch_spawn;
 
 #define have_execed ch_spawn.has_execed ()
 #define have_execed_cygwin ch_spawn.has_execed_cygwin ()
 
-extern "C" {
-extern child_info *child_proc_info;
-extern child_info_spawn *spawn_info asm (_SYMSTR (child_proc_info));
-extern child_info_fork *fork_info asm (_SYMSTR (child_proc_info));
+外部 "C" {
+外部 child_info *child_proc_info;
+外部 child_info_spawn *spawn_info 汇编 (_SYMSTR (child_proc_info));
+外部 child_info_fork *fork_info 汇编 (_SYMSTR (child_proc_info));
 }

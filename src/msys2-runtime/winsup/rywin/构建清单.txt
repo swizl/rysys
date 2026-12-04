@@ -255,7 +255,7 @@ add_custom_command(OUTPUT "${GEN}/shared_info_magic.h"
   COMMAND "${BASH_EXECUTABLE}" "${CS}/scripts/cygmagic"
           "${GEN}/shared_info_magic.h" "${CYG_PP} -E -x c++"
           "${CS}/local_includes/shared_info.h"
-          SHARED_MAGIC "class shared_info" USER_MAGIC "class user_info"
+          SHARED_MAGIC "类 shared_info" USER_MAGIC "类 user_info"
   DEPENDS "${CS}/local_includes/shared_info.h" "${GEN}/config.h"
   COMMENT "Generating shared_info_magic.h")
 
@@ -263,7 +263,7 @@ add_custom_command(OUTPUT "${GEN}/child_info_magic.h"
   COMMAND "${BASH_EXECUTABLE}" "${CS}/scripts/cygmagic"
           "${GEN}/child_info_magic.h" "${CYG_PP} -E -x c++"
           "${CS}/local_includes/child_info.h"
-          CHILD_INFO_MAGIC "class child_info"
+          CHILD_INFO_MAGIC "类 child_info"
   DEPENDS "${CS}/local_includes/child_info.h" "${GEN}/config.h"
   COMMENT "Generating child_info_magic.h")
 

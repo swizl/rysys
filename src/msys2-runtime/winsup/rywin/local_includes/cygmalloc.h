@@ -7,25 +7,25 @@ Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
 
-void dlfree (void *p);
-void *dlmalloc (size_t size);
-void *dlrealloc (void *p, size_t size);
-void *dlcalloc (size_t nmemb, size_t size);
-void *dlmemalign (size_t alignment, size_t bytes);
-void *dlvalloc (size_t bytes);
-size_t dlmalloc_usable_size (void *p);
-int dlmalloc_trim (size_t);
-int dlmallopt (int p, int v);
-void dlmalloc_stats ();
+空 dlfree (空 *p);
+空 *dlmalloc (size_t size);
+空 *dlrealloc (空 *p, size_t size);
+空 *dlcalloc (size_t nmemb, size_t size);
+空 *dlmemalign (size_t alignment, size_t bytes);
+空 *dlvalloc (size_t bytes);
+size_t dlmalloc_usable_size (空 *p);
+整数 dlmalloc_trim (size_t);
+整数 dlmallopt (整数 p, 整数 v);
+空 dlmalloc_stats ();
 
 #define MALLOC_ALIGNMENT ((size_t)16U)
 
 #if defined (DLMALLOC_VERSION)	/* Building malloc.cc */
 
-extern "C" void __set_ENOMEM ();
+外部 "C" 空 __set_ENOMEM ();
 # define MALLOC_FAILURE_ACTION	__set_ENOMEM ()
 # define USE_DL_PREFIX 1
 
@@ -33,8 +33,8 @@ extern "C" void __set_ENOMEM ();
 
 # define __malloc_lock() AcquireSRWLockExclusive (&mallock)
 # define __malloc_unlock() ReleaseSRWLockExclusive (&mallock)
-extern SRWLOCK NO_COPY mallock;
-void malloc_init ();
+外部 SRWLOCK NO_COPY mallock;
+空 malloc_init ();
 
 #endif
 

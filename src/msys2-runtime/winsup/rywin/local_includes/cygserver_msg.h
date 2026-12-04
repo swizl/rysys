@@ -20,16 +20,16 @@ details. */
 #include "cygserver_ipc.h"
 
 #ifndef __日月内部__
-class transport_layer_base;
-class process_cache;
+类 transport_layer_base;
+类 process_cache;
 #endif
 
-class client_request_msg : public client_request
+类 client_request_msg : 公开 client_request
 {
-  friend class client_request;
+  友元 类 client_request;
 
-public:
-  enum msgop_t
+公开:
+  枚举 msgop_t
     {
       MSGOP_msgctl,
       MSGOP_msgget,
@@ -37,53 +37,53 @@ public:
       MSGOP_msgsnd
     };
 
-private:
-  union
+私有:
+  联合体
   {
-    struct
+    结构体
     {
       msgop_t msgop;
       proc ipcblk;
-      union
+      联合体
       {
-	struct msgctl_args ctlargs;
-	struct msgget_args getargs;
-	struct msgrcv_args rcvargs;
-	struct msgsnd_args sndargs;
+	结构体 msgctl_args ctlargs;
+	结构体 msgget_args getargs;
+	结构体 msgrcv_args rcvargs;
+	结构体 msgsnd_args sndargs;
       };
     } in;
 
-    union {
-      int ret;
+    联合体 {
+      整数 ret;
       ssize_t rcv;
     } out;
   } _parameters;
 
 #ifndef __日月内部__
   client_request_msg ();
-  virtual void serve (transport_layer_base *, process_cache *);
+  虚函数 空 serve (transport_layer_base *, process_cache *);
 #endif
 
-public:
+公开:
 
 #ifdef __日月内部__
-  client_request_msg (int, int, struct msqid_ds *);	// msgctl
-  client_request_msg (key_t, int);			// msgget
-  client_request_msg (int, void *, size_t, long, int);	// msgrcv
-  client_request_msg (int, const void *, size_t, int);	// msgsnd
+  client_request_msg (整数, 整数, 结构体 msqid_ds *);	// msgctl
+  client_request_msg (key_t, 整数);			// msgget
+  client_request_msg (整数, 空 *, size_t, 长整型, 整数);	// msgrcv
+  client_request_msg (整数, 常量 空 *, size_t, 整数);	// msgsnd
 #endif
 
-  int retval () const { return msglen () ? _parameters.out.ret : -1; }
-  ssize_t rcvval () const { return _parameters.out.rcv; }
+  整数 retval () 常量 { 返回 msglen () ? _parameters.out.ret : -1; }
+  ssize_t rcvval () 常量 { 返回 _parameters.out.rcv; }
 };
 
 #ifndef __日月内部__
-int msginit ();
-int msgunload ();
-int msgctl (struct thread *, struct msgctl_args *);
-int msgget (struct thread *, struct msgget_args *);
-int msgsnd (struct thread *, struct msgsnd_args *);
-int msgrcv (struct thread *, struct msgrcv_args *);
+整数 msginit ();
+整数 msgunload ();
+整数 msgctl (结构体 thread *, 结构体 msgctl_args *);
+整数 msgget (结构体 thread *, 结构体 msgget_args *);
+整数 msgsnd (结构体 thread *, 结构体 msgsnd_args *);
+整数 msgrcv (结构体 thread *, 结构体 msgrcv_args *);
 #endif
 
 #endif /* __CYGSERVER_MSG_H__ */

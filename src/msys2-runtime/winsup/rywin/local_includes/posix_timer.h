@@ -10,13 +10,13 @@ details. */
 #define __POSIX_TIMER_H__
 
 #define TT_MAGIC 0x513e4a1c
-class timer_tracker
+类 timer_tracker
 {
-  unsigned magic;
+  无符号 magic;
   SRWLOCK srwlock;
   clockid_t clock_id;
   sigevent evp;
-  struct itimerspec time_spec;
+  结构体 itimerspec time_spec;
   HANDLE timer;
   HANDLE cancel_evt;
   HANDLE sync_thr;
@@ -25,30 +25,30 @@ class timer_tracker
   LONG overrun_count_curr;
   LONG64 overrun_count;
 
-  bool cancel ();
+  布尔类型 cancel ();
 
- public:
-  void *operator new (size_t, void *p) __attribute__ ((nothrow)) {return p;}
-  void operator delete (void *p) { HeapFree (GetProcessHeap (), 0, p); }
-  timer_tracker (clockid_t, const sigevent *);
+ 公开:
+  空 *运算符 新建 (size_t, 空 *p) 属性 ((nothrow)) {返回 p;}
+  空 运算符 删除 (空 *p) { HeapFree (GetProcessHeap (), 0, p); }
+  timer_tracker (clockid_t, 常量 sigevent *);
   ~timer_tracker ();
-  inline bool is_timer_tracker () const { return magic == TT_MAGIC; }
-  inline sigevent_t *sigevt () { return &evp; }
-  inline int getoverrun () const { return overrun_count_curr; }
+  内联 布尔类型 is_timer_tracker () 常量 { 返回 magic == TT_MAGIC; }
+  内联 sigevent_t *sigevt () { 返回 &evp; }
+  内联 整数 getoverrun () 常量 { 返回 overrun_count_curr; }
 
-  LONG64 get_clock_now () const { return get_clock (clock_id)->n100secs (); }
-  LONG64 get_exp_ts () const { return exp_ts; }
-  LONG64 get_interval () const { return interval; }
-  void set_exp_ts (LONG64 ts) { exp_ts = ts; }
+  LONG64 get_clock_now () 常量 { 返回 get_clock (clock_id)->n100secs (); }
+  LONG64 get_exp_ts () 常量 { 返回 exp_ts; }
+  LONG64 get_interval () 常量 { 返回 interval; }
+  空 set_exp_ts (LONG64 ts) { exp_ts = ts; }
 
-  bool arm_overrun_event (LONG64);
+  布尔类型 arm_overrun_event (LONG64);
   LONG disarm_overrun_event ();
 
-  int gettime (itimerspec *, bool);
-  int settime (int, const itimerspec *, itimerspec *);
+  整数 gettime (itimerspec *, 布尔类型);
+  整数 settime (整数, 常量 itimerspec *, itimerspec *);
 
   DWORD thread_func ();
-  static void fixup_after_fork ();
+  静态 空 fixup_after_fork ();
 };
 
 #endif /* __POSIX_TIMER_H__ */

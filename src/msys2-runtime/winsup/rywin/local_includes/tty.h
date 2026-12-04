@@ -32,188 +32,188 @@ details. */
 #define MIN_CTRL_C_SLOP 50
 #endif
 
-typedef void *HPCON;
+类型定义 空 *HPCON;
 
 #include "devices.h"
-class tty_min
+类 tty_min
 {
   pid_t sid;	/* Session ID of tty */
-  struct status_flags
+  结构体 status_flags
   {
-    unsigned initialized : 1;	/* Set if tty is initialized */
+    无符号 initialized : 1;	/* Set if tty is initialized */
   } status;
 
-public:
+公开:
   pid_t pgid;
-  bool output_stopped;		/* FIXME: Maybe do this with a mutex someday? */
+  布尔类型 output_stopped;		/* FIXME: Maybe do this with a mutex someday? */
   fh_devices ntty;
   ULONGLONG last_ctrl_c;	/* tick count of last ctrl-c */
-  bool is_console;
-  int last_sig;
+  布尔类型 is_console;
+  整数 last_sig;
 
-  IMPLEMENT_STATUS_FLAG (bool, initialized)
+  IMPLEMENT_STATUS_FLAG (布尔类型, initialized)
 
-  struct termios ti;
-  struct winsize winsize;
+  结构体 termios ti;
+  结构体 winsize winsize;
 
   /* ioctl requests buffer */
-  int cmd;
-  union
+  整数 cmd;
+  联合体
   {
-    struct termios termios;
-    struct winsize winsize;
-    int value;
+    结构体 termios termios;
+    结构体 winsize winsize;
+    整数 value;
     pid_t pid;
   } arg;
   /* XXX_retval variables holds master's completion codes. Error are stored as
    * -ERRNO
    */
-  int ioctl_retval;
+  整数 ioctl_retval;
 
-  void setntty (_major_t t, _minor_t n) {ntty = (fh_devices) FHDEV (t, n);}
-  dev_t getntty () const {return ntty;}
-  _minor_t get_minor () const {return device::minor (ntty);}
-  pid_t getpgid () const {return pgid;}
-  void setpgid (int pid);
-  int getsid () const {return sid;}
-  void setsid (pid_t tsid) {sid = tsid;}
-  void kill_pgrp (int, pid_t target_pgid = 0);
-  int is_orphaned_process_group (int);
-  const char *ttyname () __attribute (());
+  空 setntty (_major_t t, _minor_t n) {ntty = (fh_devices) FHDEV (t, n);}
+  dev_t getntty () 常量 {返回 ntty;}
+  _minor_t get_minor () 常量 {返回 device::minor (ntty);}
+  pid_t getpgid () 常量 {返回 pgid;}
+  空 setpgid (整数 pid);
+  整数 getsid () 常量 {返回 sid;}
+  空 setsid (pid_t tsid) {sid = tsid;}
+  空 kill_pgrp (整数, pid_t target_pgid = 0);
+  整数 is_orphaned_process_group (整数);
+  常量 字符 *ttyname () __attribute (());
 };
 
 
 /* The name *nat* comes from 'native' which means non-cygwin
    (native windows). They are used for non-cygwin process. */
 
-class fhandler_pty_master;
+类 fhandler_pty_master;
 
-class tty: public tty_min
+类 tty: 公开 tty_min
 {
-  HANDLE get_event (const char *fmt, PSECURITY_ATTRIBUTES sa,
+  HANDLE get_event (常量 字符 *fmt, PSECURITY_ATTRIBUTES sa,
 		    BOOL manual_reset = FALSE);
-public:
+公开:
   pid_t master_pid;	/* PID of tty master process */
 
   /* Transfer direction for fhandler_pty_slave::transfer_input() */
-  enum xfer_dir
+  枚举 xfer_dir
   {
     to_cyg,
     to_nat
   };
-  enum cons_mode
+  枚举 cons_mode
   {
     restore, /* For restoring when exit from cygwin. */
     cygwin,  /* For cygwin apps */
     native   /* For native apps executed from cygwin. */
   };
 
-private:
+私有:
   HANDLE _from_master_nat;
   HANDLE _from_master;
   HANDLE _to_master_nat;
   HANDLE _to_master;
   HANDLE _to_slave_nat;
   HANDLE _to_slave;
-  bool pcon_activated;
-  bool pcon_start;
+  布尔类型 pcon_activated;
+  布尔类型 pcon_start;
   pid_t pcon_start_pid;
-  bool switch_to_nat_pipe;
+  布尔类型 switch_to_nat_pipe;
   DWORD nat_pipe_owner_pid;
   HANDLE pcon_handle_ready_event;
   UINT term_code_page;
   ULONGLONG fwd_last_time;
-  bool fwd_not_empty;
+  布尔类型 fwd_not_empty;
   HANDLE h_pcon_write_pipe;
   HANDLE h_pcon_condrv_reference;
   HANDLE h_pcon_conhost_process;
   HANDLE h_pcon_in;
   HANDLE h_pcon_out;
-  bool pcon_cap_checked;
-  bool has_csi6n;
-  bool need_invisible_console;
+  布尔类型 pcon_cap_checked;
+  布尔类型 has_csi6n;
+  布尔类型 need_invisible_console;
   pid_t invisible_console_pid;
   UINT previous_code_page;
   UINT previous_output_code_page;
-  bool master_is_running_as_service;
-  bool req_xfer_input;
+  布尔类型 master_is_running_as_service;
+  布尔类型 req_xfer_input;
   xfer_dir pty_input_state;
-  bool discard_input;
-  bool stop_fwd_thread;
+  布尔类型 discard_input;
+  布尔类型 stop_fwd_thread;
 
-public:
-  HANDLE from_master_nat () const { return _from_master_nat; }
-  HANDLE from_master () const { return _from_master; }
-  HANDLE to_master_nat () const { return _to_master_nat; }
-  HANDLE to_master () const { return _to_master; }
-  HANDLE to_slave_nat () const { return _to_slave_nat; }
-  HANDLE to_slave () const { return _to_slave; }
-  void set_from_master_nat (HANDLE h) { _from_master_nat = h; }
-  void set_from_master (HANDLE h) { _from_master = h; }
-  void set_to_master_nat (HANDLE h) { _to_master_nat = h; }
-  void set_to_master (HANDLE h) { _to_master = h; }
-  void set_to_slave_nat (HANDLE h) { _to_slave_nat = h; }
-  void set_to_slave (HANDLE h) { _to_slave = h; }
+公开:
+  HANDLE from_master_nat () 常量 { 返回 _from_master_nat; }
+  HANDLE from_master () 常量 { 返回 _from_master; }
+  HANDLE to_master_nat () 常量 { 返回 _to_master_nat; }
+  HANDLE to_master () 常量 { 返回 _to_master; }
+  HANDLE to_slave_nat () 常量 { 返回 _to_slave_nat; }
+  HANDLE to_slave () 常量 { 返回 _to_slave; }
+  空 set_from_master_nat (HANDLE h) { _from_master_nat = h; }
+  空 set_from_master (HANDLE h) { _from_master = h; }
+  空 set_to_master_nat (HANDLE h) { _to_master_nat = h; }
+  空 set_to_master (HANDLE h) { _to_master = h; }
+  空 set_to_slave_nat (HANDLE h) { _to_slave_nat = h; }
+  空 set_to_slave (HANDLE h) { _to_slave = h; }
 
-  int read_retval;
-  bool was_opened;	/* True if opened at least once. */
-  int column;	/* Current Column */
+  整数 read_retval;
+  布尔类型 was_opened;	/* True if opened at least once. */
+  整数 column;	/* Current Column */
 
-  void init ();
+  空 init ();
   HANDLE open_inuse (ACCESS_MASK access);
   HANDLE create_inuse (PSECURITY_ATTRIBUTES);
-  bool slave_alive ();
-  HANDLE open_mutex (const char *mutex, ACCESS_MASK access);
-  inline HANDLE open_output_mutex (ACCESS_MASK access)
-    { return open_mutex (OUTPUT_MUTEX, access); }
-  inline HANDLE open_input_mutex (ACCESS_MASK access)
-    { return open_mutex (INPUT_MUTEX, access); }
-  bool exists ();
-  bool not_allocated (HANDLE&, HANDLE&);
-  void set_master_ctl_closed () {master_pid = -1;}
-  static void create_master (int);
-  static void init_session ();
-  void wait_fwd ();
-  bool pty_input_state_eq (xfer_dir x) { return pty_input_state == x; }
-  bool nat_fg (pid_t pgid);
-  friend class fhandler_pty_common;
-  friend class fhandler_pty_master;
-  friend class fhandler_pty_slave;
-  friend class tty_min;
-  friend class fhandler_console;
+  布尔类型 slave_alive ();
+  HANDLE open_mutex (常量 字符 *mutex, ACCESS_MASK access);
+  内联 HANDLE open_output_mutex (ACCESS_MASK access)
+    { 返回 open_mutex (OUTPUT_MUTEX, access); }
+  内联 HANDLE open_input_mutex (ACCESS_MASK access)
+    { 返回 open_mutex (INPUT_MUTEX, access); }
+  布尔类型 exists ();
+  布尔类型 not_allocated (HANDLE&, HANDLE&);
+  空 set_master_ctl_closed () {master_pid = -1;}
+  静态 空 create_master (整数);
+  静态 空 init_session ();
+  空 wait_fwd ();
+  布尔类型 pty_input_state_eq (xfer_dir x) { 返回 pty_input_state == x; }
+  布尔类型 nat_fg (pid_t pgid);
+  友元 类 fhandler_pty_common;
+  友元 类 fhandler_pty_master;
+  友元 类 fhandler_pty_slave;
+  友元 类 tty_min;
+  友元 类 fhandler_console;
 };
 
-class tty_list
+类 tty_list
 {
   tty ttys[NTTYS];
-  static HANDLE mutex;
+  静态 HANDLE mutex;
 
-public:
-  tty * operator [](int n) {return ttys + device::minor (n);}
-  int allocate (HANDLE& r, HANDLE& w);	/* allocate a pty */
-  int connect (int);
-  void init ();
+公开:
+  tty * 运算符 [](整数 n) {返回 ttys + device::minor (n);}
+  整数 allocate (HANDLE& r, HANDLE& w);	/* allocate a pty */
+  整数 connect (整数);
+  空 init ();
   tty_min *get_cttyp ();
-  int attach (int n);
-  static void init_session ();
-  friend class lock_ttys;
+  整数 attach (整数 n);
+  静态 空 init_session ();
+  友元 类 lock_ttys;
 };
 
-class lock_ttys
+类 lock_ttys
 {
-  bool release_me;
-public:
+  布尔类型 release_me;
+公开:
   lock_ttys (DWORD = INFINITE);
-  static void release ();
-  void dont_release () {release_me = false;}
+  静态 空 release ();
+  空 dont_release () {release_me = 假;}
   ~lock_ttys ()
   {
-    if (release_me)
+    如果 (release_me)
       release ();
   }
 };
 
-extern "C" int ttyslot (void);
+外部 "C" 整数 ttyslot (空);
 
 /* Console stuff */
 #define MAX_CONS_DEV 128

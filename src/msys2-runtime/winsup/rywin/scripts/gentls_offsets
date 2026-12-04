@@ -21,11 +21,11 @@ gawk '
     print "#include \"cygtls.h\"";
     print "extern \"C\" const uint32_t __CYGTLS__start_offset = __CYGTLS_PADSIZE__;";
   }
-  /^class _cygtls$/ {
-    # Ok, bump marker, next we are expecting a "public:" line
+  /^类 _cygtls$/ {
+    # Ok, bump marker, next we are expecting a "公开:" line
     marker=1;
   }
-  /^public:/ {
+  /^公开:/ {
     # We are only interested in the lines between the first (marker == 2)
     # and the second (marker == 3) "public:" line in class _cygtls.  These
     # are where the members are defined.
@@ -33,7 +33,7 @@ gawk '
     if (marker > 2) exit;
   }
   {
-    if (marker == 2 && $1 != "public:") {
+    if (marker == 2 && $1 != "公开:") {
       # Filter out function names
       $0 = gensub (/\(\*(\w+)\)\s*\([^\)]*\)/, "\\1", "g");
       # Filter out leading asterisk

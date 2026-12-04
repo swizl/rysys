@@ -6,23 +6,23 @@ This software is a copyrighted work licensed under the terms of the
 Cygwin license.  Please consult the file "CYGWIN_LICENSE" for
 details. */
 
-class reg_key
+类 reg_key
 {
-private:
+私有:
 
   HANDLE key;
   NTSTATUS key_is_invalid;
   DWORD _disposition;
 
-public:
+公开:
 
   reg_key (HKEY toplev, REGSAM access, ...);
-  reg_key (bool isHKLM, REGSAM access, ...);
+  reg_key (布尔类型 isHKLM, REGSAM access, ...);
 
-  void *operator new (size_t, void *p) {return p;}
-  void build_reg (HKEY key, REGSAM access, va_list av);
+  空 *运算符 新建 (size_t, 空 *p) {返回 p;}
+  空 build_reg (HKEY key, REGSAM access, va_list av);
 
-  bool error () {return key == NULL;}
+  布尔类型 error () {返回 key == NULL;}
 
   DWORD get_dword (PCWSTR, DWORD);
   NTSTATUS get_string (PCWSTR, PWCHAR, size_t, PCWSTR);
@@ -30,7 +30,7 @@ public:
   NTSTATUS set_dword (PCWSTR, DWORD);
   NTSTATUS set_string (PCWSTR, PCWSTR);
 
-  bool created () const {return _disposition & REG_CREATED_NEW_KEY;}
+  布尔类型 created () 常量 {返回 _disposition & REG_CREATED_NEW_KEY;}
 
   ~reg_key ();
 };

@@ -34,12 +34,12 @@ details. */
 /* convert a bin size into a scale */
 #define PROFSCALE(range, bins)		(((bins) << 16) / ((range) >> 1))
 
-typedef void *_WINHANDLE;
+类型定义 空 *_WINHANDLE;
 #ifdef __MINGW32__
 #include <_bsd_types.h>
 #endif /* __MINGW32__*/
 
-struct profinfo {
+结构体 profinfo {
     _WINHANDLE targthr;			/* thread to profile */
     _WINHANDLE profthr;			/* profiling thread */
     _WINHANDLE quitevt;			/* quit event */
@@ -48,6 +48,6 @@ struct profinfo {
     uint32_t scale;			/* scale value of bins */
 };
 
-int profile_ctl(struct profinfo *, char *, size_t, size_t, uint32_t);
-int profil(char *, size_t, size_t, uint32_t);
+整数 profile_ctl(结构体 profinfo *, 字符 *, size_t, size_t, uint32_t);
+整数 profil(字符 *, size_t, size_t, uint32_t);
 

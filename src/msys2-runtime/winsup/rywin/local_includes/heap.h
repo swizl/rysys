@@ -9,7 +9,7 @@ details. */
 #include "perprocess.h"
 
 /* Heap management. */
-void heap_init ();
+空 heap_init ();
 
 #define inheap(s) \
   (cygheap->user_heap.ptr && s \

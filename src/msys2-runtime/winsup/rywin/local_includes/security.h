@@ -16,8 +16,8 @@ details. */
 #define S_JUSTCREATED	0x80000000
 
 /* UID/GID */
-void uinfo_init ();
-bool check_token_membership (PSID);
+空 uinfo_init ();
+布尔类型 check_token_membership (PSID);
 
 #define ILLEGAL_UID ((uid_t)-1)
 #define ILLEGAL_GID ((gid_t)-1)
@@ -94,7 +94,7 @@ bool check_token_membership (PSID);
 #endif /* ! SE_CREATE_TOKEN_PRIVILEGE */
 
 /* Added for debugging purposes. */
-typedef struct {
+类型定义 结构体 {
   BYTE  Revision;
   BYTE  SubAuthorityCount;
   SID_IDENTIFIER_AUTHORITY IdentifierAuthority;
@@ -126,7 +126,7 @@ cygpsid NO_COPY name = (PSID) &name##_struct;
 	(*RtlSubAuthoritySid ((s), (*RtlSubAuthorityCountSid ((s)) - 1)))
 
 #ifdef __cplusplus
-extern "C"
+外部 "C"
 {
 #endif
   /* We need these declarations, otherwise g++ complains that the below
@@ -137,175 +137,175 @@ extern "C"
 }
 #endif
 
-class cyg_ldap;
+类 cyg_ldap;
 
-class cygpsid {
-protected:
+类 cygpsid {
+保护:
   PSID psid;
-public:
+公开:
   cygpsid () {}
   cygpsid (PSID nsid) { psid = nsid; }
-  operator PSID () const { return psid; }
-  const PSID operator= (PSID nsid) { return psid = nsid;}
-  uid_t get_id (BOOL search_grp, int *type, cyg_ldap *pldap);
-  int get_uid (cyg_ldap *pldap) { return get_id (FALSE, NULL, pldap); }
-  int get_gid (cyg_ldap *pldap) { return get_id (TRUE, NULL, pldap); }
+  运算符 PSID () 常量 { 返回 psid; }
+  常量 PSID 运算符= (PSID nsid) { 返回 psid = nsid;}
+  uid_t get_id (BOOL search_grp, 整数 *type, cyg_ldap *pldap);
+  整数 get_uid (cyg_ldap *pldap) { 返回 get_id (FALSE, NULL, pldap); }
+  整数 get_gid (cyg_ldap *pldap) { 返回 get_id (TRUE, NULL, pldap); }
 
-  PWCHAR pstring (PWCHAR nsidstr) const;
-  PWCHAR string (PWCHAR nsidstr) const;
-  char *pstring (char *nsidstr) const;
-  char *string (char *nsidstr) const;
+  PWCHAR pstring (PWCHAR nsidstr) 常量;
+  PWCHAR string (PWCHAR nsidstr) 常量;
+  字符 *pstring (字符 *nsidstr) 常量;
+  字符 *string (字符 *nsidstr) 常量;
 
-  bool operator== (const PSID nsid) const
+  布尔类型 运算符== (常量 PSID nsid) 常量
     {
-      if (!psid || !nsid)
-	return nsid == psid;
-      return RtlEqualSid (psid, nsid);
+      如果 (!psid || !nsid)
+	返回 nsid == psid;
+      返回 RtlEqualSid (psid, nsid);
     }
-  bool operator!= (const PSID nsid) const
-    { return !(*this == nsid); }
-  bool operator== (const char *nsidstr) const;
-  bool operator!= (const char *nsidstr) const
-    { return !(*this == nsidstr); }
+  布尔类型 运算符!= (常量 PSID nsid) 常量
+    { 返回 !(*这个 == nsid); }
+  布尔类型 运算符== (常量 字符 *nsidstr) 常量;
+  布尔类型 运算符!= (常量 字符 *nsidstr) 常量
+    { 返回 !(*这个 == nsidstr); }
 
-  void debug_print (const char *prefix = NULL) const;
+  空 debug_print (常量 字符 *prefix = NULL) 常量;
 };
 
-class cygsid : public cygpsid {
-  char sbuf[SECURITY_MAX_SID_SIZE];
-  bool well_known_sid;
+类 cygsid : 公开 cygpsid {
+  字符 sbuf[SECURITY_MAX_SID_SIZE];
+  布尔类型 well_known_sid;
 
-  const PSID getfromstr (PCWSTR nsidstr, bool well_known);
-  const PSID getfromstr (const char *nsidstr, bool well_known);
-  PSID get_sid (DWORD s, DWORD cnt, DWORD *r, bool well_known);
+  常量 PSID getfromstr (PCWSTR nsidstr, 布尔类型 well_known);
+  常量 PSID getfromstr (常量 字符 *nsidstr, 布尔类型 well_known);
+  PSID get_sid (DWORD s, DWORD cnt, DWORD *r, 布尔类型 well_known);
 
-  inline const PSID assign (const PSID nsid, bool well_known)
+  内联 常量 PSID assign (常量 PSID nsid, 布尔类型 well_known)
     {
-      if (!nsid)
+      如果 (!nsid)
 	psid = NO_SID;
-      else
+      否则
 	{
 	  psid = (PSID) sbuf;
 	  RtlCopySid (SECURITY_MAX_SID_SIZE, psid, nsid);
 	  well_known_sid = well_known;
 	}
-      return psid;
+      返回 psid;
     }
 
-public:
-  inline operator const PSID () { return psid; }
-  inline bool is_well_known_sid () { return well_known_sid; }
+公开:
+  内联 运算符 常量 PSID () { 返回 psid; }
+  内联 布尔类型 is_well_known_sid () { 返回 well_known_sid; }
 
   /* Both, = and *= are assignment operators.  = creates a "normal" SID,
      *= marks the SID as being a well-known SID.  This difference is
      important when creating a SID list for LSA authentication. */
-  inline const PSID operator= (cygsid &nsid)
-    { return assign (nsid, nsid.well_known_sid); }
-  inline const PSID operator= (const PSID nsid)
-    { return assign (nsid, false); }
-  inline const PSID operator= (PCWSTR nsidstr)
-    { return getfromstr (nsidstr, false); }
-  inline const PSID operator= (const char *nsidstr)
-    { return getfromstr (nsidstr, false); }
-  inline const PSID operator*= (cygsid &nsid)
-    { return assign (nsid, true); }
-  inline const PSID operator*= (const PSID nsid)
-    { return assign (nsid, true); }
-  inline const PSID operator*= (PCWSTR nsidstr)
-    { return getfromstr (nsidstr, true); }
-  inline const PSID operator*= (const char *nsidstr)
-    { return getfromstr (nsidstr, true); }
+  内联 常量 PSID 运算符= (cygsid &nsid)
+    { 返回 assign (nsid, nsid.well_known_sid); }
+  内联 常量 PSID 运算符= (常量 PSID nsid)
+    { 返回 assign (nsid, 假); }
+  内联 常量 PSID 运算符= (PCWSTR nsidstr)
+    { 返回 getfromstr (nsidstr, 假); }
+  内联 常量 PSID 运算符= (常量 字符 *nsidstr)
+    { 返回 getfromstr (nsidstr, 假); }
+  内联 常量 PSID 运算符*= (cygsid &nsid)
+    { 返回 assign (nsid, 真); }
+  内联 常量 PSID 运算符*= (常量 PSID nsid)
+    { 返回 assign (nsid, 真); }
+  内联 常量 PSID 运算符*= (PCWSTR nsidstr)
+    { 返回 getfromstr (nsidstr, 真); }
+  内联 常量 PSID 运算符*= (常量 字符 *nsidstr)
+    { 返回 getfromstr (nsidstr, 真); }
 
-  inline cygsid () : cygpsid ((PSID) sbuf), well_known_sid (false) {}
-  inline cygsid (const PSID nsid) { *this = nsid; }
-  inline cygsid (const char *nstrsid) { *this = nstrsid; }
-  inline cygsid (cygsid &nsid) { *this = nsid; }
+  内联 cygsid () : cygpsid ((PSID) sbuf), well_known_sid (假) {}
+  内联 cygsid (常量 PSID nsid) { *这个 = nsid; }
+  内联 cygsid (常量 字符 *nstrsid) { *这个 = nstrsid; }
+  内联 cygsid (cygsid &nsid) { *这个 = nsid; }
 
-  inline PSID set () { return psid = (PSID) sbuf; }
+  内联 PSID set () { 返回 psid = (PSID) sbuf; }
 
-  inline BOOL getfrompw_gecos (const struct passwd *pw)
+  内联 BOOL getfrompw_gecos (常量 结构体 passwd *pw)
     {
-      char *sp = (pw && pw->pw_gecos) ? strrchr (pw->pw_gecos, ',') : NULL;
-      return (*this = sp ? sp + 1 : sp) != NO_SID;
+      字符 *sp = (pw && pw->pw_gecos) ? strrchr (pw->pw_gecos, ',') : NULL;
+      返回 (*这个 = sp ? sp + 1 : sp) != NO_SID;
     }
-  inline BOOL getfromgr_passwd (const struct group *gr)
+  内联 BOOL getfromgr_passwd (常量 结构体 group *gr)
     {
-      char *sp = (gr && gr->gr_passwd) ? gr->gr_passwd : NULL;
-      return (*this = sp) != NO_SID;
+      字符 *sp = (gr && gr->gr_passwd) ? gr->gr_passwd : NULL;
+      返回 (*这个 = sp) != NO_SID;
     }
 
-  const PSID create (DWORD auth, DWORD subauth_cnt, ...);
-  bool append (DWORD rid);
+  常量 PSID create (DWORD auth, DWORD subauth_cnt, ...);
+  布尔类型 append (DWORD rid);
 
   /* Implemented in pwdgrp.h. */
-  BOOL getfrompw (const struct passwd *pw);
-  BOOL getfromgr (const struct group *gr);
+  BOOL getfrompw (常量 结构体 passwd *pw);
+  BOOL getfromgr (常量 结构体 group *gr);
 
-  void debug_print (const char *prefix = NULL) const
+  空 debug_print (常量 字符 *prefix = NULL) 常量
     {
-      char buf[256] __attribute__ ((unused));
+      字符 buf[256] 属性 ((unused));
       debug_printf ("%s %s%s", prefix ?: "", string (buf) ?: "NULL", well_known_sid ? " (*)" : " (+)");
     }
 };
 
-typedef enum { cygsidlist_empty, cygsidlist_alloc, cygsidlist_auto } cygsidlist_type;
-class cygsidlist {
-  int maxcnt;
-  int cnt;
+类型定义 枚举 { cygsidlist_empty, cygsidlist_alloc, cygsidlist_auto } cygsidlist_type;
+类 cygsidlist {
+  整数 maxcnt;
+  整数 cnt;
 
-  BOOL add (const PSID nsi, bool well_known); /* Only with auto for now */
+  BOOL add (常量 PSID nsi, 布尔类型 well_known); /* Only with auto for now */
 
-public:
+公开:
   cygsid *sids;
   cygsidlist_type type;
 
-  cygsidlist (cygsidlist_type t, int m)
+  cygsidlist (cygsidlist_type t, 整数 m)
   : maxcnt (m), cnt (0), type (t)
     {
-      if (t == cygsidlist_alloc)
+      如果 (t == cygsidlist_alloc)
 	sids = alloc_sids (m);
-      else
-	sids = new cygsid [m];
+      否则
+	sids = 新建 cygsid [m];
     }
-  ~cygsidlist () { if (type == cygsidlist_auto) delete [] sids; }
+  ~cygsidlist () { 如果 (type == cygsidlist_auto) 删除 [] sids; }
 
-  BOOL addfromgr (struct group *gr) /* Only with alloc */
-    { return sids[cnt].getfromgr (gr) && ++cnt; }
+  BOOL addfromgr (结构体 group *gr) /* Only with alloc */
+    { 返回 sids[cnt].getfromgr (gr) && ++cnt; }
 
   /* += adds a "normal" SID, *= adds a well-known SID.  See comment in class
      cygsid above. */
-  BOOL operator+= (cygsid &si) { return add ((PSID) si,
+  BOOL 运算符+= (cygsid &si) { 返回 add ((PSID) si,
 					     si.is_well_known_sid ()); }
-  BOOL operator+= (const char *sidstr) { cygsid nsi (sidstr);
-					 return add ((PSID) nsi,
+  BOOL 运算符+= (常量 字符 *sidstr) { cygsid nsi (sidstr);
+					 返回 add ((PSID) nsi,
 						     nsi.is_well_known_sid ());
 				       }
-  BOOL operator+= (const PSID psid) { return add (psid, false); }
-  BOOL operator*= (cygsid &si) { return add ((PSID) si, true); }
-  BOOL operator*= (const char *sidstr) { cygsid nsi (sidstr);
-					 return add ((PSID) nsi, true); }
-  BOOL operator*= (const PSID psid) { return add (psid, true); }
+  BOOL 运算符+= (常量 PSID psid) { 返回 add (psid, 假); }
+  BOOL 运算符*= (cygsid &si) { 返回 add ((PSID) si, 真); }
+  BOOL 运算符*= (常量 字符 *sidstr) { cygsid nsi (sidstr);
+					 返回 add ((PSID) nsi, 真); }
+  BOOL 运算符*= (常量 PSID psid) { 返回 add (psid, 真); }
 
-  void count (int ncnt)
+  空 count (整数 ncnt)
     { cnt = ncnt; }
-  int count () const { return cnt; }
-  int position (const PSID sid) const
+  整数 count () 常量 { 返回 cnt; }
+  整数 position (常量 PSID sid) 常量
     {
-      for (int i = 0; i < cnt; ++i)
-	if (sids[i] == sid)
-	  return i;
-      return -1;
+      循环 (整数 i = 0; i < cnt; ++i)
+	如果 (sids[i] == sid)
+	  返回 i;
+      返回 -1;
     }
 
-  BOOL contains (const PSID sid) const { return position (sid) >= 0; }
-  cygsid *alloc_sids (int n);
-  void free_sids ();
-  void debug_print (const char *prefix = NULL) const
+  BOOL contains (常量 PSID sid) 常量 { 返回 position (sid) >= 0; }
+  cygsid *alloc_sids (整数 n);
+  空 free_sids ();
+  空 debug_print (常量 字符 *prefix = NULL) 常量
     {
       debug_printf ("-- begin sidlist ---");
-      if (!cnt)
+      如果 (!cnt)
 	debug_printf ("No elements");
-      for (int i = 0; i < cnt; ++i)
+      循环 (整数 i = 0; i < cnt; ++i)
 	sids[i].debug_print (prefix);
       debug_printf ("-- ende sidlist ---");
     }
@@ -313,169 +313,169 @@ public:
 
 /* Wrapper class to allow simple deleting of buffer space allocated
    by read_sd() */
-class security_descriptor {
-protected:
+类 security_descriptor {
+保护:
   PSECURITY_DESCRIPTOR psd;
   DWORD sd_size;
-public:
+公开:
   security_descriptor () : psd (NULL), sd_size (0) {}
   ~security_descriptor () { free (); }
 
   PSECURITY_DESCRIPTOR malloc (size_t nsize);
   PSECURITY_DESCRIPTOR realloc (size_t nsize);
-  void free ();
+  空 free ();
 
-  inline DWORD size () const { return sd_size; }
-  inline DWORD copy (void *buf, DWORD buf_size) const {
-    if (buf_size < size ())
-      return sd_size;
+  内联 DWORD size () 常量 { 返回 sd_size; }
+  内联 DWORD copy (空 *buf, DWORD buf_size) 常量 {
+    如果 (buf_size < size ())
+      返回 sd_size;
     memcpy (buf, psd, sd_size);
-    return 0;
+    返回 0;
   }
-  inline operator const PSECURITY_DESCRIPTOR () { return psd; }
-  inline operator PSECURITY_DESCRIPTOR *() { return &psd; }
-  inline void operator =(PSECURITY_DESCRIPTOR nsd) { psd = nsd; }
+  内联 运算符 常量 PSECURITY_DESCRIPTOR () { 返回 psd; }
+  内联 运算符 PSECURITY_DESCRIPTOR *() { 返回 &psd; }
+  内联 空 运算符 =(PSECURITY_DESCRIPTOR nsd) { psd = nsd; }
 };
 
-class user_groups {
-public:
+类 user_groups {
+公开:
   cygsid pgsid;
   cygsidlist sgsids;
   BOOL ischanged;
 
-  BOOL issetgroups () const { return (sgsids.type == cygsidlist_alloc); }
-  void update_supp (const cygsidlist &newsids)
+  BOOL issetgroups () 常量 { 返回 (sgsids.type == cygsidlist_alloc); }
+  空 update_supp (常量 cygsidlist &newsids)
     {
       sgsids.free_sids ();
       sgsids = newsids;
       ischanged = TRUE;
     }
-  void clear_supp ()
+  空 clear_supp ()
     {
-      if (issetgroups ())
+      如果 (issetgroups ())
 	{
 	  sgsids.free_sids ();
 	  ischanged = TRUE;
 	}
     }
-  void update_pgrp (const PSID sid)
+  空 update_pgrp (常量 PSID sid)
     {
       pgsid = sid;
       ischanged = TRUE;
     }
 };
 
-extern cygpsid well_known_null_sid;
-extern cygpsid well_known_world_sid;
-extern cygpsid well_known_local_sid;
-extern cygpsid well_known_console_logon_sid;
-extern cygpsid well_known_creator_owner_sid;
-extern cygpsid well_known_creator_group_sid;
-extern cygpsid well_known_dialup_sid;
-extern cygpsid well_known_network_sid;
-extern cygpsid well_known_batch_sid;
-extern cygpsid well_known_interactive_sid;
-extern cygpsid well_known_service_sid;
-extern cygpsid well_known_authenticated_users_sid;
-extern cygpsid well_known_this_org_sid;
-extern cygpsid well_known_system_sid;
-extern cygpsid well_known_local_service_sid;
-extern cygpsid well_known_network_service_sid;
-extern cygpsid well_known_builtin_sid;
-extern cygpsid well_known_admins_sid;
-extern cygpsid well_known_users_sid;
-extern cygpsid trusted_installer_sid;
-extern cygpsid mandatory_medium_integrity_sid;
-extern cygpsid mandatory_high_integrity_sid;
-extern cygpsid mandatory_system_integrity_sid;
-extern cygpsid well_known_samba_unix_user_fake_sid;
+外部 cygpsid well_known_null_sid;
+外部 cygpsid well_known_world_sid;
+外部 cygpsid well_known_local_sid;
+外部 cygpsid well_known_console_logon_sid;
+外部 cygpsid well_known_creator_owner_sid;
+外部 cygpsid well_known_creator_group_sid;
+外部 cygpsid well_known_dialup_sid;
+外部 cygpsid well_known_network_sid;
+外部 cygpsid well_known_batch_sid;
+外部 cygpsid well_known_interactive_sid;
+外部 cygpsid well_known_service_sid;
+外部 cygpsid well_known_authenticated_users_sid;
+外部 cygpsid well_known_this_org_sid;
+外部 cygpsid well_known_system_sid;
+外部 cygpsid well_known_local_service_sid;
+外部 cygpsid well_known_network_service_sid;
+外部 cygpsid well_known_builtin_sid;
+外部 cygpsid well_known_admins_sid;
+外部 cygpsid well_known_users_sid;
+外部 cygpsid trusted_installer_sid;
+外部 cygpsid mandatory_medium_integrity_sid;
+外部 cygpsid mandatory_high_integrity_sid;
+外部 cygpsid mandatory_system_integrity_sid;
+外部 cygpsid well_known_samba_unix_user_fake_sid;
 
-bool privilege_luid (const PWCHAR pname, LUID &luid, bool &high_integrity);
+布尔类型 privilege_luid (常量 PWCHAR pname, LUID &luid, 布尔类型 &high_integrity);
 
-extern inline BOOL
+外部 内联 BOOL
 well_known_sid_type (SID_NAME_USE type)
 {
-  return type == SidTypeAlias || type == SidTypeWellKnownGroup;
+  返回 type == SidTypeAlias || type == SidTypeWellKnownGroup;
 }
 
-extern inline BOOL
+外部 内联 BOOL
 legal_sid_type (SID_NAME_USE type)
 {
-  return type == SidTypeUser  || type == SidTypeGroup
+  返回 type == SidTypeUser  || type == SidTypeGroup
       || type == SidTypeAlias || type == SidTypeWellKnownGroup;
 }
 
-class path_conv;
+类 path_conv;
 /* File manipulation */
-int get_file_attribute (HANDLE, path_conv &, mode_t &,
+整数 get_file_attribute (HANDLE, path_conv &, mode_t &,
 				  uid_t *, gid_t *);
-int set_created_file_access (HANDLE, path_conv &, mode_t);
-int get_object_sd (HANDLE, security_descriptor &);
-int get_object_attribute (HANDLE, uid_t *, gid_t *, mode_t &);
-int set_object_attribute (HANDLE, uid_t, gid_t, mode_t);
-int create_object_sd_from_attribute (uid_t, gid_t, mode_t,
+整数 set_created_file_access (HANDLE, path_conv &, mode_t);
+整数 get_object_sd (HANDLE, security_descriptor &);
+整数 get_object_attribute (HANDLE, uid_t *, gid_t *, mode_t &);
+整数 set_object_attribute (HANDLE, uid_t, gid_t, mode_t);
+整数 create_object_sd_from_attribute (uid_t, gid_t, mode_t,
 					    security_descriptor &);
-int set_object_sd (HANDLE, security_descriptor &, bool);
+整数 set_object_sd (HANDLE, security_descriptor &, 布尔类型);
 
-int get_reg_attribute (HKEY hkey, mode_t &, uid_t *, gid_t *);
-LONG get_file_sd (HANDLE fh, path_conv &, security_descriptor &, bool);
-LONG set_file_sd (HANDLE fh, path_conv &, security_descriptor &, bool);
-bool add_access_allowed_ace (PACL, DWORD, PSID, size_t &, DWORD);
-bool add_access_denied_ace (PACL, DWORD, PSID, size_t &, DWORD);
-int check_file_access (path_conv &, int, bool);
-int check_registry_access (HANDLE, int, bool);
+整数 get_reg_attribute (HKEY hkey, mode_t &, uid_t *, gid_t *);
+LONG get_file_sd (HANDLE fh, path_conv &, security_descriptor &, 布尔类型);
+LONG set_file_sd (HANDLE fh, path_conv &, security_descriptor &, 布尔类型);
+布尔类型 add_access_allowed_ace (PACL, DWORD, PSID, size_t &, DWORD);
+布尔类型 add_access_denied_ace (PACL, DWORD, PSID, size_t &, DWORD);
+整数 check_file_access (path_conv &, 整数, 布尔类型);
+整数 check_registry_access (HANDLE, 整数, 布尔类型);
 
-void set_security_attribute (path_conv &pc, int attribute,
+空 set_security_attribute (path_conv &pc, 整数 attribute,
 			     PSECURITY_ATTRIBUTES psa,
 			     security_descriptor &sd_buf);
 
-bool authz_get_user_attribute (mode_t *attribute, PSECURITY_DESCRIPTOR psd,
+布尔类型 authz_get_user_attribute (mode_t *attribute, PSECURITY_DESCRIPTOR psd,
 			       PSID user_sid);
 
 /* sec_acl.cc */
-struct acl;
-int searchace (struct acl *, int, int, uid_t id = ILLEGAL_UID);
-PSECURITY_DESCRIPTOR set_posix_access (mode_t, uid_t, gid_t, struct acl *, int,
-				       security_descriptor &, bool);
-int get_posix_access (PSECURITY_DESCRIPTOR, mode_t &, uid_t *, gid_t *,
-		      struct acl *, int, bool * = NULL);
-int getacl (HANDLE, path_conv &, int, struct acl *);
-int setacl (HANDLE, path_conv &, int, struct acl *, bool &);
+结构体 acl;
+整数 searchace (结构体 acl *, 整数, 整数, uid_t id = ILLEGAL_UID);
+PSECURITY_DESCRIPTOR set_posix_access (mode_t, uid_t, gid_t, 结构体 acl *, 整数,
+				       security_descriptor &, 布尔类型);
+整数 get_posix_access (PSECURITY_DESCRIPTOR, mode_t &, uid_t *, gid_t *,
+		      结构体 acl *, 整数, 布尔类型 * = NULL);
+整数 getacl (HANDLE, path_conv &, 整数, 结构体 acl *);
+整数 setacl (HANDLE, path_conv &, 整数, 结构体 acl *, 布尔类型 &);
 
 /* Set impersonation or restricted token.  */
-void set_imp_token (HANDLE token, int type);
+空 set_imp_token (HANDLE token, 整数 type);
 /* LSA private key storage authentication, same as when using service logons. */
-HANDLE lsaprivkeyauth (struct passwd *pw);
+HANDLE lsaprivkeyauth (结构体 passwd *pw);
 /* Kerberos or MsV1 S4U logon. */
-HANDLE s4uauth (bool logon, PCWSTR domain, PCWSTR user, NTSTATUS &ret_status);
+HANDLE s4uauth (布尔类型 logon, PCWSTR domain, PCWSTR user, NTSTATUS &ret_status);
 /* Verify an existing token */
-bool verify_token (HANDLE token, cygsid &usersid, user_groups &groups, bool *pintern = NULL);
+布尔类型 verify_token (HANDLE token, cygsid &usersid, user_groups &groups, 布尔类型 *pintern = NULL);
 /* Get groups of a user */
-enum acct_disabled_chk_t {
+枚举 acct_disabled_chk_t {
   NO_CHK_DISABLED = 0,
   CHK_DISABLED = 1
 };
 
-bool get_server_groups (cygsidlist &grp_list, PSID usersid,
+布尔类型 get_server_groups (cygsidlist &grp_list, PSID usersid,
 			acct_disabled_chk_t check_account_disabled);
 
 /* Extract U-domain\user field from passwd entry. */
-void extract_nt_dom_user (const struct passwd *pw, PWCHAR domain, PWCHAR user);
+空 extract_nt_dom_user (常量 结构体 passwd *pw, PWCHAR domain, PWCHAR user);
 /* Get default logonserver for a domain. */
-bool get_logon_server (PCWSTR domain, PWCHAR wserver, ULONG flags);
+布尔类型 get_logon_server (PCWSTR domain, PWCHAR wserver, ULONG flags);
 
 /* Fetch user profile path from registry, if it already exists. */
 PWCHAR get_user_profile_directory (PCWSTR sidstr, PWCHAR path, SIZE_T path_len);
 
 /* Load user profile if it's not already loaded. */
-HANDLE load_user_profile (HANDLE token, struct passwd *pw, cygpsid &sid);
+HANDLE load_user_profile (HANDLE token, 结构体 passwd *pw, cygpsid &sid);
 
 HANDLE lsa_open_policy (PWCHAR server, ACCESS_MASK access);
-void lsa_close_policy (HANDLE lsa);
+空 lsa_close_policy (HANDLE lsa);
 
 /* sec_helper.cc: Security helper functions. */
-int set_privilege (HANDLE token, DWORD privilege, bool enable);
-void set_cygwin_privileges (HANDLE token);
+整数 set_privilege (HANDLE token, DWORD privilege, 布尔类型 enable);
+空 set_cygwin_privileges (HANDLE token);
 
 #define _push_thread_privilege(_priv, _val, _check) { \
     HANDLE _dup_token = NULL; \
@@ -509,41 +509,41 @@ void set_cygwin_privileges (HANDLE token);
 /* shared.cc: */
 
 /* Various types of security attributes for use in Create* functions. */
-extern SECURITY_ATTRIBUTES sec_none, sec_none_nih, sec_all, sec_all_nih;
-extern SECURITY_ATTRIBUTES *__sec_user (PVOID, PSID, PSID,
+外部 SECURITY_ATTRIBUTES sec_none, sec_none_nih, sec_all, sec_all_nih;
+外部 SECURITY_ATTRIBUTES *__sec_user (PVOID, PSID, PSID,
 						  DWORD, BOOL);
 
-extern PSECURITY_DESCRIPTOR _recycler_sd (void *buf, bool users, bool dir);
+外部 PSECURITY_DESCRIPTOR _recycler_sd (空 *buf, 布尔类型 users, 布尔类型 dir);
 #define recycler_sd(users,dir) \
   (_recycler_sd (alloca (sizeof (SECURITY_DESCRIPTOR) + MAX_DACL_LEN (3)), \
 		 (users), \
 		 (dir)))
 
-extern PSECURITY_DESCRIPTOR _everyone_sd (void *buf, ACCESS_MASK access);
+外部 PSECURITY_DESCRIPTOR _everyone_sd (空 *buf, ACCESS_MASK access);
 #define everyone_sd(access)	(_everyone_sd (alloca (SD_MIN_SIZE), (access)))
 
 #define sec_none_cloexec(f) (((f) & O_CLOEXEC ? &sec_none_nih : &sec_none))
 
-extern bool sec_acl (PACL acl, bool original, bool admins, PSID sid1 = NO_SID,
+外部 布尔类型 sec_acl (PACL acl, 布尔类型 original, 布尔类型 admins, PSID sid1 = NO_SID,
 		     PSID sid2 = NO_SID, DWORD access2 = 0);
 
-ssize_t read_ea (HANDLE, path_conv &, const char *,
-			   char *, size_t);
-int write_ea (HANDLE, path_conv &, const char *, const char *,
-			size_t, int);
+ssize_t read_ea (HANDLE, path_conv &, 常量 字符 *,
+			   字符 *, size_t);
+整数 write_ea (HANDLE, path_conv &, 常量 字符 *, 常量 字符 *,
+			size_t, 整数);
 
 /* Note: sid1 is usually (read: currently always) the current user's
    effective sid (cygheap->user.sid ()). */
-extern inline SECURITY_ATTRIBUTES *
+外部 内联 SECURITY_ATTRIBUTES *
 sec_user_nih (SECURITY_ATTRIBUTES *sa_buf, PSID sid1, PSID sid2 = NULL,
 	      DWORD access2 = 0)
 {
-  return __sec_user (sa_buf, sid1, sid2, access2, FALSE);
+  返回 __sec_user (sa_buf, sid1, sid2, access2, FALSE);
 }
 
-extern inline SECURITY_ATTRIBUTES *
+外部 内联 SECURITY_ATTRIBUTES *
 sec_user (SECURITY_ATTRIBUTES *sa_buf, PSID sid1, PSID sid2 = NULL,
 	  DWORD access2 = 0)
 {
-  return __sec_user (sa_buf, sid1, sid2, access2, TRUE);
+  返回 __sec_user (sa_buf, sid1, sid2, access2, TRUE);
 }

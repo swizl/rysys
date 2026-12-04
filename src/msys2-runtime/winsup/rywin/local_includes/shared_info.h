@@ -15,18 +15,18 @@ details. */
 
 #define CURR_USER_MAGIC 0xab1fcce8U
 
-class user_info
+类 user_info
 {
-  void initialize ();
-public:
+  空 initialize ();
+公开:
   LONG version;
   DWORD cb;
-  bool warned_msdos;
-  bool warned_notty;
-  bool warned_nonativesyms;
+  布尔类型 warned_msdos;
+  布尔类型 warned_notty;
+  布尔类型 warned_nonativesyms;
   mount_info mountinfo;
-  friend void dll_crt0_1 (void *);
-  static void create (bool);
+  友元 空 dll_crt0_1 (空 *);
+  静态 空 create (布尔类型);
 };
 
 /******** Shared Info ********/
@@ -40,11 +40,11 @@ public:
 /* NOTE: Do not make gratuitous changes to the names or organization of the
    below class.  The layout is checksummed to determine compatibility between
    different cygwin versions. */
-class shared_info
+类 shared_info
 {
   LONG version;
   DWORD cb;
- public:
+ 公开:
   tty_list tty;
   HWND cons_hwnd[MAX_CONS_DEV];
   LONG last_used_bindresvport;
@@ -54,18 +54,18 @@ class shared_info
   LONG pid_src;
   LONG forkable_hardlink_support;
 
-  void initialize ();
-  void init_obcaseinsensitive ();
-  unsigned heap_chunk_size ();
-  static void create ();
+  空 initialize ();
+  空 init_obcaseinsensitive ();
+  无符号 heap_chunk_size ();
+  静态 空 create ();
 };
 
-extern shared_info *cygwin_shared;
-extern user_info *user_shared;
+外部 shared_info *cygwin_shared;
+外部 user_info *user_shared;
 #define mount_table (&(user_shared->mountinfo))
-extern HANDLE cygwin_user_h;
+外部 HANDLE cygwin_user_h;
 
-enum shared_locations
+枚举 shared_locations
 {
   SH_CYGWIN_SHARED,
   SH_USER_SHARED,
@@ -77,8 +77,8 @@ enum shared_locations
 
 };
 
-void memory_init ();
-void shared_destroy ();
+空 memory_init ();
+空 shared_destroy ();
 
 #define shared_align_past(p) \
   ((char *) (system_info.dwAllocationGranularity * \
@@ -87,12 +87,12 @@ void shared_destroy ();
 
 HANDLE get_shared_parent_dir ();
 HANDLE get_session_parent_dir ();
-char *shared_name (char *, const char *, int);
-WCHAR *shared_name (WCHAR *, const WCHAR *, int);
-void *open_shared (const WCHAR *, int, HANDLE&, DWORD,
+字符 *shared_name (字符 *, 常量 字符 *, 整数);
+WCHAR *shared_name (WCHAR *, 常量 WCHAR *, 整数);
+空 *open_shared (常量 WCHAR *, 整数, HANDLE&, DWORD,
 		   shared_locations, PSECURITY_ATTRIBUTES = &sec_all,
 		   DWORD = FILE_MAP_READ | FILE_MAP_WRITE);
-void *open_shared (const WCHAR *, int, HANDLE&, DWORD,
-		   shared_locations, bool &, PSECURITY_ATTRIBUTES = &sec_all,
+空 *open_shared (常量 WCHAR *, 整数, HANDLE&, DWORD,
+		   shared_locations, 布尔类型 &, PSECURITY_ATTRIBUTES = &sec_all,
 		   DWORD = FILE_MAP_READ | FILE_MAP_WRITE);
-extern void user_shared_create (bool reinit);
+外部 空 user_shared_create (布尔类型 reinit);

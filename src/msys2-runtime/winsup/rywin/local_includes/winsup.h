@@ -45,11 +45,11 @@ details. */
 
 /* Declarations for functions used in C and C++ code. */
 #ifdef __cplusplus
-extern "C" {
+外部 "C" {
 #endif
-struct hostent *cygwin_gethostbyname (const char *name);
+结构体 hostent *cygwin_gethostbyname (常量 字符 *name);
 /* Don't enforce definition of in_addr_t. */
-uint32_t cygwin_inet_addr (const char *cp);
+uint32_t cygwin_inet_addr (常量 字符 *cp);
 #ifdef __cplusplus
 }
 #endif
@@ -85,9 +85,9 @@ uint32_t cygwin_inet_addr (const char *cp);
 
 #include "wincap.h"
 
-extern const unsigned char case_folded_lower[];
+外部 常量 无符号 字符 case_folded_lower[];
 #define cyg_tolower(c) ((char) case_folded_lower[(unsigned char)(c)])
-extern const unsigned char case_folded_upper[];
+外部 常量 无符号 字符 case_folded_upper[];
 #define cyg_toupper(c) ((char) case_folded_upper[(unsigned char)(c)])
 
 #define cfree newlib_cfree_dont_use
@@ -98,7 +98,7 @@ extern const unsigned char case_folded_upper[];
 
 /* Used to check if Cygwin DLL is dynamically loaded. */
 
-extern int cygserver_running;
+外部 整数 cygserver_running;
 
 #define _MT_SAFE	// DELETEME someday
 
@@ -151,20 +151,20 @@ extern int cygserver_running;
 
 class per_process;
 /* cygwin .dll initialization */
-void dll_crt0 (per_process *) __asm__ (_SYMSTR (dll_crt0__FP11per_process));
-extern "C" void _dll_crt0 ();
-void dll_crt0_1 (void *);
-void dll_dllcrt0_1 (void *);
+空 dll_crt0 (per_process *) __asm__ (_SYMSTR (dll_crt0__FP11per_process));
+外部 "C" 空 _dll_crt0 ();
+空 dll_crt0_1 (空 *);
+空 dll_dllcrt0_1 (空 *);
 
 /* dynamically loaded dll initialization */
-extern "C" PVOID dll_dllcrt0 (HMODULE, per_process *);
+外部 "C" PVOID dll_dllcrt0 (HMODULE, per_process *);
 
-extern "C" void _pei386_runtime_relocator (per_process *);
+外部 "C" 空 _pei386_runtime_relocator (per_process *);
 
-void do_exit (int) __attribute__ ((noreturn));
+空 do_exit (整数) 属性 ((noreturn));
 
 /* libstdc++ malloc operator wrapper support.  */
-extern struct per_process_cxx_malloc default_cygwin_cxx_malloc;
+外部 结构体 per_process_cxx_malloc default_cygwin_cxx_malloc;
 
 #define ILLEGAL_SEEK ((off_t)-1)
 
@@ -172,77 +172,77 @@ extern struct per_process_cxx_malloc default_cygwin_cxx_malloc;
 #define get_ll(pl)  (((long long) (pl).HighPart << 32) | (pl).LowPart)
 
 /* various events */
-void events_init ();
+空 events_init ();
 
-int chmod_device (class path_conv& pc, mode_t mode);
-void close_all_files (bool = false);
+整数 chmod_device (class path_conv& pc, mode_t mode);
+空 close_all_files (bool = false);
 
 /* debug_on_trap support. see exceptions.cc:try_to_debug() */
-extern "C" void error_start_init (const char*);
-extern "C" void dumper_init (void);
-extern "C" int try_to_debug ();
-extern "C" void api_fatal_debug ();
+外部 "C" 空 error_start_init (常量 字符*);
+外部 "C" 空 dumper_init (空);
+外部 "C" 整数 try_to_debug ();
+外部 "C" 空 api_fatal_debug ();
 
-void ld_preload ();
-void fixup_hooks_after_fork ();
-const char *find_first_notloaded_dll (class path_conv &);
+空 ld_preload ();
+空 fixup_hooks_after_fork ();
+常量 字符 *find_first_notloaded_dll (class path_conv &);
 
 /**************************** Miscellaneous ******************************/
 
-void set_std_handle (int);
-int stat_dev (DWORD, int, unsigned long, struct stat *);
+空 set_std_handle (整数);
+整数 stat_dev (DWORD, 整数, 无符号 长整型, 结构体 stat *);
 
 ino_t hash_path_name (ino_t hash, PUNICODE_STRING name);
 ino_t hash_path_name (ino_t hash, PCWSTR name);
-ino_t hash_path_name (ino_t hash, const char *name);
-void nofinalslash (const char *src, char *dst);
+ino_t hash_path_name (ino_t hash, 常量 字符 *name);
+空 nofinalslash (常量 字符 *src, 字符 *dst);
 
-void *hook_or_detect_cygwin (const char *, const void *, WORD&, HANDLE h = NULL);
-void *hook_api (const char *mname, const char *name, const void *fn);
+空 *hook_or_detect_cygwin (常量 字符 *, 常量 空 *, WORD&, HANDLE h = NULL);
+空 *hook_api (常量 字符 *mname, 常量 字符 *name, 常量 空 *fn);
 
 /* Time related */
-void totimeval (struct timeval *, PLARGE_INTEGER, int, int);
+空 totimeval (结构体 timeval *, PLARGE_INTEGER, 整数, 整数);
 time_t to_time_t (PLARGE_INTEGER);
-void to_timestruc_t (PLARGE_INTEGER, timestruc_t *);
-void time_as_timestruc_t (timestruc_t *);
-void timeval_to_filetime (const struct timeval *, PLARGE_INTEGER);
-void timespec_to_filetime (const struct timespec *, PLARGE_INTEGER);
-bool timeval_to_ms (const struct timeval *, DWORD &);
+空 to_timestruc_t (PLARGE_INTEGER, timestruc_t *);
+空 time_as_timestruc_t (timestruc_t *);
+空 timeval_to_filetime (常量 结构体 timeval *, PLARGE_INTEGER);
+空 timespec_to_filetime (常量 结构体 timespec *, PLARGE_INTEGER);
+bool timeval_to_ms (常量 结构体 timeval *, DWORD &);
 
 /* Console related */
-void init_console_handler (bool);
+空 init_console_handler (bool);
 
-extern bool wsock_started;
+外部 bool wsock_started;
 
 /* Printf type functions */
-extern "C" void vapi_fatal (const char *, va_list ap) __attribute__ ((noreturn));
-extern "C" void api_fatal (const char *, ...) __attribute__ ((noreturn));
-int __small_swprintf (PWCHAR dst, const WCHAR *fmt, ...);
-int __small_vswprintf (PWCHAR dst, const WCHAR *fmt, va_list ap);
-void multiple_cygwin_problem (const char *, uintptr_t, uintptr_t);
+外部 "C" 空 vapi_fatal (常量 字符 *, va_list ap) 属性 ((noreturn));
+外部 "C" 空 api_fatal (常量 字符 *, ...) 属性 ((noreturn));
+整数 __small_swprintf (PWCHAR dst, 常量 WCHAR *fmt, ...);
+整数 __small_vswprintf (PWCHAR dst, 常量 WCHAR *fmt, va_list ap);
+空 multiple_cygwin_problem (常量 字符 *, uintptr_t, uintptr_t);
 
 bool child_copy (HANDLE, bool, bool, ...);
 
 class path_conv;
 
-int stat_worker (path_conv &pc, struct stat *buf);
+整数 stat_worker (path_conv &pc, 结构体 stat *buf);
 
 NTSTATUS unlink_nt (path_conv &pc, bool sharable);
 
-ino_t readdir_get_ino (const char *path, bool dot_dot);
+ino_t readdir_get_ino (常量 字符 *path, bool dot_dot);
 
 /* mmap functions. */
-enum mmap_region_status
+枚举 mmap_region_status
   {
     MMAP_NONE,
     MMAP_RAISE_SIGBUS,
     MMAP_NORESERVE_COMMITED
   };
-mmap_region_status mmap_is_attached_or_noreserve (void *addr, size_t len);
+mmap_region_status mmap_is_attached_or_noreserve (空 *addr, size_t len);
 
-extern inline bool flush_file_buffers (HANDLE h)
+外部 内联 bool flush_file_buffers (HANDLE h)
 {
-  return (GetFileType (h) != FILE_TYPE_PIPE) ? FlushFileBuffers (h) : true;
+  返回 (GetFileType (h) != FILE_TYPE_PIPE) ? FlushFileBuffers (h) : true;
 }
 #define FlushFileBuffers flush_file_buffers
 
@@ -261,9 +261,9 @@ extern inline bool flush_file_buffers (HANDLE h)
 #define NO_R ~(S_IRUSR | S_IRGRP | S_IROTH)
 #define NO_X ~(S_IXUSR | S_IXGRP | S_IXOTH)
 
-extern "C" char __data_start__, __data_end__, __bss_start__, __bss_end__;
-extern "C" void (*__CTOR_LIST__) (void);
-extern "C" void (*__DTOR_LIST__) (void);
+外部 "C" 字符 __data_start__, __data_end__, __bss_start__, __bss_end__;
+外部 "C" 空 (*__CTOR_LIST__) (空);
+外部 "C" 空 (*__DTOR_LIST__) (空);
 
 #ifdef NEEDED
 /* This was inexplicably needed after updating a toolchain.
@@ -280,9 +280,9 @@ extern "C" void (*__DTOR_LIST__) (void);
 #define _RDATA	/* See globals.h */
 #include "globals.h"
 
-extern inline void clear_procimptoken ()
+外部 内联 空 clear_procimptoken ()
 {
-  if (hProcImpToken)
+  如果 (hProcImpToken)
     {
       HANDLE old_procimp = hProcImpToken;
       hProcImpToken = NULL;

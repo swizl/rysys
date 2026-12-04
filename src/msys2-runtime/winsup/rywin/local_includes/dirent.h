@@ -13,18 +13,18 @@ details. */
 
 #define __DIRENT_COOKIE 0xcdcd8484
 
-struct __DIR
+结构体 __DIR
 {
   /* This is first to set alignment in non _LIBC case.  */
-  unsigned long	__d_cookie;
-  struct dirent	*__d_dirent;
-  char		*__d_dirname;		/* use for internal caching */
+  无符号 长整型	__d_cookie;
+  结构体 dirent	*__d_dirent;
+  字符		*__d_dirname;		/* use for internal caching */
   __int32_t	 __d_position;		/* used by telldir/seekdir */
-  int		 __d_fd;
+  整数		 __d_fd;
   uintptr_t	 __d_internal;
-  void		*__handle;
-  void		*__fh;
-  unsigned	 __flags;
+  空		*__handle;
+  空		*__fh;
+  无符号	 __flags;
 };
 
 #endif /* _CYGWIN_DIRENT_H */
