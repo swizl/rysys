@@ -1,29 +1,100 @@
 #!/bin/bash
-# 构建 msys2-runtime（MSYS 子系统）：CMake 配置 + Ninja 编译，编译器 clang
-set -o pipefail
+# 可复现构建入口：配置、编译、测试、打包与清理。
+set -euo pipefail
 export MSYSTEM=MSYS
-export PATH=/usr/bin:/bin:/c/tools/msys64/mingw64/bin
+export PATH=/usr/bin:/bin:/mingw64/bin:$PATH
 export LANG=zh_CN.UTF-8
 unset MAKEFLAGS
-SRC=D:/src/rysys/src/msys2-runtime
-BUILD=D:/src/rysys/构建/中文
-LOG=/d/src/rysys/工具/运行时构建.log
-: > "$LOG"
 
-CMAKE_BIN="C:/tools/msys64/tmp/rysys-tools/cmake/bin/配置.exe"
-NINJA_BIN="C:/tools/msys64/tmp/rysys-tools/构建.exe"
-[ -x "$CMAKE_BIN" ] || CMAKE_BIN=cmake
-[ -x "$NINJA_BIN" ] || NINJA_BIN=ninja
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+BUILD_ROOT=${BUILD_ROOT:-构建/干净}
+case "$BUILD_ROOT" in
+  /*) ;;
+  *) BUILD_ROOT="$ROOT/$BUILD_ROOT" ;;
+esac
+INSTALL_PREFIX=${INSTALL_PREFIX:-$BUILD_ROOT/安装}
+case "$INSTALL_PREFIX" in
+  /*) ;;
+  *) INSTALL_PREFIX="$ROOT/$INSTALL_PREFIX" ;;
+esac
 
-echo "=== 配置（cmake）===" >> "$LOG"
-"$CMAKE_BIN" -G Ninja \
-  -S "$SRC/winsup/rywin" \
-  -B "$BUILD" \
-  -DCMAKE_MAKE_PROGRAM="$NINJA_BIN" \
-  -DCMAKE_TOOLCHAIN_FILE="$SRC/winsup/rywin/配置/工具链-clang-rywin.cmake" \
-  >> "$LOG" 2>&1 || { echo "CONFIGURE_FAIL" >> "$LOG"; exit 2; }
-echo "=== CONFIGURE_OK ===" >> "$LOG"
+CMAKE_BIN=$(command -v "${CMAKE:-cmake}" || true)
+NINJA_BIN=$(command -v "${NINJA:-ninja}" || true)
+CTEST_BIN=$(command -v "${CTEST:-ctest}" || true)
+CPACK_BIN=$(command -v "${CPACK:-cpack}" || true)
 
-echo "=== 编译（ninja）===" >> "$LOG"
-"$NINJA_BIN" -C "$BUILD" >> "$LOG" 2>&1 || { echo "BUILD_FAIL" >> "$LOG"; exit 3; }
-echo "=== BUILD_OK ===" >> "$LOG"
+usage() {
+  echo "用法：$0 {configure|build|test|package|clean}"
+  echo "环境变量：BUILD_ROOT、INSTALL_PREFIX、SOURCE_DATE_EPOCH、CMAKE、NINJA、CTEST、CPACK"
+  echo "配置转发：RYWIN_LLVM_ROOT、RYWIN_SYSROOT、RYWIN_GCC_VERSION"
+}
+
+require_cmake() {
+  if [ -z "$CMAKE_BIN" ] || [ -z "$NINJA_BIN" ]; then
+    echo "找不到 cmake 或 ninja，请设置 CMAKE、NINJA 或将其加入 PATH" >&2
+    exit 127
+  fi
+}
+
+configure_args=(
+  -S "$ROOT"
+  -B "$BUILD_ROOT"
+  -G Ninja
+  -DCMAKE_MAKE_PROGRAM="$NINJA_BIN"
+  -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
+)
+for name in RYWIN_LLVM_ROOT RYWIN_SYSROOT RYWIN_GCC_VERSION; do
+  if [ -n "${!name:-}" ]; then
+    configure_args+=("-D$name=${!name}")
+  fi
+done
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+  configure_args+=("-DSOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH")
+fi
+
+case "${1:-}" in
+  configure)
+    require_cmake
+    "$CMAKE_BIN" "${configure_args[@]}"
+    ;;
+  build)
+    require_cmake
+    "$CMAKE_BIN" --build "$BUILD_ROOT"
+    ;;
+  test)
+    require_cmake
+    if [ -z "$CTEST_BIN" ]; then
+      echo "找不到 ctest，请设置 CTEST 或将其加入 PATH" >&2
+      exit 127
+    fi
+    "$CTEST_BIN" --test-dir "$BUILD_ROOT" --output-on-failure
+    ;;
+  package)
+    require_cmake
+    if [ -z "$CPACK_BIN" ]; then
+      echo "找不到 cpack，请设置 CPACK 或将其加入 PATH" >&2
+      exit 127
+    fi
+    (cd "$BUILD_ROOT" && "$CPACK_BIN" --config "$BUILD_ROOT/CPackConfig.cmake")
+    ;;
+  clean)
+    case "$BUILD_ROOT" in
+      /*) ;;
+      *) echo "构建目录必须是绝对路径" >&2; exit 1 ;;
+    esac
+    leaf=$(basename "$BUILD_ROOT")
+    if [ -z "$leaf" ] || [ "$leaf" = "/" ] || [ "$leaf" = "." ] || [ "$leaf" = ".." ]; then
+      echo "拒绝清理无效构建目录：$BUILD_ROOT" >&2
+      exit 1
+    fi
+    case "$BUILD_ROOT/" in
+      "$ROOT/构建/"*) ;;
+      *) echo "拒绝清理构建目录之外或构建目录本身：$BUILD_ROOT" >&2; exit 1 ;;
+    esac
+    rm -rf -- "$BUILD_ROOT"
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
