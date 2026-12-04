@@ -2,7 +2,7 @@
 # 运行时冒烟测试：每个程序都有超时，挂死必须失败而不是无限等待。
 set -euo pipefail
 export MSYSTEM=MSYS
-export PATH=/usr/bin:/bin:/mingw64/bin:$PATH
+export PATH=/mingw64/bin:/usr/bin:/bin:$PATH
 export MSYS2_ARG_CONV_EXCL='*'
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 BUILD=${1:-$ROOT/构建/中文/工具}

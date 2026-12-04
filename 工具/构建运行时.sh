@@ -2,7 +2,7 @@
 # 可复现构建入口：配置、编译、测试、打包与清理。
 set -euo pipefail
 export MSYSTEM=MSYS
-export PATH=/usr/bin:/bin:/mingw64/bin:$PATH
+export PATH=/mingw64/bin:/usr/bin:/bin:$PATH
 export LANG=zh_CN.UTF-8
 unset MAKEFLAGS
 
@@ -78,12 +78,14 @@ case "${1:-}" in
     (cd "$BUILD_ROOT" && "$CPACK_BIN" --config "$BUILD_ROOT/CPackConfig.cmake")
     ;;
   clean)
-    case "$BUILD_ROOT" in
-      /*) ;;
-      *) echo "构建目录必须是绝对路径" >&2; exit 1 ;;
-    esac
+    BUILD_ROOT=$(realpath -m -- "$BUILD_ROOT")
+    if [ -z "$BUILD_ROOT" ]; then
+      echo "拒绝清理空构建目录" >&2
+      exit 1
+    fi
     leaf=$(basename "$BUILD_ROOT")
-    if [ -z "$leaf" ] || [ "$leaf" = "/" ] || [ "$leaf" = "." ] || [ "$leaf" = ".." ]; then
+    BUILD_ROOT=$(realpath -m -- "$BUILD_ROOT")
+    if [ -z "$leaf" ] || [ "$leaf" = "." ] || [ "$leaf" = ".." ]; then
       echo "拒绝清理无效构建目录：$BUILD_ROOT" >&2
       exit 1
     fi
