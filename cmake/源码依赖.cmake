@@ -122,3 +122,35 @@ ExternalProject_Add(rywin_cygserver
     BUILD_BYPRODUCTS "${CYGSERVER_DIR}/libcygserver.a"
 )
 message(STATUS "cygserver 产物：${CYGSERVER_DIR}/libcygserver.a")
+
+# ---------------------------------------------------------------------------
+# 运行时 DLL：源码重建的 newlib + 启动库 + cygserver
+# ---------------------------------------------------------------------------
+set(RUNTIME_BUILD "${BUILD_ROOT}/runtime")
+
+ExternalProject_Add(rywin_runtime
+    SOURCE_DIR "${RYWIN_SRC}"
+    BINARY_DIR "${RUNTIME_BUILD}"
+    CONFIGURE_COMMAND
+        "${bash}" "${MSYS_ENV}" "${CMAKE_COMMAND}"
+        -G Ninja "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        "-DCMAKE_TOOLCHAIN_FILE=${RYWIN_SRC}/配置/工具链-clang-rywin.cmake"
+        "-DRYWIN_CLANG_ROOT=${RYWIN_LLVM_ROOT}"
+        "-DRYWIN_ROOT=${RYWIN_SYSROOT}"
+        "-DRYWIN_GCC_VERSION=${RYWIN_GCC_VERSION}"
+        "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
+        "-DNEWLIB_BUILD=${NEWLIB_BUILD}"
+        "-DSTARTUP_BUILD=${STARTUP_DIR}"
+        "-DCYGSERVER_BUILD=${CYGSERVER_DIR}"
+        "-DSOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH}"
+        -S "${RYWIN_SRC}"
+        -B "${RUNTIME_BUILD}"
+    BUILD_COMMAND
+        "${bash}" "${MSYS_ENV}" "${CMAKE_COMMAND}" --build "${RUNTIME_BUILD}" --parallel 2
+    INSTALL_COMMAND ""
+    DEPENDS rywin_newlib rywin_startup rywin_cygserver
+    BUILD_BYPRODUCTS
+        "${RUNTIME_BUILD}/新日月.dll"
+        "${RUNTIME_BUILD}/lib新日月.dll.a"
+)
+message(STATUS "运行时产物：${RUNTIME_BUILD}/新日月.dll")

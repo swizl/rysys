@@ -12,7 +12,6 @@ details. */
 #include "rywin-cxx.h"
 
 命名空间 std { 结构体 nothrow_t; }
-类型定义 无符号 长整型 __cygwin_size_t;
 
 /* These implementations of operators new and delete are used internally by
    the DLL, and are kept separate from the user's/libstdc++'s versions by
