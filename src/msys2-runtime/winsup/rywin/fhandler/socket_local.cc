@@ -50,7 +50,7 @@
 #define EVENT_MASK (FD_READ|FD_WRITE|FD_OOB|FD_ACCEPT|FD_CONNECT|FD_CLOSE)
 
 #define LOCK_EVENTS	\
-  if (wsock_mtx && \
+  如果 (wsock_mtx && \
       WaitForSingleObject (wsock_mtx, INFINITE) != WAIT_FAILED) \
     {
 
@@ -771,7 +771,7 @@ fhandler_socket_local::bind (常量 结构体 sockaddr *name, 整数 namelen)
 {
   整数 res = -1;
 
-#define un_addr ((struct sockaddr_un *) name)
+#define un_addr ((结构体 sockaddr_un *) name)
   结构体 sockaddr_in sin;
   整数 len = namelen - offsetof (结构体 sockaddr_un, sun_path);
 

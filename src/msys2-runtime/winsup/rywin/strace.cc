@@ -21,7 +21,7 @@ details. */
 #include "sync.h"
 
 #define PROTECT(x) {x[NT_MAX_PATH - 1] = '\0';}
-#define CHECK(x) if (x[NT_MAX_PATH - 1] != '\0') \
+#define CHECK(x) 如果 (x[NT_MAX_PATH - 1] != '\0') \
 		   { small_printf ("array bound exceeded %d\n", __LINE__); \
 		     ExitProcess (1); \
 		   }

@@ -18,7 +18,7 @@ details. */
 #ifdef DEBUGGING
 /* Here lies extra debugging routines which help track down internal
    Cygwin problems when compiled with -DDEBUGGING . */
-#define NFREEH (sizeof (cygheap->debug.freeh) / sizeof (cygheap->debug.freeh[0]))
+#define NFREEH (大小 (cygheap->debug.freeh) / 大小 (cygheap->debug.freeh[0]))
 
 类 lock_debug
 {

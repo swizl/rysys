@@ -108,7 +108,7 @@ details. */
   }
 };
 
-#define DIR_cache	(*reinterpret_cast<dir_cache *> (dir->__handle))
+#define DIR_cache	(*重新解释转换<dir_cache *> (dir->__handle))
 
 #define RETRY_SMB	INT_MAX
 

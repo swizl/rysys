@@ -10,7 +10,7 @@ details. */
 #include "cygheap_malloc.h"
 #include "pwdgrp.h"
 
-#define incygheap(s) (cygheap && ((char *) (s) >= (char *) cygheap) && ((char *) (s) <= ((char *) cygheap_max)))
+#define incygheap(s) (cygheap && ((字符 *) (s) >= (字符 *) cygheap) && ((字符 *) (s) <= ((字符 *) cygheap_max)))
 
 结构体 _cmalloc_entry
 {
@@ -550,8 +550,8 @@ details. */
 
 
 #define _CYGHEAPSIZE_SLOP (128 * 1024)
-#define CYGHEAPSIZE (sizeof (init_cygheap) + (20000 * sizeof (fhandler_union)) + _CYGHEAPSIZE_SLOP)
-#define CYGHEAPSIZE_MIN (sizeof (init_cygheap) + (10000 * sizeof (fhandler_union)))
+#define CYGHEAPSIZE (大小 (init_cygheap) + (20000 * 大小 (fhandler_union)) + _CYGHEAPSIZE_SLOP)
+#define CYGHEAPSIZE_MIN (大小 (init_cygheap) + (10000 * 大小 (fhandler_union)))
 
 外部 init_cygheap *cygheap;
 外部 空 *cygheap_max;

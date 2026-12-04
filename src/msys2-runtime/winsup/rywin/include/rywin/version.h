@@ -565,5 +565,5 @@ details. */
    This information can also be obtained through a call to
    rywin_internal (CW_GETVERSIONINFO). */
 
-#define CYGWIN_VERSION_MAGIC(a, b) ((unsigned) ((((unsigned short) a) << 16) | (unsigned short) b))
-#define CYGWIN_VERSION_MAGIC_VERSION(a) ((unsigned) ((unsigned)a & 0xffff))
+#define CYGWIN_VERSION_MAGIC(a, b) ((无符号) ((((无符号 短整型) a) << 16) | (无符号 短整型) b))
+#define CYGWIN_VERSION_MAGIC_VERSION(a) ((无符号) ((无符号)a & 0xffff))

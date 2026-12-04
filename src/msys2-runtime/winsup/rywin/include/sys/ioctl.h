@@ -50,9 +50,9 @@ __BEGIN_DECLS
     +	((size) << _IOC_SIZESHIFT))
 
 #define _LINUX_IO(type,nr)		_IOC(_IOC_NONE,(type),(nr),0)
-#define _LINUX_IOR(type,nr,size)	_IOC(_IOC_READ,(type),(nr),sizeof(size))
-#define _LINUX_IOW(type,nr,size)	_IOC(_IOC_WRITE,(type),(nr),sizeof(size))
-#define _LINUX_IOWR(type,nr,size)	_IOC(_IOC_READ|_IOC_WRITE,(type),(nr),sizeof(size))
+#define _LINUX_IOR(type,nr,size)	_IOC(_IOC_READ,(type),(nr),大小(size))
+#define _LINUX_IOW(type,nr,size)	_IOC(_IOC_WRITE,(type),(nr),大小(size))
+#define _LINUX_IOWR(type,nr,size)	_IOC(_IOC_READ|_IOC_WRITE,(type),(nr),大小(size))
 
 #ifdef __USE_LINUX_IOCTL_DEFS
 # define _IO	_LINUX_IO

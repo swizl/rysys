@@ -61,7 +61,7 @@ muto NO_COPY tls_sentry::lock;
 
 #define THREADLIST_CHUNK 256
 
-#define to_cmalloc(s) ((_cmalloc_entry *) (((char *) (s)) - offsetof (_cmalloc_entry, data)))
+#define to_cmalloc(s) ((_cmalloc_entry *) (((字符 *) (s)) - offsetof (_cmalloc_entry, data)))
 
 #define CFMAP_OPTIONS (SEC_RESERVE | PAGE_READWRITE)
 #define MVMAP_OPTIONS (FILE_MAP_WRITE)
@@ -71,7 +71,7 @@ muto NO_COPY tls_sentry::lock;
 静态 空 *扩展堆区 (整数);
 }
 
-#define nextpage(x) ((char *) roundup2 ((uintptr_t) (x), \
+#define nextpage(x) ((字符 *) roundup2 ((uintptr_t) (x), \
 					wincap.allocation_granularity ()))
 #define allocsize(x) ((SIZE_T) nextpage (x))
 #ifdef DEBUGGING
@@ -435,9 +435,9 @@ setup_cygheap ()
 
 /* End Copyright (C) 1997 DJ Delorie */
 
-#define sizeof_cygheap(n) ((n) + sizeof (cygheap_entry))
+#define sizeof_cygheap(n) ((n) + 大小 (cygheap_entry))
 
-#define tocygheap(s) ((cygheap_entry *) (((char *) (s)) - offsetof (cygheap_entry, data)))
+#define tocygheap(s) ((cygheap_entry *) (((字符 *) (s)) - offsetof (cygheap_entry, data)))
 
 内联 静态 空 *
 creturn (cygheap_types x, cygheap_entry * c, 无符号 len, 常量 字符 *fn = NULL)

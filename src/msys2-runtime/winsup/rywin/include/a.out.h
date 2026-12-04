@@ -62,7 +62,7 @@ details. */
 		       && (x).f_magic != I386PTXMAGIC \
 		       && (x).f_magic != LYNXCOFFMAGIC)
 
-#define	FILHDR	struct external_filehdr
+#define	FILHDR	结构体 external_filehdr
 #define	FILHSZ	20
 
 
@@ -117,7 +117,7 @@ AOUTHDR;
   uint32_t	s_flags;	/* flags			*/
 };
 
-#define	SCNHDR	struct external_scnhdr
+#define	SCNHDR	结构体 external_scnhdr
 #define	SCNHSZ	40
 
 /*
@@ -144,7 +144,7 @@ AOUTHDR;
   uint16_t l_lnno;	/* line number		*/
 };
 
-#define	LINENO	struct external_lineno
+#define	LINENO	结构体 external_lineno
 #define	LINESZ	6
 
 /********************** SYMBOLS **********************/
@@ -221,9 +221,9 @@ AOUTHDR;
 
 };
 
-#define	SYMENT	struct external_syment
+#define	SYMENT	结构体 external_syment
 #define	SYMESZ	18
-#define	AUXENT	union external_auxent
+#define	AUXENT	联合体 external_auxent
 #define	AUXESZ	18
 
 #define _ETEXT	"etext"
@@ -236,7 +236,7 @@ AOUTHDR;
   字符 r_type[2];
 };
 
-#define RELOC struct external_reloc
+#define RELOC 结构体 external_reloc
 #define RELSZ 10
 
 /* end of coff/i386.h */
@@ -376,7 +376,7 @@ AOUTHDR;
 };
 
 
-#define FILHDR struct external_PE_filehdr
+#define FILHDR 结构体 external_PE_filehdr
 #undef FILHSZ
 #define FILHSZ 152
 

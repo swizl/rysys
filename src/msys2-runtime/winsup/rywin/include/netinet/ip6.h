@@ -270,35 +270,35 @@
  */
 
 #define IP6_EXTHDR_CHECK(m, off, hlen, ret)				\
-do {									\
-    if ((m)->m_next != NULL) {						\
-	if (((m)->m_flags & M_LOOP) &&					\
+做 {									\
+    如果 ((m)->m_next != NULL) {						\
+	如果 (((m)->m_flags & M_LOOP) &&					\
 	    ((m)->m_len < (off) + (hlen)) &&				\
 	    (((m) = m_pullup((m), (off) + (hlen))) == NULL)) {		\
 		IP6STAT_INC(ip6s_exthdrtoolong);				\
-		return ret;						\
-	} else if ((m)->m_flags & M_EXT) {				\
-		if ((m)->m_len < (off) + (hlen)) {			\
+		返回 ret;						\
+	} 否则 如果 ((m)->m_flags & M_EXT) {				\
+		如果 ((m)->m_len < (off) + (hlen)) {			\
 			IP6STAT_INC(ip6s_exthdrtoolong);			\
 			m_freem(m);					\
-			return ret;					\
+			返回 ret;					\
 		}							\
-	} else {							\
-		if ((m)->m_len < (off) + (hlen)) {			\
+	} 否则 {							\
+		如果 ((m)->m_len < (off) + (hlen)) {			\
 			IP6STAT_INC(ip6s_exthdrtoolong);			\
 			m_freem(m);					\
-			return ret;					\
+			返回 ret;					\
 		}							\
 	}								\
-    } else {								\
-	if ((m)->m_len < (off) + (hlen)) {				\
+    } 否则 {								\
+	如果 ((m)->m_len < (off) + (hlen)) {				\
 		IP6STAT_INC(ip6s_tooshort);				\
 		in6_ifstat_inc(m->m_pkthdr.rcvif, ifs6_in_truncated);	\
 		m_freem(m);						\
-		return ret;						\
+		返回 ret;						\
 	}								\
     }									\
-} while (/*CONSTCOND*/ 0)
+} 当 (/*CONSTCOND*/ 0)
 
 /*
  * IP6_EXTHDR_GET ensures that intermediate protocol header (from "off" to
@@ -311,41 +311,41 @@ do {									\
  * XXX we're now testing this, needs m_pulldown()
  */
 #define IP6_EXTHDR_GET(val, typ, m, off, len) \
-do {									\
-	struct mbuf *t;							\
-	int tmp;							\
-	if ((m)->m_len >= (off) + (len))				\
+做 {									\
+	结构体 mbuf *t;							\
+	整数 tmp;							\
+	如果 ((m)->m_len >= (off) + (len))				\
 		(val) = (typ)(mtod((m), caddr_t) + (off));		\
-	else {								\
+	否则 {								\
 		t = m_pulldown((m), (off), (len), &tmp);		\
-		if (t) {						\
-			if (t->m_len < tmp + (len))			\
+		如果 (t) {						\
+			如果 (t->m_len < tmp + (len))			\
 				panic("m_pulldown malfunction");	\
 			(val) = (typ)(mtod(t, caddr_t) + tmp);		\
-		} else {						\
+		} 否则 {						\
 			(val) = (typ)NULL;				\
 			(m) = NULL;					\
 		}							\
 	}								\
-} while (/*CONSTCOND*/ 0)
+} 当 (/*CONSTCOND*/ 0)
 
 #define IP6_EXTHDR_GET0(val, typ, m, off, len) \
-do {									\
-	struct mbuf *t;							\
-	if ((off) == 0)							\
+做 {									\
+	结构体 mbuf *t;							\
+	如果 ((off) == 0)							\
 		(val) = (typ)mtod(m, caddr_t);				\
-	else {								\
+	否则 {								\
 		t = m_pulldown((m), (off), (len), NULL);		\
-		if (t) {						\
-			if (t->m_len < (len))				\
+		如果 (t) {						\
+			如果 (t->m_len < (len))				\
 				panic("m_pulldown malfunction");	\
 			(val) = (typ)mtod(t, caddr_t);			\
-		} else {						\
+		} 否则 {						\
 			(val) = (typ)NULL;				\
 			(m) = NULL;					\
 		}							\
 	}								\
-} while (/*CONSTCOND*/ 0)
+} 当 (/*CONSTCOND*/ 0)
 
 #endif /*_KERNEL*/
 

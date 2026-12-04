@@ -1359,7 +1359,7 @@ wait_retry:
 	  跳转 err;
 	}
 
-#define buf ((char *) pv)
+#define buf ((字符 *) pv)
 
       整数 ret;
       acquire_input_mutex (mutex_timeout);
@@ -4624,7 +4624,7 @@ fhandler_console::set_console_mode_to_native ()
       }
 }
 
-#define DEF_HOOK(name) static __typeof__ (name) *name##_Orig
+#define DEF_HOOK(name) 静态 __typeof__ (name) *name##_Orig
 /* CreateProcess() is hooked for GDB etc. */
 DEF_HOOK (CreateProcessA);
 DEF_HOOK (CreateProcessW);
@@ -4707,9 +4707,9 @@ fhandler_console::fixup_after_fork_exec (布尔类型 execing)
     返回;
 
 #define DO_HOOK(module, name) \
-  if (!name##_Orig) \
+  如果 (!name##_Orig) \
     { \
-      void *api = hook_api (module, #name, (void *) name##_Hooked); \
+      空 *api = hook_api (module, #name, (空 *) name##_Hooked); \
       name##_Orig = (__typeof__ (name) *) api; \
       /*if (api) system_printf (#name " hooked.");*/ \
     }

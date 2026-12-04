@@ -18,7 +18,7 @@ details. */
 #define _LIBC
 #include <dirent.h>
 
-#define dev_prefix_len (sizeof ("/dev"))
+#define dev_prefix_len (大小 ("/dev"))
 #define dev_storage_scan_start (dev_storage + 1)
 #define dev_storage_size (dev_storage_end - dev_storage_scan_start)
 

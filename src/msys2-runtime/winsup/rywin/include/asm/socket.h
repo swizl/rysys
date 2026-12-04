@@ -17,33 +17,33 @@ details. */
 #define IOC_IN          0x80000000      /* copy in parameters */
 
 #define _IO(x,y)        (IOC_VOID|(x<<8)|y)
-#define _IOR(x,y,t)     (IOC_OUT|((sizeof(t)&IOCPARM_MASK)<<16)|(x<<8)|y)
-#define _IOW(x,y,t)     (IOC_IN|((sizeof(t)&IOCPARM_MASK)<<16)|(x<<8)|y)
+#define _IOR(x,y,t)     (IOC_OUT|((大小(t)&IOCPARM_MASK)<<16)|(x<<8)|y)
+#define _IOW(x,y,t)     (IOC_IN|((大小(t)&IOCPARM_MASK)<<16)|(x<<8)|y)
 
-#define SIOCATMARK  _IOR('s',  7, long)  /* at oob mark? */
-#define FIONREAD    _IOR('f', 127, long) /* get # bytes to read */
+#define SIOCATMARK  _IOR('s',  7, 长整型)  /* at oob mark? */
+#define FIONREAD    _IOR('f', 127, 长整型) /* get # bytes to read */
 #define SIOCINQ     FIONREAD
 /* Compatible with termios.h */
 #define FIONBIO     0x8004667e		 /* set/clear non-blocking i/o */
-#define FIOASYNC    _IOW('f', 125, long) /* set/clear async i/o */
-#define SIOCSHIWAT  _IOW('s',  0, long)  /* set high watermark */
-#define SIOCGHIWAT  _IOR('s',  1, long)  /* get high watermark */
-#define SIOCSLOWAT  _IOW('s',  2, long)  /* set low watermark */
-#define SIOCGLOWAT  _IOR('s',  3, long)  /* get low watermark */
+#define FIOASYNC    _IOW('f', 125, 长整型) /* set/clear async i/o */
+#define SIOCSHIWAT  _IOW('s',  0, 长整型)  /* set high watermark */
+#define SIOCGHIWAT  _IOR('s',  1, 长整型)  /* get high watermark */
+#define SIOCSLOWAT  _IOW('s',  2, 长整型)  /* set low watermark */
+#define SIOCGLOWAT  _IOR('s',  3, 长整型)  /* get low watermark */
 
 /* Needed for if queries */
-#define SIOCGIFCONF     _IOW('s', 100, struct ifconf) /* get if list */
-#define SIOCGIFFLAGS    _IOW('s', 101, struct ifreq) /* Get if flags */
-#define SIOCGIFADDR     _IOW('s', 102, struct ifreq) /* Get if addr */
-#define SIOCGIFBRDADDR  _IOW('s', 103, struct ifreq) /* Get if broadcastaddr */
-#define SIOCGIFNETMASK  _IOW('s', 104, struct ifreq) /* Get if netmask */
-#define SIOCGIFHWADDR   _IOW('s', 105, struct ifreq) /* Get hw addr */
-#define SIOCGIFMETRIC   _IOW('s', 106, struct ifreq) /* get metric */
-#define SIOCGIFMTU      _IOW('s', 107, struct ifreq) /* get MTU size */
-#define SIOCGIFINDEX    _IOW('s', 108, struct ifreq) /* get if index */
+#define SIOCGIFCONF     _IOW('s', 100, 结构体 ifconf) /* get if list */
+#define SIOCGIFFLAGS    _IOW('s', 101, 结构体 ifreq) /* Get if flags */
+#define SIOCGIFADDR     _IOW('s', 102, 结构体 ifreq) /* Get if addr */
+#define SIOCGIFBRDADDR  _IOW('s', 103, 结构体 ifreq) /* Get if broadcastaddr */
+#define SIOCGIFNETMASK  _IOW('s', 104, 结构体 ifreq) /* Get if netmask */
+#define SIOCGIFHWADDR   _IOW('s', 105, 结构体 ifreq) /* Get hw addr */
+#define SIOCGIFMETRIC   _IOW('s', 106, 结构体 ifreq) /* get metric */
+#define SIOCGIFMTU      _IOW('s', 107, 结构体 ifreq) /* get MTU size */
+#define SIOCGIFINDEX    _IOW('s', 108, 结构体 ifreq) /* get if index */
 #define SIOGIFINDEX SIOCGIFINDEX /* backward compatibility w/ Linux typo. */
-#define SIOCGIFFRNDLYNAM _IOW('s', 109, struct ifreq) /* get friendly if name */
-#define SIOCGIFDSTADDR  _IOW('s', 110, struct ifreq) /* Get if dstaddr */
+#define SIOCGIFFRNDLYNAM _IOW('s', 109, 结构体 ifreq) /* get friendly if name */
+#define SIOCGIFDSTADDR  _IOW('s', 110, 结构体 ifreq) /* Get if dstaddr */
 
 #define SOL_SOCKET      0xffff          /* options for socket level */
 
@@ -56,7 +56,7 @@ details. */
 #define SO_USELOOPBACK  0x0040          /* bypass hardware when possible */
 #define SO_LINGER       0x0080          /* linger on close if data present */
 #define SO_OOBINLINE    0x0100          /* leave received OOB data in line */
-#define SO_DONTLINGER   (unsigned int)(~SO_LINGER)
+#define SO_DONTLINGER   (无符号 整数)(~SO_LINGER)
 #define SO_PEERCRED	0x0200		/* same as getpeereid */
 #define SO_PASSCRED	0x0400		/* enable receiving of credentials */
 

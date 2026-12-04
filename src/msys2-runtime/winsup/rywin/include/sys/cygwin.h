@@ -351,7 +351,7 @@ class MTinterface;
 #endif
   结构体 _reent *impure_ptr;
 };
-#define per_process_overwrite offsetof (struct per_process, threadinterface)
+#define per_process_overwrite offsetof (结构体 per_process, threadinterface)
 
 #ifdef _PATH_PASSWD
 外部 HANDLE rywin_logon_user (常量 结构体 passwd *, 常量 字符 *);

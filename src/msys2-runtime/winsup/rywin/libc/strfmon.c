@@ -65,43 +65,43 @@ __FBSDID("$FreeBSD$");
 #define IS_NEGATIVE		0x80	/* is argument value negative ? */
 
 /* internal macros */
-#define PRINT(CH) do {						\
-	if (dst >= s + maxsize)					\
-		goto e2big_error;				\
+#define PRINT(CH) 做 {						\
+	如果 (dst >= s + maxsize)					\
+		跳转 e2big_error;				\
 	*dst++ = CH;						\
-} while (0)
+} 当 (0)
 
-#define PRINTS(STR) do {					\
-	char *tmps = STR;					\
-	while (*tmps != '\0')					\
+#define PRINTS(STR) 做 {					\
+	字符 *tmps = STR;					\
+	当 (*tmps != '\0')					\
 		PRINT(*tmps++);					\
-} while (0)
+} 当 (0)
 
-#define GET_NUMBER(VAR)	do {					\
+#define GET_NUMBER(VAR)	做 {					\
 	VAR = 0;						\
-	while (isdigit((unsigned char)*fmt)) {			\
-		if (VAR > INT_MAX / 10)				\
-			goto e2big_error;			\
+	当 (isdigit((无符号 字符)*fmt)) {			\
+		如果 (VAR > INT_MAX / 10)				\
+			跳转 e2big_error;			\
 		VAR *= 10;					\
 		VAR += *fmt - '0';				\
-		if (VAR < 0)					\
-			goto e2big_error;			\
+		如果 (VAR < 0)					\
+			跳转 e2big_error;			\
 		fmt++;						\
 	}							\
-} while (0)
+} 当 (0)
 
-#define GRPCPY(howmany) do {					\
-	int i = howmany;					\
-	while (i-- > 0) {					\
+#define GRPCPY(howmany) 做 {					\
+	整数 i = howmany;					\
+	当 (i-- > 0) {					\
 		avalue_size--;					\
 		*--bufend = *(avalue+avalue_size+padded);	\
 	}							\
-} while (0)
+} 当 (0)
 
-#define GRPSEP do {						\
+#define GRPSEP 做 {						\
 	*--bufend = thousands_sep;				\
 	groups++;						\
-} while (0)
+} 当 (0)
 
 静态 空 设置变量(整数, 字符 *, 字符 *, 字符 *, 字符 **);
 静态 整数 计算左填充(整数, 字符 *);

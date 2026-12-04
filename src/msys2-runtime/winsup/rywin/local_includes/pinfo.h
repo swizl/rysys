@@ -323,7 +323,7 @@ DWORD commune_process (空 *);
 /* Helper macro to mask actual mode and drop additional flags defined above. */
 #define _P_MODE(x)		((x) & 0xfff)
 
-#define __ctty() _ctty ((char *) alloca (sizeof ("ctty /dev/tty") + 20))
+#define __ctty() _ctty ((字符 *) alloca (大小 ("ctty /dev/tty") + 20))
 #define myctty() myself->__ctty ()
 
 /* For mmaps across fork(). */

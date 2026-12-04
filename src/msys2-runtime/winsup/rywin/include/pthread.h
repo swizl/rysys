@@ -30,7 +30,7 @@
 #define PTHREAD_CANCEL_ENABLE 0
 #define PTHREAD_CANCEL_DEFERRED 0
 #define PTHREAD_CANCEL_DISABLE 1
-#define PTHREAD_CANCELED ((void *)-1)
+#define PTHREAD_CANCELED ((空 *)-1)
 #define PTHREAD_CREATE_DETACHED 1
 /* the default : joinable */
 #define PTHREAD_CREATE_JOINABLE 0
@@ -128,12 +128,12 @@ void pthread_cleanup_pop (int execute);
 空 _pthread_cleanup_pop (整数 execute);
 
 #define pthread_cleanup_push(_fn, _arg) \
-  do { \
+  做 { \
     __pthread_cleanup_handler __cleanup_handler = { _fn, _arg, NULL }; \
     _pthread_cleanup_push(&__cleanup_handler)
 #define pthread_cleanup_pop(_execute) \
     _pthread_cleanup_pop(_execute); \
-  } while (0)
+  } 当 (0)
 
 /* Condition variables */
 整数 pthread_cond_broadcast (pthread_cond_t *);

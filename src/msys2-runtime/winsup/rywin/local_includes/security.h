@@ -45,10 +45,10 @@ details. */
 #define MAP_UNIX_TO_CYGWIN_ID(id)	(UNIX_POSIX_OFFSET \
 					 | ((id) & UNIX_POSIX_MASK))
 
-#define MAX_DACL_LEN(n) (sizeof (ACL) \
-		   + (n) * (sizeof (ACCESS_ALLOWED_ACE) - sizeof (DWORD) \
+#define MAX_DACL_LEN(n) (大小 (ACL) \
+		   + (n) * (大小 (ACCESS_ALLOWED_ACE) - 大小 (DWORD) \
 			    + SECURITY_MAX_SID_SIZE))
-#define SD_MIN_SIZE (sizeof (SECURITY_DESCRIPTOR) + MAX_DACL_LEN (1))
+#define SD_MIN_SIZE (大小 (SECURITY_DESCRIPTOR) + MAX_DACL_LEN (1))
 #define ACL_MAXIMUM_SIZE 65532	/* Yeah, right.  64K - sizeof (DWORD). */
 #define SD_MAXIMUM_SIZE 65536
 #define NO_SID ((PSID)NULL)
@@ -103,7 +103,7 @@ details. */
 
 /* Macro to define variable length SID structures */
 #define MKSID(name, comment, authority, count, rid...) \
-static NO_COPY struct  { \
+静态 NO_COPY 结构体  { \
   BYTE  Revision; \
   BYTE  SubAuthorityCount; \
   SID_IDENTIFIER_AUTHORITY IdentifierAuthority; \
@@ -481,24 +481,24 @@ HANDLE lsa_open_policy (PWCHAR server, ACCESS_MASK access);
     HANDLE _dup_token = NULL; \
     HANDLE _token = (cygheap->user.issetuid () && (_check)) \
 		    ? cygheap->user.primary_token () : hProcToken; \
-    if (!DuplicateTokenEx (_token, MAXIMUM_ALLOWED, NULL, \
+    如果 (!DuplicateTokenEx (_token, MAXIMUM_ALLOWED, NULL, \
 			   SecurityImpersonation, TokenImpersonation, \
 			   &_dup_token)) \
       debug_printf ("DuplicateTokenEx: %E"); \
-    else if (!ImpersonateLoggedOnUser (_dup_token)) \
+    否则 如果 (!ImpersonateLoggedOnUser (_dup_token)) \
       debug_printf ("ImpersonateLoggedOnUser: %E"); \
-    else \
+    否则 \
       set_privilege (_dup_token, (_priv), (_val));
 
 #define push_thread_privilege(_priv, _val) _push_thread_privilege(_priv,_val,1)
 #define push_self_privilege(_priv, _val)   _push_thread_privilege(_priv,_val,0)
 
 #define pop_thread_privilege() \
-    if (_dup_token) \
+    如果 (_dup_token) \
       { \
-	if (!cygheap->user.issetuid ()) \
+	如果 (!cygheap->user.issetuid ()) \
 	  RevertToSelf (); \
-	else \
+	否则 \
 	  cygheap->user.reimpersonate (); \
 	CloseHandle (_dup_token); \
       } \
@@ -515,7 +515,7 @@ HANDLE lsa_open_policy (PWCHAR server, ACCESS_MASK access);
 
 外部 PSECURITY_DESCRIPTOR _recycler_sd (空 *buf, 布尔类型 users, 布尔类型 dir);
 #define recycler_sd(users,dir) \
-  (_recycler_sd (alloca (sizeof (SECURITY_DESCRIPTOR) + MAX_DACL_LEN (3)), \
+  (_recycler_sd (alloca (大小 (SECURITY_DESCRIPTOR) + MAX_DACL_LEN (3)), \
 		 (users), \
 		 (dir)))
 

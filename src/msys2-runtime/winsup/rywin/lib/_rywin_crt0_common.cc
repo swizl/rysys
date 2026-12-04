@@ -12,7 +12,7 @@ details. */
 
 /* Weaken these declarations so the references don't pull in C++ dependencies
    unnecessarily.  */
-#define WEAK __attribute__ ((weak))
+#define WEAK 属性 ((weak))
 
 #define REAL_ZNWX		"__real__Znwm"
 #define REAL_ZNAX		"__real__Znam"
@@ -137,7 +137,7 @@ _cygwin_crt0_common (MainFunc f, per_process *u)
     {
       /* Inherit what we don't override.  */
 #define CONDITIONALLY_OVERRIDE(MEMBER) \
-      if (!__cygwin_cxx_malloc.MEMBER) \
+      如果 (!__cygwin_cxx_malloc.MEMBER) \
 	__cygwin_cxx_malloc.MEMBER = newu->cxx_malloc->MEMBER;
       CONDITIONALLY_OVERRIDE(oper_new);
       CONDITIONALLY_OVERRIDE(oper_new__);

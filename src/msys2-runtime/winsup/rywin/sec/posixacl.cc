@@ -17,8 +17,8 @@ details. */
 #include "sec_posixacl.h"
 #include <acl/libacl.h>
 
-#define _ENTRY_SIZE(_cnt) ((_cnt) * sizeof (aclent_t))
-#define _ACL_SIZE(_cnt)	  (sizeof (__acl_ext_t) + _ENTRY_SIZE (_cnt))
+#define _ENTRY_SIZE(_cnt) ((_cnt) * 大小 (aclent_t))
+#define _ACL_SIZE(_cnt)	  (大小 (__acl_ext_t) + _ENTRY_SIZE (_cnt))
 #define ACL_SIZE(_acl)    ({ acl_t __acl = _acl; \
 			     _ACL_SIZE((__acl)->count - (__acl)->deleted); \
 			  })

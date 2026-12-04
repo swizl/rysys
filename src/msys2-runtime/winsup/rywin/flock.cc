@@ -281,8 +281,8 @@
 
 /* Max. number of lockf_t structs in the __i_all buffer so that an inode_t
    fits into a 64K cygheap chunk. */
-#define MAX_LOCKF_CNT	((intptr_t)((NT_MAX_PATH * sizeof (WCHAR)) \
-				    / sizeof (lockf_t)) - 1)
+#define MAX_LOCKF_CNT	((intptr_t)((NT_MAX_PATH * 大小 (WCHAR)) \
+				    / 大小 (lockf_t)) - 1)
 
 /* Per inode_t class */
 类 inode_t
@@ -932,7 +932,7 @@ lockf_t::~lockf_t ()
 静态 整数 maxlockdepth = MAXDEPTH;
 #endif
 
-#define NOLOCKF (struct lockf_t *)0
+#define NOLOCKF (结构体 lockf_t *)0
 #define SELF    0x1
 #define OTHERS  0x2
 静态 整数      清除锁 (lockf_t *, lockf_t **, HANDLE);

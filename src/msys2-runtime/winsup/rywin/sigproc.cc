@@ -29,7 +29,7 @@ details. */
 #define WSSC		  60000	// Wait for signal completion
 #define WPSP		  40000	// Wait for proc_subproc mutex
 
-#define PIPE_DEPTH (wincap.allocation_granularity ()/ sizeof (sigpacket))
+#define PIPE_DEPTH (wincap.allocation_granularity ()/ 大小 (sigpacket))
 
 /*
  * Global variables

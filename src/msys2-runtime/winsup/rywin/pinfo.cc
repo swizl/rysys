@@ -173,7 +173,7 @@ pinfo::status_exit (DWORD x)
   返回 EXITCODE_SET | x;
 }
 
-# define self (*this)
+# define self (*这个)
 空
 pinfo::set_exit_code (DWORD x)
 {
@@ -1436,8 +1436,8 @@ rywin_winpid_to_pid (整数 winpid)
 
 
 #define slop_pidlist 200
-#define size_pidlist(i) (sizeof (pidlist[0]) * ((i) + 1))
-#define size_pinfolist(i) (sizeof (pinfolist[0]) * ((i) + 1))
+#define size_pidlist(i) (大小 (pidlist[0]) * ((i) + 1))
+#define size_pinfolist(i) (大小 (pinfolist[0]) * ((i) + 1))
 类 _onreturn
 {
   HANDLE h;

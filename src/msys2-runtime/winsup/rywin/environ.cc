@@ -312,7 +312,7 @@ env_path_to_win32 (常量 空 *posix, 空 *win32, size_t size)
 			   win32, size);
 }
 
-#define NL(x) x, (sizeof (x) - 1)
+#define NL(x) x, (大小 (x) - 1)
 /* List of names which are converted from dos to unix
    on the way in and back again on the way out.
 
@@ -333,7 +333,7 @@ env_path_to_win32 (常量 空 *posix, 空 *win32, size_t size)
     {NULL, 0, NULL, NULL, 0, 0}
   };
 
-#define WC ((unsigned char) 1)
+#define WC ((无符号 字符) 1)
 /* Note:  You *must* fill in this array setting the ordinal value of the first
    character of the above environment variable names to 1.
    This table is intended to speed up lookup of these variables. */
@@ -792,7 +792,7 @@ clearenv (空)
 	{ NL("TMP=") },
 	{ NL("WINDIR=") }			// 8
 };
-#define RENV_SIZE (sizeof (renv_arr) / sizeof (renv_arr[0]))
+#define RENV_SIZE (大小 (renv_arr) / 大小 (renv_arr[0]))
 
 /* Set of first characters of the above list of variables. */
 静态 常量 字符 idx_arr[] =
@@ -1077,7 +1077,7 @@ spenv::retrieve (布尔类型 no_envblock, 常量 字符 *常量 env)
   返回 tl;
 }
 
-#define SPENVS_SIZE (sizeof (spenvs) / sizeof (spenvs[0]))
+#define SPENVS_SIZE (大小 (spenvs) / 大小 (spenvs[0]))
 
 整数
 env_compare (常量 空 *key, 常量 空 *memb)

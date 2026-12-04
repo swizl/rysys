@@ -107,29 +107,29 @@ GUID __cygwin_socket_guid = {
 };
 
 #define AF_UNIX_PKT_OFFSETOF_NAME(phdr)	\
-	(sizeof (af_unix_pkt_hdr_t))
+	(大小 (af_unix_pkt_hdr_t))
 #define AF_UNIX_PKT_OFFSETOF_CMSG(phdr)	\
-	(sizeof (af_unix_pkt_hdr_t) + (phdr)->name_len)
+	(大小 (af_unix_pkt_hdr_t) + (phdr)->name_len)
 #define AF_UNIX_PKT_OFFSETOF_DATA(phdr)	\
 	({ \
 	   af_unix_pkt_hdr_t *_p = phdr; \
-	   sizeof (af_unix_pkt_hdr_t) + (_p)->name_len + (_p)->cmsg_len; \
+	   大小 (af_unix_pkt_hdr_t) + (_p)->name_len + (_p)->cmsg_len; \
 	})
 #define AF_UNIX_PKT_NAME(phdr) \
 	({ \
 	   af_unix_pkt_hdr_t *_p = phdr; \
-	   (struct sockaddr_un *)(((PBYTE)(_p)) \
+	   (结构体 sockaddr_un *)(((PBYTE)(_p)) \
 				  + AF_UNIX_PKT_OFFSETOF_NAME (_p)); \
 	})
 #define AF_UNIX_PKT_CMSG(phdr) \
 	({ \
 	   af_unix_pkt_hdr_t *_p = phdr; \
-	   (struct cmsghdr *)(((PBYTE)(_p)) + AF_UNIX_PKT_OFFSETOF_CMSG (_p)); \
+	   (结构体 cmsghdr *)(((PBYTE)(_p)) + AF_UNIX_PKT_OFFSETOF_CMSG (_p)); \
 	})
 #define AF_UNIX_PKT_DATA(phdr) \
 	({ \
 	   af_unix_pkt_hdr_t _p = phdr; \
-	   (void *)(((PBYTE)(_p)) + AF_UNIX_PKT_OFFSETOF_DATA (_p)); \
+	   (空 *)(((PBYTE)(_p)) + AF_UNIX_PKT_OFFSETOF_DATA (_p)); \
 	})
 
 /* Some error conditions on pipes have multiple status codes, unfortunately. */

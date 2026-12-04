@@ -27,13 +27,13 @@ details. */
 #define mk_unicode_path(p) \
 	WCHAR namebuf[strlen (get_name ()) + 1]; \
 	{ \
-	  const char *from; \
+	  常量 字符 *from; \
 	  PWCHAR to; \
-	  for (to = namebuf, from = get_name () + procsys_len; *from; \
+	  循环 (to = namebuf, from = get_name () + procsys_len; *from; \
 	       to++, from++) \
 	    /* The NT device namespace is ASCII only. */ \
 	    *to = (*from == '/') ? L'\\' : (WCHAR) *from; \
-	  if (to == namebuf) \
+	  如果 (to == namebuf) \
 	    *to++ = L'\\'; \
 	  *to = L'\0'; \
 	  RtlInitUnicodeString ((p), namebuf); \

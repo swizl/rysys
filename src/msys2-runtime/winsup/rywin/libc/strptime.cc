@@ -66,7 +66,7 @@ __weak_alias(strptime,_strptime)
 
 #define ALT_E			0x01
 #define ALT_O			0x02
-#define	LEGAL_ALT(x)		{ if (alt_format & ~(x)) return NULL; }
+#define	LEGAL_ALT(x)		{ 如果 (alt_format & ~(x)) 返回 NULL; }
 
 静态 常量 整数 _DAYS_BEFORE_MONTH[12] =
 {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
@@ -306,10 +306,10 @@ __weak_alias(strptime,_strptime)
 
 #define conv_num(_b,_d,_l,_u,_a)	\
 		({							\
-		  const unsigned char *_ret;				\
+		  常量 无符号 字符 *_ret;				\
 		  _ret = 转换数字((_b),(_d),(_l),(_u),(_a));		\
-		  if (!_ret)						\
-		    return NULL;					\
+		  如果 (!_ret)						\
+		    返回 NULL;					\
 		  _ret;							\
 		})
 

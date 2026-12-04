@@ -303,7 +303,7 @@
 #endif
 
 /* This handles 64-bit long ints. */
-#define LONGBITS (8 * sizeof(long))
+#define LONGBITS (8 * 大小(长整型))
 
 
 #define NTEN 12

@@ -452,7 +452,7 @@ fhandler_proc::fill_filebuf ()
   双精度 loadavg[3] = { 0.0, 0.0, 0.0 };
   getloadavg (loadavg, 3);
 
-#define HUNDRETHS(l) (int)((l - floor(l))*100)
+#define HUNDRETHS(l) (整数)((l - floor(l))*100)
 
   destbuf = (字符 *) crealloc_abort (destbuf, 48);
   返回 __small_sprintf (destbuf, "%u.%02u %u.%02u %u.%02u %u/%u\n",
@@ -623,7 +623,7 @@ fhandler_proc::fill_filebuf ()
 /* feature test unconditional print */
 #define ftuprint(msg) print (" " msg)
 /* feature test bit position (0-32) and conditional print */
-#define ftcprint(feat,bitno,msg) if ((feat) & (1 << (bitno))) { ftuprint (msg); }
+#define ftcprint(feat,bitno,msg) 如果 ((feat) & (1 << (bitno))) { ftuprint (msg); }
 
 静态 内联 uint32_t
 取最高位 (uint32_t in)

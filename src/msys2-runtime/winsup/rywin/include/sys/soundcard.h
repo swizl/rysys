@@ -107,11 +107,11 @@
 #define	SIOC_IN		0x40000000	/* copy in parameters */
 #define	SIOC_INOUT	(SIOC_IN|SIOC_OUT)
 /* the 0x20000000 is so we can distinguish new ioctl's from old */
-#define	_SIO(x,y)	((int)(SIOC_VOID|(x<<8)|y))
-#define	_SIOR(x,y,t)	((int)(SIOC_OUT|((sizeof(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
-#define	_SIOW(x,y,t)	((int)(SIOC_IN|((sizeof(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
+#define	_SIO(x,y)	((整数)(SIOC_VOID|(x<<8)|y))
+#define	_SIOR(x,y,t)	((整数)(SIOC_OUT|((大小(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
+#define	_SIOW(x,y,t)	((整数)(SIOC_IN|((大小(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
 /* this should be _SIORW, but stdio got there first */
-#define	_SIOWR(x,y,t)	((int)(SIOC_INOUT|((sizeof(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
+#define	_SIOWR(x,y,t)	((整数)(SIOC_INOUT|((大小(t)&SIOCPARM_MASK)<<16)|(x<<8)|y))
 #define _SIOC_SIZE(x)	((x>>16)&SIOCPARM_MASK)
 #define _SIOC_DIR(x)	(x & 0xf0000000)
 #define _SIOC_NONE	SIOC_VOID
@@ -122,26 +122,26 @@
 
 #define SNDCTL_SEQ_RESET		_SIO  ('Q', 0)
 #define SNDCTL_SEQ_SYNC			_SIO  ('Q', 1)
-#define SNDCTL_SYNTH_INFO		_SIOWR('Q', 2, struct synth_info)
-#define SNDCTL_SEQ_CTRLRATE		_SIOWR('Q', 3, int)	/* Set/get timer resolution (HZ) */
-#define SNDCTL_SEQ_GETOUTCOUNT		_SIOR ('Q', 4, int)
-#define SNDCTL_SEQ_GETINCOUNT		_SIOR ('Q', 5, int)
-#define SNDCTL_SEQ_PERCMODE		_SIOW ('Q', 6, int)
-#define SNDCTL_FM_LOAD_INSTR		_SIOW ('Q', 7, struct sbi_instrument)	/* Obsolete. Don't use!!!!!! */
-#define SNDCTL_SEQ_TESTMIDI		_SIOW ('Q', 8, int)
-#define SNDCTL_SEQ_RESETSAMPLES		_SIOW ('Q', 9, int)
-#define SNDCTL_SEQ_NRSYNTHS		_SIOR ('Q',10, int)
-#define SNDCTL_SEQ_NRMIDIS		_SIOR ('Q',11, int)
-#define SNDCTL_MIDI_INFO		_SIOWR('Q',12, struct midi_info)
-#define SNDCTL_SEQ_THRESHOLD		_SIOW ('Q',13, int)
-#define SNDCTL_SYNTH_MEMAVL		_SIOWR('Q',14, int)	/* in=dev#, out=memsize */
-#define SNDCTL_FM_4OP_ENABLE		_SIOW ('Q',15, int)	/* in=dev# */
+#define SNDCTL_SYNTH_INFO		_SIOWR('Q', 2, 结构体 synth_info)
+#define SNDCTL_SEQ_CTRLRATE		_SIOWR('Q', 3, 整数)	/* Set/get timer resolution (HZ) */
+#define SNDCTL_SEQ_GETOUTCOUNT		_SIOR ('Q', 4, 整数)
+#define SNDCTL_SEQ_GETINCOUNT		_SIOR ('Q', 5, 整数)
+#define SNDCTL_SEQ_PERCMODE		_SIOW ('Q', 6, 整数)
+#define SNDCTL_FM_LOAD_INSTR		_SIOW ('Q', 7, 结构体 sbi_instrument)	/* Obsolete. Don't use!!!!!! */
+#define SNDCTL_SEQ_TESTMIDI		_SIOW ('Q', 8, 整数)
+#define SNDCTL_SEQ_RESETSAMPLES		_SIOW ('Q', 9, 整数)
+#define SNDCTL_SEQ_NRSYNTHS		_SIOR ('Q',10, 整数)
+#define SNDCTL_SEQ_NRMIDIS		_SIOR ('Q',11, 整数)
+#define SNDCTL_MIDI_INFO		_SIOWR('Q',12, 结构体 midi_info)
+#define SNDCTL_SEQ_THRESHOLD		_SIOW ('Q',13, 整数)
+#define SNDCTL_SYNTH_MEMAVL		_SIOWR('Q',14, 整数)	/* in=dev#, out=memsize */
+#define SNDCTL_FM_4OP_ENABLE		_SIOW ('Q',15, 整数)	/* in=dev# */
 #define SNDCTL_SEQ_PANIC		_SIO  ('Q',17)
-#define SNDCTL_SEQ_OUTOFBAND		_SIOW ('Q',18, struct seq_event_rec)
-#define SNDCTL_SEQ_GETTIME		_SIOR ('Q',19, int)
-#define SNDCTL_SYNTH_ID			_SIOWR('Q',20, struct synth_info)
-#define SNDCTL_SYNTH_CONTROL		_SIOWR('Q',21, struct synth_control)
-#define SNDCTL_SYNTH_REMOVESAMPLE	_SIOWR('Q',22, struct remove_sample)
+#define SNDCTL_SEQ_OUTOFBAND		_SIOW ('Q',18, 结构体 seq_event_rec)
+#define SNDCTL_SEQ_GETTIME		_SIOR ('Q',19, 整数)
+#define SNDCTL_SYNTH_ID			_SIOWR('Q',20, 结构体 synth_info)
+#define SNDCTL_SYNTH_CONTROL		_SIOWR('Q',21, 结构体 synth_control)
+#define SNDCTL_SYNTH_REMOVESAMPLE	_SIOWR('Q',22, 结构体 remove_sample)
 
 类型定义 结构体 synth_control
 {
@@ -160,20 +160,20 @@
 		无符号 字符 arr[8];
 } seq_event_rec;
 
-#define SNDCTL_TMR_TIMEBASE		_SIOWR('T', 1, int)
+#define SNDCTL_TMR_TIMEBASE		_SIOWR('T', 1, 整数)
 #define SNDCTL_TMR_START		_SIO  ('T', 2)
 #define SNDCTL_TMR_STOP			_SIO  ('T', 3)
 #define SNDCTL_TMR_CONTINUE		_SIO  ('T', 4)
-#define SNDCTL_TMR_TEMPO		_SIOWR('T', 5, int)
-#define SNDCTL_TMR_SOURCE		_SIOWR('T', 6, int)
+#define SNDCTL_TMR_TEMPO		_SIOWR('T', 5, 整数)
+#define SNDCTL_TMR_SOURCE		_SIOWR('T', 6, 整数)
 #	define TMR_INTERNAL		0x00000001
 #	define TMR_EXTERNAL		0x00000002
 #		define TMR_MODE_MIDI	0x00000010
 #		define TMR_MODE_FSK	0x00000020
 #		define TMR_MODE_CLS	0x00000040
 #		define TMR_MODE_SMPTE	0x00000080
-#define SNDCTL_TMR_METRONOME		_SIOW ('T', 7, int)
-#define SNDCTL_TMR_SELECT		_SIOW ('T', 8, int)
+#define SNDCTL_TMR_METRONOME		_SIOW ('T', 7, 整数)
+#define SNDCTL_TMR_SELECT		_SIOW ('T', 8, 整数)
 
 /*
  * Some big endian/little endian handling macros
@@ -517,8 +517,8 @@
 		无符号 字符 data[30];
 	} mpu_command_rec;
 
-#define SNDCTL_MIDI_PRETIME		_SIOWR('m', 0, int)
-#define SNDCTL_MIDI_MPUMODE		_SIOWR('m', 1, int)
+#define SNDCTL_MIDI_PRETIME		_SIOWR('m', 0, 整数)
+#define SNDCTL_MIDI_MPUMODE		_SIOWR('m', 1, 整数)
 #define SNDCTL_MIDI_MPUCMD		_SIOWR('m', 2, mpu_command_rec)
 
 /********************************************
@@ -527,20 +527,20 @@
 
 #define SNDCTL_DSP_RESET		_SIO  ('P', 0)
 #define SNDCTL_DSP_SYNC			_SIO  ('P', 1)
-#define SNDCTL_DSP_SPEED		_SIOWR('P', 2, int)
-#define SNDCTL_DSP_STEREO		_SIOWR('P', 3, int)
-#define SNDCTL_DSP_GETBLKSIZE		_SIOWR('P', 4, int)
+#define SNDCTL_DSP_SPEED		_SIOWR('P', 2, 整数)
+#define SNDCTL_DSP_STEREO		_SIOWR('P', 3, 整数)
+#define SNDCTL_DSP_GETBLKSIZE		_SIOWR('P', 4, 整数)
 #define SNDCTL_DSP_SAMPLESIZE		SNDCTL_DSP_SETFMT
-#define SNDCTL_DSP_CHANNELS		_SIOWR('P', 6, int)
+#define SNDCTL_DSP_CHANNELS		_SIOWR('P', 6, 整数)
 #define SOUND_PCM_WRITE_CHANNELS	SNDCTL_DSP_CHANNELS
-#define SOUND_PCM_WRITE_FILTER		_SIOWR('P', 7, int)
+#define SOUND_PCM_WRITE_FILTER		_SIOWR('P', 7, 整数)
 #define SNDCTL_DSP_POST			_SIO  ('P', 8)
-#define SNDCTL_DSP_SUBDIVIDE		_SIOWR('P', 9, int)
-#define SNDCTL_DSP_SETFRAGMENT		_SIOWR('P',10, int)
+#define SNDCTL_DSP_SUBDIVIDE		_SIOWR('P', 9, 整数)
+#define SNDCTL_DSP_SETFRAGMENT		_SIOWR('P',10, 整数)
 
 /*	Audio data formats (Note! U8=8 and S16_LE=16 for compatibility) */
-#define SNDCTL_DSP_GETFMTS		_SIOR ('P',11, int) /* Returns a mask */
-#define SNDCTL_DSP_SETFMT		_SIOWR('P',5, int) /* Selects ONE fmt*/
+#define SNDCTL_DSP_GETFMTS		_SIOR ('P',11, 整数) /* Returns a mask */
+#define SNDCTL_DSP_SETFMT		_SIOWR('P',5, 整数) /* Selects ONE fmt*/
 #	define AFMT_QUERY		0x00000000	/* Return current fmt */
 #	define AFMT_MU_LAW		0x00000001
 #	define AFMT_A_LAW		0x00000002
@@ -569,7 +569,7 @@
 #define SNDCTL_DSP_GETOSPACE		_SIOR ('P',12, audio_buf_info)
 #define SNDCTL_DSP_GETISPACE		_SIOR ('P',13, audio_buf_info)
 #define SNDCTL_DSP_NONBLOCK		_SIO  ('P',14)
-#define SNDCTL_DSP_GETCAPS		_SIOR ('P',15, int)
+#define SNDCTL_DSP_GETCAPS		_SIOR ('P',15, 整数)
 #	define DSP_CAP_REVISION		0x000000ff	/* Bits for revision level (0 to 255) */
 #	define DSP_CAP_DUPLEX		0x00000100	/* Full duplex record/playback */
 #	define DSP_CAP_REALTIME		0x00000200	/* Real time capability */
@@ -586,8 +586,8 @@
 #	define DSP_CAP_BIND		0x00008000	/* channel binding to front/rear/cneter/lfe */
 
 
-#define SNDCTL_DSP_GETTRIGGER		_SIOR ('P',16, int)
-#define SNDCTL_DSP_SETTRIGGER		_SIOW ('P',16, int)
+#define SNDCTL_DSP_GETTRIGGER		_SIOR ('P',16, 整数)
+#define SNDCTL_DSP_SETTRIGGER		_SIOW ('P',16, 整数)
 #	define PCM_ENABLE_INPUT		0x00000001
 #	define PCM_ENABLE_OUTPUT		0x00000002
 
@@ -608,10 +608,10 @@
 #define SNDCTL_DSP_MAPOUTBUF		_SIOR ('P', 20, buffmem_desc)
 #define SNDCTL_DSP_SETSYNCRO		_SIO  ('P', 21)
 #define SNDCTL_DSP_SETDUPLEX		_SIO  ('P', 22)
-#define SNDCTL_DSP_GETODELAY		_SIOR ('P', 23, int)
+#define SNDCTL_DSP_GETODELAY		_SIOR ('P', 23, 整数)
 
-#define SNDCTL_DSP_GETCHANNELMASK		_SIOWR('P', 64, int)
-#define SNDCTL_DSP_BIND_CHANNEL		_SIOWR('P', 65, int)
+#define SNDCTL_DSP_GETCHANNELMASK		_SIOWR('P', 64, 整数)
+#define SNDCTL_DSP_BIND_CHANNEL		_SIOWR('P', 65, 整数)
 #	define DSP_BIND_QUERY		0x00000000
 #	define DSP_BIND_FRONT		0x00000001
 #	define DSP_BIND_SURR		0x00000002
@@ -634,15 +634,15 @@
  *	disabled which saves CPU time but also let's the previous buffer content to
  *	be played during the "pause" after the underrun.
  */
-#define SNDCTL_DSP_PROFILE		_SIOW ('P', 23, int)
+#define SNDCTL_DSP_PROFILE		_SIOW ('P', 23, 整数)
 #define	  APF_NORMAL	0	/* Normal applications */
 #define	  APF_NETWORK	1	/* Underruns probably caused by an "external" delay */
 #define   APF_CPUINTENS 2	/* Underruns probably caused by "overheating" the CPU */
 
-#define SOUND_PCM_READ_RATE		_SIOR ('P', 2, int)
-#define SOUND_PCM_READ_CHANNELS		_SIOR ('P', 6, int)
-#define SOUND_PCM_READ_BITS		_SIOR ('P', 5, int)
-#define SOUND_PCM_READ_FILTER		_SIOR ('P', 7, int)
+#define SOUND_PCM_READ_RATE		_SIOR ('P', 2, 整数)
+#define SOUND_PCM_READ_CHANNELS		_SIOR ('P', 6, 整数)
+#define SOUND_PCM_READ_BITS		_SIOR ('P', 5, 整数)
+#define SOUND_PCM_READ_FILTER		_SIOR ('P', 7, 整数)
 
 /* Some alias names */
 #define SOUND_PCM_WRITE_BITS		SNDCTL_DSP_SETFMT
@@ -824,7 +824,7 @@
 #define SOUND_MASK_ENHANCE	(1 << SOUND_MIXER_ENHANCE)
 #define SOUND_MASK_LOUD		(1 << SOUND_MIXER_LOUD)
 
-#define MIXER_READ(dev)		_SIOR('M', dev, int)
+#define MIXER_READ(dev)		_SIOR('M', dev, 整数)
 #define SOUND_MIXER_READ_VOLUME		MIXER_READ(SOUND_MIXER_VOLUME)
 #define SOUND_MIXER_READ_BASS		MIXER_READ(SOUND_MIXER_BASS)
 #define SOUND_MIXER_READ_TREBLE		MIXER_READ(SOUND_MIXER_TREBLE)
@@ -854,7 +854,7 @@
 #define SOUND_MIXER_READ_STEREODEVS	MIXER_READ(SOUND_MIXER_STEREODEVS)
 #define SOUND_MIXER_READ_CAPS		MIXER_READ(SOUND_MIXER_CAPS)
 
-#define MIXER_WRITE(dev)		_SIOWR('M', dev, int)
+#define MIXER_WRITE(dev)		_SIOWR('M', dev, 整数)
 #define SOUND_MIXER_WRITE_VOLUME	MIXER_WRITE(SOUND_MIXER_VOLUME)
 #define SOUND_MIXER_WRITE_BASS		MIXER_WRITE(SOUND_MIXER_BASS)
 #define SOUND_MIXER_WRITE_TREBLE	MIXER_WRITE(SOUND_MIXER_TREBLE)
@@ -910,18 +910,18 @@
 /*
  * Two ioctls for special souncard function
  */
-#define SOUND_MIXER_AGC  _SIOWR('M', 103, int)
-#define SOUND_MIXER_3DSE  _SIOWR('M', 104, int)
+#define SOUND_MIXER_AGC  _SIOWR('M', 103, 整数)
+#define SOUND_MIXER_3DSE  _SIOWR('M', 104, 整数)
 
 /*
  * The SOUND_MIXER_PRIVATE# commands can be redefined by low level drivers.
  * These features can be used when accessing device specific features.
  */
-#define SOUND_MIXER_PRIVATE1		_SIOWR('M', 111, int)
-#define SOUND_MIXER_PRIVATE2		_SIOWR('M', 112, int)
-#define SOUND_MIXER_PRIVATE3		_SIOWR('M', 113, int)
-#define SOUND_MIXER_PRIVATE4		_SIOWR('M', 114, int)
-#define SOUND_MIXER_PRIVATE5		_SIOWR('M', 115, int)
+#define SOUND_MIXER_PRIVATE1		_SIOWR('M', 111, 整数)
+#define SOUND_MIXER_PRIVATE2		_SIOWR('M', 112, 整数)
+#define SOUND_MIXER_PRIVATE3		_SIOWR('M', 113, 整数)
+#define SOUND_MIXER_PRIVATE4		_SIOWR('M', 114, 整数)
+#define SOUND_MIXER_PRIVATE5		_SIOWR('M', 115, 整数)
 
 /*
  * SOUND_MIXER_GETLEVELS and SOUND_MIXER_SETLEVELS calls can be used
@@ -946,7 +946,7 @@
  * This call was introduced in OSS version 3.6 and it will not work
  * with earlier versions (returns EINVAL).
  */
-#define OSS_GETVERSION			_SIOR ('M', 118, int)
+#define OSS_GETVERSION			_SIOR ('M', 118, 整数)
 
 /*
  * Level 2 event types for /dev/sequencer
@@ -1036,12 +1036,12 @@
 外部 空 OSS_write_patch(整数 fd, 无符号 字符 *buf, 整数 len);
 外部 整数 OSS_write_patch2(整数 fd, 无符号 字符 *buf, 整数 len);
 
-#define SEQ_PM_DEFINES int __foo_bar___
+#define SEQ_PM_DEFINES 整数 __foo_bar___
 #ifdef OSSLIB
 #  define SEQ_USE_EXTBUF() \
-		extern unsigned char *_seqbuf; \
-		extern int _seqbuflen;extern int _seqbufptr
-#  define SEQ_DEFINEBUF(len) SEQ_USE_EXTBUF();static int _requested_seqbuflen=len
+		外部 无符号 字符 *_seqbuf; \
+		外部 整数 _seqbuflen;外部 整数 _seqbufptr
+#  define SEQ_DEFINEBUF(len) SEQ_USE_EXTBUF();静态 整数 _requested_seqbuflen=len
 #  define _SEQ_ADVBUF(len) OSS_seq_advbuf(len, seqfd, _seqbuf, _seqbuflen)
 #  define _SEQ_NEEDBUF(len) OSS_seq_needbuf(len, seqfd, _seqbuf, _seqbuflen)
 #  define SEQ_DUMPBUF() OSS_seqbuf_dump(seqfd, _seqbuf, _seqbuflen)
@@ -1056,8 +1056,8 @@
 #  define SEQ_LOAD_GMDRUM(dev, drum)
 
 #  define SEQ_USE_EXTBUF() \
-		extern unsigned char _seqbuf[]; \
-		extern int _seqbuflen;extern int _seqbufptr
+		外部 无符号 字符 _seqbuf[]; \
+		外部 整数 _seqbuflen;外部 整数 _seqbufptr
 
 #ifndef USE_SIMPLE_MACROS
 /* Sample seqbuf_dump() implementation:
@@ -1079,8 +1079,8 @@
  *	}
  */
 
-#define SEQ_DEFINEBUF(len)		unsigned char _seqbuf[len]; int _seqbuflen = len;int _seqbufptr = 0
-#define _SEQ_NEEDBUF(len)		if ((_seqbufptr+(len)) > _seqbuflen) seqbuf_dump()
+#define SEQ_DEFINEBUF(len)		无符号 字符 _seqbuf[len]; 整数 _seqbuflen = len;整数 _seqbufptr = 0
+#define _SEQ_NEEDBUF(len)		如果 ((_seqbufptr+(len)) > _seqbuflen) seqbuf_dump()
 #define _SEQ_ADVBUF(len)		_seqbufptr += len
 #define SEQ_DUMPBUF			seqbuf_dump
 #else
@@ -1150,7 +1150,7 @@
 					_seqbuf[_seqbufptr+3] = (chn);\
 					_seqbuf[_seqbufptr+4] = (p1);\
 					_seqbuf[_seqbufptr+5] = (p2);\
-					*(short *)&_seqbuf[_seqbufptr+6] = (w14);\
+					*(短整型 *)&_seqbuf[_seqbufptr+6] = (w14);\
 					_SEQ_ADVBUF(8);}
 /*
  * SEQ_SYSEX permits sending of sysex messages. (It may look that it permits
@@ -1168,15 +1168,15 @@
  * cause fatal problems with some other devices (such as MPU401).
  */
 #define SEQ_SYSEX(dev, buf, len) \
-					{int ii, ll=(len); \
-					 unsigned char *bufp=buf;\
-					 if (ll>6)ll=6;\
+					{整数 ii, ll=(len); \
+					 无符号 字符 *bufp=buf;\
+					 如果 (ll>6)ll=6;\
 					_SEQ_NEEDBUF(8);\
 					_seqbuf[_seqbufptr] = EV_SYSEX;\
 					_seqbuf[_seqbufptr+1] = (dev);\
-					for(ii=0;ii<ll;ii++)\
+					循环(ii=0;ii<ll;ii++)\
 					   _seqbuf[_seqbufptr+ii+2] = bufp[ii];\
-					for(ii=ll;ii<6;ii++)\
+					循环(ii=ll;ii<6;ii++)\
 					   _seqbuf[_seqbufptr+ii+2] = 0xff;\
 					_SEQ_ADVBUF(8);}
 
@@ -1229,7 +1229,7 @@
 					_seqbuf[_seqbufptr+1] = (ev); \
 					_seqbuf[_seqbufptr+2] = 0;\
 					_seqbuf[_seqbufptr+3] = 0;\
-					*(unsigned int *)&_seqbuf[_seqbufptr+4] = (parm); \
+					*(无符号 整数 *)&_seqbuf[_seqbufptr+4] = (parm); \
 					_SEQ_ADVBUF(8);}
 
 #define SEQ_START_TIMER()		_TIMER_EVENT(TMR_START, 0)
@@ -1251,7 +1251,7 @@
 					_seqbuf[_seqbufptr+1] = (ev); \
 					_seqbuf[_seqbufptr+2] = 0;\
 					_seqbuf[_seqbufptr+3] = 0;\
-					*(unsigned int *)&_seqbuf[_seqbufptr+4] = (parm); \
+					*(无符号 整数 *)&_seqbuf[_seqbufptr+4] = (parm); \
 					_SEQ_ADVBUF(8);}
 
 #define SEQ_PLAYAUDIO(devmask)		_LOCAL_EVENT(LOCL_STARTAUDIO, devmask)
@@ -1271,16 +1271,16 @@
  */
 #ifdef OSSLIB
 #   define SEQ_WRPATCH(patchx, len) \
-		OSS_write_patch(seqfd, (char*)(patchx), len)
+		OSS_write_patch(seqfd, (字符*)(patchx), len)
 #   define SEQ_WRPATCH2(patchx, len) \
-		OSS_write_patch2(seqfd, (char*)(patchx), len)
+		OSS_write_patch2(seqfd, (字符*)(patchx), len)
 #else
 #   define SEQ_WRPATCH(patchx, len) \
-		{if (_seqbufptr) SEQ_DUMPBUF();\
-		 if (write(seqfd, (char*)(patchx), len)==-1) \
+		{如果 (_seqbufptr) SEQ_DUMPBUF();\
+		 如果 (write(seqfd, (字符*)(patchx), len)==-1) \
 		    perror("Write patch: /dev/sequencer");}
 #   define SEQ_WRPATCH2(patchx, len) \
-		(SEQ_DUMPBUF(), write(seqfd, (char*)(patchx), len))
+		(SEQ_DUMPBUF(), write(seqfd, (字符*)(patchx), len))
 #endif
 
 #endif

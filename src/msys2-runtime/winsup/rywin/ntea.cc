@@ -38,7 +38,7 @@ details. */
 #define EA_BUFSIZ XATTR_SIZE_MAX
 
 #define NEXT_FEA(p) ((PFILE_FULL_EA_INFORMATION) (p->NextEntryOffset \
-		     ? (char *) p + p->NextEntryOffset : NULL))
+		     ? (字符 *) p + p->NextEntryOffset : NULL))
 
 ssize_t
 read_ea (HANDLE hdl, path_conv &pc, 常量 字符 *name, 字符 *value, size_t size)

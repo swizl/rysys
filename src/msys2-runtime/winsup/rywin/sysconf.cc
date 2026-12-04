@@ -651,7 +651,7 @@ sysconf (整数 in)
   返回 -1L;
 }
 
-#define ls(s)	sizeof(s),s
+#define ls(s)	大小(s),s
 
 静态 结构体
 {

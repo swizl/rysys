@@ -241,9 +241,9 @@ WIN32                    default: defined if _WIN32 defined
 DLMALLOC_EXPORT       default: extern
   Defines how public APIs are declared. If you want to export via a
   Windows DLL, you might define this as
-    #define DLMALLOC_EXPORT extern  __declspec(dllexport)
+    #define DLMALLOC_EXPORT 外部  __declspec(dllexport)
   If you want a POSIX ELF shared object, you might use
-    #define DLMALLOC_EXPORT extern __attribute__((visibility("default")))
+    #define DLMALLOC_EXPORT 外部 属性((visibility("default")))
 
 MALLOC_ALIGNMENT         default: (size_t)(2 * sizeof(void *))
   Controls the minimum alignment for malloc'ed chunks.  It must be a
@@ -527,7 +527,7 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 #endif /* DLMALLOC_VERSION */
 
 #ifndef DLMALLOC_EXPORT
-#define DLMALLOC_EXPORT extern
+#define DLMALLOC_EXPORT 外部
 #endif
 
 #ifndef WIN32
@@ -619,7 +619,7 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 #endif  /* ONLY_MSPACES */
 #endif  /* MSPACES */
 #ifndef MALLOC_ALIGNMENT
-#define MALLOC_ALIGNMENT ((size_t)(2 * sizeof(void *)))
+#define MALLOC_ALIGNMENT ((size_t)(2 * 大小(空 *)))
 #endif  /* MALLOC_ALIGNMENT */
 #ifndef FOOTERS
 #define FOOTERS 0
@@ -787,14 +787,14 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 
 #ifndef FORCEINLINE
   #if defined(__GNUC__)
-#define FORCEINLINE __inline __attribute__ ((always_inline))
+#define FORCEINLINE __inline 属性 ((always_inline))
   #elif defined(_MSC_VER)
     #define FORCEINLINE __forceinline
   #endif
 #endif
 #ifndef NOINLINE
   #if defined(__GNUC__)
-    #define NOINLINE __attribute__ ((noinline))
+    #define NOINLINE 属性 ((noinline))
   #elif defined(_MSC_VER)
     #define NOINLINE __declspec(noinline)
   #else
@@ -805,7 +805,7 @@ MAX_RELEASE_CHECK_RATE   default: 4095 unless not HAVE_MMAP
 #ifdef __cplusplus
 外部 "C" {
 #ifndef FORCEINLINE
- #define FORCEINLINE inline
+ #define FORCEINLINE 内联
 #endif
 #endif /* __cplusplus */
 #ifndef FORCEINLINE
@@ -1445,7 +1445,7 @@ DLMALLOC_EXPORT 整数 mspace_mallopt(整数, 整数);
 #ifdef DEBUG
 #if ABORT_ON_ASSERT_FAILURE
 #undef assert
-#define assert(x) if(!(x)) ABORT
+#define assert(x) 如果(!(x)) ABORT
 #else /* ABORT_ON_ASSERT_FAILURE */
 #include <assert.h>
 #endif /* ABORT_ON_ASSERT_FAILURE */
@@ -1599,8 +1599,8 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
 /* ------------------- size_t and alignment properties -------------------- */
 
 /* The byte and bit size of a size_t */
-#define SIZE_T_SIZE         (sizeof(size_t))
-#define SIZE_T_BITSIZE      (sizeof(size_t) << 3)
+#define SIZE_T_SIZE         (大小(size_t))
+#define SIZE_T_BITSIZE      (大小(size_t) << 3)
 
 /* Some constants coerced to size_t */
 /* Annoying but necessary to avoid errors on some platforms */
@@ -1634,8 +1634,8 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
 
 
 /* MORECORE and MMAP must return MFAIL on failure */
-#define MFAIL                ((void*)(MAX_SIZE_T))
-#define CMFAIL               ((char*)(MFAIL)) /* defined for convenience */
+#define MFAIL                ((空*)(MAX_SIZE_T))
+#define CMFAIL               ((字符*)(MFAIL)) /* defined for convenience */
 
 #if HAVE_MMAP
 
@@ -1887,7 +1887,7 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
   返回 0;
 }
 
-#define MLOCK_T               int
+#define MLOCK_T               整数
 #define TRY_LOCK(sl)          !CAS_LOCK(sl)
 #define RELEASE_LOCK(sl)      CLEAR_LOCK(sl)
 #define ACQUIRE_LOCK(sl)      (CAS_LOCK(sl)? 自旋获取锁(sl) : 0)
@@ -1918,7 +1918,7 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
   THREAD_ID_T threadid;
 };
 
-#define MLOCK_T  struct malloc_recursive_lock
+#define MLOCK_T  结构体 malloc_recursive_lock
 静态 MLOCK_T malloc_global_mutex = { 0, 0, (THREAD_ID_T)0};
 
 静态 FORCEINLINE 空 递归释放锁(MLOCK_T *lk) {
@@ -2199,7 +2199,7 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
 
 /* ------------------- Chunks sizes and alignments ----------------------- */
 
-#define MCHUNK_SIZE         (sizeof(mchunk))
+#define MCHUNK_SIZE         (大小(mchunk))
 
 #if FOOTERS
 #define CHUNK_OVERHEAD      (TWO_SIZE_T_SIZES)
@@ -2217,8 +2217,8 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
   ((MCHUNK_SIZE + CHUNK_ALIGN_MASK) & ~CHUNK_ALIGN_MASK)
 
 /* conversion from malloc headers to user pointers, and back */
-#define chunk2mem(p)        ((void*)((char*)(p)       + TWO_SIZE_T_SIZES))
-#define mem2chunk(mem)      ((mchunkptr)((char*)(mem) - TWO_SIZE_T_SIZES))
+#define chunk2mem(p)        ((空*)((字符*)(p)       + TWO_SIZE_T_SIZES))
+#define mem2chunk(mem)      ((mchunkptr)((字符*)(mem) - TWO_SIZE_T_SIZES))
 /* chunk associated with aligned address A */
 #define align_as_chunk(A)   (mchunkptr)((A) + align_offset(chunk2mem(A)))
 
@@ -2268,19 +2268,19 @@ LONG __cdecl _InterlockedExchange(LONG 易变 *Target, LONG Value);
 #define clear_flag4(p)      ((p)->head &= ~FLAG4_BIT)
 
 /* Treat space at ptr +/- offset as a chunk */
-#define chunk_plus_offset(p, s)  ((mchunkptr)(((char*)(p)) + (s)))
-#define chunk_minus_offset(p, s) ((mchunkptr)(((char*)(p)) - (s)))
+#define chunk_plus_offset(p, s)  ((mchunkptr)(((字符*)(p)) + (s)))
+#define chunk_minus_offset(p, s) ((mchunkptr)(((字符*)(p)) - (s)))
 
 /* Ptr to next or previous physical malloc_chunk. */
-#define next_chunk(p) ((mchunkptr)( ((char*)(p)) + ((p)->head & ~FLAG_BITS)))
-#define prev_chunk(p) ((mchunkptr)( ((char*)(p)) - ((p)->prev_foot) ))
+#define next_chunk(p) ((mchunkptr)( ((字符*)(p)) + ((p)->head & ~FLAG_BITS)))
+#define prev_chunk(p) ((mchunkptr)( ((字符*)(p)) - ((p)->prev_foot) ))
 
 /* extract next chunk's pinuse bit */
 #define next_pinuse(p)  ((next_chunk(p)->head) & PINUSE_BIT)
 
 /* Get/set size at footer */
-#define get_foot(p, s)  (((mchunkptr)((char*)(p) + (s)))->prev_foot)
-#define set_foot(p, s)  (((mchunkptr)((char*)(p) + (s)))->prev_foot = (s))
+#define get_foot(p, s)  (((mchunkptr)((字符*)(p) + (s)))->prev_foot)
+#define set_foot(p, s)  (((mchunkptr)((字符*)(p) + (s)))->prev_foot = (s))
 
 /* Set size, pinuse bit, and foot */
 #define set_size_and_pinuse_of_free_chunk(p, s)\
@@ -2626,7 +2626,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 静态 结构体 malloc_params mparams;
 
 /* Ensure mparams initialized */
-#define ensure_initialization() (void)(mparams.magic != 0 || 初始化内存参数())
+#define ensure_initialization() (空)(mparams.magic != 0 || 初始化内存参数())
 
 #if !ONLY_MSPACES
 
@@ -2694,7 +2694,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 /*  True if segment S holds address A */
 #define segment_holds(S, A)\
-  ((char*)(A) >= S->base && (char*)(A) < S->base + S->size)
+  ((字符*)(A) >= S->base && (字符*)(A) < S->base + S->size)
 
 /* Return segment holding given address */
 静态 msegmentptr 段持有者(mstate m, 字符* addr) {
@@ -2730,7 +2730,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   noncontiguous segments are added.
 */
 #define TOP_FOOT_SIZE\
-  (align_offset(chunk2mem(0))+pad_request(sizeof(struct malloc_segment))+MIN_CHUNK_SIZE)
+  (align_offset(chunk2mem(0))+pad_request(大小(结构体 malloc_segment))+MIN_CHUNK_SIZE)
 
 
 /* -------------------------------  Hooks -------------------------------- */
@@ -2743,7 +2743,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 #if USE_LOCKS
 #define PREACTION(M)  ((use_lock(M))? ACQUIRE_LOCK(&(M)->mutex) : 0)
-#define POSTACTION(M) { if (use_lock(M)) RELEASE_LOCK(&(M)->mutex); }
+#define POSTACTION(M) { 如果 (use_lock(M)) RELEASE_LOCK(&(M)->mutex); }
 #else /* USE_LOCKS */
 
 #ifndef PREACTION
@@ -2829,20 +2829,20 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define MIN_SMALL_INDEX     (small_index(MIN_CHUNK_SIZE))
 
 /* addressing by index. See above about smallbin repositioning */
-#define smallbin_at(M, i)   ((sbinptr)((char*)&((M)->smallbins[(i)<<1])))
+#define smallbin_at(M, i)   ((sbinptr)((字符*)&((M)->smallbins[(i)<<1])))
 #define treebin_at(M,i)     (&((M)->treebins[i]))
 
 /* assign tree index for size S to variable I. Use x86 asm if possible  */
 #if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 #define compute_tree_index(S, I)\
 {\
-  unsigned int X = S >> TREEBIN_SHIFT;\
-  if (X == 0)\
+  无符号 整数 X = S >> TREEBIN_SHIFT;\
+  如果 (X == 0)\
     I = 0;\
-  else if (X > 0xFFFF)\
+  否则 如果 (X > 0xFFFF)\
     I = NTREEBINS-1;\
-  else {\
-    unsigned int K = (unsigned) sizeof(X)*__CHAR_BIT__ - 1 - (unsigned) __builtin_clz(X); \
+  否则 {\
+    无符号 整数 K = (无符号) 大小(X)*__CHAR_BIT__ - 1 - (无符号) __builtin_clz(X); \
     I =  (bindex_t)((K << 1) + ((S >> (K + (TREEBIN_SHIFT-1)) & 1)));\
   }\
 }
@@ -2851,12 +2851,12 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define compute_tree_index(S, I)\
 {\
   size_t X = S >> TREEBIN_SHIFT;\
-  if (X == 0)\
+  如果 (X == 0)\
     I = 0;\
-  else if (X > 0xFFFF)\
+  否则 如果 (X > 0xFFFF)\
     I = NTREEBINS-1;\
-  else {\
-    unsigned int K = _bit_scan_reverse (X); \
+  否则 {\
+    无符号 整数 K = _bit_scan_reverse (X); \
     I =  (bindex_t)((K << 1) + ((S >> (K + (TREEBIN_SHIFT-1)) & 1)));\
   }\
 }
@@ -2865,12 +2865,12 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define compute_tree_index(S, I)\
 {\
   size_t X = S >> TREEBIN_SHIFT;\
-  if (X == 0)\
+  如果 (X == 0)\
     I = 0;\
-  else if (X > 0xFFFF)\
+  否则 如果 (X > 0xFFFF)\
     I = NTREEBINS-1;\
-  else {\
-    unsigned int K;\
+  否则 {\
+    无符号 整数 K;\
     _BitScanReverse((DWORD *) &K, (DWORD) X);\
     I =  (bindex_t)((K << 1) + ((S >> (K + (TREEBIN_SHIFT-1)) & 1)));\
   }\
@@ -2880,14 +2880,14 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define compute_tree_index(S, I)\
 {\
   size_t X = S >> TREEBIN_SHIFT;\
-  if (X == 0)\
+  如果 (X == 0)\
     I = 0;\
-  else if (X > 0xFFFF)\
+  否则 如果 (X > 0xFFFF)\
     I = NTREEBINS-1;\
-  else {\
-    unsigned int Y = (unsigned int)X;\
-    unsigned int N = ((Y - 0x100) >> 16) & 8;\
-    unsigned int K = (((Y <<= N) - 0x1000) >> 16) & 4;\
+  否则 {\
+    无符号 整数 Y = (无符号 整数)X;\
+    无符号 整数 N = ((Y - 0x100) >> 16) & 8;\
+    无符号 整数 K = (((Y <<= N) - 0x1000) >> 16) & 4;\
     N += K;\
     N += K = (((Y <<= K) - 0x4000) >> 16) & 2;\
     K = 14 - N + ((Y <<= K) >> 15);\
@@ -2939,7 +2939,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
 #define compute_bit2idx(X, I)\
 {\
-  unsigned int J;\
+  无符号 整数 J;\
   J = __builtin_ctz(X); \
   I = (bindex_t)J;\
 }
@@ -2947,7 +2947,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #elif defined (__INTEL_COMPILER)
 #define compute_bit2idx(X, I)\
 {\
-  unsigned int J;\
+  无符号 整数 J;\
   J = _bit_scan_forward (X); \
   I = (bindex_t)J;\
 }
@@ -2955,7 +2955,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #elif defined(_MSC_VER) && _MSC_VER>=1300
 #define compute_bit2idx(X, I)\
 {\
-  unsigned int J;\
+  无符号 整数 J;\
   _BitScanForward((DWORD *) &J, X);\
   I = (bindex_t)J;\
 }
@@ -2966,9 +2966,9 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #else
 #define compute_bit2idx(X, I)\
 {\
-  unsigned int Y = X - 1;\
-  unsigned int K = Y >> (16-4) & 16;\
-  unsigned int N = K;        Y >>= K;\
+  无符号 整数 Y = X - 1;\
+  无符号 整数 K = Y >> (16-4) & 16;\
+  无符号 整数 N = K;        Y >>= K;\
   N += K = Y >> (8-3) &  8;  Y >>= K;\
   N += K = Y >> (4-2) &  4;  Y >>= K;\
   N += K = Y >> (2-1) &  2;  Y >>= K;\
@@ -3008,9 +3008,9 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 #if !INSECURE
 /* Check if address a is at least as high as any from MORECORE or MMAP */
-#define ok_address(M, a) ((char*)(a) >= (M)->least_addr)
+#define ok_address(M, a) ((字符*)(a) >= (M)->least_addr)
 /* Check if address of next chunk n is higher than base chunk p */
-#define ok_next(p, n)    ((char*)(p) < (char*)(n))
+#define ok_next(p, n)    ((字符*)(p) < (字符*)(n))
 /* Check if p has inuse status */
 #define ok_inuse(p)     is_inuse(p)
 /* Check if p has its pinuse bit on */
@@ -3052,12 +3052,12 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 /* Set cinuse bit and pinuse bit of next chunk */
 #define set_inuse(M,p,s)\
   ((p)->head = (((p)->head & PINUSE_BIT)|s|CINUSE_BIT),\
-  ((mchunkptr)(((char*)(p)) + (s)))->head |= PINUSE_BIT)
+  ((mchunkptr)(((字符*)(p)) + (s)))->head |= PINUSE_BIT)
 
 /* Set cinuse and pinuse of this chunk and pinuse of next chunk */
 #define set_inuse_and_pinuse(M,p,s)\
   ((p)->head = (s|PINUSE_BIT|CINUSE_BIT),\
-  ((mchunkptr)(((char*)(p)) + (s)))->head |= PINUSE_BIT)
+  ((mchunkptr)(((字符*)(p)) + (s)))->head |= PINUSE_BIT)
 
 /* Set size, cinuse and pinuse bit of this chunk */
 #define set_size_and_pinuse_of_inuse_chunk(M, p, s)\
@@ -3067,20 +3067,20 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 
 /* Set foot of inuse chunk to be xor of mstate and seed */
 #define mark_inuse_foot(M,p,s)\
-  (((mchunkptr)((char*)(p) + (s)))->prev_foot = ((size_t)(M) ^ mparams.magic))
+  (((mchunkptr)((字符*)(p) + (s)))->prev_foot = ((size_t)(M) ^ mparams.magic))
 
 #define get_mstate_for(p)\
-  ((mstate)(((mchunkptr)((char*)(p) +\
+  ((mstate)(((mchunkptr)((字符*)(p) +\
     (chunksize(p))))->prev_foot ^ mparams.magic))
 
 #define set_inuse(M,p,s)\
   ((p)->head = (((p)->head & PINUSE_BIT)|s|CINUSE_BIT),\
-  (((mchunkptr)(((char*)(p)) + (s)))->head |= PINUSE_BIT), \
+  (((mchunkptr)(((字符*)(p)) + (s)))->head |= PINUSE_BIT), \
   mark_inuse_foot(M,p,s))
 
 #define set_inuse_and_pinuse(M,p,s)\
   ((p)->head = (s|PINUSE_BIT|CINUSE_BIT),\
-  (((mchunkptr)(((char*)(p)) + (s)))->head |= PINUSE_BIT),\
+  (((mchunkptr)(((字符*)(p)) + (s)))->head |= PINUSE_BIT),\
  mark_inuse_foot(M,p,s))
 
 #define set_size_and_pinuse_of_inuse_chunk(M, p, s)\
@@ -3571,11 +3571,11 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   mchunkptr B = smallbin_at(M, I);\
   mchunkptr F = B;\
   assert(S >= MIN_CHUNK_SIZE);\
-  if (!smallmap_is_marked(M, I))\
+  如果 (!smallmap_is_marked(M, I))\
     mark_smallmap(M, I);\
-  else if (RTCHECK(ok_address(M, B->fd)))\
+  否则 如果 (RTCHECK(ok_address(M, B->fd)))\
     F = B->fd;\
-  else {\
+  否则 {\
     CORRUPTION_ERROR_ACTION(M);\
   }\
   B->fd = P;\
@@ -3592,20 +3592,20 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   assert(P != B);\
   assert(P != F);\
   assert(chunksize(P) == small_index2size(I));\
-  if (RTCHECK(F == smallbin_at(M,I) || (ok_address(M, F) && F->bk == P))) { \
-    if (B == F) {\
+  如果 (RTCHECK(F == smallbin_at(M,I) || (ok_address(M, F) && F->bk == P))) { \
+    如果 (B == F) {\
       clear_smallmap(M, I);\
     }\
-    else if (RTCHECK(B == smallbin_at(M,I) ||\
+    否则 如果 (RTCHECK(B == smallbin_at(M,I) ||\
                      (ok_address(M, B) && B->fd == P))) {\
       F->bk = B;\
       B->fd = F;\
     }\
-    else {\
+    否则 {\
       CORRUPTION_ERROR_ACTION(M);\
     }\
   }\
-  else {\
+  否则 {\
     CORRUPTION_ERROR_ACTION(M);\
   }\
 }
@@ -3616,14 +3616,14 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   assert(P != B);\
   assert(P != F);\
   assert(chunksize(P) == small_index2size(I));\
-  if (B == F) {\
+  如果 (B == F) {\
     clear_smallmap(M, I);\
   }\
-  else if (RTCHECK(ok_address(M, F) && F->bk == P)) {\
+  否则 如果 (RTCHECK(ok_address(M, F) && F->bk == P)) {\
     F->bk = B;\
     B->fd = F;\
   }\
-  else {\
+  否则 {\
     CORRUPTION_ERROR_ACTION(M);\
   }\
 }
@@ -3633,7 +3633,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define replace_dv(M, P, S) {\
   size_t DVS = M->dvsize;\
   assert(is_small(DVS));\
-  if (DVS != 0) {\
+  如果 (DVS != 0) {\
     mchunkptr DV = M->dv;\
     insert_small_chunk(M, DV, DVS);\
   }\
@@ -3651,44 +3651,44 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
   H = treebin_at(M, I);\
   X->index = I;\
   X->child[0] = X->child[1] = 0;\
-  if (!treemap_is_marked(M, I)) {\
+  如果 (!treemap_is_marked(M, I)) {\
     mark_treemap(M, I);\
     *H = X;\
     X->parent = (tchunkptr)H;\
     X->fd = X->bk = X;\
   }\
-  else {\
+  否则 {\
     tchunkptr T = *H;\
     size_t K = S << leftshift_for_tree_index(I);\
-    for (;;) {\
-      if (chunksize(T) != S) {\
+    循环 (;;) {\
+      如果 (chunksize(T) != S) {\
         tchunkptr* C = &(T->child[(K >> (SIZE_T_BITSIZE-SIZE_T_ONE)) & 1]);\
         K <<= 1;\
-        if (*C != 0)\
+        如果 (*C != 0)\
           T = *C;\
-        else if (RTCHECK(ok_address(M, C))) {\
+        否则 如果 (RTCHECK(ok_address(M, C))) {\
           *C = X;\
           X->parent = T;\
           X->fd = X->bk = X;\
-          break;\
+          中断;\
         }\
-        else {\
+        否则 {\
           CORRUPTION_ERROR_ACTION(M);\
-          break;\
+          中断;\
         }\
       }\
-      else {\
+      否则 {\
         tchunkptr F = T->fd;\
-        if (RTCHECK(ok_address(M, T) && ok_address(M, F))) {\
+        如果 (RTCHECK(ok_address(M, T) && ok_address(M, F))) {\
           T->fd = F->bk = X;\
           X->fd = F;\
           X->bk = T;\
           X->parent = 0;\
-          break;\
+          中断;\
         }\
-        else {\
+        否则 {\
           CORRUPTION_ERROR_ACTION(M);\
-          break;\
+          中断;\
         }\
       }\
     }\
@@ -3715,69 +3715,69 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define unlink_large_chunk(M, X) {\
   tchunkptr XP = X->parent;\
   tchunkptr R;\
-  if (X->bk != X) {\
+  如果 (X->bk != X) {\
     tchunkptr F = X->fd;\
     R = X->bk;\
-    if (RTCHECK(ok_address(M, F) && F->bk == X && R->fd == X)) {\
+    如果 (RTCHECK(ok_address(M, F) && F->bk == X && R->fd == X)) {\
       F->bk = R;\
       R->fd = F;\
     }\
-    else {\
+    否则 {\
       CORRUPTION_ERROR_ACTION(M);\
     }\
   }\
-  else {\
+  否则 {\
     tchunkptr* RP;\
-    if (((R = *(RP = &(X->child[1]))) != 0) ||\
+    如果 (((R = *(RP = &(X->child[1]))) != 0) ||\
         ((R = *(RP = &(X->child[0]))) != 0)) {\
       tchunkptr* CP;\
-      while ((*(CP = &(R->child[1])) != 0) ||\
+      当 ((*(CP = &(R->child[1])) != 0) ||\
              (*(CP = &(R->child[0])) != 0)) {\
         R = *(RP = CP);\
       }\
-      if (RTCHECK(ok_address(M, RP)))\
+      如果 (RTCHECK(ok_address(M, RP)))\
         *RP = 0;\
-      else {\
+      否则 {\
         CORRUPTION_ERROR_ACTION(M);\
       }\
     }\
   }\
-  if (XP != 0) {\
+  如果 (XP != 0) {\
     tbinptr* H = treebin_at(M, X->index);\
-    if (X == *H) {\
-      if ((*H = R) == 0) \
+    如果 (X == *H) {\
+      如果 ((*H = R) == 0) \
         clear_treemap(M, X->index);\
     }\
-    else if (RTCHECK(ok_address(M, XP))) {\
-      if (XP->child[0] == X) \
+    否则 如果 (RTCHECK(ok_address(M, XP))) {\
+      如果 (XP->child[0] == X) \
         XP->child[0] = R;\
-      else \
+      否则 \
         XP->child[1] = R;\
     }\
-    else\
+    否则\
       CORRUPTION_ERROR_ACTION(M);\
-    if (R != 0) {\
-      if (RTCHECK(ok_address(M, R))) {\
+    如果 (R != 0) {\
+      如果 (RTCHECK(ok_address(M, R))) {\
         tchunkptr C0, C1;\
         R->parent = XP;\
-        if ((C0 = X->child[0]) != 0) {\
-          if (RTCHECK(ok_address(M, C0))) {\
+        如果 ((C0 = X->child[0]) != 0) {\
+          如果 (RTCHECK(ok_address(M, C0))) {\
             R->child[0] = C0;\
             C0->parent = R;\
           }\
-          else\
+          否则\
             CORRUPTION_ERROR_ACTION(M);\
         }\
-        if ((C1 = X->child[1]) != 0) {\
-          if (RTCHECK(ok_address(M, C1))) {\
+        如果 ((C1 = X->child[1]) != 0) {\
+          如果 (RTCHECK(ok_address(M, C1))) {\
             R->child[1] = C1;\
             C1->parent = R;\
           }\
-          else\
+          否则\
             CORRUPTION_ERROR_ACTION(M);\
         }\
       }\
-      else\
+      否则\
         CORRUPTION_ERROR_ACTION(M);\
     }\
   }\
@@ -3786,12 +3786,12 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 /* Relays to large vs small bin operations */
 
 #define insert_chunk(M, P, S)\
-  if (is_small(S)) insert_small_chunk(M, P, S)\
-  else { tchunkptr TP = (tchunkptr)(P); insert_large_chunk(M, TP, S); }
+  如果 (is_small(S)) insert_small_chunk(M, P, S)\
+  否则 { tchunkptr TP = (tchunkptr)(P); insert_large_chunk(M, TP, S); }
 
 #define unlink_chunk(M, P, S)\
-  if (is_small(S)) unlink_small_chunk(M, P, S)\
-  else { tchunkptr TP = (tchunkptr)(P); unlink_large_chunk(M, TP); }
+  如果 (is_small(S)) unlink_small_chunk(M, P, S)\
+  否则 { tchunkptr TP = (tchunkptr)(P); unlink_large_chunk(M, TP); }
 
 
 /* Relays to internal calls to malloc/free from realloc, memalign etc */
@@ -3804,7 +3804,7 @@ nextchunk-> +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 #define internal_malloc(m, b)\
   ((m == gm)? dlmalloc(b) : mspace_malloc(m, b))
 #define internal_free(m, mem)\
-   if (m == gm) dlfree(mem); else mspace_free(m,mem);
+   如果 (m == gm) dlfree(mem); 否则 mspace_free(m,mem);
 #else /* MSPACES */
 #define internal_malloc(m, b) dlmalloc(b)
 #define internal_free(m, mem) dlfree(mem)

@@ -97,30 +97,30 @@ __FBSDID("$FreeBSD$");
 }
 
 /* macros for manipulating states, small version */
-#define	states1	long		/* for later use in regexec() decision */
+#define	states1	长整型		/* for later use in regexec() decision */
 #define	states	states1
 #define	CLEAR(v)	((v) = 0)
-#define	SET0(v, n)	((v) &= ~((unsigned long)1 << (n)))
-#define	SET1(v, n)	((v) |= (unsigned long)1 << (n))
-#define	ISSET(v, n)	(((v) & ((unsigned long)1 << (n))) != 0)
+#define	SET0(v, n)	((v) &= ~((无符号 长整型)1 << (n)))
+#define	SET1(v, n)	((v) |= (无符号 长整型)1 << (n))
+#define	ISSET(v, n)	(((v) & ((无符号 长整型)1 << (n))) != 0)
 #define	ASSIGN(d, s)	((d) = (s))
 #define	EQ(a, b)	((a) == (b))
-#define	STATEVARS	long dummy	/* dummy version */
+#define	STATEVARS	长整型 dummy	/* dummy version */
 #define	STATESETUP(m, n)	/* nothing */
 #define	STATETEARDOWN(m)	/* nothing */
 #define	SETUP(v)	((v) = 0)
-#define	onestate	long
-#define	INIT(o, n)	((o) = (unsigned long)1 << (n))
+#define	onestate	长整型
+#define	INIT(o, n)	((o) = (无符号 长整型)1 << (n))
 #define	INC(o)	((o) <<= 1)
 #define	ISSTATEIN(v, o)	(((v) & (o)) != 0)
 /* some abbreviations; note that some of these know variable names! */
 /* do "if I'm here, I can also be there" etc without branches */
-#define	FWD(dst, src, n)	((dst) |= ((unsigned long)(src)&(here)) << (n))
-#define	BACK(dst, src, n)	((dst) |= ((unsigned long)(src)&(here)) >> (n))
-#define	ISSETBACK(v, n)	(((v) & ((unsigned long)here >> (n))) != 0)
+#define	FWD(dst, src, n)	((dst) |= ((无符号 长整型)(src)&(here)) << (n))
+#define	BACK(dst, src, n)	((dst) |= ((无符号 长整型)(src)&(here)) >> (n))
+#define	ISSETBACK(v, n)	(((v) & ((无符号 长整型)here >> (n))) != 0)
 /* no multibyte support */
 #define	XMBRTOWC	伪扩展多字节转宽
-#define	ZAPSTATE(mbs)	((void)(mbs))
+#define	ZAPSTATE(mbs)	((空)(mbs))
 /* function names */
 #define SNAMES			/* engine.c looks after details */
 
@@ -150,20 +150,20 @@ __FBSDID("$FreeBSD$");
 #undef	ZAPSTATE
 
 /* macros for manipulating states, large version */
-#define	states	char *
+#define	states	字符 *
 #define	CLEAR(v)	memset(v, 0, m->g->nstates)
 #define	SET0(v, n)	((v)[n] = 0)
 #define	SET1(v, n)	((v)[n] = 1)
 #define	ISSET(v, n)	((v)[n])
 #define	ASSIGN(d, s)	memcpy(d, s, m->g->nstates)
 #define	EQ(a, b)	(memcmp(a, b, m->g->nstates) == 0)
-#define	STATEVARS	long vn; char *space
+#define	STATEVARS	长整型 vn; 字符 *space
 #define	STATESETUP(m, nv)	{ (m)->space = malloc((nv)*(m)->g->nstates); \
-				if ((m)->space == NULL) return(REG_ESPACE); \
+				如果 ((m)->space == NULL) 返回(REG_ESPACE); \
 				(m)->vn = 0; }
 #define	STATETEARDOWN(m)	{ free((m)->space); }
 #define	SETUP(v)	((v) = &m->space[m->vn++ * m->g->nstates])
-#define	onestate	long
+#define	onestate	长整型
 #define	INIT(o, n)	((o) = (n))
 #define	INC(o)	((o)++)
 #define	ISSTATEIN(v, o)	((v)[o])
@@ -174,7 +174,7 @@ __FBSDID("$FreeBSD$");
 #define	ISSETBACK(v, n)	((v)[here - (n)])
 /* no multibyte support */
 #define	XMBRTOWC	伪扩展多字节转宽
-#define	ZAPSTATE(mbs)	((void)(mbs))
+#define	ZAPSTATE(mbs)	((空)(mbs))
 /* function names */
 #define	LNAMES			/* flag */
 
@@ -185,7 +185,7 @@ __FBSDID("$FreeBSD$");
 #undef	XMBRTOWC
 #undef	ZAPSTATE
 #define	XMBRTOWC	扩展多字节转宽
-#define	ZAPSTATE(mbs)	memset((mbs), 0, sizeof(*(mbs)))
+#define	ZAPSTATE(mbs)	memset((mbs), 0, 大小(*(mbs)))
 #define	MNAMES
 
 #include "engine.c"

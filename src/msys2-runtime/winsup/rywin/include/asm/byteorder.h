@@ -40,19 +40,19 @@ details. */
 
 #if defined (__OPTIMIZE__) && !defined (__NO_INLINE__)
 #  define ntohl(x) \
-(__builtin_constant_p((long)(x)) ? \
+(__builtin_constant_p((长整型)(x)) ? \
  __constant_ntohl((x)) : \
  __ntohl((x)))
 #  define ntohs(x) \
-(__builtin_constant_p((short)(x)) ? \
+(__builtin_constant_p((短整型)(x)) ? \
  __constant_ntohs((x)) : \
  __ntohs((x)))
 #  define htonl(x) \
-(__builtin_constant_p((long)(x)) ? \
+(__builtin_constant_p((长整型)(x)) ? \
  __constant_htonl((x)) : \
  __htonl((x)))
 #  define htons(x) \
-(__builtin_constant_p((short)(x)) ? \
+(__builtin_constant_p((短整型)(x)) ? \
  __constant_htons((x)) : \
  __htons((x)))
 #endif

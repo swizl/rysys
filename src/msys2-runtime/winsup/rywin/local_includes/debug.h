@@ -14,16 +14,16 @@ details. */
 # define ForceCloseHandle CloseHandle
 # define ForceCloseHandle1(h, n) CloseHandle (h)
 # define ForceCloseHandle2(h, n) CloseHandle (h)
-# define ModifyHandle(h, n) do {} while (0)
-# define ProtectHandle(h) do {} while (0)
-# define ProtectHandle1(h,n) do {} while (0)
-# define ProtectHandle2(h,n) do {} while (0)
-# define ProtectHandleINH(h) do {} while (0)
-# define ProtectHandle1INH(h,n) do {} while (0)
-# define ProtectHandle2INH(h,n) do {} while (0)
-# define setclexec(h, nh, b) do {} while (0)
-# define debug_fixup_after_fork_exec() do {} while (0)
-# define VerifyHandle(h) do {} while (0)
+# define ModifyHandle(h, n) 做 {} 当 (0)
+# define ProtectHandle(h) 做 {} 当 (0)
+# define ProtectHandle1(h,n) 做 {} 当 (0)
+# define ProtectHandle2(h,n) 做 {} 当 (0)
+# define ProtectHandleINH(h) 做 {} 当 (0)
+# define ProtectHandle1INH(h,n) 做 {} 当 (0)
+# define ProtectHandle2INH(h,n) 做 {} 当 (0)
+# define setclexec(h, nh, b) 做 {} 当 (0)
+# define debug_fixup_after_fork_exec() 做 {} 当 (0)
+# define VerifyHandle(h) 做 {} 当 (0)
 # define console_printf small_printf
 
 #else

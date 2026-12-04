@@ -103,20 +103,20 @@ public:
 #define strace_printf_wrap1(what, fmt, args...)
 #else
 #define strace_printf_wrap(what, fmt, args...) \
-   ((void) ({\
-	if ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
+   ((空) ({\
+	如果 ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
 	  strace.prntf(_STRACE_ ## what, __PRETTY_FUNCTION__, fmt, ## args); \
 	0; \
     }))
 #define strace_printf_wrap1(what, fmt, args...) \
-    ((void) ({\
-	if ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
+    ((空) ({\
+	如果 ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
 	  strace.prntf((_STRACE_ ## what) | _STRACE_NOTALL, __PRETTY_FUNCTION__, fmt, ## args); \
 	0; \
     }))
 #define strace_vprintf(what, fmt, arg) \
-    ((void) ({\
-	if ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
+    ((空) ({\
+	如果 ((_STRACE_ ## what & _STRACE_SYSTEM) || strace.active ()) \
 	  strace.vprntf((_STRACE_ ## what), __PRETTY_FUNCTION__, fmt, arg); \
 	0; \
     }))
@@ -125,7 +125,7 @@ public:
 #ifdef DEBUGGING
 #define debug_only_printf(fmt, args...) debug_printf (fmt , ## args)
 #else
-#define debug_only_printf(fmt, args...) do {} while (0)
+#define debug_only_printf(fmt, args...) 做 {} 当 (0)
 #endif
 #define debug_printf(fmt, args...) strace_printf_wrap(DEBUG, fmt , ## args)
 #define malloc_printf(fmt, args...) strace_printf_wrap1(MALLOC, fmt , ## args)

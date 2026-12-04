@@ -54,16 +54,16 @@ fhandler_socket::getpeereid (pid_t *pid, uid_t *euid, gid_t *egid)
 }
 
 /* Definitions of old ifreq stuff used prior to Cygwin 1.7.0. */
-#define OLD_SIOCGIFFLAGS    _IOW('s', 101, struct __old_ifreq)
-#define OLD_SIOCGIFADDR     _IOW('s', 102, struct __old_ifreq)
-#define OLD_SIOCGIFBRDADDR  _IOW('s', 103, struct __old_ifreq)
-#define OLD_SIOCGIFNETMASK  _IOW('s', 104, struct __old_ifreq)
-#define OLD_SIOCGIFHWADDR   _IOW('s', 105, struct __old_ifreq)
-#define OLD_SIOCGIFMETRIC   _IOW('s', 106, struct __old_ifreq)
-#define OLD_SIOCGIFMTU      _IOW('s', 107, struct __old_ifreq)
-#define OLD_SIOCGIFINDEX    _IOW('s', 108, struct __old_ifreq)
+#define OLD_SIOCGIFFLAGS    _IOW('s', 101, 结构体 __old_ifreq)
+#define OLD_SIOCGIFADDR     _IOW('s', 102, 结构体 __old_ifreq)
+#define OLD_SIOCGIFBRDADDR  _IOW('s', 103, 结构体 __old_ifreq)
+#define OLD_SIOCGIFNETMASK  _IOW('s', 104, 结构体 __old_ifreq)
+#define OLD_SIOCGIFHWADDR   _IOW('s', 105, 结构体 __old_ifreq)
+#define OLD_SIOCGIFMETRIC   _IOW('s', 106, 结构体 __old_ifreq)
+#define OLD_SIOCGIFMTU      _IOW('s', 107, 结构体 __old_ifreq)
+#define OLD_SIOCGIFINDEX    _IOW('s', 108, 结构体 __old_ifreq)
 
-#define CONV_OLD_TO_NEW_SIO(old) (((old)&0xff00ffff)|(((long)sizeof(struct ifreq)&IOCPARM_MASK)<<16))
+#define CONV_OLD_TO_NEW_SIO(old) (((old)&0xff00ffff)|(((长整型)大小(结构体 ifreq)&IOCPARM_MASK)<<16))
 
 结构体 __old_ifreq {
 #define __OLD_IFNAMSIZ	16

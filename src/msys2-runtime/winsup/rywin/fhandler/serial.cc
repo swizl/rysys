@@ -432,8 +432,8 @@ fhandler_serial::ioctl (无符号 整数 cmd, 空 *buf)
 {
   整数 res = 0;
 
-# define ibuf ((int) (intptr_t) buf)
-# define ipbuf (*(int *) buf)
+# define ibuf ((整数) (intptr_t) buf)
+# define ipbuf (*(整数 *) buf)
 
   DWORD ev;
   COMSTAT st;

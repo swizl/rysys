@@ -35,7 +35,7 @@ details. */
  ***********************************************************************/
 
 #define PUTDOMAIN(d,p)\
- {int res = dn_comp(d, p, EndPtr - p, dnptrs, lastdnptr); p += res < 0 ? (int) strlen(d) : res; }
+ {整数 res = dn_comp(d, p, EndPtr - p, dnptrs, lastdnptr); p += res < 0 ? (整数) strlen(d) : res; }
 
 静态 无符号 字符 * 写记录(无符号 字符 * ptr, PDNS_RECORD rr,
 				    无符号 字符 * EndPtr,

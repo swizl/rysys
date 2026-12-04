@@ -36,10 +36,10 @@ details. */
 外部 "C" 整数 sscanf (常量 字符 *, 常量 字符 *, ...);
 
 #define close_maybe(h) \
-  do { \
-    if (h && h != INVALID_HANDLE_VALUE) \
+  做 { \
+    如果 (h && h != INVALID_HANDLE_VALUE) \
       CloseHandle (h); \
-  } while (0)
+  } 当 (0)
 
 /* pty master control pipe messages */
 枚举 pipe_request_cmd {
@@ -223,7 +223,7 @@ atexit_func (空)
     }
 }
 
-#define DEF_HOOK(name) static __typeof__ (name) *name##_Orig
+#define DEF_HOOK(name) 静态 __typeof__ (name) *name##_Orig
 /* CreateProcess() is hooked for GDB etc. */
 DEF_HOOK (CreateProcessA);
 DEF_HOOK (CreateProcessW);
@@ -2627,9 +2627,9 @@ fhandler_pty_slave::fixup_after_exec ()
 
   /* Hook Console API */
 #define DO_HOOK(module, name) \
-  if (!name##_Orig) \
+  如果 (!name##_Orig) \
     { \
-      void *api = hook_api (module, #name, (void *) name##_Hooked); \
+      空 *api = hook_api (module, #name, (空 *) name##_Hooked); \
       name##_Orig = (__typeof__ (name) *) api; \
       /*if (api) system_printf (#name " hooked.");*/ \
     }

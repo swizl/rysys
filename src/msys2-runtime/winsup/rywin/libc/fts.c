@@ -1092,13 +1092,13 @@ fts_compar(常量 空 *a, 常量 空 *b)
 	FTSENT *p;
 	字符 *addr = sp->fts_path;
 
-#define	ADJUST(p) do {							\
-	if ((p)->fts_accpath != (p)->fts_name) {			\
+#define	ADJUST(p) 做 {							\
+	如果 ((p)->fts_accpath != (p)->fts_name) {			\
 		(p)->fts_accpath =					\
-		    (char *)addr + ((p)->fts_accpath - (p)->fts_path);	\
+		    (字符 *)addr + ((p)->fts_accpath - (p)->fts_path);	\
 	}								\
 	(p)->fts_path = addr;						\
-} while (0)
+} 当 (0)
 	/* Adjust the current set of children. */
 	循环 (p = sp->fts_child; p; p = p->fts_link)
 		ADJUST(p);

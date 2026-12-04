@@ -17,7 +17,7 @@ details. */
 
 类型定义 __SIZE_TYPE__ __cpu_mask;
 #define __CPU_SETSIZE 1024  /* maximum number of logical processors tracked */
-#define __NCPUBITS (8 * sizeof (__cpu_mask))  /* max size of processor group */
+#define __NCPUBITS (8 * 大小 (__cpu_mask))  /* max size of processor group */
 #define __CPU_GROUPMAX (__CPU_SETSIZE / __NCPUBITS)  /* maximum group number */
 
 #define __CPUELT(cpu)  ((cpu) / __NCPUBITS)
@@ -134,17 +134,17 @@ __cpuset_equal_s (__size_t siz, cpu_set_t *src1, cpu_set_t *src2)
 }
 
 /* These macros operate on fixed-size cpu sets of size __CPU_SETSIZE cpus */
-#define CPU_ZERO(set)             CPU_ZERO_S(sizeof (cpu_set_t), set)
+#define CPU_ZERO(set)             CPU_ZERO_S(大小 (cpu_set_t), set)
 
-#define CPU_SET(cpu, set)         CPU_SET_S(cpu, sizeof (cpu_set_t), set)
-#define CPU_CLR(cpu, set)         CPU_CLR_S(cpu, sizeof (cpu_set_t), set)
-#define CPU_ISSET(cpu, set)       CPU_ISSET_S(cpu, sizeof (cpu_set_t), set)
+#define CPU_SET(cpu, set)         CPU_SET_S(cpu, 大小 (cpu_set_t), set)
+#define CPU_CLR(cpu, set)         CPU_CLR_S(cpu, 大小 (cpu_set_t), set)
+#define CPU_ISSET(cpu, set)       CPU_ISSET_S(cpu, 大小 (cpu_set_t), set)
 
-#define CPU_COUNT(set)            CPU_COUNT_S(sizeof (cpu_set_t), set)
-#define CPU_AND(dst, src1, src2)  CPU_AND_S(sizeof (cpu_set_t), dst, src1, src2)
-#define CPU_OR(dst, src1, src2)   CPU_OR_S(sizeof (cpu_set_t), dst, src1, src2)
-#define CPU_XOR(dst, src1, src2)  CPU_XOR_S(sizeof (cpu_set_t), dst, src1, src2)
-#define CPU_EQUAL(src1, src2)     CPU_EQUAL_S(sizeof (cpu_set_t), src1, src2)
+#define CPU_COUNT(set)            CPU_COUNT_S(大小 (cpu_set_t), set)
+#define CPU_AND(dst, src1, src2)  CPU_AND_S(大小 (cpu_set_t), dst, src1, src2)
+#define CPU_OR(dst, src1, src2)   CPU_OR_S(大小 (cpu_set_t), dst, src1, src2)
+#define CPU_XOR(dst, src1, src2)  CPU_XOR_S(大小 (cpu_set_t), dst, src1, src2)
+#define CPU_EQUAL(src1, src2)     CPU_EQUAL_S(大小 (cpu_set_t), src1, src2)
 
 #define CPU_SETSIZE               __CPU_SETSIZE
 #endif /* __GNU_VISIBLE */

@@ -34,7 +34,7 @@ details. */
 /*
  * ioctl commands
 */
-#define RDIOCDOP	_IOW('r', 128, struct rdop)
-#define RDIOCGET	_IOR('r', 129, struct rdget)
+#define RDIOCDOP	_IOW('r', 128, 结构体 rdop)
+#define RDIOCGET	_IOR('r', 129, 结构体 rdget)
 
 #endif /* _CYGWIN_RDEVIO_H */

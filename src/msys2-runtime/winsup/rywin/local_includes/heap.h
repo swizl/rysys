@@ -13,5 +13,5 @@ details. */
 
 #define inheap(s) \
   (cygheap->user_heap.ptr && s \
-   && ((char *) (s) >= (char *) cygheap->user_heap.base) \
-   && ((char *) (s) <= (char *) cygheap->user_heap.top))
+   && ((字符 *) (s) >= (字符 *) cygheap->user_heap.base) \
+   && ((字符 *) (s) <= (字符 *) cygheap->user_heap.top))

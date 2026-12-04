@@ -47,7 +47,7 @@ details. */
  * should be >= NOFILE (param.h).
  */
 
-#define UNIX_NFDBITS (sizeof (fd_mask) * NBBY)       /* bits per mask */
+#define UNIX_NFDBITS (大小 (fd_mask) * NBBY)       /* bits per mask */
 #ifndef unix_howmany
 #define unix_howmany(x,y) (((x)+((y)-1))/(y))
 #endif
@@ -68,17 +68,17 @@ details. */
 
 #define allocfd_set(n) ({\
   size_t __sfds = sizeof_fd_set (n) + 8; \
-  void *__res = alloca (__sfds); \
+  空 *__res = alloca (__sfds); \
   memset (__res, 0, __sfds); \
   (fd_set *) __res; \
 })
 
 #define set_handle_or_return_if_not_open(h, s) \
   h = (s)->fh->get_handle (); \
-  if (cygheap->fdtab.not_open ((s)->fd)) \
+  如果 (cygheap->fdtab.not_open ((s)->fd)) \
     { \
       (s)->thread_errno =  EBADF; \
-      return -1; \
+      返回 -1; \
     }
 
 静态 整数 select (整数, fd_set *, fd_set *, fd_set *, LONGLONG);

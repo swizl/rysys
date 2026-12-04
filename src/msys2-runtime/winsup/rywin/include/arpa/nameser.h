@@ -428,41 +428,41 @@
 /*
  * Inline versions of get/put short/long.  Pointer is advanced.
  */
-#define NS_GET16(s, cp) do { \
-	register const u_char *t_cp = (const u_char *)(cp); \
+#define NS_GET16(s, cp) 做 { \
+	寄存器 常量 u_char *t_cp = (常量 u_char *)(cp); \
 	(s) = ((u_int16_t)t_cp[0] << 8) \
 	    | ((u_int16_t)t_cp[1]) \
 	    ; \
 	(cp) += NS_INT16SZ; \
-} while (0)
+} 当 (0)
 
-#define NS_GET32(l, cp) do { \
-	register const u_char *t_cp = (const u_char *)(cp); \
+#define NS_GET32(l, cp) 做 { \
+	寄存器 常量 u_char *t_cp = (常量 u_char *)(cp); \
 	(l) = ((u_int32_t)t_cp[0] << 24) \
 	    | ((u_int32_t)t_cp[1] << 16) \
 	    | ((u_int32_t)t_cp[2] << 8) \
 	    | ((u_int32_t)t_cp[3]) \
 	    ; \
 	(cp) += NS_INT32SZ; \
-} while (0)
+} 当 (0)
 
-#define NS_PUT16(s, cp) do { \
-	register u_int16_t t_s = (u_int16_t)(s); \
-	register u_char *t_cp = (u_char *)(cp); \
+#define NS_PUT16(s, cp) 做 { \
+	寄存器 u_int16_t t_s = (u_int16_t)(s); \
+	寄存器 u_char *t_cp = (u_char *)(cp); \
 	*t_cp++ = t_s >> 8; \
 	*t_cp   = t_s; \
 	(cp) += NS_INT16SZ; \
-} while (0)
+} 当 (0)
 
-#define NS_PUT32(l, cp) do { \
-	register u_int32_t t_l = (u_int32_t)(l); \
-	register u_char *t_cp = (u_char *)(cp); \
+#define NS_PUT32(l, cp) 做 { \
+	寄存器 u_int32_t t_l = (u_int32_t)(l); \
+	寄存器 u_char *t_cp = (u_char *)(cp); \
 	*t_cp++ = t_l >> 24; \
 	*t_cp++ = t_l >> 16; \
 	*t_cp++ = t_l >> 8; \
 	*t_cp   = t_l; \
 	(cp) += NS_INT32SZ; \
-} while (0)
+} 当 (0)
 
 /*
  * ANSI C identifier hiding for bind's lib/nameser.

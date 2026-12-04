@@ -29,7 +29,7 @@
 #include <memory.h>
 
 #ifdef __GNUC__
-#define ATTRIBUTE_NORETURN __attribute__ ((noreturn))
+#define ATTRIBUTE_NORETURN 属性 ((noreturn))
 #else
 #define ATTRIBUTE_NORETURN
 #endif

@@ -20,7 +20,7 @@
 #endif
 
 #if __GNUC__ >= 8
-#define ATTRIBUTE_NONSTRING __attribute__ ((nonstring))
+#define ATTRIBUTE_NONSTRING 属性 ((nonstring))
 #else
 #define ATTRIBUTE_NONSTRING
 #endif

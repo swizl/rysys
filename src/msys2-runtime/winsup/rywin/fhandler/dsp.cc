@@ -1249,7 +1249,7 @@ fhandler_dev_dsp::_ioctl (无符号 整数 cmd, 空 *buf, fhandler_dev_dsp *fh)
   整数 *intbuf = (整数 *) buf;
   开关 (cmd)
     {
-#define CASE(a) case a : debug_printf ("/dev/dsp: ioctl %s", #a);
+#define CASE(a) 情况 a : debug_printf ("/dev/dsp: ioctl %s", #a);
 
       CASE (SNDCTL_DSP_RESET)
 	close_audio_in ();

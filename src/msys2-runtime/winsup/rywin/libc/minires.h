@@ -38,7 +38,7 @@ details. */
 			    socklen_t *);
 
 /* Number of elements is an array */
-#define DIM(x) (sizeof(x) / sizeof(*(x)))
+#define DIM(x) (大小(x) / 大小(*(x)))
 
 /* Definitions to parse the messages */
 #define RD (1<<8) /* Offset in a short */
@@ -56,7 +56,7 @@ details. */
 #define os_query qhook
 #define use_os pfcode
 
-#define DPRINTF(cond, format...)  if (cond) minires_dprintf(format)
+#define DPRINTF(cond, format...)  如果 (cond) minires_dprintf(format)
 
 /* Utility functions */
 空 minires_dprintf(常量 字符 * format, ...);

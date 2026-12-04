@@ -32,9 +32,9 @@
 #include "winsup.h"
 
 SRWLOCK NO_COPY rndlock = SRWLOCK_INIT;
-# define __random_lock()	{ if (__isthreaded) \
+# define __random_lock()	{ 如果 (__isthreaded) \
 					AcquireSRWLockExclusive (&rndlock); }
-# define __random_unlock()	{ if (__isthreaded) \
+# define __random_unlock()	{ 如果 (__isthreaded) \
 					ReleaseSRWLockExclusive (&rndlock); }
 
 外部 "C" {

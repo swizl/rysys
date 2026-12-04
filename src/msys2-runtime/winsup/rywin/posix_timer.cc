@@ -406,8 +406,8 @@ timer_tracker::settime (整数 flags, 常量 itimerspec *new_value,
    leaking of timer ids into the child process. */
 #define cnew(name, ...) \
   ({ \
-    void *ptr = (void *) HeapAlloc (GetProcessHeap (), 0, sizeof (name)); \
-    ptr ? new (ptr) name (__VA_ARGS__) : NULL; \
+    空 *ptr = (空 *) HeapAlloc (GetProcessHeap (), 0, 大小 (name)); \
+    ptr ? 新建 (ptr) name (__VA_ARGS__) : NULL; \
   })
 
 外部 "C" 整数

@@ -604,9 +604,9 @@ cygheap_pwdgrp::init ()
   caching = 真;	/* INTERNAL ONLY */
 }
 
-#define NSS_NCMP(s) (!strncmp(c, (s), sizeof(s)-1))
-#define NSS_CMP(s) (!strncmp(c, (s), sizeof(s)-1) \
-		    && strchr (" \t", c[sizeof(s)-1]))
+#define NSS_NCMP(s) (!strncmp(c, (s), 大小(s)-1))
+#define NSS_CMP(s) (!strncmp(c, (s), 大小(s)-1) \
+		    && strchr (" \t", c[大小(s)-1]))
 
 /* The /etc/nsswitch.conf file is read exactly once by the root process of a
    process tree.  We can't afford methodical changes during the lifetime of a

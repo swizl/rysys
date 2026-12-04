@@ -62,19 +62,19 @@ __FBSDID("$FreeBSD$");
 
 #define _DEFAULT_NLS_PATH "/usr/share/nls/%L/%N.cat:/usr/share/nls/%N/%L:/usr/local/share/nls/%L/%N.cat:/usr/local/share/nls/%N/%L"
 
-#define RLOCK(fail)	{ int ret;						\
-			  if (__isthreaded &&					\
+#define RLOCK(fail)	{ 整数 ret;						\
+			  如果 (__isthreaded &&					\
 			      ((ret = _pthread_rwlock_rdlock(&rwlock)) != 0)) {	\
 				  errno = ret;					\
-				  return (fail);				\
+				  返回 (fail);				\
 			  }}
-#define WLOCK(fail)	{ int ret;						\
-			  if (__isthreaded &&					\
+#define WLOCK(fail)	{ 整数 ret;						\
+			  如果 (__isthreaded &&					\
 			      ((ret = _pthread_rwlock_wrlock(&rwlock)) != 0)) {	\
 				  errno = ret;					\
-				  return (fail);				\
+				  返回 (fail);				\
 			  }}
-#define UNLOCK		{ if (__isthreaded)					\
+#define UNLOCK		{ 如果 (__isthreaded)					\
 			      _pthread_rwlock_unlock(&rwlock); }
 
 静态 pthread_rwlock_t		 rwlock = PTHREAD_RWLOCK_INITIALIZER;
@@ -95,10 +95,10 @@ __FBSDID("$FreeBSD$");
 #endif
 
 #define	NLERR		((nl_catd) -1)
-#define NLRETERR(errc)  { errno = errc; return (NLERR); }
+#define NLRETERR(errc)  { errno = errc; 返回 (NLERR); }
 #define SAVEFAIL(n, l, e)	{ WLOCK(NLERR);					\
-				  np = malloc(sizeof(struct catentry));		\
-				  if (np != NULL) {				\
+				  np = malloc(大小(结构体 catentry));		\
+				  如果 (np != NULL) {				\
 					np->name = strdup(n);			\
 					np->path = NULL;			\
 					np->catd = NLERR;			\

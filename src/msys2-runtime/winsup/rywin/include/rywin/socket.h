@@ -31,9 +31,9 @@ details. */
 
 /* Definition of sockaddr_storage according to SUSv3. */
 #define _SS_MAXSIZE 128			/* Maximum size. */
-#define _SS_ALIGNSIZE (sizeof (int64_t))/* Desired alignment. */
-#define _SS_PAD1SIZE (_SS_ALIGNSIZE - sizeof (sa_family_t))
-#define _SS_PAD2SIZE (_SS_MAXSIZE - (sizeof (sa_family_t) \
+#define _SS_ALIGNSIZE (大小 (int64_t))/* Desired alignment. */
+#define _SS_PAD1SIZE (_SS_ALIGNSIZE - 大小 (sa_family_t))
+#define _SS_PAD2SIZE (_SS_MAXSIZE - (大小 (sa_family_t) \
 		      + _SS_PAD1SIZE + _SS_ALIGNSIZE))
 
 结构体 sockaddr_storage {
@@ -76,30 +76,30 @@ details. */
 };
 
 #define CMSG_ALIGN(len) \
-	(((len) + __alignof__ (struct cmsghdr) - 1) \
-	 & ~(__alignof__ (struct cmsghdr) - 1))
+	(((len) + __alignof__ (结构体 cmsghdr) - 1) \
+	 & ~(__alignof__ (结构体 cmsghdr) - 1))
 #define CMSG_LEN(len) \
-	(CMSG_ALIGN (sizeof (struct cmsghdr)) + (len))
+	(CMSG_ALIGN (大小 (结构体 cmsghdr)) + (len))
 #define CMSG_SPACE(len) \
-	(CMSG_ALIGN (sizeof (struct cmsghdr)) + CMSG_ALIGN(len))
+	(CMSG_ALIGN (大小 (结构体 cmsghdr)) + CMSG_ALIGN(len))
 #define CMSG_FIRSTHDR(mhdr)	\
 	({ \
-	  struct msghdr *_m = (struct msghdr *) mhdr; \
-	  (unsigned) (_m)->msg_controllen >= sizeof (struct cmsghdr) \
-	  ? (struct cmsghdr *) (_m)->msg_control \
-	  : (struct cmsghdr *) NULL; \
+	  结构体 msghdr *_m = (结构体 msghdr *) mhdr; \
+	  (无符号) (_m)->msg_controllen >= 大小 (结构体 cmsghdr) \
+	  ? (结构体 cmsghdr *) (_m)->msg_control \
+	  : (结构体 cmsghdr *) NULL; \
 	})
 #define CMSG_NXTHDR(mhdr,cmsg)	\
 	({ \
-	  struct msghdr *_m = (struct msghdr *) mhdr; \
-	  struct cmsghdr *_c = (struct cmsghdr *) cmsg; \
-	  ((char *) _c + CMSG_SPACE (_c->cmsg_len) \
-	   > (char *) _m->msg_control + _m->msg_controllen) \
-	  ? (struct cmsghdr *) NULL \
-	  : (struct cmsghdr *) ((char *) _c + CMSG_ALIGN (_c->cmsg_len)); \
+	  结构体 msghdr *_m = (结构体 msghdr *) mhdr; \
+	  结构体 cmsghdr *_c = (结构体 cmsghdr *) cmsg; \
+	  ((字符 *) _c + CMSG_SPACE (_c->cmsg_len) \
+	   > (字符 *) _m->msg_control + _m->msg_controllen) \
+	  ? (结构体 cmsghdr *) NULL \
+	  : (结构体 cmsghdr *) ((字符 *) _c + CMSG_ALIGN (_c->cmsg_len)); \
 	})
 #define CMSG_DATA(cmsg)		\
-	((unsigned char *) ((struct cmsghdr *)(cmsg) + 1))
+	((无符号 字符 *) ((结构体 cmsghdr *)(cmsg) + 1))
 
 /* "Socket"-level control message types: */
 #define	SCM_RIGHTS	0x01		/* descriptor passing (array of int) */

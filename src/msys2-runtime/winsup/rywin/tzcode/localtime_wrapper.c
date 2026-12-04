@@ -28,7 +28,7 @@ details. */
 #define state __state
 
 // Turn a specific known kind of const parameter into non-const
-#define __UNCONST(X) ((char *) (X))
+#define __UNCONST(X) ((字符 *) (X))
 
 // Turn off these NetBSD audit-related definitions
 #define __aconst

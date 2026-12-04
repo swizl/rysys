@@ -67,7 +67,7 @@ public:
   常量 USHORT host_machine () 常量 { 返回 host_mach; }
   常量 USHORT cygwin_machine () 常量 { 返回 cygwin_mach; }
 
-#define IMPLEMENT(cap) cap() const { return ((wincaps *) this->caps)->cap; }
+#define IMPLEMENT(cap) cap() 常量 { 返回 ((wincaps *) this->caps)->cap; }
 
   DWORD def_guard_page_size () 常量
   {

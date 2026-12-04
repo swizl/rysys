@@ -1501,7 +1501,7 @@ __aclcalcmask (aclent_t *aclbufp, 整数 nentries)
 静态 整数
 比较访问控制项 (常量 空 *a1, 常量 空 *a2)
 {
-#define ace(i) ((const aclent_t *) a##i)
+#define ace(i) ((常量 aclent_t *) a##i)
   整数 ret = ace (1)->a_type - ace (2)->a_type;
   如果 (!ret)
     ret = ace (1)->a_id - ace (2)->a_id;
@@ -1638,13 +1638,13 @@ aclfrompbits (aclent_t *aclbufp, 整数 nentries, mode_t *pbitsp)
 #define _OPT(o) (options & (o))
 
 #define _CHK(l) \
-		  if (bufp + (l) >= buf + 2 * NT_MAX_PATH - 1) \
+		  如果 (bufp + (l) >= buf + 2 * NT_MAX_PATH - 1) \
 		    { \
 		      set_errno (ENOMEM); \
-		      return NULL; \
+		      返回 NULL; \
 		    }
 #define _CPY(s)	({ \
-		  const char *_s = (s); \
+		  常量 字符 *_s = (s); \
 		  _CHK (strlen (_s)); \
 		  bufp = stpcpy (bufp, _s); \
 		})

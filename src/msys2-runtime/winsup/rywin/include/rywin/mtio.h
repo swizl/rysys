@@ -117,9 +117,9 @@ details. */
 
 
 /* mag tape io control commands */
-#define	MTIOCTOP	_IOW('m', 1, struct mtop)	/* do a mag tape op */
-#define	MTIOCGET	_IOR('m', 2, struct mtget)	/* get tape status */
-#define	MTIOCPOS	_IOR('m', 3, struct mtpos)	/* get tape position */
+#define	MTIOCTOP	_IOW('m', 1, 结构体 mtop)	/* do a mag tape op */
+#define	MTIOCGET	_IOR('m', 2, 结构体 mtget)	/* get tape status */
+#define	MTIOCPOS	_IOR('m', 3, 结构体 mtpos)	/* get tape position */
 
 /* Generic Mag Tape (device independent) status macros for examining
  * mt_gstat -- HP-UX compatible.

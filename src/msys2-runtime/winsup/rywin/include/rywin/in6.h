@@ -14,61 +14,61 @@ details. */
 #define INET6_ADDRSTRLEN 46
 
 #define IN6_ARE_ADDR_EQUAL(a, b) \
-	(((const uint32_t *)(a))[0] == ((const uint32_t *)(b))[0] \
-	 && ((const uint32_t *)(a))[1] == ((const uint32_t *)(b))[1] \
-	 && ((const uint32_t *)(a))[2] == ((const uint32_t *)(b))[2] \
-	 && ((const uint32_t *)(a))[3] == ((const uint32_t *)(b))[3])
+	(((常量 uint32_t *)(a))[0] == ((常量 uint32_t *)(b))[0] \
+	 && ((常量 uint32_t *)(a))[1] == ((常量 uint32_t *)(b))[1] \
+	 && ((常量 uint32_t *)(a))[2] == ((常量 uint32_t *)(b))[2] \
+	 && ((常量 uint32_t *)(a))[3] == ((常量 uint32_t *)(b))[3])
 
 #define IN6_IS_ADDR_UNSPECIFIED(addr) \
-	(((const uint32_t *)(addr))[0] == 0 \
-	 && ((const uint32_t *)(addr))[1] == 0 \
-	 && ((const uint32_t *)(addr))[2] == 0 \
-	 && ((const uint32_t *)(addr))[3] == 0)
+	(((常量 uint32_t *)(addr))[0] == 0 \
+	 && ((常量 uint32_t *)(addr))[1] == 0 \
+	 && ((常量 uint32_t *)(addr))[2] == 0 \
+	 && ((常量 uint32_t *)(addr))[3] == 0)
 
 #define IN6_IS_ADDR_LOOPBACK(addr) \
-	(((const uint32_t *)(addr))[0] == 0 \
-	 && ((const uint32_t *)(addr))[1] == 0 \
-	 && ((const uint32_t *)(addr))[2] == 0 \
-	 && ((const uint32_t *)(addr))[3] == htonl (1))
+	(((常量 uint32_t *)(addr))[0] == 0 \
+	 && ((常量 uint32_t *)(addr))[1] == 0 \
+	 && ((常量 uint32_t *)(addr))[2] == 0 \
+	 && ((常量 uint32_t *)(addr))[3] == htonl (1))
 
-#define IN6_IS_ADDR_MULTICAST(addr) (((const uint8_t *) (addr))[0] == 0xff)
+#define IN6_IS_ADDR_MULTICAST(addr) (((常量 uint8_t *) (addr))[0] == 0xff)
 
 #define IN6_IS_ADDR_LINKLOCAL(addr) \
-	((((const uint16_t *)(addr))[0] & htons (0xffc0)) == htons (0xfe80))
+	((((常量 uint16_t *)(addr))[0] & htons (0xffc0)) == htons (0xfe80))
 
 #define IN6_IS_ADDR_SITELOCAL(addr) \
-	((((const uint16_t *)(addr))[0] & htons (0xffc0)) == htons (0xfec0))
+	((((常量 uint16_t *)(addr))[0] & htons (0xffc0)) == htons (0xfec0))
 
 #define IN6_IS_ADDR_V4MAPPED(addr) \
-	(((const uint32_t *)(addr))[0] == 0 \
-	 && ((const uint32_t *)(addr))[1] == 0 \
-	 && ((const uint32_t *)(addr))[2] == htonl (0xffff))
+	(((常量 uint32_t *)(addr))[0] == 0 \
+	 && ((常量 uint32_t *)(addr))[1] == 0 \
+	 && ((常量 uint32_t *)(addr))[2] == htonl (0xffff))
 
 #define IN6_IS_ADDR_V4COMPAT(addr) \
-	(((const uint32_t *)(addr))[0] == 0 \
-	 && ((const uint32_t *)(addr))[1] == 0 \
-	 && ((const uint32_t *)(addr))[2] == 0 \
-	 && ntohl (((const uint32_t *)(addr))[3]) > 1)
+	(((常量 uint32_t *)(addr))[0] == 0 \
+	 && ((常量 uint32_t *)(addr))[1] == 0 \
+	 && ((常量 uint32_t *)(addr))[2] == 0 \
+	 && ntohl (((常量 uint32_t *)(addr))[3]) > 1)
 
 #define IN6_IS_ADDR_MC_NODELOCAL(addr) \
 	(IN6_IS_ADDR_MULTICAST(addr) \
-	 && (((const uint8_t *)(addr))[1] & 0xf) == 0x1)
+	 && (((常量 uint8_t *)(addr))[1] & 0xf) == 0x1)
 
 #define IN6_IS_ADDR_MC_LINKLOCAL(addr) \
 	(IN6_IS_ADDR_MULTICAST (addr) \
-	 && (((const uint8_t *)(addr))[1] & 0xf) == 0x2)
+	 && (((常量 uint8_t *)(addr))[1] & 0xf) == 0x2)
 
 #define IN6_IS_ADDR_MC_SITELOCAL(addr) \
 	(IN6_IS_ADDR_MULTICAST(addr) \
-	 && (((const uint8_t *)(addr))[1] & 0xf) == 0x5)
+	 && (((常量 uint8_t *)(addr))[1] & 0xf) == 0x5)
 
 #define IN6_IS_ADDR_MC_ORGLOCAL(addr) \
 	(IN6_IS_ADDR_MULTICAST(addr) \
-	 && (((const uint8_t *)(addr))[1] & 0xf) == 0x8)
+	 && (((常量 uint8_t *)(addr))[1] & 0xf) == 0x8)
 
 #define IN6_IS_ADDR_MC_GLOBAL(addr) \
 	(IN6_IS_ADDR_MULTICAST(addr) \
-	 && (((const uint8_t *)(addr))[1] & 0xf) == 0xe)
+	 && (((常量 uint8_t *)(addr))[1] & 0xf) == 0xe)
 
 结构体 in6_addr
 {

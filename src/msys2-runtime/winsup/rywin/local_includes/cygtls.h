@@ -342,7 +342,7 @@ details. */
     __label__ __l_try, __l_except, __l_endtry; \
     __mem_barrier; \
     san __sebastian (&&__l_except); \
-    __asm__ goto ("\n" \
+    __asm__ 跳转 ("\n" \
       "  .seh_handler _ZN9exception7myfaultEP17_EXCEPTION_RECORDPvP8_CONTEXTP19_DISPATCHER_CONTEXT, @except						\n" \
       "  .seh_handlerdata						\n" \
       "  .long 1							\n" \
@@ -354,16 +354,16 @@ details. */
 	__mem_barrier;
 
 #define __leave	\
-      goto __l_endtry
+      跳转 __l_endtry
 
 #define __except(__errno) \
-      goto __l_endtry; \
+      跳转 __l_endtry; \
     } \
     { \
       __l_except: \
 	__mem_barrier; \
 	__sebastian.leave (); \
-	if (__errno) \
+	如果 (__errno) \
 	  set_errno (__errno);
 
 #define __endtry \

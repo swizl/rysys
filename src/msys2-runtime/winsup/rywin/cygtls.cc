@@ -92,7 +92,7 @@ _cygtls::fixup_after_fork ()
 }
 
 #define free_local(x) \
-  if (locals.x) \
+  如果 (locals.x) \
     { \
       free (locals.x); \
       locals.x = NULL; \

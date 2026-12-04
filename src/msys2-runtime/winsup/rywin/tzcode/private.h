@@ -219,7 +219,7 @@
 #endif /* !defined R_OK */
 
 /* Unlike <ctype.h>'s isdigit, this also works if c < 0 | c > UCHAR_MAX. */
-#define is_digit(c) ((unsigned)(c) - '0' <= 9)
+#define is_digit(c) ((无符号)(c) - '0' <= 9)
 
 /*
 ** Define HAVE_STDINT_H's default value here, rather than at the
@@ -361,10 +361,10 @@ you may need to compile with "-DHAVE_STDINT_H".
 #endif
 
 #if 3 <= __GNUC__
-# define ATTRIBUTE_CONST __attribute__ ((__const__))
-# define ATTRIBUTE_MALLOC __attribute__ ((__malloc__))
-# define ATTRIBUTE_PURE __attribute__ ((__pure__))
-# define ATTRIBUTE_FORMAT(spec) __attribute__ ((__format__ spec))
+# define ATTRIBUTE_CONST 属性 ((__const__))
+# define ATTRIBUTE_MALLOC 属性 ((__malloc__))
+# define ATTRIBUTE_PURE 属性 ((__pure__))
+# define ATTRIBUTE_FORMAT(spec) 属性 ((__format__ spec))
 #else
 # define ATTRIBUTE_CONST /* empty */
 # define ATTRIBUTE_MALLOC /* empty */
@@ -374,7 +374,7 @@ you may need to compile with "-DHAVE_STDINT_H".
 
 #if !defined _Noreturn && __STDC_VERSION__ < 201112
 # if 2 < __GNUC__ + (8 <= __GNUC_MINOR__)
-#  define _Noreturn __attribute__ ((__noreturn__))
+#  define _Noreturn 属性 ((不返回))
 # else
 #  define _Noreturn
 # endif
@@ -620,10 +620,10 @@ time_t time2posix_z(timezone_t __restrict, time_t) ATTRIBUTE_PURE;
 #else
 # define true 1
 # define false 0
-# define bool int
+# define bool 整数
 #endif
 
-#define TYPE_BIT(type)	(sizeof (type) * CHAR_BIT)
+#define TYPE_BIT(type)	(大小 (type) * CHAR_BIT)
 #define TYPE_SIGNED(type) (/*CONSTCOND*/((type) -1) < 0)
 #define TWOS_COMPLEMENT(t) (/*CONSTCOND*/(t) ~ (t) 0 < 0)
 
@@ -649,15 +649,15 @@ time_t time2posix_z(timezone_t __restrict, time_t) ATTRIBUTE_PURE;
 #if HAVE_GENERIC
 # define TIME_T_MIN \
     _Generic((time_t) 0, \
-	     signed char: SCHAR_MIN, short: SHRT_MIN, \
-	     int: INT_MIN, long: LONG_MIN, long long: LLONG_MIN, \
-	     default: TIME_T_MIN_NO_PADDING)
+	     有符号 字符: SCHAR_MIN, 短整型: SHRT_MIN, \
+	     整数: INT_MIN, 长整型: LONG_MIN, 长整型 长整型: LLONG_MIN, \
+	     默认: TIME_T_MIN_NO_PADDING)
 # define TIME_T_MAX \
     (TYPE_SIGNED(time_t) \
      ? _Generic((time_t) 0, \
-		signed char: SCHAR_MAX, short: SHRT_MAX, \
-		int: INT_MAX, long: LONG_MAX, long long: LLONG_MAX, \
-		default: TIME_T_MAX_NO_PADDING)			    \
+		有符号 字符: SCHAR_MAX, 短整型: SHRT_MAX, \
+		整数: INT_MAX, 长整型: LONG_MAX, 长整型 长整型: LLONG_MAX, \
+		默认: TIME_T_MAX_NO_PADDING)			    \
      : (time_t) -1)
 #else
 # define TIME_T_MIN TIME_T_MIN_NO_PADDING

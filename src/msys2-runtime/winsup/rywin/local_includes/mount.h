@@ -58,8 +58,8 @@ disk_type get_disk_type (LPCWSTR);
 } fs_names[];
 
 #define IMPLEMENT_FS_FLAG(type) \
-  bool is_##type (bool val) { if (val) status.fs_type = type; return val; } \
-  bool is_##type () const   { return status.fs_type == type; }
+  布尔类型 is_##type (布尔类型 val) { 如果 (val) status.fs_type = type; 返回 val; } \
+  布尔类型 is_##type () 常量   { 返回 status.fs_type == type; }
 
 类 fs_info
 {

@@ -66,7 +66,7 @@
 /* see profil(2) where this is describe (incorrectly) */
 #define		SCALE_1_TO_1	0x10000L
 
-#define ERR(s) write(2, s, sizeof(s))
+#define ERR(s) write(2, s, 大小(s))
 
 空	moncontrol __P((整数));
 

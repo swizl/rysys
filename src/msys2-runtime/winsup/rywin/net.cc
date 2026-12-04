@@ -1618,12 +1618,12 @@ get_flags (PIP_ADAPTER_ADDRESSES pap)
   如果 (NT_SUCCESS (RtlQueryRegistryValues (RTL_REGISTRY_SERVICES, regkey, tab,
 					  NULL, NULL)))
     {
-#     define addr ((struct sockaddr_in *) &ifp->ifa_addr)
-#     define mask ((struct sockaddr_in *) &ifp->ifa_netmask)
-#     define brdc ((struct sockaddr_in *) &ifp->ifa_brddstaddr)
+#     define addr ((结构体 sockaddr_in *) &ifp->ifa_addr)
+#     define mask ((结构体 sockaddr_in *) &ifp->ifa_netmask)
+#     define brdc ((结构体 sockaddr_in *) &ifp->ifa_brddstaddr)
 #     define inet_uton(u, a) \
 	{ \
-	  char t[64]; \
+	  字符 t[64]; \
 	  sys_wcstombs (t, 64, (u)); \
 	  cygwin_inet_pton (AF_INET, t, (a)); \
 	}
@@ -1790,8 +1790,8 @@ get_flags (PIP_ADAPTER_ADDRESSES pap)
 	循环 (idx = 0, pua = pap->FirstUnicastAddress; pua; pua = pua->Next)
 	  {
 	    结构体 sockaddr *sa = (结构体 sockaddr *) pua->Address.lpSockaddr;
-#         define sin	((struct sockaddr_in *) sa)
-#         define sin6	((struct sockaddr_in6 *) sa)
+#         define sin	((结构体 sockaddr_in *) sa)
+#         define sin6	((结构体 sockaddr_in6 *) sa)
 	    size_t sa_size = (sa->sa_family == AF_INET6
 			      ? 大小 *sin6 : 大小 *sin);
 	    /* Next in chain */

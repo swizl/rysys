@@ -48,7 +48,7 @@
 #define EVENT_MASK (FD_READ|FD_WRITE|FD_OOB|FD_ACCEPT|FD_CONNECT|FD_CLOSE)
 
 #define LOCK_EVENTS	\
-  if (wsock_mtx && \
+  如果 (wsock_mtx && \
       WaitForSingleObject (wsock_mtx, INFINITE) != WAIT_FAILED) \
     {
 
@@ -62,7 +62,7 @@
 #define NUM_SOCKS       2048U
 
 #define LOCK_EVENTS	\
-  if (wsock_mtx && \
+  如果 (wsock_mtx && \
       WaitForSingleObject (wsock_mtx, INFINITE) != WAIT_FAILED) \
     {
 

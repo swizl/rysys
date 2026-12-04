@@ -17,7 +17,7 @@ details. */
 #include "dtable.h"
 #include "cygheap.h"
 
-#define rva(coerce, base, addr) (coerce) ((char *) (base) + (addr))
+#define rva(coerce, base, addr) (coerce) ((字符 *) (base) + (addr))
 #define rvacyg(coerce, addr) rva (coerce, cygwin_hmodule, addr)
 
 结构体 function_hook

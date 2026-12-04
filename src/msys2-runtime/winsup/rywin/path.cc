@@ -4232,13 +4232,13 @@ arg_heuristic (字符 常量 * 常量 arg)
    These are exported to the world as cygwin_foo by cygwin.din.  */
 
 #define return_with_errno(x) \
-  do {\
-    int err = (x);\
-    if (!err)\
-     return 0;\
+  做 {\
+    整数 err = (x);\
+    如果 (!err)\
+     返回 0;\
     set_errno (err);\
-    return -1;\
-  } while (0)
+    返回 -1;\
+  } 当 (0)
 
 外部 "C" ssize_t
 rywin_conv_path (cygwin_conv_path_t what, 常量 空 *from, 空 *to,

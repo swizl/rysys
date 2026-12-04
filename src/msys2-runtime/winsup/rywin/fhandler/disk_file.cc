@@ -2136,8 +2136,8 @@ fhandler_disk_file::rmdir ()
 #define DIR_NUM_ENTRIES	100		/* Cache size 62404 bytes */
 
 #define DIR_BUF_SIZE	(DIR_NUM_ENTRIES \
-			 * (sizeof (FILE_ID_BOTH_DIR_INFORMATION) \
-			    + (NAME_MAX + 1) * sizeof (WCHAR)))
+			 * (大小 (FILE_ID_BOTH_DIR_INFORMATION) \
+			    + (NAME_MAX + 1) * 大小 (WCHAR)))
 
 结构体 __DIR_cache
 {

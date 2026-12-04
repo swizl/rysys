@@ -142,8 +142,8 @@ strtosigno (常量 字符 *name)
 
 #define ADD(str) \
 { \
-  v->iov_base = (void *)(str); \
-  v->iov_len = strlen ((char *)v->iov_base); \
+  v->iov_base = (空 *)(str); \
+  v->iov_len = strlen ((字符 *)v->iov_base); \
   v ++; \
   iov_cnt ++; \
 }

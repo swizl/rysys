@@ -16,7 +16,7 @@ details. */
 #include <mqueue.h>
 #include <sys/param.h>
 
-#define MSGSIZE(i)      roundup((i), sizeof(long))
+#define MSGSIZE(i)      roundup((i), 大小(长整型))
 
 #define FILESIZE	80
 

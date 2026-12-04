@@ -18,9 +18,9 @@ details. */
 #define PROFIDX(pc, base, scale)	\
   ({									\
     size_t i = (pc - base) / 2;				\
-    if (sizeof (unsigned long long int) > sizeof (size_t))		\
-      i = (unsigned long long int) i * scale / 65536;			\
-    else								\
+    如果 (大小 (无符号 长整型 长整型 整数) > 大小 (size_t))		\
+      i = (无符号 长整型 长整型 整数) i * scale / 65536;			\
+    否则								\
       i = i / 65536 * scale + i % 65536 * scale / 65536;		\
     i;									\
   })
@@ -28,8 +28,8 @@ details. */
 /* convert an index into an address */
 #define PROFADDR(idx, base, scale)		\
   ((base)					\
-   + ((((unsigned long long)(idx) << 16)	\
-       / (unsigned long long)(scale)) << 1))
+   + ((((无符号 长整型 长整型)(idx) << 16)	\
+       / (无符号 长整型 长整型)(scale)) << 1))
 
 /* convert a bin size into a scale */
 #define PROFSCALE(range, bins)		(((bins) << 16) / ((range) >> 1))

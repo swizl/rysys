@@ -36,7 +36,7 @@ details. */
 #define MAP_AUTOGROW 0x8000	/* Grow underlying object to mapping size.
 				   File must be opened 循环 writing. */
 
-#define MAP_FAILED ((void *)-1)
+#define MAP_FAILED ((空 *)-1)
 
 /*
  * Flags for msync.

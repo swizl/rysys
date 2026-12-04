@@ -11,19 +11,19 @@ details. */
 
 外部 整数 __isthreaded;
 
-#define _ARC4_LOCK_INIT	__LOCK_INIT(static, _arc4random_mutex);
+#define _ARC4_LOCK_INIT	__LOCK_INIT(静态, _arc4random_mutex);
 
 #define _ARC4_LOCK()				\
-        do {					\
-	  if (__isthreaded)			\
+        做 {					\
+	  如果 (__isthreaded)			\
 	    __lock_acquire (_arc4random_mutex);	\
-        } while (0)
+        } 当 (0)
 
 #define _ARC4_UNLOCK()				\
-        do {					\
-	  if (__isthreaded)			\
+        做 {					\
+	  如果 (__isthreaded)			\
 	    __lock_release (_arc4random_mutex);	\
-        } while (0)
+        } 当 (0)
 
 静态 内联 空
 _arc4random_forkdetect(空)

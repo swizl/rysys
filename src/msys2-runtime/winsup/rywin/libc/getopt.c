@@ -73,9 +73,9 @@
 #define FLAG_LONGONLY	0x04	/* operate as getopt_long_only */
 
 /* return values */
-#define	BADCH		(int)'?'
-#define	BADARG		((*options == ':') ? (int)':' : (int)'?')
-#define	INORDER		(int)1
+#define	BADCH		(整数)'?'
+#define	BADARG		((*options == ':') ? (整数)':' : (整数)'?')
+#define	INORDER		(整数)1
 
 #ifdef __日月__
 静态 字符 EMSG[] = "";

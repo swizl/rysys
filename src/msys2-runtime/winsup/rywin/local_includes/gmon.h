@@ -52,8 +52,8 @@
 #else
 #define _MCOUNT_CALL
 外部 空 mcount(空);
-#define _MCOUNT_DECL __attribute__((gnu_inline)) __inline__ \
-   void _MCOUNT_CALL _mcount_private
+#define _MCOUNT_DECL 属性((gnu_inline)) __inline__ \
+   空 _MCOUNT_CALL _mcount_private
 #define MCOUNT
 #endif
 
@@ -80,7 +80,7 @@
 /*
  * histogram counters are unsigned shorts (according to the kernel).
  */
-#define	HISTCOUNTER	unsigned short
+#define	HISTCOUNTER	无符号 短整型
 
 /*
  * fraction of text space to allocate for histogram counters here, 1/2
@@ -122,7 +122,7 @@
  */
 #define ARCDENSITY	2
 #define MINARCS		50
-#define MAXARCS		((1 << (8 * sizeof(HISTCOUNTER))) - 2)
+#define MAXARCS		((1 << (8 * 大小(HISTCOUNTER))) - 2)
 
 结构体 tostruct {
 	size_t		selfpc;

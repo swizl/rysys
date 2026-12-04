@@ -358,9 +358,9 @@ NTSTATUS file_get_fai (HANDLE, PFILE_ALL_INFORMATION);
   运算符 DWORD &() {返回 fileattr;}
   运算符 整数 () {返回 fileattr; }
 # define cfree_and_null(x) \
-  if (x) \
+  如果 (x) \
     { \
-      cfree ((void *) (x)); \
+      cfree ((空 *) (x)); \
       (x) = NULL; \
     }
   空 free_strings ()

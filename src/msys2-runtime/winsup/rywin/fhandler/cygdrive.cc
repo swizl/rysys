@@ -64,7 +64,7 @@ fhandler_cygdrive::fstatvfs (结构体 statvfs *sfs)
   返回 0;
 }
 
-#define MAX_DRIVE_BUF_LEN	(sizeof ("x:\\") * 26 + 2)
+#define MAX_DRIVE_BUF_LEN	(大小 ("x:\\") * 26 + 2)
 
 结构体 __DIR_drives
 {

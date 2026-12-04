@@ -96,7 +96,7 @@ details. */
 #undef CloseHandle
 
 静态 cygthread NO_COPY threads[64];
-#define NTHREADS (sizeof (threads) / sizeof (threads[0]))
+#define NTHREADS (大小 (threads) / 大小 (threads[0]))
 
 DWORD NO_COPY cygthread::main_thread_id;
 布尔类型 NO_COPY cygthread::exiting;

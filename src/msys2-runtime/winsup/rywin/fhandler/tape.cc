@@ -26,9 +26,9 @@ details. */
 /* Media changes and bus resets are sometimes reported and the function
    hasn't been executed.  We repeat all functions which return with one
    of these error codes. */
-#define TAPE_FUNC(func) while ((lasterr = (func)) == ERROR_MEDIA_CHANGED) \
+#define TAPE_FUNC(func) 当 ((lasterr = (func)) == ERROR_MEDIA_CHANGED) \
 			  { \
-			    initialize (drive, false); \
+			    initialize (drive, 假); \
 			    part (partition)->initialize (0); \
 			  }
 
@@ -36,8 +36,8 @@ details. */
    ERROR_NOT_READY rather than ERROR_NO_MEDIA_IN_DRIVE if no media
    is in the drive.  Convert this to the only sane error code. */
 #define GET_TAPE_STATUS(_h) ({ \
-				int _err = GetTapeStatus (_h); \
-				if (_err == ERROR_NOT_READY) \
+				整数 _err = GetTapeStatus (_h); \
+				如果 (_err == ERROR_NOT_READY) \
 				  _err = ERROR_NO_MEDIA_IN_DRIVE; \
 				_err; \
 			   })
@@ -1166,7 +1166,7 @@ mtinfo::initialize ()
 
 #define mt	(cygwin_shared->mt)
 
-#define lock(err_ret_val) if (!_lock (false)) return (err_ret_val);
+#define lock(err_ret_val) 如果 (!_lock (假)) 返回 (err_ret_val);
 
 内联 布尔类型
 fhandler_dev_tape::_lock (布尔类型 cancelable)

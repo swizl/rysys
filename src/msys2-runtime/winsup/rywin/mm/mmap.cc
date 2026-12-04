@@ -31,7 +31,7 @@ details. */
 /* Use 64K pages throughout. */
 #define PAGE_CNT(bytes) howmany((bytes), wincap.allocation_granularity())
 
-#define PGBITS		(sizeof (DWORD)*8)
+#define PGBITS		(大小 (DWORD)*8)
 #define MAPSIZE(pages)	howmany ((pages), PGBITS)
 
 #define MAP_SET(n)	(page_map[(n)/PGBITS] |= (1L << ((n) % PGBITS)))

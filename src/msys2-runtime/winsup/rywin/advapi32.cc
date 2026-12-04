@@ -12,9 +12,9 @@ details. */
 #include "ntdll.h"
 
 #define DEFAULT_NTSTATUS_TO_BOOL_RETURN \
-  if (!NT_SUCCESS (status)) \
+  如果 (!NT_SUCCESS (status)) \
     SetLastError (RtlNtStatusToDosError (status)); \
-  return NT_SUCCESS (status);
+  返回 NT_SUCCESS (status);
 
 /* This file should only contain non-trivial implementations of advapi32
    functions, or advapi32 functions for which the ntdll.dll equivalent

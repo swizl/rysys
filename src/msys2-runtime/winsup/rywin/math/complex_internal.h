@@ -70,7 +70,7 @@
 #define M_PI_3_4l (M_PIl - M_PI_4l)
 
 #if defined(_NEW_COMPLEX_FLOAT)
-# define __FLT_TYPE	float
+# define __FLT_TYPE	浮点
 # define __FLT_ABI(N)	N##f
 # define __FLT_CST(N)	N##F
 # define __FLT_EPSILON  __FLT_EPSILON__
@@ -86,7 +86,7 @@
 # define __FLT_LOG10E   0.434294481903251828F
 # define __FLT_REPORT(NAME) NAME "f"
 #elif defined(_NEW_COMPLEX_DOUBLE)
-# define __FLT_TYPE	double
+# define __FLT_TYPE	双精度
 # define __FLT_ABI(N)	N
 # define __FLT_EPSILON  __DBL_EPSILON__
 # define __FLT_CST(N)	N
@@ -102,7 +102,7 @@
 # define __FLT_LOG10E   4.34294481903251827651E-1
 # define __FLT_REPORT(NAME)	NAME
 #elif defined(_NEW_COMPLEX_LDOUBLE)
-# define __FLT_TYPE	long double
+# define __FLT_TYPE	长整型 双精度
 # define __FLT_ABI(N)	N##l
 # define __FLT_CST(N)	N##L
 # define __FLT_EPSILON  __LDBL_EPSILON__

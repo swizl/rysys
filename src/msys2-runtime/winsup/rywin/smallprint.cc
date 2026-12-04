@@ -416,8 +416,8 @@ console_printf (常量 字符 *fmt, ...)
 }
 #endif
 
-#define wrnarg(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, long), len, pad, LMASK)
-#define wrnargLL(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, unsigned long long), len, pad, LLMASK)
+#define wrnarg(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, 长整型), len, pad, LMASK)
+#define wrnargLL(dst, base, dosign, len, pad) 宽数字转串 ((dst), (base), (dosign), va_arg (ap, 无符号 长整型 长整型), len, pad, LLMASK)
 
 静态 PWCHAR
 宽数字转串 (PWCHAR dst, 整数 base, 整数 dosign, 长整型 长整型 val, 整数 len, 整数 pad, 无符号 长整型 长整型 mask)

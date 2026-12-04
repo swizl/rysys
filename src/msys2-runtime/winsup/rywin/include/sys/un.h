@@ -22,7 +22,7 @@ details. */
 };
 
 /* Evaluates the actual length of `sockaddr_un' structure. */
-#define SUN_LEN(p) ((size_t)(((struct sockaddr_un *) NULL)->sun_path) \
+#define SUN_LEN(p) ((size_t)(((结构体 sockaddr_un *) NULL)->sun_path) \
 		   + strlen ((p)->sun_path))
 
 #endif

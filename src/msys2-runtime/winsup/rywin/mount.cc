@@ -28,7 +28,7 @@ details. */
 
 /* Determine if path prefix matches current cygdrive */
 #define iscygdrive(path) \
-  (path_prefix_p (mount_table->cygdrive, (path), mount_table->cygdrive_len, false))
+  (path_prefix_p (mount_table->cygdrive, (path), mount_table->cygdrive_len, 假))
 
 #define iscygdrive_device(path) \
   (isalpha (path[mount_table->cygdrive_len]) && \
@@ -36,10 +36,10 @@ details. */
     !path[mount_table->cygdrive_len + 1]))
 
 #define isdev_disk(path) \
-  (path_prefix_p (dev_disk, (path), dev_disk_len, false))
+  (path_prefix_p (dev_disk, (path), dev_disk_len, 假))
 
 #define isproc(path) \
-  (path_prefix_p (proc, (path), proc_len, false))
+  (path_prefix_p (proc, (path), proc_len, 假))
 
 布尔类型 NO_COPY mount_info::got_usr_bin;
 整数 NO_COPY mount_info::root_idx = -1;
@@ -57,7 +57,7 @@ details. */
    but it cripples interoperability. */
 常量 字符 _invalid_server_char[] = ",~:!@#$%^&'.(){} ";
 #define valid_server_char(_c)	({				\
-		const char __c = (_c);				\
+		常量 字符 __c = (_c);				\
 		!iscntrl(__c)					\
 		&& strchr (_invalid_server_char, (_c)) == NULL;	\
 	})
@@ -66,7 +66,7 @@ details. */
    for "normal" filenames. */
 常量 字符 _invalid_share_char[] = "\"/\\[]:|<>+=;,?*";
 #define valid_share_char(_c)	({				\
-		const char __c = (_c);				\
+		常量 字符 __c = (_c);				\
 		!iscntrl(__c)					\
 		&& strchr (_invalid_share_char, __c) == NULL;	\
 	})
@@ -2034,7 +2034,7 @@ rywin_umount (常量 字符 *path, 无符号 flags)
   返回 res;
 }
 
-#define is_dev(d,s)	wcsncmp((d),(s),sizeof(s) - 1)
+#define is_dev(d,s)	wcsncmp((d),(s),大小(s) - 1)
 
 disk_type
 get_device_type (LPCWSTR dev)

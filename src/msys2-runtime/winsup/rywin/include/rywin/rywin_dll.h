@@ -12,7 +12,7 @@ details. */
 #include <windows.h>
 
 #ifdef __cplusplus
-#define CDECL_BEGIN extern "C" {
+#define CDECL_BEGIN 外部 "C" {
 #define CDECL_END }
 #else
 #define CDECL_BEGIN
@@ -22,69 +22,69 @@ details. */
 #define DECLARE_CYGWIN_DLL(Entry)					      \
 									      \
 CDECL_BEGIN								      \
-  int Entry (HINSTANCE h, DWORD reason, void *ptr);	              \
-  typedef int (*mainfunc) (int, char **, char **);			      \
-  extern PVOID msys_attach_dll (HMODULE, mainfunc);			      \
-  extern void msys_detach_dll (PVOID);				      \
+  整数 Entry (HINSTANCE h, DWORD reason, 空 *ptr);	              \
+  类型定义 整数 (*mainfunc) (整数, 字符 **, 字符 **);			      \
+  外部 PVOID msys_attach_dll (HMODULE, mainfunc);			      \
+  外部 空 msys_detach_dll (PVOID);				      \
 CDECL_END								      \
 									      \
-static HINSTANCE storedHandle;						      \
-static DWORD storedReason;						      \
-static void* storedPtr;							      \
-int __dynamically_loaded;						      \
+静态 HINSTANCE storedHandle;						      \
+静态 DWORD storedReason;						      \
+静态 空* storedPtr;							      \
+整数 __dynamically_loaded;						      \
 									      \
-static int __dllMain (int a __attribute__ ((__unused__)),		      \
-		      char **b __attribute__ ((__unused__)),		      \
-		      char **c __attribute__ ((__unused__)))		      \
+静态 整数 __dllMain (整数 a 属性 ((未使用)),		      \
+		      字符 **b 属性 ((未使用)),		      \
+		      字符 **c 属性 ((未使用)))		      \
 {									      \
-  return Entry (storedHandle, storedReason, storedPtr);		              \
+  返回 Entry (storedHandle, storedReason, storedPtr);		              \
 }									      \
 									      \
-static PVOID dll_index;							      \
+静态 PVOID dll_index;							      \
 									      \
-int _msys_dll_entry (HINSTANCE h, DWORD reason, void *ptr)	      \
+整数 _msys_dll_entry (HINSTANCE h, DWORD reason, 空 *ptr)	      \
 {									      \
-  int ret;								      \
+  整数 ret;								      \
   ret = 1;								      \
 									      \
-  switch (reason)							      \
+  开关 (reason)							      \
   {									      \
-    case DLL_PROCESS_ATTACH:						      \
+    情况 DLL_PROCESS_ATTACH:						      \
     {									      \
       storedHandle = h;							      \
       storedReason = reason;						      \
       storedPtr = ptr;							      \
       __dynamically_loaded = (ptr == NULL);				      \
       dll_index = msys_attach_dll (h, &__dllMain);			      \
-      if (dll_index == (PVOID) -1)					      \
+      如果 (dll_index == (PVOID) -1)					      \
 	ret = 0;							      \
     }									      \
-    break;								      \
+    中断;								      \
 									      \
-    case DLL_PROCESS_DETACH:						      \
+    情况 DLL_PROCESS_DETACH:						      \
     {									      \
       ret = Entry (h, reason, ptr);					      \
-      if (ret)								      \
+      如果 (ret)								      \
       {									      \
 	msys_detach_dll (dll_index);					      \
 	dll_index = (PVOID) -1;						      \
       }									      \
     }									      \
-    break;								      \
+    中断;								      \
 									      \
-    case DLL_THREAD_ATTACH:						      \
+    情况 DLL_THREAD_ATTACH:						      \
     {									      \
       ret = Entry (h, reason, ptr);					      \
     }									      \
-    break;								      \
+    中断;								      \
 									      \
-    case DLL_THREAD_DETACH:						      \
+    情况 DLL_THREAD_DETACH:						      \
     {									      \
       ret = Entry (h, reason, ptr);					      \
     }									      \
-    break;								      \
+    中断;								      \
   }									      \
-  return ret;								      \
+  返回 ret;								      \
 }									      \
 
 #endif /* __CYGWIN_CYGWIN_DLL_H__ */

@@ -34,7 +34,7 @@ details. */
 
 静态 布尔类型 句柄转文件名 (HANDLE, 字符 *);
 
-#define WCLEN(x) ((sizeof (x) / sizeof (WCHAR)) - 1)
+#define WCLEN(x) ((大小 (x) / 大小 (WCHAR)) - 1)
 静态 常量 字符 unknown_file[] = "some disk file";
 静态 常量 WCHAR DEV_NULL[] = L"\\Device\\Null";
 静态 常量 WCHAR DEV_SOCKET[] = L"\\Device\\Afd";
@@ -427,14 +427,14 @@ dtable::init_std_file_from_handle (整数 fd, HANDLE handle)
 
 #define cnew(name, ...) \
   ({ \
-    void* ptr = (void*) ccalloc (HEAP_FHANDLER, 1, sizeof (name)); \
-    ptr ? new (ptr) name (__VA_ARGS__) : NULL; \
+    空* ptr = (空*) ccalloc (HEAP_FHANDLER, 1, 大小 (name)); \
+    ptr ? 新建 (ptr) name (__VA_ARGS__) : NULL; \
   })
 
 #define cnew_no_ctor(name, ...) \
   ({ \
-    void* ptr = (void*) ccalloc (HEAP_FHANDLER, 1, sizeof (name)); \
-    ptr ? new (ptr) name (ptr) : NULL; \
+    空* ptr = (空*) ccalloc (HEAP_FHANDLER, 1, 大小 (name)); \
+    ptr ? 新建 (ptr) name (ptr) : NULL; \
   })
 
 fhandler_base *

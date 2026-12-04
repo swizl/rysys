@@ -14,7 +14,7 @@ details. */
   off_t (*format_func)(空 *data, 字符 *&);
 };
 
-#define _VN(s)	s, sizeof (s) - 1
+#define _VN(s)	s, 大小 (s) - 1
 
 外部 virt_tab_t *virt_tab_search (常量 字符 *, 布尔类型, 常量 virt_tab_t *,
 				    size_t);

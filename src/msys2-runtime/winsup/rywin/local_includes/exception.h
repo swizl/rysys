@@ -6,7 +6,7 @@ details. */
 
 #pragma once
 
-#define exception_list void
+#define exception_list 空
 类型定义 结构体 _DISPATCHER_CONTEXT *PDISPATCHER_CONTEXT;
 
 类 exception

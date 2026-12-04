@@ -11,9 +11,9 @@ details. */
 类型定义 无符号 短整型 _major_t;
 类型定义 无符号 短整型 _minor_t;
 
-#define FHDEV(maj, min) ((((unsigned) (maj)) << (sizeof (_major_t) * 8)) | (unsigned) (min))
-#define _minor(dev) ((dev) & ((1 << (sizeof (_minor_t) * 8)) - 1))
-#define _major(dev) ((dev) >> (sizeof (_major_t) * 8))
+#define FHDEV(maj, min) ((((无符号) (maj)) << (大小 (_major_t) * 8)) | (无符号) (min))
+#define _minor(dev) ((dev) & ((1 << (大小 (_minor_t) * 8)) - 1))
+#define _major(dev) ((dev) >> (大小 (_major_t) * 8))
 
 #include <dirent.h>
 #include "cygheap_malloc.h"

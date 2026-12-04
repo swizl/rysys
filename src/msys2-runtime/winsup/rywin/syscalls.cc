@@ -4148,9 +4148,9 @@ utmpname (常量 字符 *file)
 /* Note: do not make NO_COPY */
 静态 结构体 utmp utmp_data_buf[16];
 静态 无符号 utix = 0;
-#define nutdbuf (sizeof (utmp_data_buf) / sizeof (utmp_data_buf[0]))
+#define nutdbuf (大小 (utmp_data_buf) / 大小 (utmp_data_buf[0]))
 #define utmp_data ({ \
-  if (utix >= nutdbuf) \
+  如果 (utix >= nutdbuf) \
     utix = 0; \
   utmp_data_buf + utix++; \
 })

@@ -81,7 +81,7 @@ details. */
 空 shared_destroy ();
 
 #define shared_align_past(p) \
-  ((char *) (system_info.dwAllocationGranularity * \
+  ((字符 *) (system_info.dwAllocationGranularity * \
 	     (((DWORD) ((p) + 1) + system_info.dwAllocationGranularity - 1) / \
 	      system_info.dwAllocationGranularity)))
 

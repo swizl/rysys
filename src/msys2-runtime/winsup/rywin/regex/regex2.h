@@ -78,7 +78,7 @@
 类型定义 无符号 长整型 sopno;
 #define	OPRMASK	0xf8000000L
 #define	OPDMASK	0x07ffffffL
-#define	OPSHIFT	((unsigned)27)
+#define	OPSHIFT	((无符号)27)
 #define	OP(n)	((n)&OPRMASK)
 #define	OPND(n)	((n)&OPDMASK)
 #define	SOP(op, opnd)	((op)|(opnd))

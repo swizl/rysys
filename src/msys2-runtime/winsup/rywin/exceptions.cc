@@ -275,7 +275,7 @@ cygwin_exception::dump_exception ()
 };
 
 /* The number of parameters used in STACKFRAME */
-#define NPARAMS (sizeof (thestack.sf.Params) / sizeof (thestack.sf.Params[0]))
+#define NPARAMS (大小 (thestack.sf.Params) / 大小 (thestack.sf.Params[0]))
 
 /* This is the main stack frame info for this process. */
 静态 NO_COPY stack_info thestack;

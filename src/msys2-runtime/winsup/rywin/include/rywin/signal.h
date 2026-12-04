@@ -147,12 +147,12 @@
 # ifndef max
 #   define max(a,b) (((a) > (b)) ? (a) : (b))
 # endif /*max*/
-# define __uint32_size(__x) (max(sizeof (__x) / sizeof (uint32_t), 1))
+# define __uint32_size(__x) (max(大小 (__x) / 大小 (uint32_t), 1))
 
 /* This padding represents the elements of the last struct in siginfo_t,
    aligning the elements to the end to avoid conflicts with other struct
    members. */
-# define __SI_CYG_PAD (__SI_PAD_SIZE - __uint32_size (void *))
+# define __SI_CYG_PAD (__SI_PAD_SIZE - __uint32_size (空 *))
 #endif /*__日月内部__*/
 
 类型定义 结构体

@@ -16,17 +16,17 @@ details. */
    function is defined with a R/W type as argument.  Unfortunately this is
    often the case.  However, make sure to try "const" first, and use
    "NO_COPY_RO" as seldom as possible.  */
-#define NO_COPY_RO __attribute__((nocommon)) __attribute__((section(".rdata_cygwin_nocopy")))
-#define NO_COPY __attribute__((nocommon)) __attribute__((section(".data_cygwin_nocopy")))
-#define NO_COPY_INIT __attribute__((section(".data_cygwin_nocopy")))
+#define NO_COPY_RO 属性((nocommon)) 属性((section(".rdata_cygwin_nocopy")))
+#define NO_COPY 属性((nocommon)) 属性((section(".data_cygwin_nocopy")))
+#define NO_COPY_INIT 属性((section(".data_cygwin_nocopy")))
 
 #ifdef __cplusplus
-#define EXPORT_ALIAS(sym,symalias) extern "C" __typeof (sym) symalias __attribute__ ((alias(#sym)));
+#define EXPORT_ALIAS(sym,symalias) 外部 "C" __typeof (sym) symalias 属性 ((alias(#sym)));
 #else
-#define EXPORT_ALIAS(sym,symalias) __typeof (sym) symalias __attribute__ ((alias(#sym)));
+#define EXPORT_ALIAS(sym,symalias) __typeof (sym) symalias 属性 ((alias(#sym)));
 #endif
 
-#define fallthrough	__attribute__((__fallthrough__))
+#define fallthrough	属性((__fallthrough__))
 
 #define _WIN32_WINNT 0x0a00
 #define WINVER 0x0a00
@@ -86,9 +86,9 @@ uint32_t cygwin_inet_addr (常量 字符 *cp);
 #include "wincap.h"
 
 外部 常量 无符号 字符 case_folded_lower[];
-#define cyg_tolower(c) ((char) case_folded_lower[(unsigned char)(c)])
+#define cyg_tolower(c) ((字符) case_folded_lower[(无符号 字符)(c)])
 外部 常量 无符号 字符 case_folded_upper[];
-#define cyg_toupper(c) ((char) case_folded_upper[(unsigned char)(c)])
+#define cyg_toupper(c) ((字符) case_folded_upper[(无符号 字符)(c)])
 
 #define cfree newlib_cfree_dont_use
 
@@ -112,8 +112,8 @@ uint32_t cygwin_inet_addr (常量 字符 *cp);
 
 /* Used to define status flag accessor methods */
 #define IMPLEMENT_STATUS_FLAG(type,flag) \
-  type flag (type val) { return (type) (status.flag = (val)); } \
-  type flag () const { return (type) status.flag; }
+  type flag (type val) { 返回 (type) (status.flag = (val)); } \
+  type flag () 常量 { 返回 (type) status.flag; }
 
 /* Used when treating / and \ as equivalent. */
 #define iswdirsep(ch) \
@@ -124,14 +124,14 @@ uint32_t cygwin_inet_addr (常量 字符 *cp);
 
 #define isdirsep(ch) \
     ({ \
-	char __c = (ch); \
+	字符 __c = (ch); \
 	((__c) == '/' || (__c) == '\\'); \
     })
 
 /* Convert a signal to a signal mask */
 #define SIGTOMASK(sig)	((sigset_t) 1 << ((sig) - 1))
 
-#define set_api_fatal_return(n) do {extern int __api_fatal_exit_val; __api_fatal_exit_val = (n);} while (0)
+#define set_api_fatal_return(n) 做 {外部 整数 __api_fatal_exit_val; __api_fatal_exit_val = (n);} 当 (0)
 
 #undef issep
 #define issep(ch) (strchr (" \t\n\r", (ch)) != NULL)
@@ -169,7 +169,7 @@ class per_process;
 #define ILLEGAL_SEEK ((off_t)-1)
 
 /* Convert LARGE_INTEGER into long long */
-#define get_ll(pl)  (((long long) (pl).HighPart << 32) | (pl).LowPart)
+#define get_ll(pl)  (((长整型 长整型) (pl).HighPart << 32) | (pl).LowPart)
 
 /* various events */
 空 events_init ();

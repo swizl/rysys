@@ -100,8 +100,8 @@ PWCHAR transform_chars_af_unix (PWCHAR, 常量 字符 *, __socklen_t);
 ULONG get_obj_handle_count (HANDLE h);
 
 ssize_t check_iovec (常量 结构体 iovec *, 整数, 布尔类型);
-#define check_iovec_for_read(a, b) check_iovec ((a), (b), false)
-#define check_iovec_for_write(a, b) check_iovec ((a), (b), true)
+#define check_iovec_for_read(a, b) check_iovec ((a), (b), 假)
+#define check_iovec_for_write(a, b) check_iovec ((a), (b), 真)
 
 空 SetThreadName (DWORD dwThreadID, 常量 字符* threadName);
 

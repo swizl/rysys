@@ -18,8 +18,8 @@ details. */
 #include <sys/mount.h>
 #include <sys/quota.h>
 
-#define PGQI_SIZE (sizeof (FILE_GET_QUOTA_INFORMATION) + SECURITY_MAX_SID_SIZE)
-#define PFQI_SIZE (sizeof (FILE_QUOTA_INFORMATION) + SECURITY_MAX_SID_SIZE)
+#define PGQI_SIZE (大小 (FILE_GET_QUOTA_INFORMATION) + SECURITY_MAX_SID_SIZE)
+#define PFQI_SIZE (大小 (FILE_QUOTA_INFORMATION) + SECURITY_MAX_SID_SIZE)
 
 /* Modelled after the Linux quotactl function. */
 外部 "C" 整数

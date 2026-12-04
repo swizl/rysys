@@ -153,9 +153,9 @@
   结构体 in_addr imsf_slist[1];
 };
 
-#define IP_MSFILTER_SIZE(numsrc) (sizeof (struct ip_msfilter) \
-				  - sizeof (struct in_addr) \
-				  + (numsrc) * sizeof (struct in_addr))
+#define IP_MSFILTER_SIZE(numsrc) (大小 (结构体 ip_msfilter) \
+				  - 大小 (结构体 in_addr) \
+				  + (numsrc) * 大小 (结构体 in_addr))
 
 结构体 in_pktinfo
 {
@@ -187,9 +187,9 @@
   结构体 sockaddr_storage gf_slist[1];
 };
 
-#define GROUP_FILTER_SIZE(numsrc) (sizeof (struct group_filter) \
-				   - sizeof (struct sockaddr_storage) \
-				   + (numsrc) * sizeof (struct sockaddr_storage))
+#define GROUP_FILTER_SIZE(numsrc) (大小 (结构体 group_filter) \
+				   - 大小 (结构体 sockaddr_storage) \
+				   + (numsrc) * 大小 (结构体 sockaddr_storage))
 
 /* Structure describing an Internet (IP) socket address. */
 #define __SOCK_SIZE__	16		/* sizeof(struct sockaddr)	*/

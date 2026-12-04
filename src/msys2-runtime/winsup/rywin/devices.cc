@@ -15017,7 +15017,7 @@ exists (常量 device&)
 }
 
 #define DISK_PREFIX	"/dev/sd"
-#define DP_LEN		(sizeof (DISK_PREFIX) - 1)
+#define DP_LEN		(大小 (DISK_PREFIX) - 1)
 
 静态 常量 字符 *hd_pattern = "\\Device\\Harddisk%u\\Partition%u";
 

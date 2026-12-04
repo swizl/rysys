@@ -3456,7 +3456,7 @@ DWORD acquire_attach_mutex (DWORD t);
 
   空 fixup_after_fork (HANDLE);
 
-#define NO_IMPL		{ set_errno (EPERM); return -1; }
+#define NO_IMPL		{ set_errno (EPERM); 返回 -1; }
 
   ssize_t fgetxattr (常量 字符 *, 空 *, size_t) NO_IMPL;
   整数 fsetxattr (常量 字符 *, 常量 空 *, size_t, 整数) NO_IMPL;

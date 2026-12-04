@@ -39,7 +39,7 @@ details. */
 
 #define MAX_AT_FILE_LEVEL 10
 
-#define PREMAIN_LEN (sizeof (user_data->premain) / sizeof (user_data->premain[0]))
+#define PREMAIN_LEN (大小 (user_data->premain) / 大小 (user_data->premain[0]))
 
 外部 "C" 空 cygwin_exit (整数) 属性 ((noreturn));
 外部 "C" 空 __sinit (_reent *);
