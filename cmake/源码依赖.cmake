@@ -1,6 +1,8 @@
 set(NEWLIB_SRC "${CMAKE_SOURCE_DIR}/src/msys2-runtime/newlib")
 set(NEWLIB_BUILD "${BUILD_ROOT}/newlib")
 set(RYWIN_SRC "${CMAKE_SOURCE_DIR}/src/msys2-runtime/winsup/rywin")
+set(RUNTIME_SRC "${CMAKE_SOURCE_DIR}/src/msys2-runtime")
+set(RYWIN_CMAKE_DIR "${CMAKE_SOURCE_DIR}/cmake")
 set(MSYS_ENV "${CMAKE_SOURCE_DIR}/cmake/msys-env.sh")
 
 find_program(make NAMES make REQUIRED)
@@ -14,6 +16,9 @@ if(NOT CLANG_RESOURCE_INCLUDES)
 endif()
 list(GET CLANG_RESOURCE_INCLUDES -1 CLANG_RESOURCE_INCLUDE)
 message(STATUS "clang 内建头：${CLANG_RESOURCE_INCLUDE}")
+
+get_filename_component(_clang_bin "${clang}" DIRECTORY)
+set(CLANGXX "${_clang_bin}/clang++.exe")
 
 set(NEWLIB_CONFIGURE_COMMAND
     "${NEWLIB_SRC}/configure"
@@ -58,9 +63,6 @@ message(STATUS "newlib 产物：${NEWLIB_BUILD}/targ-include")
 # ---------------------------------------------------------------------------
 # 客户端启动库：crt0.o 与 lib启动.a
 # ---------------------------------------------------------------------------
-get_filename_component(_clang_bin "${clang}" DIRECTORY)
-set(CLANGXX "${_clang_bin}/clang++.exe")
-
 set(STARTUP_DIR "${BUILD_ROOT}/startup")
 set(STARTUP_BUILD "${STARTUP_DIR}/构建")
 
@@ -74,6 +76,7 @@ ExternalProject_Add(rywin_startup
         "-DCMAKE_CXX_COMPILER=${CLANGXX}"
         "-DCMAKE_ASM_COMPILER=${clang}"
         "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
+        "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
         "-DRYWIN_SRC=${RYWIN_SRC}"
         "-DNEWLIB_SRC=${NEWLIB_SRC}"
         "-DNEWLIB_BUILD=${NEWLIB_BUILD}"
@@ -88,3 +91,34 @@ ExternalProject_Add(rywin_startup
     BUILD_BYPRODUCTS "${STARTUP_DIR}/lib启动.a" "${STARTUP_DIR}/crt0.o"
 )
 message(STATUS "启动库产物：${STARTUP_DIR}/lib启动.a、${STARTUP_DIR}/crt0.o")
+
+# ---------------------------------------------------------------------------
+# cygserver 静态库：libcygserver.a
+# ---------------------------------------------------------------------------
+set(CYGSERVER_DIR "${BUILD_ROOT}/cygserver")
+set(CYGSERVER_BUILD "${CYGSERVER_DIR}/构建")
+
+ExternalProject_Add(rywin_cygserver
+    SOURCE_DIR "${CMAKE_SOURCE_DIR}/cmake/cygserver"
+    BINARY_DIR "${CYGSERVER_BUILD}"
+    CONFIGURE_COMMAND
+        "${bash}" "${MSYS_ENV}" "${CMAKE_COMMAND}"
+        -G Ninja "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        "-DCMAKE_CXX_COMPILER=${CLANGXX}"
+        "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
+        "-DRYWIN_CMAKE_DIR=${RYWIN_CMAKE_DIR}"
+        "-DRUNTIME_SRC=${RUNTIME_SRC}"
+        "-DRYWIN_SRC=${RYWIN_SRC}"
+        "-DNEWLIB_SRC=${NEWLIB_SRC}"
+        "-DNEWLIB_BUILD=${NEWLIB_BUILD}"
+        "-DRYWIN_SYSROOT=${RYWIN_SYSROOT}"
+        -S "${CMAKE_SOURCE_DIR}/cmake/cygserver"
+        -B "${CYGSERVER_BUILD}"
+    BUILD_COMMAND
+        "${bash}" "${MSYS_ENV}" "${CMAKE_COMMAND}" --build "${CYGSERVER_BUILD}" --parallel 2
+    INSTALL_COMMAND
+        "${CMAKE_COMMAND}" --install "${CYGSERVER_BUILD}" --prefix "${CYGSERVER_DIR}"
+    DEPENDS rywin_newlib
+    BUILD_BYPRODUCTS "${CYGSERVER_DIR}/libcygserver.a"
+)
+message(STATUS "cygserver 产物：${CYGSERVER_DIR}/libcygserver.a")

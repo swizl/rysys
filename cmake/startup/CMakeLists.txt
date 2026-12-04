@@ -5,7 +5,8 @@ project(rywin_startup LANGUAGES C CXX ASM)
 set(CS "${RYWIN_SRC}")
 set(GEN "${CMAKE_CURRENT_BINARY_DIR}")
 
-file(WRITE "${GEN}/config.h" "/* 客户端启动库 config.h（由 CMake 生成） */\n")
+include("${RYWIN_CMAKE_DIR}/配置头.cmake")
+rywin_generate_config_h("${GEN}")
 
 find_program(PERL_EXECUTABLE perl REQUIRED)
 execute_process(
