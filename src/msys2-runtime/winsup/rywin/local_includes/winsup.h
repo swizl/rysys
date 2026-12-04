@@ -149,7 +149,7 @@ uint32_t cygwin_inet_addr (常量 字符 *cp);
 
 /******************** Initialization/Termination **********************/
 
-class per_process;
+类 per_process;
 /* cygwin .dll initialization */
 空 dll_crt0 (per_process *) __asm__ (_SYMSTR (dll_crt0__FP11per_process));
 外部 "C" 空 _dll_crt0 ();
@@ -174,8 +174,8 @@ class per_process;
 /* various events */
 空 events_init ();
 
-整数 chmod_device (class path_conv& pc, mode_t mode);
-空 close_all_files (bool = false);
+整数 chmod_device (类 path_conv& pc, mode_t mode);
+空 close_all_files (布尔类型 = 假);
 
 /* debug_on_trap support. see exceptions.cc:try_to_debug() */
 外部 "C" 空 error_start_init (常量 字符*);
@@ -185,7 +185,7 @@ class per_process;
 
 空 ld_preload ();
 空 fixup_hooks_after_fork ();
-常量 字符 *find_first_notloaded_dll (class path_conv &);
+常量 字符 *find_first_notloaded_dll (类 path_conv &);
 
 /**************************** Miscellaneous ******************************/
 
@@ -207,12 +207,12 @@ time_t to_time_t (PLARGE_INTEGER);
 空 time_as_timestruc_t (timestruc_t *);
 空 timeval_to_filetime (常量 结构体 timeval *, PLARGE_INTEGER);
 空 timespec_to_filetime (常量 结构体 timespec *, PLARGE_INTEGER);
-bool timeval_to_ms (常量 结构体 timeval *, DWORD &);
+布尔类型 timeval_to_ms (常量 结构体 timeval *, DWORD &);
 
 /* Console related */
-空 init_console_handler (bool);
+空 init_console_handler (布尔类型);
 
-外部 bool wsock_started;
+外部 布尔类型 wsock_started;
 
 /* Printf type functions */
 外部 "C" 空 vapi_fatal (常量 字符 *, va_list ap) 属性 ((noreturn));
@@ -221,15 +221,15 @@ bool timeval_to_ms (常量 结构体 timeval *, DWORD &);
 整数 __small_vswprintf (PWCHAR dst, 常量 WCHAR *fmt, va_list ap);
 空 multiple_cygwin_problem (常量 字符 *, uintptr_t, uintptr_t);
 
-bool child_copy (HANDLE, bool, bool, ...);
+布尔类型 child_copy (HANDLE, 布尔类型, 布尔类型, ...);
 
-class path_conv;
+类 path_conv;
 
 整数 stat_worker (path_conv &pc, 结构体 stat *buf);
 
-NTSTATUS unlink_nt (path_conv &pc, bool sharable);
+NTSTATUS unlink_nt (path_conv &pc, 布尔类型 sharable);
 
-ino_t readdir_get_ino (常量 字符 *path, bool dot_dot);
+ino_t readdir_get_ino (常量 字符 *path, 布尔类型 dot_dot);
 
 /* mmap functions. */
 枚举 mmap_region_status
@@ -240,9 +240,9 @@ ino_t readdir_get_ino (常量 字符 *path, bool dot_dot);
   };
 mmap_region_status mmap_is_attached_or_noreserve (空 *addr, size_t len);
 
-外部 内联 bool flush_file_buffers (HANDLE h)
+外部 内联 布尔类型 flush_file_buffers (HANDLE h)
 {
-  返回 (GetFileType (h) != FILE_TYPE_PIPE) ? FlushFileBuffers (h) : true;
+  返回 (GetFileType (h) != FILE_TYPE_PIPE) ? FlushFileBuffers (h) : 真;
 }
 #define FlushFileBuffers flush_file_buffers
 

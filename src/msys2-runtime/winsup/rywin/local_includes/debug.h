@@ -51,13 +51,13 @@ details. */
 # define ProtectHandle2INH(h, n) add_handle (__PRETTY_FUNCTION__, __LINE__, (h), n, 1)
 # define VerifyHandle(h) verify_handle (__PRETTY_FUNCTION__, __LINE__, (h))
 
-空 add_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool = false);
+空 add_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型 = 假);
 空 verify_handle (常量 字符 *, 整数, HANDLE);
-bool close_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool);
+布尔类型 close_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型);
 外部 "C" 空 console_printf (常量 字符 *fmt,...);
 空 cygbench (常量 字符 *s);
-空 modify_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool);
-空 setclexec (HANDLE, HANDLE, bool);
+空 modify_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, 布尔类型);
+空 setclexec (HANDLE, HANDLE, 布尔类型);
 空 debug_fixup_after_fork_exec ();
 
 结构体 handle_list
@@ -66,7 +66,7 @@ bool close_handle (常量 字符 *, 整数, HANDLE, 常量 字符 *, bool);
     常量 字符 *name;
     常量 字符 *func;
     整数 ln;
-    bool inherited;
+    布尔类型 inherited;
     DWORD pid;
     结构体 handle_list *next;
   };

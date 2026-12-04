@@ -167,51 +167,51 @@ wcipncpy (wint_t *dst, 常量 wint_t *src, size_t count)
 
 #ifdef __日月内部__
 #ifdef __cplusplus
-外部 size_t _sys_wcstombs (字符 *dst, size_t len, 常量 wchar_t *src,
-			     size_t nwc, bool is_path);
-外部 size_t _sys_wcstombs_alloc (字符 **dst_p, 整数 type, 常量 wchar_t *src,
-				   size_t nwc, bool is_path);
+外部 size_t _sys_wcstombs (字符 *dst, size_t len, 常量 宽字符 *src,
+			     size_t nwc, 布尔类型 is_path);
+外部 size_t _sys_wcstombs_alloc (字符 **dst_p, 整数 type, 常量 宽字符 *src,
+				   size_t nwc, 布尔类型 is_path);
 
 静态 内联 size_t
-sys_wcstombs (字符 *dst, size_t len, 常量 wchar_t * src,
+sys_wcstombs (字符 *dst, size_t len, 常量 宽字符 * src,
 	      size_t nwc = (size_t) -1)
 {
-  返回 _sys_wcstombs (dst, len, src, nwc, true);
+  返回 _sys_wcstombs (dst, len, src, nwc, 真);
 }
 
 静态 内联 size_t
-sys_wcstombs_no_path (字符 *dst, size_t len, 常量 wchar_t * src,
+sys_wcstombs_no_path (字符 *dst, size_t len, 常量 宽字符 * src,
 		      size_t nwc = (size_t) -1)
 {
-  返回 _sys_wcstombs (dst, len, src, nwc, false);
+  返回 _sys_wcstombs (dst, len, src, nwc, 假);
 }
 
 静态 内联 size_t
-sys_wcstombs_alloc (字符 **dst_p, 整数 type, 常量 wchar_t *src,
+sys_wcstombs_alloc (字符 **dst_p, 整数 type, 常量 宽字符 *src,
 		    size_t nwc = (size_t) -1)
 {
-  返回 _sys_wcstombs_alloc (dst_p, type, src, nwc, true);
+  返回 _sys_wcstombs_alloc (dst_p, type, src, nwc, 真);
 }
 
 静态 内联 size_t
-sys_wcstombs_alloc_no_path (字符 **dst_p, 整数 type, 常量 wchar_t *src,
+sys_wcstombs_alloc_no_path (字符 **dst_p, 整数 type, 常量 宽字符 *src,
 			    size_t nwc = (size_t) -1)
 {
-  返回 _sys_wcstombs_alloc (dst_p, type, src, nwc, false);
+  返回 _sys_wcstombs_alloc (dst_p, type, src, nwc, 假);
 }
 
-size_t _sys_mbstowcs (mbtowc_p, wchar_t *, size_t, 常量 字符 *,
+size_t _sys_mbstowcs (mbtowc_p, 宽字符 *, size_t, 常量 字符 *,
 		      size_t = (size_t) -1);
 
 静态 内联 size_t
-sys_mbstowcs (wchar_t * dst, size_t dlen, 常量 字符 *src,
+sys_mbstowcs (宽字符 * dst, size_t dlen, 常量 字符 *src,
 	      size_t nms = (size_t) -1)
 {
   mbtowc_p f_mbtowc = (__MBTOWC == __ascii_mbtowc) ? __utf8_mbtowc : __MBTOWC;
   返回 _sys_mbstowcs (f_mbtowc, dst, dlen, src, nms);
 }
 
-size_t sys_mbstowcs_alloc (wchar_t **, 整数, 常量 字符 *, size_t = (size_t) -1);
+size_t sys_mbstowcs_alloc (宽字符 **, 整数, 常量 字符 *, size_t = (size_t) -1);
 
 静态 内联 size_t
 sys_mbstouni (PUNICODE_STRING dst, 整数 type, 常量 字符 *src,

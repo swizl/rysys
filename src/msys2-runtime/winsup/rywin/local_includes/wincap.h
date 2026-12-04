@@ -37,7 +37,7 @@ details. */
   };
 };
 
-class wincapc
+类 wincapc
 {
   SYSTEM_INFO		system_info;
   RTL_OSVERSIONINFOEXW	version;
@@ -45,9 +45,9 @@ class wincapc
   常量 空		*caps;
   USHORT		host_mach;
   USHORT		cygwin_mach;
-  bool			_is_server;
+  布尔类型			_is_server;
 
-public:
+公开:
   空 init ();
 
   常量 DWORD cpu_count () 常量 { 返回 system_info.dwNumberOfProcessors; }
@@ -73,29 +73,29 @@ public:
   {
     返回 DEFAULT_GUARD_PAGE_COUNT * page_size ();
   }
-  bool  is_server () 常量 { 返回 _is_server; }
-  bool	IMPLEMENT (has_new_pebteb_region)
-  bool	IMPLEMENT (has_unprivileged_createsymlink)
-  bool	IMPLEMENT (has_precise_interrupt_time)
-  bool	IMPLEMENT (has_posix_unlink_semantics)
-  bool	IMPLEMENT (has_posix_unlink_semantics_with_ignore_readonly)
-  bool	IMPLEMENT (has_case_sensitive_dirs)
-  bool	IMPLEMENT (has_posix_rename_semantics)
-  bool	IMPLEMENT (has_con_24bit_colors)
-  bool	IMPLEMENT (has_con_broken_csi3j)
-  bool	IMPLEMENT (has_con_broken_il_dl)
-  bool	IMPLEMENT (has_con_esc_rep)
-  bool	IMPLEMENT (has_extended_mem_api)
-  bool	IMPLEMENT (has_tcp_fastopen)
-  bool	IMPLEMENT (has_linux_tcp_keepalive_sockopts)
-  bool	IMPLEMENT (has_tcp_maxrtms)
-  bool	IMPLEMENT (has_con_broken_tabs)
-  bool	IMPLEMENT (has_user_shstk)
-  bool	IMPLEMENT (has_pcon_omit_nl_before_cursor_move)
+  布尔类型  is_server () 常量 { 返回 _is_server; }
+  布尔类型	IMPLEMENT (has_new_pebteb_region)
+  布尔类型	IMPLEMENT (has_unprivileged_createsymlink)
+  布尔类型	IMPLEMENT (has_precise_interrupt_time)
+  布尔类型	IMPLEMENT (has_posix_unlink_semantics)
+  布尔类型	IMPLEMENT (has_posix_unlink_semantics_with_ignore_readonly)
+  布尔类型	IMPLEMENT (has_case_sensitive_dirs)
+  布尔类型	IMPLEMENT (has_posix_rename_semantics)
+  布尔类型	IMPLEMENT (has_con_24bit_colors)
+  布尔类型	IMPLEMENT (has_con_broken_csi3j)
+  布尔类型	IMPLEMENT (has_con_broken_il_dl)
+  布尔类型	IMPLEMENT (has_con_esc_rep)
+  布尔类型	IMPLEMENT (has_extended_mem_api)
+  布尔类型	IMPLEMENT (has_tcp_fastopen)
+  布尔类型	IMPLEMENT (has_linux_tcp_keepalive_sockopts)
+  布尔类型	IMPLEMENT (has_tcp_maxrtms)
+  布尔类型	IMPLEMENT (has_con_broken_tabs)
+  布尔类型	IMPLEMENT (has_user_shstk)
+  布尔类型	IMPLEMENT (has_pcon_omit_nl_before_cursor_move)
 
   空 disable_case_sensitive_dirs ()
   {
-    ((wincaps *)caps)->has_case_sensitive_dirs = false;
+    ((wincaps *)caps)->has_case_sensitive_dirs = 假;
   }
 #undef IMPLEMENT
 };
