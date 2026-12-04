@@ -83,7 +83,7 @@ cat <<EOF 1>&9
 #define str(x) strval(x)
 #define shared_data_version str(CYGWIN_VERSION_SHARED_DATA)
 
-const char *cygwin_version_strings =
+常量 字符 *cygwin_version_strings =
   "BEGIN_CYGWIN_VERSION_INFO\n"
 EOF
 

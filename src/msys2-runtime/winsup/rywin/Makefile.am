@@ -403,10 +403,10 @@ libdll_a_SOURCES= \
 #
 
 shared_info_magic.h: scripts/cygmagic local_includes/shared_info.h
-	$(AM_V_GEN)$(srcdir)/scripts/cygmagic $@ "$(CC) $(INCLUDES) $(CPPFLAGS) -E -x c++" $(word 2,$^) SHARED_MAGIC 'class shared_info' USER_MAGIC 'class user_info'
+	$(AM_V_GEN)$(srcdir)/scripts/cygmagic $@ "$(CC) $(INCLUDES) $(CPPFLAGS) -E -x c++" $(word 2,$^) SHARED_MAGIC '类 shared_info' USER_MAGIC '类 user_info'
 
 child_info_magic.h: scripts/cygmagic local_includes/child_info.h
-	$(AM_V_GEN)$(srcdir)/scripts/cygmagic $@ "$(CC) $(INCLUDES) $(CPPFLAGS) -E -x c++" $(word 2,$^) CHILD_INFO_MAGIC 'class child_info'
+	$(AM_V_GEN)$(srcdir)/scripts/cygmagic $@ "$(CC) $(INCLUDES) $(CPPFLAGS) -E -x c++" $(word 2,$^) CHILD_INFO_MAGIC '类 child_info'
 
 globals.h: scripts/mkglobals_h globals.cc
 	$(AM_V_GEN)$^ > $@
@@ -438,7 +438,7 @@ src_files := $(foreach dir,$(dirs),$(find_src_files))
 # from the former uname_version.c
 uname_version.c: .FORCE
 	$(AM_V_GEN)cd $(srcdir) && \
-	echo "const char *uname_dev_version = \
+	echo "常量 字符 *uname_dev_version = \
 	\"$$(git rev-parse --git-dir >/dev/null 2>&1 && \
 	     git describe --abbrev=12 --long --match 'rywin*' --dirty | \
 	     sed -e 's/rywin-//')\";" \

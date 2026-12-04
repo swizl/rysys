@@ -19,7 +19,7 @@ gawk '
     # up and down at the same time
     print "#include \"winsup.h\"";
     print "#include \"cygtls.h\"";
-    print "extern \"C\" const uint32_t __CYGTLS__start_offset = __CYGTLS_PADSIZE__;";
+    print "外部 \"C\" 常量 uint32_t __CYGTLS__start_offset = __CYGTLS_PADSIZE__;";
   }
   /^类 _cygtls$/ {
     # Ok, bump marker, next we are expecting a "公开:" line
@@ -41,7 +41,7 @@ gawk '
       # Filter out trailing array expression
       $NF = gensub (/(\w+)\s*\[[^\]]*\]/, "\\1", "g", $NF);
       $NF = gensub (/(\w+);/, "\\1", "g", $NF);
-      print "extern \"C\" const uint32_t __CYGTLS__" $NF " = offsetof (class _cygtls, " $NF ");";
+      print "外部 \"C\" 常量 uint32_t __CYGTLS__" $NF " = offsetof (类 _cygtls, " $NF ");";
     }
   }
 ' | \

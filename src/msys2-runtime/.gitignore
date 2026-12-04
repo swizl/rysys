@@ -1,5 +1,6 @@
 *.diff
 *.patch
+!winsup/rywin/tzcode/localtime.c.patch
 *.orig
 *.rej
 

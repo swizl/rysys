@@ -33,7 +33,7 @@ details. */
 #define EXEC_MAGIC_SIZE 大小(child_info)
 
 /* Change this value if you get a message indicating that it is out-of-sync. */
-#define CURR_CHILD_INFO_MAGIC 0x3c5c4429U
+#define CURR_CHILD_INFO_MAGIC 0x214488e7U
 
 #include "pinfo.h"
 结构体 cchildren

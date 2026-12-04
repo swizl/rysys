@@ -257,6 +257,7 @@ add_custom_command(OUTPUT "${GEN}/shared_info_magic.h"
           "${CS}/local_includes/shared_info.h"
           SHARED_MAGIC "类 shared_info" USER_MAGIC "类 user_info"
   DEPENDS "${CS}/local_includes/shared_info.h" "${GEN}/config.h"
+          "${CS}/scripts/cygmagic"
   COMMENT "Generating shared_info_magic.h")
 
 add_custom_command(OUTPUT "${GEN}/child_info_magic.h"
@@ -265,6 +266,7 @@ add_custom_command(OUTPUT "${GEN}/child_info_magic.h"
           "${CS}/local_includes/child_info.h"
           CHILD_INFO_MAGIC "类 child_info"
   DEPENDS "${CS}/local_includes/child_info.h" "${GEN}/config.h"
+          "${CS}/scripts/cygmagic"
   COMMENT "Generating child_info_magic.h")
 
 # globals.h only depends on globals.cc, so it can be produced at configure time.
@@ -295,7 +297,7 @@ if(GIT_EXECUTABLE)
   endif()
 endif()
 file(WRITE "${GEN}/uname_version.c"
-"const char *uname_dev_version = \"${_uname_dev_version}\";\n")
+"常量 字符 *uname_dev_version = \"${_uname_dev_version}\";\n")
 
 # tlsoffsets: member offsets of class _cygtls, consumed by sigfe.s
 add_custom_command(OUTPUT "${GEN}/tlsoffsets"
@@ -305,7 +307,7 @@ add_custom_command(OUTPUT "${GEN}/tlsoffsets"
           "${CS}/local_includes/cygtls.h" "tlsoffsets"
   WORKING_DIRECTORY "${GEN}"
   DEPENDS "${CS}/local_includes/cygtls.h" ${_version_hdrs}
-          "${GEN}/config.h"
+          "${CS}/scripts/gentls_offsets" "${GEN}/config.h"
   COMMENT "Generating tlsoffsets")
 
 # rywin.def and sigfe.s are both emitted by scripts/gendef
@@ -338,6 +340,7 @@ add_custom_command(OUTPUT "${GEN}/version.cc" "${GEN}/winver.o"
           "${WINDRES_EXECUTABLE}" ${_vers_cppflags}
   WORKING_DIRECTORY "${GEN}"
   DEPENDS "${CS}/include/rywin/version.h" "${CS}/winver.rc" "${GEN}/config.h"
+          "${CS}/scripts/mkvers.sh"
   COMMENT "Generating version.cc and winver.o")
 
 list(APPEND RYWIN_SOURCES

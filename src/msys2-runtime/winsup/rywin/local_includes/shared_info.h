@@ -13,7 +13,7 @@ details. */
 #include "mount.h"
 #include "loadavg.h"
 
-#define CURR_USER_MAGIC 0xab1fcce8U
+#define CURR_USER_MAGIC 0x7d14e488U
 
 类 user_info
 {
@@ -33,7 +33,7 @@ details. */
 /* Data accessible to all tasks */
 
 
-#define CURR_SHARED_MAGIC 0x205f4579U
+#define CURR_SHARED_MAGIC 0xd3c79bc3U
 
 #define USER_VERSION   1
 

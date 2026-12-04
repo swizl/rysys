@@ -1,0 +1,61 @@
+--- a/localtime.c
++++ b/localtime.c
+@@ -413,7 +413,7 @@
+ };
+ 
+ /* TZDIR with a trailing '/' rather than a trailing '\0'.  */
+-静态 字符 常量 tzdirslash[大小 TZDIR] = TZDIR "/";
++静态 字符 常量 tzdirslash[大小 TZDIR + 1] = TZDIR "/";
+ 
+ /* Local storage needed for 'tzloadbody'.  */
+ 联合体 local_storage {
+@@ -473,7 +473,7 @@
+ 		   would pull in stdio (and would fail if the
+ 		   resulting string length exceeded INT_MAX!).  */
+ 		memcpy(lsp->fullname, tzdirslash, 大小 tzdirslash);
+-		strcpy(lsp->fullname + 大小 tzdirslash, name);
++		strcpy(lsp->fullname + 大小 tzdirslash - 1, name);
+ 
+ 		/* Set doaccess if NAME contains a ".." file name
+ 		   component, as such a name could read a file outside
+@@ -488,11 +488,11 @@
+ 		name = lsp->fullname;
+ 	}
+ 	如果 (doaccess && access(name, R_OK) != 0)
+-		返回 errno;
++		goto trydefrules;
+ 
+ 	fid = open(name, OPEN_MODE);
+ 	如果 (fid < 0)
+-		返回 errno;
++		goto trydefrules;
+ 	nread = read(fid, up->buf, 大小 up->buf);
+ 	如果 (nread < (ssize_t)tzheadsize) {
+ 		整数 err = nread < 0 ? errno : EINVAL;
+@@ -501,6 +501,17 @@
+ 	}
+ 	如果 (close(fid) < 0)
+ 		返回 errno;
++	如果 (0) {
++		常量 字符 *base;
++trydefrules:
++
++		base = strrchr(name, '/');
++		base = base ? base + 1 : name;
++		如果 (strcmp(base, TZDEFRULES))
++		    返回 errno;
++		nread = 大小 _posixrules_data;
++		memcpy(up->buf, _posixrules_data, nread);
++	}
+ 	循环 (stored = 4; stored <= 8; stored *= 2) {
+ 		int_fast32_t ttisstdcnt = detzcode(up->tzhead.tzh_ttisstdcnt);
+ 		int_fast32_t ttisutcnt = detzcode(up->tzhead.tzh_ttisutcnt);
+@@ -1417,6 +1428,8 @@
+ tzsetlcl(字符 常量 *name)
+ {
+ 	结构体 state *sp = __lclptr;
++	如果 (! name)
++		name = tzgetwintzi(__UNCONST(wildabbr), (字符 *) alloca (512));
+ 	整数 lcl = name ? strlen(name) < 大小 lcl_TZname : -1;
+ 	如果 (lcl < 0 ? lcl_is_set < 0
+ 	    : 0 < lcl_is_set && strcmp(lcl_TZname, name) == 0)
