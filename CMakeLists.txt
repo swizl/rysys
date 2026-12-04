@@ -21,11 +21,15 @@ if(NOT DEFINED RYWIN_RUNTIME_COMMIT)
     execute_process(
         COMMAND git rev-parse HEAD
         WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-        OUTPUT_VARIABLE RYWIN_RUNTIME_COMMIT
+        OUTPUT_VARIABLE rywin_runtime_commit
         OUTPUT_STRIP_TRAILING_WHITESPACE
         ERROR_QUIET
+        RESULT_VARIABLE rywin_rev_parse_result
     )
-    set(RYWIN_RUNTIME_COMMIT "${RYWIN_RUNTIME_COMMIT}" CACHE STRING "运行时源码提交")
+    if(NOT rywin_rev_parse_result EQUAL 0)
+        set(rywin_runtime_commit "")
+    endif()
+    set(RYWIN_RUNTIME_COMMIT "${rywin_runtime_commit}" CACHE STRING "运行时源码提交")
 endif()
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/宿主工具.cmake")
