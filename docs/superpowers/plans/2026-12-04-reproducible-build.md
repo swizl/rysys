@@ -51,6 +51,14 @@ make -C "$NEWLIB_BUILD" -j2 all
 
 编译定义 `-D__日月系统__ -D__日月__ -DSYSCONFDIR="\"<sysconfdir>\""`，不得定义 `__OUTSIDE_CYGWIN__` 或 `__日月内部__`。include 顺序：cygserver、rywin/local_includes、生成的 config.h、rywin/include、newlib/targ-include、newlib/libc/include、w32api。归档为 `libcygserver.a`。
 
+### 可复现性
+
+所有与 target 相关的编译与链接都必须满足以下条件，否则两次干净构建的产物哈希会不同：
+
+- 编译加 `-mno-incremental-linker-compatible`：clang 默认在 COFF 目标文件头写入编译时刻 `TimeDateStamp`。静态库成员（特别是启动库合并进 `lib新日月.dll.a` 的对象）会因此带上时刻，导致 ZIP 哈希不一致；该 flag 使时间戳恒为 0。需覆盖 newlib 的 CC、启动库、cygserver 与 runtime 四处。
+- 链接加 `--no-insert-timestamp`：固定 PE 文件头时间戳。
+- 全流程导出同一个 `SOURCE_DATE_EPOCH`，并配合 `-fdebug-compilation-dir=.`、`-fdebug-prefix-map=$BUILD_ROOT=/build` 归一调试路径。
+
 ### Task 1: 固定构建与冒烟入口
 
 **Files:**
