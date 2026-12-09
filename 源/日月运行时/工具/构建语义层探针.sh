@@ -116,4 +116,20 @@ grep -q '^在用加一:1$' build-shim/semantic_path2_compile.log.run
 grep -q '^关闭归位:1$' build-shim/semantic_path2_compile.log.run
 grep -q '^跟随打开:1$' build-shim/semantic_path2_compile.log.run
 
+echo '---'
+build_and_run 同步.心 semantic_sync.exe semantic_sync_compile.log
+grep -q '^互斥创建:1$' build-shim/semantic_sync_compile.log.run
+grep -q '^互斥加锁:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^互斥解锁:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^互斥关闭:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^重复关闭:-14$' build-shim/semantic_sync_compile.log.run
+grep -q '^信号量创建:1$' build-shim/semantic_sync_compile.log.run
+grep -q '^信号量等待:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^信号量超时:-12$' build-shim/semantic_sync_compile.log.run
+grep -q '^信号量释放:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^事件创建:1$' build-shim/semantic_sync_compile.log.run
+grep -q '^事件超时:-12$' build-shim/semantic_sync_compile.log.run
+grep -q '^事件置位:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^事件复位:0$' build-shim/semantic_sync_compile.log.run
+
 echo "日月语义层探针通过"
