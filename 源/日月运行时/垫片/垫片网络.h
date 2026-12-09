@@ -44,6 +44,19 @@ int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
 // 返回 0；参数非法 -1；内存不足 -6。
 int ryrt32_process_set_env(const char* env_lines_utf8);
 
+// 环境快照：每行一个 KEY=VALUE（UTF-8、NUL 结尾）；返回字节数，容量不足 -15。
+int ryrt32_environ_snapshot(char* out, int capacity);
+
+// 多地址解析：每行一个地址文本（按系统返回顺序，IPv6 形如 ::1）；返回字节数，容量不足 -15。
+int ryrt32_net_resolve_all(const char* host, char* out, int capacity);
+
+// 进程句柄：创建后不等待；等待 timeout_ms < 0 = 无限，到期 -12；终止后仍可等待取退出码。
+// 句柄须用 ryrt32_process_close 关闭（重复关闭 -14）。
+int ryrt32_process_create(const char* program_utf8, const char* args_lines_utf8);
+int ryrt32_process_wait(int handle, int timeout_ms, int* out_exit);
+int ryrt32_process_terminate(int handle);
+int ryrt32_process_close(int handle);
+
 #ifdef __cplusplus
 }
 #endif

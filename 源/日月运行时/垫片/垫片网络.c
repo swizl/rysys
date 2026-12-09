@@ -123,7 +123,7 @@ int ryrt32_net_connect_deadline(const char* host, int port, const int64_t* deadl
     struct addrinfo hints;
     struct addrinfo* result = NULL;
     memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_INET;
+    hints.ai_family = AF_UNSPEC;  // 同时支持 IPv4 / IPv6
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_protocol = IPPROTO_TCP;
     if (getaddrinfo(host, port_text, &hints, &result) != 0) return RYRT_E_RESOLVE;
@@ -264,7 +264,7 @@ int ryrt32_net_connect(const char* host, int port) {
     struct addrinfo hints;
     struct addrinfo* result = NULL;
     memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_INET;
+    hints.ai_family = AF_UNSPEC;  // 同时支持 IPv4 / IPv6
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_protocol = IPPROTO_TCP;
     if (getaddrinfo(host, port_text, &hints, &result) != 0) return RYRT_E_RESOLVE;
@@ -431,16 +431,12 @@ int ryrt32_process_set_env(const char* env_lines_utf8) {
     return RYRT_OK;
 }
 
-static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
-                    const char* env_lines_utf8, int wait, int* out_exit) {
-    (void)env_lines_utf8;
-    if (out_exit) *out_exit = -1;
-    wchar_t* 程序 = utf8_to_wide(program_utf8);
-    if (!程序) return RYRT_E_UTF8;
-    const char* 参数行 = args_lines_utf8 ? args_lines_utf8 : "";
+// 程序 + 参数行 → 宽字符命令行（程序带引号）；失败返回 NULL 并写 出码。
+static wchar_t* 构造命令行(const wchar_t* 程序, const char* 参数行, int* 出码) {
+    *出码 = RYRT_OK;
     size_t 容量 = (wcslen(程序) + strlen(参数行) + 8) * 6 + 256;
     wchar_t* 命令行 = (wchar_t*)malloc(容量 * sizeof(wchar_t));
-    if (!命令行) { free(程序); return RYRT_E_NOMEM; }
+    if (!命令行) { *出码 = RYRT_E_NOMEM; return NULL; }
     size_t 位置 = 0;
     引用写入(命令行, &位置, 程序);
 
@@ -451,10 +447,10 @@ static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
         size_t 原始长 = (size_t)(q - p);
         while (原始长 > 0 && p[原始长 - 1] == '\r') 原始长--;
         wchar_t* 参数 = (wchar_t*)malloc((原始长 + 1) * sizeof(wchar_t));
-        if (!参数) { free(命令行); free(程序); return RYRT_E_NOMEM; }
+        if (!参数) { free(命令行); *出码 = RYRT_E_NOMEM; return NULL; }
         if (原始长 > 0) {
             int 宽长 = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, p, (int)原始长, 参数, (int)原始长);
-            if (宽长 <= 0) { free(参数); free(命令行); free(程序); return RYRT_E_UTF8; }
+            if (宽长 <= 0) { free(参数); free(命令行); *出码 = RYRT_E_UTF8; return NULL; }
             参数[宽长] = 0;
         } else {
             参数[0] = 0;
@@ -465,6 +461,18 @@ static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
         p = (*q == '\n') ? q + 1 : q;
     }
     命令行[位置] = 0;
+    return 命令行;
+}
+
+static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
+                    const char* env_lines_utf8, int wait, int* out_exit) {
+    (void)env_lines_utf8;
+    if (out_exit) *out_exit = -1;
+    wchar_t* 程序 = utf8_to_wide(program_utf8);
+    if (!程序) return RYRT_E_UTF8;
+    int 构造码 = RYRT_OK;
+    wchar_t* 命令行 = 构造命令行(程序, args_lines_utf8 ? args_lines_utf8 : "", &构造码);
+    if (!命令行) { free(程序); return 构造码; }
 
     wchar_t* 环境块 = NULL;
     if (待用环境有效) {
@@ -499,4 +507,139 @@ static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
 int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
                         int wait, int* out_exit) {
     return 进程执行(program_utf8, args_lines_utf8, NULL, wait, out_exit);
+}
+
+// ------------------------------------------------------------------
+// P3 扩展：环境快照 / 多地址解析 / 进程句柄
+// ------------------------------------------------------------------
+
+int ryrt32_environ_snapshot(char* out, int capacity) {
+    if (!out || capacity <= 0) return RYRT_E_INVALID;
+    LPWCH 块 = GetEnvironmentStringsW();
+    if (!块) return RYRT_E_IO;
+    int 位置 = 0;
+    for (LPWCH p = 块; *p; p += wcslen(p) + 1) {
+        if (*p == L'=') continue;  // 跳过盘符当前目录变量
+        int 宽长 = (int)wcslen(p);
+        int 字节 = WideCharToMultiByte(CP_UTF8, 0, p, 宽长, NULL, 0, NULL, NULL);
+        if (字节 <= 0) continue;
+        if (位置 + 字节 + 2 > capacity) { FreeEnvironmentStringsW(块); return RYRT_E_CAPACITY; }
+        WideCharToMultiByte(CP_UTF8, 0, p, 宽长, out + 位置, 字节, NULL, NULL);
+        位置 += 字节;
+        out[位置++] = '\n';
+    }
+    FreeEnvironmentStringsW(块);
+    if (位置 > 0) 位置--;
+    out[位置] = 0;
+    return 位置;
+}
+
+int ryrt32_net_resolve_all(const char* host, char* out, int capacity) {
+    ensure_wsa();
+    if (!out || capacity <= 0) return RYRT_E_INVALID;
+    struct addrinfo hints;
+    struct addrinfo* result = NULL;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_protocol = IPPROTO_TCP;
+    if (getaddrinfo(host, NULL, &hints, &result) != 0) return RYRT_E_RESOLVE;
+    int 位置 = 0;
+    for (struct addrinfo* p = result; p; p = p->ai_next) {
+        char 文本[64];
+        const void* 地址 = NULL;
+        if (p->ai_family == AF_INET) 地址 = &((struct sockaddr_in*)p->ai_addr)->sin_addr;
+        else if (p->ai_family == AF_INET6) 地址 = &((struct sockaddr_in6*)p->ai_addr)->sin6_addr;
+        else continue;
+        if (!inet_ntop(p->ai_family, 地址, 文本, sizeof(文本))) continue;
+        int 字节 = (int)strlen(文本);
+        if (位置 + 字节 + 2 > capacity) { freeaddrinfo(result); return RYRT_E_CAPACITY; }
+        memcpy(out + 位置, 文本, (size_t)字节);
+        位置 += 字节;
+        out[位置++] = '\n';
+    }
+    freeaddrinfo(result);
+    if (位置 > 0) 位置--;
+    out[位置] = 0;
+    return 位置;
+}
+
+typedef struct {
+    HANDLE 进程;
+} 进程对象;
+
+int ryrt32_process_create(const char* program_utf8, const char* args_lines_utf8) {
+    wchar_t* 程序 = utf8_to_wide(program_utf8);
+    if (!程序) return RYRT_E_UTF8;
+    int 构造码 = RYRT_OK;
+    wchar_t* 命令行 = 构造命令行(程序, args_lines_utf8 ? args_lines_utf8 : "", &构造码);
+    if (!命令行) { free(程序); return 构造码; }
+    wchar_t* 环境块 = NULL;
+    if (待用环境有效) {
+        环境块 = 待用环境;
+        待用环境 = NULL;
+        待用环境有效 = 0;
+    }
+    STARTUPINFOW si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    si.cb = sizeof(si);
+    memset(&pi, 0, sizeof(pi));
+    DWORD 标志 = CREATE_NO_WINDOW;
+    if (环境块) 标志 |= CREATE_UNICODE_ENVIRONMENT;
+    BOOL ok = CreateProcessW(程序, 命令行, NULL, NULL, FALSE, 标志, 环境块, NULL, &si, &pi);
+    DWORD e = GetLastError();
+    free(环境块);
+    free(命令行);
+    free(程序);
+    if (!ok) { SetLastError(e); return 进程错误(e); }
+    CloseHandle(pi.hThread);
+    进程对象* 对象 = (进程对象*)malloc(sizeof(进程对象));
+    if (!对象) {
+        TerminateProcess(pi.hProcess, 1);
+        CloseHandle(pi.hProcess);
+        return RYRT_E_NOMEM;
+    }
+    对象->进程 = pi.hProcess;
+    int64_t 句柄 = 句柄登记(对象, RYRT_句柄_进程, RYRT_权_等待 | RYRT_权_控制);
+    if (句柄 < 0) {
+        CloseHandle(pi.hProcess);
+        free(对象);
+        return (int)句柄;
+    }
+    return (int)句柄;
+}
+
+int ryrt32_process_wait(int handle, int timeout_ms, int* out_exit) {
+    if (out_exit) *out_exit = -1;
+    void* 对象 = NULL;
+    int rc = 句柄解析((int64_t)handle, RYRT_句柄_进程, RYRT_权_等待, &对象);
+    if (rc != RYRT_OK) return rc;
+    进程对象* 进程 = (进程对象*)对象;
+    DWORD 等 = timeout_ms < 0 ? INFINITE : (DWORD)timeout_ms;
+    DWORD r = WaitForSingleObject(进程->进程, 等);
+    if (r == WAIT_TIMEOUT) return RYRT_E_TIMEOUT;
+    if (r != WAIT_OBJECT_0) return RYRT_E_IO;
+    DWORD 码 = 0;
+    if (!GetExitCodeProcess(进程->进程, &码)) return RYRT_E_IO;
+    if (out_exit) *out_exit = (int)码;
+    return RYRT_OK;
+}
+
+int ryrt32_process_terminate(int handle) {
+    void* 对象 = NULL;
+    int rc = 句柄解析((int64_t)handle, RYRT_句柄_进程, RYRT_权_控制, &对象);
+    if (rc != RYRT_OK) return rc;
+    进程对象* 进程 = (进程对象*)对象;
+    return TerminateProcess(进程->进程, 1) ? RYRT_OK : RYRT_E_IO;
+}
+
+int ryrt32_process_close(int handle) {
+    void* 对象 = NULL;
+    int rc = 句柄摘除((int64_t)handle, RYRT_句柄_进程, &对象);
+    if (rc != RYRT_OK) return rc;
+    进程对象* 进程 = (进程对象*)对象;
+    int 结果 = CloseHandle(进程->进程) ? RYRT_OK : RYRT_E_IO;
+    free(进程);
+    return 结果;
 }

@@ -164,4 +164,17 @@ grep -q '^内存对齐分配:1$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存清零:0$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存释放对齐:0$' build-shim/semantic_mem_compile.log.run
 
+echo '---'
+build_and_run 扩展.心 semantic_ext.exe semantic_ext_compile.log
+grep -q '^进程创建:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^进程等待:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^进程关闭:0$' build-shim/semantic_ext_compile.log.run
+grep -q '^进程重复关闭:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^进程等待超时:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^进程终止:0$' build-shim/semantic_ext_compile.log.run
+grep -q '^终止后可等待:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^环境快照:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^环境含PATH:1$' build-shim/semantic_ext_compile.log.run
+grep -q '^解析全部:1$' build-shim/semantic_ext_compile.log.run
+
 echo "日月语义层探针通过"

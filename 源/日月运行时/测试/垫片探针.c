@@ -132,6 +132,18 @@ int main(void) {
     int64_t env_n = ryrt_getenv("PATH", env, (int64_t)sizeof(env));
     检查("环境变量 PATH", env_n > 0);
 
+    {
+        static char 快照[65536];
+        int 快照长 = ryrt32_environ_snapshot(快照, (int)sizeof(快照));
+        检查("P3 环境快照", 快照长 > 0 && strstr(快照, "PATH=") != NULL);
+        检查("P3 环境快照容量不足", ryrt32_environ_snapshot(快照, 4) == RYRT_E_CAPACITY);
+    }
+    {
+        static char 地址表[512];
+        int 地址长 = ryrt32_net_resolve_all("localhost", 地址表, (int)sizeof(地址表));
+        检查("P3 多地址解析", 地址长 > 0);
+    }
+
     检查("毫秒时钟", ryrt_tick_ms() > 0);
     检查("墙钟毫秒", ryrt_wall_ms() > 1600000000000LL);
     检查("高精度计时", ryrt_perf_frequency() > 0 && ryrt_perf_counter() > 0);
