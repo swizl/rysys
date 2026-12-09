@@ -177,4 +177,13 @@ grep -q '^环境快照:1$' build-shim/semantic_ext_compile.log.run
 grep -q '^环境含PATH:1$' build-shim/semantic_ext_compile.log.run
 grep -q '^解析全部:1$' build-shim/semantic_ext_compile.log.run
 
+echo '---'
+build_and_run 线程.心 semantic_thread.exe semantic_thread_compile.log
+grep -q '^线程创建:1$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程句柄:1$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程等待:0$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程写入:7$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程关闭:0$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程当前:1$' build-shim/semantic_thread_compile.log.run
+
 echo "日月语义层探针通过"

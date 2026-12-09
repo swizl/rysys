@@ -60,6 +60,7 @@ extern "C" {
 #define RYRT_句柄_条件   6
 #define RYRT_句柄_映射   7
 #define RYRT_句柄_进程   8
+#define RYRT_句柄_线程   9
 
 #define RYRT_权_读   1
 #define RYRT_权_写   2

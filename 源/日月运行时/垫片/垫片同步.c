@@ -256,3 +256,70 @@ int ryrt32_sync_cond_close(int cond) {
     free(对象);
     return RYRT_OK;
 }
+
+// ------------------------------------------------------------------
+// 线程：入口 = 不捕获的日月函数值（int (*)(void*)）
+// ------------------------------------------------------------------
+
+typedef int (*线程入口)(void*);
+
+typedef struct {
+    线程入口 入口;
+    void* 参数;
+} 线程启动;
+
+static DWORD WINAPI 线程蹦床(LPVOID 参数) {
+    线程启动* 启动 = (线程启动*)参数;
+    int 结果 = 启动->入口(启动->参数);
+    free(启动);
+    return (DWORD)结果;
+}
+
+int ryrt32_thread_create(void* arg, int* out_handle, void* entry) {
+    if (!entry || !out_handle) return RYRT_E_INVALID;
+    *out_handle = 0;
+    线程启动* 启动 = (线程启动*)malloc(sizeof(线程启动));
+    if (!启动) return RYRT_E_NOMEM;
+    启动->入口 = (线程入口)entry;
+    启动->参数 = arg;
+    HANDLE 线程 = CreateThread(NULL, 0, 线程蹦床, 启动, 0, NULL);
+    if (!线程) {
+        free(启动);
+        return RYRT_E_IO;
+    }
+    int64_t 句柄 = 句柄登记(线程, RYRT_句柄_线程, RYRT_权_等待 | RYRT_权_控制);
+    if (句柄 < 0) {
+        CloseHandle(线程);
+        return (int)句柄;
+    }
+    *out_handle = (int)句柄;
+    return RYRT_OK;
+}
+
+int ryrt32_thread_join(int handle, int timeout_ms, int* out_code) {
+    if (out_code) *out_code = -1;
+    void* 对象 = NULL;
+    int rc = 句柄解析((int64_t)handle, RYRT_句柄_线程, RYRT_权_等待, &对象);
+    if (rc != RYRT_OK) return rc;
+    DWORD 等 = timeout_ms < 0 ? INFINITE : (DWORD)timeout_ms;
+    DWORD r = WaitForSingleObject((HANDLE)对象, 等);
+    if (r == WAIT_TIMEOUT) return RYRT_E_TIMEOUT;
+    if (r != WAIT_OBJECT_0) return RYRT_E_IO;
+    DWORD 码 = 0;
+    if (!GetExitCodeThread((HANDLE)对象, &码)) return RYRT_E_IO;
+    if (out_code) *out_code = (int)码;
+    return RYRT_OK;
+}
+
+int ryrt32_thread_close(int handle) {
+    void* 对象 = NULL;
+    int rc = 句柄摘除((int64_t)handle, RYRT_句柄_线程, &对象);
+    if (rc != RYRT_OK) return rc;
+    return CloseHandle((HANDLE)对象) ? RYRT_OK : RYRT_E_IO;
+}
+
+int ryrt32_thread_current(int* out_tid) {
+    if (!out_tid) return RYRT_E_INVALID;
+    *out_tid = (int)GetCurrentThreadId();
+    return RYRT_OK;
+}

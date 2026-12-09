@@ -46,6 +46,16 @@ int ryrt32_sync_cond_wake_one(int cond);
 int ryrt32_sync_cond_wake_all(int cond);
 int ryrt32_sync_cond_close(int cond);
 
+// ---- 线程：入口为不捕获的函数值（C 侧视作 int (*)(void*)），参数原样传入 ----
+// 句柄表类型 = RYRT_句柄_线程；创建成功返回 0 并把句柄写入 out_handle。
+int ryrt32_thread_create(void* arg, int* out_handle, void* entry);
+// timeout_ms < 0 无限；成功写出退出码（可为 NULL）；到期 -12。
+int ryrt32_thread_join(int handle, int timeout_ms, int* out_code);
+// 关闭线程句柄；重复关闭 -14。线程结束后仍需关闭。
+int ryrt32_thread_close(int handle);
+// 当前线程 id（非句柄，仅日志/比较用）；成功 0。
+int ryrt32_thread_current(int* out_tid);
+
 #ifdef __cplusplus
 }
 #endif
