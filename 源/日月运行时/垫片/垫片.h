@@ -43,6 +43,7 @@ extern "C" {
 #define RYRT_E_NOTDIR       -101
 #define RYRT_E_DIRNOTEMPTY  -102
 #define RYRT_E_INUSE        -103
+#define RYRT_E_REPARSE_LOOP -104
 #define RYRT_E_CONNREFUSED  -121
 #define RYRT_E_CONNRESET    -122
 #define RYRT_E_DISCONNECTED -123
@@ -81,6 +82,9 @@ int     句柄摘除(int64_t 句柄, int 类型, void** 出对象);
 //   0 只读(必须存在) / 1 只写(创建+截断) / 2 读写(必须存在)
 //   3 追加(创建) / 4 读写或创建(不截断) / 5 只写或创建(不截断)
 int64_t ryrt_file_open(const char* utf8_path, int mode);
+// 同上，但显式指定是否跟随末段重解析点（符号链接 / 目录联接）：
+//   follow=0 不跟随（标准默认，安全）；follow=1 跟随，重解析点循环返回 RYRT_E_REPARSE_LOOP。
+int64_t ryrt_file_open_ex(const char* utf8_path, int mode, int follow);
 // 基目录式打开：相对路径不得绝对、不得含 `..` 段（越界返回 RYRT_E_BADPATH）。
 int64_t ryrt_file_open_at(int64_t 目录句柄, const char* utf8_相对路径, int mode);
 int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes);
@@ -106,6 +110,20 @@ int64_t ryrt_file_set_readonly(const char* utf8_path, int 只读);
 int64_t ryrt_file_mtime_ms(const char* utf8_path);
 // 流式 SHA-256，输出 64 个小写十六进制字符 + 结尾 0；成功返回 0
 int64_t ryrt_file_sha256(const char* utf8_path, char* out_hex65);
+
+// ---- 路径校验（日月标准 8.2）----
+// 合法返回 0；非法 UTF-8 -7；全路径 > 32767 字节或单段 > 255 字节 -8；
+// 保留名（CON/PRN/AUX/NUL/COM1..9/LPT1..9）或段以 `.`/空格结尾 -9。
+int64_t ryrt_path_validate(const char* utf8_path);
+
+// ---- 句柄诊断（快照 / 重置）----
+// 快照 = 四个计数一起读：在用 / 峰值 / 累计登记 / 累计摘除。
+int64_t ryrt_diag_handle_live(void);
+int64_t ryrt_diag_handle_peak(void);
+int64_t ryrt_diag_handle_registered(void);
+int64_t ryrt_diag_handle_removed(void);
+// 仅清空计数，不影响在用句柄；成功 0。
+int64_t ryrt_diag_reset(void);
 
 // ---- 目录 ----
 int64_t ryrt_dir_create(const char* utf8_path);

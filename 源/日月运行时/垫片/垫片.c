@@ -26,6 +26,12 @@ typedef struct {
 static 句柄槽 句柄表[句柄槽数];
 static SRWLOCK 句柄锁 = SRWLOCK_INIT;
 
+// 诊断计数：在用 / 峰值 / 累计登记 / 累计摘除（快照与泄漏排查用，受句柄锁保护）。
+static int64_t 诊断_在用 = 0;
+static int64_t 诊断_峰值 = 0;
+static int64_t 诊断_登记 = 0;
+static int64_t 诊断_摘除 = 0;
+
 int64_t 句柄登记(void* os对象, int 类型, int 权限) {
     if (!os对象) return RYRT_E_INVALID;
     int64_t 结果 = RYRT_E_NOMEM;
@@ -40,10 +46,50 @@ int64_t 句柄登记(void* os对象, int 类型, int 权限) {
         句柄表[i].代际 = 代;
         句柄表[i].在用 = 1;
         结果 = ((int64_t)代 << 16) | (i + 1);
+        诊断_在用++;
+        诊断_登记++;
+        if (诊断_在用 > 诊断_峰值) 诊断_峰值 = 诊断_在用;
         break;
     }
     ReleaseSRWLockExclusive(&句柄锁);
     return 结果;
+}
+
+int64_t ryrt_diag_handle_live(void) {
+    AcquireSRWLockShared(&句柄锁);
+    int64_t v = 诊断_在用;
+    ReleaseSRWLockShared(&句柄锁);
+    return v;
+}
+
+int64_t ryrt_diag_handle_peak(void) {
+    AcquireSRWLockShared(&句柄锁);
+    int64_t v = 诊断_峰值;
+    ReleaseSRWLockShared(&句柄锁);
+    return v;
+}
+
+int64_t ryrt_diag_handle_registered(void) {
+    AcquireSRWLockShared(&句柄锁);
+    int64_t v = 诊断_登记;
+    ReleaseSRWLockShared(&句柄锁);
+    return v;
+}
+
+int64_t ryrt_diag_handle_removed(void) {
+    AcquireSRWLockShared(&句柄锁);
+    int64_t v = 诊断_摘除;
+    ReleaseSRWLockShared(&句柄锁);
+    return v;
+}
+
+int64_t ryrt_diag_reset(void) {
+    AcquireSRWLockExclusive(&句柄锁);
+    诊断_峰值 = 诊断_在用;
+    诊断_登记 = 诊断_在用;
+    诊断_摘除 = 0;
+    ReleaseSRWLockExclusive(&句柄锁);
+    return RYRT_OK;
 }
 
 static int 句柄解码(int64_t 句柄, int* 出槽, int* 出代) {
@@ -91,6 +137,8 @@ int 句柄摘除(int64_t 句柄, int 类型, void** 出对象) {
         句柄表[槽].权限 = 0;
         句柄表[槽].代际 = (代 + 1) & 代际上限;
         if (句柄表[槽].代际 == 0) 句柄表[槽].代际 = 1;
+        if (诊断_在用 > 0) 诊断_在用--;
+        诊断_摘除++;
         rc = RYRT_OK;
     }
     ReleaseSRWLockExclusive(&句柄锁);
@@ -123,9 +171,71 @@ static int64_t 转窄(const wchar_t* w, char* out, int64_t capacity) {
     return (int64_t)n - 1;
 }
 
+// ------------------------------------------------------------------
+// 路径校验（日月标准 8.2）
+// ------------------------------------------------------------------
+// 段比较：ASCII 大小写无关，长度必须相等。
+static int 段等于(const char* 段, size_t 长, const char* 字面) {
+    size_t 字长 = strlen(字面);
+    if (长 != 字长) return 0;
+    for (size_t i = 0; i < 长; i++) {
+        char a = 段[i];
+        if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+        if (a != 字面[i]) return 0;
+    }
+    return 1;
+}
+
+// 保留设备名：去掉扩展名后为 CON / PRN / AUX / NUL / COM1..9 / LPT1..9。
+static int 是保留名(const char* 段, size_t 长) {
+    size_t 基 = 长;
+    for (size_t i = 0; i < 长; i++) {
+        if (段[i] == '.') { 基 = i; break; }
+    }
+    if (基 == 0) return 0;
+    if (段等于(段, 基, "con") || 段等于(段, 基, "prn") ||
+        段等于(段, 基, "aux") || 段等于(段, 基, "nul")) return 1;
+    if (基 == 4) {
+        for (int n = 1; n <= 9; n++) {
+            char 名[5];
+            名[0] = 'c'; 名[1] = 'o'; 名[2] = 'm'; 名[3] = (char)('0' + n); 名[4] = '\0';
+            if (段等于(段, 基, 名)) return 1;
+            名[0] = 'l'; 名[1] = 'p'; 名[2] = 't';
+            if (段等于(段, 基, 名)) return 1;
+        }
+    }
+    return 0;
+}
+
+int64_t ryrt_path_validate(const char* utf8_path) {
+    if (!utf8_path || !*utf8_path) return RYRT_E_INVALID;
+    size_t 总长 = strlen(utf8_path);
+    if (总长 > 32767) return RYRT_E_NAMETOOLONG;
+    wchar_t* w = 转宽(utf8_path);
+    if (!w) return RYRT_E_UTF8;
+    free(w);
+    size_t 起 = 0;
+    for (size_t i = 0; ; i++) {
+        char c = utf8_path[i];
+        if (c != '\\' && c != '/' && c != '\0') continue;
+        size_t 长 = i - 起;
+        if (长 > 255) return RYRT_E_NAMETOOLONG;
+        if (长 > 0) {
+            if (是保留名(utf8_path + 起, 长)) return RYRT_E_BADPATH;
+            // `.` 与 `..` 段合法；其余段不得以 `.` 或空格结尾（Windows 会静默截断）。
+            int 是点段 = (长 == 1 && utf8_path[起] == '.') ||
+                         (长 == 2 && utf8_path[起] == '.' && utf8_path[起 + 1] == '.');
+            char 末 = utf8_path[i - 1];
+            if (!是点段 && (末 == '.' || 末 == ' ')) return RYRT_E_BADPATH;
+        }
+        if (c == '\0') break;
+        起 = i + 1;
+    }
+    return RYRT_OK;
+}
+
 static int64_t 错误码(DWORD e) {
-    switch (e) {
-        case ERROR_FILE_NOT_FOUND:
+    switch (e) {        case ERROR_FILE_NOT_FOUND:
         case ERROR_PATH_NOT_FOUND:
         case ERROR_INVALID_DRIVE:
         case ERROR_NO_MORE_FILES:
@@ -163,6 +273,9 @@ static int64_t 错误码(DWORD e) {
         case ERROR_HANDLE_DISK_FULL:
         case ERROR_CRC:
             return RYRT_E_IO;
+        case ERROR_CANT_RESOLVE_FILENAME:
+        case ERROR_TOO_MANY_LINKS:
+            return RYRT_E_REPARSE_LOOP;
         default:
             return RYRT_E_IO;
     }
@@ -175,7 +288,9 @@ static int64_t 当前错误(void) {
 // ------------------------------------------------------------------
 // 文件
 // ------------------------------------------------------------------
-int64_t ryrt_file_open(const char* utf8_path, int mode) {
+int64_t ryrt_file_open_ex(const char* utf8_path, int mode, int follow) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     DWORD access = 0;
@@ -191,7 +306,11 @@ int64_t ryrt_file_open(const char* utf8_path, int mode) {
         case 5: access = GENERIC_WRITE; disposition = OPEN_ALWAYS; 权限 = RYRT_权_写; break;
         default: free(w); return RYRT_E_INVALID;
     }
-    HANDLE h = CreateFileW(w, access, FILE_SHARE_READ, NULL, disposition, FILE_ATTRIBUTE_NORMAL, NULL);
+    // 默认不跟随末段重解析点（安全默认）；跟随由调用方显式请求，
+    // 循环/过多重解析点由系统返回 ERROR_CANT_RESOLVE_FILENAME → -104。
+    DWORD 标志 = FILE_ATTRIBUTE_NORMAL;
+    if (!follow) 标志 |= FILE_FLAG_OPEN_REPARSE_POINT;
+    HANDLE h = CreateFileW(w, access, FILE_SHARE_READ, NULL, disposition, 标志, NULL);
     DWORD e = GetLastError();
     free(w);
     if (h == INVALID_HANDLE_VALUE) { SetLastError(e); return 当前错误(); }
@@ -202,6 +321,10 @@ int64_t ryrt_file_open(const char* utf8_path, int mode) {
     int64_t 句柄 = 句柄登记(h, RYRT_句柄_文件, 权限);
     if (句柄 < 0) { CloseHandle(h); return 句柄; }
     return 句柄;
+}
+
+int64_t ryrt_file_open(const char* utf8_path, int mode) {
+    return ryrt_file_open_ex(utf8_path, mode, 0);
 }
 
 int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes) {
@@ -269,6 +392,8 @@ int64_t ryrt_file_close(int64_t handle) {
 }
 
 int64_t ryrt_file_size(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     WIN32_FILE_ATTRIBUTE_DATA info;
@@ -281,6 +406,8 @@ int64_t ryrt_file_size(const char* utf8_path) {
 }
 
 int64_t ryrt_file_exists(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     DWORD attr = GetFileAttributesW(w);
@@ -295,6 +422,8 @@ int64_t ryrt_file_exists(const char* utf8_path) {
 }
 
 int64_t ryrt_file_delete(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     BOOL ok = DeleteFileW(w);
@@ -343,6 +472,8 @@ done:
 // 目录 / 路径
 // ------------------------------------------------------------------
 int64_t ryrt_dir_create(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     BOOL ok = CreateDirectoryW(w, NULL);
@@ -353,6 +484,8 @@ int64_t ryrt_dir_create(const char* utf8_path) {
 }
 
 int64_t ryrt_dir_exists(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     DWORD attr = GetFileAttributesW(w);
@@ -368,6 +501,10 @@ int64_t ryrt_dir_exists(const char* utf8_path) {
 
 int64_t ryrt_dir_list(const char* utf8_path, char* out, int64_t capacity) {
     if (!out || capacity <= 0) return RYRT_E_INVALID;
+    if (utf8_path && utf8_path[0]) {
+        int64_t 校验 = ryrt_path_validate(utf8_path);
+        if (校验 != RYRT_OK) return 校验;
+    }
     wchar_t* w = 转宽(utf8_path && utf8_path[0] ? utf8_path : ".");
     if (!w) return RYRT_E_UTF8;
     size_t len = wcslen(w);
@@ -410,6 +547,8 @@ int64_t ryrt_getcwd(char* out, int64_t capacity) {
 }
 
 int64_t ryrt_setcwd(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     BOOL ok = SetCurrentDirectoryW(w);
@@ -498,6 +637,7 @@ void ryrt_fill(void* ptr, int value, int64_t bytes) { if (ptr && bytes > 0) mems
 
 void* ryrt_map_readonly(const char* utf8_path, int64_t* out_size) {
     if (out_size) *out_size = 0;
+    if (ryrt_path_validate(utf8_path) != RYRT_OK) return NULL;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return NULL;
     HANDLE file = CreateFileW(w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -581,6 +721,10 @@ int64_t ryrt_file_sync(int64_t handle) {
 }
 
 int64_t ryrt_file_rename(const char* utf8_旧路径, const char* utf8_新路径, int 覆盖) {
+    int64_t 校验 = ryrt_path_validate(utf8_旧路径);
+    if (校验 != RYRT_OK) return 校验;
+    校验 = ryrt_path_validate(utf8_新路径);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* 旧 = 转宽(utf8_旧路径);
     if (!旧) return RYRT_E_UTF8;
     wchar_t* 新 = 转宽(utf8_新路径);
@@ -595,6 +739,10 @@ int64_t ryrt_file_rename(const char* utf8_旧路径, const char* utf8_新路径,
 }
 
 int64_t ryrt_file_copy(const char* utf8_源, const char* utf8_目标, int 覆盖) {
+    int64_t 校验 = ryrt_path_validate(utf8_源);
+    if (校验 != RYRT_OK) return 校验;
+    校验 = ryrt_path_validate(utf8_目标);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* 源 = 转宽(utf8_源);
     if (!源) return RYRT_E_UTF8;
     wchar_t* 目标 = 转宽(utf8_目标);
@@ -608,6 +756,8 @@ int64_t ryrt_file_copy(const char* utf8_源, const char* utf8_目标, int 覆盖
 }
 
 int64_t ryrt_file_readonly(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     DWORD attr = GetFileAttributesW(w);
@@ -621,6 +771,8 @@ int64_t ryrt_file_readonly(const char* utf8_path) {
 }
 
 int64_t ryrt_file_set_readonly(const char* utf8_path, int 只读) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     DWORD attr = GetFileAttributesW(w);
@@ -640,6 +792,8 @@ int64_t ryrt_file_set_readonly(const char* utf8_path, int 只读) {
 }
 
 int64_t ryrt_file_mtime_ms(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;
     WIN32_FILE_ATTRIBUTE_DATA info;
@@ -662,6 +816,10 @@ typedef struct {
 } 目录迭代;
 
 int64_t ryrt_dir_open(const char* utf8_path) {
+    if (utf8_path && utf8_path[0]) {
+        int64_t 校验 = ryrt_path_validate(utf8_path);
+        if (校验 != RYRT_OK) return 校验;
+    }
     wchar_t* w = 转宽(utf8_path && utf8_path[0] ? utf8_path : ".");
     if (!w) return RYRT_E_UTF8;
     DWORD need = GetFullPathNameW(w, 0, NULL, NULL);
@@ -751,6 +909,10 @@ int64_t ryrt_file_open_at(int64_t 目录句柄, const char* utf8_相对路径, i
     int rc = 句柄解析(目录句柄, RYRT_句柄_目录, RYRT_权_枚举, &os对象);
     if (rc != RYRT_OK) return rc;
     if (!相对路径合法(utf8_相对路径)) return RYRT_E_BADPATH;
+    {
+        int64_t 校验 = ryrt_path_validate(utf8_相对路径);
+        if (校验 != RYRT_OK) return 校验;
+    }
     目录迭代* 迭代 = (目录迭代*)os对象;
     wchar_t* 相对 = 转宽(utf8_相对路径);
     if (!相对) return RYRT_E_UTF8;

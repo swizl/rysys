@@ -13,6 +13,16 @@ extern "C" {
 #endif
 
 int ryrt32_file_open(const char* utf8_path, int mode);
+// follow=0 不跟随末段重解析点（默认）；follow=1 跟随，循环返回 -104。
+int ryrt32_file_open_ex(const char* utf8_path, int mode, int follow);
+// 路径校验：0 合法 / -7 UTF-8 / -8 过长 / -9 保留名或非法结尾。
+int ryrt32_path_validate(const char* utf8_path);
+// 句柄诊断（快照 / 重置）。
+int ryrt32_diag_handle_live(void);
+int ryrt32_diag_handle_peak(void);
+int ryrt32_diag_handle_registered(void);
+int ryrt32_diag_handle_removed(void);
+int ryrt32_diag_reset(void);
 int ryrt32_file_open_at(int dir_handle, const char* utf8_rel, int mode);
 int ryrt32_file_read(int handle, void* buf, int bytes);
 int ryrt32_file_write(int handle, const void* buf, int bytes);

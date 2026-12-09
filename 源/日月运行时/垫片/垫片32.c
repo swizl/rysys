@@ -9,6 +9,21 @@ int ryrt32_file_open(const char* utf8_path, int mode) {
     return (int)r;
 }
 
+int ryrt32_file_open_ex(const char* utf8_path, int mode, int follow) {
+    int64_t r = ryrt_file_open_ex(utf8_path, mode, follow);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) { ryrt_file_close(r); return RYRT_E_IO; }
+    return (int)r;
+}
+
+int ryrt32_path_validate(const char* utf8_path) { return (int)ryrt_path_validate(utf8_path); }
+
+int ryrt32_diag_handle_live(void) { return (int)ryrt_diag_handle_live(); }
+int ryrt32_diag_handle_peak(void) { return (int)ryrt_diag_handle_peak(); }
+int ryrt32_diag_handle_registered(void) { return (int)ryrt_diag_handle_registered(); }
+int ryrt32_diag_handle_removed(void) { return (int)ryrt_diag_handle_removed(); }
+int ryrt32_diag_reset(void) { return (int)ryrt_diag_reset(); }
+
 int ryrt32_file_read(int handle, void* buf, int bytes) {
     if (bytes < 0) return RYRT_E_INVALID;
     int64_t r = ryrt_file_read((int64_t)handle, buf, (int64_t)bytes);

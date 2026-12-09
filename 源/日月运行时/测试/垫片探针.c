@@ -241,6 +241,45 @@ int main(void) {
         ryrt_file_delete(丙);
     }
 
+    // ---- P3：路径校验 / 链接跟随 / 句柄诊断 ----
+    {
+        检查("P3 路径合法", ryrt_path_validate("构建/垫片探针/甲.txt") == RYRT_OK);
+        检查("P3 路径点段合法", ryrt_path_validate("../x") == RYRT_OK);
+        检查("P3 保留名 CON", ryrt_path_validate("构建/CON") == RYRT_E_BADPATH);
+        检查("P3 保留名 COM1.txt", ryrt_path_validate("构建/COM1.txt") == RYRT_E_BADPATH);
+        检查("P3 结尾点", ryrt_path_validate("构建/甲.") == RYRT_E_BADPATH);
+        检查("P3 空路径", ryrt_path_validate("") == RYRT_E_INVALID);
+
+        char 段[300];
+        memset(段, 'a', sizeof(段));
+        段[0] = 'x';
+        段[255] = '\0';
+        检查("P3 段长 255 合法", ryrt_path_validate(段) == RYRT_OK);
+        段[255] = 'a';
+        段[256] = '\0';
+        检查("P3 段长 256 过长", ryrt_path_validate(段) == RYRT_E_NAMETOOLONG);
+
+        const char* 诊断路 = "构建/垫片探针/诊断.txt";
+        ryrt_file_delete(诊断路);
+        ryrt_diag_reset();
+        int64_t 基线 = ryrt_diag_handle_live();
+        检查("P3 重置后登记=在用", ryrt_diag_handle_registered() == 基线);
+        检查("P3 重置后摘除=0", ryrt_diag_handle_removed() == 0);
+        int64_t 诊断句柄 = ryrt_file_open(诊断路, 1);
+        检查("P3 诊断登记 +1", 诊断句柄 >= 0 && ryrt_diag_handle_live() == 基线 + 1);
+        检查("P3 峰值不小于在用", ryrt_diag_handle_peak() >= ryrt_diag_handle_live());
+        检查("P3 诊断关闭", ryrt_file_close(诊断句柄) == RYRT_OK);
+        检查("P3 诊断摘除 +1", ryrt_diag_handle_live() == 基线 && ryrt_diag_handle_removed() == 1);
+
+        int64_t 跟随 = ryrt_file_open_ex(诊断路, 0, 1);
+        检查("P3 显式跟随打开", 跟随 >= 0);
+        if (跟随 >= 0) ryrt_file_close(跟随);
+        int64_t 不跟随 = ryrt_file_open_ex(诊断路, 0, 0);
+        检查("P3 默认不跟随打开", 不跟随 >= 0);
+        if (不跟随 >= 0) ryrt_file_close(不跟随);
+        ryrt_file_delete(诊断路);
+    }
+
     printf("失败数=%d\n", 失败);
     return 失败 == 0 ? 0 : 1;
 }

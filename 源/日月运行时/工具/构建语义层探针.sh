@@ -101,4 +101,19 @@ grep -q '^对端EOF:0$' build-shim/semantic_net2_compile.log.run
 grep -q '^127.0.0.1$' build-shim/semantic_net2_compile.log.run
 grep -q '^超时:-12$' build-shim/semantic_net2_compile.log.run
 
+echo '---'
+build_and_run 路径进阶.心 semantic_path2.exe semantic_path2_compile.log
+grep -q '^校验合法:$' build-shim/semantic_path2_compile.log.run
+grep -q '^0$' build-shim/semantic_path2_compile.log.run
+grep -q '^校验保留名:$' build-shim/semantic_path2_compile.log.run
+grep -q '^校验结尾点:$' build-shim/semantic_path2_compile.log.run
+grep -q '^-9$' build-shim/semantic_path2_compile.log.run
+grep -q '^校验空:$' build-shim/semantic_path2_compile.log.run
+grep -q '^-1$' build-shim/semantic_path2_compile.log.run
+grep -q '^重置:1$' build-shim/semantic_path2_compile.log.run
+grep -q '^打开:1$' build-shim/semantic_path2_compile.log.run
+grep -q '^在用加一:1$' build-shim/semantic_path2_compile.log.run
+grep -q '^关闭归位:1$' build-shim/semantic_path2_compile.log.run
+grep -q '^跟随打开:1$' build-shim/semantic_path2_compile.log.run
+
 echo "日月语义层探针通过"
