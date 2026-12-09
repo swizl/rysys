@@ -385,8 +385,55 @@ static int 进程错误(DWORD e) {
     }
 }
 
-int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
-                        int wait, int* out_exit) {
+// 环境行 → UTF-16 环境块（KEY=VALUE 以 NUL 分隔、双 NUL 结尾）；返回 NULL 表示继承。
+static wchar_t* 构造环境块(const char* 环境行) {
+    if (!环境行) return NULL;
+    size_t 字数 = 2;
+    const char* p = 环境行;
+    while (*p) {
+        const char* q = p;
+        while (*q && *q != '\n') q++;
+        if (q > p) 字数 += (size_t)(q - p) + 1;
+        p = (*q == '\n') ? q + 1 : q;
+    }
+    wchar_t* 块 = (wchar_t*)calloc(字数, sizeof(wchar_t));
+    if (!块) return NULL;
+    size_t 位置 = 0;
+    p = 环境行;
+    while (*p) {
+        const char* q = p;
+        while (*q && *q != '\n') q++;
+        size_t 原始长 = (size_t)(q - p);
+        while (原始长 > 0 && p[原始长 - 1] == '\r') 原始长--;
+        if (原始长 > 0) {
+            int 宽长 = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, p, (int)原始长, 块 + 位置, (int)原始长);
+            if (宽长 <= 0) { free(块); return NULL; }
+            位置 += (size_t)宽长;
+            块[位置++] = 0;
+        }
+        p = (*q == '\n') ? q + 1 : q;
+    }
+    块[位置] = 0;  // 双 NUL 结尾
+    return 块;
+}
+
+// 下一次创建使用的显式环境（线程局部、一次性）。
+static _Thread_local wchar_t* 待用环境 = NULL;
+static _Thread_local int 待用环境有效 = 0;
+
+int ryrt32_process_set_env(const char* env_lines_utf8) {
+    if (!env_lines_utf8) return RYRT_E_INVALID;
+    wchar_t* 块 = 构造环境块(env_lines_utf8);
+    if (!块) return RYRT_E_NOMEM;
+    if (待用环境) free(待用环境);
+    待用环境 = 块;
+    待用环境有效 = 1;
+    return RYRT_OK;
+}
+
+static int 进程执行(const char* program_utf8, const char* args_lines_utf8,
+                    const char* env_lines_utf8, int wait, int* out_exit) {
+    (void)env_lines_utf8;
     if (out_exit) *out_exit = -1;
     wchar_t* 程序 = utf8_to_wide(program_utf8);
     if (!程序) return RYRT_E_UTF8;
@@ -419,13 +466,23 @@ int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
     }
     命令行[位置] = 0;
 
+    wchar_t* 环境块 = NULL;
+    if (待用环境有效) {
+        环境块 = 待用环境;
+        待用环境 = NULL;
+        待用环境有效 = 0;
+    }
+
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
     memset(&si, 0, sizeof(si));
     si.cb = sizeof(si);
     memset(&pi, 0, sizeof(pi));
-    BOOL ok = CreateProcessW(程序, 命令行, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi);
+    DWORD 标志 = CREATE_NO_WINDOW;
+    if (环境块) 标志 |= CREATE_UNICODE_ENVIRONMENT;
+    BOOL ok = CreateProcessW(程序, 命令行, NULL, NULL, FALSE, 标志, 环境块, NULL, &si, &pi);
     DWORD e = GetLastError();
+    free(环境块);
     free(命令行);
     free(程序);
     if (!ok) { SetLastError(e); return 进程错误(e); }
@@ -437,4 +494,9 @@ int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
     return RYRT_OK;
+}
+
+int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
+                        int wait, int* out_exit) {
+    return 进程执行(program_utf8, args_lines_utf8, NULL, wait, out_exit);
 }

@@ -49,6 +49,8 @@ grep -q '^睡眠通过$' build-shim/semantic_env_compile.log.run
 grep -qE '^1[0-9]{12}$' build-shim/semantic_env_compile.log.run
 grep -q '^期限未超期:1$' build-shim/semantic_env_compile.log.run
 grep -q '^期限已超期:1$' build-shim/semantic_env_compile.log.run
+grep -q '^环境缺失:-2$' build-shim/semantic_env_compile.log.run
+grep -q '^环境取:1$' build-shim/semantic_env_compile.log.run
 
 echo '---'
 build_and_run 错误码.心 semantic_error.exe semantic_error_compile.log
@@ -139,5 +141,19 @@ grep -q '^条件创建:1$' build-shim/semantic_sync_compile.log.run
 grep -q '^条件超时:-12$' build-shim/semantic_sync_compile.log.run
 grep -q '^条件唤醒:0$' build-shim/semantic_sync_compile.log.run
 grep -q '^条件关闭:0$' build-shim/semantic_sync_compile.log.run
+
+echo '---'
+build_and_run 进程环境.心 semantic_procenv.exe semantic_procenv_compile.log
+grep -q '^进程环境创建:1$' build-shim/semantic_procenv_compile.log.run
+grep -q '^进程环境生效:1$' build-shim/semantic_procenv_compile.log.run
+grep -q '^空环境不继承:1$' build-shim/semantic_procenv_compile.log.run
+
+echo '---'
+build_and_run 内存语义.心 semantic_mem.exe semantic_mem_compile.log
+grep -q '^内存映射:1$' build-shim/semantic_mem_compile.log.run
+grep -q '^内存解除:0$' build-shim/semantic_mem_compile.log.run
+grep -q '^内存对齐分配:1$' build-shim/semantic_mem_compile.log.run
+grep -q '^内存清零:0$' build-shim/semantic_mem_compile.log.run
+grep -q '^内存释放对齐:0$' build-shim/semantic_mem_compile.log.run
 
 echo "日月语义层探针通过"

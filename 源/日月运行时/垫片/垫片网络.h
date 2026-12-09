@@ -39,6 +39,11 @@ int ryrt32_process_run(const char* cmdline_utf8, int wait, int* out_exit);
 int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
                         int wait, int* out_exit);
 
+// 设置「下一次进程创建」的显式环境：env_lines 每行一个 KEY=VALUE（空行忽略）。
+// env_lines = "" 表示空环境（不继承）；设置后由下一次 ryrt32_process_exec 使用并清除。
+// 返回 0；参数非法 -1；内存不足 -6。
+int ryrt32_process_set_env(const char* env_lines_utf8);
+
 #ifdef __cplusplus
 }
 #endif

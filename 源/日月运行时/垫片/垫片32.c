@@ -1,6 +1,7 @@
 #include "垫片32.h"
 #include <stddef.h>
 #include <limits.h>
+#include <malloc.h>
 
 int ryrt32_file_open(const char* utf8_path, int mode) {
     int64_t r = ryrt_file_open(utf8_path, mode);
@@ -89,8 +90,16 @@ int ryrt32_deadline_expired(const int64_t* deadline) {
 }
 
 void* ryrt32_alloc(int bytes) { return bytes > 0 ? ryrt_alloc((int64_t)bytes) : NULL; }
+void* ryrt32_alloc_aligned(int bytes, int align) {
+    if (bytes <= 0 || align <= 0) return NULL;
+    return _aligned_malloc((size_t)bytes, (size_t)align);
+}
+int ryrt32_free_aligned(void* ptr) { if (ptr) _aligned_free(ptr); return RYRT_OK; }
 void ryrt32_free(void* ptr) { ryrt_free(ptr); }
-void ryrt32_fill(void* ptr, int value, int bytes) { if (bytes > 0) ryrt_fill(ptr, value, (int64_t)bytes); }
+int ryrt32_fill(void* ptr, int value, int bytes) {
+    if (ptr && bytes > 0) ryrt_fill(ptr, value, (int64_t)bytes);
+    return RYRT_OK;
+}
 
 void* ryrt32_map_readonly(const char* utf8_path, int* out_size) {
     int64_t size = 0;
