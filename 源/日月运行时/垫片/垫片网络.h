@@ -50,6 +50,19 @@ int ryrt32_environ_snapshot(char* out, int capacity);
 // 多地址解析：每行一个地址文本（按系统返回顺序，IPv6 形如 ::1）；返回字节数，容量不足 -15。
 int ryrt32_net_resolve_all(const char* host, char* out, int capacity);
 
+// 本端/对端完整地址："ip:port"（IPv6 写作 "[ip]:port"）；返回字节数，容量不足 -15。
+int ryrt32_net_local_addr(int sock, char* out, int capacity);
+int ryrt32_net_peer_addr(int sock, char* out, int capacity);
+
+// ---- UDP ----
+int ryrt32_udp_open(void);
+// 绑定 0.0.0.0:port；port = 0 取临时端口（配 ryrt32_net_local_port 查询）。
+int ryrt32_udp_bind(int sock, int port);
+// 文本按 UTF-8 字节发送；返回发送字节数（单数据报）。
+int ryrt32_udp_send_to(int sock, const char* host, int port, const char* text);
+// 收一个数据报；发送方地址写入 out_addr（调用方缓冲不少于 64 字节，NUL 结尾）。
+int ryrt32_udp_recv_from(int sock, void* buf, int len, char* out_addr);
+
 // 进程句柄：创建后不等待；等待 timeout_ms < 0 = 无限，到期 -12；终止后仍可等待取退出码。
 // 句柄须用 ryrt32_process_close 关闭（重复关闭 -14）。
 int ryrt32_process_create(const char* program_utf8, const char* args_lines_utf8);

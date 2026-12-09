@@ -643,3 +643,116 @@ int ryrt32_process_close(int handle) {
     free(进程);
     return 结果;
 }
+
+// ------------------------------------------------------------------
+// P3 扩展：完整地址 / UDP
+// ------------------------------------------------------------------
+
+// sockaddr → "ip:port"（IPv6 加方括号）；返回字节数。
+static int 地址文本(const struct sockaddr* 地址, char* out, int capacity) {
+    if (!out || capacity <= 0) return RYRT_E_INVALID;
+    char 主机[64];
+    int 端口 = 0;
+    int 族 = 地址->sa_family;
+    if (族 == AF_INET) {
+        const struct sockaddr_in* a = (const struct sockaddr_in*)地址;
+        if (!inet_ntop(AF_INET, (void*)&a->sin_addr, 主机, sizeof(主机))) return 网络错误();
+        端口 = (int)ntohs(a->sin_port);
+    } else if (族 == AF_INET6) {
+        const struct sockaddr_in6* a = (const struct sockaddr_in6*)地址;
+        if (!inet_ntop(AF_INET6, (void*)&a->sin6_addr, 主机, sizeof(主机))) return 网络错误();
+        端口 = (int)ntohs(a->sin6_port);
+    } else {
+        return RYRT_E_UNSUPPORTED;
+    }
+    char 文本[96];
+    if (族 == AF_INET6) snprintf(文本, sizeof(文本), "[%s]:%d", 主机, 端口);
+    else snprintf(文本, sizeof(文本), "%s:%d", 主机, 端口);
+    int 长 = (int)strlen(文本);
+    if (长 + 1 > capacity) return RYRT_E_CAPACITY;
+    memcpy(out, 文本, (size_t)长 + 1);
+    return 长;
+}
+
+int ryrt32_net_local_addr(int sock, char* out, int capacity) {
+    SOCKET s = INVALID_SOCKET;
+    int rc = 取套接字(sock, 0, &s);
+    if (rc != RYRT_OK) return rc;
+    struct sockaddr_storage 地址;
+    int 长 = (int)sizeof(地址);
+    if (getsockname(s, (struct sockaddr*)&地址, &长) != 0) return 网络错误();
+    return 地址文本((struct sockaddr*)&地址, out, capacity);
+}
+
+int ryrt32_net_peer_addr(int sock, char* out, int capacity) {
+    SOCKET s = INVALID_SOCKET;
+    int rc = 取套接字(sock, 0, &s);
+    if (rc != RYRT_OK) return rc;
+    struct sockaddr_storage 地址;
+    int 长 = (int)sizeof(地址);
+    if (getpeername(s, (struct sockaddr*)&地址, &长) != 0) return 网络错误();
+    return 地址文本((struct sockaddr*)&地址, out, capacity);
+}
+
+int ryrt32_udp_open(void) {
+    ensure_wsa();
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == INVALID_SOCKET) return 网络错误();
+    int64_t 句柄 = 句柄登记((void*)(intptr_t)s, RYRT_句柄_套接字,
+                            RYRT_权_读 | RYRT_权_写 | RYRT_权_控制);
+    if (句柄 < 0) { closesocket(s); return (int)句柄; }
+    return (int)句柄;
+}
+
+int ryrt32_udp_bind(int sock, int port) {
+    if (port < 0 || port > 65535) return RYRT_E_INVALID;
+    SOCKET s = INVALID_SOCKET;
+    int rc = 取套接字(sock, RYRT_权_控制, &s);
+    if (rc != RYRT_OK) return rc;
+    struct sockaddr_in 地址;
+    memset(&地址, 0, sizeof(地址));
+    地址.sin_family = AF_INET;
+    地址.sin_addr.s_addr = INADDR_ANY;
+    地址.sin_port = htons((u_short)port);
+    if (bind(s, (struct sockaddr*)&地址, sizeof(地址)) != 0) return 网络错误();
+    return RYRT_OK;
+}
+
+int ryrt32_udp_send_to(int sock, const char* host, int port, const char* text) {
+    if (!host || !text || port <= 0 || port > 65535) return RYRT_E_INVALID;
+    SOCKET s = INVALID_SOCKET;
+    int rc = 取套接字(sock, RYRT_权_写, &s);
+    if (rc != RYRT_OK) return rc;
+    ensure_wsa();
+    char 端口文本[16];
+    snprintf(端口文本, sizeof(端口文本), "%d", port);
+    struct addrinfo hints;
+    struct addrinfo* result = NULL;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_DGRAM;
+    hints.ai_protocol = IPPROTO_UDP;
+    if (getaddrinfo(host, 端口文本, &hints, &result) != 0) return RYRT_E_RESOLVE;
+    int 长度 = (int)strlen(text);
+    int 结果 = RYRT_E_RESOLVE;
+    for (struct addrinfo* p = result; p; p = p->ai_next) {
+        int n = sendto(s, text, 长度, 0, p->ai_addr, (int)p->ai_addrlen);
+        if (n != SOCKET_ERROR) { 结果 = n; break; }
+        结果 = 网络错误();
+    }
+    freeaddrinfo(result);
+    return 结果;
+}
+
+int ryrt32_udp_recv_from(int sock, void* buf, int len, char* out_addr) {
+    if (len < 0 || (!buf && len > 0)) return RYRT_E_INVALID;
+    SOCKET s = INVALID_SOCKET;
+    int rc = 取套接字(sock, RYRT_权_读, &s);
+    if (rc != RYRT_OK) return rc;
+    struct sockaddr_storage 来自;
+    int 来自长 = (int)sizeof(来自);
+    int n = recvfrom(s, (char*)buf, len, 0, (struct sockaddr*)&来自, &来自长);
+    if (n == SOCKET_ERROR) return 网络错误();
+    if (out_addr) 地址文本((struct sockaddr*)&来自, out_addr, 64);
+    return n;
+}

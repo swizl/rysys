@@ -106,6 +106,17 @@ grep -q '^半关闭:0$' build-shim/semantic_net2_compile.log.run
 grep -q '^对端EOF:0$' build-shim/semantic_net2_compile.log.run
 grep -q '^127.0.0.1$' build-shim/semantic_net2_compile.log.run
 grep -q '^超时:-12$' build-shim/semantic_net2_compile.log.run
+grep -q '^对端地址:1$' build-shim/semantic_net2_compile.log.run
+grep -q '^本端地址:1$' build-shim/semantic_net2_compile.log.run
+
+echo '---'
+build_and_run UDP语义.心 semantic_udp.exe semantic_udp_compile.log
+grep -q '^UDP创建:1$' build-shim/semantic_udp_compile.log.run
+grep -q '^UDP绑定:1$' build-shim/semantic_udp_compile.log.run
+grep -q '^UDP发送:4$' build-shim/semantic_udp_compile.log.run
+grep -q '^UDP接收:4$' build-shim/semantic_udp_compile.log.run
+grep -q '^UDP内容:ping$' build-shim/semantic_udp_compile.log.run
+grep -q '^UDP来源地址:1$' build-shim/semantic_udp_compile.log.run
 
 echo '---'
 build_and_run 路径进阶.心 semantic_path2.exe semantic_path2_compile.log
