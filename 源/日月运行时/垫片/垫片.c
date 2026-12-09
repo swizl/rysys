@@ -327,8 +327,7 @@ int64_t ryrt_file_open(const char* utf8_path, int mode) {
     return ryrt_file_open_ex(utf8_path, mode, 0);
 }
 
-int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes) {
-    if (bytes < 0 || (!buf && bytes > 0)) return RYRT_E_INVALID;
+int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes) {    if (bytes < 0 || (!buf && bytes > 0)) return RYRT_E_INVALID;
     void* os对象 = NULL;
     int rc = 句柄解析(handle, RYRT_句柄_文件, RYRT_权_读, &os对象);
     if (rc != RYRT_OK) return rc;
@@ -345,6 +344,67 @@ int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes) {
         done += (int64_t)got;
     }
     return done;
+}
+
+// 指定偏移读：保存游标 → 定位 → 读 → 恢复游标；失败恢复后返回错误。
+int64_t ryrt_file_read_at(int64_t handle, int64_t offset, void* buf, int64_t bytes) {
+    if (bytes < 0 || offset < 0 || (!buf && bytes > 0)) return RYRT_E_INVALID;
+    void* os对象 = NULL;
+    int rc = 句柄解析(handle, RYRT_句柄_文件, RYRT_权_读, &os对象);
+    if (rc != RYRT_OK) return rc;
+    HANDLE h = (HANDLE)os对象;
+    LARGE_INTEGER zero; zero.QuadPart = 0;
+    LARGE_INTEGER 保存;
+    if (!SetFilePointerEx(h, zero, &保存, FILE_CURRENT)) return 当前错误();
+    LARGE_INTEGER 目标; 目标.QuadPart = offset;
+    if (!SetFilePointerEx(h, 目标, NULL, FILE_BEGIN)) return 当前错误();
+    int64_t 结果 = 0;
+    while (结果 < bytes) {
+        int64_t left = bytes - 结果;
+        DWORD chunk = (DWORD)(left > 0x40000000 ? 0x40000000 : left);
+        DWORD got = 0;
+        if (!ReadFile(h, (char*)buf + 结果, chunk, &got, NULL)) {
+            DWORD e = GetLastError();
+            SetFilePointerEx(h, 保存, NULL, FILE_BEGIN);
+            if (e == ERROR_HANDLE_EOF) return 结果;
+            SetLastError(e);
+            return 结果 > 0 ? 结果 : 当前错误();
+        }
+        if (got == 0) break;
+        结果 += (int64_t)got;
+    }
+    SetFilePointerEx(h, 保存, NULL, FILE_BEGIN);
+    return 结果;
+}
+
+// 指定偏移写：同上，不改游标。
+int64_t ryrt_file_write_at(int64_t handle, int64_t offset, const void* buf, int64_t bytes) {
+    if (bytes < 0 || offset < 0 || (!buf && bytes > 0)) return RYRT_E_INVALID;
+    void* os对象 = NULL;
+    int rc = 句柄解析(handle, RYRT_句柄_文件, RYRT_权_写, &os对象);
+    if (rc != RYRT_OK) return rc;
+    HANDLE h = (HANDLE)os对象;
+    LARGE_INTEGER zero; zero.QuadPart = 0;
+    LARGE_INTEGER 保存;
+    if (!SetFilePointerEx(h, zero, &保存, FILE_CURRENT)) return 当前错误();
+    LARGE_INTEGER 目标; 目标.QuadPart = offset;
+    if (!SetFilePointerEx(h, 目标, NULL, FILE_BEGIN)) return 当前错误();
+    int64_t 结果 = 0;
+    while (结果 < bytes) {
+        int64_t left = bytes - 结果;
+        DWORD chunk = (DWORD)(left > 0x40000000 ? 0x40000000 : left);
+        DWORD put = 0;
+        if (!WriteFile(h, (const char*)buf + 结果, chunk, &put, NULL)) {
+            DWORD e = GetLastError();
+            SetFilePointerEx(h, 保存, NULL, FILE_BEGIN);
+            SetLastError(e);
+            return 结果 > 0 ? 结果 : 当前错误();
+        }
+        if (put == 0) break;
+        结果 += (int64_t)put;
+    }
+    SetFilePointerEx(h, 保存, NULL, FILE_BEGIN);
+    return 结果;
 }
 
 int64_t ryrt_file_write(int64_t handle, const void* buf, int64_t bytes) {
@@ -483,8 +543,61 @@ int64_t ryrt_dir_create(const char* utf8_path) {
     return RYRT_OK;
 }
 
-int64_t ryrt_dir_exists(const char* utf8_path) {
+// 递归建目录：逐段 CreateDirectoryW；已存在视为成功；UNC 跳过 \\server\share 之前的前缀。
+int64_t ryrt_dir_create_all(const char* utf8_path) {
     int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
+    wchar_t* w = 转宽(utf8_path);
+    if (!w) return RYRT_E_UTF8;
+    size_t 长 = wcslen(w);
+    while (长 > 0 && (w[长 - 1] == L'\\' || w[长 - 1] == L'/')) w[--长] = 0;
+    if (长 == 0) { free(w); return RYRT_E_INVALID; }
+    size_t 起始 = 1;
+    if (w[0] == L'\\' && 长 > 1 && w[1] == L'\\') {
+        size_t 分 = 0;
+        size_t i = 2;
+        while (i < 长 && 分 < 2) {
+            if (w[i] == L'\\' || w[i] == L'/') 分++;
+            i++;
+        }
+        起始 = i;
+    }
+    int64_t 结果 = RYRT_OK;
+    for (size_t i = 起始; i <= 长; i++) {
+        if (i < 长 && w[i] != L'\\' && w[i] != L'/') continue;
+        wchar_t 保存 = w[i];
+        w[i] = 0;
+        if (!(i == 2 && w[1] == L':')) {  // 跳过盘符前缀 "C:"
+            if (!CreateDirectoryW(w, NULL)) {
+                DWORD e = GetLastError();
+                if (e != ERROR_ALREADY_EXISTS) {
+                    结果 = 错误码(e);
+                    SetLastError(e);
+                    w[i] = 保存;
+                    break;
+                }
+            }
+        }
+        w[i] = 保存;
+    }
+    free(w);
+    return 结果;
+}
+
+// 仅删空目录（不递归）；非空 -102、不存在 -2。
+int64_t ryrt_dir_remove(const char* utf8_path) {
+    int64_t 校验 = ryrt_path_validate(utf8_path);
+    if (校验 != RYRT_OK) return 校验;
+    wchar_t* w = 转宽(utf8_path);
+    if (!w) return RYRT_E_UTF8;
+    BOOL ok = RemoveDirectoryW(w);
+    DWORD e = GetLastError();
+    free(w);
+    if (!ok) { SetLastError(e); return 当前错误(); }
+    return RYRT_OK;
+}
+
+int64_t ryrt_dir_exists(const char* utf8_path) {    int64_t 校验 = ryrt_path_validate(utf8_path);
     if (校验 != RYRT_OK) return 校验;
     wchar_t* w = 转宽(utf8_path);
     if (!w) return RYRT_E_UTF8;

@@ -93,6 +93,18 @@ grep -q '^进程退出:$' build-shim/semantic_adv_compile.log.run
 grep -q '^9$' build-shim/semantic_adv_compile.log.run
 
 echo '---'
+build_and_run 读写于与目录.心 semantic_rwa.exe semantic_rwa_compile.log
+grep -q '^递归建目录:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^读于:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^读于不改游标:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^写于:2$' build-shim/semantic_rwa_compile.log.run
+grep -q '^写于内容:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^删除空目录:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^父目录:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^父目录根:1$' build-shim/semantic_rwa_compile.log.run
+grep -q '^是否绝对:1$' build-shim/semantic_rwa_compile.log.run
+
+echo '---'
 build_and_run 网络进阶.心 semantic_net2.exe semantic_net2_compile.log
 grep -q '^监听:1$' build-shim/semantic_net2_compile.log.run
 grep -q '^端口:1$' build-shim/semantic_net2_compile.log.run

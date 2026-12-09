@@ -94,6 +94,9 @@ int64_t ryrt_file_open_ex(const char* utf8_path, int mode, int follow);
 // 基目录式打开：相对路径不得绝对、不得含 `..` 段（越界返回 RYRT_E_BADPATH）。
 int64_t ryrt_file_open_at(int64_t 目录句柄, const char* utf8_相对路径, int mode);
 int64_t ryrt_file_read(int64_t handle, void* buf, int64_t bytes);
+// 指定偏移读/写：不改变文件游标（保存→定位→I/O→恢复）。
+int64_t ryrt_file_read_at(int64_t handle, int64_t offset, void* buf, int64_t bytes);
+int64_t ryrt_file_write_at(int64_t handle, int64_t offset, const void* buf, int64_t bytes);
 int64_t ryrt_file_write(int64_t handle, const void* buf, int64_t bytes);
 // whence：0 起始，1 当前，2 末尾；返回新偏移，失败 <0
 int64_t ryrt_file_seek(int64_t handle, int64_t offset, int whence);
@@ -133,6 +136,10 @@ int64_t ryrt_diag_reset(void);
 
 // ---- 目录 ----
 int64_t ryrt_dir_create(const char* utf8_path);
+// 递归建目录（逐段 CreateDirectoryW；已存在视为成功）。
+int64_t ryrt_dir_create_all(const char* utf8_path);
+// 仅删空目录：非空 -102、不存在 -2。
+int64_t ryrt_dir_remove(const char* utf8_path);
 // 存在性三态：1 是目录 / 0 不存在 / 负 错误
 int64_t ryrt_dir_exists(const char* utf8_path);
 // 以换行分隔输出目录项（仅名字），返回写入字节数；容量不足返回 RYRT_E_CAPACITY

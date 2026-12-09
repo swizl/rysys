@@ -25,6 +25,8 @@ int ryrt32_diag_handle_removed(void);
 int ryrt32_diag_reset(void);
 int ryrt32_file_open_at(int dir_handle, const char* utf8_rel, int mode);
 int ryrt32_file_read(int handle, void* buf, int bytes);
+int ryrt32_file_read_at(int handle, int offset, void* buf, int bytes);
+int ryrt32_file_write_at(int handle, int offset, const void* buf, int bytes);
 int ryrt32_file_write(int handle, const void* buf, int bytes);
 int ryrt32_file_seek(int handle, int offset, int whence);
 int ryrt32_file_close(int handle);
@@ -42,6 +44,8 @@ int ryrt32_file_set_readonly(const char* utf8_path, int readonly);
 int ryrt32_file_mtime_ms(const char* utf8_path, int* out_high, int* out_low);
 
 int ryrt32_dir_create(const char* utf8_path);
+int ryrt32_dir_create_all(const char* utf8_path);
+int ryrt32_dir_remove(const char* utf8_path);
 int ryrt32_dir_exists(const char* utf8_path);
 int ryrt32_dir_list(const char* utf8_path, char* out, int capacity);
 int ryrt32_dir_open(const char* utf8_path);

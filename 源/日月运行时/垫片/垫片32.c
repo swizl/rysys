@@ -31,6 +31,18 @@ int ryrt32_file_read(int handle, void* buf, int bytes) {
     return r < 0 ? (int)r : (int)r;
 }
 
+int ryrt32_file_read_at(int handle, int offset, void* buf, int bytes) {
+    if (bytes < 0 || offset < 0) return RYRT_E_INVALID;
+    int64_t r = ryrt_file_read_at((int64_t)handle, (int64_t)offset, buf, (int64_t)bytes);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_file_write_at(int handle, int offset, const void* buf, int bytes) {
+    if (bytes < 0 || offset < 0) return RYRT_E_INVALID;
+    int64_t r = ryrt_file_write_at((int64_t)handle, (int64_t)offset, buf, (int64_t)bytes);
+    return r < 0 ? (int)r : (int)r;
+}
+
 int ryrt32_file_write(int handle, const void* buf, int bytes) {
     if (bytes < 0) return RYRT_E_INVALID;
     int64_t r = ryrt_file_write((int64_t)handle, buf, (int64_t)bytes);
@@ -58,6 +70,8 @@ int ryrt32_file_delete(const char* utf8_path) { return (int)ryrt_file_delete(utf
 int ryrt32_file_sha256(const char* utf8_path, char* out_hex65) { return (int)ryrt_file_sha256(utf8_path, out_hex65); }
 
 int ryrt32_dir_create(const char* utf8_path) { return (int)ryrt_dir_create(utf8_path); }
+int ryrt32_dir_create_all(const char* utf8_path) { return (int)ryrt_dir_create_all(utf8_path); }
+int ryrt32_dir_remove(const char* utf8_path) { return (int)ryrt_dir_remove(utf8_path); }
 int ryrt32_dir_exists(const char* utf8_path) { return (int)ryrt_dir_exists(utf8_path); }
 
 int ryrt32_dir_list(const char* utf8_path, char* out, int capacity) {
