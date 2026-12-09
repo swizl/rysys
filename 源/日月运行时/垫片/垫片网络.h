@@ -1,0 +1,46 @@
+#ifndef 日月运行时_垫片网络_H
+#define 日月运行时_垫片网络_H
+
+// 网络与进程的 32 位 FFI 垫片（供日月 `外部 函数` 直接绑定）。
+// 套接字/进程均用 32 位整数表示；失败返回负错误码。
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int ryrt32_net_listen(int port);
+int ryrt32_net_accept(int listener);
+int ryrt32_net_connect(const char* host, int port);
+int ryrt32_net_send(int sock, const void* buf, int len);
+int ryrt32_net_recv(int sock, void* buf, int len);
+int ryrt32_net_close(int sock);
+
+// 限时接受/连接：deadline 为 8 字节绝对单调毫秒（可传 NULL = 无限等待）；
+// 到期返回 RYRT_E_TIMEOUT，其余错误码同无限版本。
+int ryrt32_net_accept_deadline(int listener, const int64_t* deadline);
+int ryrt32_net_connect_deadline(const char* host, int port, const int64_t* deadline);
+// 半关闭：只关发送方向，接收方向保持可读；对端 recv 读到 0（EOF）。
+int ryrt32_net_shutdown_write(int sock);
+// 监听/连接套接字的本地端口（getsockname）；失败返回负错误码。
+int ryrt32_net_local_port(int sock);
+// 主机名 → IPv4 点分十进制（UTF-8，NUL 结尾）；成功返回长度，失败负错误码。
+int ryrt32_net_resolve(const char* host, char* out, int capacity);
+// 读写超时（毫秒）：0 = 不超时；负值保持原值不动。
+int ryrt32_net_set_timeout(int sock, int recv_ms, int send_ms);
+
+// cmdline 为 UTF-8；wait 非 0 时等待结束并把退出码写入 out_exit。
+// 成功返回 0，失败返回负错误码。
+int ryrt32_process_run(const char* cmdline_utf8, int wait, int* out_exit);
+
+// 程序 + 每行一个参数（参数内不得含换行），不经 shell。
+// 空行表示空参数；行尾 \r 会被去掉。成功返回 0，失败返回负错误码。
+int ryrt32_process_exec(const char* program_utf8, const char* args_lines_utf8,
+                        int wait, int* out_exit);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // 日月运行时_垫片网络_H

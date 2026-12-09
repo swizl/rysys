@@ -1,0 +1,62 @@
+#ifndef 日月运行时_垫片32_H
+#define 日月运行时_垫片32_H
+
+// 32 位 ABI：专供日月 FFI。
+// 语言的 `外部 函数` 对「整数64」签名要求所有参数均为整数64（C009），
+// 因此指针/字符串混用的 FFI 入口统一用 32 位整数与指针；
+// 文件大于 2 GiB 时 size/seek 返回 RYRT_E_IO，后续再提供全 64 位通道。
+
+#include "垫片.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int ryrt32_file_open(const char* utf8_path, int mode);
+int ryrt32_file_open_at(int dir_handle, const char* utf8_rel, int mode);
+int ryrt32_file_read(int handle, void* buf, int bytes);
+int ryrt32_file_write(int handle, const void* buf, int bytes);
+int ryrt32_file_seek(int handle, int offset, int whence);
+int ryrt32_file_close(int handle);
+int ryrt32_file_size(const char* utf8_path);
+int ryrt32_file_exists(const char* utf8_path);
+int ryrt32_file_delete(const char* utf8_path);
+int ryrt32_file_sha256(const char* utf8_path, char* out_hex65);
+int ryrt32_file_truncate(int handle, int length);
+int ryrt32_file_sync(int handle);
+int ryrt32_file_rename(const char* utf8_old, const char* utf8_new, int overwrite);
+int ryrt32_file_copy(const char* utf8_src, const char* utf8_dst, int overwrite);
+int ryrt32_file_readonly(const char* utf8_path);
+int ryrt32_file_set_readonly(const char* utf8_path, int readonly);
+// 修改时间（Unix 纪元毫秒）写入高/低 32 位；成功 0，失败负码
+int ryrt32_file_mtime_ms(const char* utf8_path, int* out_high, int* out_low);
+
+int ryrt32_dir_create(const char* utf8_path);
+int ryrt32_dir_exists(const char* utf8_path);
+int ryrt32_dir_list(const char* utf8_path, char* out, int capacity);
+int ryrt32_dir_open(const char* utf8_path);
+int ryrt32_dir_next(int dir_handle, char* out_name, int capacity, int* out_type);
+int ryrt32_dir_close(int dir_handle);
+
+int ryrt32_getcwd(char* out, int capacity);
+int ryrt32_setcwd(const char* utf8_path);
+int ryrt32_getenv(const char* utf8_name, char* out, int capacity);
+
+int ryrt32_tick_ms(void);
+int ryrt32_sleep_ms(int ms);
+// 绝对期限：写入 8 字节（现在 + ms）；成功 0，失败负码
+int ryrt32_deadline_ms(int ms, int64_t* out);
+// 1 已超期 / 0 未超期 / 负 错误
+int ryrt32_deadline_expired(const int64_t* deadline);
+
+void* ryrt32_alloc(int bytes);
+void  ryrt32_free(void* ptr);
+void  ryrt32_fill(void* ptr, int value, int bytes);
+void* ryrt32_map_readonly(const char* utf8_path, int* out_size);
+int   ryrt32_unmap(void* base);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // 日月运行时_垫片32_H

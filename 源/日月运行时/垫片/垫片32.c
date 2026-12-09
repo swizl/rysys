@@ -1,0 +1,139 @@
+#include "垫片32.h"
+#include <stddef.h>
+#include <limits.h>
+
+int ryrt32_file_open(const char* utf8_path, int mode) {
+    int64_t r = ryrt_file_open(utf8_path, mode);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) { ryrt_file_close(r); return RYRT_E_IO; }
+    return (int)r;
+}
+
+int ryrt32_file_read(int handle, void* buf, int bytes) {
+    if (bytes < 0) return RYRT_E_INVALID;
+    int64_t r = ryrt_file_read((int64_t)handle, buf, (int64_t)bytes);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_file_write(int handle, const void* buf, int bytes) {
+    if (bytes < 0) return RYRT_E_INVALID;
+    int64_t r = ryrt_file_write((int64_t)handle, buf, (int64_t)bytes);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_file_seek(int handle, int offset, int whence) {
+    int64_t r = ryrt_file_seek((int64_t)handle, (int64_t)offset, whence);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) return RYRT_E_IO;
+    return (int)r;
+}
+
+int ryrt32_file_close(int handle) { return (int)ryrt_file_close((int64_t)handle); }
+
+int ryrt32_file_size(const char* utf8_path) {
+    int64_t r = ryrt_file_size(utf8_path);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) return RYRT_E_IO;
+    return (int)r;
+}
+
+int ryrt32_file_exists(const char* utf8_path) { return (int)ryrt_file_exists(utf8_path); }
+int ryrt32_file_delete(const char* utf8_path) { return (int)ryrt_file_delete(utf8_path); }
+int ryrt32_file_sha256(const char* utf8_path, char* out_hex65) { return (int)ryrt_file_sha256(utf8_path, out_hex65); }
+
+int ryrt32_dir_create(const char* utf8_path) { return (int)ryrt_dir_create(utf8_path); }
+int ryrt32_dir_exists(const char* utf8_path) { return (int)ryrt_dir_exists(utf8_path); }
+
+int ryrt32_dir_list(const char* utf8_path, char* out, int capacity) {
+    if (capacity <= 0) return RYRT_E_INVALID;
+    int64_t r = ryrt_dir_list(utf8_path, out, (int64_t)capacity);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_getcwd(char* out, int capacity) {
+    int64_t r = ryrt_getcwd(out, (int64_t)capacity);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_setcwd(const char* utf8_path) { return (int)ryrt_setcwd(utf8_path); }
+
+int ryrt32_getenv(const char* utf8_name, char* out, int capacity) {
+    int64_t r = ryrt_getenv(utf8_name, out, (int64_t)capacity);
+    return r < 0 ? (int)r : (int)r;
+}
+
+int ryrt32_tick_ms(void) { return (int)ryrt_tick_ms(); }
+int ryrt32_sleep_ms(int ms) { return (int)ryrt_sleep_ms((int64_t)ms); }
+
+int ryrt32_deadline_ms(int ms, int64_t* out) {
+    return (int)ryrt_deadline_after_ms((int64_t)ms, out);
+}
+
+int ryrt32_deadline_expired(const int64_t* deadline) {
+    return (int)ryrt_deadline_expired(deadline);
+}
+
+void* ryrt32_alloc(int bytes) { return bytes > 0 ? ryrt_alloc((int64_t)bytes) : NULL; }
+void ryrt32_free(void* ptr) { ryrt_free(ptr); }
+void ryrt32_fill(void* ptr, int value, int bytes) { if (bytes > 0) ryrt_fill(ptr, value, (int64_t)bytes); }
+
+void* ryrt32_map_readonly(const char* utf8_path, int* out_size) {
+    int64_t size = 0;
+    void* base = ryrt_map_readonly(utf8_path, &size);
+    if (!base) return NULL;
+    if (size > INT_MAX) { ryrt_unmap(base, size); return NULL; }
+    if (out_size) *out_size = (int)size;
+    return base;
+}
+
+int ryrt32_unmap(void* base) { return (int)ryrt_unmap(base, 0); }
+
+// ---- P1 扩展：文件 / 目录句柄 / 修改时间 ----
+int ryrt32_file_open_at(int dir_handle, const char* utf8_rel, int mode) {
+    int64_t r = ryrt_file_open_at((int64_t)dir_handle, utf8_rel, mode);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) { ryrt_file_close(r); return RYRT_E_IO; }
+    return (int)r;
+}
+
+int ryrt32_file_truncate(int handle, int length) {
+    int64_t r = ryrt_file_truncate((int64_t)handle, (int64_t)length);
+    return (int)r;
+}
+
+int ryrt32_file_sync(int handle) { return (int)ryrt_file_sync((int64_t)handle); }
+
+int ryrt32_file_rename(const char* utf8_old, const char* utf8_new, int overwrite) {
+    return (int)ryrt_file_rename(utf8_old, utf8_new, overwrite);
+}
+
+int ryrt32_file_copy(const char* utf8_src, const char* utf8_dst, int overwrite) {
+    return (int)ryrt_file_copy(utf8_src, utf8_dst, overwrite);
+}
+
+int ryrt32_file_readonly(const char* utf8_path) { return (int)ryrt_file_readonly(utf8_path); }
+int ryrt32_file_set_readonly(const char* utf8_path, int readonly) {
+    return (int)ryrt_file_set_readonly(utf8_path, readonly);
+}
+
+int ryrt32_file_mtime_ms(const char* utf8_path, int* out_high, int* out_low) {
+    int64_t v = ryrt_file_mtime_ms(utf8_path);
+    if (v < 0) return (int)v;
+    if (out_high) *out_high = (int)((uint64_t)v >> 32);
+    if (out_low) *out_low = (int)((uint64_t)v & 0xFFFFFFFFu);
+    return RYRT_OK;
+}
+
+int ryrt32_dir_open(const char* utf8_path) {
+    int64_t r = ryrt_dir_open(utf8_path);
+    if (r < 0) return (int)r;
+    if (r > INT_MAX) { ryrt_dir_close(r); return RYRT_E_IO; }
+    return (int)r;
+}
+
+int ryrt32_dir_next(int dir_handle, char* out_name, int capacity, int* out_type) {
+    int64_t r = ryrt_dir_next((int64_t)dir_handle, out_name, (int64_t)capacity, out_type);
+    return (int)r;
+}
+
+int ryrt32_dir_close(int dir_handle) { return (int)ryrt_dir_close((int64_t)dir_handle); }

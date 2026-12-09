@@ -1,0 +1,104 @@
+#!/bin/bash
+# 构建并验证日月语义层（文件 / 网络 / 进程 / 环境 / 路径 / 时间 / 错误码 / 文件进阶）。
+# 用法：bash 源/日月运行时/工具/构建语义层探针.sh
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
+WINROOT=$(cd "$ROOT" && pwd -W)
+LLVM=${RYWIN_LLVM_ROOT:-/d/src/riyue/llvm/llvm-build}
+RIYUE=${RIYUE_COMPILER:-/d/src/riyue/riyue/日月.exe}
+
+export PATH="$LLVM/bin:/c/tools/msys64/mingw64/bin:/usr/bin:/bin:$PATH"
+export MSYS2_ARG_CONV_EXCL='*'
+
+cd "$ROOT"
+mkdir -p build-shim
+bash 源/日月运行时/工具/构建垫片.sh > 构建/垫片构建.log 2>&1
+
+build_and_run() {
+    local src="$1"
+    local exe="$2"
+    local log="$3"
+    (
+        cd "$(dirname "$RIYUE")"
+        "$RIYUE" "$WINROOT/源/日月运行时/测试/$src" "$WINROOT/build-shim/$exe"
+    ) > "build-shim/$log" 2>&1
+    ./build-shim/$exe > "build-shim/$log.run" 2>&1
+    cat "build-shim/$log.run"
+}
+
+build_and_run 文件层.心 semantic_file.exe semantic_compile.log
+grep -q '^你好世界语义层$' build-shim/semantic_compile.log.run
+grep -q '^21$' build-shim/semantic_compile.log.run
+grep -q '^75eb3ff500f16eed2ae35ee7ec0d3c942fb112ba75bd0b85ad94ca1e254e233e$' build-shim/semantic_compile.log.run
+grep -q '^不存在返回0$' build-shim/semantic_compile.log.run
+grep -q '^目录不算文件$' build-shim/semantic_compile.log.run
+
+echo '---'
+build_and_run 网络进程.心 semantic_net.exe semantic_net_compile.log
+grep -q '^ping$' build-shim/semantic_net_compile.log.run
+grep -q '^7$' build-shim/semantic_net_compile.log.run
+
+echo '---'
+build_and_run 环境路径时间.心 semantic_env.exe semantic_env_compile.log
+grep -qF 'a\b.txt' build-shim/semantic_env_compile.log.run
+grep -qF 'a\b\c.txt' build-shim/semantic_env_compile.log.run
+grep -qF 'c.txt' build-shim/semantic_env_compile.log.run
+grep -qF 'D:\src\rysys\build-shim' build-shim/semantic_env_compile.log.run
+grep -q '^睡眠通过$' build-shim/semantic_env_compile.log.run
+grep -qE '^1[0-9]{12}$' build-shim/semantic_env_compile.log.run
+grep -q '^期限未超期:1$' build-shim/semantic_env_compile.log.run
+grep -q '^期限已超期:1$' build-shim/semantic_env_compile.log.run
+
+echo '---'
+build_and_run 错误码.心 semantic_error.exe semantic_error_compile.log
+grep -q '^0$' build-shim/semantic_error_compile.log.run
+grep -q '^-1$' build-shim/semantic_error_compile.log.run
+grep -q '^-2$' build-shim/semantic_error_compile.log.run
+grep -q '^-5$' build-shim/semantic_error_compile.log.run
+grep -q '^-8$' build-shim/semantic_error_compile.log.run
+grep -q '^-14$' build-shim/semantic_error_compile.log.run
+grep -q '^-121$' build-shim/semantic_error_compile.log.run
+grep -q '^成功$' build-shim/semantic_error_compile.log.run
+grep -q '^参数非法$' build-shim/semantic_error_compile.log.run
+grep -q '^不存在$' build-shim/semantic_error_compile.log.run
+grep -q '^读写失败$' build-shim/semantic_error_compile.log.run
+grep -q '^名称过长$' build-shim/semantic_error_compile.log.run
+grep -q '^句柄无效$' build-shim/semantic_error_compile.log.run
+grep -q '^连接被拒$' build-shim/semantic_error_compile.log.run
+grep -q '^未知错误$' build-shim/semantic_error_compile.log.run
+
+echo '---'
+build_and_run 文件进阶.心 semantic_adv.exe semantic_adv_compile.log
+grep -q '^重命名:$' build-shim/semantic_adv_compile.log.run
+grep -q '^0$' build-shim/semantic_adv_compile.log.run
+grep -q '^复制大小:$' build-shim/semantic_adv_compile.log.run
+grep -q '^6$' build-shim/semantic_adv_compile.log.run
+grep -q '^截断后:$' build-shim/semantic_adv_compile.log.run
+grep -q '^3$' build-shim/semantic_adv_compile.log.run
+grep -q '^只读:$' build-shim/semantic_adv_compile.log.run
+grep -q '^修改时间>0:$' build-shim/semantic_adv_compile.log.run
+grep -q '^目录条目>0:$' build-shim/semantic_adv_compile.log.run
+grep -q '^基目录读:$' build-shim/semantic_adv_compile.log.run
+grep -q '^abc$' build-shim/semantic_adv_compile.log.run
+grep -q '^穿越:$' build-shim/semantic_adv_compile.log.run
+grep -q '^-9$' build-shim/semantic_adv_compile.log.run
+grep -q '^进程退出:$' build-shim/semantic_adv_compile.log.run
+grep -q '^9$' build-shim/semantic_adv_compile.log.run
+
+echo '---'
+build_and_run 网络进阶.心 semantic_net2.exe semantic_net2_compile.log
+grep -q '^监听:1$' build-shim/semantic_net2_compile.log.run
+grep -q '^端口:1$' build-shim/semantic_net2_compile.log.run
+grep -q '^连接:1$' build-shim/semantic_net2_compile.log.run
+grep -q '^接受:1$' build-shim/semantic_net2_compile.log.run
+grep -q '^设超时:0$' build-shim/semantic_net2_compile.log.run
+grep -q '^发出:$' build-shim/semantic_net2_compile.log.run
+grep -q '^4$' build-shim/semantic_net2_compile.log.run
+grep -q '^ping$' build-shim/semantic_net2_compile.log.run
+grep -q '^半关闭:0$' build-shim/semantic_net2_compile.log.run
+grep -q '^对端EOF:0$' build-shim/semantic_net2_compile.log.run
+grep -q '^127.0.0.1$' build-shim/semantic_net2_compile.log.run
+grep -q '^超时:-12$' build-shim/semantic_net2_compile.log.run
+
+echo "日月语义层探针通过"

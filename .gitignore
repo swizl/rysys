@@ -14,3 +14,4 @@ src/msys2-runtime/x86_64-pc-riyue/
 *.log
 build-pacman/
 build-check/
+build-shim/
