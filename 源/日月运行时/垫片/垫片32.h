@@ -66,6 +66,10 @@ int   ryrt32_free_aligned(void* ptr);
 int   ryrt32_fill(void* ptr, int value, int bytes);
 void* ryrt32_map_readonly(const char* utf8_path, int* out_size);
 int   ryrt32_unmap(void* base);
+// 只读映射句柄：返回 >0 句柄 / 负 错误；大小为文件字节数。
+int   ryrt32_map_open(const char* utf8_path, int* out_size);
+void* ryrt32_map_base(int handle, int* out_size);
+int   ryrt32_map_close(int handle);
 
 #ifdef __cplusplus
 }

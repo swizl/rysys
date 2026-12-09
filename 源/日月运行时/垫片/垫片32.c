@@ -112,6 +112,26 @@ void* ryrt32_map_readonly(const char* utf8_path, int* out_size) {
 
 int ryrt32_unmap(void* base) { return (int)ryrt_unmap(base, 0); }
 
+int ryrt32_map_open(const char* utf8_path, int* out_size) {
+    int64_t size = 0;
+    int64_t h = ryrt_map_open(utf8_path, &size);
+    if (h < 0) return (int)h;
+    if (h > INT_MAX || size > INT_MAX) { ryrt_map_close(h); return RYRT_E_IO; }
+    if (out_size) *out_size = (int)size;
+    return (int)h;
+}
+
+void* ryrt32_map_base(int handle, int* out_size) {
+    int64_t size = 0;
+    void* base = ryrt_map_base((int64_t)handle, &size);
+    if (!base) return NULL;
+    if (size > INT_MAX) return NULL;
+    if (out_size) *out_size = (int)size;
+    return base;
+}
+
+int ryrt32_map_close(int handle) { return (int)ryrt_map_close((int64_t)handle); }
+
 // ---- P1 扩展：文件 / 目录句柄 / 修改时间 ----
 int ryrt32_file_open_at(int dir_handle, const char* utf8_rel, int mode) {
     int64_t r = ryrt_file_open_at((int64_t)dir_handle, utf8_rel, mode);

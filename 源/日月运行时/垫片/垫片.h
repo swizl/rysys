@@ -58,6 +58,7 @@ extern "C" {
 #define RYRT_句柄_同步   4
 #define RYRT_句柄_读写锁 5
 #define RYRT_句柄_条件   6
+#define RYRT_句柄_映射   7
 
 #define RYRT_权_读   1
 #define RYRT_权_写   2
@@ -161,6 +162,14 @@ void  ryrt_free(void* ptr);
 void  ryrt_fill(void* ptr, int value, int64_t bytes);
 void* ryrt_map_readonly(const char* utf8_path, int64_t* out_size);
 int64_t ryrt_unmap(void* base, int64_t size);
+
+// ---- 只读文件映射（句柄化，日月标准 9.2）----
+// 打开只读映射：成功返回映射句柄并把大小写入 out_size；失败为负错误码。
+int64_t ryrt_map_open(const char* utf8_path, int64_t* out_size);
+// 取映射基址与大小；句柄无效/类型不符返回 NULL（错误码经 ryrt_diag 不可得，调用方按 NULL 判定）。
+void* ryrt_map_base(int64_t 映射句柄, int64_t* out_size);
+// 解除映射并释放句柄；重复关闭返回 RYRT_E_BADHANDLE。
+int64_t ryrt_map_close(int64_t 映射句柄);
 
 #ifdef __cplusplus
 }

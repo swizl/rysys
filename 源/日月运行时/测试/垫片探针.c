@@ -109,6 +109,20 @@ int main(void) {
         检查("解除映射", ryrt_unmap(base, map_size) == RYRT_OK);
     }
 
+    // 句柄化映射：句柄 + 大小，基址可取，重复关闭 -14。
+    {
+        int64_t 映射大小 = 0;
+        int64_t 映射句柄 = ryrt_map_open(path, &映射大小);
+        检查("映射句柄打开", 映射句柄 > 0 && 映射大小 == size);
+        int64_t 基址大小 = 0;
+        void* 映射基址 = ryrt_map_base(映射句柄, &基址大小);
+        检查("映射基址可取", 映射基址 != NULL && 基址大小 == size &&
+             memcmp(映射基址, text, (size_t)size) == 0);
+        检查("映射句柄关闭", ryrt_map_close(映射句柄) == RYRT_OK);
+        检查("映射重复关闭", ryrt_map_close(映射句柄) == RYRT_E_BADHANDLE);
+        检查("映射句柄缺失", ryrt_map_open("构建/垫片探针/不存在.txt", &映射大小) == RYRT_E_NOTFOUND);
+    }
+
     char cwd[1024];
     memset(cwd, 0, sizeof(cwd));
     检查("当前目录", ryrt_getcwd(cwd, (int64_t)sizeof(cwd)) > 0);

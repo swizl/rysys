@@ -33,6 +33,10 @@ grep -q '^21$' build-shim/semantic_compile.log.run
 grep -q '^75eb3ff500f16eed2ae35ee7ec0d3c942fb112ba75bd0b85ad94ca1e254e233e$' build-shim/semantic_compile.log.run
 grep -q '^不存在返回0$' build-shim/semantic_compile.log.run
 grep -q '^目录不算文件$' build-shim/semantic_compile.log.run
+grep -q '^读取全部:21$' build-shim/semantic_compile.log.run
+grep -q '^空文件读:0$' build-shim/semantic_compile.log.run
+grep -q '^容量不足:1$' build-shim/semantic_compile.log.run
+grep -q '^缺失读:1$' build-shim/semantic_compile.log.run
 
 echo '---'
 build_and_run 网络进程.心 semantic_net.exe semantic_net_compile.log
@@ -152,6 +156,10 @@ echo '---'
 build_and_run 内存语义.心 semantic_mem.exe semantic_mem_compile.log
 grep -q '^内存映射:1$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存解除:0$' build-shim/semantic_mem_compile.log.run
+grep -q '^内存映射句柄:1$' build-shim/semantic_mem_compile.log.run
+grep -q '^映射基址:1$' build-shim/semantic_mem_compile.log.run
+grep -q '^映射句柄解除:0$' build-shim/semantic_mem_compile.log.run
+grep -q '^重复解除:1$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存对齐分配:1$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存清零:0$' build-shim/semantic_mem_compile.log.run
 grep -q '^内存释放对齐:0$' build-shim/semantic_mem_compile.log.run

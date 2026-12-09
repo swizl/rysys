@@ -661,6 +661,57 @@ int64_t ryrt_unmap(void* base, int64_t size) {
     return UnmapViewOfFile(base) ? RYRT_OK : 当前错误();
 }
 
+// 句柄化只读映射：把 base/size 收进句柄表，句柄类型 = 映射。
+typedef struct {
+    void* base;
+    int64_t size;
+} 映射对象;
+
+int64_t ryrt_map_open(const char* utf8_path, int64_t* out_size) {
+    if (out_size) *out_size = 0;
+    int64_t size = 0;
+    void* base = ryrt_map_readonly(utf8_path, &size);
+    if (!base) {
+        int64_t 存在 = ryrt_file_exists(utf8_path);
+        if (存在 < 0) return 存在;
+        return 存在 == 0 ? RYRT_E_NOTFOUND : RYRT_E_IO;
+    }
+    映射对象* 对象 = (映射对象*)malloc(sizeof(映射对象));
+    if (!对象) {
+        UnmapViewOfFile(base);
+        return RYRT_E_NOMEM;
+    }
+    对象->base = base;
+    对象->size = size;
+    int64_t 句柄 = 句柄登记(对象, RYRT_句柄_映射, RYRT_权_读);
+    if (句柄 < 0) {
+        free(对象);
+        UnmapViewOfFile(base);
+        return 句柄;
+    }
+    if (out_size) *out_size = size;
+    return 句柄;
+}
+
+void* ryrt_map_base(int64_t 映射句柄, int64_t* out_size) {
+    if (out_size) *out_size = 0;
+    void* 对象 = NULL;
+    if (句柄解析(映射句柄, RYRT_句柄_映射, RYRT_权_读, &对象) != RYRT_OK) return NULL;
+    映射对象* 映射 = (映射对象*)对象;
+    if (out_size) *out_size = 映射->size;
+    return 映射->base;
+}
+
+int64_t ryrt_map_close(int64_t 映射句柄) {
+    void* 对象 = NULL;
+    int rc = 句柄摘除(映射句柄, RYRT_句柄_映射, &对象);
+    if (rc != RYRT_OK) return rc;
+    映射对象* 映射 = (映射对象*)对象;
+    int64_t 结果 = UnmapViewOfFile(映射->base) ? RYRT_OK : 当前错误();
+    free(映射);
+    return 结果;
+}
+
 // ------------------------------------------------------------------
 // P1：文件扩展 / 目录句柄枚举 / 基目录打开
 // ------------------------------------------------------------------
