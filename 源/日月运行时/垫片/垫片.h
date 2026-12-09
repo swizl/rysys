@@ -56,6 +56,8 @@ extern "C" {
 #define RYRT_句柄_目录   2
 #define RYRT_句柄_套接字 3
 #define RYRT_句柄_同步   4
+#define RYRT_句柄_读写锁 5
+#define RYRT_句柄_条件   6
 
 #define RYRT_权_读   1
 #define RYRT_权_写   2

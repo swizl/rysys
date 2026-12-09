@@ -131,5 +131,13 @@ grep -q '^事件创建:1$' build-shim/semantic_sync_compile.log.run
 grep -q '^事件超时:-12$' build-shim/semantic_sync_compile.log.run
 grep -q '^事件置位:0$' build-shim/semantic_sync_compile.log.run
 grep -q '^事件复位:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^读写锁创建:1$' build-shim/semantic_sync_compile.log.run
+grep -q '^写锁:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^写解锁:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^读锁解锁:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^条件创建:1$' build-shim/semantic_sync_compile.log.run
+grep -q '^条件超时:-12$' build-shim/semantic_sync_compile.log.run
+grep -q '^条件唤醒:0$' build-shim/semantic_sync_compile.log.run
+grep -q '^条件关闭:0$' build-shim/semantic_sync_compile.log.run
 
 echo "日月语义层探针通过"

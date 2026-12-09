@@ -118,3 +118,141 @@ int ryrt32_sync_close(int handle) {
     if (rc != RYRT_OK) return rc;
     return CloseHandle((HANDLE)对象) ? RYRT_OK : RYRT_E_IO;
 }
+
+// ------------------------------------------------------------------
+// 读写锁（SRWLOCK）与条件变量（CONDITION_VARIABLE）
+// ------------------------------------------------------------------
+// 读写锁加锁无系统级超时接口：用 TryAcquire + 1ms 重试，按期限判定。
+typedef struct {
+    SRWLOCK 锁;
+} 读写锁对象;
+
+typedef struct {
+    CONDITION_VARIABLE 条件;
+} 条件对象;
+
+static int64_t 登记对象(void* 对象, int 类型) {
+    if (!对象) return RYRT_E_NOMEM;
+    int64_t 句柄 = 句柄登记(对象, 类型, RYRT_权_等待 | RYRT_权_写 | RYRT_权_控制);
+    if (句柄 < 0) free(对象);
+    return 句柄;
+}
+
+static int 取读写锁(int 句柄, int 权限, 读写锁对象** 出) {
+    void* 对象 = NULL;
+    int rc = 句柄解析((int64_t)句柄, RYRT_句柄_读写锁, 权限, &对象);
+    if (rc != RYRT_OK) return rc;
+    *出 = (读写锁对象*)对象;
+    return RYRT_OK;
+}
+
+static int 限时拿锁(SRWLOCK* 锁, int 独占, const int64_t* deadline) {
+    for (;;) {
+        BOOLEAN 得到 = 独占 ? TryAcquireSRWLockExclusive(锁) : TryAcquireSRWLockShared(锁);
+        if (得到) return RYRT_OK;
+        if (deadline) {
+            int64_t 现在 = ryrt_tick_ms();
+            if (现在 >= *deadline) return RYRT_E_TIMEOUT;
+        }
+        Sleep(1);
+    }
+}
+
+int ryrt32_sync_rw_create(void) {
+    读写锁对象* 对象 = (读写锁对象*)malloc(sizeof(读写锁对象));
+    if (!对象) return RYRT_E_NOMEM;
+    InitializeSRWLock(&对象->锁);
+    return (int)登记对象(对象, RYRT_句柄_读写锁);
+}
+
+int ryrt32_sync_rw_readlock(int handle, const int64_t* deadline) {
+    读写锁对象* 对象 = NULL;
+    int rc = 取读写锁(handle, RYRT_权_等待, &对象);
+    if (rc != RYRT_OK) return rc;
+    return 限时拿锁(&对象->锁, 0, deadline);
+}
+
+int ryrt32_sync_rw_writelock(int handle, const int64_t* deadline) {
+    读写锁对象* 对象 = NULL;
+    int rc = 取读写锁(handle, RYRT_权_等待, &对象);
+    if (rc != RYRT_OK) return rc;
+    return 限时拿锁(&对象->锁, 1, deadline);
+}
+
+int ryrt32_sync_rw_unlock_read(int handle) {
+    读写锁对象* 对象 = NULL;
+    int rc = 取读写锁(handle, RYRT_权_写, &对象);
+    if (rc != RYRT_OK) return rc;
+    ReleaseSRWLockShared(&对象->锁);
+    return RYRT_OK;
+}
+
+int ryrt32_sync_rw_unlock_write(int handle) {
+    读写锁对象* 对象 = NULL;
+    int rc = 取读写锁(handle, RYRT_权_写, &对象);
+    if (rc != RYRT_OK) return rc;
+    ReleaseSRWLockExclusive(&对象->锁);
+    return RYRT_OK;
+}
+
+int ryrt32_sync_rw_close(int handle) {
+    void* 对象 = NULL;
+    int rc = 句柄摘除((int64_t)handle, RYRT_句柄_读写锁, &对象);
+    if (rc != RYRT_OK) return rc;
+    free(对象);
+    return RYRT_OK;
+}
+
+static int 取条件(int 句柄, int 权限, 条件对象** 出) {
+    void* 对象 = NULL;
+    int rc = 句柄解析((int64_t)句柄, RYRT_句柄_条件, 权限, &对象);
+    if (rc != RYRT_OK) return rc;
+    *出 = (条件对象*)对象;
+    return RYRT_OK;
+}
+
+int ryrt32_sync_cond_create(void) {
+    条件对象* 对象 = (条件对象*)malloc(sizeof(条件对象));
+    if (!对象) return RYRT_E_NOMEM;
+    InitializeConditionVariable(&对象->条件);
+    return (int)登记对象(对象, RYRT_句柄_条件);
+}
+
+int ryrt32_sync_cond_wait(int cond, int rw, const int64_t* deadline) {
+    条件对象* 条件 = NULL;
+    int rc = 取条件(cond, RYRT_权_等待, &条件);
+    if (rc != RYRT_OK) return rc;
+    读写锁对象* 锁 = NULL;
+    rc = 取读写锁(rw, RYRT_权_写, &锁);
+    if (rc != RYRT_OK) return rc;
+    DWORD 毫秒 = 等待毫秒(deadline);
+    if (!SleepConditionVariableSRW(&条件->条件, &锁->锁, 毫秒, 0)) {
+        DWORD e = GetLastError();
+        return e == ERROR_TIMEOUT ? RYRT_E_TIMEOUT : RYRT_E_IO;
+    }
+    return RYRT_OK;
+}
+
+int ryrt32_sync_cond_wake_one(int cond) {
+    条件对象* 条件 = NULL;
+    int rc = 取条件(cond, RYRT_权_写, &条件);
+    if (rc != RYRT_OK) return rc;
+    WakeConditionVariable(&条件->条件);
+    return RYRT_OK;
+}
+
+int ryrt32_sync_cond_wake_all(int cond) {
+    条件对象* 条件 = NULL;
+    int rc = 取条件(cond, RYRT_权_写, &条件);
+    if (rc != RYRT_OK) return rc;
+    WakeAllConditionVariable(&条件->条件);
+    return RYRT_OK;
+}
+
+int ryrt32_sync_cond_close(int cond) {
+    void* 对象 = NULL;
+    int rc = 句柄摘除((int64_t)cond, RYRT_句柄_条件, &对象);
+    if (rc != RYRT_OK) return rc;
+    free(对象);
+    return RYRT_OK;
+}

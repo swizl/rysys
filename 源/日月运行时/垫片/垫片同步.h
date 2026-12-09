@@ -30,6 +30,22 @@ int ryrt32_sync_event_reset(int handle);
 // 关闭任意同步句柄；重复关闭返回 -14。
 int ryrt32_sync_close(int handle);
 
+// ---- 读写锁（SRWLOCK）：读共享 / 写独占，加锁可限时 ----
+int ryrt32_sync_rw_create(void);
+int ryrt32_sync_rw_readlock(int handle, const int64_t* deadline);
+int ryrt32_sync_rw_writelock(int handle, const int64_t* deadline);
+int ryrt32_sync_rw_unlock_read(int handle);
+int ryrt32_sync_rw_unlock_write(int handle);
+int ryrt32_sync_rw_close(int handle);
+
+// ---- 条件变量：等待时调用方必须持有同一读写锁的写锁 ----
+int ryrt32_sync_cond_create(void);
+// 0 被唤醒 / -12 到期（两种情况都会重新持有写锁）。
+int ryrt32_sync_cond_wait(int cond, int rw, const int64_t* deadline);
+int ryrt32_sync_cond_wake_one(int cond);
+int ryrt32_sync_cond_wake_all(int cond);
+int ryrt32_sync_cond_close(int cond);
+
 #ifdef __cplusplus
 }
 #endif
