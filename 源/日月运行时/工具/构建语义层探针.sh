@@ -209,4 +209,15 @@ grep -q '^线程写入:7$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程关闭:0$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程当前:1$' build-shim/semantic_thread_compile.log.run
 
+echo '---'
+build_and_run 原子.心 semantic_atomic.exe semantic_atomic_compile.log
+grep -q '^原子加载:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子存储:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子加:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子交换:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子比较交换:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子未命中:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^原子最终:1$' build-shim/semantic_atomic_compile.log.run
+grep -q '^非法序:-1$' build-shim/semantic_atomic_compile.log.run
+
 echo "日月语义层探针通过"

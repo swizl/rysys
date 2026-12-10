@@ -73,7 +73,18 @@ int   ryrt32_unmap(void* base);
 // 只读映射句柄：返回 >0 句柄 / 负 错误；大小为文件字节数。
 int   ryrt32_map_open(const char* utf8_path, int* out_size);
 void* ryrt32_map_base(int handle, int* out_size);
-int   ryrt32_map_close(int handle);
+int ryrt32_map_close(int handle);
+
+// 原子读写：addr 指向 4 字节对齐缓冲；内存序 0 松弛 / 1 获取 / 2 释放 / 3 获取释放 / 4 顺序一致。
+// load 仅接受 0/1/4，store 仅接受 0/2/4；非法地址或内存序返回 -1。
+int ryrt32_atomic_load(const void* addr, int order);
+int ryrt32_atomic_store(void* addr, int value, int order);
+// 返回加后的新值。
+int ryrt32_atomic_add(void* addr, int delta, int order);
+// 返回交换前的旧值。
+int ryrt32_atomic_exchange(void* addr, int value, int order);
+// 返回比较交换前的旧值（命中则写入新值）。
+int ryrt32_atomic_compare_exchange(void* addr, int expected, int desired, int order);
 
 #ifdef __cplusplus
 }

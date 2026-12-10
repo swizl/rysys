@@ -1,5 +1,7 @@
 #include "垫片32.h"
 #include <stddef.h>
+#include <stdint.h>
+#include <stdatomic.h>
 #include <limits.h>
 #include <malloc.h>
 
@@ -195,3 +197,57 @@ int ryrt32_dir_next(int dir_handle, char* out_name, int capacity, int* out_type)
 }
 
 int ryrt32_dir_close(int dir_handle) { return (int)ryrt_dir_close((int64_t)dir_handle); }
+
+// ---- 原子读写：显式内存序（C11；作用于调用方 4 字节对齐缓冲）----
+// 内存序：0 松弛 / 1 获取 / 2 释放 / 3 获取释放 / 4 顺序一致。
+static _Atomic(int32_t)* 原子指针(void* addr) { return (_Atomic(int32_t)*)addr; }
+
+static int 序有效_加载(int order) { return order == 0 || order == 1 || order == 4; }
+static int 序有效_存储(int order) { return order == 0 || order == 2 || order == 4; }
+static int 序有效_读改写(int order) { return order >= 0 && order <= 4; }
+
+static memory_order 序映射(int order) {
+    switch (order) {
+        case 0: return memory_order_relaxed;
+        case 1: return memory_order_acquire;
+        case 2: return memory_order_release;
+        case 3: return memory_order_acq_rel;
+        default: return memory_order_seq_cst;
+    }
+}
+
+int ryrt32_atomic_load(const void* addr, int order) {
+    if (!addr || !序有效_加载(order)) return RYRT_E_INVALID;
+    return (int)atomic_load_explicit((const _Atomic(int32_t)*)addr, 序映射(order));
+}
+
+int ryrt32_atomic_store(void* addr, int value, int order) {
+    if (!addr || !序有效_存储(order)) return RYRT_E_INVALID;
+    atomic_store_explicit(原子指针(addr), (int32_t)value, 序映射(order));
+    return RYRT_OK;
+}
+
+// 返回加后的新值。
+int ryrt32_atomic_add(void* addr, int delta, int order) {
+    if (!addr || !序有效_读改写(order)) return RYRT_E_INVALID;
+    int32_t 旧 = atomic_fetch_add_explicit(原子指针(addr), (int32_t)delta, 序映射(order));
+    return (int)(int32_t)((int64_t)旧 + (int64_t)delta);
+}
+
+// 返回交换前的旧值。
+int ryrt32_atomic_exchange(void* addr, int value, int order) {
+    if (!addr || !序有效_读改写(order)) return RYRT_E_INVALID;
+    return (int)atomic_exchange_explicit(原子指针(addr), (int32_t)value, 序映射(order));
+}
+
+// 返回比较交换前的旧值（命中则写入新值，未命中只回旧值）。
+int ryrt32_atomic_compare_exchange(void* addr, int expected, int desired, int order) {
+    if (!addr || !序有效_读改写(order)) return RYRT_E_INVALID;
+    int32_t 期望 = (int32_t)expected;
+    memory_order 失 = (order == 0 || order == 2) ? memory_order_relaxed
+                    : (order == 1 || order == 3) ? memory_order_acquire
+                    : memory_order_seq_cst;
+    atomic_compare_exchange_strong_explicit(原子指针(addr), &期望, (int32_t)desired,
+                                            序映射(order), 失);
+    return (int)期望;
+}
