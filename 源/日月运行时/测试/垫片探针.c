@@ -15,15 +15,35 @@ static void 检查(const char* 名, int 条件) {
     if (!条件) 失败++;
 }
 
-// 句柄继承自测的子进程模式：接入父进程显式继承的事件并置位，退出码 42。
+// 自测子进程模式（父进程经环境变量触发）：
+//   RYRT_INHERIT_CHILD=<值>：接入继承的事件并置位，退出码 42；
+//   RYRT_EMPTY_CHECK=1：读取空值变量 RYRT_EMPTY，退出码 43=存在且为空 / 44=不存在 / 45=其他。
 static int 继承子模式(void) {
     char 值[32];
     DWORD 长 = GetEnvironmentVariableA("RYRT_INHERIT_CHILD", 值, (DWORD)sizeof(值));
-    if (长 == 0 || 长 >= sizeof(值)) return -1;
-    int 句柄 = ryrt32_sync_attach(atoi(值));
-    if (句柄 <= 0) return 90;
-    if (ryrt32_sync_event_set(句柄) != RYRT_OK) return 91;
-    return 42;
+    if (长 > 0 && 长 < sizeof(值)) {
+        int 句柄 = ryrt32_sync_attach(atoi(值));
+        if (句柄 <= 0) return 90;
+        if (ryrt32_sync_event_set(句柄) != RYRT_OK) return 91;
+        return 42;
+    }
+    长 = GetEnvironmentVariableA("RYRT_EMPTY_CHECK", 值, (DWORD)sizeof(值));
+    if (长 > 0 && 长 < sizeof(值)) {
+        char 空值[8];
+        memset(空值, 0, sizeof(空值));
+        int64_t r = ryrt32_getenv("RYRT_EMPTY", 空值, (int)sizeof(空值));
+        if (r == 0 && 空值[0] == 0) return 43;
+        return r == RYRT_E_NOTFOUND ? 44 : 45;
+    }
+    return -1;
+}
+
+// 取自身 exe 的 UTF-8 路径（中文目录下 GetModuleFileNameA 的 ANSI 结果不可用）。
+static int 取自身路径(char* out, int capacity) {
+    wchar_t 宽[MAX_PATH + 8];
+    DWORD 宽长 = GetModuleFileNameW(NULL, 宽, (DWORD)(sizeof(宽) / sizeof(宽[0])));
+    if (宽长 == 0) return 0;
+    return WideCharToMultiByte(CP_UTF8, 0, 宽, (int)宽长, out, capacity - 1, NULL, NULL);
 }
 
 static DWORD WINAPI 客户端线程(LPVOID 参数) {
@@ -294,12 +314,7 @@ int main(void) {
 
         char 自身[MAX_PATH * 3 + 8];
         memset(自身, 0, sizeof(自身));
-        wchar_t 自身宽[MAX_PATH + 8];
-        DWORD 宽长 = GetModuleFileNameW(NULL, 自身宽, (DWORD)(sizeof(自身宽) / sizeof(自身宽[0])));
-        int 自身长 = 宽长 > 0
-            ? WideCharToMultiByte(CP_UTF8, 0, 自身宽, (int)宽长, 自身, (int)sizeof(自身) - 1, NULL, NULL)
-            : 0;
-        检查("P3 取自身路径", 自身长 > 0);
+        检查("P3 取自身路径", 取自身路径(自身, (int)sizeof(自身)) > 0);
 
         char 环境行[64];
         snprintf(环境行, sizeof(环境行), "RYRT_INHERIT_CHILD=%d", 系统值);
@@ -315,6 +330,21 @@ int main(void) {
         检查("P3 继承同步关闭", ryrt32_sync_close(事件) == RYRT_OK);
 
         检查("P3 继承无效句柄拒绝", ryrt32_process_create_inherit(自身, "", 0) == RYRT_E_BADHANDLE);
+    }
+
+    // ---- P3：空值环境变量（存在但为空 ≠ 不存在） ----
+    {
+        char 自身[MAX_PATH * 3 + 8];
+        memset(自身, 0, sizeof(自身));
+        if (取自身路径(自身, (int)sizeof(自身)) > 0) {
+            ryrt32_process_set_env("RYRT_EMPTY_CHECK=1\nRYRT_EMPTY=");
+            int 子 = ryrt32_process_create(自身, "");
+            检查("P3 空值子进程创建", 子 > 0);
+            int 子码 = -1;
+            检查("P3 空值环境区分", 子 > 0 &&
+                 ryrt32_process_wait(子, 5000, &子码) == RYRT_OK && 子码 == 43);
+            if (子 > 0) 检查("P3 空值子进程关闭", ryrt32_process_close(子) == RYRT_OK);
+        }
     }
 
     // ---- P3：路径校验 / 链接跟随 / 句柄诊断 ----

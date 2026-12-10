@@ -678,6 +678,7 @@ int64_t ryrt_getenv(const char* utf8_name, char* out, int64_t capacity) {
     if (!out || capacity <= 0) return RYRT_E_INVALID;
     wchar_t* w = 转宽(utf8_name);
     if (!w) return RYRT_E_UTF8;
+    // 查询长度时返回含 NUL 的所需字符数：空值变量为 1，不存在才为 0。
     DWORD need = GetEnvironmentVariableW(w, NULL, 0);
     if (need == 0) {
         DWORD e = GetLastError();
@@ -686,9 +687,16 @@ int64_t ryrt_getenv(const char* utf8_name, char* out, int64_t capacity) {
     }
     wchar_t* value = (wchar_t*)malloc((size_t)need * sizeof(wchar_t));
     if (!value) { free(w); return RYRT_E_NOMEM; }
+    SetLastError(ERROR_SUCCESS);
     DWORD got = GetEnvironmentVariableW(w, value, need);
+    DWORD 读错 = GetLastError();
     free(w);
-    if (got == 0) { free(value); return 当前错误(); }
+    if (got == 0) {
+        // 空值变量：长度 0 且 ERROR_SUCCESS；仅真正的失败才返回错误码。
+        if (读错 == ERROR_SUCCESS) { free(value); out[0] = 0; return 0; }
+        free(value);
+        return 错误码(读错);
+    }
     int64_t n = 转窄(value, out, capacity);
     free(value);
     return n;
