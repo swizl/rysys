@@ -206,6 +206,8 @@ grep -q '^线程创建:1$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程句柄:1$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程等待:0$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程写入:7$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程具名创建:1$' build-shim/semantic_thread_compile.log.run
+grep -q '^线程具名写入:11$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程关闭:0$' build-shim/semantic_thread_compile.log.run
 grep -q '^线程当前:1$' build-shim/semantic_thread_compile.log.run
 
