@@ -220,4 +220,13 @@ grep -q '^原子未命中:1$' build-shim/semantic_atomic_compile.log.run
 grep -q '^原子最终:1$' build-shim/semantic_atomic_compile.log.run
 grep -q '^非法序:-1$' build-shim/semantic_atomic_compile.log.run
 
+echo '---'
+build_and_run 句柄继承.心 semantic_inherit.exe semantic_inherit_compile.log
+grep -q '^继承值:1$' build-shim/semantic_inherit_compile.log.run
+grep -q '^继承值无效:-14$' build-shim/semantic_inherit_compile.log.run
+grep -q '^接入无效:-14$' build-shim/semantic_inherit_compile.log.run
+grep -q '^白名单拒绝:-14$' build-shim/semantic_inherit_compile.log.run
+grep -q '^继承创建:1$' build-shim/semantic_inherit_compile.log.run
+grep -q '^事件关闭:1$' build-shim/semantic_inherit_compile.log.run
+
 echo "日月语义层探针通过"

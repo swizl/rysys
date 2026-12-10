@@ -1,7 +1,9 @@
 #include "../垫片/垫片.h"
 #include "../垫片/垫片32.h"
 #include "../垫片/垫片网络.h"
+#include "../垫片/垫片同步.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <winsock2.h>
 #include <windows.h>
@@ -11,6 +13,17 @@ static int 失败 = 0;
 static void 检查(const char* 名, int 条件) {
     printf("%s %s\n", 条件 ? "PASS" : "FAIL", 名);
     if (!条件) 失败++;
+}
+
+// 句柄继承自测的子进程模式：接入父进程显式继承的事件并置位，退出码 42。
+static int 继承子模式(void) {
+    char 值[32];
+    DWORD 长 = GetEnvironmentVariableA("RYRT_INHERIT_CHILD", 值, (DWORD)sizeof(值));
+    if (长 == 0 || 长 >= sizeof(值)) return -1;
+    int 句柄 = ryrt32_sync_attach(atoi(值));
+    if (句柄 <= 0) return 90;
+    if (ryrt32_sync_event_set(句柄) != RYRT_OK) return 91;
+    return 42;
 }
 
 static DWORD WINAPI 客户端线程(LPVOID 参数) {
@@ -26,6 +39,9 @@ static DWORD WINAPI 客户端线程(LPVOID 参数) {
 }
 
 int main(void) {
+    int 子模式码 = 继承子模式();
+    if (子模式码 >= 0) return 子模式码;
+
     const char* dir = "构建/垫片探针";
     const char* path = "构建/垫片探针/测试.txt";
     const char* text = "你好，日月运行时\nabcdef";
@@ -265,6 +281,40 @@ int main(void) {
 
         ryrt_file_delete(乙);
         ryrt_file_delete(丙);
+    }
+
+    // ---- P3：句柄继承（显式单句柄白名单 + 子进程接入） ----
+    {
+        int 事件 = ryrt32_sync_event_create(0, 0);
+        检查("P3 继承事件创建", 事件 > 0);
+        int 系统值 = ryrt32_sync_system_value(事件);
+        检查("P3 系统值有效", 系统值 > 0);
+        检查("P3 系统值无效句柄", ryrt32_sync_system_value(0) == RYRT_E_BADHANDLE);
+        检查("P3 接入无效值", ryrt32_sync_attach(0) == RYRT_E_BADHANDLE);
+
+        char 自身[MAX_PATH * 3 + 8];
+        memset(自身, 0, sizeof(自身));
+        wchar_t 自身宽[MAX_PATH + 8];
+        DWORD 宽长 = GetModuleFileNameW(NULL, 自身宽, (DWORD)(sizeof(自身宽) / sizeof(自身宽[0])));
+        int 自身长 = 宽长 > 0
+            ? WideCharToMultiByte(CP_UTF8, 0, 自身宽, (int)宽长, 自身, (int)sizeof(自身) - 1, NULL, NULL)
+            : 0;
+        检查("P3 取自身路径", 自身长 > 0);
+
+        char 环境行[64];
+        snprintf(环境行, sizeof(环境行), "RYRT_INHERIT_CHILD=%d", 系统值);
+        ryrt32_process_set_env(环境行);
+
+        int 子 = ryrt32_process_create_inherit(自身, "", 事件);
+        检查("P3 继承创建", 子 > 0);
+        int 子码 = -1;
+        检查("P3 继承等待", 子 > 0 && ryrt32_process_wait(子, 5000, &子码) == RYRT_OK && 子码 == 42);
+        int64_t 期限 = ryrt_tick_ms() + 5000;
+        检查("P3 子进程置位事件", ryrt32_sync_event_wait(事件, &期限) == RYRT_OK);
+        if (子 > 0) 检查("P3 继承进程关闭", ryrt32_process_close(子) == RYRT_OK);
+        检查("P3 继承同步关闭", ryrt32_sync_close(事件) == RYRT_OK);
+
+        检查("P3 继承无效句柄拒绝", ryrt32_process_create_inherit(自身, "", 0) == RYRT_E_BADHANDLE);
     }
 
     // ---- P3：路径校验 / 链接跟随 / 句柄诊断 ----

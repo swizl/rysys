@@ -119,6 +119,20 @@ int ryrt32_sync_close(int handle) {
     return CloseHandle((HANDLE)对象) ? RYRT_OK : RYRT_E_IO;
 }
 
+// 句柄继承：取 OS 值交给子进程（父），或接入继承到的值（子）。
+int ryrt32_sync_system_value(int handle) {
+    HANDLE h = NULL;
+    int rc = 取对象(handle, RYRT_权_等待, &h);
+    if (rc != RYRT_OK) return rc;
+    return (int)(intptr_t)h;
+}
+
+int ryrt32_sync_attach(int os_value) {
+    if (os_value <= 0) return RYRT_E_BADHANDLE;
+    return (int)登记((HANDLE)(intptr_t)os_value,
+                     RYRT_权_等待 | RYRT_权_写 | RYRT_权_控制);
+}
+
 // ------------------------------------------------------------------
 // 读写锁（SRWLOCK）与条件变量（CONDITION_VARIABLE）
 // ------------------------------------------------------------------

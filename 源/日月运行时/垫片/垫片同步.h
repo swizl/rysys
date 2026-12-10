@@ -30,6 +30,12 @@ int ryrt32_sync_event_reset(int handle);
 // 关闭任意同步句柄；重复关闭返回 -14。
 int ryrt32_sync_close(int handle);
 
+// ---- 句柄继承：父进程取 OS 值交子进程；子进程接入继承到的值 ----
+// 返回同步句柄对应的 OS 句柄数值（>0）；句柄无效 -14。
+int ryrt32_sync_system_value(int handle);
+// 把继承得到的 OS 句柄登记为本进程的同步句柄；值 <= 0 返回 -14。
+int ryrt32_sync_attach(int os_value);
+
 // ---- 读写锁（SRWLOCK）：读共享 / 写独占，加锁可限时 ----
 int ryrt32_sync_rw_create(void);
 int ryrt32_sync_rw_readlock(int handle, const int64_t* deadline);

@@ -610,6 +610,65 @@ int ryrt32_process_create(const char* program_utf8, const char* args_lines_utf8)
     return (int)句柄;
 }
 
+int ryrt32_process_create_inherit(const char* program_utf8, const char* args_lines_utf8,
+                                  int inherit_handle) {
+    void* 继承对象 = NULL;
+    int rc = 句柄解析((int64_t)inherit_handle, RYRT_句柄_同步, RYRT_权_等待, &继承对象);
+    if (rc != RYRT_OK) return rc;
+    HANDLE 继承 = (HANDLE)继承对象;
+
+    wchar_t* 程序 = utf8_to_wide(program_utf8);
+    if (!程序) return RYRT_E_UTF8;
+    int 构造码 = RYRT_OK;
+    wchar_t* 命令行 = 构造命令行(程序, args_lines_utf8 ? args_lines_utf8 : "", &构造码);
+    if (!命令行) { free(程序); return 构造码; }
+    wchar_t* 环境块 = NULL;
+    if (待用环境有效) {
+        环境块 = 待用环境;
+        待用环境 = NULL;
+        待用环境有效 = 0;
+    }
+    // 只给白名单里的句柄开可继承位；创建后立即恢复原标志。
+    DWORD 旧标志 = 0;
+    int 置位 = GetHandleInformation(继承, &旧标志) &&
+               SetHandleInformation(继承, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
+    if (!置位) {
+        free(环境块);
+        free(命令行);
+        free(程序);
+        return RYRT_E_IO;
+    }
+    STARTUPINFOW si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    si.cb = sizeof(si);
+    memset(&pi, 0, sizeof(pi));
+    DWORD 标志 = CREATE_NO_WINDOW;
+    if (环境块) 标志 |= CREATE_UNICODE_ENVIRONMENT;
+    BOOL ok = CreateProcessW(程序, 命令行, NULL, NULL, TRUE, 标志, 环境块, NULL, &si, &pi);
+    DWORD e = GetLastError();
+    SetHandleInformation(继承, HANDLE_FLAG_INHERIT, 旧标志 & HANDLE_FLAG_INHERIT);
+    free(环境块);
+    free(命令行);
+    free(程序);
+    if (!ok) { SetLastError(e); return 进程错误(e); }
+    CloseHandle(pi.hThread);
+    进程对象* 对象 = (进程对象*)malloc(sizeof(进程对象));
+    if (!对象) {
+        TerminateProcess(pi.hProcess, 1);
+        CloseHandle(pi.hProcess);
+        return RYRT_E_NOMEM;
+    }
+    对象->进程 = pi.hProcess;
+    int64_t 句柄 = 句柄登记(对象, RYRT_句柄_进程, RYRT_权_等待 | RYRT_权_控制);
+    if (句柄 < 0) {
+        CloseHandle(pi.hProcess);
+        free(对象);
+        return (int)句柄;
+    }
+    return (int)句柄;
+}
+
 int ryrt32_process_wait(int handle, int timeout_ms, int* out_exit) {
     if (out_exit) *out_exit = -1;
     void* 对象 = NULL;

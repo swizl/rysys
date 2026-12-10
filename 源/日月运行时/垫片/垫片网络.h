@@ -66,6 +66,9 @@ int ryrt32_udp_recv_from(int sock, void* buf, int len, char* out_addr);
 // 进程句柄：创建后不等待；等待 timeout_ms < 0 = 无限，到期 -12；终止后仍可等待取退出码。
 // 句柄须用 ryrt32_process_close 关闭（重复关闭 -14）。
 int ryrt32_process_create(const char* program_utf8, const char* args_lines_utf8);
+// 显式继承一个同步句柄：handle 为 ryrt32_sync_* 的运行时句柄；
+// 创建前仅对该 OS 句柄置可继承位，创建后恢复；子进程用 ryrt32_sync_attach 接入。
+int ryrt32_process_create_inherit(const char* program_utf8, const char* args_lines_utf8, int handle);
 int ryrt32_process_wait(int handle, int timeout_ms, int* out_exit);
 int ryrt32_process_terminate(int handle);
 int ryrt32_process_close(int handle);
