@@ -3292,7 +3292,7 @@ pthread_kill (pthread_t thread, 整数 sig)
     rval = ESRCH;
   否则 如果 (sig)
     {
-      rval = (整数) sig_send (NULL, si, thread->cygtls);
+      rval = (整数) __sigset_to_ulong (sig_send (NULL, si, thread->cygtls));
       如果 (rval == -1)
 	rval = get_errno ();
     }
@@ -3335,7 +3335,7 @@ pthread_sigqueue (pthread_t thread, 整数 sig, 常量 联合体 sigval value)
   si.si_value = value;
   si.si_pid = myself->pid;
   si.si_uid = myself->uid;
-  返回 (整数) sig_send (NULL, si, thread->cygtls);
+  返回 (整数) __sigset_to_ulong (sig_send (NULL, si, thread->cygtls));
 }
 
 /* Cancelability */

@@ -10,6 +10,13 @@ details. */
 #include <signal.h>
 #include "sync.h"
 
+#ifdef __日月_musl运行库__
+/* Cygwin 的 sigset_t 是单个掩码字（见 newlib_compat.h）。 */
+#define __sigset_to_ulong(s)	((无符号 长整型) (s))
+#else
+#define __sigset_to_ulong(s)	((无符号 长整型) (s))
+#endif
+
 #ifdef _NSIG
 枚举
 {
@@ -110,7 +117,7 @@ sigset_t sig_send (_pinfo *, 整数, 类 _cygtls * = NULL);
 公开:
   lock_signals ()
   {
-    worked = (布尔类型) sig_send (NULL, __SIGHOLD) == 0;
+    worked = (布尔类型) __sigset_to_ulong (sig_send (NULL, __SIGHOLD)) == 0;
   }
   运算符 整数 () 常量
   {

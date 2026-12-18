@@ -45,13 +45,13 @@
 
 ## 文件职责
 
-- 顶层 `CMakeLists.txt`：唯一构建入口，参数、ExternalProject 编排、CTest、CPack。
+- 顶层 `构建清单.txt`：唯一构建入口，参数、ExternalProject 编排、CTest、CPack。
 - `cmake/宿主工具.cmake`：查找并校验工具与 sysroot，生成工具路径清单。
 - `cmake/源码依赖.cmake`：newlib、启动库、cygserver 的源码构建规则。
 - `工具/构建运行时.sh`：薄封装，从自身位置推导仓库根目录，支持 `configure/build/test/package/clean`。
 - runtime `构建清单.txt`：移除旧静态库复制，接收新依赖路径，增加 install 规则。
 - runtime 工具链文件：移除 LLVM 和 sysroot 的机器相关默认值。
-- `测试/runtime_smoke.sh`：只测试新构建产物，可指定安装前缀，不使用旧二进制。
+- `测试/运行时冒烟.sh`：只测试新构建产物，可指定安装前缀，不使用旧二进制。
 - `测试/干净构建.sh`：在独立目录执行完整构建、安装、ZIP 解压验证和两次哈希比较。
 
 ## 安装布局

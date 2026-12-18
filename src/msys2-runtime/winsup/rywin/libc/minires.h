@@ -11,6 +11,7 @@ details. */
 #include "winsup.h"
 #include <string.h>
 #include <malloc.h>
+#include <sys/param.h>		/* MIN/MAX */
 #include <stdlib.h>
 #include <ctype.h>
 #include <sys/time.h>

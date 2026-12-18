@@ -66,6 +66,15 @@ details. */
 
 空 dll_crt0_0 ();
 
+#ifdef __日月_musl运行库__
+/* rysys musl 移植层（lib/../../musl-rywin/dll/ry_dll_init.c）：
+ * 合成 envp/auxv、初始化 musl 的 TLS/环境/stdio。必须在 DLL_PROCESS_ATTACH
+ * 阶段、任何 libc 调用之前完成。 */
+外部 "C" 空 ry_dll_global_init ();
+/* 对称的收尾：atexit 回调、全局析构、musl stdio 冲刷。 */
+外部 "C" 空 ry_dll_global_fini ();
+#endif
+
 /* Non-static fake variable so GCC doesn't second-guess if we *really*
    need the alloca'd space in the DLL_PROCESS_ATTACH case below... */
 空 *alloca_dummy;
@@ -78,6 +87,9 @@ dll_entry (HANDLE h, DWORD reason, 空 *static_load)
   开关 (reason)
     {
     情况 DLL_PROCESS_ATTACH:
+#ifdef __日月_musl运行库__
+      ry_dll_global_init ();
+#endif
       init_console_handler (假);
 
       cygwin_hmodule = (HMODULE) h;
@@ -98,6 +110,9 @@ dll_entry (HANDLE h, DWORD reason, 空 *static_load)
       dll_finished_loading = 真;
       中断;
     情况 DLL_PROCESS_DETACH:
+#ifdef __日月_musl运行库__
+      ry_dll_global_fini ();
+#endif
       如果 (dynamically_loaded)
 	shared_destroy ();
       中断;

@@ -6,10 +6,10 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 WINROOT=$(cd "$ROOT" && pwd -W)
-LLVM=${RYWIN_LLVM_ROOT:-/d/src/riyue/llvm/llvm-build}
-RIYUE=${RIYUE_COMPILER:-/d/src/riyue/riyue/日月.exe}
+LLVM=${RYWIN_LLVM_ROOT:-$ROOT/../rylang/llvm/llvm-build}
+RIYUE=${RIYUE_COMPILER:-$ROOT/../rylang/riyue/日月.exe}
 
-export PATH="$LLVM/bin:/c/tools/msys64/mingw64/bin:/usr/bin:/bin:$PATH"
+export PATH="$LLVM/bin:/d/msys2/mingw64/bin:/usr/bin:/bin:$PATH"
 export MSYS2_ARG_CONV_EXCL='*'
 
 cd "$ROOT"

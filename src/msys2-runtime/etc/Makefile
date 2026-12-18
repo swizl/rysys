@@ -133,12 +133,12 @@ am__can_run_installinfo = \
     *) (install-info --version) >/dev/null 2>&1;; \
   esac
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-ACLOCAL = ${SHELL} /d/src/rysys/src/msys2-runtime/missing aclocal-1.15
+ACLOCAL = ${SHELL} /d/src/riyue/rysys/src/msys2-runtime/missing aclocal-1.15
 AMTAR = $${TAR-tar}
 AM_DEFAULT_VERBOSITY = 0
-AUTOCONF = ${SHELL} /d/src/rysys/src/msys2-runtime/missing autoconf
-AUTOHEADER = ${SHELL} /d/src/rysys/src/msys2-runtime/missing autoheader
-AUTOMAKE = ${SHELL} /d/src/rysys/src/msys2-runtime/missing automake-1.15
+AUTOCONF = ${SHELL} /d/src/riyue/rysys/src/msys2-runtime/missing autoconf
+AUTOHEADER = ${SHELL} /d/src/riyue/rysys/src/msys2-runtime/missing autoheader
+AUTOMAKE = ${SHELL} /d/src/riyue/rysys/src/msys2-runtime/missing automake-1.15
 AWK = gawk
 CYGPATH_W = cygpath -w
 DEFS = -DPACKAGE_NAME=\"etc\" -DPACKAGE_TARNAME=\"etc\" -DPACKAGE_VERSION=\"0\" -DPACKAGE_STRING=\"etc\ 0\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"etc\" -DVERSION=\"0\"
@@ -154,7 +154,7 @@ LIBOBJS =
 LIBS = 
 LTLIBOBJS = 
 MAINT = #
-MAKEINFO = /d/src/rysys/src/msys2-runtime/missing makeinfo --split-size=5000000
+MAKEINFO = /d/src/riyue/rysys/src/msys2-runtime/missing makeinfo --split-size=5000000
 MKDIR_P = /usr/bin/mkdir -p
 PACKAGE = etc
 PACKAGE_BUGREPORT = 
@@ -168,10 +168,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = strip
 VERSION = 0
-abs_builddir = /d/src/rysys/src/msys2-runtime/etc
-abs_srcdir = /d/src/rysys/src/msys2-runtime/etc
-abs_top_builddir = /d/src/rysys/src/msys2-runtime/etc
-abs_top_srcdir = /d/src/rysys/src/msys2-runtime/etc
+abs_builddir = /d/src/riyue/rysys/src/msys2-runtime/etc
+abs_srcdir = /d/src/riyue/rysys/src/msys2-runtime/etc
+abs_top_builddir = /d/src/riyue/rysys/src/msys2-runtime/etc
+abs_top_srcdir = /d/src/riyue/rysys/src/msys2-runtime/etc
 am__leading_dot = .
 am__tar = $${TAR-tar} chof - "$$tardir"
 am__untar = $${TAR-tar} xf -
@@ -187,7 +187,7 @@ host_alias = x86_64-pc-cygwin
 htmldir = ${docdir}
 includedir = ${prefix}/include
 infodir = ${datarootdir}/info
-install_sh = ${SHELL} /d/src/rysys/src/msys2-runtime/install-sh
+install_sh = ${SHELL} /d/src/riyue/rysys/src/msys2-runtime/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localedir = ${datarootdir}/locale

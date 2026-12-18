@@ -3051,18 +3051,25 @@ _cygwin_istext_for_stdio (整数 fd)
 静态 整数
 设置模式辅助 (结构体 _reent *ptr __unused, FILE *f)
 {
+#ifdef __日月_musl运行库__
+  /* musl 后端没有 newlib 的 __sFILE/_flags：文本/二进制模式由 fdtab 的
+     fhandler 标志维护（_setmode 已设置），这里无需同步 FILE 状态。 */
+  (空) f;
+  返回 0;
+#else
   如果 (fileno (f) != _my_tls.locals.setmode_file)
     {
       syscall_printf ("improbable, but %d != %d", fileno (f), _my_tls.locals.setmode_file);
       返回 0;
     }
   syscall_printf ("file was %s now %s", f->_flags & __SCLE ? "text" : "binary",
-		  _my_tls.locals.setmode_mode & O_TEXT ? "text" : "binary");
+                  _my_tls.locals.setmode_mode & O_TEXT ? "text" : "binary");
   如果 (_my_tls.locals.setmode_mode & O_TEXT)
     f->_flags |= __SCLE;
   否则
     f->_flags &= ~__SCLE;
   返回 0;
+#endif
 }
 
 外部 "C" 整数
@@ -4441,6 +4448,9 @@ endusershell ()
   shell_index = 0;
 }
 
+/* musl 后端自带 flockfile 家族（libc.a），winsup 不再重复定义，
+   否则链接期与 musl 同名符号冲突。 */
+#ifndef __日月_musl运行库__
 外部 "C" 空
 flockfile (FILE *file)
 {
@@ -4458,6 +4468,7 @@ funlockfile (FILE *file)
 {
   _funlockfile (file);
 }
+#endif /* !__日月_musl运行库__ */
 
 外部 "C" FILE *
 popen (常量 字符 *command, 常量 字符 *in_type)

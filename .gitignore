@@ -1,4 +1,5 @@
 构建/
+.build/
 .git_upstream/
 *.o
 *.obj

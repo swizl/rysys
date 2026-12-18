@@ -12,7 +12,12 @@ details. */
 #include_next <wchar.h>
 
 /* Internal headers from newlib */
+#ifdef __日月_musl运行库__
+/* musl 后端：locale 引擎已迁入 winsup，从 -I 目录解析本地副本。 */
+#include "setlocale.h"
+#else
 #include "../locale/setlocale.h"
+#endif
 #include <uchar.h>
 
 #define ENCODING_LEN 31

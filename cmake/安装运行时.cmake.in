@@ -1,9 +1,0 @@
-# 安装阶段调用运行时子项目的安装规则。
-# @CMAKE_COMMAND@ 与 @RUNTIME_BUILD@ 在配置阶段替换；
-# 安装前缀取安装时的实际 ${CMAKE_INSTALL_PREFIX}，因此 --prefix 与 DESTDIR 均生效。
-execute_process(
-    COMMAND "@CMAKE_COMMAND@" --install "@RUNTIME_BUILD@" --prefix "${CMAKE_INSTALL_PREFIX}"
-    RESULT_VARIABLE _rywin_rc)
-if(NOT _rywin_rc EQUAL 0)
-    message(FATAL_ERROR "运行时子项目安装失败：${_rywin_rc}")
-endif()

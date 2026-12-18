@@ -861,7 +861,7 @@ _pinfo::commune_request (__uint32_t code, ...)
   ProtectHandle (request_sync);
 
   si.si_signo = __SIGCOMMUNE;
-  如果 (sig_send (这个, si))
+  如果 (__sigset_to_ulong (sig_send (这个, si)))
     {
       ForceCloseHandle (request_sync);	/* don't signal semaphore since there was apparently no receiving process */
       request_sync = NULL;

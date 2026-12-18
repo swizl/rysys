@@ -39,7 +39,11 @@ __RCSID("$NetBSD: strptime.c,v 1.28 2008/04/28 20:23:01 martin Exp $");
 #endif
 
 #ifdef __日月__
+#ifdef __日月_musl运行库__
+#include "setlocale.h"		/* 迁入的 locale 引擎（libc/locale） */
+#else
 #include "../locale/setlocale.h"
+#endif
 #else
 #include "namespace.h"
 #include <sys/localedef.h>
@@ -728,7 +732,11 @@ literal:
 					tm->tm_isdst = i;
 #ifdef TM_GMTOFF
 					如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
+#ifdef __日月_musl运行库__
+					  tm->TM_GMTOFF = -(_timezone);
+#else
 					  tm->TM_GMTOFF = -(timezone);
+#endif
 #endif
 #ifdef TM_ZONE
 					如果 (CYGWIN_VERSION_CHECK_FOR_EXTRA_TM_MEMBERS)
@@ -827,6 +835,10 @@ literal:
 	返回 (字符 *) bp;
 }
 
+#ifdef __日月_musl运行库__
+/* musl 的 <time.h> 不声明 strptime_l，必须显式给 C 链接（导出 ABI）。 */
+外部 "C"
+#endif
 字符 *
 strptime_l (常量 字符 *__restrict buf, 常量 字符 *__restrict fmt,
 	    结构体 tm *__restrict tm, locale_t locale)

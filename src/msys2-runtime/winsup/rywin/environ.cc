@@ -568,12 +568,14 @@ getenv (常量 字符 *name)
 
 /* This function is required so that newlib uses the same environment
    as Cygwin. */
+#ifndef _getenv_r	/* musl 后端：setlocale.h 的 newlib_r.h 把它映射为 getenv */
 外部 "C" 字符 *
 _getenv_r (结构体 _reent *, 常量 字符 *name)
 {
   整数 offset;
   返回 findenv_func (name, &offset);
 }
+#endif
 
 /* Like getenv, but returns NULL if effective and real UID/GIDs do not match */
 外部 "C" 字符 *

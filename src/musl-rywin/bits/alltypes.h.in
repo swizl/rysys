@@ -1,0 +1,32 @@
+/* musl x86_64 alltypes 模板（rysys 移植版）。
+ *
+ * 与 musl 原版 arch/x86_64/bits/alltypes.h.in 的区别：
+ * x86_64-pc-riyue 目标由 rysys clang 按 LP64 编译（sizeof(long)==8、
+ * __SIZE_TYPE__=unsigned long），因此 _Addr 用 long，size_t 才与编译器
+ * 内建 size_t 同型（否则 C++ 的 operator new 声明会报类型不匹配）。
+ * _Int64 / _Reg 仍用 long long，保证 int64_t/off_t/time_t 为 64 位。
+ * __LONG_MAX 保持 32 位（Win32 互操作沿用 __LONG32 语义）。
+ */
+#define _Addr long
+#define _Int64 long long
+#define _Reg long long
+
+#define __BYTE_ORDER 1234
+#define __LONG_MAX 0x7fffffffL
+
+#ifndef __cplusplus
+/* Windows 的宽字符是 UTF-16（2 字节），Win32 W 系列 API 都按 16 位 wchar 取串。
+ * musl 原版固定写 int（Linux 4 字节），这里改用编译器内建宽度，
+ * 使 wchar_t 与 Win32 的 WCHAR 一致（x86_64-pc-riyue 下 __WCHAR_TYPE__=unsigned short）。 */
+TYPEDEF __WCHAR_TYPE__ wchar_t;
+#endif
+
+#if defined(__FLT_EVAL_METHOD__) && __FLT_EVAL_METHOD__ == 2
+TYPEDEF long double float_t;
+TYPEDEF long double double_t;
+#else
+TYPEDEF float float_t;
+TYPEDEF double double_t;
+#endif
+
+TYPEDEF struct { long long __ll; long double __ld; } max_align_t;

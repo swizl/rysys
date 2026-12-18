@@ -10,13 +10,13 @@
 
 ## 文件结构
 
-- `CMakeLists.txt`：顶层参数、工具校验、ExternalProject 编排、CTest、install/CPack。
+- `构建清单.txt`：顶层参数、工具校验、ExternalProject 编排、CTest、install/CPack。
 - `cmake/宿主工具.cmake`：固定 LLVM、GCC 运行库和构建工具位置。
 - `cmake/源码依赖.cmake`：newlib、启动库、cygserver 的构建函数。
 - `工具/构建运行时.sh`：从脚本位置推导根目录的命令行封装。
 - `src/msys2-runtime/winsup/rywin/构建清单.txt`：接收源码构建产物，删除预编译库复制，提供安装目标。
 - `src/msys2-runtime/winsup/rywin/配置/工具链-clang-rywin.cmake`：只接受显式工具链参数。
-- `测试/runtime_smoke.sh`：新程序超时冒烟，不运行旧 ABI 测试。
+- `测试/运行时冒烟.sh`：新程序超时冒烟，不运行旧 ABI 测试。
 - `测试/干净构建.sh`：隔离构建、安装、ZIP 解压和哈希比较。
 
 ## 固定配方
@@ -63,32 +63,32 @@ make -C "$NEWLIB_BUILD" -j2 all
 
 **Files:**
 - Modify: `工具/构建运行时.sh`
-- Modify: `测试/runtime_smoke.sh`
+- Modify: `测试/运行时冒烟.sh`
 
 - [x] Step 1: 将 `构建运行时.sh` 改为 `set -euo pipefail`，用 `ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)` 推导根目录；读取 `BUILD_ROOT`、`INSTALL_PREFIX`、`SOURCE_DATE_EPOCH`，不再写死 `D:/src/rysys`。
 - [x] Step 2: 增加 `configure/build/test/package/clean` 五个动作；configure 调用顶层 CMake，build 调用 `cmake --build`，test 调用 `ctest`，package 调用 `cpack`，clean 仅删除 `$BUILD_ROOT` 且断言其位于 `$ROOT/构建/` 下。
-- [x] Step 3: 将 `runtime_smoke.sh` 改为接受第一个参数为产物目录，默认 `$ROOT/构建/中文/工具`；删除旧二进制参数分支，仅验证 `路径转换.exe -u D:/src/riyue` 在 10 秒内返回 `/d/src/riyue` 或 `/cygdrive/d/src/riyue`。
-- [x] Step 4: 运行 `bash -n 工具/构建运行时.sh 测试/runtime_smoke.sh`，再运行 `bash 测试/runtime_smoke.sh`；预期通过。
+- [x] Step 3: 将 `运行时冒烟.sh` 改为接受第一个参数为产物目录，默认 `$ROOT/构建/中文/工具`；删除旧二进制参数分支，仅验证 `路径转换.exe -u D:/src/riyue` 在 10 秒内返回 `/d/src/riyue` 或 `/cygdrive/d/src/riyue`。
+- [x] Step 4: 运行 `bash -n 工具/构建运行时.sh 测试/运行时冒烟.sh`，再运行 `bash 测试/运行时冒烟.sh`；预期通过。
 - [x] Step 5: 提交 `build: 参数化构建入口并移除旧 ABI 冒烟`。
 
 ### Task 2: 顶层参数与宿主工具校验
 
 **Files:**
-- Create: `CMakeLists.txt`
+- Create: `构建清单.txt`
 - Create: `cmake/宿主工具.cmake`
 
 - [x] Step 1: 顶层要求 CMake >= 3.20、Ninja；定义缓存参数 `RYWIN_LLVM_ROOT`、`RYWIN_SYSROOT`、`RYWIN_GCC_VERSION`、`BUILD_ROOT`、`INSTALL_PREFIX`、`SOURCE_DATE_EPOCH`、`RYWIN_VERSION`、`RYWIN_RUNTIME_COMMIT`。`BUILD_ROOT` 默认 `$CMAKE_SOURCE_DIR/构建/干净`，其余无机器相关默认值。
 - [x] Step 2: 在 `宿主工具.cmake` 使用 `find_program` 查找 clang、clang++、ld.lld、llvm-ar、llvm-ranlib、llvm-nm、llvm-objcopy、cmake、ninja、bash、perl、patch、sed、iconv、windres、git；任一缺失立即 `message(FATAL_ERROR)`。
 - [x] Step 3: 校验 `${RYWIN_LLVM_ROOT}/bin/{clang.exe,clang++.exe,ld.lld.exe}` 存在；校验 `${RYWIN_SYSROOT}/usr/lib/gcc/x86_64-pc-cygwin/${RYWIN_GCC_VERSION}/{libgcc.a,libgcc_eh.a,crtbegin.o,crtend.o}`、`usr/lib/{kernel32,ntdll,netapi32,advapi32,shell32,user32,userenv,psapi,dbghelp}.a`、`usr/lib/w32api` 存在。禁止 GLOB 后取最新目录。
 - [x] Step 4: 未提供 `SOURCE_DATE_EPOCH` 时执行 `git log -1 --format=%ct`；失败则使用 0。写入配置缓存，保证同一次构建所有子项目读取相同值。
-- [x] Step 5: 运行 `cmake -S . -B 构建/配置测试 -G Ninja -DRYWIN_LLVM_ROOT=D:/src/riyue/llvm/llvm-build -DRYWIN_SYSROOT=C:/tools/msys64 -DRYWIN_GCC_VERSION=16.2.0`；预期配置成功，缺少参数时预期明确失败。
+- [x] Step 5: 运行 `cmake -S . -B 构建/配置测试 -G Ninja -DRYWIN_LLVM_ROOT=D:/src/riyue/rylang/llvm/llvm-build -DRYWIN_SYSROOT=C:/tools/msys64 -DRYWIN_GCC_VERSION=16.2.0`；预期配置成功，缺少参数时预期明确失败。
 - [x] Step 6: 提交 `build: 增加顶层构建参数与宿主工具校验`。
 
 ### Task 3: newlib 源码构建
 
 **Files:**
 - Create: `cmake/源码依赖.cmake`
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 
 - [x] Step 1: 使用 `ExternalProject_Add(rywin_newlib)`，`SOURCE_DIR` 指向仓库 `src/msys2-runtime/newlib`，`BINARY_DIR` 为 `$BUILD_ROOT/newlib`，`CONFIGURE_COMMAND` 使用上文完整配方；`BUILD_COMMAND` 为 `make -C <BINARY_DIR> -j2 all`，`INSTALL_COMMAND` 为空。
 - [x] Step 2: 将 newlib 的 `libc.a`、`libm.a`、`targ-include` 声明为顶层 `BYPRODUCTS`，使 runtime 配置可依赖它们。
@@ -99,7 +99,7 @@ make -C "$NEWLIB_BUILD" -j2 all
 
 **Files:**
 - Modify: `cmake/源码依赖.cmake`
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 
 - [x] Step 1: 增加 `rywin_startup` ExternalProject，编译 `rywin/crt0.c` 与上述 14 个启动源；C/C++ 分别使用 `clang.exe`/`clang++.exe`，所有命令带 `--target=x86_64-pc-riyue --sysroot=$RYWIN_SYSROOT`。
 - [x] Step 2: 使用 `-I$RYWIN_SRC/local_includes -I$NEWLIB_BUILD/targ-include -isystem $RYWIN_SRC/include -isystem $NEWLIB_SRC/libc/include`，定义 `-DHAVE_CONFIG_H -D__日月系统__ -D__日月__`，生成独立 `config.h`。
@@ -138,7 +138,7 @@ make -C "$NEWLIB_BUILD" -j2 all
 
 **Files:**
 - Modify: `cmake/源码依赖.cmake`
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 
 - [x] Step 1: 在 runtime DLL 链接完成后调用仓库 `scripts/mkimport`，参数为 `--cpu=x86_64 --ar=$LLVM_AR --as=$CLANG --nm=$LLVM_NM --objcopy=$LLVM_OBJCOPY`，输入 DLL 导入库和 Task 4 的启动对象，输出安装用 `lib/lib新日月.dll.a`。
 - [x] Step 2: `--replace` 清单取自 `rywin/Makefile.am:469-524`，通过顶层生成的 response 文件传入，避免 Windows 命令行长度限制。
@@ -148,20 +148,20 @@ make -C "$NEWLIB_BUILD" -j2 all
 ### Task 7: 构建后冒烟与 DLL 部署
 
 **Files:**
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 - Modify: `src/msys2-runtime/winsup/rywin/构建清单.txt`
-- Modify: `测试/runtime_smoke.sh`
+- Modify: `测试/运行时冒烟.sh`
 
 - [x] Step 1: runtime 增加 post-build 步骤，将 DLL 复制到工具目录；该复制只发生在构建目录。
-- [x] Step 2: 顶层 `enable_testing()`，新增 CTest 测试 `runtime_smoke`，`COMMAND bash $SOURCE_ROOT/测试/runtime_smoke.sh $RUNTIME_BUILD/工具`，设置 15 秒超时。
+- [x] Step 2: 顶层 `enable_testing()`，新增 CTest 测试 `运行时冒烟`，`COMMAND bash $SOURCE_ROOT/测试/运行时冒烟.sh $RUNTIME_BUILD/工具`，设置 15 秒超时。
 - [x] Step 3: 增加一个 C++ 分配器探针，创建 `std::vector<int>` 后析构，验证默认分配表不会递归；将探针链接到新 DLL 并纳入 CTest。
-- [x] Step 4: 运行 `ctest --test-dir 构建/干净 --output-on-failure`；预期 `runtime_smoke` 和分配器探针均通过。
+- [x] Step 4: 运行 `ctest --test-dir 构建/干净 --output-on-failure`；预期 `运行时冒烟` 和分配器探针均通过。
 - [x] Step 5: 提交 `test: 增加新运行时构建冒烟与分配器回归`。
 
 ### Task 8: 安装规则与开发文件
 
 **Files:**
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 - Modify: `src/msys2-runtime/winsup/rywin/构建清单.txt`
 
 - [x] Step 1: runtime 安装 `新日月.dll` 到 `.`，工具到 `bin`，导入库到 `lib`，`rywin/include` 头文件到 `include`，许可证到 `share/licenses/日月`。
@@ -173,12 +173,12 @@ make -C "$NEWLIB_BUILD" -j2 all
 ### Task 9: CPack ZIP
 
 **Files:**
-- Modify: `CMakeLists.txt`
+- Modify: `构建清单.txt`
 
 - [x] Step 1: `include(CPack)`，设置 `CPACK_GENERATOR ZIP`、`CPACK_PACKAGE_FILE_NAME "日月-${RYWIN_VERSION}-x86_64"`、`CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON`；不设置绝对安装前缀。
 - [x] Step 2: 设置 `CPACK_SOURCE_IGNORE_FILES` 排除 `构建/`、`.git/`、`*.log`、`*.o`、`*.tmp`，避免误打包源码树产物。
 - [x] Step 3: 运行 `cpack --config 构建/干净/CPackConfig.cmake -B 构建/发行`；用 `unzip -l` 断言所有条目均在 `日月-<版本>-x86_64/` 下。
-- [x] Step 4: 解压到隔离目录，将 `路径转换.exe` 所在目录加入 PATH，运行 `bash 测试/runtime_smoke.sh <解压目录>/bin`；预期通过。
+- [x] Step 4: 解压到隔离目录，将 `路径转换.exe` 所在目录加入 PATH，运行 `bash 测试/运行时冒烟.sh <解压目录>/bin`；预期通过。
 - [x] Step 5: 提交 `build: 生成单顶层目录的运行时 ZIP`。
 
 ### Task 10: 隔离验收与可复现性

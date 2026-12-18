@@ -834,7 +834,7 @@ dtable::select_write (整数 fd, select_stuff *ss)
   如果 (not_open (fd))
     {
       set_errno (EBADF);
-      返回 NULL;
+      返回 假;
     }
   fhandler_base *fh = fds[fd];
   select_record *s = fh->select_write (ss);
@@ -851,7 +851,7 @@ dtable::select_except (整数 fd, select_stuff *ss)
   如果 (not_open (fd))
     {
       set_errno (EBADF);
-      返回 NULL;
+      返回 假;
     }
   fhandler_base *fh = fds[fd];
   select_record *s = fh->select_except (ss);

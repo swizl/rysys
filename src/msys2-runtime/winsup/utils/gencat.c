@@ -30,6 +30,10 @@
  */
 
 #include <sys/cdefs.h>
+#ifdef __日月_musl运行库__
+/* newlib <stdlib.h> 声明的 BSD 扩展；musl 头没有，符号由 DLL 提供。 */
+extern const char *getprogname (void);
+#endif
 #if defined(__RCSID) && !defined(lint)
 __RCSID("$NetBSD: gencat.c,v 1.37 2026/01/26 15:40:33 christos Exp $");
 #endif

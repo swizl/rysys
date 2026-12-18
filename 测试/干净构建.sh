@@ -9,15 +9,19 @@ export PATH=/mingw64/bin:/usr/bin:/bin:$PATH
 unset MAKEFLAGS
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-CMAKE_BIN=${CMAKE:-$(command -v cmake || true)}
-NINJA_BIN=${NINJA:-$(command -v ninja || true)}
+CMAKE_DEFAULT="C:/tools/msys64/tmp/rysys-tools/cmake/bin/配置.exe"
+NINJA_DEFAULT="C:/tools/msys64/tmp/rysys-tools/构建.exe"
+[ -x "$CMAKE_DEFAULT" ] || CMAKE_DEFAULT=配置
+[ -x "$NINJA_DEFAULT" ] || NINJA_DEFAULT=构建
+CMAKE_BIN=${CMAKE:-$(command -v "$CMAKE_DEFAULT" || true)}
+NINJA_BIN=${NINJA:-$(command -v "$NINJA_DEFAULT" || true)}
 CTEST_BIN=${CTEST:-$(command -v ctest || true)}
 CPACK_BIN=${CPACK:-$(command -v cpack || true)}
 TAR_BIN=${TAR:-$(command -v tar || true)}
 BASH_BIN=${BASH:-/bin/bash}
 
 if [ -z "$CMAKE_BIN" ] || [ -z "$NINJA_BIN" ] || [ -z "$CTEST_BIN" ] || [ -z "$CPACK_BIN" ]; then
-  echo "找不到 cmake/ninja/ctest/cpack，请设置 CMAKE/NINJA/CTEST/CPACK 或加入 PATH" >&2
+  echo "找不到 配置（CMake）/构建（Ninja）/测试（CTest）/打包（CPack），请设置 CMAKE/NINJA/CTEST/CPACK 或加入 PATH" >&2
   exit 127
 fi
 if [ -z "$TAR_BIN" ]; then
@@ -96,12 +100,12 @@ ZIP_ONE=
     -B "$build_win"
     -G Ninja
     -DCMAKE_MAKE_PROGRAM="$NINJA_BIN"
-    -DBUILD_ROOT="$build_win"
+    -D构建根目录="$build_win"
     -DCMAKE_INSTALL_PREFIX="$build_win/安装"
-    -DRYWIN_LLVM_ROOT="$RYWIN_LLVM_ROOT"
-    -DRYWIN_SYSROOT="$RYWIN_SYSROOT"
-    -DRYWIN_GCC_VERSION="$RYWIN_GCC_VERSION"
-    -DSOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH"
+    -DLLVM根目录="$RYWIN_LLVM_ROOT"
+    -D系统根目录="$RYWIN_SYSROOT"
+    -DGCC版本="$RYWIN_GCC_VERSION"
+    -D构建时间戳="$SOURCE_DATE_EPOCH"
   )
   运行 "$build/日志/configure.log" "$CMAKE_BIN" "${args[@]}"
   运行 "$build/日志/build.log" "$CMAKE_BIN" --build "$build_win"
@@ -126,7 +130,7 @@ ZIP_ONE=
     echo "ZIP 结构不符合单顶层目录：$top" >&2
     exit 1
   fi
-  运行 "$build/日志/smoke.log" "$BASH_BIN" "$ROOT/测试/runtime_smoke.sh" "$unpack/$top/bin"
+  运行 "$build/日志/smoke.log" "$BASH_BIN" "$ROOT/测试/运行时冒烟.sh" "$unpack/$top/bin"
 
   # 不允许旧 msys-2.0 产物出现在构建树或安装目录，也不允许 DLL 引用它。
   if find "$build" "$build/安装" \( -name 'msys-2.0.dll' -o -name 'libmsys-2.0.a' \) -print -quit | grep -q .; then

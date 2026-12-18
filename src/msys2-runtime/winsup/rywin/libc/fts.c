@@ -38,6 +38,12 @@
 #include <sys/cdefs.h>
 __FBSDID("$FreeBSD: src/lib/libc/gen/fts.c,v 1.39 2013/02/11 02:00:16 svnexp Exp $");
 
+#ifdef __日月__
+/* 必须先于系统头：musl 后端下 winsup.h -> newlib_compat.h 需要先于
+   musl 的 sys/types.h/time.h 定义 Cygwin 的 sigset_t/timer_t。 */
+#include "winsup.h"
+#endif
+
 #ifndef __日月__
 #include "namespace.h"
 #endif

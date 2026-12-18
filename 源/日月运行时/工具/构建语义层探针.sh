@@ -5,10 +5,10 @@ set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 WINROOT=$(cd "$ROOT" && pwd -W)
-LLVM=${RYWIN_LLVM_ROOT:-/d/src/riyue/llvm/llvm-build}
-RIYUE=${RIYUE_COMPILER:-/d/src/riyue/riyue/日月.exe}
+LLVM=${RYWIN_LLVM_ROOT:-$ROOT/../rylang/llvm/llvm-build}
+RIYUE=${RIYUE_COMPILER:-$ROOT/../rylang/riyue/日月.exe}
 
-export PATH="$LLVM/bin:/c/tools/msys64/mingw64/bin:/usr/bin:/bin:$PATH"
+export PATH="$LLVM/bin:/d/msys2/mingw64/bin:/usr/bin:/bin:$PATH"
 export MSYS2_ARG_CONV_EXCL='*'
 
 cd "$ROOT"
@@ -48,7 +48,7 @@ build_and_run 环境路径时间.心 semantic_env.exe semantic_env_compile.log
 grep -qF 'a\b.txt' build-shim/semantic_env_compile.log.run
 grep -qF 'a\b\c.txt' build-shim/semantic_env_compile.log.run
 grep -qF 'c.txt' build-shim/semantic_env_compile.log.run
-grep -qF 'D:\src\rysys\build-shim' build-shim/semantic_env_compile.log.run
+grep -qF "$(cygpath -w "$ROOT/build-shim")" build-shim/semantic_env_compile.log.run
 grep -q '^睡眠通过$' build-shim/semantic_env_compile.log.run
 grep -qE '^1[0-9]{12}$' build-shim/semantic_env_compile.log.run
 grep -q '^期限未超期:1$' build-shim/semantic_env_compile.log.run

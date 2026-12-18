@@ -50,6 +50,17 @@
 #include <math.h>
 #include <complex.h>
 
+#ifdef __日月_musl运行库__
+/* musl 的 <complex.h> 把 creal/cimag 系列定成函数式宏；winsup 的
+   math/*.c 要实现同名函数，先撤掉这些宏。 */
+#undef creal
+#undef crealf
+#undef creall
+#undef cimag
+#undef cimagf
+#undef cimagl
+#endif
+
 /* Define some PI constants for long double, as they are not defined in math.h  */
 #ifndef M_PI_4l
 #define M_PI_4l 0.7853981633974483096156608458198757L

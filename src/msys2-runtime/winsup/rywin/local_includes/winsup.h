@@ -8,7 +8,13 @@ details. */
 
 #include "config.h"
 
+/* 必须先于 newlib_compat.h：compat 会间接包含 <sys/types.h>，而
+   sys/_pthreadtypes.h 依据 __日月内部__ + __cplusplus 选择 C++ 类型。 */
 #define __日月内部__
+
+#ifdef __日月_musl运行库__
+#include "newlib_compat.h"
+#endif
 
 /* Use "static NO_COPY_RO" instead of "static const", if the datastructure
    should be R/O, but without the "const" qualifier.  Typically this is only

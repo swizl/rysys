@@ -23,11 +23,19 @@ while [ -n "$*" ]; do
   -I*)
     iflags="$iflags $1"
     ;;
+  -包*)
+    # 日月本地化：-包 等价于 -I（windres 只认英文，脚本在此翻译）
+    iflags="$iflags -I${1#-包}"
+    ;;
+  -系统包含)
+    shift
+    iflags="$iflags -I$1"
+    ;;
   -idirafter)
     shift
     iflags="$iflags -I$1"
       ;;
-  -DRYWIN_RUNTIME_COMMIT=*)
+  -DRYWIN_RUNTIME_COMMIT=*|-定RYWIN_RUNTIME_COMMIT=*)
     rywin_runtime_commit="${1#*=}"
     ;;
   esac
@@ -129,9 +137,9 @@ dir=$(echo $dir | sed -e 's%/include/rywin.*$%%' -e 's%include/rywin.*$%.%')
 cat <<EOF
   "%%% MSYS $var: $val\n"
 EOF
-done | tee /tmp/mkvers.$$ 1>&9
+done | tee ./mkvers.$$.tmp 1>&9
 
-trap "rm -f /tmp/mkvers.$$" 0 1 2 15
+trap "rm -f ./mkvers.$$.tmp" 0 1 2 15
 
 #
 # Finally, output the shared ID and set up the cygwin_version structure
@@ -163,7 +171,7 @@ EOF
 # Generate winver.o using rywin/version.h information.
 # Turn the cygwin major number from some large number to something like 1.1.0.
 #
-eval $(sed -n 's/^.*dll \(m[ai][jn]or\): \([0-9]*\)[^0-9]*$/\1=\2/p' /tmp/mkvers.$$)
+eval $(sed -n 's/^.*dll \(m[ai][jn]or\): \([0-9]*\)[^0-9]*$/\1=\2/p' ./mkvers.$$.tmp)
 cygverhigh=$(expr $major / 1000)
 cygverlow=$(expr $major % 1000)
 cygwin_ver="$cygverhigh.$cygverlow.$minor"

@@ -13,7 +13,7 @@
  *
  * Invoked by clang as the program named "as" (see -B <this dir>).
  *
- * 本版本全部使用宽字符 API：构建目录含中文（如 D:\src\rysys\构建）时，
+ * 本版本全部使用宽字符 API：构建目录含中文（如 D:\src\riyue\rysys\构建）时，
  * ANSI 版的 fopen/_spawnv 会把路径按当前代码页拆坏，宽字符版不会。
  * 编译时需要 -municode 以使用 wmain 入口。
  */

@@ -9,6 +9,10 @@ details. */
 #ifndef _SYS_CPUSET_H_
 #define _SYS_CPUSET_H_
 
+/* 本头是 cpu_set_t / CPU_* 的唯一提供者：musl 的 <sched.h> 看到此宏后
+   跳过同名定义（两边布局一致：1024 位 = 128 字节）。 */
+#define __RYWIN_CPUSET_OWNED__ 1
+
 #include <sys/features.h>
 
 #ifdef __cplusplus

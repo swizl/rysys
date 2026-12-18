@@ -344,12 +344,12 @@ BOOT_ADAFLAGS= -gnatpg
 
 AWK = gawk
 SED = /usr/bin/sed
-BISON = /d/src/rysys/src/msys2-runtime/missing bison
-YACC = /d/src/rysys/src/msys2-runtime/missing bison -y
-FLEX = /d/src/rysys/src/msys2-runtime/missing flex
-LEX = /d/src/rysys/src/msys2-runtime/missing flex
+BISON = /d/src/riyue/rysys/src/msys2-runtime/missing bison
+YACC = /d/src/riyue/rysys/src/msys2-runtime/missing bison -y
+FLEX = /d/src/riyue/rysys/src/msys2-runtime/missing flex
+LEX = /d/src/riyue/rysys/src/msys2-runtime/missing flex
 M4 = m4
-MAKEINFO = /d/src/rysys/src/msys2-runtime/missing makeinfo
+MAKEINFO = /d/src/riyue/rysys/src/msys2-runtime/missing makeinfo
 EXPECT = expect
 RUNTEST = runtest
 

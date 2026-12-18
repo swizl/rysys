@@ -183,7 +183,7 @@ details. */
   siginfo_t *sigwait_info;
   HANDLE signal_arrived;
   布尔类型 will_wait_for_signal;
-#if 0
+#if defined(__日月_musl运行库__)
   长整型 __align;			/* Needed to align context to 16 byte. */
 #endif
   /* context MUST be aligned to 16 byte, otherwise RtlCaptureContext fails.

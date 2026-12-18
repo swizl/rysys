@@ -27,20 +27,25 @@ if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
 fi
 export SOURCE_DATE_EPOCH
 
-CMAKE_BIN=$(command -v "${CMAKE:-cmake}" || true)
-NINJA_BIN=$(command -v "${NINJA:-ninja}" || true)
+# 默认使用中文化工具：配置（CMake）与 构建（Ninja），可用环境变量覆盖。
+CMAKE_DEFAULT="C:/tools/msys64/tmp/rysys-tools/cmake/bin/配置.exe"
+NINJA_DEFAULT="C:/tools/msys64/tmp/rysys-tools/构建.exe"
+[ -x "$CMAKE_DEFAULT" ] || CMAKE_DEFAULT=配置
+[ -x "$NINJA_DEFAULT" ] || NINJA_DEFAULT=构建
+CMAKE_BIN=$(command -v "${CMAKE:-$CMAKE_DEFAULT}" || true)
+NINJA_BIN=$(command -v "${NINJA:-$NINJA_DEFAULT}" || true)
 CTEST_BIN=$(command -v "${CTEST:-ctest}" || true)
 CPACK_BIN=$(command -v "${CPACK:-cpack}" || true)
 
 usage() {
-  echo "用法：$0 {configure|build|test|package|clean|accept}"
-  echo "环境变量：BUILD_ROOT、INSTALL_PREFIX、SOURCE_DATE_EPOCH、CMAKE、NINJA、CTEST、CPACK"
-  echo "配置转发：RYWIN_LLVM_ROOT、RYWIN_SYSROOT、RYWIN_GCC_VERSION"
+  echo "用法：$0 {配置|编译|测试|打包|清理|验收}"
+  echo "环境变量（名称受 shell 限制，只能是 ASCII）：BUILD_ROOT、INSTALL_PREFIX、SOURCE_DATE_EPOCH、CMAKE、NINJA、CTEST、CPACK"
+  echo "配置转发：RYWIN_LLVM_ROOT、RYWIN_SYSROOT、RYWIN_GCC_VERSION（对应 -DLLVM根目录 / -D系统根目录 / -DGCC版本）"
 }
 
 require_cmake() {
   if [ -z "$CMAKE_BIN" ] || [ -z "$NINJA_BIN" ]; then
-    echo "找不到 cmake 或 ninja，请设置 CMAKE、NINJA 或将其加入 PATH" >&2
+    echo "找不到 配置（CMake）或 构建（Ninja）工具，请设置 CMAKE、NINJA 或将其加入 PATH" >&2
     exit 127
   fi
 }
@@ -52,45 +57,48 @@ configure_args=(
   -DCMAKE_MAKE_PROGRAM="$NINJA_BIN"
   -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
 )
-for name in RYWIN_LLVM_ROOT RYWIN_SYSROOT RYWIN_GCC_VERSION; do
+# shell 变量名只能是 ASCII，因此这里把英文环境变量映射成中文配置键。
+for pair in "LLVM根目录:RYWIN_LLVM_ROOT" "系统根目录:RYWIN_SYSROOT" "GCC版本:RYWIN_GCC_VERSION"; do
+  key=${pair%%:*}
+  name=${pair#*:}
   if [ -n "${!name:-}" ]; then
-    configure_args+=("-D$name=${!name}")
+    configure_args+=("-D$key=${!name}")
   fi
 done
 if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
-  configure_args+=("-DSOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH")
+  configure_args+=("-D构建时间戳=$SOURCE_DATE_EPOCH")
 fi
 
 case "${1:-}" in
-  configure)
+  配置|configure)
     require_cmake
     "$CMAKE_BIN" "${configure_args[@]}"
     ;;
-  build)
+  编译|build)
     require_cmake
     "$CMAKE_BIN" --build "$BUILD_ROOT"
     ;;
-  test)
+  测试|test)
     require_cmake
     if [ -z "$CTEST_BIN" ]; then
-      echo "找不到 ctest，请设置 CTEST 或将其加入 PATH" >&2
+      echo "找不到 测试（CTest）工具，请设置 CTEST 或将其加入 PATH" >&2
       exit 127
     fi
     "$CTEST_BIN" --test-dir "$BUILD_ROOT" --output-on-failure
     ;;
-  package)
+  打包|package)
     require_cmake
     if [ -z "$CPACK_BIN" ]; then
-      echo "找不到 cpack，请设置 CPACK 或将其加入 PATH" >&2
+      echo "找不到 打包（CPack）工具，请设置 CPACK 或将其加入 PATH" >&2
       exit 127
     fi
     (cd "$BUILD_ROOT" && "$CPACK_BIN" --config "$BUILD_ROOT/CPackConfig.cmake")
     ;;
-  accept)
+  验收|accept)
     require_cmake
     exec "$ROOT/测试/干净构建.sh"
     ;;
-  clean)
+  清理|clean)
     BUILD_ROOT=$(realpath -m -- "$BUILD_ROOT")
     if [ -z "$BUILD_ROOT" ]; then
       echo "拒绝清理空构建目录" >&2

@@ -266,7 +266,7 @@ _pinfo::kill (siginfo_t& si)
 
       如果 (si.si_signo == 0)
 	res = 0;
-      否则 如果 ((res = (整数) sig_send (这个, si)))
+      否则 如果 ((res = (整数) __sigset_to_ulong (sig_send (这个, si))))
 	{
 	  sigproc_printf ("%d = sig_send, %E ", res);
 	  res = -1;
@@ -738,7 +738,7 @@ sigqueue (pid_t pid, 整数 sig, 常量 联合体 sigval value)
   si.si_signo = sig;
   si.si_code = SI_QUEUE;
   si.si_value = value;
-  返回 (整数) sig_send (dest, si);
+  返回 (整数) __sigset_to_ulong (sig_send (dest, si));
 }
 
 外部 "C" 整数

@@ -1,7 +1,11 @@
 #include "winsup.h"
 外部 "C" {
 #include <ctype.h>
+#ifdef __日月_musl运行库__
+#include "setlocale.h"		/* 迁入的 locale 引擎（libc/locale） */
+#else
 #include "../locale/setlocale.h"
+#endif
 #include <stdlib.h>
 #include <wctype.h>
 

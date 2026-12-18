@@ -11,7 +11,12 @@ details. */
 
 #include <sys/features.h>
 #include <sys/queue.h>
+#ifdef __日月_musl运行库__
+/* musl 后端：<sys/signal.h> 不存在，改走 override 的 <signal.h>。 */
+#include <signal.h>
+#else
 #include <sys/signal.h>
+#endif
 #include <sys/types.h>
 #include <limits.h> // for AIO_LISTIO_MAX, AIO_MAX, and AIO_PRIO_DELTA_MAX
 

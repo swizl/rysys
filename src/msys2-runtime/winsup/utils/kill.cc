@@ -19,6 +19,11 @@ details. */
 #include <limits.h>
 #include <rywin/exit_process.h>
 
+#ifdef __日月_musl运行库__
+/* winsup strsig.cc 提供，DLL 导出；musl 头不声明。 */
+extern "C" int strtosigno (const char *);
+#endif
+
 静态 字符 *prog_name;
 
 静态 结构体 option longopts[] =

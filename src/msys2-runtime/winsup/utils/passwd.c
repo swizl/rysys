@@ -28,6 +28,13 @@ details. */
 #include <sys/types.h>
 #include <time.h>
 #include <errno.h>
+
+#ifdef __日月_musl运行库__
+/* newlib <pwd.h> 的扩展常量；musl 头没有。 */
+#ifndef _PASSWORD_LEN
+#define _PASSWORD_LEN 128
+#endif
+#endif
 #include <locale.h>
 #include <wchar.h>
 

@@ -821,6 +821,12 @@ dll_crt0_0 ()
    various special cases when Cygwin DLL is being runtime loaded (as
    opposed to being link-time loaded by Cygwin apps) from a non
    cygwin app via LoadLibrary.  */
+#ifdef __日月_musl运行库__
+/* libc/musl_stdio_bridge.c：把 musl stdio 的文件 syscall 接到 winsup
+   fhandler（/proc、/dev、pty 与 fd 语义一致）。 */
+外部 "C" 空 ry_musl_install_file_bridge ();
+#endif
+
 空
 dll_crt0_1 (空 *)
 {
@@ -952,6 +958,12 @@ dll_crt0_1 (空 *)
 
   /* Set up standard fds in file descriptor table. */
   cygheap->fdtab.stdio_init ();
+
+#ifdef __日月_musl运行库__
+  /* musl stdio 的文件 syscall（open/read/write/lseek/close/dup/pipe…）
+     从这里起改走 winsup fhandler，保证 /proc、/dev、pty 与 fd 语义一致。 */
+  ry_musl_install_file_bridge ();
+#endif
 
   /* Set up program_invocation_name and program_invocation_short_name.
      __progname is an export alias for program_invocation_short_name. */

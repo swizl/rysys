@@ -114,13 +114,15 @@ tzgetwintzi (字符 *wildabbr, 字符 *outbuf)
 #include "private.h"
 #include "tzfile.h"
 
-/* Some NetBSD differences were too difficult to work around..
-   so #include a patched copy of localtime.c rather than the NetBSD original.
-   Here is a list of the patches...
-   (1) fix an erroneous decl of tzdirslash size (flagged by g++)
-   (2) add conditional call to Cygwin's tzgetwintzi() from tzsetlcl()
-   (3) add Cygwin's historical "posixrules" support to tzloadbody()
-*/
+/* musl 后端下 musl 的 <time.h> 不提供 Cygwin 的 __asm__ 别名，
+   tzcode 的 timezone/daylight/tzname 变量必须直接落成 Cygwin ABI 符号
+   （_timezone/_daylight/_tzname），否则会与 times.cc 的 timezone() 函数重名。
+   tzname 由 newlib_compat.h 全局映射，timezone/daylight 只在本翻译单元内映射。 */
+#ifdef __日月_musl运行库__
+#define timezone _timezone
+#define daylight _daylight
+#endif
+
 #include "localtime.patched.c"
 
 // Don't forget these Cygwin-specific additions from this point to EOF
