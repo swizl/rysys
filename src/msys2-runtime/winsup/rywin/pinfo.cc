@@ -194,8 +194,13 @@ pinfo::maybe_set_exit_code_from_windows ()
       WaitForSingleObject (hProcess, INFINITE);	/* just to be safe, in case
 						   process hasn't quite exited
 						   after closing pipe */
-      GetExitCodeProcess (hProcess, &x);
-      set_exit_code (x);
+      /* 等待期间 exec 存根可能已把 exec 后进程的真实退出码写入共享内存；
+	 此时保留共享值，不能用存根进程自身的 Windows 退出码覆盖。 */
+      如果 (!(self->exitcode & EXITCODE_SET))
+	{
+	  GetExitCodeProcess (hProcess, &x);
+	  set_exit_code (x);
+	}
     }
   sigproc_printf ("pid %d, exit value - old %y, windows %y, cygwin %y",
 		  self->pid, oexitcode, x, self->exitcode);

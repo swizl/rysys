@@ -889,7 +889,17 @@ child_info_spawn::worker (常量 字符 *prog_arg, 常量 字符 *常量 *argv,
       开关 (mode)
 	{
 	情况 _P_OVERLAY:
-	  myself.hProcess = pi.hProcess;
+	  /* sync() 在 exec 存根带 proc pipe 时关闭了子进程句柄（pi.hProcess = NULL）。
+	     musl 客户端的 _exit 走原始 ExitProcess，不会写共享 exitcode，所以这里重新
+	     打开 exec 后进程的句柄，供 myself.exit(EXITCODE_NOSET) 在 maybe_set 里
+	     等待其退出并代写退出码，父进程 waitpid 才能拿到真实状态。 */
+	  如果 (!pi.hProcess)
+	    {
+	      myself.hProcess = NULL;
+	      myself.hProcess = OpenProcess (SYNCHRONIZE
+					     | PROCESS_QUERY_LIMITED_INFORMATION,
+					     假, pi.dwProcessId);
+	    }
 	  如果 (!synced)
 	    {
 	      如果 (!proc_retry (pi.hProcess))

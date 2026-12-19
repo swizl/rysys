@@ -221,7 +221,26 @@ int main(int argc, char **argv)
     /* exec 覆盖：脚本用 --exec 启动，本进程 execv 自身并带 --exec-child，
        子进程（即本程序）返回 42，脚本据此判断 execv 是否真的替换成功。 */
     if (argc > 1 && strcmp(argv[1], "--exec-child") == 0) {
+        FILE *f = fopen("exec-child.marker", "w");
+        if (f) {
+            fputs("ok", f);
+            fclose(f);
+        }
         return 42;
+    }
+    if (argc > 1 && strcmp(argv[1], "--fork-exec") == 0) {
+        pid_t pid = fork();
+        if (pid == 0) {
+            char *av[] = { argv[0], (char *)"--exec-child", NULL };
+            execv(argv[0], av);
+            _exit(127);
+        }
+        int st = 0;
+        waitpid(pid, &st, 0);
+        printf("fork-exec: st=0x%x marker=%d\n", st,
+               access("exec-child.marker", F_OK) == 0 ? 1 : 0);
+        /* 子进程（exec 后的自身）以 42 退出，父进程必须通过 waitpid 原样拿到。 */
+        return (WIFEXITED(st) && WEXITSTATUS(st) == 42) ? 0 : 10;
     }
     if (argc > 1 && strcmp(argv[1], "--exec") == 0) {
         char *av[] = { argv[0], (char *)"--exec-child", NULL };

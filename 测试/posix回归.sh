@@ -62,6 +62,16 @@ if [ "$rc_exec" -ne 42 ]; then
 fi
 echo "通过：execv 覆盖自身"
 
+# fork 后再 exec：子进程内 execv 覆盖自身，父进程 waitpid 应拿到 42。
+rm -f exec-child.marker
+./posix_regress.exe --fork-exec
+rc_forkexec=$?
+if [ "$rc_forkexec" -ne 0 ]; then
+    echo "posix回归：fork+exec 退出码回传失败（退出码 $rc_forkexec）" >&2
+    exit 10
+fi
+echo "通过：fork 后 execv"
+
 timeout 60 ./posix_regress.exe > posix回归.log 2>&1
 rc=$?
 cat posix回归.log
