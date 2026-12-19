@@ -30,34 +30,24 @@
     -后端选项 -x86-chinese-asm=false -调试编译目录=.
     -禁增量链接兼容
     "-调试路径映射=${构建根}=/build" -优化2 -调试 -调试格式4)
-# 运行时 libc 后端：musl 时用 override+musl 头（与运行时 DLL 一致），否则用 newlib 头。
-如果(运行时libc后端 等同 "musl")
-    如果(非 musl构建目录)
-        消息(致命错误 "运行时libc后端=musl 需要 -Dmusl构建目录=<musl 构建根>")
-    结束如果()
-    列表(追加 公共定义 -定__日月_musl运行库__ -定_GNU_SOURCE -定___int64_t_defined)
-    设置(后台服务系统包含
-        "${源码根}/include/override"
-        "${musl构建目录}/include"
-        "${源码根}/include"
-        "${系统根目录}/usr/include/w32api")
-否则()
-    设置(后台服务系统包含
-        "${源码根}/include"
-        "${newlib构建目录}/targ-include"
-        "${newlib源目录}/libc/include"
-        "${系统根目录}/usr/include/w32api")
+# 运行时 libc 后端固定为 musl：override + musl 头（与运行时 DLL 一致）。
+如果(非 musl构建目录)
+    消息(致命错误 "缺少必需参数 musl构建目录（应由顶层 CMake 传入）")
 结束如果()
+列表(追加 公共定义 -定__日月_musl运行库__ -定_GNU_SOURCE -定___int64_t_defined)
+设置(后台服务系统包含
+    "${源码根}/include/override"
+    "${musl构建目录}/include"
+    "${源码根}/include"
+    "${系统根目录}/usr/include/w32api")
 字符串(连接 " " 公共定义串 ${公共定义})
 
 设置(C++编译选项
     "${目标选项串} ${公共定义串} -禁运行时类型 -禁异常 -禁cxa退出 -禁线程安全静态 -警写字符串 -警隐式贯穿=5")
 
 包含目录("${生成目录}" "${后台服务源}" "${源码根}/local_includes" "${源码根}")
-如果(运行时libc后端 等同 "musl")
-    # 迁入的 locale 引擎（local_includes/wchar.h 会引用 setlocale.h）
-    包含目录("${源码根}/libc/locale")
-结束如果()
+# 迁入的 locale 引擎（local_includes/wchar.h 会引用 setlocale.h）
+包含目录("${源码根}/libc/locale")
 包含目录(系统 ${后台服务系统包含})
 
 设置(后台服务源文件

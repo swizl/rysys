@@ -1,5 +1,3 @@
-设置(newlib源目录 "${项目源目录}/src/msys2-runtime/newlib")
-设置(newlib构建目录 "${构建根目录}/newlib")
 设置(运行时源目录 "${项目源目录}/src/msys2-runtime/winsup/rywin")
 设置(运行时源码根 "${项目源目录}/src/msys2-runtime")
 设置(配置规则目录 "${项目源目录}/配置")
@@ -20,121 +18,56 @@
 获取文件名组件(_clang程序目录 "${Clang程序}" 目录)
 设置(C++编译器路径 "${_clang程序目录}/clang++.exe")
 
-设置(newlib配置命令
-    "${newlib源目录}/configure"
-    "--srcdir=${newlib源目录}"
-    --with-newlib
-    --enable-multilib
-    --cache-file=/dev/null
-    --disable-dependency-tracking
-    --program-transform-name=s,y,y,
-    --disable-option-checking
-    --with-target-subdir=x86_64-pc-riyue
-    --build=x86_64-pc-msys
-    --host=x86_64-pc-cygwin
-    --target=x86_64-pc-riyue
-    "CC=${Clang程序} --目标=x86_64-pc-riyue -无标准包含 -定__日月__ -B${newlib构建目录}/ -系统包含 ${newlib构建目录}/targ-include -系统包含 ${newlib源目录}/libc/include -系统包含 ${clang内建头目录} -包${运行时源目录}/include -调试编译目录=. -调试路径映射=${构建根目录}=/build -禁增量链接兼容"
-    "AR=${LLVM归档}"
-    "RANLIB=${LLVM索引}"
-    "CFLAGS=-调试 -优化2"
-)
-
-# newlib 只在需要时构建：客户端 libc 变体或运行时 DLL 后端仍选 newlib 时。
-设置(newlib必需 关)
-如果(日月库类型 等同 "newlib" 或者 运行时libc后端 等同 "newlib")
-    设置(newlib必需 开)
-结束如果()
-
-如果(newlib必需)
-外部项目_添加(newlib构建
-    源目录 "${newlib源目录}"
-    二进制目录 "${newlib构建目录}"
-    配置命令
-        "${配置程序}" -E env "SOURCE_DATE_EPOCH=${构建时间戳}"
-        "${壳程序}" "${环境包装}" ${newlib配置命令}
+# ---------------------------------------------------------------------------
+# musl 客户端 libc：纯 PE 程序使用 musl 的 libc.a + 自带入口 start.o/stub.o，
+# 不经过 新日月.dll；运行时 DLL 也复用这里的产物。
+# ---------------------------------------------------------------------------
+设置(musl构建目录 "${构建根目录}/musl")
+外部项目_添加(musl构建
+    源目录 "${项目源目录}/src/musl-rywin"
+    二进制目录 "${musl构建目录}"
+    配置命令 ""
     编译命令
-        "${配置程序}" -E env "SOURCE_DATE_EPOCH=${构建时间戳}"
-        "${壳程序}" "${环境包装}" "${make程序}" -C "${newlib构建目录}" -j2 all
+        "${配置程序}" -E env
+        "SOURCE_DATE_EPOCH=${构建时间戳}"
+        "TARGET=${musl目标三元组}"
+        "CC=${Clang程序}"
+        "AR=${LLVM归档}"
+        "${壳程序}" "${环境包装}"
+        "${壳程序}" "${项目源目录}/src/musl-rywin/build_musl.sh" "${musl构建目录}"
     安装命令 ""
     构建产物
-        "${newlib构建目录}/libc.a"
-        "${newlib构建目录}/libm.a"
-        "${newlib构建目录}/targ-include"
+        "${musl构建目录}/lib/libc.a"
+        "${musl构建目录}/lib/start.o"
+        "${musl构建目录}/lib/stub.o"
+        "${musl构建目录}/lib/ry_syscall.o"
+        "${musl构建目录}/lib/setjmp_win64.o"
+        "${musl构建目录}/lib/rywin_shim.o"
+        "${musl构建目录}/lib/emutls.o"
 )
-
-消息(状态 "newlib 配置命令：${配置程序} -E env SOURCE_DATE_EPOCH=${构建时间戳} ${壳程序} ${环境包装} ${newlib配置命令}")
-消息(状态 "newlib 产物：${newlib构建目录}/libc.a")
-消息(状态 "newlib 产物：${newlib构建目录}/libm.a")
-消息(状态 "newlib 产物：${newlib构建目录}/targ-include")
-否则()
-消息(状态 "newlib：本次构建不需要（日月库类型=${日月库类型}，运行时libc后端=${运行时libc后端}）")
-结束如果()
-
-# ---------------------------------------------------------------------------
-# musl 客户端 libc（默认；日月库类型=newlib 时改回 newlib）
-# 纯 PE 程序使用 musl 的 libc.a + 自带入口 start.o/stub.o，不经过 新日月.dll；
-# 运行时 DLL 的 musl 原型（运行时libc后端=musl）也复用这里的产物。
-# ---------------------------------------------------------------------------
-设置(musl构建目录 "")
-如果(日月库类型 等同 "musl" 或者 运行时libc后端 等同 "musl")
-    设置(musl构建目录 "${构建根目录}/musl")
-    外部项目_添加(musl构建
-        源目录 "${项目源目录}/src/musl-rywin"
-        二进制目录 "${musl构建目录}"
-        配置命令 ""
-        编译命令
-            "${配置程序}" -E env
-            "SOURCE_DATE_EPOCH=${构建时间戳}"
-            "TARGET=${musl目标三元组}"
-            "CC=${Clang程序}"
-            "AR=${LLVM归档}"
-            "${壳程序}" "${环境包装}"
-            "${壳程序}" "${项目源目录}/src/musl-rywin/build_musl.sh" "${musl构建目录}"
-        安装命令 ""
-        构建产物
-            "${musl构建目录}/lib/libc.a"
-            "${musl构建目录}/lib/start.o"
-            "${musl构建目录}/lib/stub.o"
-            "${musl构建目录}/lib/ry_syscall.o"
-            "${musl构建目录}/lib/setjmp_win64.o"
-            "${musl构建目录}/lib/rywin_shim.o"
-            "${musl构建目录}/lib/emutls.o"
-    )
-    消息(状态 "musl 产物：${musl构建目录}/lib/libc.a（TARGET=${musl目标三元组}）")
-否则如果(非 日月库类型 等同 "newlib")
-    消息(致命错误 "日月库类型 只能是 newlib 或 musl，当前为：${日月库类型}")
-结束如果()
+消息(状态 "musl 产物：${musl构建目录}/lib/libc.a（TARGET=${musl目标三元组}）")
 
 # ---------------------------------------------------------------------------
 # 运行时 DLL 的 musl 原型（M1）：复用上面的 musl 静态库，独立链接成 DLL 骨架，
 # 暂不接入 winsup；供 测试/musl_dll_冒烟.sh 使用。
 # ---------------------------------------------------------------------------
-如果(运行时libc后端 等同 "musl")
-    外部项目_添加(musl原型构建
-        源目录 "${项目源目录}/src/musl-rywin"
-        二进制目录 "${构建根目录}/musl-dll"
-        配置命令 ""
-        编译命令
-            "${配置程序}" -E env
-            "SOURCE_DATE_EPOCH=${构建时间戳}"
-            "TARGET=${musl目标三元组}"
-            "CC=${Clang程序}"
-            "LD=${LLVM根目录}/bin/ld.lld.exe"
-            "${壳程序}" "${环境包装}"
-            "${壳程序}" "${项目源目录}/src/musl-rywin/build_musl_dll.sh" "${musl构建目录}"
-        安装命令 ""
-        依赖 musl构建
-        构建产物 "${musl构建目录}/musl原型.dll"
-    )
-    消息(状态 "musl 原型 DLL：${musl构建目录}/musl原型.dll")
-结束如果()
-
-# 运行时 libc 后端决定启动库/后台服务/运行时 DLL 依赖哪个 libc 子构建。
-如果(运行时libc后端 等同 "musl")
-    设置(运行时libc依赖 musl构建)
-否则()
-    设置(运行时libc依赖 newlib构建)
-结束如果()
+外部项目_添加(musl原型构建
+    源目录 "${项目源目录}/src/musl-rywin"
+    二进制目录 "${构建根目录}/musl-dll"
+    配置命令 ""
+    编译命令
+        "${配置程序}" -E env
+        "SOURCE_DATE_EPOCH=${构建时间戳}"
+        "TARGET=${musl目标三元组}"
+        "CC=${Clang程序}"
+        "LD=${LLVM根目录}/bin/ld.lld.exe"
+        "${壳程序}" "${环境包装}"
+        "${壳程序}" "${项目源目录}/src/musl-rywin/build_musl_dll.sh" "${musl构建目录}"
+    安装命令 ""
+    依赖 musl构建
+    构建产物 "${musl构建目录}/musl原型.dll"
+)
+消息(状态 "musl 原型 DLL：${musl构建目录}/musl原型.dll")
 
 # ---------------------------------------------------------------------------
 # 客户端启动库：crt0.o 与 lib启动.a
@@ -155,10 +88,7 @@
         "-D配置规则目录=${配置规则目录}"
         "-D构建根=${构建根目录}"
         "-D运行时源目录=${运行时源目录}"
-        "-Dnewlib源目录=${newlib源目录}"
-        "-Dnewlib构建目录=${newlib构建目录}"
         "-Dmusl构建目录=${musl构建目录}"
-        "-D运行时libc后端=${运行时libc后端}"
         "-D系统根目录=${系统根目录}"
         -S "${项目源目录}/配置/启动库"
         -B "${启动库构建目录}"
@@ -166,7 +96,7 @@
         "${壳程序}" "${环境包装}" "${配置程序}" --build "${启动库构建目录}" --parallel 2
     安装命令
         "${配置程序}" --install "${启动库构建目录}" --prefix "${启动库目录}"
-    依赖 ${运行时libc依赖}
+    依赖 musl构建
     构建产物 "${启动库目录}/lib启动.a" "${启动库目录}/crt0.o"
 )
 消息(状态 "启动库产物：${启动库目录}/lib启动.a、${启动库目录}/crt0.o")
@@ -189,10 +119,7 @@
         "-D构建根=${构建根目录}"
         "-D运行时源码根=${运行时源码根}"
         "-D运行时源目录=${运行时源目录}"
-        "-Dnewlib源目录=${newlib源目录}"
-        "-Dnewlib构建目录=${newlib构建目录}"
         "-Dmusl构建目录=${musl构建目录}"
-        "-D运行时libc后端=${运行时libc后端}"
         "-D系统根目录=${系统根目录}"
         -S "${项目源目录}/配置/后台服务"
         -B "${后台服务构建目录}"
@@ -200,13 +127,13 @@
         "${壳程序}" "${环境包装}" "${配置程序}" --build "${后台服务构建目录}" --parallel 2
     安装命令
         "${配置程序}" --install "${后台服务构建目录}" --prefix "${后台服务目录}"
-    依赖 ${运行时libc依赖}
+    依赖 musl构建
     构建产物 "${后台服务目录}/libcygserver.a"
 )
 消息(状态 "后台服务产物：${后台服务目录}/libcygserver.a")
 
 # ---------------------------------------------------------------------------
-# 运行时 DLL：源码重建的 newlib + 启动库 + 后台服务
+# 运行时 DLL：musl libc + 启动库 + 后台服务
 # ---------------------------------------------------------------------------
 设置(运行时构建目录 "${构建根目录}/runtime")
 
@@ -222,20 +149,18 @@
         "-DGCC版本=${GCC版本}"
         "-D配置规则目录=${配置规则目录}"
         "-D构建根=${构建根目录}"
-        "-Dnewlib构建目录=${newlib构建目录}"
         "-Dmusl构建目录=${musl构建目录}"
         "-D启动库目录=${启动库目录}"
         "-D后台服务目录=${后台服务目录}"
         "-D构建时间戳=${构建时间戳}"
         "-D日月版本=${日月版本}"
         "-D运行时提交=${运行时提交}"
-        "-D运行时libc后端=${运行时libc后端}"
         -S "${运行时源目录}"
         -B "${运行时构建目录}"
     编译命令
         "${壳程序}" "${环境包装}" "${配置程序}" --build "${运行时构建目录}" --parallel 2
     安装命令 ""
-    依赖 ${运行时libc依赖} 启动库构建 后台服务构建
+    依赖 musl构建 启动库构建 后台服务构建
     构建产物
         "${运行时构建目录}/新日月.dll"
         "${运行时构建目录}/lib新日月.dll.a"

@@ -1,7 +1,7 @@
 /* reent_compat.c -- musl 后端的 _reent 兼容层实现。
 
-   仅在定义 __日月_musl运行库__（运行时libc后端=musl）时参与构建；
-   newlib 后端下本文件是空编译单元，符号仍由 newlib libc.a 提供。
+   仅在定义 __日月_musl运行库__（musl libc 后端）时参与构建；
+   newlib 后端分支已删除，但源内 #ifdef 保留供历史对照。
 
    这里只做最低限度兜底：newlib 的 per-thread _reent 初始化/回收/stdio 清理
    在 musl 后端没有对应物，保留同名符号让 winsup 的调用点原样编译，

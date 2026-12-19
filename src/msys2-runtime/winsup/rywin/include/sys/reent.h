@@ -3,7 +3,7 @@
    本文件替代 newlib 的 <sys/reent.h>：
    - 未定义 __日月_musl运行库__（默认 newlib 后端）：直接 #include_next，
      完全交给 newlib 原头，行为与之前一致；
-   - 定义 __日月_musl运行库__（运行时libc后端=musl）：提供精简 struct _reent，
+   - 定义 __日月_musl运行库__（musl libc 后端）：提供精简 struct _reent，
      只保留 winsup 真正使用的字段（errno、cleanup、mbstate 状态），
      其余符号由 lib/reent_compat.c 兜底。
 
