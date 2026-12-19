@@ -27,14 +27,16 @@ if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
 fi
 export SOURCE_DATE_EPOCH
 
-# 默认使用中文化工具：配置（CMake）与 构建（Ninja），可用环境变量覆盖。
+# 默认使用中文化工具：配置（CMake）、构建（Ninja）与 测试（CTest），可用环境变量覆盖。
 CMAKE_DEFAULT="C:/tools/msys64/tmp/rysys-tools/cmake/bin/配置.exe"
 NINJA_DEFAULT="C:/tools/msys64/tmp/rysys-tools/构建.exe"
+CTEST_DEFAULT="C:/tools/msys64/tmp/rysys-tools/cmake/bin/测试.exe"
 [ -x "$CMAKE_DEFAULT" ] || CMAKE_DEFAULT=配置
 [ -x "$NINJA_DEFAULT" ] || NINJA_DEFAULT=构建
+[ -x "$CTEST_DEFAULT" ] || CTEST_DEFAULT=ctest
 CMAKE_BIN=$(command -v "${CMAKE:-$CMAKE_DEFAULT}" || true)
 NINJA_BIN=$(command -v "${NINJA:-$NINJA_DEFAULT}" || true)
-CTEST_BIN=$(command -v "${CTEST:-ctest}" || true)
+CTEST_BIN=$(command -v "${CTEST:-$CTEST_DEFAULT}" || true)
 CPACK_BIN=$(command -v "${CPACK:-cpack}" || true)
 
 usage() {
@@ -83,6 +85,11 @@ case "${1:-}" in
     if [ -z "$CTEST_BIN" ]; then
       echo "找不到 测试（CTest）工具，请设置 CTEST 或将其加入 PATH" >&2
       exit 127
+    fi
+    # 测试脚本会在 bash 里直接调 clang/lld（中文选项），默认用配置时的 LLVM。
+    if [ -n "${RYWIN_LLVM_ROOT:-}" ]; then
+      export CC=${CC:-"$RYWIN_LLVM_ROOT/bin/clang.exe"}
+      export LD=${LD:-"$RYWIN_LLVM_ROOT/bin/ld.lld.exe"}
     fi
     "$CTEST_BIN" --test-dir "$BUILD_ROOT" --output-on-failure
     ;;
