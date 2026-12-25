@@ -38,6 +38,11 @@ while [ -n "$*" ]; do
   -DRYWIN_RUNTIME_COMMIT=*|-定RYWIN_RUNTIME_COMMIT=*)
     rywin_runtime_commit="${1#*=}"
     ;;
+  --目标=*|--系统根=*|-定*|-fdeclspec)
+    # 日月本地化：clang.exe 需要显式目标三元组与 -D 才走 w32api 的日月分支，
+    # 这些选项不属于 windres，需作为预处理器参数转交。
+    ccflags_extra="$ccflags_extra --preprocessor-arg=$1"
+    ;;
   esac
   shift
 done
@@ -64,6 +69,8 @@ parse_preproc_flags() {
 }
 
 parse_preproc_flags $CC
+# 目标三元组/定义等额外预处理器参数（见上面的参数解析）。
+ccflags="$ccflags$ccflags_extra"
 
 
 

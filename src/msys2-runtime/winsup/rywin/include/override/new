@@ -1,0 +1,21 @@
+/* new -- 日月运行时的最小 <new>。
+
+   日月运行时只链接 LLVM 编译器运行时（compiler-rt builtins），不引入 libc++，
+   因此系统里没有 C++ 标准库头。运行时 C++ 代码真正需要的只有
+   local_includes/rywin-cxx.h 里 per_process_cxx_malloc 用到的 std::size_t
+   与 std::nothrow_t；运算符 new/delete 的接管在 cxx.cc 与
+   libstdcxx_wrapper.cc 中以 __wrap_ 与 __real_ 汇编标签完成，本头不声明它们。 */
+
+#ifndef __RYWIN_OVERRIDE_NEW__
+#define __RYWIN_OVERRIDE_NEW__
+
+#include <stddef.h>
+
+命名空间 std
+{
+  使用 ::size_t;
+
+  结构体 nothrow_t { };
+}
+
+#endif /* __RYWIN_OVERRIDE_NEW__ */

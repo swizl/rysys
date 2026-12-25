@@ -10,9 +10,9 @@
 set -u
 export MSYS2_ARG_CONV_EXCL='*'
 
-RYWIN=$(cd "$(dirname "$0")" && pwd -W)
-MUSL=$(cd "$RYWIN/../musl" && pwd -W)
-OUT=${1:-$(cd "$RYWIN/../.." && pwd -W)/.build/musl}
+RYWIN=$(cd "$(dirname "$0")" && pwd)
+MUSL=$(cd "$RYWIN/../musl" && pwd)
+OUT=${1:-$(cd "$RYWIN/../.." && pwd)/.build/musl}
 DLL_NAME=${2:-musl原型.dll}
 DLL_SRC=$RYWIN/dll
 TARGET=${TARGET:-x86_64-pc-riyue}
@@ -46,6 +46,7 @@ done
     -输出 "$OUT/$DLL_NAME" $OBJS \
     "$OUT/lib/stub.o" "$OUT/lib/setjmp_win64.o" "$OUT/lib/ry_syscall.o" \
     "$OUT/lib/rywin_shim.o" "$OUT/lib/emutls.o" "$OUT/lib/libc.a" \
-    -库路径D:/msys2/mingw64/lib -库kernel32 -库advapi32 -库shell32 -库ws2_32 || exit 1
+    -库路径"${W32API_LIB:-/src/sysroot/usr/lib/w32api}" \
+    -库kernel32 -库advapi32 -库shell32 -库ws2_32 || exit 1
 
 echo "musl DLL -> $OUT/$DLL_NAME"

@@ -9,8 +9,10 @@ trap "rm -f ${tmp_file}" 0 1 2 15
 # Preprocess cygtls.h and filter out only the member lines from
 # class _cygtls to generate an input file for the cross compiler
 # to generate the member offsets for tlsoffsets-$(target_cpu).h.
+# 注：日月构建环境只有 BusyBox awk，没有 gawk；因此不使用 gawk 专有的
+# gensub() 与 \w、\s，改用 POSIX awk 的 sub()/match()/substr()/[A-Za-z_0-9]。
 ${CXXCOMPILE} -E -P "${input_file}" 2> /dev/null | \
-gawk '
+awk '
   BEGIN {
     # marker is used to split out the member lines from class _cygtls
     marker=0;
@@ -34,14 +36,18 @@ gawk '
   }
   {
     if (marker == 2 && $1 != "公开:") {
-      # Filter out function names
-      $0 = gensub (/\(\*(\w+)\)\s*\([^\)]*\)/, "\\1", "g");
-      # Filter out leading asterisk
-      $NF = gensub (/^\**(\w+)/, "\\1", "g", $NF);
-      # Filter out trailing array expression
-      $NF = gensub (/(\w+)\s*\[[^\]]*\]/, "\\1", "g", $NF);
-      $NF = gensub (/(\w+);/, "\\1", "g", $NF);
-      print "外部 \"C\" 常量 uint32_t __CYGTLS__" $NF " = offsetof (类 _cygtls, " $NF ");";
+      name = $NF;
+      if ($0 ~ /\(\*/) {
+	  # 函数指针成员：取 "(*名字)" 里的名字
+	  if (match ($0, /\(\*[A-Za-z_0-9]+\)/))
+	    name = substr ($0, RSTART + 2, RLENGTH - 3);
+      } else {
+	  # 去掉尾随分号、数组下标，再去掉前置星号
+	  sub (/;$/, "", name);
+	  sub (/\[[^]]*\]/, "", name);
+	  sub (/^[*]+/, "", name);
+      }
+      print "外部 \"C\" 常量 uint32_t __CYGTLS__" name " = offsetof (类 _cygtls, " name ");";
     }
   }
 ' | \
@@ -55,14 +61,17 @@ ${CXXCOMPILE} -x c++ -g0 -S - -o ${tmp_file} && \
 #       .align 4
 #
 # From this info, generate the tlsoffsets file.
-start_offset=$(gawk '\
+start_offset=$(awk '\
   BEGIN {
     varname=""
   }
   /^__CYGTLS__/ {
-    varname = gensub (/__CYGTLS__(\w+):/, "\\1", "g");
+    name = $0;
+    sub (/^__CYGTLS__/, "", name);
+    sub (/:.*$/, "", name);
+    varname = name;
   }
-  /\s*\.long\s+/ {
+  /[ \t]*\.long[ \t]+/ {
     if (length (varname) > 0) {
       if (varname == "start_offset") {
 	print $2;
@@ -71,21 +80,24 @@ start_offset=$(gawk '\
     }
   }
 ' ${tmp_file}) && \
-gawk -v start_offset="$start_offset" '\
+awk -v start_offset="$start_offset" '\
   BEGIN {
     varname=""
   }
   /^__CYGTLS__/ {
-    varname = gensub (/__CYGTLS__(\w+):/, "\\1", "g");
+    name = $0;
+    sub (/^__CYGTLS__/, "", name);
+    sub (/:.*$/, "", name);
+    varname = name;
   }
-  /\s*\.space\s*4/ {
+  /[ \t]*\.space[ \t]*4/ {
     if (length (varname) > 0) {
       printf (".equ _cygtls.%s, %d\n", varname, -start_offset);
       printf (".equ _cygtls.%s_p, 0\n", varname);
       varname = "";
     }
   }
-  /\s*\.long\s+/ {
+  /[ \t]*\.long[ \t]+/ {
     if (length (varname) > 0) {
       if (varname == "start_offset") {
 	printf (".equ _cygtls.%s, -%u\n", varname, start_offset);

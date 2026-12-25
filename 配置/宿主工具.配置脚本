@@ -80,16 +80,18 @@
     消息(致命错误 "LLVM根目录 必须包含 bin/clang.exe、bin/clang++.exe 和 bin/ld.lld.exe")
 结束如果()
 
-如果(非 系统根目录 或者 非 GCC版本)
-    消息(致命错误 "必须提供 系统根目录 和 GCC版本")
+如果(非 系统根目录)
+    消息(致命错误 "必须提供 系统根目录")
 结束如果()
 
-设置(gcc目录 "${系统根目录}/usr/lib/gcc/x86_64-pc-cygwin/${GCC版本}")
-遍历(文件 在 项 libgcc.a libgcc_eh.a crtbegin.o crtend.o)
-    如果(非 存在 "${gcc目录}/${文件}")
-        消息(致命错误 "sysroot 缺少 GCC 文件：${gcc目录}/${文件}")
-    结束如果()
-结束遍历()
+# 运行时全部由 LLVM 提供：compiler-rt builtins 取代 libgcc/libgcc_eh；
+# COFF 目标下 clang 直接生成 .CRT$XCU/.CRT$XT 段，不再需要 GCC 的
+# crtbegin.o/crtend.o，也不再需要 libstdc++（运行时 DLL 自带 operator new 包装）。
+设置(运行时库目录 "${系统根目录}/usr/lib/llvm-runtime")
+设置(内置库文件 "${运行时库目录}/libclang_rt.builtins-x86_64.a")
+如果(非 存在 "${内置库文件}")
+    消息(致命错误 "sysroot 缺少 LLVM 运行时库：${内置库文件}")
+结束如果()
 
 如果(非 是目录 "${系统根目录}/usr/lib/w32api")
     消息(致命错误 "sysroot 缺少目录：${系统根目录}/usr/lib/w32api")

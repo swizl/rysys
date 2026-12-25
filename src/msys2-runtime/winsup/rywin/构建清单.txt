@@ -95,8 +95,8 @@
 # ---------------------------------------------------------------------------
 # 编译选项
 # ---------------------------------------------------------------------------
-如果(非 系统根 或者 非 GCC版本)
-  消息(致命错误 "缺少必需参数 系统根 / GCC版本（应由顶层 CMake 传入）")
+如果(非 系统根)
+  消息(致命错误 "缺少必需参数 系统根（应由顶层 CMake 传入）")
 结束如果()
 设置(目标选项 "--目标=x86_64-pc-riyue" "--系统根=${系统根}")
 字符串(替换 ";" " " 目标选项串 "${目标选项}")
@@ -109,6 +109,17 @@
     -定__日月系统__
     -调试编译目录=.
     -禁增量链接兼容
+    # 只开 __declspec 关键字（-fdeclspec），不要开 -fms-extensions：
+    # 后者会让 clang 预声明 _rotl64/InterlockedIncrement64 等 MS 内建，
+    # 其签名按 LLP64 的 4 字节 long 定义，与日月 LP64 的 w32api 声明冲突。
+    # __int64 无需 MS 扩展——_mingw.h 已把它定义为 long long 宏。
+    -定__CYGWIN__
+    -fdeclspec
+    # mingw-w64 的 w32api 头用 __INSIDE_CYGWIN__ 判断“宿主自带 BSD 网络类型”：
+    # 定义后 winsock2.h/_ip_types.h 不再声明 hostent/servent/protoent/linger
+    # 与 select/ntohl/ntohs，避免与 winsup 自己的 netdb.h、sys/socket.h 冲突
+    # （上游 Cygwin 编译 DLL 时同样如此）。
+    -定__INSIDE_CYGWIN__
     "-调试路径映射=${构建根}=/build"
     -取消定义_FORTIFY_SOURCE
     -代码模型=small
@@ -128,6 +139,8 @@
 # _GNU_SOURCE：musl 头按 GNU 可见性提供 quad_t/u_char 等（xdr/argz 需要）。
 # ___int64_t_defined：rpc/xdr.h 与 libc/xdr 用它开关 64 位 xdr 函数。
 列表(追加 公共选项 -定__日月_musl运行库__ -定_GNU_SOURCE -定___int64_t_defined)
+# 供拼接成单个命令串的地方使用（脚本调用的 CXXCOMPILE、预处理命令）。
+字符串(替换 ";" " " 公共选项串 "${公共选项}")
 
 设置(C++选项
     -禁运行时类型 -禁异常 -禁cxa退出
@@ -186,6 +199,7 @@
     fork.cc forkable.cc glob.cc glob_pattern_p.cc globals.cc grp.cc hookapi.cc
     init.cc ioctl.cc ipc.cc kernel32.cc ldap.cc lib/pthreadconst.S
     lib/reent_compat.c
+    lib/ry_builtins_shim.c
     libstdcxx_wrapper.cc loadavg.cc lsearch.cc miscfuncs.cc mktemp.cc msg.cc
     rywin_path_conv.cc mount.cc net.cc netdb.cc nfs.cc nlsfuncs.cc ntea.cc
     passwd.cc path.cc pinfo.cc poll.cc posix_ipc.cc posix_timer.cc
@@ -301,7 +315,9 @@
 # 生成源文件
 # ---------------------------------------------------------------------------
 # gentls_offsets/cygmagic 的预处理同样要走 musl 头分支。
-设置(预处理命令 "${C编译器} ${目标选项串} ${包含选项串} -定__日月_musl运行库__")
+# 必须带上 公共选项串（-定__CYGWIN__ 等），否则 w32api 会走 corecrt.h 的
+# LLP64 定义，与 musl 的 ptrdiff_t/wint_t/wctype_t 冲突。
+设置(预处理命令 "${C编译器} ${目标选项串} ${包含选项串} ${公共选项串}")
 
 文件(通配 版本头文件 "${源码根}/include/rywin/version.h")
 
@@ -362,7 +378,7 @@
 添加自定义命令(输出 "${生成目录}/tlsoffsets"
   命令 "${配置程序}" -E env
           "MSYS2_ARG_CONV_EXCL=*"
-          "CXXCOMPILE=${C++编译器} ${目标选项串} ${包含选项串} -定__日月_musl运行库__"
+          "CXXCOMPILE=${C++编译器} ${目标选项串} ${包含选项串} ${公共选项串}"
           "${壳程序}" "${源码根}/scripts/gentls_offsets"
           "${源码根}/local_includes/cygtls.h" "tlsoffsets"
   工作目录 "${生成目录}"
@@ -379,29 +395,32 @@
   注释 "生成 rywin.def 与 sigfe.s")
 
 # lld 不支持 GNU 链接脚本，rywin.sc 不再参与链接。gendef 生成的 rywin.def 需要
-# 转换一下才能交给 lld：
+# 转换一下才能交给 lld（转换规则见 scripts/mk_lld_def.sh）：
 #  - LIBRARY "...dll" BASE=0x... 里的 BASE 属性 lld 不认，改用 --image-base；
 #  - GNU ld 对 `导出名 = 内部名@N` 会做 stdcall 去装饰匹配，lld 不做此修正，
-#    因此这里去掉内部名上的 @N 装饰。
-#  - LIBRARY 名会原样写进 PE 导入表；窄字符串导入名由系统按 ANSI 代码页（GBK）
-#    解释，故必须转成 GBK，否则中文 DLL 名在加载时变成非法文件名。
-# musl 后端额外导出：客户端用 musl 头编译时直接引用这些符号
-# （stdout/stderr/stdin 是 musl stdio 的 FILE* 常量，errno 走 __errno_location，
-# assert 走 __assert_fail），newlib 的头把它们展开成宏，因此只在 musl 模式导出。
+#    因此这里去掉内部名上的 @N 装饰；
+#  - LIBRARY 名会原样写进 PE 导入表，窄字符串导入名由系统按 ANSI 代码页（GBK）
+#    解释，故中文 DLL 名必须写成 GBK 字节。
+# 不再内联成 `bash -c` 命令：本机 iconv 不支持 GBK，且含重定向的整串命令会被
+# CMake 转义空格，导致重定向目标带前导空格。
 添加自定义命令(输出 "${生成目录}/rywin-lld.def"
-  命令 "${壳程序}" -c
-          "sed -e 's/ BASE=0x[0-9a-fA-F]*//' -e 's/= \\([A-Za-z0-9_]*\\)@[0-9]*/= \\1/' '${生成目录}/rywin.def' | iconv -f UTF-8 -t GBK > '${生成目录}/rywin-lld.def'; printf 'stdout DATA\\nstderr DATA\\nstdin DATA\\n__errno_location\\n__assert_fail\\n' >> '${生成目录}/rywin-lld.def'"
-  依赖 "${生成目录}/rywin.def"
+  命令 "${壳程序}" "${源码根}/scripts/mk_lld_def.sh" "${生成目录}" "${DLL文件名}"
+  依赖 "${生成目录}/rywin.def" "${源码根}/scripts/mk_lld_def.sh"
   注释 "生成 rywin-lld.def（含 musl 后端额外导出）")
 
 # version.cc + winver.o 由 scripts/mkvers.sh 生成
 # 注意：mkvers.sh 按参数逐个解析（-I/-D），所以这里必须是列表而非单个字符串，
 # 否则全部选项会挤成一个 argv，脚本只会翻译第一个，windres 收到中文选项报错。
 设置(版本编译选项
+    "--目标=x86_64-pc-riyue"
+    "--系统根=${系统根}"
+    -定__CYGWIN__
+    -fdeclspec
     "-包${生成目录}"
     "-包${源码根}/local_includes"
     "-包${源码根}"
     "-包${源码根}/include"
+    "-包${系统根}/usr/include/w32api"
     "-定RYWIN_RUNTIME_COMMIT=${运行时提交}")
 添加自定义命令(输出 "${生成目录}/version.cc" "${生成目录}/winver.o"
   命令 "${配置程序}" -E env "CC=${C编译器}"
@@ -420,12 +439,12 @@
 # ---------------------------------------------------------------------------
 # DLL 目标库
 # ---------------------------------------------------------------------------
-添加库(日月对象库 对象库 ${源文件列表})
+添加库(riyue_objects 对象库 ${源文件列表})
 
-目标包含目录(日月对象库 私有 ${包含目录列表})
-目标包含目录(日月对象库 系统 私有 ${系统包含目录列表})
+目标包含目录(riyue_objects 私有 ${包含目录列表})
+目标包含目录(riyue_objects 系统 私有 ${系统包含目录列表})
 
-目标编译选项(日月对象库 私有
+目标编译选项(riyue_objects 私有
   ${公共选项}
   $<$<COMPILE_LANGUAGE:CXX>:${C++选项}>
   $<$<COMPILE_LANGUAGE:C>:${C选项}>
@@ -445,7 +464,7 @@
   "${生成目录}/localtime.patched.c"
   "${生成目录}/tlsoffsets" "${生成目录}/rywin.def" "${生成目录}/sigfe.s")
 
-添加依赖(日月对象库 生成头目标)
+添加依赖(riyue_objects 生成头目标)
 
 
 
@@ -458,7 +477,10 @@
 # 链接器用本地 LLVM 构建产出的 ld.lld，与 clang 同源同版本（23.0.0git）；
 # 不再使用 MSYS2 mingw64 自带的 lld 22。
 设置(链接器路径 "${Clang根目录}/bin/ld.lld.exe")
-设置(GCC库目录 "${系统根}/usr/lib/gcc/x86_64-pc-cygwin/${GCC版本}")
+# 运行时由 LLVM 提供：compiler-rt builtins 取代 libgcc/libgcc_eh；
+# crtbegin.o/crtend.o 与 libstdc++ 不再需要（COFF 目标下 clang 自己发 .CRT$XCU）。
+设置(运行时库目录 "${系统根}/usr/lib/llvm-runtime")
+设置(内置运算库 "${运行时库目录}/libclang_rt.builtins-x86_64.a")
 # 本地 LLVM 的 ld.lld 默认是 ELF 驱动，必须靠 -m i386pep 切到 MinGW(PE/COFF) 驱动，
 # 否则 --dynamicbase/--heap 等 PE 选项和 COFF 目标文件都会被拒绝。
 # 注意：变量名不能叫“链接选项”——本地化 CMake 把它映射到内置变量 LDFLAGS，
@@ -479,7 +501,7 @@
 
 # 目标文件列表对 Windows 命令行来说太长，改用响应文件传入。
 文件(生成 输出 "${生成目录}/objects.rsp"
-     内容 "$<JOIN:$<TARGET_OBJECTS:日月对象库>,\n>\n")
+     内容 "$<JOIN:$<TARGET_OBJECTS:riyue_objects>,\n>\n")
 
 # musl libc.a 里不少导出是弱别名（如 stpcpy 是 __stpcpy 的弱别名），
 # lld 生成的导入库会用 __ 前缀的强符号名，客户端引用原名解析不到。
@@ -492,12 +514,12 @@
           "@${生成目录}/objects.rsp"
           "${生成目录}/winver.o"
           "${后台服务库文件}" ${DLL后端库}
-          "-库路径${GCC库目录}" -库gcc
+          "${内置运算库}"
           "-库路径${系统根}/usr/lib/w32api"
           "-库路径${系统根}/usr/lib"
           -库kernel32 -库ntdll
           "-映射文件=${生成目录}/${映射文件名}"
-  依赖 $<TARGET_OBJECTS:日月对象库> 日月对象库
+  依赖 $<TARGET_OBJECTS:riyue_objects> riyue_objects
           "${生成目录}/winver.o" "${生成目录}/rywin-lld.def"
           "${后台服务库文件}" ${DLL后端库}
   命令展开列表
@@ -596,6 +618,16 @@
   设置(工具链接器 "${链接器路径}")
   设置(工具链接选项 -机 i386pep -静态链接 -启用自动导入)
 
+  # 无 libstdc++/libc++ 环境下的 C++ 全局 new/delete、__cxa_* 垫片。
+  # 所有 C++ 工具与分配器探针都把这个对象放在自身对象之后、导入库之前。
+  设置(C++垫片源 "${源码根}/lib/ry_cxx_shim.cc")
+  设置(C++垫片对象 "${工具输出目录}/obj/ry_cxx_shim.o")
+  添加自定义命令(输出 "${C++垫片对象}"
+    命令 "${C++编译器}" ${工具C++选项} ${工具包含选项}
+            -仅编译 "${C++垫片源}" -输出 "${C++垫片对象}"
+    依赖 "${C++垫片源}"
+    注释 "编译 C++ 运行时垫片 ry_cxx_shim.cc")
+
   设置(工具产物列表 "")
   函数(工具构建 工具名)
     # 本地化 CMake 会把调用处的中文关键字参数翻译成英文（源文件→SOURCES、CXX选项→CXXFLAGS、
@@ -614,6 +646,7 @@
     设置(对象列表 "")
     # 循环变量不能叫“源文件”——本地化 CMake 把它映射为内置变量名 SOURCES，
     # 遍历声明被改名、循环体内 ${源文件} 读到空值。
+    设置(需要C++垫片 假)
     遍历(源码项 在 列表 参数_SOURCES)
       获取文件名组件(基名 "${源码项}" 名称去扩展名)
       获取文件名组件(源扩展名 "${源码项}" 扩展名)
@@ -621,6 +654,7 @@
       如果(源扩展名 等同 ".cc")
         设置(编译器 "${C++编译器}")
         设置(编译选项 ${工具C++选项} ${参数_CXXFLAGS})
+        设置(需要C++垫片 真)
       否则()
         设置(编译器 "${C编译器}")
         设置(编译选项 ${工具C选项})
@@ -633,6 +667,10 @@
         注释 "编译 ${工具名}/${源码项}")
       列表(追加 对象列表 "${对象文件}")
     结束遍历()
+    # 含 C++ 源的工具统一链接 new/delete/__cxa 垫片。
+    如果(需要C++垫片)
+      列表(追加 对象列表 "${C++垫片对象}")
+    结束如果()
     如果(参数_LDFLAGS)
       设置(链接参数 ${参数_LDFLAGS})
     否则()
@@ -640,10 +678,10 @@
     结束如果()
     添加自定义命令(输出 "${工具输出目录}/${产物名}.exe"
       命令 "${工具链接器}" ${链接参数}
-              "${启动对象}" "${GCC库目录}/crtbegin.o"
+              "${启动对象}"
               -输出 "${工具输出目录}/${产物名}.exe"
               ${对象列表} "${合并导入库}" -库netapi32 ${参数_LIBS}
-              "-库路径${GCC库目录}" -库gcc -库gcc_eh "${GCC库目录}/crtend.o"
+              "${内置运算库}"
               "-库路径${系统根}/usr/lib"
               "-库路径${系统根}/usr/lib/w32api"
               -库advapi32 -库shell32 -库user32 -库kernel32 -库ntdll
@@ -712,18 +750,18 @@
   设置(探针源码 "${运行时源码根}/../../测试/分配器探针.cc")
   设置(探针程序 "${生成目录}/分配器探针.exe")
   添加自定义命令(输出 "${探针程序}"
-    命令 "${C++编译器}" ${工具C++选项} ${工具包含选项}
+      命令 "${C++编译器}" ${工具C++选项} ${工具包含选项}
             -c "${探针源码}" -o "${生成目录}/分配器探针.o"
-    命令 "${工具链接器}" ${工具链接选项}
-            "${启动对象}" "${GCC库目录}/crtbegin.o"
+      命令 "${工具链接器}" ${工具链接选项}
+            "${启动对象}"
             -o "${探针程序}" "${生成目录}/分配器探针.o"
-            "${合并导入库}" "${GCC库目录}/libstdc++.a"
-            "-L${GCC库目录}" -lgcc -lgcc_eh "${GCC库目录}/crtend.o"
+            "${C++垫片对象}"
+            "${合并导入库}" "${内置运算库}"
             "-L${系统根}/usr/lib" "-L${系统根}/usr/lib/w32api"
             -ladvapi32 -lshell32 -luser32 -lkernel32 -lntdll
-    依赖 "${探针源码}" "${合并导入库}" "${生成目录}/${DLL文件名}"
-    注释 "构建分配器探针"
-    原样)
+      依赖 "${探针源码}" "${C++垫片对象}" "${合并导入库}" "${生成目录}/${DLL文件名}"
+      注释 "构建分配器探针"
+      原样)
   添加自定义目标(分配器探针目标 全部 依赖 "${探针程序}")
 结束如果()
 
@@ -745,12 +783,14 @@ GCC: ${GCC版本}
 ")
 安装(文件集合 "${生成目录}/构建信息.txt" 目标目录 .)
 
-# 许可证
-安装(文件集合
+# 许可证（部分上游许可文件在本仓库不存在，按实际存在清单安装）
+文件(通配 运行时许可证列表
   "${运行时源码根}/COPYING"
   "${运行时源码根}/COPYING.LIB"
   "${运行时源码根}/COPYING.LIBGLOSS"
   "${运行时源码根}/COPYING.NEWLIB"
   "${运行时源码根}/COPYING3"
-  "${运行时源码根}/COPYING3.LIB"
-  目标目录 share/licenses/日月)
+  "${运行时源码根}/COPYING3.LIB")
+如果(运行时许可证列表)
+  安装(文件集合 ${运行时许可证列表} 目标目录 share/licenses/日月)
+结束如果()

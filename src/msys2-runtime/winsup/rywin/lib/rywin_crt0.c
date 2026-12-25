@@ -9,8 +9,8 @@ details. */
 #undef __日月内部__
 #include "crt0.h"
 
-外部 空 _dll_crt0 ()
-  __declspec (dllimport) 属性 ((noreturn));
+__declspec (dllimport) 外部 空 _dll_crt0 ()
+  属性 ((noreturn));
 
 /* for main module */
 空

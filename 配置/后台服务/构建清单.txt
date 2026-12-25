@@ -24,7 +24,8 @@
 
 设置(目标选项串 "--目标=x86_64-pc-riyue --系统根=${系统根目录}")
 设置(公共定义
-    -定HAVE_CONFIG_H -定__日月系统__ -定__日月__ -取消定义_FORTIFY_SOURCE
+    -定HAVE_CONFIG_H -定__日月系统__ -定__日月__ -定__CYGWIN__ -fdeclspec
+    -取消定义_FORTIFY_SOURCE
     -代码模型=small -禁公共符号 -消息长度=0
     -禁未知警告选项 -禁未用命令行参数
     -后端选项 -x86-chinese-asm=false -调试编译目录=.
@@ -44,6 +45,8 @@
 
 设置(C++编译选项
     "${目标选项串} ${公共定义串} -禁运行时类型 -禁异常 -禁cxa退出 -禁线程安全静态 -警写字符串 -警隐式贯穿=5")
+# 显式传入 CMAKE_CXX_FLAGS，否则目标不带 -target/-D，w32api 头无法通过。
+设置(CMAKE_CXX_FLAGS "${C++编译选项}")
 
 包含目录("${生成目录}" "${后台服务源}" "${源码根}/local_includes" "${源码根}")
 # 迁入的 locale 引擎（local_includes/wchar.h 会引用 setlocale.h）
@@ -69,8 +72,9 @@
     "${后台服务源}/transport.cc"
     "${后台服务源}/transport_pipes.cc")
 
-添加库(后台服务库 静态 ${后台服务源文件})
-设置目标属性(后台服务库 属性 输出名称 "cygserver")
-目标编译定义(后台服务库 私有 "SYSCONFDIR=\"/etc\"")
+# 目标名用 ASCII：ninja 的 depfile 解析不接受目标路径里的中文字节。
+添加库(cygserver_lib 静态 ${后台服务源文件})
+设置目标属性(cygserver_lib 属性 输出名称 "cygserver")
+目标编译定义(cygserver_lib 私有 "SYSCONFDIR=\"/etc\"")
 
-安装(目标 后台服务库 归档 目标目录 .)
+安装(目标 cygserver_lib 归档 目标目录 .)

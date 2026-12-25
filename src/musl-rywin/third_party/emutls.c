@@ -52,7 +52,13 @@ typedef struct emutls_address_array {
 
 static void emutls_shutdown(emutls_address_array *array);
 
-#ifndef _WIN32
+#if !defined(_WIN32) || defined(RY_EMUTLS_USE_POSIX)
+
+/* rysys 移植层：日月目标的 emulated TLS 走 musl pthread 实现。
+ * 上游的 _WIN32 分支依赖 msvcrt 的 _aligned_malloc 与 kernel32 的
+ * InitOnceExecuteOnce，而新日月.dll 并不导入这些符号；musl 的
+ * pthread_once/pthread_key_* 已在运行时内部可用，语义等价且无新增依赖。
+ * 由构建脚本传入 -定RY_EMUTLS_USE_POSIX 选择此分支。 */
 
 #include <pthread.h>
 
@@ -140,7 +146,7 @@ static __inline void emutls_lock(void) { pthread_mutex_lock(&emutls_mutex); }
 
 static __inline void emutls_unlock(void) { pthread_mutex_unlock(&emutls_mutex); }
 
-#else // _WIN32
+#else // _WIN32 原生 API 分支（仅当未定义 RY_EMUTLS_USE_POSIX 时启用）
 
 #include <assert.h>
 #include <malloc.h>

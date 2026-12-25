@@ -3,8 +3,8 @@
 #
 # 用法：build_musl.sh [输出目录]
 #   默认输出到 <仓库根>/.build/musl（ASCII 路径，避免 clang 在中文路径下的编码问题）
-#   可用环境变量 TARGET 覆盖目标三元组（默认 x86_64-w64-windows-gnu；
-#   rysys 运行时用 x86_64-pc-riyue）
+#   可用环境变量 TARGET 覆盖目标三元组（默认 x86_64-pc-riyue，必须与运行时 DLL 一致；
+#   x86_64-w64-windows-gnu 是 LLP64，long 只有 4 字节，与日月的 LP64 ABI 不兼容）
 #
 # 产物：
 #   <输出目录>/lib/libc.a        静态库
@@ -19,9 +19,9 @@
 set -u
 export MSYS2_ARG_CONV_EXCL='*'
 
-RYWIN=$(cd "$(dirname "$0")" && pwd -W)
-MUSL=$(cd "$RYWIN/../musl" && pwd -W)
-OUT=${1:-$(cd "$RYWIN/../.." && pwd -W)/.build/musl}
+RYWIN=$(cd "$(dirname "$0")" && pwd)
+MUSL=$(cd "$RYWIN/../musl" && pwd)
+OUT=${1:-$(cd "$RYWIN/../.." && pwd)/.build/musl}
 TARGET=${TARGET:-x86_64-w64-windows-gnu}
 
 CC=${CC:-clang}
@@ -51,17 +51,20 @@ compile_one() {
 
 mkdir -p "$OUT/err"
 : > "$OUT/failed.txt"
+# BusyBox ash 不支持进程替换与 wait -n，改用源文件清单 + 每 8 个一批同步等待
+find "$MUSL/src" -name '*.c' ! -path '*/ldso/*' \
+    | grep -v -E '/(aarch64|arm|i386|x32|mips|mips64|mipsn32|powerpc|powerpc64|s390x|riscv32|riscv64|loongarch64|or1k|m68k|microblaze|sh)/' \
+    > "$OUT/srcs.txt"
 RUNNING=0
 while IFS= read -r f; do
     base=$(echo "$f" | sed "s#$MUSL/##; s#/#_#g; s#\.c\$#.o#")
     compile_one "$f" "$OUT/obj_all/$base" &
     RUNNING=$((RUNNING + 1))
     if [ "$RUNNING" -ge 8 ]; then
-        wait -n
-        RUNNING=$((RUNNING - 1))
+        wait
+        RUNNING=0
     fi
-done < <(find "$MUSL/src" -name '*.c' ! -path '*/ldso/*' \
-    | grep -v -E '/(aarch64|arm|i386|x32|mips|mips64|mipsn32|powerpc|powerpc64|s390x|riscv32|riscv64|loongarch64|or1k|m68k|microblaze|sh)/')
+done < "$OUT/srcs.txt"
 wait
 
 if [ -s "$OUT/failed.txt" ]; then
@@ -86,7 +89,7 @@ find "$OUT/obj_all" -name '*.o' > "$OUT/objs.rsp"
 # musl 内部 features.h 会把 weak 定义成宏，emutls.c 的 __weak__ 属性会编译失败
 # （失败时 clang 会删掉旧产物，链接期表现为 "could not open emutls.o"）。
 "$CC" "--目标=$TARGET" -标准=c99 -优化1 -静默警告 -无标准包含 -自由环境 -禁内建 \
-    -禁栈保护 -禁严格别名 -禁异步展开表 \
+    -禁栈保护 -禁严格别名 -禁异步展开表 -定RY_EMUTLS_USE_POSIX \
     -定_XOPEN_SOURCE=700 -包"$RYWIN/include" -包"$MUSL/arch/x86_64" -包"$MUSL/arch/generic" \
     -包"$OUT/obj/src/internal" -包"$OUT/obj/include" -包"$MUSL/include" -系统包含 "$CLANGINC" \
     -仅编译 "$RYWIN/third_party/emutls.c" -输出 "$OUT/lib/emutls.o" || exit 1
