@@ -76,12 +76,12 @@
 
 **任务**：
 
-- [ ] 在 `工具/` 下新增 WSL 路线入口（建议名 `工具/构建运行时-wsl.sh`，与旧 MSYS2 入口并存），子命令：`配置 / 编译 / 暂存 / 打包 / 冒烟 / 干净`。
-- [ ] 脚本用 `ROOT=$(cd "$(dirname "$0")/.." && pwd)` 推导仓库根；通过环境变量接收 `RY_BUILD_ROOT`（默认 `/src/rysys-build`）、`RY_SYSROOT`（默认 `/src/sysroot`）、`RY_LLVM_ROOT`（默认 `/src/llvm23`）、`RY_REL_DIR`（默认 `$ROOT/ryrel`），不写死个人路径之外的隐式状态。
-- [ ] 把暂存逻辑（cmake `--install` runtime 到 prefix、合并 `musl/{include,win32,lib}`、复制 `lib启动.a`/`crt0.o`、**把 `新日月.dll` 复制进 `bin/`**、复制分配器探针、按实际存在清单装许可证）从脚本注释恢复为可执行步骤。
-- [ ] 把 7z SFX 打包固化：payload 目录 + 带 UTF-8 BOM 的 `setup.ps1` + SFX 配置（`RunProgram` 调 `setup.ps1 -静默`）+ `7z.sfx` 拼接；输出名 `新日月-<版本>-x86_64-安装器.exe`。
-- [ ] `setup.ps1` 模板入库到 `安装/`（或 `ryrel/`），含 `payload/` 与平铺两种布局兼容、用户 PATH 追加、幂等安装。
-- [ ] 提交 `build: 固化 WSL+musl+compiler-rt 运行时构建与 SFX 打包入口`。
+- [x] 在 `工具/` 下新增 WSL 路线入口（`工具/构建运行时-wsl.sh`，与旧 MSYS2 入口并存），子命令：`config/build/stage/pack/smoke/clean/all`，并提供中文别名 `配置/编译/暂存/打包/冒烟/干净/全部`（提交 `4488c3b`）。
+- [x] 脚本用 `ROOT=$(cd "$(dirname "$0")/.." && pwd)` 推导仓库根；通过环境变量接收 `RY_BUILD_ROOT`（默认 `/src/rysys-build`）、`RY_SYSROOT`（默认 `/src/sysroot`）、`RY_LLVM_ROOT`（默认 `/src/llvm23`）、`RY_REL_DIR`（默认 `$ROOT/ryrel`），不写死个人路径之外的隐式状态。
+- [x] 把暂存逻辑（cmake `--install` runtime 到 prefix、合并 `musl/{include,win32,lib}`、复制 `lib启动.a`/`crt0.o`、**把 `新日月.dll` 复制进 `bin/`**、复制分配器探针、按实际存在清单装许可证）固化为 `stage` 子命令。
+- [x] 把 7z SFX 打包固化：payload 目录 + 带 UTF-8 BOM 的 `setup.ps1` + `安装/sfx配置.txt`（`RunProgram` 调 `setup.ps1 -静默`）+ `7z.sfx` 拼接；输出名 `新日月-<版本>-x86_64-安装器.exe`。
+- [x] `安装/setup.ps1` 模板入库，含 `payload/` 与平铺两种布局兼容、用户 PATH 追加、幂等安装。
+- [ ] **待 WSL 解锁后实跑** `sh 工具/构建运行时-wsl.sh config build stage pack` 端到端复现已发布安装器（当前仅完成 `bash -n`/别名分发/PowerShell 静态检查；见 R1）。
 
 ### P0-2：环境恢复说明与内核依赖解耦
 
@@ -91,7 +91,7 @@
 
 ### P1-1：WSL 路线的冒烟与安装验收脚本
 
-- [ ] 新增 `测试/安装验收.ps1`（Windows 侧，UTF-8 BOM）：解包安装器 → 静默装到临时目录 → 断言 DLL/bin/include/lib/musl/share 计数 → 运行 `分配器探针.exe`（退出码 0）、`路径转换.exe -u C:\`（输出 `/cygdrive/c/`）、`进程列表.exe` → PE 扫描无 GCC 运行时名 → 清理临时目录。
+- [x] 新增 `测试/安装验收.ps1`（Windows 侧，UTF-8 BOM）：解包安装器 → 静默装到临时目录 → 断言 DLL/bin/include/lib/musl/share 计数 → 运行 `分配器探针.exe`（退出码 0）、`路径转换.exe -u C:\`（输出 `/c/` 或 `/cygdrive/c/`）、`进程列表.exe` → PE 扫描无 GCC 运行时名 → 清理临时目录。**已对 `ryrel/新日月-0-x86_64-安装器.exe` 实跑 21/21 PASS（提交 `4488c3b`）**；脚本按“严格 UTF-8 失败回退 GBK”解码子进程输出，兼容探针 UTF-8 与旧工具 GBK。
 - [ ] 新增 `测试/运行时冒烟-wsl.sh`：在 WSL 内调用 Windows exe（`*.exe` 经 binfmt 或 `/mnt/c` 路径），复用上述断言；替代旧 `测试/运行时冒烟.sh` 的 MSYS2 假设（cygpath/timeout）。
 - [ ] 把验收脚本接入 P0-1 入口的 `冒烟` 子命令；产出机器可读结果（退出码 + 计数），日志不入库。
 
@@ -104,9 +104,9 @@
 
 ### P1-3：工作区行尾噪音治理
 
-- [ ] 仓库当前 `core.autocrlf=true` 且**无 `.gitattributes`**，工作区曾整体 LF 化，导致 `git status` 长期显示 7000+ 个纯行尾 M，极易误提交。
-- [ ] 增加 `.gitattributes`：对 `*.sh`、`*.c/*.cc/*.h`、`构建清单.txt`、`*.配置脚本`、`*.cmake`、`*.ps1` 等明确 `text eol=lf`（PS1 例外需 BOM + `eol=crlf` 或保持 LF+BOM 并验证）；`*.exe/*.dll/*.a/*.o/*.7z` 标 `binary`。
-- [ ] 用一次独立 `chore: 归一换行并引入 .gitattributes` 提交处理，配合 `git add --renormalize .`；该提交**不混入**任何逻辑改动。
+- [x] 仓库原 `core.autocrlf=true` 且**无 `.gitattributes`**，工作区曾整体 LF 化，导致 `git status` 长期显示 7000+ 个纯行尾 M，极易误提交。
+- [x] 增加 `.gitattributes`（提交 `e119dd1`）：默认 `* text=auto eol=lf`；`*.sh`、`*.c/*.cc/*.h`、`*.py`、`*.cmake`、`*.心`、中文 `*.模板`、`工具/**`/`配置/**` 等强制 `text eol=lf`；`*.ps1` 保持 **LF + UTF-8 BOM**（PS 5.1 凭 BOM 正确解析，已实跑验证）；`*.bat/*.cmd/*.sln` 用 `eol=crlf`；`*.exe/*.dll/*.a/*.o/*.7z/*.ico` 等标 `binary`。
+- [x] 用独立 `chore: 归一换行并引入 .gitattributes` 提交（`e119dd1`）处理，配合 `git add --renormalize .`；该提交**不混入**任何逻辑改动——6 个被归一化的已跟踪文件去 CR 后 blob 字节逐一比对一致，提交后 `git status --porcelain` 为 0。
 
 ### P2-1：发布产品化
 
@@ -130,9 +130,9 @@
 ## 5. 完成判据（WSL 路线重定义）
 
 - [ ] 干净环境按 `工具/构建运行时-wsl.sh`（或文档）能从仓库源码 + 固定版本宿主工具重建 `新日月.dll`、26 工具、musl 客户端库与安装器。
-- [ ] `测试/安装验收.ps1` 在全新 Windows 目录一键通过：探针、路径转换、进程列表、依赖扫描全绿。
+- [x] `测试/安装验收.ps1` 在全新 Windows 临时目录一键通过：26 工具、探针、路径转换、进程列表、PE 依赖扫描共 21 项断言全绿（2026-12-25 对已发布安装器实测，提交 `4488c3b`）。
 - [ ] 两次独立干净构建的 DLL 与安装器 SHA-256 一致（或书面记录不可复现项及原因）。
-- [ ] 仓库 `git status` 不再因行尾出现海量噪音（`.gitattributes` 生效）。
+- [x] 仓库 `git status` 不再因行尾出现海量噪音：`.gitattributes` 生效，归一化提交后 `git status --porcelain` 为 0（提交 `e119dd1`）。
 - [ ] 每个阶段独立提交并推送，发布物与 `ryrel/说明.md`、GitHub Release（如启用）三者版本/校验和一致。
 
 ---
