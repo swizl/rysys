@@ -1,0 +1,5 @@
+;!@Install@!UTF-8!
+Title="Riyue Runtime 0 (x86_64-pc-riyue)"
+BeginPrompt="Install Riyue Runtime to a temporary folder, then setup.ps1 copies it to the target directory. Continue?"
+RunProgram="cmd.exe /c powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%%T\\payload\\setup.ps1\""
+;!@InstallEnd@!
