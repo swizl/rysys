@@ -90,9 +90,11 @@
 
 ### P0-2：环境恢复说明与内核依赖解耦
 
-- [ ] 在 `ryrel/说明.md` 或 `docs/` 记录 AlpineCN 依赖：自定义内核 `bzImage-cn` 的来源/重建方式；或验证改用 WSL 默认内核（注释 `.wslconfig` 的 `kernel=` 行）即可完成用户态构建，从而去掉该硬依赖。
-- [ ] 记录 `/构建/rymb`（补丁 CMake）与 `/src/llvm23` 的版本/提交，最好提供一键获取或子模块/脚本。
-- [ ] 记录 Windows 侧 7-Zip 路径要求与 SFX 模块许可。
+- [x] 内核依赖解耦（2026-12-25 实测）：清空 `.wslconfig` 的 `kernel=` 后 `wsl --shutdown`，WSL 2.7.11 以**自带默认内核 6.18.33.2** 启动 AlpineCN 成功，`/bin/sh`、`/mnt/c`、WSLInterop binfmt 正常，`路径转换.exe -u C:\` 输出 `/cygdrive/c/`；反向对照：`kernel=` 指向缺失文件时 `WSL_E_CUSTOM_KERNEL_NOT_FOUND`。结论：用户态构建不再硬依赖 `research/bzImage-cn`（该文件 17,334,784 字节、无重建脚本入库，仅作定制留存）。
+- [x] AlpineCN 引导恢复固化：新增 `工具/恢复AlpineCN引导.sh`（`--check/--apply/--root`，幂等、只补不删、带时间戳备份），覆盖顶层英文路径桥、`/usr` 子目录、`/bin/sh`、`/sbin/ldconfig`、`/etc/wsl.conf`、`/etc/ld-musl-x86_64.path`、`/init`↔`/初始化` 修复与 binfmt 冒烟；在线 `--check` 全绿、重复 `--apply` 无额外改动，并支持挂 vhdx 的离线 `--root` 救援。背景与离线步骤写入 `ryrel/说明.md`。
+- [x] 记录构建链版本基线（`ryrel/说明.md`「构建环境与版本基线」表）：rymb 补丁 CMake `/构建/rymb/构建器`（自举、非 git 树，无远程提交可钉，已注明）；LLVM `clang 23.0.0git` `/src/llvm23`（源码 `/src/llvm-project`，同样非 git 工作树）；ninja=samu 1.9.0 + `/src/bin/ninja` 包装器；Binutils ld 2.45.1；Alpine 3.25.0。一键获取脚本暂缺（rymb/llvm 均为本地自举产物，体积大且无远端钉版），后续若建镜像/子模块再补。
+- [x] 记录 Windows 侧 7-Zip 要求与 SFX 许可：7-Zip 22.01 x64 + `C:\Program Files\7-Zip\7z.sfx`（216,576 字节）；说明文档注明 7-Zip 许可以 LGPL-2.1-or-later 为主、再分发需随附其 `License.txt`（当前 `share/licenses/日月/` 未含 7-Zip 许可文本）。
+- [x] 顺手修正 `ryrel/说明.md` 发布物表为当前安装器真实值（4,810,977 字节 / `F13A31A6…379AE`），并把“从源码重建”从已丢失的 `research/ry-stage.sh` 更新为入库的 `工具/构建运行时-wsl.sh` 子命令。
 
 ### P1-1：WSL 路线的冒烟与安装验收脚本
 
