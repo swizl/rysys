@@ -104,10 +104,10 @@
 
 ### P1-2：可复现构建（对齐旧计划目标，但落在 WSL 工具链）
 
-- [ ] 编译选项确认/补齐 `-mno-incremental-linker-compatible`（消除 COFF 头编译时刻），链接加 `--no-insert-timestamp`，全链统一 `SOURCE_DATE_EPOCH` 与 `-fdebug-prefix-map`/`-fdebug-compilation-dir`。
-- [ ] 写 `测试/干净构建-wsl.sh`：两个独立构建根各跑一次完整 配置→编译→暂存→打包，比较 `新日月.dll`、`lib新日月.dll.a`、安装器 exe 的 SHA-256；不一致时定位时间戳/路径/归档成员顺序差异。
-- [ ] 静态库成员用 `llvm-ar crsD`（确定性模式，uid/gid/mtime 归零）；7z 打包固定文件时间与压缩参数（`-mx=7 -ms=on`，必要时 `-mtc=off`）。
-- [ ] 达成后把双哈希写入一次验收记录（可放 `ryrel/` 或 CI 产物，不提交大体积中间物）。
+- [x] 编译/链接选项确认补齐（2026-12-25）：runtime C/C++ 公共选项本就含 `-禁增量链接兼容`（`-mno-incremental-linker-compatible`）、`-调试编译目录=.`、`-调试路径映射 ...=/build`，DLL 链接含 `-无时间戳`（`--no-insert-timestamp`）。本轮新补两处：① **26 个工具/探针 exe 的链接选项加 `-无时间戳`**（`src/msys2-runtime/winsup/rywin/构建清单.txt` 主 `工具链接选项` 与 dumper 分支），此前 25 个 exe 的 PE TimeDateStamp 均为链接时刻、DLL 却为 0；② **musl 独立构建脚本 `src/musl-rywin/build_musl.sh` 的 CFLAGS（含 setjmp/emutls 两条独立命令）加 `-禁增量链接兼容`**——这是最后一个隐藏非确定源：musl 的 `.o` 由独立 bash+clang 编译，不走 CMake 公共选项，COFF 头偏移 4..7 写入编译时刻，导致 `libc.a/start.o/ry_syscall.o/...` 两次构建不同。实测修复后所有 PE/COFF 时间戳字段为 0。
+- [x] 新增 `测试/干净构建-wsl.sh`（BusyBox sh 兼容）：用**彼此独立的顶层编排树 `RY_BUILD_ROOT` + CMake 缓存 `构建根目录`（ExternalProject 子构建根）+ `RY_STAGE_DIR` + `RY_REL_DIR`** 各跑一次完整 配置→编译→暂存→打包，比对 DLL、导入库、全部 exe 与最终安装器 SHA-256；另提供 `--pack-only` 快速验证打包层、`--keep` 保留证据。为此给 `工具/构建运行时-wsl.sh` 的 stage 探针/启动库回退路径增加 `RY_SUB_BUILD_ROOT` 覆盖，避免独立根错误回退到共享 `/src/rysys-build`。
+- [x] 静态库/归档确定性：musl `libc.a` 归档由 `ar crs` 改 **`crsD`** 且成员清单 `find | sort`（确定性成员头 + 稳定顺序）；启动库与 cygserver 归档实测成员 `0/0 Jan 1 1970`（llvm-ar D / llvm-lib 默认 deterministic）。7z 打包：`工具/构建运行时-wsl.sh` 在**所有 payload 文件（含后注入 BOM 的 setup.ps1）落位之后**统一 `touch -d @$SOURCE_DATE_EPOCH`，7z 加 **`-mtc=off -mta=off`**（不记 NTFS 创建/访问时间），保留 `-mx=7 -ms=on`。踩坑：时间归一反模式——若放在复制 setup.ps1 之前，该文件带当前时间入档，两次安装器仍不同（偏移落在 7z 头/压缩流）。
+- [x] **双哈希验收记录（2026-12-25，EPOCH=1766620800）**：两个独立干净构建根 A/B 全量构建后，脚本退出码 0，`新日月.dll`、`lib新日月.dll.a`、全部 26 个 `bin/*.exe` 与最终 `新日月-0-x86_64-安装器.exe` **逐字节 SHA-256 完全一致**；最终安装器哈希 `ce923f3c14f737a1470aa3028745fef88d7cbffaa5757edd62881b0f97a4b8e1`（4,798,311 字节）。该安装器已复制回 `ryrel/` 并通过 Windows `测试/安装验收.ps1` **21/21 PASS**。复现命令：`wsl -d AlpineCN -- sh 测试/干净构建-wsl.sh`（约 25 分钟，产物默认清理；`--keep` 保留 `/tmp/ry-repro`），快速打包层校验：`sh 测试/干净构建-wsl.sh --pack-only`。
 
 ### P1-3：工作区行尾噪音治理
 

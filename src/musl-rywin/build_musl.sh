@@ -37,8 +37,12 @@ cp "$MUSL/arch/x86_64/bits/syscall.h.in" "$OUT/obj/include/bits/syscall.h"
 sed -n -e s/__NR_/SYS_/p < "$MUSL/arch/x86_64/bits/syscall.h.in" >> "$OUT/obj/include/bits/syscall.h"
 printf '#define VERSION "1.2.5"\n' > "$OUT/obj/src/internal/version.h"
 
+# 可复现（P1-2 双独立构建哈希比对）：-禁增量链接兼容 等价
+# -mno-incremental-linker-compatible，让 clang 把每个 COFF .o 的
+# TimeDateStamp 头字段置 0；否则偏移 4..7 写入编译时刻，两次构建的
+# start.o/*.o/libc.a 必然不同。归档侧用 crsD（确定性成员头）。
 CFLAGS="--目标=$TARGET -标准=c99 -优化1 -静默警告 -无标准包含 -自由环境 -禁内建 \
- -禁栈保护 -禁严格别名 -禁异步展开表 -定_XOPEN_SOURCE=700 \
+ -禁栈保护 -禁严格别名 -禁异步展开表 -禁增量链接兼容 -定_XOPEN_SOURCE=700 \
  -包$RYWIN/include -包$MUSL/arch/x86_64 -包$MUSL/arch/generic -包$OUT/obj/src/internal \
  -包$MUSL/src/include -包$MUSL/src/internal -包$OUT/obj/include -包$MUSL/include -系统包含 $CLANGINC"
 
@@ -73,15 +77,16 @@ if [ -s "$OUT/failed.txt" ]; then
     exit 1
 fi
 
-find "$OUT/obj_all" -name '*.o' > "$OUT/objs.rsp"
-"$AR" crs "$OUT/lib/libc.a" "@$OUT/objs.rsp" || exit 1
+find "$OUT/obj_all" -name '*.o' | sort > "$OUT/objs.rsp"
+# crsD：D=deterministic，归档成员头 mtime/uid/gid/mode 归一（与启动库一致）。
+"$AR" crsD "$OUT/lib/libc.a" "@$OUT/objs.rsp" || exit 1
 
 # ---- 移植层对象 ----
 "$CC" $CFLAGS -仅编译 "$RYWIN/ry_syscall.c" -输出 "$OUT/lib/ry_syscall.o" || exit 1
 "$CC" $CFLAGS -仅编译 "$RYWIN/start.c" -输出 "$OUT/lib/start.o" || exit 1
 "$CC" $CFLAGS -仅编译 "$RYWIN/stub.c" -输出 "$OUT/lib/stub.o" || exit 1
 # Win64 的 setjmp/longjmp（musl 自带的是 SysV 汇编，COFF 下不可用）
-"$CC" "--目标=$TARGET" -优化1 -静默警告 -仅编译 "$RYWIN/setjmp_win64.c" -输出 "$OUT/lib/setjmp_win64.o" || exit 1
+"$CC" "--目标=$TARGET" -优化1 -静默警告 -禁增量链接兼容 -仅编译 "$RYWIN/setjmp_win64.c" -输出 "$OUT/lib/setjmp_win64.o" || exit 1
 # msvcrt 兼容 shim（_wfopen/_wspawnlp/_cwait/_beginthreadex 等）
 "$CC" $CFLAGS -包"$RYWIN/win32" -仅编译 "$RYWIN/win32/rywin_shim.c" -输出 "$OUT/lib/rywin_shim.o" || exit 1
 # clang 在本目标上把 _Thread_local 降级为 emulated TLS
@@ -89,7 +94,7 @@ find "$OUT/obj_all" -name '*.o' > "$OUT/objs.rsp"
 # musl 内部 features.h 会把 weak 定义成宏，emutls.c 的 __weak__ 属性会编译失败
 # （失败时 clang 会删掉旧产物，链接期表现为 "could not open emutls.o"）。
 "$CC" "--目标=$TARGET" -标准=c99 -优化1 -静默警告 -无标准包含 -自由环境 -禁内建 \
-    -禁栈保护 -禁严格别名 -禁异步展开表 -定RY_EMUTLS_USE_POSIX \
+    -禁栈保护 -禁严格别名 -禁异步展开表 -禁增量链接兼容 -定RY_EMUTLS_USE_POSIX \
     -定_XOPEN_SOURCE=700 -包"$RYWIN/include" -包"$MUSL/arch/x86_64" -包"$MUSL/arch/generic" \
     -包"$OUT/obj/src/internal" -包"$OUT/obj/include" -包"$MUSL/include" -系统包含 "$CLANGINC" \
     -仅编译 "$RYWIN/third_party/emutls.c" -输出 "$OUT/lib/emutls.o" || exit 1

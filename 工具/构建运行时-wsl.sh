@@ -147,9 +147,11 @@ do_stage() {
   fi
 
   # ---- 补齐 2：分配器探针未在安装规则中，作为验证工具随包发行 -------------
-  # 产物固定在 ExternalProject 的 runtime 子构建树 /src/rysys-build/runtime。
+  # 产物固定在 ExternalProject 的 runtime 子构建树；其根默认 /src/rysys-build，
+  # 可用 RY_SUB_BUILD_ROOT 覆盖（P1-2 双独立干净构建隔离用）。
   probe=""
   for cand in \
+    "${RY_SUB_BUILD_ROOT:-/src/rysys-build}/runtime/分配器探针.exe" \
     "$RY_BUILD_ROOT/runtime/分配器探针.exe" \
     "/src/rysys-build/runtime/分配器探针.exe"; do
     if [ -f "$cand" ]; then probe="$cand"; break; fi
@@ -165,6 +167,8 @@ do_stage() {
   mkdir -p "$RY_STAGE_DIR/musl/lib"
   for a in lib启动.a crt0.o; do
     for cand in \
+      "${RY_SUB_BUILD_ROOT:-/src/rysys-build}/startup/$a" \
+      "${RY_SUB_BUILD_ROOT:-/src/rysys-build}/startup/build/$a" \
       "/src/rysys-build/startup/$a" \
       "/src/rysys-build/startup/build/$a" \
       "$RY_BUILD_ROOT/startup/$a" \
@@ -219,10 +223,26 @@ do_pack() {
   # SFX 配置固定调用 payload\setup.ps1（静默参数已写在 sfx配置.txt）。
   cp "$REPO_ROOT/安装/sfx配置.txt" "$WORK/sfx.txt"
 
+  # ---- 可复现：必须在“所有 payload 文件落位之后”统一 mtime/atime 到
+  # SOURCE_DATE_EPOCH。7z 默认记录文件 mtime（NTFS 下还记 ctime/atime），而
+  # cp -a 保留的是每次构建新产生的 mtime，且上面刚生成的 setup.ps1 自带当前
+  # 时间；若归一放在复制 setup.ps1 之前，该文件仍会让两次归档哈希不同（P1-2
+  # 实测：偏移 ~文件尾 的 7z 头时间字段变化）。再配合 7z 的 -mtc=off/-mta=off，
+  # 归档成员时间即完全确定。find -exec + 与 POSIX touch -d @<epoch> 兼容 BusyBox。
+  if [ -n "$RY_EPOCH" ]; then
+    find "$WORK/payload" -exec touch -h -d "@$RY_EPOCH" {} + 2>/dev/null \
+      || find "$WORK/payload" -exec touch -d "@$RY_EPOCH" {} + 2>/dev/null \
+      || warn "payload 时间归一失败（touch 不支持 -d @epoch？），归档可能不确定"
+  fi
+
   info "生成 7z 载荷"
   rm -f "$WORK/payload.7z"
   work_win=$(wslpath -w "$WORK" 2>/dev/null || echo "$WORK")
-  "$RY_SEVENZ" a -t7z -mx=7 -ms=on \
+  # 可复现开关（7-Zip 22.01）：
+  #   -mtc=off 不记录 NTFS 创建时间；-mta=off 不记录访问时间；mtime 已在上面
+  #   统一为 SOURCE_DATE_EPOCH。归档内文件顺序由 7z 按名称稳定排序，压缩器
+  #   LZMA 为单线程确定性输出（未启用多线程非确定路径）。
+  "$RY_SEVENZ" a -t7z -mx=7 -ms=on -mtc=off -mta=off \
     "$work_win\\payload.7z" "$work_win\\payload" >/dev/null \
     || die "7z 压缩失败"
 
