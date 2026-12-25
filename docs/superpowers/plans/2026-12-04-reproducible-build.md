@@ -1,5 +1,7 @@
 # 可复现干净构建与安装打包实施计划
 
+> **2026-12-25 重基线说明：** 本计划描述的 MSYS2/newlib/cygserver/CPack 路线已被 **WSL AlpineCN + musl + compiler-rt + 自研垫片 + 7z 自解压安装器** 路线替代。当前真实基线、偏差对照与后续任务见 [2026-12-25-wsl-riyue-baseline.md](./2026-12-25-wsl-riyue-baseline.md)；本文件仅作历史设计与验收思想存档，下方 Task 勾选不代表当前 WSL 路线完成度。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 从干净检出仅用仓库源码和固定宿主工具重建运行时，并生成可安装目录与可复现 ZIP。

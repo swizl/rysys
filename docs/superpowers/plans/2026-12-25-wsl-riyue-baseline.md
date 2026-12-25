@@ -1,0 +1,167 @@
+# 日月运行时（rysys）实施计划：当前基线与后续
+
+> 本文件于 2026-12-25 重基线。早期《可复现干净构建与安装打包实施计划》（MSYS2/newlib/cygserver/CPack 路线）的原文保留在文末「附录 A」作为历史记录，**其 Task 勾选状态不再代表当前 WSL 路线的完成度**。
+
+## 1. 当前事实基线（已交付）
+
+### 1.1 产品与目标
+
+- 产物：**新日月运行时 0 号**，目标三元组 `x86_64-pc-riyue`，PE/COFF、LP64，`__WCHAR_TYPE__ = unsigned short`。
+- 系统层：msys2-runtime（Cygwin 血统）的 `winsup/rywin` 子目录，输出 `新日月.dll` 与 26 个系统工具 exe。
+- 客户端层：musl 头文件 + `libc.a`，经 `ry_syscall.o`、`rywin_shim.o`、`setjmp_win64.o`、`emutls.o` 桥接到 `新日月.dll`。
+- 运行时库决策（已锁定）：**全部 GCC 运行时（libgcc/libgcc_eh/libstdc++/crtbegin.o/crtend.o）替换为 LLVM compiler-rt builtins**；本阶段不引入 libc++/libunwind，C++ 全局符号由自研垫片提供。
+- 备选 `x86_64-pc-cygwin` 系统根方案：**已取消**（2026-12-25 用户确认 riyue 路线已足够）。
+
+### 1.2 构建环境（实际跑通的链路）
+
+- WSL2 发行版 **AlpineCN**（BusyBox 1.38 中文版；无 tail、无进程替换；iconv 不支持 GBK）。
+- 自定义中文内核 `C:/src/wsl/research/bzImage-cn`（注：该文件曾丢失，见 §4 风险 R1）。
+- 仓库内构建器：补丁版 CMake 分支 **rymb**，位于 `/构建/rymb/构建器`，其中文命令映射层在 `cmMakefile::ExecuteCommand`/`IsFunctionBlocked` 之前，方言表含 `绝对→ABSOLUTE`、`设置源文件属性→set_source_files_properties` 等。
+- LLVM 树：`/src/llvm23`（clang/lld/llvm-ar/llvm-nm/llvm-objdump）。
+- WSL 构建树（**在仓库外**）：`/src/rysys-build`，下分 `runtime/`、`musl/`、`startup/`；系统根 `/src/sysroot`。
+- Windows 侧 7-Zip 负责生成自解压安装器（SFX 模块 `7z.sfx`）。
+
+### 1.3 已入库成果（main 分支）
+
+| 提交 | 内容 |
+| --- | --- |
+| `6adf20d` | `release(ryrel)`：`ryrel/新日月-0-x86_64-安装器.exe`（4,810,950 字节，SHA-256 `51F1BA44DA8CF068221A2D349633362A747FF2A586C8B9762EBB925C18AB62A1`）+ `ryrel/说明.md` + `ryrel/.gitignore` 放行 exe |
+| `8ea6ae8` | `build(rywin)`：compiler-rt 替换 GCC 运行时并打通整链的 20 个文件（+779/−110），含全部垫片、兼容头、脚本与构建清单修复 |
+
+关键源码入口（仓库内）：
+
+- 运行时构建清单：`src/msys2-runtime/winsup/rywin/构建清单.txt`
+- 配置入口：`配置/配置头.配置脚本`（导出 `C编译器`/`C++编译器`/版本）、`配置/源码依赖.配置脚本`、`配置/启动库/构建清单.txt`、`配置/后台服务/构建清单.txt`
+- 垫片与兼容层：
+  - `src/msys2-runtime/winsup/rywin/lib/ry_builtins_shim.c`（`__acrt_iob_func`/`__mingw_fprintf`/`__compilerrt_abort_impl`/`__alloca`，底层 musl）
+  - `src/msys2-runtime/winsup/rywin/lib/ry_cxx_shim.cc`（全局 new/delete、sized/nothrow、最小 `__cxa_*`）
+  - `src/msys2-runtime/winsup/rywin/include/override/new`
+  - `src/msys2-runtime/winsup/rywin/include/sys/_tz_structs.h`、`include/sys/queue.h`
+  - `src/msys2-runtime/winsup/rywin/scripts/mk_lld_def.sh`（八进制字节直写 GBK 导出名 `LIBRARY "新日月.dll"`，绕开不支持 GBK 的 iconv）
+  - `scripts/gentls_offsets`（POSIX awk 重写，去 gawk）、`scripts/mkvers.sh`（`--目标/--系统根/-定/-fdeclspec` 转交）
+- 分配器探针：`测试/分配器探针.cc`
+
+### 1.4 已验证结果（Windows 侧实测）
+
+1. 安装器（7z SFX）解包 → `payload/setup.ps1` 静默安装到 `C:\Riyue` 或任意 `-安装目录`，退出码 0；安装脚本把 `<目录>\bin` 加入当前用户 PATH。
+2. 安装目录约 36 MiB、641 个文件：`新日月.dll`（约 13 MB）、`bin\`（26 工具 + DLL 副本 + 探针）、`include\`（221 头）、`lib\lib新日月.dll.a` 等、`musl\lib\`（libc.a、crt0.o、lib启动.a、ry_syscall.o、rywin_shim.o、setjmp_win64.o、emutls.o 等 9 项）、`share\licenses\日月\`。
+3. `bin\分配器探针.exe` 退出码 0，输出「分配器探针通过」。
+4. `bin\路径转换.exe -u C:\` 输出 `/cygdrive/c/`，退出码 0；`进程列表.exe` 正常列出混合进程视图。
+5. PE 字符串/导入扫描：`新日月.dll` 不含 `libgcc_s/libgcc/libstdc++/libwinpthread/libunwind/libssp`；导入仅系统 DLL（kernel32、ntdll、ws2_32、dnsapi、shell32 等）。
+
+> 已知小瑕疵：部分控制台中文在 GBK/UTF-8 代码页错配时显示乱码，不影响退出码与字节正确性。
+
+## 2. 与旧计划的偏差（为什么不能直接勾 Task 1–10）
+
+| 维度 | 旧计划（2026-12-04） | 实际交付（2026-12-25） |
+| --- | --- | --- |
+| 宿主环境 | Windows 原生 MSYS2（`C:/tools/msys64`） | WSL2 AlpineCN + `/构建/rymb` 补丁 CMake |
+| C 库/客户端 | newlib（libc.a/libm.a/targ-include） | musl（自有 `src/musl-rywin` 构建 + win32 兼容头） |
+| 服务组件 | cygserver 17 源文件静态库 | 本阶段未构建 cygserver，工具直接走 DLL/系统调用 |
+| GCC 运行时 | 仍引用 sysroot 的 GCC 运行库与 crtbegin/end | 全部移除，compiler-rt builtins + 自研 C/C++ 垫片 |
+| 打包 | 顶层 CMake/CPack ZIP，单顶层目录 | 7-Zip SFX 单 exe + `setup.ps1`，目录布局手工/脚本暂存 |
+| 可复现 | 两次干净构建 DLL/ZIP 哈希一致（`-mno-incremental-linker-compatible`、`--no-insert-timestamp`、`SOURCE_DATE_EPOCH`） | **尚未做双构建哈希验收**；时间戳归一未系统验证 |
+| 构建入口 | `工具/构建运行时.sh` → 顶层 `构建清单.txt` → CMake/CTest/CPack | 实际经 `/src` 下手工/一次性脚本（`research/ry-stage.sh`、`ry-pack.sh`，**这些临时脚本已被清理，未入库**） |
+| 产物入库 | 计划明确「不提交二进制产物」 | 已把安装器 exe 作为正式 release 提交到 `ryrel/`（用户明确要求） |
+
+结论：旧计划的 Task 1–10 勾选项对应一条**已被放弃的 MSYS2/newlib 链路**；其中可复用的是验收思想（冒烟、分配器探针、安装布局、无旧 msys-2.0.dll），但脚本与编排需要按 WSL 路线重做并入库。
+
+## 3. 后续任务（WSL 路线）
+
+> 优先级：P0 = 让链路可由仓库复现；P1 = 可复现/质量；P2 = 产品化。每项均应独立提交，提交信息沿用 `build(rywin)/test/release/docs` 约定。
+
+### P0-1：把 WSL 构建与打包脚本固化进仓库
+
+**现状问题**：真正生成 `ryrel` 安装器的 `ry-stage.sh`/`ry-pack.sh` 是 `research/` 下一次性脚本，已随清理丢失；WSL 构建树在仓库外 `/src/rysys-build`。他人（或未来的自己）无法仅凭仓库重建发布物。
+
+**任务**：
+
+- [ ] 在 `工具/` 下新增 WSL 路线入口（建议名 `工具/构建运行时-wsl.sh`，与旧 MSYS2 入口并存），子命令：`配置 / 编译 / 暂存 / 打包 / 冒烟 / 干净`。
+- [ ] 脚本用 `ROOT=$(cd "$(dirname "$0")/.." && pwd)` 推导仓库根；通过环境变量接收 `RY_BUILD_ROOT`（默认 `/src/rysys-build`）、`RY_SYSROOT`（默认 `/src/sysroot`）、`RY_LLVM_ROOT`（默认 `/src/llvm23`）、`RY_REL_DIR`（默认 `$ROOT/ryrel`），不写死个人路径之外的隐式状态。
+- [ ] 把暂存逻辑（cmake `--install` runtime 到 prefix、合并 `musl/{include,win32,lib}`、复制 `lib启动.a`/`crt0.o`、**把 `新日月.dll` 复制进 `bin/`**、复制分配器探针、按实际存在清单装许可证）从脚本注释恢复为可执行步骤。
+- [ ] 把 7z SFX 打包固化：payload 目录 + 带 UTF-8 BOM 的 `setup.ps1` + SFX 配置（`RunProgram` 调 `setup.ps1 -静默`）+ `7z.sfx` 拼接；输出名 `新日月-<版本>-x86_64-安装器.exe`。
+- [ ] `setup.ps1` 模板入库到 `安装/`（或 `ryrel/`），含 `payload/` 与平铺两种布局兼容、用户 PATH 追加、幂等安装。
+- [ ] 提交 `build: 固化 WSL+musl+compiler-rt 运行时构建与 SFX 打包入口`。
+
+### P0-2：环境恢复说明与内核依赖解耦
+
+- [ ] 在 `ryrel/说明.md` 或 `docs/` 记录 AlpineCN 依赖：自定义内核 `bzImage-cn` 的来源/重建方式；或验证改用 WSL 默认内核（注释 `.wslconfig` 的 `kernel=` 行）即可完成用户态构建，从而去掉该硬依赖。
+- [ ] 记录 `/构建/rymb`（补丁 CMake）与 `/src/llvm23` 的版本/提交，最好提供一键获取或子模块/脚本。
+- [ ] 记录 Windows 侧 7-Zip 路径要求与 SFX 模块许可。
+
+### P1-1：WSL 路线的冒烟与安装验收脚本
+
+- [ ] 新增 `测试/安装验收.ps1`（Windows 侧，UTF-8 BOM）：解包安装器 → 静默装到临时目录 → 断言 DLL/bin/include/lib/musl/share 计数 → 运行 `分配器探针.exe`（退出码 0）、`路径转换.exe -u C:\`（输出 `/cygdrive/c/`）、`进程列表.exe` → PE 扫描无 GCC 运行时名 → 清理临时目录。
+- [ ] 新增 `测试/运行时冒烟-wsl.sh`：在 WSL 内调用 Windows exe（`*.exe` 经 binfmt 或 `/mnt/c` 路径），复用上述断言；替代旧 `测试/运行时冒烟.sh` 的 MSYS2 假设（cygpath/timeout）。
+- [ ] 把验收脚本接入 P0-1 入口的 `冒烟` 子命令；产出机器可读结果（退出码 + 计数），日志不入库。
+
+### P1-2：可复现构建（对齐旧计划目标，但落在 WSL 工具链）
+
+- [ ] 编译选项确认/补齐 `-mno-incremental-linker-compatible`（消除 COFF 头编译时刻），链接加 `--no-insert-timestamp`，全链统一 `SOURCE_DATE_EPOCH` 与 `-fdebug-prefix-map`/`-fdebug-compilation-dir`。
+- [ ] 写 `测试/干净构建-wsl.sh`：两个独立构建根各跑一次完整 配置→编译→暂存→打包，比较 `新日月.dll`、`lib新日月.dll.a`、安装器 exe 的 SHA-256；不一致时定位时间戳/路径/归档成员顺序差异。
+- [ ] 静态库成员用 `llvm-ar crsD`（确定性模式，uid/gid/mtime 归零）；7z 打包固定文件时间与压缩参数（`-mx=7 -ms=on`，必要时 `-mtc=off`）。
+- [ ] 达成后把双哈希写入一次验收记录（可放 `ryrel/` 或 CI 产物，不提交大体积中间物）。
+
+### P1-3：工作区行尾噪音治理
+
+- [ ] 仓库当前 `core.autocrlf=true` 且**无 `.gitattributes`**，工作区曾整体 LF 化，导致 `git status` 长期显示 7000+ 个纯行尾 M，极易误提交。
+- [ ] 增加 `.gitattributes`：对 `*.sh`、`*.c/*.cc/*.h`、`构建清单.txt`、`*.配置脚本`、`*.cmake`、`*.ps1` 等明确 `text eol=lf`（PS1 例外需 BOM + `eol=crlf` 或保持 LF+BOM 并验证）；`*.exe/*.dll/*.a/*.o/*.7z` 标 `binary`。
+- [ ] 用一次独立 `chore: 归一换行并引入 .gitattributes` 提交处理，配合 `git add --renormalize .`；该提交**不混入**任何逻辑改动。
+
+### P2-1：发布产品化
+
+- [ ] 用 `gh release create v0-riyue ryrel/新日月-0-x86_64-安装器.exe` 发 GitHub Release（附 `说明.md` 摘要与 SHA-256），仓库内 `ryrel/` 保留或改为只存校验和（取决于是否接受仓库体积）。
+- [ ] 安装器代码签名（当前 SmartScreen 未知发布者）；提供卸载器与「从 PATH 移除」逻辑。
+- [ ] 控制台中文代码页统一：工具启动时 `SetConsoleOutputCP(CP_UTF8)` 或在输出层做 GBK/UTF-8 适配，消除乱码。
+
+### P2-2：运行时功能推进（独立于打包）
+
+- [ ] 心语言/日月语义层探针与 POSIX 回归（详见 `docs/日月标准.md` 与后续规格）。
+- [ ] 评估 cygserver 是否为命名服务/IPC（shm/sem/msg）所必需；若需要，按 WSL 工具链补建 `libcygserver.a`，否则在文档明确裁剪范围。
+- [ ] musl 客户端覆盖度：补齐未导出的 libc 函数与 `__cxa_*`/异常路径（当前为最小垫片，C++ 异常与静态构造支持有限）。
+
+## 4. 风险与环境约束
+
+- **R1（当前阻断）WSL 自定义内核丢失**：`C:\Users\jalenli\.wslconfig` 指向 `C:/src/wsl/research/bzImage-cn`，该文件曾缺失导致 AlpineCN 启动报 `E_UNEXPECTED`；复制 WSL 默认 `tools/kernel`（PE 格式）改名不被 `kernel=` 接受。沙箱禁止代理改写 `.wslconfig`，需用户手动注释 `kernel=` 行并 `wsl --shutdown`（原配置备份在 `C:\Users\jalenli\.wslconfig.bak-20261225`）。AlpineCN 磁盘 `C:\src\wsl\AlpineCN\ext4.vhdx`（约 29.9 GB）完好。
+- **R2 构建树在仓库外**：`/src/rysys-build`、`/构建/rymb`、`/src/llvm23`、`/src/sysroot` 均不在 git 内，P0-1/P0-2 完成前发布物不可由干净检出复现。
+- **R3 行尾/编码**：AlpineCN BusyBox 无 `tail`、无进程替换；iconv 不支持 GBK；PowerShell 5.1 对无 BOM 的 UTF-8 脚本按 GBK 解析。相关规避已固化在 `mk_lld_def.sh` 与「PS1 注入 BOM」步骤，后续脚本需延续。
+- **R4 二进制入库体积**：安装器 4.6 MB、含 13 MB DLL 的压缩包已进入 git 历史；若后续频繁提交新版本，仓库会膨胀，建议 P2-1 后改为 Release 附件 + 仓库仅存校验和。
+
+## 5. 完成判据（WSL 路线重定义）
+
+- [ ] 干净环境按 `工具/构建运行时-wsl.sh`（或文档）能从仓库源码 + 固定版本宿主工具重建 `新日月.dll`、26 工具、musl 客户端库与安装器。
+- [ ] `测试/安装验收.ps1` 在全新 Windows 目录一键通过：探针、路径转换、进程列表、依赖扫描全绿。
+- [ ] 两次独立干净构建的 DLL 与安装器 SHA-256 一致（或书面记录不可复现项及原因）。
+- [ ] 仓库 `git status` 不再因行尾出现海量噪音（`.gitattributes` 生效）。
+- [ ] 每个阶段独立提交并推送，发布物与 `ryrel/说明.md`、GitHub Release（如启用）三者版本/校验和一致。
+
+---
+
+## 附录 A：历史计划（2026-12-04，MSYS2/newlib/CPack 路线，已被替代）
+
+> 以下为 `docs/superpowers/plans/2026-12-04-reproducible-build.md` 原文要点存档。该路线的环境假设（Windows 原生 MSYS2、newlib、cygserver、CPack ZIP、`C:/tools/msys64`）与最终采用的 WSL/musl/compiler-rt/7z 路线不同；保留仅为追溯设计决策与可复用的验收思想。
+
+**原 Goal**：从干净检出仅用仓库源码和固定宿主工具重建运行时，并生成可安装目录与可复现 ZIP。
+
+**原 Architecture**：顶层 CMake 通过 ExternalProject 依次构建 newlib、启动对象、cygserver，再调用 runtime CMake 子项目；安装和 CPack 由顶层统一管理。
+
+**原 Tech Stack**：CMake、Ninja、补丁 Clang/LLVM、Bash、Perl、newlib、CPack ZIP。
+
+**原固定配方要点**：newlib 配置 `--build=x86_64-pc-msys --host=x86_64-pc-cygwin --target=x86_64-pc-riyue`；启动库 14 源文件（`_rywin_crt0_common.cc`、`atexit.c`、`rywin_attach_dll.c`、`rywin_crt0.c`、`dll_entry.c`、`dll_main.cc`、`dso_handle.c`、`libcmain.c`、`premain0..3.c`、`pseudo-reloc-dummy.c`、`pthreadconst.S`）；cygserver 17 源文件；可复现性要求 `-mno-incremental-linker-compatible`、`--no-insert-timestamp`、统一 `SOURCE_DATE_EPOCH` 与调试路径归一。
+
+**原 Task 序列**（状态属旧路线，不再作为当前完成度依据）：
+
+1. 固定构建与冒烟入口（`工具/构建运行时.sh`、`测试/运行时冒烟.sh`）。
+2. 顶层参数与宿主工具校验（`构建清单.txt`、`cmake/宿主工具.cmake`）。
+3. newlib 源码构建。
+4. crt0 与启动库源码构建。
+5. cygserver 源码构建。
+6. runtime 切换到源码依赖；6b 合并启动库 DLL 导入符号。
+7. 构建后冒烟与 DLL 部署（含 C++ 分配器探针）。
+8. 安装规则与开发文件（DLL/bin/lib/include/许可证/构建信息）。
+9. CPack ZIP（单顶层目录 `日月-<版本>-x86_64/`）。
+10. 隔离验收与可复现性（`测试/干净构建.sh`，双构建哈希一致）。
+
+**原完成判据**：隔离旧构建树后完整构建成功；安装目录与 ZIP 解压目录冒烟通过；两次干净构建 DLL/ZIP 哈希一致；不承诺旧二进制兼容，不提交构建日志或二进制产物。
+
+> 注：原判据最后一条「不提交二进制产物」已被用户 2026-12-25 的明确指令覆盖——release 安装器已提交至 `ryrel/`（提交 `6adf20d`）。
