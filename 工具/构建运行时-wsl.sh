@@ -44,10 +44,16 @@ set -u
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 
-: "${RY_BUILD_ROOT:=/src/rysys-build}"
+# 注意：RY_BUILD_ROOT 是“顶层 CMake/Ninja 编排树”（含 构建.构建文件 与
+# ExternalProject 的 *-prefix/stamp）；真正的子构建与产物目录是 /src/rysys-build
+# （由顶层 ExternalProject 固定）。已验证的顶层树为 /src/rysys-bld1。
+: "${RY_BUILD_ROOT:=/src/rysys-bld1}"
 : "${RY_LLVM_ROOT:=/src/llvm23}"
 : "${RY_SYSROOT:=/src/sysroot}"
 : "${RY_BUILDER:=/构建/rymb/构建器/bin/构建器}"
+# 本地化 CMake 把 build.ninja 改名为 构建.构建文件；/src/bin/ninja 包装器负责
+# 在当前目录做 -f 映射。CMAKE_MAKE_PROGRAM 必须指向该包装器，不能指向 cmake。
+: "${RY_NINJA:=/src/bin/ninja}"
 : "${RY_STAGE_DIR:=/src/ryrel-stage}"
 : "${RY_REL_DIR:=$REPO_ROOT/ryrel}"
 : "${RY_VERSION:=0}"
@@ -83,7 +89,7 @@ do_config() {
     -S "$REPO_ROOT" \
     -B "$RY_BUILD_ROOT" \
     -G Ninja \
-    -DCMAKE_MAKE_PROGRAM="$RY_BUILDER" \
+    -DCMAKE_MAKE_PROGRAM="$RY_NINJA" \
     -DLLVM根目录="$RY_LLVM_ROOT" \
     -D系统根目录="$RY_SYSROOT" \
     -D构建时间戳="$RY_EPOCH" \
@@ -98,9 +104,17 @@ do_config() {
 # =============================================================================
 do_build() {
   check_builder
-  [ -f "$RY_BUILD_ROOT/build.ninja" ] || die "未找到 $RY_BUILD_ROOT/build.ninja，请先执行：$0 config"
+  # 本地化 Ninja 生成文件名为「构建.构建文件」（不是 build.ninja）。
+  if [ ! -f "$RY_BUILD_ROOT/build.ninja" ] && [ ! -f "$RY_BUILD_ROOT/构建.构建文件" ]; then
+    die "未找到 $RY_BUILD_ROOT 下的 build.ninja/构建.构建文件，请先执行：$0 config"
+  fi
   info "编译全部目标（含 musl / 启动库 / cygserver / runtime / 工具 / 探针）"
-  "$RY_BUILDER" --build "$RY_BUILD_ROOT" || die "编译失败"
+  # 构建器 --build 会在该目录自行识别生成文件；若本地化命名导致识别失败，
+  # 回退到 ninja 包装器直接按 构建.构建文件 构建 all。
+  if ! "$RY_BUILDER" --build "$RY_BUILD_ROOT"; then
+    warn "构建器 --build 失败，尝试 ninja 包装器直接构建"
+    ( cd "$RY_BUILD_ROOT" && "$RY_NINJA" all ) || die "编译失败"
+  fi
   ok "编译完成"
 }
 
@@ -133,18 +147,26 @@ do_stage() {
   fi
 
   # ---- 补齐 2：分配器探针未在安装规则中，作为验证工具随包发行 -------------
-  probe="$RY_BUILD_ROOT/runtime/分配器探针.exe"
-  if [ -f "$probe" ]; then
+  # 产物固定在 ExternalProject 的 runtime 子构建树 /src/rysys-build/runtime。
+  probe=""
+  for cand in \
+    "$RY_BUILD_ROOT/runtime/分配器探针.exe" \
+    "/src/rysys-build/runtime/分配器探针.exe"; do
+    if [ -f "$cand" ]; then probe="$cand"; break; fi
+  done
+  if [ -n "$probe" ]; then
     cp -f "$probe" "$RY_STAGE_DIR/bin/分配器探针.exe"
-    info "已复制分配器探针到 bin/"
+    info "已复制分配器探针到 bin/（$probe）"
   else
-    warn "未找到探针：$probe（可先执行 build）"
+    warn "未找到分配器探针（可先执行 build）"
   fi
 
   # ---- 补齐 3：顶层 musl 安装清单未含 lib启动.a / crt0.o，从启动库构建树补 -
   mkdir -p "$RY_STAGE_DIR/musl/lib"
   for a in lib启动.a crt0.o; do
     for cand in \
+      "/src/rysys-build/startup/$a" \
+      "/src/rysys-build/startup/build/$a" \
       "$RY_BUILD_ROOT/startup/$a" \
       "$RY_BUILD_ROOT/启动库/$a" \
       "$RY_BUILD_ROOT/runtime/$a"; do
@@ -155,6 +177,10 @@ do_stage() {
       fi
     done
   done
+
+  # ---- 可执行位：部分工具（如 路径转换.exe）经 install 后为 0644，WSL
+  # binfmt 要求 x 位才能直接 exec（Windows 资源管理器不依赖该位）。--------
+  find "$RY_STAGE_DIR" -type f \( -name '*.exe' -o -name '*.dll' \) -exec chmod 0755 {} + 2>/dev/null || true
 
   # ---- 汇总 ---------------------------------------------------------------
   bin_exe=$(find "$RY_STAGE_DIR/bin" -maxdepth 1 -name '*.exe' 2>/dev/null | wc -l | tr -d ' ')
@@ -231,10 +257,12 @@ do_smoke() {
   win_bin=""
   if [ -d "$RY_STAGE_DIR/bin" ]; then
     win_bin="$RY_STAGE_DIR/bin"
+  elif [ -d "/src/rysys-build/runtime/工具" ]; then
+    win_bin="/src/rysys-build/runtime/工具"
   elif [ -d "$RY_BUILD_ROOT/runtime/工具" ]; then
     win_bin="$RY_BUILD_ROOT/runtime/工具"
   else
-    die "未找到工具目录（暂存目录或构建树），请先 stage/build"
+    die "未找到工具目录（暂存目录或 /src/rysys-build/runtime/工具），请先 stage/build"
   fi
 
   probe="$win_bin/分配器探针.exe"

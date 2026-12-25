@@ -1,8 +1,12 @@
 # 安装阶段调用运行时子项目的安装规则。
-# @配置程序@ 与 @运行时构建目录@ 在配置阶段替换；
-# 安装前缀取安装时的实际 ${CMAKE_INSTALL_PREFIX}，因此 --prefix 与 DESTDIR 均生效。
+# 注意：本补丁 CMake(rymb) 的 configure_file 无法替换“中文变量名”占位
+# （@配置程序@ / ${配置程序} 均不生效，仅英文变量可替换），因此这里使用
+# 英文占位 @RY_CMAKE_PROGRAM@ 与 @RY_RUNTIME_BUILD_DIR@，由顶层清单在
+# configure_file 前从中文变量镜像赋值。
+# 安装前缀取安装时的实际 ${CMAKE_INSTALL_PREFIX}（英文内建变量，@ONLY 保留），
+# 因此 --prefix 与 DESTDIR 均生效。
 执行进程(
-    命令 "@配置程序@" --install "@运行时构建目录@" --prefix "${CMAKE_INSTALL_PREFIX}"
+    命令 "@RY_CMAKE_PROGRAM@" --install "@RY_RUNTIME_BUILD_DIR@" --prefix "${CMAKE_INSTALL_PREFIX}"
     结果变量 安装结果)
 如果(非 安装结果 等同 0)
     消息(致命错误 "运行时子项目安装失败：${安装结果}")

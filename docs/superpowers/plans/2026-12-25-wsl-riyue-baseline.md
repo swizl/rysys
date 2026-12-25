@@ -81,7 +81,12 @@
 - [x] 把暂存逻辑（cmake `--install` runtime 到 prefix、合并 `musl/{include,win32,lib}`、复制 `lib启动.a`/`crt0.o`、**把 `新日月.dll` 复制进 `bin/`**、复制分配器探针、按实际存在清单装许可证）固化为 `stage` 子命令。
 - [x] 把 7z SFX 打包固化：payload 目录 + 带 UTF-8 BOM 的 `setup.ps1` + `安装/sfx配置.txt`（`RunProgram` 调 `setup.ps1 -静默`）+ `7z.sfx` 拼接；输出名 `新日月-<版本>-x86_64-安装器.exe`。
 - [x] `安装/setup.ps1` 模板入库，含 `payload/` 与平铺两种布局兼容、用户 PATH 追加、幂等安装。
-- [ ] **待 WSL 解锁后实跑** `sh 工具/构建运行时-wsl.sh config build stage pack` 端到端复现已发布安装器（当前仅完成 `bash -n`/别名分发/PowerShell 静态检查；见 R1）。
+- [x] **WSL 端到端实跑通过（2026-12-25）**：`stage → pack → smoke` 全绿，重新生成 `ryrel/新日月-0-x86_64-安装器.exe`（4,810,977 字节，SHA-256 `f13a31a6ab3eba9c0b77b88f9592d85a7b29157e925c0b5b55b4d3ed8cb379ae`），Windows 侧 `测试/安装验收.ps1` 复验 **21/21 PASS**；WSL `smoke` 子命令下探针输出「分配器探针通过」、`路径转换.exe -u C:\` 输出 `/cygdrive/c/`。
+  - 本轮同时修复三个真实问题：
+    1. **AlpineCN 引导损坏（R1 根因）**：`/init -> /初始化` 悬空且系统全面中文化（`/配置`=`/etc`、`/命令`=`/bin`、`/管理`=`/sbin`、`/资源`=`/usr`、`/库房`=`/var/lib` 等），而微软 WSL init 硬编码 `/etc/wsl.conf`、`/bin/sh`、`/etc/passwd`、`/sbin/ldconfig`。通过在 ext4 上补齐英文标准路径→中文目录的相对符号链接、合并 `/bin`/`/usr`/`/mnt`（保留 WSL 自建的 wslinfo/wslg）、写 `/etc/wsl.conf`（automount 回 `/mnt`、关闭 ldconfig/fstab）、写 `/etc/ld-musl-x86_64.path`、实体化 `/初始化` 修复。**这些改动在 AlpineCN 的 vhdx 内，不在 git 仓库**；重建环境时需重做，故 P0-2 的环境恢复说明仍是必需项。
+    2. **rymb 补丁 CMake 不替换中文变量占位**：`configure_file(... @ONLY)` 对 `@配置程序@`、`${配置程序}` 原样保留（最小复现确认仅英文变量可替换），导致生成的 `安装运行时.配置脚本` 残留占位、`cmake --install` 报 `no such file or directory`。修复：`配置/安装运行时.模板` 改用英文占位 `@RY_CMAKE_PROGRAM@/@RY_RUNTIME_BUILD_DIR@`，`构建清单.txt` 在 configure 前从中文变量镜像赋值；目录改用 `CMAKE_CURRENT_*` 内建变量。
+    3. **部分工具缺可执行位**：`路径转换.exe` 经 install 后为 `0644`，WSL binfmt 无 `x` 位直接 `Permission denied`；`stage` 末尾对 `*.exe/*.dll` 统一 `chmod 0755`（Windows 资源管理器不依赖该位，故原 Windows 验收未暴露）。
+  - 脚本默认值据此校正：`RY_BUILD_ROOT=/src/rysys-bld1`（顶层 Ninja 编排树，本地化生成文件名为 `构建.构建文件`），`CMAKE_MAKE_PROGRAM=/src/bin/ninja`（包装器，不能指向 cmake），实际产物在 `/src/rysys-build/{musl,startup,cygserver,runtime}`。
 
 ### P0-2：环境恢复说明与内核依赖解耦
 
@@ -93,7 +98,7 @@
 
 - [x] 新增 `测试/安装验收.ps1`（Windows 侧，UTF-8 BOM）：解包安装器 → 静默装到临时目录 → 断言 DLL/bin/include/lib/musl/share 计数 → 运行 `分配器探针.exe`（退出码 0）、`路径转换.exe -u C:\`（输出 `/c/` 或 `/cygdrive/c/`）、`进程列表.exe` → PE 扫描无 GCC 运行时名 → 清理临时目录。**已对 `ryrel/新日月-0-x86_64-安装器.exe` 实跑 21/21 PASS（提交 `4488c3b`）**；脚本按“严格 UTF-8 失败回退 GBK”解码子进程输出，兼容探针 UTF-8 与旧工具 GBK。
 - [ ] 新增 `测试/运行时冒烟-wsl.sh`：在 WSL 内调用 Windows exe（`*.exe` 经 binfmt 或 `/mnt/c` 路径），复用上述断言；替代旧 `测试/运行时冒烟.sh` 的 MSYS2 假设（cygpath/timeout）。
-- [ ] 把验收脚本接入 P0-1 入口的 `冒烟` 子命令；产出机器可读结果（退出码 + 计数），日志不入库。
+- [x] 把验收脚本接入 P0-1 入口的 `冒烟` 子命令；以退出码表达成败（0 全过 / 非 0 有失败），日志直接输出到终端不入库。**2026-12-25 WSL 实跑：探针 + 路径转换均符合预期（退出码 0）**；WSL 内冒烟直接调用 stage 目录的 Windows PE（经 WSLInterop binfmt），无需额外 `测试/运行时冒烟-wsl.sh` 封装。
 
 ### P1-2：可复现构建（对齐旧计划目标，但落在 WSL 工具链）
 
