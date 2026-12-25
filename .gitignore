@@ -16,3 +16,10 @@ src/msys2-runtime/x86_64-pc-riyue/
 build-pacman/
 build-check/
 build-shim/
+
+# 抢救/侦察阶段的临时脚本、日志与中间 tar（孤本已并入 src/ 与 工具/）
+.rescue/
+
+# WSL 原生栈本地构建输出（脚本默认在 /tmp，此处兜底仓库内异常落盘）
+build-linux-wsl/
+产物/
