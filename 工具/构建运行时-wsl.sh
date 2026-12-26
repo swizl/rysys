@@ -6,7 +6,7 @@
 # 本脚本对应 2026-12-25 重基线后的实际交付路线：
 #   WSL AlpineCN -> /构建/rymb 补丁 CMake -> LLVM clang/lld ->
 #   musl + compiler-rt + 自研垫片 -> 新日月.dll + 26 工具 ->
-#   暂存目录 -> 7-Zip 自解压安装器 exe（ryrel/）
+#   暂存目录 -> 7-Zip 自解压安装器 exe（独立发布仓库 ../ryrel）
 #
 # 用法:
 #   sh 工具/构建运行时-wsl.sh <命令>
@@ -28,7 +28,7 @@
 #   RY_SYSROOT      目标系统根          默认 /src/sysroot
 #   RY_BUILDER      补丁 CMake 构建器   默认 /构建/rymb/构建器/bin/构建器
 #   RY_STAGE_DIR    安装暂存目录        默认 /src/ryrel-stage
-#   RY_REL_DIR      发布目录(Windows)   默认 <仓库>/ryrel
+#   RY_REL_DIR      发布目录(Windows)   默认 <仓库>/../ryrel（独立发布仓库）
 #   RY_VERSION      版本号              默认 0
 #   RY_EPOCH        SOURCE_DATE_EPOCH   默认固定 1766620800（可复现）
 #   RY_SEVENZ       Windows 7z.exe 路径 默认 /mnt/c/Program Files/7-Zip/7z.exe
@@ -55,7 +55,9 @@ REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 # 在当前目录做 -f 映射。CMAKE_MAKE_PROGRAM 必须指向该包装器，不能指向 cmake。
 : "${RY_NINJA:=/src/bin/ninja}"
 : "${RY_STAGE_DIR:=/src/ryrel-stage}"
-: "${RY_REL_DIR:=$REPO_ROOT/ryrel}"
+# 发布物自 2026-12-26 起由独立仓库 swizl/ryrel 管理，默认输出到与 rysys
+# 同级的 ../ryrel 工作区（WSL 内为 /mnt/c/src/wsl/ryrel）；可用 RY_REL_DIR 覆盖。
+: "${RY_REL_DIR:=$REPO_ROOT/../ryrel}"
 : "${RY_VERSION:=0}"
 : "${RY_EPOCH:=1766620800}"
 : "${RY_SEVENZ:=/mnt/c/Program Files/7-Zip/7z.exe}"

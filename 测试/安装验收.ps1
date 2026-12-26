@@ -1,7 +1,9 @@
-﻿# 新日月运行时安装器 —— Windows 端到端验收脚本
+# 新日月运行时安装器 —— Windows 端到端验收脚本
 #
-# 不依赖 WSL：直接对 ryrel/ 下的自解压安装器做 解包 -> 静默安装 -> 布局断言
+# 不依赖 WSL：直接对发布目录下的自解压安装器做 解包 -> 静默安装 -> 布局断言
 # -> 探针/工具运行 -> PE 依赖扫描，最后清理临时目录。
+# 发布目录自 2026-12-26 起为独立仓库 swizl/ryrel，默认在本仓库的兄弟目录
+# ..\ryrel；若不存在则回退旧的仓内 ryrel\（历史布局），也可用 -安装器 显式指定。
 #
 # 用法（在仓库根或任意目录）:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File 测试\安装验收.ps1
@@ -98,9 +100,22 @@ function 运行-捕获 {
 # ---- 0. 定位安装器 ---------------------------------------------------------
 $repoRoot = Split-Path -Parent $PSScriptRoot
 if (-not $安装器) {
-  $cand = Get-ChildItem (Join-Path $repoRoot 'ryrel') -Filter '*.exe' -ErrorAction SilentlyContinue |
-          Sort-Object Length -Descending | Select-Object -First 1
-  if ($cand) { $安装器 = $cand.FullName }
+  # 优先独立发布仓库（与 rysys 同级的 ryrel），回退仓内历史目录 ryrel。
+  $relDirs = @(
+    (Join-Path (Split-Path -Parent $repoRoot) 'ryrel'),
+    (Join-Path $repoRoot 'ryrel')
+  )
+  foreach ($d in $relDirs) {
+    $cand = Get-ChildItem $d -Filter '*.exe' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch '旧版' } |
+            Sort-Object Length -Descending | Select-Object -First 1
+    if (-not $cand) {
+      # 若只有带“旧版”标记的文件，也允许取最大的一个作为最后回退。
+      $cand = Get-ChildItem $d -Filter '*.exe' -ErrorAction SilentlyContinue |
+              Sort-Object Length -Descending | Select-Object -First 1
+    }
+    if ($cand) { $安装器 = $cand.FullName; break }
+  }
 }
 
 Write-Host "== 新日月安装器验收 ==" -ForegroundColor Cyan
