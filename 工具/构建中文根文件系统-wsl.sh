@@ -312,6 +312,10 @@ export HOME="/$RY_D_ROOT"
 export ENV="/$RY_D_ETC/profile"
 # 中文 locale 由 musl/终端决定；仅在存在时设置
 [ -d /$RY_MUSL_PREFIX/share ] && export USER_LANGUAGE=zh_CN
+# 默认中国时区：musl 直接识别 POSIX TZ（CST-8，UTC+8），无需 zoneinfo 数据；
+# 若后续放入完整 tzdata（/$RY_MUSL_PREFIX/share/zoneinfo），可改为
+# export TZ=Asia/Shanghai。
+export TZ="CST-8"
 umask 022
 EOF
 # 注：ash 登录时读 /etc/profile；下方会把 /etc 整体符号链接到 /章程，
@@ -323,6 +327,12 @@ EOF
 cat > "$ETC/wsl.conf" <<EOF
 [boot]
 systemd=false
+
+[automount]
+enabled=true
+mountFsTab=true
+root=/mnt/
+options="metadata,umask=22,fmask=11"
 
 [network]
 generateResolvConf=true
