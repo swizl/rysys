@@ -16,6 +16,18 @@
 set -eu
 
 SCRIPT_DIR=`dirname -- "$0"`
+# 经 `sh -c "<脚本>"` 之类调用时 $0 可能不是脚本路径；用 BASH_SOURCE 兜底，
+# 最后回退到 WSL 工作区的标准位置，保证仍能 source 到中文布局映射。
+if [ ! -f "$SCRIPT_DIR/中文布局映射.sh" ]; then
+    if [ -n "${BASH_SOURCE:-}" ]; then
+        SCRIPT_DIR=`dirname -- "$BASH_SOURCE"`
+    fi
+fi
+if [ ! -f "$SCRIPT_DIR/中文布局映射.sh" ]; then
+    for cand in /mnt/c/src/wsl/rysys/工具 "$(pwd)/工具" "$(pwd)/rysys/工具"; do
+        if [ -f "$cand/中文布局映射.sh" ]; then SCRIPT_DIR="$cand"; break; fi
+    done
+fi
 SCRIPT_DIR=`cd "$SCRIPT_DIR" && pwd`
 REPO_ROOT=`cd "$SCRIPT_DIR/.." && pwd`
 # shellcheck disable=SC1091
@@ -79,6 +91,44 @@ tar cf - -C "$BUSY_SRC" \
     . | tar xf - -C "$SRCTREE"
 cp "$CONFIG_SRC" "$SRCTREE/.config"
 cd "$SRCTREE"
+
+echo "==> [1b/4] 映射驱动的中文系统路径重写（构建副本内，源树不动）"
+# 历史汉化把系统路径硬编码为第一代布局（/配置 /数据 /管理 /资源 ...），
+# 现行单一映射以 工具/中文布局映射.sh 为准（/章程 /数据 ...）。这里在构建副本
+# 内做全量字节替换，使 busybox 内硬编码路径与最终 rootfs 完全一致。
+# 顺序很重要：长前缀（/资源/sbin、/资源/bin）先于 /资源 兜底。
+CN_PATH_SED="$OUT/.cn-path.sed"
+cat > "$CN_PATH_SED" <<EOF
+s|/资源/sbin|/$RY_D_ADMIN|g
+s|/资源/bin|/$RY_D_BIN|g
+s|/配置|/$RY_D_ETC|g
+s|/数据|/$RY_D_VAR|g
+s|/管理|/$RY_D_ADMIN|g
+s|/库房|/$RY_D_LIB|g
+s|/主|/$RY_D_ROOT|g
+EOF
+# 仅处理文本源码（*.c/*.h/*.sh/*.in/*.cfg），避免触及二进制与生成产物。
+find . -type f \( -name '*.c' -o -name '*.h' -o -name '*.sh' -o -name '*.in' -o -name '*.cfg' \) \
+    -print0 | xargs -0 sed -i -f "$CN_PATH_SED"
+
+# 编译进 busybox 的默认 PATH（ash 变量表的初始值 bb_PATH_root_path）与
+# login/工具链回退路径，统一为映射中的 RY_PATH_DEFPATH。
+sed -i "s|#define BB_PATH_ROOT_PATH \"PATH=[^\"]*\" BB_ADDITIONAL_PATH|#define BB_PATH_ROOT_PATH \"PATH=$RY_PATH_DEFPATH\" BB_ADDITIONAL_PATH|" \
+    include/libbb.h
+
+# 关键命中校验（防止上游改版或 sed 静默失效）
+grep -q "/$RY_D_ETC/profile" shell/ash.c || { echo "ash 登录 profile 路径未指向 /$RY_D_ETC/profile" >&2; exit 1; }
+grep -qF "PATH=$RY_PATH_DEFPATH" include/libbb.h || { echo "BB_PATH_ROOT_PATH 重写失败" >&2; exit 1; }
+# 旧一代配置目录不应再残留在 C 源码的字符串字面量中（注释除外，故只查引号路径）。
+# BusyBox grep 不支持 --include，用 find -print0 + xargs -0 过滤文件。
+CN_RESIDUAL=$(find . -type f \( -name '*.c' -o -name '*.h' \) -print0 \
+    | xargs -0 grep -HoE '"/配置[^"]*"' 2>/dev/null || true)
+if [ -n "$CN_RESIDUAL" ]; then
+    echo "警告: 仍有 \"/配置...\" 字符串残留（最多 10 条）：" >&2
+    printf '%s\n' "$CN_RESIDUAL" | head -10 >&2
+fi
+echo "    路径重写完成：/配置->/$RY_D_ETC /数据->/$RY_D_VAR /管理->/$RY_D_ADMIN /库房->/$RY_D_LIB；DEFPATH=$RY_PATH_DEFPATH"
+
 # 组装 make 参数。busybox 的编译/链接标志通过 EXTRA_CFLAGS / EXTRA_LDFLAGS 传入，
 # 这样不改动已验证的 cn-static.config。
 TC_CFLAGS=""

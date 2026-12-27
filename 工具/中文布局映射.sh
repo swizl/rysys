@@ -43,11 +43,14 @@ RY_MUSL_PREFIX=资源
 RY_MUSL_LIBDIR=库房
 RY_MUSL_SYSLIBDIR=库房
 
-# ---- rootfs 内运行时路径（写入 musl 编译期默认值）----
+# ---- rootfs 内运行时路径（写入 musl/busybox 编译期默认值）----
 # 同时包含中文目录与 FHS 兼容路径（/bin /usr/bin），保证非登录、非交互 shell
 # （如 wsl <命令>、脚本子进程）在不读 profile 时也能找到 busybox applet。
-RY_PATH_SHELL="/命令/sh"
-RY_PATH_DEFPATH="/命令:/bin:/usr/bin:/资源/local/bin:/资源/bin"
+# 注意：passwd 的登录 shell 用纯 ASCII 的 /bin/sh——WSL 早期引导/relay 对
+# 非 ASCII 的 exec 路径在部分版本返回 EINVAL；中文交互入口仍由 /命令/sh 提供。
+RY_PATH_SHELL="/bin/sh"
+RY_PATH_SHELL_CN="/命令/sh"
+RY_PATH_DEFPATH="/命令:/bin:/usr/bin:/管理:/资源/sbin:/资源/bin"
 RY_PATH_ZONEINFO="/资源/share/zoneinfo/"
 
 # ---- busybox 多合一可执行文件与中文主名 ----
@@ -58,12 +61,12 @@ RY_BUSYBOX_CN_NAME="多合一"
 RY_ROOTFS_BASENAME="中文根"
 RY_INIT_NAME="初始"
 
-# 登录 shell profile 使用的标准 PATH（中文目录优先，FHS 路径兜底）
-RY_PROFILE_PATH="/命令:/bin:/usr/bin:/资源/bin:/资源/sbin:/管理"
+# 登录 shell profile 使用的标准 PATH（与编译期默认值保持一致）
+RY_PROFILE_PATH="$RY_PATH_DEFPATH"
 
 export RY_D_ETC RY_D_BIN RY_D_LIB RY_D_DEV RY_D_PROC RY_D_SYS RY_D_VAR
 export RY_D_TMP RY_D_MNT RY_D_MEDIA RY_D_HOME RY_D_ROOT RY_D_RUN
 export RY_D_SRV RY_D_BOOT RY_D_ADMIN RY_D_OPT
 export RY_MUSL_PREFIX RY_MUSL_LIBDIR RY_MUSL_SYSLIBDIR
-export RY_PATH_SHELL RY_PATH_DEFPATH RY_PATH_ZONEINFO
+export RY_PATH_SHELL RY_PATH_SHELL_CN RY_PATH_DEFPATH RY_PATH_ZONEINFO
 export RY_BUSYBOX_BIN RY_BUSYBOX_CN_NAME RY_PROFILE_PATH
