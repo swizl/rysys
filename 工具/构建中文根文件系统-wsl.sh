@@ -405,12 +405,17 @@ if [ -n "$TAR" ]; then
     find "$ROOT" -exec touch -h -d "@$EPOCH" {} + 2>/dev/null || true
     tar --numeric-owner --owner=0 --group=0 -czf "$TAR" -C "$ROOT" .
     echo "    tar: $TAR ($(du -h "$TAR" | cut -f1))"
-    sha256sum "$TAR" | tee "$TAR.sha256"
+    # sidecar 内只写 basename，并以 tar 所在目录为校验工作目录，保证文件被
+    # 复制/汇集到其它位置（如 /mnt/c 产物目录）后 `sha256sum -c` 仍可用，
+    # 不把构建机的绝对路径（/tmp/... 或 /mnt/c/...）固化进交付物。
+    TAR_DIR="$(dirname "$TAR")"
+    TAR_BASE="$(basename "$TAR")"
+    ( cd "$TAR_DIR" && sha256sum "$TAR_BASE" > "$TAR_BASE.sha256" )
+    cat "$TAR.sha256"
     # 同步清单到 tar 同目录（rywsl/产物/RyCN-manifest.txt），使一次构建
     # 产出 tar.gz + .sha256 + manifest 三件交付物。仅当 tar 文件名符合
     # RyCN-rootfs.tar.gz 约定时使用固定清单名，否则用 tar 同名 .manifest。
-    TAR_DIR="$(dirname "$TAR")"
-    case "$(basename "$TAR")" in
+    case "$TAR_BASE" in
         RyCN-rootfs.tar.gz) MANIFEST_OUT="$TAR_DIR/RyCN-manifest.txt" ;;
         *) MANIFEST_OUT="$TAR.manifest.txt" ;;
     esac
