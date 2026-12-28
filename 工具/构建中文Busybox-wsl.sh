@@ -164,6 +164,12 @@ else
 fi
 
 echo "==> [2/4] oldconfig（落定 .config）"
+# busybox 通过 kconfig 的 AUTOCONF_TIMESTAMP 把编译时刻编进 bb_banner
+# （"BusyBox v1.38.0 (YYYY-MM-DD HH:MM:SS UTC)"），会导致每次重建二进制都变。
+# kconfig 支持 SOURCE_DATE_EPOCH（scripts/kconfig/confdata.c），固定后与 rootfs
+# 打包共用同一时间基准，二进制可复现。
+SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1766620800}"
+export SOURCE_DATE_EPOCH
 # 已 cd 到 $SRCTREE（in-tree 构建，busybox 最稳）。yes "" 供新增符号取默认。
 yes "" 2>/dev/null | make oldconfig >"$OUT-config.log" 2>&1 || {
     echo "oldconfig 失败，见 $OUT-config.log" >&2; tail -30 "$OUT-config.log" >&2; exit 1; }
@@ -183,11 +189,28 @@ if [ -f "$SRCTREE/busybox.links" ]; then
 fi
 "$BB" 2>&1 | head -3 || true
 
-# 中文别名表条目数（供组装脚本核对）
+# ---- 中文别名覆盖度硬校验 ----
+# 产品不变量：每个已编译 applet 必须有且仅有一个中文命令名。此前统计只用
+# [a-z0-9_]+ 匹配英文名，把 "["、"add-shell" 这类含括号/连字符的 applet 排除在
+# 外，误报为「未覆盖」；这里改为按引号切列，并直接与 busybox --list 做双向比对。
 CN_TABLE="$BUSY_SRC/include/applet_cn.h"
-CN_N=$(grep -cE '\{[[:space:]]*"[^"]+"[[:space:]]*,[[:space:]]*"[a-z0-9_]+"' "$CN_TABLE" 2>/dev/null)
-CN_N=${CN_N:-0}
-echo "    中文别名表条目: $CN_N"
+"$BB" --list 2>/dev/null | tr -d '\r' | sed '/^$/d' | sort > "$OUT/.applet-names"
+grep '", "' "$CN_TABLE" | cut -d'"' -f2 | sort > "$OUT/.cn-names"
+grep '", "' "$CN_TABLE" | cut -d'"' -f4 | sort > "$OUT/.cn-targets"
+CN_N=$(wc -l < "$OUT/.cn-names")
+APPLET_N=$(wc -l < "$OUT/.applet-names")
+[ "$CN_N" -eq "$APPLET_N" ] || {
+    echo "错误: 中文别名 $CN_N 条，已编译 applet $APPLET_N 个（必须 1:1）" >&2
+    exit 1; }
+MISSING=$(comm -23 "$OUT/.applet-names" "$OUT/.cn-targets" | tr '\n' ' ')
+[ -z "$MISSING" ] || { echo "错误: 以下 applet 缺中文别名: $MISSING" >&2; exit 1; }
+ORPHAN=$(comm -13 "$OUT/.applet-names" "$OUT/.cn-targets" | tr '\n' ' ')
+[ -z "$ORPHAN" ] || { echo "错误: 中文别名指向未编译 applet: $ORPHAN" >&2; exit 1; }
+DUP_CN=$(uniq -d "$OUT/.cn-names" | tr '\n' ' ')
+[ -z "$DUP_CN" ] || { echo "错误: 中文命令名重复（后者会覆盖前者）: $DUP_CN" >&2; exit 1; }
+DUP_EN=$(uniq -d "$OUT/.cn-targets" | tr '\n' ' ')
+[ -z "$DUP_EN" ] || { echo "错误: 同一 applet 配了多个中文名: $DUP_EN" >&2; exit 1; }
+echo "    中文别名覆盖: $CN_N/$APPLET_N applet（1:1，无重复/无悬空）"
 
 {
     echo "source=$BUSY_SRC"

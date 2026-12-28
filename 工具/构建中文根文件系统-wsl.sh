@@ -209,6 +209,11 @@ done
 # while 管道在子 shell，计数无法带出；重新统计落地入口数（排除多合一实体）
 CN_FILES=$(find "$ROOT/$RY_D_BIN" -maxdepth 1 -type f | wc -l)
 echo "    /命令 入口文件总数: $CN_FILES 个（中文启动器 + 英文启动器 + 多合一实体）"
+# 此处 /命令 里只有中文启动器，必须与已编译 applet 一一对应；少一个就说明
+# applet_cn.h 覆盖不全（"全部 applet 都有中文命令"是产品不变量）。
+[ "$CN_FILES" -eq "$APPLET_N" ] || {
+    echo "错误: 中文入口 $CN_FILES 个，已编译 applet $APPLET_N 个（applet_cn.h 覆盖不全）" >&2
+    exit 1; }
 
 # 英文标准命令名：每个已编译 applet 在 /命令 与 /bin 各放一个 ASCII 启动器
 # （argv[0]=applet 名，busybox 直接分发）。/bin 是 WSL 引导（硬编码
