@@ -1,0 +1,10 @@
+# 日月编译器（swizl/riyue）上游锁定
+# 用途：P0/P1 构建链固定上游 commit，换机重建时校验版本一致。
+# 更新方式：克隆后核对 HEAD，改本文件并提交；构建脚本首行校验。
+repo=git@github.com:swizl/riyue.git
+commit=181488b37678d2754cf0aae894f11d4088f9c12c
+date=2026-12-22
+subject=W1-6c: 可信基行数报告（1333 行，预算 3000）
+# 编译器依赖的自建中文 LLVM（工具/构建LLVM开发树-wsl.sh 产出）
+llvm_version=23.0.0git
+llvm_targets=X86
